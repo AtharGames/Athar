@@ -43,7 +43,7 @@ database.rules.json, firebase.json   قواعد Firebase Realtime Database لم�
 
 ## من أعمالنا
 شريط «من أعمالنا» في الصفحة الرئيسية بعد قسم الألعاب، لمشاريع أثَر غير الألعاب:
-- **الأنِيس**: تطبيق قراءة جماعية وفردية ومتابعة عادات — https://al-anees-app.netlify.app (الكود: https://github.com/AtharGames/al-anees)
+- **الأنِيس**: تطبيق قراءة جماعية وفردية ومتابعة عادات — https://athargames.github.io/Al-anees/ (الكود: https://github.com/AtharGames/al-anees)
 
 ## قواعد ثابتة لكل الألعاب
 - هوية أثَر: خط Thmanyah Sans، وثلاثة ثيمات (فاتح، كحلي، أزرق أثَر) مع مبدّل محفوظ
