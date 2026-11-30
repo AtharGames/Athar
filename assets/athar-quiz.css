@@ -103,3 +103,10 @@ html.aq-open{overflow:hidden;}
 @media (prefers-reduced-motion:reduce){
   .aq-overlay,.aq-card,.aq-res,.aq-opt.right,.aq-timer.low{animation:none;}
 }
+
+/* ---------- البنوك (بنك أثر وديوان) والحساب ---------- */
+.aq-bank-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:12px;}
+.aq-bank-head:first-child{margin-top:0;}
+.aq-bank-head .aq-label{margin:0 0 5px; font-weight:700; color:var(--text);}
+.aq-mini{background:none; border:0; color:var(--accent); font:inherit; font-size:.82rem; font-weight:700; cursor:pointer; padding:4px 2px; text-decoration:underline; text-underline-offset:3px;}
+.aq-acc{margin-top:6px; font-size:.84rem; color:var(--text-2);}

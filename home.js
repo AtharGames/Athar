@@ -16,3 +16,6 @@
   dots.forEach((b) => b.addEventListener('click', () => setTheme(b.dataset.setTheme)));
   setTheme(document.documentElement.dataset.theme);
 })();
+
+/* زر حساب أثَر في الشريط العلوي */
+if (window.AtharAccount) window.AtharAccount.mount(document.getElementById('accountSlot'));

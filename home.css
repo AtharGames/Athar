@@ -328,3 +328,25 @@ a.game-card:hover .art-haraj .flags path{animation:harajFlag 1.6s ease-in-out in
   .work-art svg{width:auto; height:88%;}
   .work-go{justify-self:start;}
 }
+
+/* ---------- أقسام الصفحة: البنوك، ألعاب المقدّم، ألعاب المقدّم والمشاركين ---------- */
+.top-tools{display:flex; align-items:center; gap:10px;}
+.games-group + .games-group{margin-top:clamp(26px,5vw,44px);}
+.group-head{display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 14px; margin-bottom:14px; padding-inline-start:14px; border-inline-start:6px solid var(--accent); animation:rise .5s ease both;}
+.group-head h2{font-size:clamp(1.3rem,3.6vw,1.7rem); line-height:1.4;}
+.group-head p{color:var(--text-2); font-size:.95rem;}
+.g-banks .group-head{border-inline-start-color:#5CC2F5;}
+.g-host .group-head{border-inline-start-color:#F5B820;}
+.g-phones .group-head{border-inline-start-color:#2FA862;}
+
+/* بنك أثر: بطاقات أسئلة متراكبة وأثر نقاط يصعد */
+.art-bank{background:linear-gradient(150deg,#0A2463 0%,#1547A8 55%,#1E6FE0 100%);}
+.art-bank svg{width:58%; height:auto; overflow:visible;}
+.art-bank .f2{fill:#5CC2F5; opacity:.45;}
+.art-bank .f1{fill:#8FD0FA; opacity:.7;}
+.art-bank .card{fill:#FFFFFF; stroke:#BFE3FC; stroke-width:2;}
+.art-bank .q{fill:none; stroke:#1E6FE0; stroke-width:3.4; stroke-linecap:round;}
+.art-bank .dot{fill:#1E6FE0;}
+.art-bank .tr{fill:#BFE3FC;}
+a.game-card:hover .art-bank svg{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
+@media (max-width:560px){ .top-tools .acc-n{display:none;} .top-tools .acc-btn{padding:4px;} }

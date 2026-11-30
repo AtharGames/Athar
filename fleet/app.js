@@ -415,7 +415,7 @@
         <span class="spts">${num(t.score)}<small>نقطة</small></span>
         <span class="sstr">${F.ico('i-bolt')}${ar(t.strikes)}</span>
         <span class="sbtns">
-          ${qsrc() === 'diwan' ? `<button class="qbtn ask" data-ask="${i}" aria-label="سؤال من ديوان لـ ${esc(t.name)}">سؤال</button>` : ''}
+          ${qsrc() === 'diwan' ? `<button class="qbtn ask" data-ask="${i}" aria-label="سؤال من البنك لـ ${esc(t.name)}">سؤال</button>` : ''}
           ${qsrc() === 'none' ? '' : `<button class="qbtn ok" data-q="1" data-i="${i}" aria-label="إجابة صحيحة لـ ${esc(t.name)}">${F.ico('i-check')}</button>
           <button class="qbtn no" data-q="0" data-i="${i}" aria-label="إجابة خاطئة لـ ${esc(t.name)}">${F.ico('i-x')}</button>`}
           <button class="qbtn more" data-adj-open="${i}" aria-label="تعديل ${esc(t.name)}">⋯</button>

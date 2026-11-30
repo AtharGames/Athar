@@ -1,10 +1,12 @@
 /* =========================================================
-   أسئلة أثَر المشتركة: ربط الألعاب ببنك ديوان
-   - ثلاثة مصادر: من ديوان، من المقدّم، بدون أسئلة
-   - اختيار الدواوين والمستويات، ويُحفظ لكل لعبة وحدها
-   - الأسئلة ما تتكرر بين كل الألعاب حتى تخلص (athar-diwan-used)
-   - نافذة سؤال جاهزة: سؤال ديوان بخيارات، أو حكم المقدّم (صح / غلط)
-   يحتاج ../diwan/data.js قبله. الاستخدام: AtharQuiz.settingsUI(…) و AtharQuiz.ask(…)
+   أسئلة أثَر المشتركة: ربط الألعاب ببنك أثر وديوان
+   - ثلاثة مصادر: من البنوك (بنك أثر و/أو ديوان)، من المقدّم، بدون أسئلة
+     (المفتاح الداخلي للمصدر يبقى 'diwan' حتى تعمل الألعاب وإعداداتها المحفوظة كما هي)
+   - اختيار الموضوعات والدواوين والمستويات، ويُحفظ لكل لعبة وحدها
+   - عشوائي بلا تكرار بين كل الألعاب حتى تخلص، ويُحفظ في حساب أثَر إذا سجّلتم الدخول
+   - نافذة سؤال جاهزة: سؤال بخيارات، أو حكم المقدّم (صح / غلط)
+   يحتاج قبله: ../bank/data.js و ../diwan/data.js و athar-banks.js (و athar-account.js اختياريًا)
+   الاستخدام: AtharQuiz.settingsUI(…) و AtharQuiz.ask(…)
    ========================================================= */
 window.AtharQuiz = (() => {
   'use strict';
@@ -12,17 +14,19 @@ window.AtharQuiz = (() => {
   const DW = window.DIWAN_DATA || { diwans: [], questions: [] };
   const LEVELS = ['سهل', 'متوسط', 'صعب'];
   const LETTERS = ['أ', 'ب', 'ج', 'د', 'هـ'];
-  const USED_KEY = 'athar-diwan-used';
+  const USED_KEY = 'athar-used-v2';
   const SOURCES = {
-    diwan: { t: 'من ديوان', s: 'سؤال بخيارات على الشاشة' },
+    diwan: { t: 'من البنوك', s: 'بنك أثر أو ديوان بخيارات' },
     host: { t: 'من المقدّم', s: 'يسأل ويحكم صح أو غلط' },
     none: { t: 'بدون أسئلة', s: 'نلعب على طول' }
   };
 
-  // الدواوين وأسئلتها: [الديوان، القسم، المستوى، النص، الخيارات، رقم الإجابة، العزو، الرقم]
+  // الفئات وأسئلتها: [الفئة، القسم، المستوى، النص، الخيارات، رقم الإجابة، العزو، الرقم الثابت]
   const CATS = DW.diwans
-    .map((d, i) => ({ id: d.id, name: d.title, q: DW.questions.filter((x) => x[0] === i && Array.isArray(x[4]) && x[4].length >= 2) }))
+    .map((d, i) => ({ id: d.id, bank: d.bank || 'diwan', short: d.short || d.title, name: d.title, q: DW.questions.filter((x) => x[0] === i && Array.isArray(x[4]) && x[4].length >= 2) }))
     .filter((c) => c.q.length);
+  const BANKS = [{ k: 'athar', t: 'بنك أثر' }, { k: 'diwan', t: 'ديوان' }].filter((b) => CATS.some((c) => c.bank === b.k));
+  const DEF_CATS = () => { const d = CATS.filter((c) => c.bank === 'athar').map((c) => c.id); return d.length ? d : CATS.map((c) => c.id); };
 
   // ---------- أدوات ----------
   const ar = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
@@ -38,10 +42,10 @@ window.AtharQuiz = (() => {
 
   // ---------- الإعدادات (لكل لعبة مفتاحها) ----------
   function load(game, def = 'diwan', sources = ['diwan', 'host', 'none']) {
-    const s = Object.assign({ src: def, cats: CATS.map((c) => c.id), levels: [0, 1, 2] }, store.get('athar-quiz-' + game, {}) || {});
+    const s = Object.assign({ src: def, cats: DEF_CATS(), levels: [0, 1, 2] }, store.get('athar-quiz-' + game, {}) || {});
     if (!sources.includes(s.src)) s.src = def;
     s.cats = (Array.isArray(s.cats) ? s.cats : []).filter((id) => CATS.some((c) => c.id === id));
-    if (!s.cats.length) s.cats = CATS.map((c) => c.id);
+    if (!s.cats.length) s.cats = DEF_CATS();
     s.levels = (Array.isArray(s.levels) ? s.levels : []).filter((l) => [0, 1, 2].includes(l));
     if (!s.levels.length) s.levels = [0, 1, 2];
     // إذا تعذّر تحميل ديوان، نرجع لأسئلة المقدّم
@@ -51,7 +55,21 @@ window.AtharQuiz = (() => {
   const save = (game, s) => store.set('athar-quiz-' + game, { src: s.src, cats: s.cats, levels: s.levels });
   const poolSize = (s) => CATS.filter((c) => s.cats.includes(c.id)).reduce((n, c) => n + c.q.filter((x) => s.levels.includes(x[2])).length, 0);
 
-  // ---------- سحب سؤال بلا تكرار ----------
+  // ---------- المستعمل: في حساب أثَر إن وُجد، وإلا على الجهاز ----------
+  const ACC = () => window.AtharAccount || null;
+  const localUsed = store.get(USED_KEY, {}) || {};
+  function usedSet(cat) { return ACC() ? ACC().used(cat) : new Set(localUsed[cat] || []); }
+  function markUsed(cat, id) {
+    if (ACC()) return ACC().mark(cat, id);
+    const s = new Set(localUsed[cat] || []); s.add(id); localUsed[cat] = [...s]; store.set(USED_KEY, localUsed);
+  }
+  function unmark(cat, ids) {
+    if (ACC()) return ACC().reset(cat, ids);
+    const s = new Set(localUsed[cat] || []); ids.forEach((i) => s.delete(i)); localUsed[cat] = [...s]; store.set(USED_KEY, localUsed);
+  }
+  const freeCount = (s) => CATS.filter((c) => s.cats.includes(c.id)).reduce((n, c) => { const u = usedSet(c.id); return n + c.q.filter((x, i) => s.levels.includes(x[2]) && !u.has(x[7] != null ? x[7] : i)).length; }, 0);
+
+  // ---------- سحب سؤال عشوائي بلا تكرار ----------
   function next(s) {
     const lv = s && s.levels && s.levels.length ? s.levels : [0, 1, 2];
     const ids = s && s.cats && s.cats.length ? s.cats : CATS.map((c) => c.id);
@@ -62,15 +80,16 @@ window.AtharQuiz = (() => {
     const total = list.reduce((n, x) => n + x.idx.length, 0);
     let r = Math.random() * total, sel = list[0];
     for (const x of list) { if ((r -= x.idx.length) <= 0) { sel = x; break; } }
-    const used = store.get(USED_KEY, {}) || {};
-    const u = new Set(used[sel.c.id] || []);
-    let free = sel.idx.filter((i) => !u.has(i));
-    if (!free.length) { sel.idx.forEach((i) => u.delete(i)); free = sel.idx.slice(); }
+    const cat = sel.c.id, qid = (i) => (sel.c.q[i][7] != null ? sel.c.q[i][7] : i);
+    const u = usedSet(cat);
+    let free = sel.idx.filter((i) => !u.has(qid(i)));
+    // خلصت أسئلة هذا الاختيار: نبدأها من جديد
+    if (!free.length) { unmark(cat, sel.idx.map(qid)); free = sel.idx.slice(); }
     const i = pick(free);
-    u.add(i); used[sel.c.id] = [...u]; store.set(USED_KEY, used);
+    markUsed(cat, qid(i));
     const [, , level, q, opts, right, cite] = sel.c.q[i];
     const order = shuffle(opts.map((_, k) => k));
-    return { q, opts: order.map((k) => opts[k]), correct: order.indexOf(right), cat: `${sel.c.name} · ${LEVELS[level] || ''}`, cite };
+    return { q, opts: order.map((k) => opts[k]), correct: order.indexOf(right), cat: `${sel.c.short} · ${LEVELS[level] || ''}`, cite: sel.c.bank === 'diwan' ? cite : '', bank: sel.c.bank };
   }
 
   // =========================================================
@@ -88,22 +107,32 @@ window.AtharQuiz = (() => {
           ${sources.map((k) => `<button type="button" class="aq-chip" data-src="${k}" aria-pressed="${s.src === k}" ${k === 'diwan' && !CATS.length ? 'disabled' : ''}>${esc(lab(k).t)}<small>${esc(lab(k).s)}</small></button>`).join('')}
         </div>
         <div class="aq-diwan" ${s.src === 'diwan' ? '' : 'hidden'}>
-          <span class="aq-label">دواوين الأسئلة</span>
-          <div class="aq-cats" role="group" aria-label="الدواوين">
-            ${CATS.map((c) => `<button type="button" class="aq-chip" data-cat="${c.id}" aria-pressed="${s.cats.includes(c.id)}">${esc(c.name)}<small>${num(c.q.length)} سؤال</small></button>`).join('')}
-          </div>
+          ${BANKS.map((b) => {
+            const cs = CATS.filter((c) => c.bank === b.k), on = cs.filter((c) => s.cats.includes(c.id)).length;
+            return `<div class="aq-bank-head"><span class="aq-label">${b.t}</span>
+              <button type="button" class="aq-mini" data-bank="${b.k}" data-all="${on === cs.length ? 0 : 1}">${on === cs.length ? 'ألغِ الكل' : 'اختر الكل'}</button></div>
+            <div class="aq-cats" role="group" aria-label="${b.t}">
+              ${cs.map((c) => `<button type="button" class="aq-chip" data-cat="${c.id}" aria-pressed="${s.cats.includes(c.id)}">${esc(c.short)}<small>${num(c.q.length)} سؤال</small></button>`).join('')}
+            </div>`;
+          }).join('')}
           <span class="aq-label">المستوى</span>
           <div class="aq-src aq-c3" role="group" aria-label="المستوى">
             ${LEVELS.map((l, i) => `<button type="button" class="aq-chip" data-lv="${i}" aria-pressed="${s.levels.includes(i)}">${l}</button>`).join('')}
           </div>
-          <p class="aq-note">${CATS.length ? `${num(n)} سؤالًا من ديوان في اختياركم، وما تتكرر حتى تخلص.` : 'تعذّر تحميل بنك ديوان.'}</p>
+          <p class="aq-note">${CATS.length ? `${num(n)} سؤالًا في اختياركم، منها ${num(freeCount(s))} ما طلعت لكم بعد. عشوائية وما تتكرر حتى تخلص.` : 'تعذّر تحميل بنوك الأسئلة.'}</p>
+          ${ACC() ? `<p class="aq-acc">${ACC().user ? `محفوظة في حساب <b>${esc(ACC().user.name || '')}</b>` : 'سجّلوا الدخول لحفظ الأسئلة المستعملة في حسابكم على كل الأجهزة.'} <button type="button" class="aq-mini" data-acc="1">${ACC().user ? 'الحساب' : 'تسجيل الدخول'}</button></p>` : ''}
         </div>`;
     }
     box.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b || b.disabled) return;
+      if (b.dataset.acc) { ACC() && ACC().open(); return; }
       if (b.dataset.src) s.src = b.dataset.src;
-      else if (b.dataset.cat) {
+      else if (b.dataset.bank) {
+        const ids = CATS.filter((c) => c.bank === b.dataset.bank).map((c) => c.id);
+        if (b.dataset.all === '1') s.cats = [...new Set(s.cats.concat(ids))];
+        else { const rest = s.cats.filter((id) => !ids.includes(id)); if (!rest.length) return; s.cats = rest; }
+      } else if (b.dataset.cat) {
         const id = b.dataset.cat;
         if (s.cats.includes(id)) { if (s.cats.length === 1) return; s.cats = s.cats.filter((x) => x !== id); } else s.cats.push(id);
       } else if (b.dataset.lv) {
@@ -116,6 +145,7 @@ window.AtharQuiz = (() => {
       if (onChange) onChange(get());
     });
     const get = () => ({ src: s.src, cats: s.cats.slice(), levels: s.levels.slice() });
+    if (ACC()) ACC().onChange(() => { if (box.isConnected) render(); });
     render();
     return { get };
   }
@@ -191,7 +221,7 @@ window.AtharQuiz = (() => {
     if (s.stage === 'cover') {
       card.innerHTML = `${cancel}${head}
         <h2 class="aq-team">${esc(t.name || '')}</h2>
-        <p class="aq-sub">${s.src === 'diwan' ? 'سؤال من ديوان بخيارات… جاهزين؟' : 'المقدّم بيسألكم الحين… جاهزين؟'}</p>
+        <p class="aq-sub">${s.src === 'diwan' ? 'سؤال بخيارات… جاهزين؟' : 'المقدّم بيسألكم الحين… جاهزين؟'}</p>
         <button type="button" class="aq-btn aq-main" data-aq="show">اعرض السؤال</button>`;
       card.querySelector('[data-aq="show"]').focus();
       return;

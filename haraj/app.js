@@ -301,6 +301,8 @@
     const eligible = (c, lv) => c.q.map((x, i) => (lv.includes(x[2]) ? i : -1)).filter((i) => i >= 0);
     function next(cats, lv) {
       if (!lv || !lv.length) lv = [0, 1, 2];
+      // السحب المشترك: عشوائي بلا تكرار بين كل الألعاب، ومحفوظ في حساب أثَر
+      if (window.AtharQuiz && AtharQuiz.available) return AtharQuiz.next({ cats, levels: lv });
       let list = QB.filter((c) => cats.includes(c.id)).map((c) => ({ c, idx: eligible(c, lv) })).filter((x) => x.idx.length);
       if (!list.length) list = QB.map((c) => ({ c, idx: eligible(c, [0, 1, 2]) })).filter((x) => x.idx.length);
       if (!list.length) return null;
@@ -326,7 +328,7 @@
   const cfg = Object.assign({
     count: 3, names: [], cash: 150000, lots: 2, rounds: 6, hammer: 3,
     qsrc: 'diwan', mode: 'seq', tAnswer: 30, dealer: true, luck: true,
-    cats: QB.map((c) => c.id), levels: [0, 1, 2]
+    cats: (window.ATHAR_DEFAULT_CATS && ATHAR_DEFAULT_CATS.length ? ATHAR_DEFAULT_CATS : QB.map((c) => c.id)).slice(), levels: [0, 1, 2]
   }, store.get(CFG_KEY, {}) || {});
   cfg.count = clamp(parseInt(cfg.count, 10) || 3, 2, 6);
   if (!Array.isArray(cfg.names)) cfg.names = [];
@@ -336,7 +338,7 @@
   if (!HAMMER_OPTIONS.includes(cfg.hammer)) cfg.hammer = 3;
   if (!ANSWER_TIMES.includes(cfg.tAnswer)) cfg.tAnswer = 30;
   cfg.cats = (Array.isArray(cfg.cats) ? cfg.cats : []).filter((id) => QB.some((c) => c.id === id));
-  if (!cfg.cats.length) cfg.cats = QB.map((c) => c.id);
+  if (!cfg.cats.length) cfg.cats = (window.ATHAR_DEFAULT_CATS && ATHAR_DEFAULT_CATS.length ? ATHAR_DEFAULT_CATS : QB.map((c) => c.id)).slice();
   cfg.levels = (Array.isArray(cfg.levels) ? cfg.levels : []).filter((l) => [0, 1, 2].includes(l));
   if (!cfg.levels.length) cfg.levels = [0, 1, 2];
   const saveCfg = () => store.set(CFG_KEY, cfg);
@@ -448,12 +450,12 @@
 
   function renderCats() {
     const box = $('#catChips');
-    if (!QB.length) { box.innerHTML = ''; $('#catNote').textContent = 'تعذّر تحميل بنك ديوان، استخدموا أسئلة المقدّم.'; return; }
+    if (!QB.length) { box.innerHTML = ''; $('#catNote').textContent = 'تعذّر تحميل بنوك الأسئلة، استخدموا أسئلة المقدّم.'; return; }
     box.innerHTML = QB.map((c) => `<button class="chip" type="button" data-c="${c.id}" aria-pressed="${cfg.cats.includes(c.id)}">${esc(c.name)} <small>${num(c.q.length)} سؤال</small></button>`).join('');
     const lv = $('#levelChips');
     lv.innerHTML = LEVELS.map((l, i) => `<button class="chip" type="button" data-l="${i}" aria-pressed="${cfg.levels.includes(i)}">${l}</button>`).join('');
     const n = QB.filter((c) => cfg.cats.includes(c.id)).reduce((s, c) => s + c.q.filter((x) => cfg.levels.includes(x[2])).length, 0);
-    $('#catNote').textContent = `${num(n)} سؤالًا من ديوان في الاختيار الحالي، وما تتكرر حتى تخلص.`;
+    $('#catNote').textContent = `${num(n)} سؤالًا في الاختيار الحالي، عشوائية وما تتكرر حتى تخلص.`;
   }
 
   function initSetup() {

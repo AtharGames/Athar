@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="bank">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بنك أثر | أسئلة المسابقات الثقافية من أثَر للألعاب</title>
+<meta name="description" content="بنك أثر: آلاف الأسئلة الثقافية المنقّحة والمقيّمة في ١٨ موضوعًا، مع اختيار الموضوع والقسم والمستوى، وأسئلة عشوائية ما تتكرر.">
+<!-- تطبيق الثيم المحفوظ قبل الرسم لتفادي الوميض (الافتراضي: هوية بنك أثر) -->
+<script>
+(function(){
+  var t=null;
+  try{ t=localStorage.getItem('bank-theme'); }catch(e){}
+  if(['bank','light','navy','blue'].indexOf(t)<0){ t='bank'; }
+  document.documentElement.setAttribute('data-theme',t);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/athar.css">
+<link rel="stylesheet" href="style.css">
+<!-- إحصائيات الزيارات (Google Analytics) -->
+<script src="../assets/athar-analytics.js" defer></script>
+</head>
+<body>
+
+<!-- علامة بنك أثر: بطاقات أسئلة متراكبة وأثر نقاط يصعد: تُستدعى بـ <use> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="bank-mark" viewBox="0 0 120 64">
+    <rect class="mk-fill" x="30" y="16" width="56" height="40" rx="8" opacity=".35" transform="rotate(-8 58 36)"/>
+    <rect class="mk-fill" x="36" y="12" width="56" height="40" rx="8" opacity=".6" transform="rotate(5 64 32)"/>
+    <rect class="mk-line" stroke-width="3" x="40" y="10" width="56" height="40" rx="8"/>
+    <path class="mk-line" stroke-width="3.2" stroke-linecap="round" d="M60 24c0-4 3.5-6.5 8-6.5s8 2.6 8 6.3c0 5-8 5.2-8 10.4"/>
+    <circle class="mk-fill" cx="68" cy="41" r="2.6"/>
+    <circle class="mk-fill" cx="14" cy="50" r="3"/><circle class="mk-fill" cx="22" cy="40" r="3.6"/><circle class="mk-fill" cx="104" cy="22" r="3.2"/><circle class="mk-fill" cx="112" cy="12" r="2.4"/>
+  </symbol>
+</svg>
+
+<!-- ============ الشريط العلوي ============ -->
+<header class="topbar">
+  <a class="brand" href="../" aria-label="الرجوع إلى أثَر للألعاب">
+    <svg class="logo logo-bank" aria-hidden="true"><use href="#bank-mark"/></svg>
+    <img class="logo logo-main" src="../assets/athar-mark.png" alt="" width="52" height="60">
+    <img class="logo logo-rev" src="../assets/athar-mark-reversed.png" alt="" width="52" height="60">
+    <span class="brand-text">
+      <strong>بنك أثر</strong>
+      <small>أسئلة المسابقات الثقافية</small>
+    </span>
+  </a>
+
+  <div class="top-tools">
+    <div id="accountSlot"></div>
+    <button class="icon-btn" id="soundBtn" aria-pressed="true" aria-label="الصوت">
+      <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <!-- مبدّل الألوان: هوية بنك أثر + ثيمات أثَر الثلاثة -->
+    <div class="theme-switch" role="group" aria-label="هوية وألوان الواجهة">
+      <button class="theme-dot" data-set-theme="bank" aria-label="هوية بنك أثر" title="هوية بنك أثر" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="light" aria-label="أثَر: الثيم الفاتح" title="أثَر: الفاتح" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="navy" aria-label="أثَر: الثيم الكحلي" title="أثَر: الكحلي" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="blue" aria-label="أثَر: أزرق أثَر" title="أثَر: الأزرق" aria-pressed="false"></button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ ١) الرئيسية: التعريف والاختيارات ============ -->
+  <section class="screen active" id="screen-home">
+
+    <div class="hero">
+      <div class="hero-pattern" aria-hidden="true"></div>
+      <svg class="hero-mark logo-bank" aria-hidden="true"><use href="#bank-mark"/></svg>
+      <img class="hero-athar logo-main" src="../assets/athar-logo.png" alt="شعار أثَر للألعاب" width="556" height="720">
+      <img class="hero-athar logo-rev" src="../assets/athar-logo-reversed.png" alt="شعار أثَر للألعاب" width="556" height="720">
+      <h1>بنك أثر</h1>
+      <p class="hero-sub">أسئلة المسابقات الثقافية من أثَر للألعاب</p>
+      <p class="hero-verse">﴿وَفِي ذَٰلِكَ فَلْيَتَنَافَسِ الْمُتَنَافِسُونَ﴾</p>
+      <ul class="hero-stats" aria-label="أرقام البنك">
+        <li><b id="statQuestions">١١٨٨</b><span>سؤالًا</span></li>
+        <li><b id="statDiwans">١٣</b><span>موضوعًا</span></li>
+        <li><b>٤</b><span>خيارات لكل سؤال</span></li>
+        <li><b>٥★</b><span>مقيّمة: الأهم أولًا</span></li>
+      </ul>
+    </div>
+
+    <div class="wrap">
+
+      <!-- الموضوعات -->
+      <div class="card">
+        <div class="card-head">
+          <h2><span class="step">١</span>الفئة: اختر الموضوعات</h2>
+          <div class="head-actions">
+            <button class="link-btn" id="allDiwans">تحديد الكل</button>
+            <button class="link-btn" id="noDiwans">مسح</button>
+          </div>
+        </div>
+        <div class="diwan-grid" id="diwanGrid"></div>
+      </div>
+
+      <!-- التفاصيل (الأقسام) -->
+      <div class="card">
+        <div class="card-head">
+          <h2><span class="step">٢</span>التفاصيل: الأقسام</h2>
+          <span class="muted">كل الأقسام مختارة ما لم تحدّد غير ذلك</span>
+        </div>
+        <div id="sectionsBox" class="sections-box"></div>
+      </div>
+
+      <!-- المستوى + الترتيب والعدد -->
+      <div class="two-cols">
+        <div class="card">
+          <div class="card-head"><h2><span class="step">٣</span>المستوى</h2></div>
+          <div class="level-row" id="levelRow">
+            <button class="level-btn lv-0" data-level="0" aria-pressed="true"><b>سهل</b><small></small></button>
+            <button class="level-btn lv-1" data-level="1" aria-pressed="true"><b>متوسط</b><small></small></button>
+            <button class="level-btn lv-2" data-level="2" aria-pressed="true"><b>صعب</b><small></small></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2><span class="step">٤</span>الترتيب والعدد</h2></div>
+          <label class="switch-row">
+            <input type="checkbox" id="randomToggle">
+            <span class="switch" aria-hidden="true"></span>
+            <span class="switch-text"><b>ترتيب عشوائي</b><small>الأصل عشوائي؛ أوقفه لترتيب الأهم فالأهم</small></span>
+          </label>
+          <label class="switch-row">
+            <input type="checkbox" id="freshToggle">
+            <span class="switch" aria-hidden="true"></span>
+            <span class="switch-text"><b>بلا تكرار</b><small id="freshNote">استبعد الأسئلة اللي طلعت لكم قبل</small></span>
+          </label>
+          <label class="switch-row">
+            <input type="checkbox" id="hideOptsToggle">
+            <span class="switch" aria-hidden="true"></span>
+            <span class="switch-text"><b>إخفاء الخيارات</b><small>سؤال مباشر بلا خيارات، وتُظهرها متى شئت</small></span>
+          </label>
+          <div class="count-row" id="countRow" role="group" aria-label="عدد الأسئلة">
+            <button class="chip" data-count="0" aria-pressed="true">الكل</button>
+            <button class="chip" data-count="10" aria-pressed="false">١٠</button>
+            <button class="chip" data-count="20" aria-pressed="false">٢٠</button>
+            <button class="chip" data-count="30" aria-pressed="false">٣٠</button>
+            <button class="chip" data-count="50" aria-pressed="false">٥٠</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- شريط البدء الثابت -->
+    <div class="start-bar">
+      <div class="start-inner">
+        <p class="match"><b id="matchCount">٠</b><span id="matchLabel">سؤال مطابق</span></p>
+        <div class="start-actions">
+          <button class="btn" id="browseBtn">تصفّح البنك</button>
+          <button class="btn primary" id="quizBtn">ابدأ الاختبار</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ٢) تصفّح البنك ============ -->
+  <section class="screen" id="screen-bank">
+    <div class="wrap">
+      <div class="view-bar">
+        <button class="btn small" data-go="home"><span aria-hidden="true">→</span> الاختيارات</button>
+        <p class="view-title"><b id="bankCount"></b><span id="bankSummary"></span></p>
+      </div>
+
+      <div class="bank-tools">
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke-width="2"/><path d="M20 20l-4-4" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="search" id="searchInput" placeholder="ابحث في نص السؤال أو الخيارات" autocomplete="off">
+        </label>
+        <label class="switch-row compact">
+          <input type="checkbox" id="answersToggle" checked>
+          <span class="switch" aria-hidden="true"></span>
+          <span class="switch-text"><b>إظهار الإجابات</b></span>
+        </label>
+        <label class="switch-row compact">
+          <input type="checkbox" id="optsToggle" checked>
+          <span class="switch" aria-hidden="true"></span>
+          <span class="switch-text"><b>إظهار الخيارات</b></span>
+        </label>
+        <button class="btn small" id="reshuffleBtn" hidden>أعد الخلط</button>
+      </div>
+
+      <div class="q-list" id="bankList"></div>
+      <p class="empty" id="bankEmpty" hidden>لا توجد أسئلة مطابقة لبحثك.</p>
+      <div class="more-row"><button class="btn" id="moreBtn" hidden>عرض المزيد</button></div>
+    </div>
+  </section>
+
+  <!-- ============ ٣) الاختبار ============ -->
+  <section class="screen" id="screen-quiz">
+    <div class="wrap narrow">
+      <div class="view-bar">
+        <button class="btn small" id="quitBtn"><span aria-hidden="true">→</span> إنهاء</button>
+        <p class="view-title"><b id="quizPos"></b><span id="quizScore"></span></p>
+      </div>
+      <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+
+      <div id="quizCard"></div>
+
+      <!-- تقييم يدوي عند إخفاء الخيارات -->
+      <div class="grade-row" id="gradeRow" hidden>
+        <span>هل كانت الإجابة صحيحة؟</span>
+        <button class="btn small ok" data-grade="right">صحيحة</button>
+        <button class="btn small bad" data-grade="wrong">خاطئة</button>
+      </div>
+
+      <div class="quiz-actions">
+        <button class="btn" id="showOptsBtn" hidden>أظهر الخيارات</button>
+        <button class="btn" id="revealBtn">أظهر الإجابة</button>
+        <button class="btn primary" id="nextBtn" disabled>التالي</button>
+      </div>
+      <p class="hint">على الكمبيوتر: المفاتيح ١ و٢ و٣ و٤ للاختيار، و Enter للتالي.</p>
+    </div>
+  </section>
+
+  <!-- ============ ٤) النتيجة ============ -->
+  <section class="screen" id="screen-result">
+    <div class="wrap narrow">
+      <div class="result card">
+        <svg class="result-mark logo-bank" aria-hidden="true"><use href="#bank-mark"/></svg>
+        <h2 id="resultTitle"></h2>
+        <p class="result-score"><b id="resultScore"></b><span id="resultOf"></span></p>
+        <ul class="result-stats">
+          <li class="ok"><b id="resRight">٠</b><span>صحيحة</span></li>
+          <li class="bad"><b id="resWrong">٠</b><span>خاطئة</span></li>
+          <li><b id="resSkip">٠</b><span>أُظهرت إجابتها</span></li>
+        </ul>
+        <div class="result-actions">
+          <button class="btn primary" id="againBtn">أعد الاختبار</button>
+          <button class="btn" id="reviewBtn">راجع الأخطاء</button>
+          <button class="btn" data-go="home">الاختيارات</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- نافذة تأكيد داخل الصفحة -->
+<div class="modal" id="confirmModal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="confirmText">
+    <p id="confirmText">تنهي الاختبار وتعرض النتيجة؟</p>
+    <div class="modal-actions">
+      <button class="btn primary" id="confirmYes">نعم، أنهِ</button>
+      <button class="btn" id="confirmNo">أكمل</button>
+    </div>
+  </div>
+</div>
+
+<footer class="foot">
+  <p>بنك أثر · أسئلة المسابقات الثقافية</p>
+  <p class="foot-2">أسئلة منقّحة ومقيّمة من أثَر للألعاب، وفيها أسئلة ديوان بعد التنقيح.</p>
+</footer>
+
+<script src="../assets/athar-sound.js"></script>
+<script src="../assets/account-config.js"></script>
+<script src="../assets/athar-account.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

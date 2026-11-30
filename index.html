@@ -81,10 +81,13 @@
     <img class="logo logo-rev" src="assets/athar-mark-reversed.png" alt="" width="52" height="60">
     <span class="brand-name">أثَر للألعاب</span>
   </div>
+  <div class="top-tools">
+  <div id="accountSlot"></div>
   <div class="theme-switch" role="group" aria-label="ألوان الواجهة">
     <button class="theme-dot" data-set-theme="light" aria-label="الثيم الفاتح" aria-pressed="false"></button>
     <button class="theme-dot" data-set-theme="navy" aria-label="الثيم الكحلي" aria-pressed="false"></button>
     <button class="theme-dot" data-set-theme="blue" aria-label="ثيم أزرق أثَر" aria-pressed="false"></button>
+  </div>
   </div>
 </header>
 
@@ -96,7 +99,61 @@
     <p class="lead">ألعاب ومسابقات وبرامج ثقافية جماعية من أثَر للألعاب. اختاروا لعبتكم وجهّزوا الفرق.</p>
   </section>
 
-  <section class="games" aria-label="الألعاب">
+  <section class="games-group g-banks" aria-labelledby="banks-h">
+    <div class="group-head">
+      <h2 id="banks-h">بنوك الأسئلة</h2>
+      <p>أسئلة جاهزة للمسابقات، تتصفحونها أو تختبرون أنفسكم فيها، وكل الألعاب تسحب منها.</p>
+    </div>
+    <div class="games">
+    <!-- ديوان: بنك أسئلة مستقل بهويته -->
+    <a class="game-card" href="diwan/">
+      <div class="game-art art-diwan" aria-hidden="true">
+        <svg viewBox="8 24 114 60">
+          <path class="f" d="M60 80C46.67 70.67 30.67 67.33 12 70L12 30C30.67 27.33 46.67 30.67 60 40Z"/>
+          <path class="l" stroke-width="2" d="M60 80C73.33 70.67 89.33 67.33 108 70L108 30C89.33 27.33 73.33 30.67 60 40Z"/>
+          <path class="l" stroke-width="1.8" stroke-linecap="round" d="M60 78C69.33 64.67 82.67 58.67 100 60"/>
+          <path class="l" stroke-width="1.5" stroke-linecap="round" d="M60 78C75.33 60 90.67 51 106 51"/>
+          <path class="l" stroke-width="1.2" stroke-linecap="round" d="M60 78C81.33 55.33 98.67 43.33 112 42"/>
+          <path class="l" stroke-width=".9" stroke-linecap="round" d="M60 78C87.33 50.67 106.67 35.67 118 33"/>
+          <path class="c" stroke-width="1.6" d="M18 38C31.33 35.33 43.33 37.33 54 44M18 46C31.33 43.33 43.33 45.33 54 52M18 54C31.33 51.33 43.33 53.33 54 60"/>
+        </svg>
+      </div>
+      <div class="game-body">
+        <h2>ديوان</h2>
+        <p>بنك أسئلة المسابقات: ١١٨٨ سؤالًا في ١٣ ديوانًا، تختار الفئة والقسم والمستوى وتخلطها عشوائيًا.</p>
+        <div class="tags"><span>بنك أسئلة</span><span>اختبار</span><span>١٣ ديوانًا</span></div>
+        <span class="play">افتح البنك</span>
+      </div>
+    </a>
+
+    <!-- بنك أثر: كل الأسئلة المنقّحة والمقيّمة (وفيها أسئلة ديوان بعد التنقيح) -->
+    <a class="game-card" href="bank/">
+      <div class="game-art art-bank" aria-hidden="true">
+        <svg viewBox="0 0 120 64">
+          <rect class="f2" x="30" y="16" width="56" height="40" rx="8" transform="rotate(-8 58 36)"/>
+          <rect class="f1" x="36" y="12" width="56" height="40" rx="8" transform="rotate(5 64 32)"/>
+          <rect class="card" x="40" y="10" width="56" height="40" rx="8"/>
+          <path class="q" d="M60 24c0-4 3.5-6.5 8-6.5s8 2.6 8 6.3c0 5-8 5.2-8 10.4"/>
+          <circle class="dot" cx="68" cy="41" r="2.6"/>
+          <circle class="tr" cx="14" cy="50" r="3"/><circle class="tr" cx="22" cy="40" r="3.6"/><circle class="tr" cx="104" cy="22" r="3.2"/><circle class="tr" cx="112" cy="12" r="2.4"/>
+        </svg>
+      </div>
+      <div class="game-body">
+        <h2>بنك أثر</h2>
+        <p>آلاف الأسئلة المنقّحة والمقيّمة في ١٨ موضوعًا، الأهم أولًا، وأسئلة عشوائية ما تتكرر عليكم.</p>
+        <div class="tags"><span>بنك أسئلة</span><span>اختبار</span><span>بلا تكرار</span></div>
+        <span class="play">افتح البنك</span>
+      </div>
+    </a>
+    </div>
+  </section>
+
+  <section class="games-group g-host" aria-labelledby="host-h">
+    <div class="group-head">
+      <h2 id="host-h">ألعاب المقدّم</h2>
+      <p>المقدّم يدير اللعبة على شاشة واحدة، والفرق حوله.</p>
+    </div>
+    <div class="games">
     <!-- ترابيع -->
     <a class="game-card" href="tarabee/">
       <div class="game-art art-tarabee" aria-hidden="true">
@@ -210,6 +267,64 @@
       </div>
     </a>
 
+    <!-- معارك -->
+    <a class="game-card" href="maarek/">
+      <div class="game-art art-maarek" aria-hidden="true">
+        <svg viewBox="0 0 160 90">
+          <path class="sea" d="M0 0h160v90H0z"/>
+          <path class="land" d="M18 22c10-12 34-14 52-10s30-6 46-2 30 10 30 26-6 30-22 38-40 6-58 4-34 4-44-8-14-36-4-48z"/>
+          <path class="rg r1" d="M18 22c10-12 34-14 52-10l-6 22-26 10-22-6c-2-6-1-12 2-16z"/>
+          <path class="rg r2" d="M116 10c14 4 30 10 30 26l-24 8-12-14z"/>
+          <path class="rg r3" d="M146 36c0 16-6 30-22 38l-10-16 8-14z"/>
+          <path class="bd" d="M70 12l-6 22-26 10-22-6M116 10l-6 20 12 14 24-8M64 34l20 14 22-4 16-8M84 48l-4 30M122 44l-8 14 10 16M38 44l-6 32"/>
+          <path class="coast" d="M18 22c10-12 34-14 52-10s30-6 46-2 30 10 30 26-6 30-22 38-40 6-58 4-34 4-44-8-14-36-4-48z"/>
+          <g class="fort"><path d="M70 66V46h20v20zM68 46v-5h4v3h3v-3h4v3h3v-3h4v3h3v-3h4v5z"/><path class="door" d="M77 66v-7a3 3 0 0 1 6 0v7z"/></g>
+          <g class="flag"><path class="pole" d="M80 41V20"/><path class="cloth" d="M81 21c5-2 8 2 13 0s7-1 7-1v10s-2-1-7 1-8-2-13 0z"/></g>
+        </svg>
+      </div>
+      <div class="game-body">
+        <h2>معارك</h2>
+        <p>حملة على خريطة من ٢٠ أو ٣٠ إقليمًا بأسماء تكتبها بنفسك: عواصم وخزائن، كتائب ومدافع وأسوار، سوق يتغيّر كل أسبوع… وكل معركة تحسمها إجابات فريقك.</p>
+        <div class="tags"><span>من ٢ إلى ٦ فرق</span><span>استراتيجية وأسئلة</span><span>أسئلة من ديوان</span></div>
+        <span class="play">العب الآن</span>
+      </div>
+    </a>
+
+    <!-- على السَّوم -->
+    <a class="game-card" href="haraj/">
+      <div class="game-art art-haraj" aria-hidden="true">
+        <svg viewBox="0 0 160 90">
+          <path class="rope" d="M0 6Q80 26 160 6"/>
+          <g class="flags"><path class="f1" d="M10 8h10l-5 10z"/><path class="f2" d="M30 11h10l-5 10z"/><path class="f3" d="M50 13.5h10l-5 10z"/><path class="f4" d="M70 15h10l-5 10z"/><path class="f1" d="M90 15h10l-5 10z"/><path class="f2" d="M110 13.5h10l-5 10z"/><path class="f3" d="M130 11h10l-5 10z"/></g>
+          <path class="floor" d="M0 74H160V90H0z"/>
+          <path class="pline" d="M30 80H120"/>
+          <g class="car" transform="translate(14 32) scale(.46)">
+            <path class="body" d="M10 82Q8 64 22 60L52 56L70 28Q74 22 82 22L198 22Q208 22 212 30L224 56Q232 60 232 72L232 86Q232 92 224 92L16 92Q10 92 10 86Z"/>
+            <path class="glass" d="M60 56L75 30L116 30L116 56ZM122 30L160 30L160 56L122 56ZM166 30L202 30L214 56L166 56Z"/>
+            <circle class="wheel" cx="56" cy="92" r="19"/><circle class="rim" cx="56" cy="92" r="8"/>
+            <circle class="wheel" cx="188" cy="92" r="19"/><circle class="rim" cx="188" cy="92" r="8"/>
+          </g>
+          <g class="sold"><rect x="40" y="46" width="52" height="16" rx="4"/><text x="66" y="58" text-anchor="middle">تم البيع!</text></g>
+          <g class="gavel"><path class="stick" d="M128 52L150 30"/><rect class="head" x="116" y="50" width="24" height="11" rx="3" transform="rotate(-45 128 55)"/></g>
+          <rect class="block" x="112" y="70" width="26" height="6" rx="2"/>
+        </svg>
+      </div>
+      <div class="game-body">
+        <h2>على السَّوم</h2>
+        <p>حرّاج سيارات ثقافي: جاوب صح وادخل الحراج، سوّم على السيارات، واكشف حالتها بعد «تم البيع!»… والشريطي يزاحمكم.</p>
+        <div class="tags"><span>فرق</span><span>أسئلة ومزاد</span><span>من ٢ إلى ٦ فرق</span></div>
+        <span class="play">يلا نلعب</span>
+      </div>
+    </a>
+    </div>
+  </section>
+
+  <section class="games-group g-phones" aria-labelledby="phones-h">
+    <div class="group-head">
+      <h2 id="phones-h">ألعاب المقدّم والمشاركين</h2>
+      <p>المقدّم يدير، وكل مشارك أو فريق يلعب من جواله.</p>
+    </div>
+    <div class="games">
     <!-- مسرح جريمة -->
     <a class="game-card" href="crime/">
       <div class="game-art art-crime" aria-hidden="true">
@@ -290,56 +405,6 @@
       </div>
     </a>
 
-    <!-- معارك -->
-    <a class="game-card" href="maarek/">
-      <div class="game-art art-maarek" aria-hidden="true">
-        <svg viewBox="0 0 160 90">
-          <path class="sea" d="M0 0h160v90H0z"/>
-          <path class="land" d="M18 22c10-12 34-14 52-10s30-6 46-2 30 10 30 26-6 30-22 38-40 6-58 4-34 4-44-8-14-36-4-48z"/>
-          <path class="rg r1" d="M18 22c10-12 34-14 52-10l-6 22-26 10-22-6c-2-6-1-12 2-16z"/>
-          <path class="rg r2" d="M116 10c14 4 30 10 30 26l-24 8-12-14z"/>
-          <path class="rg r3" d="M146 36c0 16-6 30-22 38l-10-16 8-14z"/>
-          <path class="bd" d="M70 12l-6 22-26 10-22-6M116 10l-6 20 12 14 24-8M64 34l20 14 22-4 16-8M84 48l-4 30M122 44l-8 14 10 16M38 44l-6 32"/>
-          <path class="coast" d="M18 22c10-12 34-14 52-10s30-6 46-2 30 10 30 26-6 30-22 38-40 6-58 4-34 4-44-8-14-36-4-48z"/>
-          <g class="fort"><path d="M70 66V46h20v20zM68 46v-5h4v3h3v-3h4v3h3v-3h4v3h3v-3h4v5z"/><path class="door" d="M77 66v-7a3 3 0 0 1 6 0v7z"/></g>
-          <g class="flag"><path class="pole" d="M80 41V20"/><path class="cloth" d="M81 21c5-2 8 2 13 0s7-1 7-1v10s-2-1-7 1-8-2-13 0z"/></g>
-        </svg>
-      </div>
-      <div class="game-body">
-        <h2>معارك</h2>
-        <p>حملة على خريطة من ٢٠ أو ٣٠ إقليمًا بأسماء تكتبها بنفسك: عواصم وخزائن، كتائب ومدافع وأسوار، سوق يتغيّر كل أسبوع… وكل معركة تحسمها إجابات فريقك.</p>
-        <div class="tags"><span>من ٢ إلى ٦ فرق</span><span>استراتيجية وأسئلة</span><span>أسئلة من ديوان</span></div>
-        <span class="play">العب الآن</span>
-      </div>
-    </a>
-
-    <!-- على السَّوم -->
-    <a class="game-card" href="haraj/">
-      <div class="game-art art-haraj" aria-hidden="true">
-        <svg viewBox="0 0 160 90">
-          <path class="rope" d="M0 6Q80 26 160 6"/>
-          <g class="flags"><path class="f1" d="M10 8h10l-5 10z"/><path class="f2" d="M30 11h10l-5 10z"/><path class="f3" d="M50 13.5h10l-5 10z"/><path class="f4" d="M70 15h10l-5 10z"/><path class="f1" d="M90 15h10l-5 10z"/><path class="f2" d="M110 13.5h10l-5 10z"/><path class="f3" d="M130 11h10l-5 10z"/></g>
-          <path class="floor" d="M0 74H160V90H0z"/>
-          <path class="pline" d="M30 80H120"/>
-          <g class="car" transform="translate(14 32) scale(.46)">
-            <path class="body" d="M10 82Q8 64 22 60L52 56L70 28Q74 22 82 22L198 22Q208 22 212 30L224 56Q232 60 232 72L232 86Q232 92 224 92L16 92Q10 92 10 86Z"/>
-            <path class="glass" d="M60 56L75 30L116 30L116 56ZM122 30L160 30L160 56L122 56ZM166 30L202 30L214 56L166 56Z"/>
-            <circle class="wheel" cx="56" cy="92" r="19"/><circle class="rim" cx="56" cy="92" r="8"/>
-            <circle class="wheel" cx="188" cy="92" r="19"/><circle class="rim" cx="188" cy="92" r="8"/>
-          </g>
-          <g class="sold"><rect x="40" y="46" width="52" height="16" rx="4"/><text x="66" y="58" text-anchor="middle">تم البيع!</text></g>
-          <g class="gavel"><path class="stick" d="M128 52L150 30"/><rect class="head" x="116" y="50" width="24" height="11" rx="3" transform="rotate(-45 128 55)"/></g>
-          <rect class="block" x="112" y="70" width="26" height="6" rx="2"/>
-        </svg>
-      </div>
-      <div class="game-body">
-        <h2>على السَّوم</h2>
-        <p>حرّاج سيارات ثقافي: جاوب صح وادخل الحراج، سوّم على السيارات، واكشف حالتها بعد «تم البيع!»… والشريطي يزاحمكم.</p>
-        <div class="tags"><span>فرق</span><span>أسئلة ومزاد</span><span>من ٢ إلى ٦ فرق</span></div>
-        <span class="play">يلا نلعب</span>
-      </div>
-    </a>
-
     <!-- سِجَال -->
     <a class="game-card" href="segal/">
       <div class="game-art art-fazaa" aria-hidden="true">
@@ -371,30 +436,10 @@
         <span class="play">قريبًا</span>
       </div>
     </div>
-
-    <!-- ديوان: بنك الأسئلة (يبقى دائمًا آخر بطاقة، وأي لعبة جديدة تُضاف قبله) -->
-    <a class="game-card" href="diwan/">
-      <div class="game-art art-diwan" aria-hidden="true">
-        <svg viewBox="8 24 114 60">
-          <path class="f" d="M60 80C46.67 70.67 30.67 67.33 12 70L12 30C30.67 27.33 46.67 30.67 60 40Z"/>
-          <path class="l" stroke-width="2" d="M60 80C73.33 70.67 89.33 67.33 108 70L108 30C89.33 27.33 73.33 30.67 60 40Z"/>
-          <path class="l" stroke-width="1.8" stroke-linecap="round" d="M60 78C69.33 64.67 82.67 58.67 100 60"/>
-          <path class="l" stroke-width="1.5" stroke-linecap="round" d="M60 78C75.33 60 90.67 51 106 51"/>
-          <path class="l" stroke-width="1.2" stroke-linecap="round" d="M60 78C81.33 55.33 98.67 43.33 112 42"/>
-          <path class="l" stroke-width=".9" stroke-linecap="round" d="M60 78C87.33 50.67 106.67 35.67 118 33"/>
-          <path class="c" stroke-width="1.6" d="M18 38C31.33 35.33 43.33 37.33 54 44M18 46C31.33 43.33 43.33 45.33 54 52M18 54C31.33 51.33 43.33 53.33 54 60"/>
-        </svg>
-      </div>
-      <div class="game-body">
-        <h2>ديوان</h2>
-        <p>بنك أسئلة المسابقات: ١١٨٨ سؤالًا في ١٣ ديوانًا، تختار الفئة والقسم والمستوى وتخلطها عشوائيًا.</p>
-        <div class="tags"><span>بنك أسئلة</span><span>اختبار</span><span>١٣ ديوانًا</span></div>
-        <span class="play">افتح البنك</span>
-      </div>
-    </a>
+    </div>
   </section>
 
-  <!-- من أعمالنا: مشاريع أثَر غير الألعاب، شريط مستقل بعد قسم الألعاب (وبطاقة ديوان تبقى آخر بطاقة ألعاب) -->
+  <!-- من أعمالنا: مشاريع أثَر غير الألعاب، شريط مستقل بعد أقسام الألعاب -->
   <section class="works" aria-labelledby="works-h">
     <h2 id="works-h">من أعمالنا</h2>
     <a class="work-band" href="https://athargames.github.io/Al-anees/" target="_blank" rel="noopener">
@@ -424,6 +469,8 @@
 </footer>
 
 <script src="assets/athar-splash.js" defer></script>
+<script src="assets/account-config.js" defer></script>
+<script src="assets/athar-account.js" defer></script>
 <script src="home.js" defer></script>
 </body>
 </html>

@@ -8,6 +8,8 @@
   const NET = window.QadiyaNet;
   // بنك أسئلة ديوان: [الديوان، القسم، المستوى، النص، الخيارات، رقم الإجابة، العزو، الرقم]
   const DW = window.DIWAN_DATA || { diwans: [], questions: [] };
+  // الافتراضي: موضوعات بنك أثر (وإن لم يتوفر فكل الدواوين)
+  const defDw = () => { const a = DW.diwans.map((d, i) => (d.bank === 'athar' ? i : -1)).filter((i) => i >= 0); return a.length ? a : DW.diwans.map((_, i) => i); };
   const QS = (DW.questions || []).filter((q) => Array.isArray(q) && q[3] && Array.isArray(q[4]) && q[4].length >= 2);
   const LEVELS = ['سهل', 'متوسط', 'صعب'];
 
@@ -26,7 +28,7 @@
   };
   const defSettings = () => ({
     mode: 'local', count: 4, names: ORD.map((o) => `الفريق ${o}`),
-    qSource: 'diwan', dw: DW.diwans.map((_, i) => i), lv: [0, 1, 2], rounds: 3, lists: JSON.parse(JSON.stringify(DEFAULT_LISTS))
+    qSource: 'diwan', dwv: 2, dw: defDw(), lv: [0, 1, 2], rounds: 3, lists: JSON.parse(JSON.stringify(DEFAULT_LISTS))
   });
 
   // العبارات العفوية
@@ -69,9 +71,11 @@
     if (!Array.isArray(s.names)) s.names = d.names;
     while (s.names.length < 6) s.names.push(`الفريق ${ORD[s.names.length]}`);
     if (!['diwan', 'host', 'none'].includes(s.qSource)) s.qSource = 'diwan';
+    // الإصدار ٢: الفئات صارت موضوعات بنك أثر ثم دواوين ديوان، فنرجع الاختيار القديم للافتراضي
+    if (s.dwv !== 2) { s.dw = defDw(); s.dwv = 2; }
     s.dw = (Array.isArray(s.dw) ? s.dw : []).filter((i) => Number.isInteger(i) && i >= 0 && i < DW.diwans.length);
     s.lv = (Array.isArray(s.lv) ? s.lv : []).filter((i) => [0, 1, 2].includes(i));
-    if (!s.dw.length) s.dw = DW.diwans.map((_, i) => i);
+    if (!s.dw.length) s.dw = defDw();
     if (!s.lv.length) s.lv = [0, 1, 2];
     s.rounds = Math.min(6, Math.max(1, +s.rounds || 3));
     CK.forEach((k) => { if (!Array.isArray(s.lists?.[k])) s.lists[k] = [...DEFAULT_LISTS[k]]; });
@@ -135,7 +139,7 @@
   const qPool = () => QS.map((_, i) => i).filter((i) => set.dw.includes(QS[i][0]) && set.lv.includes(QS[i][2]));
   function renderQSetup() {
     const notes = {
-      diwan: 'السؤال يطلع على الشاشة من بنك ديوان، والمشرف يحكم: صح أو غلط.',
+      diwan: 'السؤال يطلع على الشاشة من بنك أثر أو ديوان، والمشرف يحكم: صح أو غلط.',
       host: 'المشرف يطرح أسئلته بنفسه، واللعبة تدير الدور والأوراق.',
       none: 'بلا أسئلة: المشرف يقرر مين ياخذ ورقة ومتى (مثلًا بعد تحدٍّ أو فقرة)، ويروح للتصويت متى ما بغى.'
     };
@@ -146,7 +150,7 @@
     el.dwChips.innerHTML = DW.diwans.map((d, i) => `<button class="pchip" data-dw="${i}" aria-pressed="${set.dw.includes(i)}">${esc(d.title)}</button>`).join('');
     el.lvChips.innerHTML = LEVELS.map((l, i) => `<button class="pchip" data-lv="${i}" aria-pressed="${set.lv.includes(i)}">${l}</button>`).join('');
     const n = qPool().length;
-    el.qCount.textContent = n ? `${num(n)} سؤالًا متاحًا` : 'ما فيه أسئلة بهذا الاختيار… اختر ديوانًا ومستوى';
+    el.qCount.textContent = n ? `${num(n)} سؤالًا متاحًا` : 'ما فيه أسئلة بهذا الاختيار… اختر موضوعًا ومستوى';
     el.qCount.classList.toggle('warn', !n);
     el.dwAll.textContent = set.dw.length === DW.diwans.length ? 'ألغِ الكل' : 'اختر الكل';
   }
