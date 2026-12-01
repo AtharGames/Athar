@@ -380,7 +380,7 @@ a.game-card:hover .art-bank svg{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both
 .art-hex svg{width:100%; height:100%;}
 .art-hex .ed.g{fill:var(--hx-g);} .art-hex .ed.o{fill:var(--hx-o);}
 .art-hex .hc polygon{fill:#fff; stroke:var(--hx-ink); stroke-width:1.5; stroke-linejoin:round; transition:stroke .3s;}
-.art-hex .hc text{fill:var(--hx-ink); font-size:9px; font-weight:700; font-family:inherit; transition:fill .3s;}
+.art-hex .hc text{fill:var(--hx-ink); font-size:9px; font-weight:700; font-family:"Baloo Bhaijaan 2","Thmanyah Sans","IBM Plex Sans Arabic",sans-serif; transition:fill .3s;}
 .art-hex .hc.g polygon{fill:var(--hx-g);} .art-hex .hc.o polygon{fill:var(--hx-o);}
 .art-hex .hc.g text,.art-hex .hc.o text{fill:#fff;}
 .art-hex .hc{transform-box:fill-box; transform-origin:center;}

@@ -402,3 +402,7 @@ main{flex:1; padding:clamp(6px,2vw,18px) clamp(12px,3vw,28px) 40px;}
   .score{gap:8px;}
   .tools .btn span{font-size:.9rem;}
 }
+
+/* ---------- خط الحروف داخل الخلايا: مدوّر ومرح (Baloo Bhaijaan 2)، وباقي الواجهة بخط أثَر ---------- */
+.c-l,.hh-in text,.q-hex b,.q-text .q-l{font-family:"Baloo Bhaijaan 2","Thmanyah Sans","IBM Plex Sans Arabic",system-ui,sans-serif; font-weight:800;}
+.c-l{font-size:50px;}
