@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="0 0 260 260" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<!-- دفّة -->
+<g transform="translate(52 54)"><circle r="20"/><circle r="6"/><path d="M0-30V30M-30 0H30M-21-21L21 21M21-21L-21 21"/></g>
+<!-- مرساة -->
+<g transform="translate(190 70)"><circle cy="-22" r="6"/><path d="M0-16V26M-12-4H12M-22 10Q-20 28 0 28Q20 28 22 10M-22 10l-5 6M-22 10l6 4M22 10l5 6M22 10l-6 4"/></g>
+<!-- مدفع -->
+<g transform="translate(64 186)"><path d="M-30-12H18Q26-12 26-6T18 0H-30Z"/><path d="M-34-14V2"/><circle cx="-8" cy="12" r="10"/><circle cx="-8" cy="12" r="3"/><path d="M-30 2L-20 12M14 2L4 12"/></g>
+<!-- موجة -->
+<g transform="translate(150 200)"><path d="M0 0Q14-18 28 0T56 0T84 0"/><path d="M10 18Q24 2 38 18T66 18"/></g>
+<!-- قذيفة ونجمة -->
+<circle cx="130" cy="126" r="7"/><path d="M226 150l3 7l7 3l-7 3l-3 7l-3-7l-7-3l7-3z"/>
+</svg>

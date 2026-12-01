@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="storm">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>الأخوان بربروسا | أثَر للألعاب</title>
+<meta name="description" content="مسابقة أساطيل بحرية: لكل فريق ٥٠ جنديًا وخزينة، جاوبوا واكسبوا النقود، واشتروا المدافع والقنابل والجواسيس، وأكثر أسطول يحافظ على جنوده يفوز. من أثَر للألعاب.">
+<meta name="theme-color" content="#1F2F2A">
+<!-- تطبيق الثيم قبل الرسم لتفادي الوميض (storm ثيم خاص باللعبة) -->
+<script>
+(function(){
+  // الافتراضي «عاصفة البحر»، واختيار اللاعب يُحفظ لهذه اللعبة وحدها
+  var t=null;
+  try{ t=localStorage.getItem('athar-barbarossa-theme'); }catch(e){}
+  if(['storm','light','navy','blue'].indexOf(t)<0){ t='storm'; }
+  document.documentElement.setAttribute('data-theme',t);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;700&family=Lalezar&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/athar.css">
+<link rel="stylesheet" href="../assets/athar-quiz.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="motion.css">
+<script src="../assets/athar-analytics.js" defer></script>
+</head>
+<body>
+
+<!-- ============ الخلفية: لوحة السماء والبحر من ملف الهوية، ونقش مائي، وموج ============ -->
+<div class="sea-bg" aria-hidden="true">
+  <div class="sea-paint"></div>
+  <div class="sea-pattern"></div>
+  <svg class="swell" viewBox="0 0 1200 120" preserveAspectRatio="none">
+    <path class="w1" d="M0 60Q75 20 150 60T300 60T450 60T600 60T750 60T900 60T1050 60T1200 60V120H0Z"/>
+    <path class="w2" d="M0 80Q100 46 200 80T400 80T600 80T800 80T1000 80T1200 80V120H0Z"/>
+  </svg>
+</div>
+
+<!-- ============ الشريط العلوي ============ -->
+<header class="topbar">
+  <a class="brand" href="../" aria-label="الرجوع إلى أثَر للألعاب">
+    <img class="logo logo-main" src="../assets/athar-mark.png" alt="" width="52" height="60">
+    <img class="logo logo-rev" src="../assets/athar-mark-reversed.png" alt="" width="52" height="60">
+    <span class="brand-text">
+      <strong>الأخوان بربروسا</strong>
+      <small>احموا جنودكم… واقصفوا الباقين</small>
+    </span>
+  </a>
+  <div class="top-tools">
+    <button class="icon-btn undo-top" id="undoBtn" aria-label="تراجع عن آخر حركة" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+      <span>تراجع</span>
+    </button>
+    <button class="icon-btn snd" id="soundBtn" aria-pressed="true" aria-label="المؤثرات الصوتية">
+      <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </button>
+    <div class="theme-switch" role="group" aria-label="ألوان الواجهة">
+      <button class="theme-dot" data-set-theme="storm" aria-label="ثيم عاصفة البحر" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="light" aria-label="الثيم الفاتح" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="navy" aria-label="الثيم الكحلي" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="blue" aria-label="ثيم أزرق أثَر" aria-pressed="false"></button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ ١) البداية والإعدادات ============ -->
+  <section class="screen active" id="screen-setup">
+    <div class="setup">
+      <div class="setup-hero">
+        <!-- صورة البطل: نقش السفينتين في العاصفة داخل الإطار المثمّن، وفوقه عنوان الفرشاة -->
+        <div class="hero" aria-hidden="true">
+          <div class="hero-frame"><div class="hero-ship"></div></div>
+          <i class="hero-flash"></i>
+        </div>
+        <h1 class="title-art"><img src="img/title.png" alt="الأخوان بربروسا" width="657" height="148"></h1>
+        <p class="lead">لكل فريق أسطول من <b>٥٠</b> جنديًا وخزينة. جاوبوا واكسبوا النقود، واشتروا السلاح، واقصفوا أساطيل الباقين… وأكثر أسطول يحافظ على جنوده هو الفائز.</p>
+      </div>
+
+      <!-- متابعة مسابقة محفوظة -->
+      <div class="card resume" id="resumeCard" hidden>
+        <div>
+          <h2>عندكم معركة ما خلصت</h2>
+          <p class="muted" id="resumeText"></p>
+        </div>
+        <div class="resume-actions">
+          <button class="btn btn-primary" id="resumeBtn">نكمّل المعركة</button>
+          <button class="btn" id="discardBtn">شيلها</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>مين بيلعب؟</h2><span class="muted">من ٢ إلى ٦ أساطيل</span></div>
+        <div class="chips c5" id="counts" role="group" aria-label="عدد الفرق"></div>
+        <div class="team-inputs" id="teamInputs"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>المعركة</h2><span class="muted">تُحفظ على الجهاز</span></div>
+        <div class="field">
+          <span>كم جولة؟</span>
+          <div class="chips c4" id="roundChips" role="group" aria-label="عدد الجولات">
+            <button class="chip" data-v="3">٣<small>على السريع</small></button>
+            <button class="chip" data-v="5">٥<small>الأصلية</small></button>
+            <button class="chip" data-v="8">٨<small>لأهل النفَس الطويل</small></button>
+            <button class="chip" data-v="0">مفتوحة<small>لين يقول المقدّم خلاص</small></button>
+          </div>
+        </div>
+        <div class="field">
+          <span>اللي يغلط في السؤال…</span>
+          <div class="chips c2" id="strictChips" role="group" aria-label="الهجوم بعد الغلط">
+            <button class="chip" data-v="0">يهاجم عادي<small>بس ما ياخذ نقود</small></button>
+            <button class="chip" data-v="1">ما يهاجم<small>يشتري فقط وينتظر دوره</small></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>الأسئلة</h2><span class="muted">جواب صح = <span class="ltr">+10,000</span></span></div>
+        <div id="quizBox"></div>
+      </div>
+
+      <details class="card rules">
+        <summary>كيف نلعب؟ (باختصار)</summary>
+        <ul>
+          <li>كل أسطول يبدأ بـ<strong>٥٠ جنديًا</strong> و<strong>٢٠ ألف</strong> في الخزينة.</li>
+          <li>الفريق صاحب الدور يجاوب سؤاله: <strong>صح</strong> = ١٠ آلاف للخزينة.</li>
+          <li>بعد السؤال يفتح السوق: اشتروا الكروت، واستخدموا سلاحكم على أي أسطول.</li>
+          <li><b>مدفع</b> (١٥ ألف): يقتل ٨، ويُستعمل مرة كل جولة. <b>قنبلة يدوية</b> (٥ آلاف): تقتل ٤، مرة واحدة.</li>
+          <li><b>مضاد قذائف</b> (٧ آلاف): يصد قذيفة مدفع واحدة. <b>تدريع الجنود</b> (٢٠ ألف): يصد كل القنابل اليدوية طوال المسابقة.</li>
+          <li><b>تعطيل أسطول</b> (١٢ ألف): يمنع فريقًا من استخدام أسلحته جولة كاملة. <b>جاسوس</b> (١٨ ألف): يسحب ١٠ من جنودهم لجيشكم.</li>
+          <li><b>كرت المضاعفة</b>: قذيفة المدفع تصير ١٦ وما تنصد، بشرط تفوزون بسؤال «أسرع جواب» ضد الفريق المستهدف. لو خسرتم راحت القذيفة.</li>
+          <li>الأسطول اللي يخلص جنوده يغرق ويطلع. وفيه زر <strong>تراجع</strong> لأي غلطة، وتعديل يدوي من بطاقة الأسطول.</li>
+        </ul>
+      </details>
+
+      <button class="btn btn-primary btn-big" id="startBtn">ارفعوا الأشرعة!</button>
+      <a class="home-link" href="../">← كل ألعاب أثَر</a>
+    </div>
+  </section>
+
+  <!-- ============ ٢) اللعب ============ -->
+  <section class="screen" id="screen-game">
+    <div class="game">
+      <div class="bar">
+        <div class="pill" id="roundPill"></div>
+        <div class="turn-banner" id="turnBanner" aria-live="polite"></div>
+        <button class="btn btn-ghost btn-sm" id="endBtn">إنهاء</button>
+      </div>
+
+      <!-- الأساطيل -->
+      <div class="fleets" id="fleets"></div>
+
+      <!-- سطح القيادة: السوق والترسانة -->
+      <div class="deck" id="deck">
+        <div class="deck-head">
+          <h2 id="deckTitle"></h2>
+          <span class="purse" id="deckPurse"></span>
+        </div>
+        <div class="hand" id="hand" role="list"></div>
+        <div class="deck-foot">
+          <p class="muted hint" id="deckHint"></p>
+          <button class="btn btn-primary" id="nextBtn">خلّصنا، اللي بعده</button>
+        </div>
+        <!-- قبل السؤال -->
+        <div class="ask-veil" id="askVeil" hidden>
+          <div class="ask-card">
+            <p class="kicker" id="askKicker"></p>
+            <h2 id="askName"></h2>
+            <button class="btn btn-primary btn-big" id="askBtn">اعرض السؤال</button>
+            <button class="link-btn" id="skipAsk">تجاوز الدور</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- شريط اختيار الهدف -->
+      <div class="aim-bar" id="aimBar" hidden>
+        <img id="aimIcon" alt="">
+        <strong id="aimText"></strong>
+        <button class="btn btn-sm" id="aimCancel">لا، هوّنت</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ٣) الفوز ============ -->
+  <section class="screen" id="screen-victory">
+    <canvas id="confetti" aria-hidden="true"></canvas>
+    <div class="victory">
+      <div class="win-ship" id="winShip" aria-hidden="true"></div>
+      <p class="kicker" id="victoryKicker"></p>
+      <h1 id="winnerName"></h1>
+      <p class="lead" id="winnerText"></p>
+      <ol class="final" id="finalBoard"></ol>
+      <div class="victory-actions">
+        <button class="btn btn-primary btn-big" id="againBtn">نعيدها؟</button>
+        <button class="btn" id="resetBtn">نغيّر الفرق</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ سؤال أسرع جواب (كرت المضاعفة) ============ -->
+<div class="modal" id="duel" hidden>
+  <div class="modal-card duel-card" role="dialog" aria-modal="true" aria-labelledby="duelTitle">
+    <p class="kicker">كرت المضاعفة · أسرع جواب</p>
+    <h3 id="duelTitle"></h3>
+    <div class="duel-q" id="duelQ"></div>
+    <p class="muted" id="duelNote">مين جاوب صح أول؟</p>
+    <div class="duel-actions" id="duelActions"></div>
+    <button class="link-btn" id="duelSwap">بدّل السؤال</button>
+  </div>
+</div>
+
+<!-- ============ تعديل الأسطول ============ -->
+<div class="modal" id="editModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <h3 id="editTitle">تعديل الأسطول</h3>
+    <label class="field"><span>اسم الفريق</span><input id="editName" maxlength="24"></label>
+    <div class="two">
+      <label class="field"><span>الجنود</span><input id="editMen" type="number" inputmode="numeric" min="0" max="200"></label>
+      <label class="field"><span>الخزينة</span><input id="editGold" type="number" inputmode="numeric" step="1000" min="0"></label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="editSave">حفظ</button>
+      <button class="btn" id="editCancel">لا، هوّنت</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ تأكيد ============ -->
+<div class="modal" id="confirm" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h3 id="confirmTitle"></h3>
+    <p id="confirmText"></p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="confirmYes"></button>
+      <button class="btn" id="confirmNo"></button>
+    </div>
+  </div>
+</div>
+
+<!-- حافة الفرشاة الخشنة للافتات -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="brushEdge" x="-5%" y="-30%" width="110%" height="160%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.012 0.09" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="34" xChannelSelector="R" yChannelSelector="G"/>
+</filter></svg>
+
+<!-- رسالة سريعة -->
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="../assets/athar-sound.js" defer></script>
+<script src="../bank/data.js" defer></script>
+<script src="../diwan/data.js" defer></script>
+<script src="../assets/account-config.js" defer></script>
+<script src="../assets/athar-account.js" defer></script>
+<script src="../assets/athar-banks.js" defer></script>
+<script src="../assets/athar-quiz.js" defer></script>
+<script src="motion.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
