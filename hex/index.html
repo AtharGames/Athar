@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="hive">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>حروف | أثَر للألعاب</title>
+<meta name="description" content="حروف: خلية من ٢٥ حرفًا، كل خلية سؤال جوابه يبدأ بحرفها. الأخضر يربط من فوق لتحت والبرتقالي من اليمين لليسار. مع جرس أثَر من الجوالات وأسئلة من البنوك. من أثَر للألعاب.">
+<meta name="theme-color" content="#0B1030">
+<!-- تطبيق الثيم قبل الرسم لتفادي الوميض (hive ثيم خاص باللعبة وهو الافتراضي) -->
+<script>
+(function(){
+  var t=null;
+  try{ t=localStorage.getItem('athar-hex-theme'); }catch(e){}
+  if(['hive','light','navy','blue'].indexOf(t)<0){ t='hive'; }
+  document.documentElement.setAttribute('data-theme',t);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/athar.css">
+<link rel="stylesheet" href="../assets/athar-quiz.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="motion.css">
+<script src="../assets/athar-analytics.js" defer></script>
+</head>
+<body>
+
+<!-- ============ خلفية الاستوديو: إضاءة مسرح ونقش مائي من سداسيات وحروف ============ -->
+<div class="hive-bg" aria-hidden="true">
+  <div class="hive-light"></div>
+  <div class="hive-pattern"></div>
+  <div class="hive-floor"></div>
+</div>
+
+<!-- ============ الشريط العلوي ============ -->
+<header class="topbar">
+  <a class="brand" href="../" aria-label="الرجوع إلى أثَر للألعاب">
+    <img class="logo logo-main" src="../assets/athar-mark.png" alt="" width="52" height="60">
+    <img class="logo logo-rev" src="../assets/athar-mark-reversed.png" alt="" width="52" height="60">
+    <span class="brand-text">
+      <strong>حروف</strong>
+      <small id="brandSub">مع أثَر</small>
+    </span>
+  </a>
+  <div class="top-tools">
+    <button class="bell-chip" id="bellChip" hidden aria-label="غرفة الجرس">
+      <i class="dot" id="bellDot"></i><span id="bellChipText">الجرس</span>
+    </button>
+    <button class="icon-btn snd" id="soundBtn" aria-pressed="true" aria-label="المؤثرات الصوتية">
+      <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </button>
+    <div class="theme-switch" role="group" aria-label="ألوان الواجهة">
+      <button class="theme-dot" data-set-theme="hive" aria-label="ثيم ليل الخلية" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="light" aria-label="الثيم الفاتح" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="navy" aria-label="الثيم الكحلي" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="blue" aria-label="ثيم أزرق أثَر" aria-pressed="false"></button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ ١) البداية والإعدادات ============ -->
+  <section class="screen active" id="screen-setup">
+    <div class="setup">
+      <div class="hero">
+        <!-- صورة البطل: عنقود خلايا ينقلب على حروف -->
+        <svg class="hero-hive" id="heroHive" viewBox="-130 -118 260 236" aria-hidden="true"></svg>
+        <h1 class="title" id="titleBig">
+          <span class="t-main">حروف</span>
+          <span class="t-with">مع</span>
+          <span class="t-name" id="titleName">أثَر</span>
+        </h1>
+        <p class="lead">خلية من ٢٥ حرفًا، وكل خلية سؤال جوابه يبدأ بحرفها. اكسب الخلايا، واربط ضلعيك قبل خصمك.</p>
+      </div>
+
+      <div class="resume" id="resumeCard" hidden>
+        <div><b>عندكم مباراة ما خلصت</b><small id="resumeText"></small></div>
+        <button class="btn btn-primary btn-sm" id="resumeBtn">كمّلوها</button>
+        <button class="btn btn-ghost btn-sm" id="resumeDrop">ابدأوا من جديد</button>
+      </div>
+
+      <div class="panel" data-step="1">
+        <h2><span class="step">١</span> عنوان البرنامج</h2>
+        <label class="name-field">
+          <span class="nf-pre">حروف مع</span>
+          <input id="nameIn" type="text" maxlength="22" autocomplete="off" placeholder="اكتب الاسم" aria-label="الاسم الذي يظهر بعد «حروف مع»">
+        </label>
+        <p class="hint">يظهر العنوان بالاسم اللي تكتبه في كل الشاشات، مثل: حروف مع أثَر، حروف مع الشباب.</p>
+      </div>
+
+      <div class="panel" data-step="2">
+        <h2><span class="step">٢</span> الفريقان</h2>
+        <div class="teams-set" id="teamsSet"></div>
+      </div>
+
+      <div class="panel" data-step="3">
+        <h2><span class="step">٣</span> المباراة</h2>
+        <span class="lbl">الفوز بـ</span>
+        <div class="chips c3" id="roundsChips" role="group" aria-label="عدد الجولات">
+          <button class="chip" data-rounds="1" aria-pressed="false">جولة واحدة<small>من يربط أول يفوز</small></button>
+          <button class="chip" data-rounds="2" aria-pressed="true">أفضل من ٣<small>جولتين تكفي</small></button>
+          <button class="chip" data-rounds="3" aria-pressed="false">أفضل من ٥<small>ثلاث جولات</small></button>
+        </div>
+        <span class="lbl">وقت الإجابة بعد الضغط</span>
+        <div class="chips c4" id="timeChips" role="group" aria-label="وقت الإجابة">
+          <button class="chip" data-time="0" aria-pressed="false">بدون</button>
+          <button class="chip" data-time="5" aria-pressed="false">٥ ث</button>
+          <button class="chip" data-time="10" aria-pressed="true">١٠ ث</button>
+          <button class="chip" data-time="15" aria-pressed="false">١٥ ث</button>
+        </div>
+        <span class="lbl">من يختار الخلية التالية؟</span>
+        <div class="chips c2" id="pickChips" role="group" aria-label="من يختار الخلية">
+          <button class="chip" data-pick="winner" aria-pressed="true">اللي جاوب صح<small>مثل البرنامج الأصلي</small></button>
+          <button class="chip" data-pick="host" aria-pressed="false">المقدّم<small>يختار بنفسه</small></button>
+        </div>
+      </div>
+
+      <div class="panel" data-step="4">
+        <h2><span class="step">٤</span> الأسئلة</h2>
+        <div id="quizSetup"></div>
+        <p class="hint" id="quizHint">من البنوك: سؤال جوابه يبدأ بحرف الخلية، يظهر لك على الشاشة مع الإجابة.</p>
+      </div>
+
+      <div class="panel" data-step="5">
+        <h2><span class="step">٥</span> الجرس <small class="opt">اختياري</small></h2>
+        <div class="chips c2" id="bellChips" role="group" aria-label="الجرس">
+          <button class="chip" data-bell="off" aria-pressed="true">بدون جرس<small>المقدّم يحكم من يرفع يده أول</small></button>
+          <button class="chip" data-bell="on" aria-pressed="false">جرس أثَر<small>كل مشارك يضغط من جواله</small></button>
+        </div>
+        <div class="bell-box" id="bellBox" hidden></div>
+      </div>
+
+      <button class="btn btn-primary btn-big go" id="startBtn">
+        <span>ابدأ اللعب</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ ٢) اللعب ============ -->
+  <section class="screen" id="screen-game">
+    <div class="game">
+      <div class="g-head">
+        <h2 class="g-title"><span class="t-main">حروف</span> <span class="t-with">مع</span> <span class="t-name" id="gName">أثَر</span></h2>
+        <div class="g-meta">
+          <span class="pill" id="roundPill">الجولة ١</span>
+          <span class="pill picker" id="pickerPill" hidden></span>
+        </div>
+      </div>
+
+      <div class="g-body">
+        <aside class="score" id="scoreBox" aria-label="نتائج الجولات"></aside>
+        <div class="board-wrap" id="boardWrap">
+          <svg class="board" id="board" role="grid" aria-label="لوحة الحروف"></svg>
+          <p class="board-hint" id="boardHint">اختر خلية للسؤال</p>
+        </div>
+        <aside class="tools">
+          <button class="btn tool" id="undoBtn" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14l-5-5 5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>تراجع</span>
+          </button>
+          <button class="btn tool" id="shuffleBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg><span>خلط الحروف</span>
+          </button>
+          <button class="btn tool" id="bellBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></svg><span>الجرس</span>
+          </button>
+          <button class="btn tool ghost" id="endBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>إنهاء</span>
+          </button>
+          <p class="keys">اختصارات: <kbd>١</kbd> <kbd>٢</kbd> صح للفريق، <kbd>X</kbd> غلط، <kbd>N</kbd> سؤال ثاني، <kbd>Esc</kbd> إغلاق</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ٣) الفوز ============ -->
+  <section class="screen" id="screen-win">
+    <div class="win">
+      <svg class="win-hive" id="winHive" viewBox="-130 -118 260 236" aria-hidden="true"></svg>
+      <p class="win-kicker" id="winKicker">بطل حروف مع أثَر</p>
+      <h2 class="win-name" id="winName">الأخضر</h2>
+      <p class="win-score" id="winScore"></p>
+      <div class="win-actions">
+        <button class="btn btn-primary btn-big" id="againBtn">مباراة جديدة بنفس الإعدادات</button>
+        <button class="btn btn-big" id="setupBtn">غيّر الإعدادات</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ نافذة السؤال: الخلية تطير وتصير بطاقة ============ -->
+<div class="qmodal" id="qModal" hidden>
+  <div class="q-card" id="qCard" role="dialog" aria-modal="true" aria-labelledby="qText">
+    <div class="q-top">
+      <div class="q-hex" id="qHex" aria-hidden="true">
+        <svg viewBox="-55 -55 110 110"><polygon class="qh-shape" points="0,-50 43.3,-25 43.3,25 0,50 -43.3,25 -43.3,-25"/></svg>
+        <b id="qLetter">م</b>
+      </div>
+      <div class="q-info">
+        <span class="q-kicker" id="qKicker">حرف الميم</span>
+        <span class="q-cat" id="qCat"></span>
+      </div>
+      <button class="icon-btn q-close" id="qClose" aria-label="إغلاق السؤال">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <p class="q-text" id="qText"></p>
+    <div class="q-answer" id="qAnswer" hidden><span>الإجابة</span><b id="qAnsText"></b></div>
+
+    <!-- حالة الجرس -->
+    <div class="q-buzz" id="qBuzz" data-state="off">
+      <div class="qb-open"><span class="qb-ring"></span><b>الجرس مفتوح</b><small id="qbOpenSub">للفريقين</small></div>
+      <div class="qb-who" id="qbWho">
+        <span class="qb-team" id="qbTeam"></span>
+        <b class="qb-name" id="qbName"></b>
+        <small id="qbTime"></small>
+      </div>
+      <div class="q-timer" id="qTimer" hidden>
+        <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="tt-bg" cx="22" cy="22" r="19"/><circle class="tt-fg" id="ttFg" cx="22" cy="22" r="19"/></svg>
+        <b id="ttNum">١٠</b>
+      </div>
+    </div>
+
+    <div class="q-actions" id="qActions"></div>
+    <div class="q-sub">
+      <button class="btn btn-sm btn-ghost" id="qReveal">أظهر الإجابة</button>
+      <button class="btn btn-sm btn-ghost" id="qSwap">سؤال ثاني <kbd>N</kbd></button>
+      <button class="btn btn-sm btn-ghost" id="qTimerBtn" hidden>شغّل الوقت</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ نافذة خلية مكسوبة: مسح أو تبديل ============ -->
+<div class="modal" id="cellMenu" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+    <h3 id="cmTitle">خلية الحرف</h3>
+    <p id="cmText">وش تبي تسوي فيها؟</p>
+    <div class="modal-actions col" id="cmActions"></div>
+  </div>
+</div>
+
+<!-- ============ غرفة الجرس أثناء اللعب ============ -->
+<div class="modal" id="bellModal" hidden>
+  <div class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="bmTitle">
+    <h3 id="bmTitle">جرس أثَر</h3>
+    <div class="bell-box" id="bellBox2"></div>
+    <div class="modal-actions"><button class="btn btn-primary" id="bmClose">تم</button></div>
+  </div>
+</div>
+
+<!-- ============ نافذة التأكيد ============ -->
+<div class="modal" id="confirm" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h3 id="confirmTitle"></h3>
+    <p id="confirmText"></p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="confirmYes"></button>
+      <button class="btn" id="confirmNo">لا، هوّنت</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<canvas class="fx" id="fx" aria-hidden="true"></canvas>
+
+<script src="../assets/athar-sound.js" defer></script>
+<script src="../bank/data.js" defer></script>
+<script src="../diwan/data.js" defer></script>
+<script src="../assets/account-config.js" defer></script>
+<script src="../assets/athar-account.js" defer></script>
+<script src="../assets/athar-banks.js" defer></script>
+<script src="../assets/athar-quiz.js" defer></script>
+<script src="../buzzer/firebase-config.js" defer></script>
+<script src="../buzzer/net.js" defer></script>
+<script src="../buzzer/lib/qrcode.js" defer></script>
+<script src="motion.js" defer></script>
+<script src="bell.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

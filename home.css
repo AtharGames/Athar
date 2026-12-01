@@ -372,3 +372,16 @@ a.game-card:hover .art-mines .spark{animation:minesSpark .3s steps(2) infinite;}
 .art-bank .tr{fill:#BFE3FC;}
 a.game-card:hover .art-bank svg{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
 @media (max-width:560px){ .top-tools .acc-n{display:none;} .top-tools .acc-btn{padding:4px;} }
+
+/* حروف: لوحة خلايا ليلية، والخلايا تنقلب عند المرور */
+.art-hex{background:radial-gradient(120% 90% at 50% 0%,#2A2F7A,#0B1030);}
+.art-hex svg{width:100%; height:100%;}
+.art-hex .ed.g{fill:#1FA971; opacity:.9;} .art-hex .ed.o{fill:#E59A1C; opacity:.9;}
+.art-hex .hc polygon{fill:#FFF8EA; stroke:#151B48; stroke-width:.8;}
+.art-hex .hc text{fill:#151B48; font-size:9px; font-weight:700; font-family:inherit;}
+.art-hex .hc.g polygon{fill:#1FA971;} .art-hex .hc.o polygon{fill:#E59A1C;}
+.art-hex .hc.g text,.art-hex .hc.o text{fill:#fff;}
+.art-hex .hc{transform-box:fill-box; transform-origin:center;}
+a.game-card:hover .art-hex .hc{animation:hexFlip .6s cubic-bezier(.16,1,.3,1) both; animation-delay:calc(var(--k) * 22ms);}
+@keyframes hexFlip{0%{transform:none;} 45%{transform:scaleX(.05);} 80%{transform:scaleX(1.1);} 100%{transform:none;}}
+@media (prefers-reduced-motion: reduce){a.game-card:hover .art-hex .hc{animation:none;}}

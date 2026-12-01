@@ -70,12 +70,14 @@ window.AtharQuiz = (() => {
   const freeCount = (s) => CATS.filter((c) => s.cats.includes(c.id)).reduce((n, c) => { const u = usedSet(c.id); return n + c.q.filter((x, i) => s.levels.includes(x[2]) && !u.has(x[7] != null ? x[7] : i)).length; }, 0);
 
   // ---------- سحب سؤال عشوائي بلا تكرار ----------
-  function next(s) {
+  // opt.filter(سؤال خام) اختياري: يحصر السحب في أسئلة معيّنة (مثل جواب يبدأ بحرف)، وإذا ما بقي شي يرجّع null
+  function next(s, opt = {}) {
     const lv = s && s.levels && s.levels.length ? s.levels : [0, 1, 2];
     const ids = s && s.cats && s.cats.length ? s.cats : CATS.map((c) => c.id);
-    const elig = (c, l) => c.q.map((x, i) => (l.includes(x[2]) ? i : -1)).filter((i) => i >= 0);
+    const f = typeof opt.filter === 'function' ? opt.filter : null;
+    const elig = (c, l) => c.q.map((x, i) => (l.includes(x[2]) && (!f || f(x)) ? i : -1)).filter((i) => i >= 0);
     let list = CATS.filter((c) => ids.includes(c.id)).map((c) => ({ c, idx: elig(c, lv) })).filter((x) => x.idx.length);
-    if (!list.length) list = CATS.map((c) => ({ c, idx: elig(c, [0, 1, 2]) })).filter((x) => x.idx.length);
+    if (!list.length && !f) list = CATS.map((c) => ({ c, idx: elig(c, [0, 1, 2]) })).filter((x) => x.idx.length);
     if (!list.length) return null;
     const total = list.reduce((n, x) => n + x.idx.length, 0);
     let r = Math.random() * total, sel = list[0];
@@ -89,7 +91,7 @@ window.AtharQuiz = (() => {
     markUsed(cat, qid(i));
     const [, , level, q, opts, right, cite] = sel.c.q[i];
     const order = shuffle(opts.map((_, k) => k));
-    return { q, opts: order.map((k) => opts[k]), correct: order.indexOf(right), cat: `${sel.c.short} · ${LEVELS[level] || ''}`, cite: sel.c.bank === 'diwan' ? cite : '', bank: sel.c.bank };
+    return { q, answer: opts[right], opts: order.map((k) => opts[k]), correct: order.indexOf(right), cat: `${sel.c.short} · ${LEVELS[level] || ''}`, cite: sel.c.bank === 'diwan' ? cite : '', bank: sel.c.bank };
   }
 
   // =========================================================

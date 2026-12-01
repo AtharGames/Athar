@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <!-- نقش «حروف»: سداسيات خطية وحروف متفرقة (يُطبَّق كقناع بلون النص) -->
+  <g fill="none" stroke="#000" stroke-width="3" stroke-linejoin="round">
+    <path d="M40 14l22 12.7v25.4L40 64.8 18 52.1V26.7z"/>
+    <path d="M172 30l16 9.2v18.5l-16 9.3-16-9.3V39.2z"/>
+    <path d="M100 118l26 15v30l-26 15-26-15v-30z"/>
+    <path d="M206 150l14 8v16l-14 8-14-8v-16z"/>
+    <path d="M36 168l18 10.4v20.8L36 209.6 18 199.2v-20.8z"/>
+    <path d="M150 196l11 6.4v12.8l-11 6.3-11-6.3v-12.8z"/>
+  </g>
+  <g fill="#000" font-family="Tahoma, Arial, sans-serif" font-weight="700" text-anchor="middle">
+    <text x="40" y="50" font-size="24">ح</text>
+    <text x="100" y="158" font-size="30">م</text>
+    <text x="36" y="200" font-size="18">ع</text>
+    <text x="210" y="98" font-size="20">ق</text>
+    <text x="120" y="56" font-size="16">ب</text>
+  </g>
+</svg>
