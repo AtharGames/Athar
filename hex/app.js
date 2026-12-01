@@ -47,8 +47,8 @@
 
   // ---------- الفرق ----------
   const COLORS = [
-    { c: '#1FA971', n: 'الأخضر' }, { c: '#E59A1C', n: 'البرتقالي' }, { c: '#E8554E', n: 'الأحمر' },
-    { c: '#8257E5', n: 'البنفسجي' }, { c: '#E0559B', n: 'الوردي' }, { c: '#0FA3B1', n: 'الفيروزي' }
+    { c: '#2FB51D', n: 'الأخضر' }, { c: '#FF7A1F', n: 'البرتقالي' }, { c: '#F23B4E', n: 'الأحمر' },
+    { c: '#2F7BFF', n: 'الأزرق' }, { c: '#FF4FA3', n: 'الوردي' }, { c: '#00B8C8', n: 'الفيروزي' }
   ];
   const colorName = (c) => (COLORS.find((x) => x.c === c) || {}).n || '';
   // لام الجر مع الاسم: «للأخضر» و«لـفريق النور»
@@ -57,7 +57,10 @@
 
   // ---------- الإعدادات والحالة ----------
   const CFG_KEY = 'athar-hex-cfg', GAME_KEY = 'athar-hex-game';
-  const cfg = Object.assign({ name: '', teams: [{ name: 'الأخضر', color: '#1FA971' }, { name: 'البرتقالي', color: '#E59A1C' }], rounds: 2, time: 10, pick: 'winner', bell: 'off' }, store.get(CFG_KEY, {}) || {});
+  const cfg = Object.assign({ name: '', teams: [{ name: 'الأخضر', color: '#2FB51D' }, { name: 'البرتقالي', color: '#FF7A1F' }], rounds: 2, time: 10, pick: 'winner', bell: 'off' }, store.get(CFG_KEY, {}) || {});
+  // ألوان النسخة الأولى تتحوّل للألوان الزاهية
+  const OLD = {"#1FA971": "#2FB51D", "#E59A1C": "#FF7A1F", "#E8554E": "#F23B4E", "#8257E5": "#2F7BFF", "#E0559B": "#FF4FA3", "#0FA3B1": "#00B8C8"};
+  cfg.teams.forEach((t) => { if (OLD[t.color]) { if (t.name === 'البنفسجي') t.name = 'الأزرق'; t.color = OLD[t.color]; } });
   const saveCfg = () => store.set(CFG_KEY, cfg);
   const titleName = () => (cfg.name || '').trim() || 'أثَر';
   let G = null; // المباراة الحالية

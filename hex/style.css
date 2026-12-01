@@ -7,51 +7,52 @@
 
 /* ---------- ثيم خاص: «ليل الخلية» (الافتراضي) ---------- */
 [data-theme="hive"]{
-  --bg:#0B1030;
+  --bg:#6535A8;
   --bg-paint:
-    radial-gradient(620px 420px at 50% -6%, rgba(255,226,160,.20), transparent 66%),
-    radial-gradient(700px 520px at 102% 40%, rgba(92,194,245,.12), transparent 60%),
-    radial-gradient(700px 520px at -4% 80%, rgba(130,87,229,.16), transparent 60%),
-    #0B1030;
-  --text:#F5F3FF;
-  --text-2:#BAC0E8;
-  --accent:#FFD166;
-  --accent-hover:#FFE09A;
-  --on-accent:#1A1406;
-  --hl:#5CC2F5;
-  --hl-2:#BFE3FC;
-  --surface:rgba(255,255,255,.06);
-  --surface-2:rgba(255,255,255,.12);
-  --solid:#151B48;
-  --line:rgba(220,225,255,.15);
-  --cell:rgba(255,255,255,.08);
-  --cell-label:rgba(186,192,232,.5);
-  --shadow:0 12px 34px rgba(0,0,0,.45);
-  --scrim:rgba(4,6,22,.74);
+    radial-gradient(620px 420px at 50% -6%, rgba(255,214,10,.22), transparent 66%),
+    radial-gradient(700px 520px at 102% 40%, rgba(255,122,31,.20), transparent 60%),
+    radial-gradient(700px 520px at -4% 80%, rgba(47,181,29,.20), transparent 60%),
+    #6535A8;
+  --text:#FFFFFF;
+  --text-2:#E6D9FB;
+  --accent:#FFD60A;
+  --accent-hover:#FFE45C;
+  --on-accent:#3A1A6E;
+  --hl:#FFD60A;
+  --hl-2:#FFE45C;
+  --surface:rgba(255,255,255,.10);
+  --surface-2:rgba(255,255,255,.18);
+  --solid:#4E2590;
+  --line:rgba(255,255,255,.24);
+  --cell:rgba(255,255,255,.12);
+  --cell-label:rgba(230,217,251,.6);
+  --shadow:0 12px 34px rgba(30,8,70,.45);
+  --scrim:rgba(34,10,78,.8);
 }
 [data-theme="hive"] .logo-main{display:none;}
 [data-theme="hive"] .logo-rev{display:block;}
-.theme-dot[data-set-theme="hive"]{background:radial-gradient(circle at 50% 30%,#FFD166 0 22%,transparent 24%),linear-gradient(135deg,#0B1030,#2A2F7A);}
+.theme-dot[data-set-theme="hive"]{background:conic-gradient(#2FB51D 0 25%,#FF7A1F 0 50%,#2FB51D 0 75%,#FF7A1F 0);box-shadow:inset 0 0 0 5px #6535A8;}
+[data-theme="hive"] .t-main{text-shadow:0 4px 0 #E8334A;}
 
 /* ---------- ألوان اللعبة لكل ثيم ---------- */
 :root,[data-theme="light"]{
-  --gold:#F5A50B; --gold-dk:#B9780A; --sel:#1E9BE0; --bad:#E8554E;
-  --hx-cell:#FFFFFF; --hx-letter:#0A2463; --hx-edge:rgba(10,36,99,.18); --frame:#0A2463;
+  --gold:#F5A50B; --gold-dk:#B9780A; --sel:#1E6FE0; --bad:#F23B4E;
+  --hx-cell:#FFFFFF; --hx-letter:#0A2463; --hx-edge:#0A2463; --frame:#0A2463;
   --pat:.05; --light:rgba(92,194,245,.18);
 }
 [data-theme="hive"]{
-  --gold:#FFD166; --gold-dk:#C9962E; --sel:#5CC2F5; --bad:#F06A64;
-  --hx-cell:#FFF8EA; --hx-letter:#151B48; --hx-edge:rgba(21,27,72,.22); --frame:#070A22;
-  --pat:.05; --light:rgba(255,226,160,.22);
+  --gold:#FFD60A; --gold-dk:#C99A00; --sel:#22D3FF; --bad:#FF4D5E;
+  --hx-cell:#FFFFFF; --hx-letter:#5B2E9E; --hx-edge:#5B2E9E; --frame:#3A1A6E;
+  --pat:.07; --light:rgba(255,255,255,.16);
 }
 [data-theme="navy"]{
-  --gold:#FFD166; --gold-dk:#C9962E; --sel:#8FD0FA; --bad:#F06A64;
-  --hx-cell:#F3F8FF; --hx-letter:#0A2463; --hx-edge:rgba(10,36,99,.2); --frame:#061743;
+  --gold:#FFD60A; --gold-dk:#C99A00; --sel:#5CC2F5; --bad:#FF4D5E;
+  --hx-cell:#FFFFFF; --hx-letter:#0A2463; --hx-edge:#0A2463; --frame:#061743;
   --pat:.06; --light:rgba(143,208,250,.18);
 }
 [data-theme="blue"]{
-  --gold:#FFD166; --gold-dk:#C9962E; --sel:#0A2463; --bad:#E8554E;
-  --hx-cell:#FFFFFF; --hx-letter:#0A2463; --hx-edge:rgba(10,36,99,.2); --frame:#0F4FB0;
+  --gold:#FFD60A; --gold-dk:#C99A00; --sel:#0A2463; --bad:#F23B4E;
+  --hx-cell:#FFFFFF; --hx-letter:#1547A8; --hx-edge:#1547A8; --frame:#0F4FB0;
   --pat:.08; --light:rgba(255,255,255,.2);
 }
 
@@ -142,7 +143,7 @@ main{flex:1; padding:clamp(6px,2vw,18px) clamp(12px,3vw,28px) 40px;}
 .hero{text-align:center; padding-top:4px;}
 .hero-hive{width:clamp(130px,30vw,180px); height:auto; display:block; margin:0 auto 4px; filter:drop-shadow(0 14px 30px rgba(0,0,0,.35));}
 .hh-in{transform-origin:0 0;}
-.hh-in polygon{fill:var(--hc); stroke:var(--hx-edge); stroke-width:3; transition:fill .2s;}
+.hh-in polygon{fill:var(--hc); stroke:var(--hx-edge); stroke-width:5; stroke-linejoin:round; transition:fill .2s;}
 .hh-in text{fill:var(--hx-letter); font-size:40px; font-weight:700; font-family:inherit;}
 .hh-in[style*="--hc:#"] text,.hh-in[style*="--hc: #"] text{fill:#fff;}
 .hh:first-child .hh-in text{fill:#1A1406;}
@@ -275,17 +276,17 @@ main{flex:1; padding:clamp(6px,2vw,18px) clamp(12px,3vw,28px) 40px;}
 .board{width:100%; max-width:860px; height:auto; max-height:calc(100dvh - 250px); min-height:260px; display:block; direction:ltr; filter:drop-shadow(0 22px 40px rgba(0,0,0,.35)); user-select:none; -webkit-user-select:none;}
 @media (max-width:999px){.board{max-height:none;}}
 .board .e{fill:var(--tc);}
-.board .b-frame{fill:none; stroke:var(--frame); stroke-width:3; opacity:.5;}
+.board .b-frame{fill:none; stroke:var(--hx-edge); stroke-width:5;}
 .board .el-t{fill:#fff; font-size:19px; font-weight:700; font-family:inherit; opacity:.92; paint-order:stroke; stroke:rgba(0,0,0,.18); stroke-width:3px;}
 .cell{cursor:pointer; outline:none;}
 .c-in{transform-origin:0 0; transition:transform .32s var(--spring, cubic-bezier(.34,1.5,.64,1));}
-.c-hex{fill:var(--hx-cell); stroke:var(--hx-edge); stroke-width:3; transition:fill .18s, stroke .2s;}
+.c-hex{fill:var(--hx-cell); stroke:var(--hx-edge); stroke-width:5; stroke-linejoin:round; transition:fill .18s, stroke .2s;}
 .c-shine{fill:#fff; opacity:0; pointer-events:none;}
 .c-l{fill:var(--hx-letter); font-size:46px; font-weight:700; font-family:inherit; pointer-events:none; transition:fill .18s;}
 .cell:not(.own0):not(.own1):hover .c-in,.cell:focus-visible .c-in{transform:scale(1.07);}
 .cell:focus-visible .c-hex{stroke:var(--sel); stroke-width:5;}
-.cell.own0 .c-hex{fill:var(--t0); stroke:color-mix(in srgb, var(--t0) 60%, #000);}
-.cell.own1 .c-hex{fill:var(--t1); stroke:color-mix(in srgb, var(--t1) 60%, #000);}
+.cell.own0 .c-hex{fill:var(--t0);}
+.cell.own1 .c-hex{fill:var(--t1);}
 .cell.own0 .c-l,.cell.own1 .c-l{fill:#fff;}
 .cell.own0 .c-shine,.cell.own1 .c-shine{opacity:.12;}
 .cell.sel .c-hex{stroke:var(--sel); stroke-width:7; fill:color-mix(in srgb, var(--sel) 18%, var(--hx-cell));}

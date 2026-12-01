@@ -25,7 +25,7 @@ window.HexBell = (() => {
   let teamOf = {};                 // pid → 0 أو 1
   const subs = new Set();
   const boxes = new Set();
-  let teamsInfo = () => [{ name: 'الفريق ١', color: '#1FA971' }, { name: 'الفريق ٢', color: '#E59A1C' }];
+  let teamsInfo = () => [{ name: 'الفريق ١', color: '#2FB51D' }, { name: 'الفريق ٢', color: '#FF7A1F' }];
 
   // ---------- جرس المقدّم المسجّل (من مجلد الجرس) ----------
   const SND = (() => {
