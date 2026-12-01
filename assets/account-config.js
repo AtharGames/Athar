@@ -4,7 +4,7 @@
    Firebase Console ← إعدادات المشروع ← تطبيقاتك ← تطبيق ويب ← Config
    وفعّل في المشروع:
    ١) Authentication ← Sign-in method: Google و Email/Password
-   ٢) Authentication ← Settings ← Authorized domains: أضف athargames.github.io
+   ٢) Authentication ← Settings ← Authorized domains: أضف athar-games.com
    ٣) Realtime Database، ثم انشر القواعد من account.rules.json
    هذه الإعدادات ليست سرية؛ الحماية بقواعد قاعدة البيانات.
    إذا بقيت null: الأسئلة المستعملة تُحفظ على الجهاز فقط.

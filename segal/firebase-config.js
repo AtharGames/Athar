@@ -17,7 +17,7 @@ window.FAZAA_FIREBASE = window.FAZAA_FIREBASE || {
   appId: "1:75582217857:web:f00fbfa3ee2a6a7347b780",
   // تحكيم الرسم والوصف بالذكاء الاصطناعي (Firebase AI Logic)
   ai: true,
-  // مفتاح reCAPTCHA v3 نفسه المستخدم في إنسان حيوان جماد (نفس النطاق athargames.github.io)
+  // مفتاح reCAPTCHA v3 نفسه المستخدم في إنسان حيوان جماد (نفس النطاق athar-games.com)
   appCheckSiteKey: "6LcSmjUuAAAAAFcG1xqA5-xUaCO9CZl0MMHtHn1v",
   appCheckProvider: "enterprise",
   aiModel: "gemini-3.5-flash-lite"
