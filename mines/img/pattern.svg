@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <!-- نقش مائي: لغم، لافتة خطر، وتد، جهاز كشف، مجرفة، شرارة -->
+  <g fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <!-- لغم دائري بأشواك -->
+    <g transform="translate(22 22)">
+      <circle cx="24" cy="24" r="14"/>
+      <path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M38 10l-4 4M10 38l4-4"/>
+      <circle cx="19" cy="19" r="3"/>
+    </g>
+    <!-- لافتة خطر مثلثة على عصا -->
+    <g transform="translate(140 16)">
+      <path d="M30 4L56 48H4Z"/><path d="M30 20v12M30 39v1"/><path d="M30 48v22"/>
+    </g>
+    <!-- وتد ورايته -->
+    <g transform="translate(96 96)">
+      <path d="M8 4v46M8 6h22l-6 7 6 7H8"/>
+      <path d="M2 50h12"/>
+    </g>
+    <!-- جهاز كشف معادن -->
+    <g transform="translate(16 140) rotate(-18 30 30)">
+      <path d="M44 4L20 46"/><path d="M40 6l10 4"/><ellipse cx="16" cy="52" rx="14" ry="5"/>
+      <path d="M34 18h8"/>
+    </g>
+    <!-- مجرفة -->
+    <g transform="translate(150 132) rotate(24 22 30)">
+      <path d="M22 2v36"/><path d="M14 2h16"/><path d="M12 38h20l-2 14q-8 8-16 0Z"/>
+    </g>
+    <!-- شرارة فتيل -->
+    <g transform="translate(96 186)">
+      <path d="M20 4v8M20 28v8M4 20h8M28 20h8M9 9l5 5M26 26l5 5M31 9l-5 5M9 31l5-5"/>
+    </g>
+  </g>
+</svg>
