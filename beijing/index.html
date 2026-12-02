@@ -91,13 +91,18 @@
           </svg>
         </div>
         <h1>خفايا بكين</h1>
-        <p class="lead">سرقة في أزقة بكين القديمة… دوّروا الأرقام، زوروا الشهود، واجمعوا الأدلة. وأول فريق يكشف المجرم ومخبأه هو البطل.</p>
+        <p class="lead">جريمة في أزقة بكين القديمة… زوروا الشهود واجمعوا كلامهم، وانتبهوا: مو كل شاهد صادق! وأول فريق يكشف المجرم ومخبأه هو البطل.</p>
       </div>
 
       <div class="card">
         <div class="card-head"><h2>مين بيلعب؟</h2><span class="muted">من ٢ إلى ٤ فرق تحرٍّ</span></div>
         <div class="counts" id="counts" role="group" aria-label="عدد الفرق"></div>
         <div class="team-inputs" id="teamInputs"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>القضية</h2><span class="muted" id="puzzleNote"></span></div>
+        <div class="puzzles" id="puzzles" role="group" aria-label="اختيار القضية"></div>
       </div>
 
       <div class="card">
@@ -113,10 +118,11 @@
       <details class="card rules">
         <summary>كيف نلعب؟ (باختصار)</summary>
         <ul>
-          <li><strong>القضية:</strong> واحد من ١٢ مشتبهًا هو المجرم، ومتخبّي ورا وحدة من البوابات الأربع.</li>
+          <li><strong>القضية:</strong> واحد من ١٢ مشتبهًا هو المجرم، ومتخبّي عند واحد من ثلاثة: التنين الأزرق أو الأخضر أو الأصفر.</li>
           <li><strong>الحركة:</strong> دوّروا الأرقام (من ١ إلى ٦) وامشوا يمين أو يسار، ولو مرّيتوا على محطة أو بوابة تقدرون توقفون عندها.</li>
-          <li><strong>الشهود الستة:</strong> كل شاهد عنده دليل واحد عن شكل المجرم، وما يقوله إلا إذا جاوبتوا السؤال صح.</li>
-          <li><strong>الجاسوس:</strong> يجيب لكم كلام أي شاهد ما زرتوه. <strong>الحكيم:</strong> يعرف ورا أي بوابة متخبّي المجرم.</li>
+          <li><strong>الشهود الستة:</strong> كل واحد يوصف شي في المجرم (قبعة، نظارة، شنب، جرح) أو يقول «ما شفته»، وما يتكلم إلا إذا جاوبتوا السؤال صح.</li>
+          <li><strong>انتبهوا:</strong> ممكن واحد من الشهود ما يقول الحقيقة! <strong>الحكيم</strong> هو اللي يعرف مين، وعكس كلام الكذّاب هو الصح.</li>
+          <li><strong>الجاسوس:</strong> يعرف عند أي تنين متخبّي المجرم.</li>
           <li><strong>خانات الفانوس:</strong> ورقة حظ… لكم أو عليكم.</li>
           <li><strong>الاتهام:</strong> وقّفوا عند أي بوابة وادخلوا دار القاضي، وسمّوا المجرم ومخبأه. الصح يفوز، والغلط يروح عليه الدور الجاي.</li>
         </ul>
@@ -172,9 +178,8 @@
           <div class="panel-head"><h3>سجل المشتبهين</h3><span class="muted" id="galleryNote"></span></div>
           <div class="gallery" id="gallery"></div>
           <div class="legend" aria-hidden="true">
-            <span><i class="lg lg-hat"></i>قبعة قش أو طاقية</span>
-            <span><i class="lg lg-item"></i>مروحة أو فانوس</span>
-            <span><i class="lg lg-sash"></i>حزام ذهبي أو بدون</span>
+            <span><i class="lg lg-hat"></i>قبعة</span><span><i class="lg lg-gl"></i>نظارة</span>
+            <span><i class="lg lg-mu"></i>شنب</span><span><i class="lg lg-sc"></i>جرح</span>
           </div>
           <div class="wrongs" id="wrongs"></div>
         </div>

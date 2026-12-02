@@ -34,26 +34,24 @@
   ];
   const MIN_TEAMS = 2, MAX_TEAMS = 4;
 
-  const COLORS = {
-    r: { n: 'أحمر', c: '#C8372D', d: '#8E2219' },
-    b: { n: 'أزرق', c: '#2F6FD0', d: '#1E4C96' },
-    g: { n: 'أخضر', c: '#2E9E7A', d: '#1D6E54' }
-  };
-  // المشتبهون: لون الثوب، غطاء الرأس (s قبعة قش / c طاقية)، ما في اليد (f مروحة / l فانوس)، الحزام الذهبي
+  const ROBES = [['#C8372D', '#8E2219'], ['#2F6FD0', '#1E4C96'], ['#2E9E7A', '#1D6E54'], ['#8257B5', '#56357F']];
+  // المشتبهون بأرقامهم الأصلية: القبعة h، النظارة g، الشنب m، الجرح s
   const SUSPECTS = [
-    { id: 1, name: 'لين', color: 'r', hat: 's', item: 'f', sash: 1 },
-    { id: 2, name: 'هاو', color: 'b', hat: 'c', item: 'l', sash: 0 },
-    { id: 3, name: 'مينغ', color: 'g', hat: 's', item: 'l', sash: 0 },
-    { id: 4, name: 'شان', color: 'r', hat: 'c', item: 'f', sash: 0 },
-    { id: 5, name: 'وي', color: 'b', hat: 's', item: 'f', sash: 0 },
-    { id: 6, name: 'جون', color: 'g', hat: 'c', item: 'l', sash: 1 },
-    { id: 7, name: 'باي', color: 'r', hat: 's', item: 'l', sash: 0 },
-    { id: 8, name: 'تشن', color: 'g', hat: 's', item: 'f', sash: 1 },
-    { id: 9, name: 'فنغ', color: 'b', hat: 's', item: 'l', sash: 1 },
-    { id: 10, name: 'كانغ', color: 'r', hat: 'c', item: 'l', sash: 1 },
-    { id: 11, name: 'رو', color: 'g', hat: 'c', item: 'f', sash: 0 },
-    { id: 12, name: 'سونغ', color: 'b', hat: 'c', item: 'f', sash: 1 }
+    { id: 1, name: 'لين', h: 1, g: 0, m: 1, s: 1 },
+    { id: 2, name: 'هاو', h: 0, g: 1, m: 1, s: 1 },
+    { id: 3, name: 'مينغ', h: 1, g: 0, m: 0, s: 1 },
+    { id: 4, name: 'شان', h: 0, g: 0, m: 1, s: 1 },
+    { id: 5, name: 'وي', h: 1, g: 1, m: 1, s: 0 },
+    { id: 6, name: 'جون', h: 0, g: 1, m: 0, s: 1 },
+    { id: 7, name: 'باي', h: 1, g: 0, m: 1, s: 0 },
+    { id: 8, name: 'تشن', h: 0, g: 1, m: 1, s: 0 },
+    { id: 9, name: 'فنغ', h: 1, g: 1, m: 1, s: 1 },
+    { id: 10, name: 'كانغ', h: 1, g: 1, m: 0, s: 0 },
+    { id: 11, name: 'رو', h: 1, g: 1, m: 0, s: 1 },
+    { id: 12, name: 'سونغ', h: 0, g: 0, m: 0, s: 1 }
   ];
+  // المخابئ الثلاثة
+  const HIDES = { b: { n: 'التنين الأزرق', c: '#2F6FD0' }, g: { n: 'التنين الأخضر', c: '#2E9E7A' }, y: { n: 'التنين الأصفر', c: '#E9B44C' } };
   const sus = (id) => SUSPECTS[id - 1];
 
   // المسار: ٣٢ خانة حول الساحة
@@ -69,27 +67,58 @@
     30: { t: 'wise', place: 'الحكيم', who: 'الحكيم', icon: 'wise' }
   };
   const WITNESSES = Object.keys(STATIONS).map(Number).filter((i) => STATIONS[i].t === 'witness');
+  const TALKERS = Object.keys(STATIONS).map(Number);   // الشهود الستة والجاسوس والحكيم
   const GATES = { 4: 'بوابة الشمال', 12: 'بوابة الشرق', 20: 'بوابة الجنوب', 28: 'بوابة الغرب' };
   const GATE_IDS = Object.keys(GATES).map(Number);
   const EVENTS = [0, 8, 16, 24];
   const cellType = (i) => (STATIONS[i] ? STATIONS[i].t : GATES[i] ? 'gate' : EVENTS.includes(i) ? 'event' : 'plain');
   const isStop = (i) => !!STATIONS[i] || !!GATES[i];
 
-  const STORIES = [
-    'اختفى ختم اليشم من دكّان الحرير قبل الفجر، وما بقي مكانه إلا خيط حرير مقطوع.',
-    'فانوس المهرجان الكبير انسرق من برج الجرس، والحارس ما سمع إلا خطوات تبتعد.',
-    'شحنة الشاي النادر تبخّرت من الميناء، والقارب رجع فاضي.',
-    'أحد بدّل عملات السوق بعملات مزوّرة، والبائعين مو عارفين مين.',
-    'طائرة الورق الذهبية انقطع خيطها واختفت من سطح بيت الشاي.',
-    'مخطوطة الحكيم القديمة انسحبت من مكانها، وباب الحديقة مفتوح.'
+  // ترتيب الشهود في بيانات الألغاز: جين، شو، مي، تاو، بو، لاو
+  const W_ORDER = [10, 18, 6, 26, 22, 2];
+  // says: كلام كل شاهد (h قبعة، g نظارة، m شنب، s جرح، + له / - ليس له، والفارغ = ما شاف المجرم)
+  // liar: ترتيب الشاهد اللي ما يقول الحقيقة (أو -1 إذا الكل صادق). الألغاز ١–٥ من ملف الأصل، و٦–١٢ مضافة
+  const PUZZLES = [
+    { t: 'الماسة المفقودة', c: 2, hide: 'b', says: ['m-', 's+', 'h-', 'g+', 'g+', ''], liar: 0,
+      story: 'حدثت جريمة سرقة الماسة! «عين التنين» أغلى ماسة في بكين اختفت من خزنة دكّان الحرير… والقفل ما انكسر!' },
+    { t: 'خزنة البنك', c: 4, hide: 'g', says: ['m+', 'h-', '', 'g+', '', 'm+'], liar: 3,
+      story: 'حدثت جريمة سرقة بنك! خزنة بنك بكين القديم انفتحت نص الليل وطارت منها سبائك الذهب… والحارس نايم!' },
+    { t: 'فانوس المهرجان', c: 11, hide: 'b', says: ['h+', 'g+', 'g+', 's+', 'm-', ''], liar: -1,
+      story: 'فانوس المهرجان الكبير انسرق من برج الجرس قبل الاحتفال بساعة… والمدينة كلها تنتظر في الظلام!' },
+    { t: 'شحنة الشاي', c: 12, hide: 'y', says: ['g-', '', 'h-', 's+', 'm-', ''], liar: -1,
+      story: 'شحنة الشاي الإمبراطوري تبخّرت من الميناء! القارب رجع فاضي، وما بقي إلا ورقة شاي واحدة على الرصيف.' },
+    { t: 'العملات المزوّرة', c: 5, hide: 'g', says: ['h+', '', 'm-', 'm+', 'g+', 's-'], liar: 2,
+      story: 'السوق كله انخدع! أحد بدّل العملات الذهبية بعملات مزوّرة… والتجار ما انتبهوا إلا بعد ما راح.' },
+    { t: 'الطائرة الذهبية', c: 9, hide: 'y', says: ['s+', 'h+', 'g-', 'm+', 'g+', ''], liar: 2,
+      story: 'طائرة الورق الذهبية، جائزة سباق الربيع، انقطع خيطها واختفت من سطح بيت الشاي قبل السباق بدقايق!' },
+    { t: 'مخطوطة الحكيم', c: 1, hide: 'b', says: ['', 'g-', 'm+', 'h+', 's+', 'g-'], liar: -1,
+      story: 'مخطوطة الحكيم اللي عمرها ألف سنة انسحبت من صندوقها… وباب الحديقة مفتوح على الآخر!' },
+    { t: 'ختم اليشم', c: 6, hide: 'g', says: ['h-', 'm-', 'g+', '', 's-', 's+'], liar: 4,
+      story: 'ختم اليشم الملكي اختفى من دار القاضي نفسها! ومن غيره ما تنختم ورقة في بكين.' },
+    { t: 'جرس الفجر', c: 10, hide: 'y', says: ['m-', 's-', '', 'h+', 'g+', 'h-'], liar: 5,
+      story: 'جرس البرج الصغير ما دقّ الفجر… لأنه مو موجود! أحد شاله من مكانه في عزّ الليل.' },
+    { t: 'قارب العم لاو', c: 3, hide: 'g', says: ['g-', 'h+', 's+', 'm-', '', ''], liar: -1,
+      story: 'قارب العم لاو انسرق من الميناء بكل صيده، وما بقي على الماء إلا مجداف يطفو.' },
+    { t: 'عقد اللؤلؤ', c: 8, hide: 'b', says: ['s-', 'm-', 'h-', 'g+', 'm+', ''], liar: 1,
+      story: 'عقد اللؤلؤ اختفى ليلة العرس! العروس تبكي، والضيوف كلهم يطالعون بعض.' },
+    { t: 'خريطة الكنز', c: 7, hide: 'y', says: ['h+', 's-', 'm+', 'g+', '', 'g-'], liar: 3,
+      story: 'خريطة كنز الإمبراطور انسرقت من مشغل الفوانيس… واللي سرقها سابقكم على الكنز!' }
   ];
+  const SAY = {
+    'h+': ['كان على راسه قبعة… متأكد!', 'شفت قبعته من بعيد.'], 'h-': ['راسه مكشوف، ما عليه قبعة.', 'ما كان لابس قبعة أبد.'],
+    'g+': ['على عيونه نظارة.', 'لمعت نظارته تحت الفانوس.'], 'g-': ['ما كان لابس نظارة.', 'لا لا، بدون نظارة.'],
+    'm+': ['له شنب واضح.', 'شنبه ما ينتسى!'], 'm-': ['وجهه حليق، بلا شنب.', 'ما له شنب.'],
+    's+': ['على خدّه جرح قديم.', 'شفت الجرح في وجهه.'], 's-': ['خدّه سليم، ما فيه جرح.', 'ما في وجهه أي جرح.'],
+    '': ['والله ما شفت المجرم.', 'كنت مشغول… ما شفت شي.']
+  };
   const CARDS = {
     cart: { title: 'عربة مستعجلة', text: 'اركبوا واختاروا أي محطة… توصلونها على طول.' },
     crowd: { title: 'زحمة السوق', text: 'علقتوا بالزحمة! يروح عليكم الدور الجاي.' },
     wind: { title: 'ريح قوية', text: 'طيّرت الكل! كل فرق التحري ترجع لبواباتها.' },
     whisper: { title: 'همسة عابرة', text: 'واحد مرّ جنبكم وهمس بدليل… ببلاش.' },
     again: { title: 'نشاط زايد', text: 'ما تعبتوا؟ دوّروا الأرقام مرة ثانية.' },
-    home: { title: 'ضيّعتوا الطريق', text: 'لفّيتوا ولفّيتوا… ورجعتوا لبوابتكم.' }
+    home: { title: 'ضيّعتوا الطريق', text: 'لفّيتوا ولفّيتوا… ورجعتوا لبوابتكم.' },
+    copy: { title: 'دفتر مكشوف', text: 'لمحتوا دفتر فريق ثاني… ونقلتوا منه معلومة.' }
   };
   const TURN_LINES = ['دور فريق الطحاطيح {t}', 'دور الأساطير {t}', 'يله دوركم {t}'];
   const RIGHT_LINES = ['كفو يا {t}!', 'يا سلام عليكم يا {t}!', 'ضربة معلّم يا {t}!', 'عداكم العيب يا {t}!'];
@@ -101,7 +130,7 @@
   // =========================================================
   // الحالة
   // =========================================================
-  const cfg = { count: 2, names: TEAM_THEMES.map((t) => t.name), secret: true };
+  const cfg = { count: 2, names: TEAM_THEMES.map((t) => t.name), secret: true, puzzle: 1 };
   let st = null;            // حالة اللعبة الجارية
   let phase = 'spin';       // spin | move | busy
   let reelNow = 1, opts = [];
@@ -113,6 +142,8 @@
       cfg.count = Math.min(MAX_TEAMS, Math.max(MIN_TEAMS, parseInt(c.count, 10) || 2));
       if (Array.isArray(c.names)) c.names.slice(0, MAX_TEAMS).forEach((n, i) => { if (typeof n === 'string' && n.trim()) cfg.names[i] = n.slice(0, 16); });
       cfg.secret = c.secret !== false;
+      cfg.puzzle = Math.min(PUZZLES.length, Math.max(0, parseInt(c.puzzle, 10) || 0));
+      if (c.puzzle == null) cfg.puzzle = 1;
     }
   } catch { /* تجاهل */ }
   const saveCfg = () => store.set(CFG_KEY, JSON.stringify(cfg));
@@ -195,24 +226,20 @@
   // رسم المشتبه (بلا ملامح وجه)
   // =========================================================
   function figure(s) {
-    const c = COLORS[s.color];
-    const item = s.item === 'f'
-      ? '<path d="M18 74L5 55a21 21 0 0 1 26-1Z" fill="#F6E7C8" stroke="#B5532F" stroke-width="1.6" stroke-linejoin="round"/><path d="M18 74L11 52M18 74L18 50M18 74L25 52" stroke="#B5532F" stroke-width="1.2"/>'
-      : '<path d="M19 76V45h-9v5" fill="none" stroke="#6B4A2B" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="10" cy="59" rx="7" ry="8.5" fill="#F2B63D" stroke="#B5532F" stroke-width="1.6"/><path d="M5.5 51.5h9M5.5 66.5h9" stroke="#B5532F" stroke-width="2.2" stroke-linecap="round"/>';
-    const hat = s.hat === 's'
-      ? '<path d="M14 29L40 9L66 29Q40 36 14 29Z" fill="#E3B55C" stroke="#9A6A22" stroke-width="1.6" stroke-linejoin="round"/><path d="M27 21.5Q40 25 53 21.5" fill="none" stroke="#9A6A22" stroke-width="1.2"/>'
-      : '<path d="M29 27a11 11 0 0 1 22 0Z" fill="#2A1B22" stroke="#120A0E" stroke-width="1.2"/><circle cx="40" cy="15" r="2.6" fill="#C8372D"/>';
+    const c = ROBES[(s.id - 1) % ROBES.length];
     return `<svg class="fig" viewBox="0 0 80 96" aria-hidden="true">
-      <ellipse cx="40" cy="92" rx="24" ry="3.5" fill="#000" opacity=".16"/>
-      <path d="M31 50L15 72l7 5l12-15Z" fill="${c.d}"/><path d="M49 50l16 22l-7 5L46 62Z" fill="${c.d}"/>
-      <path d="M21 92L30 47Q40 41 50 47L59 92Z" fill="${c.c}"/>
-      <path d="M40 44v48" stroke="${c.d}" stroke-width="2"/>
-      ${s.sash ? '<path d="M27.2 62h25.6l1.3 7.5H25.9Z" fill="#F2C84B" stroke="#9A6A22" stroke-width="1.2"/><circle cx="40" cy="65.7" r="2.6" fill="#9A6A22"/>' : ''}
-      <circle cx="40" cy="32" r="11" fill="#F0D2AE" stroke="#C99F74" stroke-width="1.2"/>
-      ${hat}${item}
+      <path d="M10 96Q12 72 40 69Q68 72 70 96Z" fill="${c[0]}"/><path d="M31 71L40 83L49 71" fill="none" stroke="${c[1]}" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="34" y="58" width="12" height="13" fill="#E4C09A"/>
+      <circle cx="21" cy="45" r="4.5" fill="#F0D2AE" stroke="#C99F74" stroke-width="1.2"/><circle cx="59" cy="45" r="4.5" fill="#F0D2AE" stroke="#C99F74" stroke-width="1.2"/>
+      <ellipse cx="40" cy="43" rx="19" ry="22" fill="#F0D2AE" stroke="#C99F74" stroke-width="1.2"/>
+      ${s.h ? '' : '<path d="M21 40Q20 19 40 19Q60 19 59 40Q51 29 40 29Q29 29 21 40Z" fill="#2A1B22"/>'}
+      ${s.s ? '<path d="M51 62L56.5 54" stroke="#B3261E" stroke-width="2.4" stroke-linecap="round"/><path d="M51.5 57.5l4 3M53.8 54.6l4 3" stroke="#B3261E" stroke-width="1.5" stroke-linecap="round"/>' : ''}
+      ${s.m ? '<path d="M27 58Q33 51 40 55.5Q47 51 53 58Q46 61 40 58.5Q34 61 27 58Z" fill="#2A1B22"/>' : ''}
+      ${s.g ? '<circle cx="31" cy="43" r="7.5" fill="rgba(191,231,245,.5)" stroke="#2A1408" stroke-width="2.4"/><circle cx="49" cy="43" r="7.5" fill="rgba(191,231,245,.5)" stroke="#2A1408" stroke-width="2.4"/><path d="M38.5 43h3M23.5 42l-3 1M56.5 42l3 1" stroke="#2A1408" stroke-width="2.4" stroke-linecap="round"/>' : ''}
+      ${s.h ? '<path d="M5 33L40 6L75 33Q40 43 5 33Z" fill="#E3B55C" stroke="#9A6A22" stroke-width="1.8" stroke-linejoin="round"/><path d="M23 22Q40 28 57 22" fill="none" stroke="#9A6A22" stroke-width="1.3"/>' : ''}
     </svg>`;
   }
-  const traits = (s) => [`ثوب ${COLORS[s.color].n}`, s.hat === 's' ? 'قبعة قش' : 'طاقية', s.item === 'f' ? 'مروحة' : 'فانوس', s.sash ? 'حزام ذهبي' : 'بدون حزام'];
+  const traits = (s) => [s.h ? 'قبعة' : 'بلا قبعة', s.g ? 'نظارة' : 'بلا نظارة', s.m ? 'شنب' : 'بلا شنب', s.s ? 'جرح' : 'بلا جرح'];
   function susCard(s, o = {}) {
     return `<button type="button" class="sus${o.out ? ' out' : ''}${o.sel ? ' sel' : ''}" data-s="${s.id}" style="--d:${o.d || 0}ms" aria-label="المشتبه ${ar(s.id)} ${esc(s.name)}: ${traits(s).join('، ')}${o.out ? ' (مستبعد)' : ''}" ${o.sel != null ? `aria-pressed="${!!o.sel}"` : ''}>
       <span class="sus-no">${ar(s.id)}</span>${figure(s)}<span class="sus-name">${esc(s.name)}</span><i class="sus-x" aria-hidden="true"></i>
@@ -224,34 +251,23 @@
   // =========================================================
   // القضية والأدلة
   // =========================================================
-  function clueText(c, cu) {
-    switch (c.k) {
-      case 'hat': return cu.hat === 's' ? 'شفته لابس قبعة قش عريضة مغطّية راسه.' : 'على راسه طاقية صغيرة، مو قبعة قش.';
-      case 'item': return cu.item === 'f' ? 'كان يهفّ على نفسه بمروحة وهو يمشي.' : 'كان شايل فانوس بيده.';
-      case 'sash': return cu.sash ? 'على خصره حزام ذهبي يلمع من بعيد.' : 'ما كان على خصره حزام أبد.';
-      case 'not': return `أحلف لك إن ثوبه ما كان ${COLORS[c.v].n}.`;
-      default: return `رقمه في سجل المشتبهين ${cu.id % 2 ? 'فردي' : 'زوجي'}.`;
-    }
+  // لغز عشوائي بنفس منطق الأصل: أربع شهادات صادقة تحدد المجرم، وقد يكذب شاهد خامس
+  function randomPuzzle() {
+    const cu = pick(SUSPECTS), pos = shuffle([0, 1, 2, 3, 4, 5]), says = ['', '', '', '', '', ''];
+    shuffle(['h', 'g', 'm', 's']).forEach((a, i) => { says[pos[i]] = a + (cu[a] ? '+' : '-'); });
+    let liar = -1;
+    if (Math.random() < 0.6) { const a = pick(['h', 'g', 'm', 's']); liar = pos[4]; says[liar] = a + (cu[a] ? '-' : '+'); }
+    return { t: 'قضية من الأرشيف', c: cu.id, hide: pick(Object.keys(HIDES)), says, liar, story: pick(PUZZLES).story };
   }
-  // هل المشتبه يطابق الدليل؟
-  function fits(c, s, cu) {
-    switch (c.k) {
-      case 'hat': return s.hat === cu.hat;
-      case 'item': return s.item === cu.item;
-      case 'sash': return s.sash === cu.sash;
-      case 'not': return s.color !== c.v;
-      default: return s.id % 2 === cu.id % 2;
-    }
+  // n من ١ إلى ١٢ للألغاز المرتّبة، و٠ للعشوائي
+  function buildCase(n) {
+    const p = n ? PUZZLES[n - 1] : randomPuzzle(), says = {};
+    W_ORDER.forEach((w, i) => { says[w] = pick(SAY[p.says[i]]); });
+    says[14] = `المجرم متخبّي عند ${HIDES[p.hide].n}.`;
+    says[30] = p.liar < 0 ? 'كل الشهود صادقين… صدّقوهم.' : `انتبهوا… ${STATIONS[W_ORDER[p.liar]].who} ما يقول الحقيقة.`;
+    return { n, title: p.t, story: p.story, culprit: p.c, hide: p.hide, says, liar: p.liar < 0 ? 0 : W_ORDER[p.liar] };
   }
-  function newCase() {
-    const cu = pick(SUSPECTS);
-    const others = Object.keys(COLORS).filter((k) => k !== cu.color);
-    const list = shuffle([{ k: 'hat' }, { k: 'item' }, { k: 'sash' }, { k: 'not', v: others[0] }, { k: 'not', v: others[1] }, { k: 'par' }]);
-    const clues = {};
-    WITNESSES.forEach((w, i) => { clues[w] = Object.assign({}, list[i], { text: clueText(list[i], cu) }); });
-    return { culprit: cu.id, hide: pick(GATE_IDS), clues, story: pick(STORIES) };
-  }
-  const newBook = () => ({ clues: [], wise: false, marks: [] });
+  const newBook = () => ({ heard: [], marks: [] });
 
   // =========================================================
   // الإعداد
@@ -279,6 +295,20 @@
       el.teamInputs.append(row);
     }
   }
+  // القضايا المحلولة على هذا الجهاز
+  const SOLVED_KEY = 'athar-beijing-solved';
+  function solved() { try { return (JSON.parse(store.get(SOLVED_KEY) || '[]') || []).filter((n) => PUZZLES[n - 1]); } catch { return []; } }
+  function markSolved(n) { const a = solved(); if (!a.includes(n)) { a.push(n); store.set(SOLVED_KEY, JSON.stringify(a)); } }
+  function renderPuzzles() {
+    const done = solved(), box = $('#puzzles');
+    box.innerHTML = PUZZLES.map((p, i) => `<button type="button" class="chip pz${done.includes(i + 1) ? ' done' : ''}" data-p="${i + 1}" style="--d:${stag(i)}ms" aria-pressed="${cfg.puzzle === i + 1}" aria-label="القضية ${ar(i + 1)}: ${esc(p.t)}${done.includes(i + 1) ? ' (انحلّت)' : ''}">${ar(i + 1)}</button>`).join('')
+      + `<button type="button" class="chip pz pz-rand" data-p="0" aria-pressed="${cfg.puzzle === 0}">عشوائية</button>`;
+    $('#puzzleNote').textContent = cfg.puzzle ? `${ar(cfg.puzzle)} · ${PUZZLES[cfg.puzzle - 1].t}` : 'مجرم وشهادات جديدة كل مرة';
+  }
+  $('#puzzles').addEventListener('click', (e) => {
+    const b = e.target.closest('.pz'); if (!b) return;
+    cfg.puzzle = +b.dataset.p; saveCfg(); S.tongue(0, 0.2); renderPuzzles();
+  });
   function renderModes() {
     const M = [
       { v: true, t: 'سرّي', s: 'الدليل للفريق اللي جاوب بس، والباقي يلفّون وجيههم' },
@@ -476,8 +506,8 @@
     el.frame.classList.toggle('choosing', phase === 'move');
     // المحطات اللي سمعها الفريق صاحب الدور
     $$('.build', el.board).forEach((g) => {
-      const i = +g.dataset.i, s = STATIONS[i];
-      g.classList.toggle('heard', s.t === 'witness' ? b.clues.includes(i) : s.t === 'wise' ? b.wise : false);
+      const i = +g.dataset.i;
+      g.classList.toggle('heard', b.heard.includes(i));
     });
     $$('.pawn', el.board).forEach((g) => g.classList.toggle('on', +g.dataset.t === st.cur));
     renderGallery(); renderStandings();
@@ -487,17 +517,17 @@
     el.galleryNote.textContent = st.secret ? 'الاستبعاد من دفتر كل فريق' : 'اضغطوا على المشتبه لاستبعاده';
     el.gallery.innerHTML = SUSPECTS.map((s) => susCard(s, { out: marks.includes(s.id) })).join('');
     el.wrongs.innerHTML = st.wrongs.length
-      ? `<span class="muted">اتهامات طلعت غلط:</span>${st.wrongs.map((w) => `<span class="wrong-tag">${esc(sus(w.s).name)} · ${esc(GATES[w.h])}</span>`).join('')}` : '';
+      ? `<span class="muted">اتهامات طلعت غلط:</span>${st.wrongs.map((w) => `<span class="wrong-tag">${esc(sus(w.s).name)} · ${esc(HIDES[w.h].n)}</span>`).join('')}` : '';
   }
   function renderStandings() {
     el.standings.innerHTML = st.teams.map((t, i) => {
       const b = book(t);
-      const dots = WITNESSES.map((w) => `<i class="dot${b.clues.includes(w) ? ' lit' : ''}"></i>`).join('') + `<i class="dot wise${b.wise ? ' lit' : ''}"></i>`;
+      const dots = TALKERS.map((w) => `<i class="dot${STATIONS[w].t === 'witness' ? '' : ' wise'}${b.heard.includes(w) ? ' lit' : ''}"></i>`).join('');
       const where = STATIONS[t.pos] ? STATIONS[t.pos].place : GATES[t.pos] || (EVENTS.includes(t.pos) ? 'خانة فانوس' : 'في الطريق');
       return `<div class="stand${i === st.cur ? ' on' : ''}" style="--c:${t.color}">
         <span class="stand-no">${ar(i + 1)}</span>
         <span class="stand-name"><strong>${esc(t.name)}</strong><small>${t.skip ? 'يروح عليه الدور الجاي' : esc(where)}</small></span>
-        <span class="dots" aria-label="${ar(b.clues.length + (b.wise ? 1 : 0))} أدلة من ٧">${dots}</span>
+        <span class="dots" aria-label="${ar(b.heard.length)} معلومات من ٨">${dots}</span>
       </div>`;
     }).join('');
   }
@@ -605,47 +635,26 @@
       return;
     }
     const s = STATIONS[i], b = book(t);
-    if (type === 'witness') {
-      if (b.clues.includes(i)) {
-        const a = await dialog(`<div class="m-icon" aria-hidden="true">${glyph(s.icon)}</div><h3>${esc(s.who)}: قلت لكم كل اللي عندي!</h3><p>كلامه محفوظ في دفتر التحري.</p>
-          <div class="m-actions"><button class="btn btn-primary" data-act="ok" data-focus>تمام، نكمّل</button><button class="btn" data-act="again">سمّعونا مرة ثانية</button></div>`);
-        if (a === 'again') await showClue(t, s, st.kase.clues[i].text);
-        endTurn(); return;
-      }
-      const r = await question(t, `${s.who} بيتكلم…`, `${s.who} سكت وما قال شي`);
-      if (r === 'right') await gain(t, i, x, y); else { pingCell(i, 'bad'); }
+    if (b.heard.includes(i)) {
+      const a = await dialog(`<div class="m-icon" aria-hidden="true">${glyph(s.icon)}</div><h3>${esc(s.who)}: قلت لكم كل اللي عندي!</h3><p>كلامه محفوظ في دفتر التحري.</p>
+        <div class="m-actions"><button class="btn btn-primary" data-act="ok" data-focus>تمام، نكمّل</button><button class="btn" data-act="again">سمّعونا مرة ثانية</button></div>`);
+      if (a === 'again') await showClue(t, s, st.kase.says[i]);
       endTurn(); return;
     }
-    if (type === 'wise') {
-      if (b.wise) { await info({ title: 'الحكيم: قلت لكم وين متخبّي!', text: 'كلامه محفوظ في دفتر التحري.' }); endTurn(); return; }
-      const r = await question(t, 'الحكيم بيتكلم…', 'الحكيم هزّ راسه وسكت');
-      if (r === 'right') { b.wise = true; burst(x, y, '#27A27A'); render(); await showClue(t, s, wiseText()); } else pingCell(i, 'bad');
-      endTurn(); return;
-    }
-    // الجاسوس: كلام شاهد ما زاره الفريق
-    const left = WITNESSES.filter((w) => !b.clues.includes(w));
-    if (!left.length && b.wise) { await info({ title: 'الجاسوس: ما عندي جديد!', text: 'كل الأدلة معكم… باقي تتهمون.' }); endTurn(); return; }
-    const r = await question(t, 'الجاسوس بيهمس لكم…', 'الجاسوس اختفى في الظل');
-    if (r === 'right') {
-      if (!left.length) { b.wise = true; render(); await showClue(t, STATIONS[30], wiseText()); }
-      else {
-        const w = await dialog(`<div class="m-icon" aria-hidden="true">${glyph('spy')}</div><h3>الجاسوس: كلام مين تبون؟</h3><p>يجيب لكم كلام شاهد واحد ما زرتوه.</p>
-          <div class="pick-list">${left.map((w, k) => `<button class="btn pick-btn" style="--d:${stag(k)}ms" data-act="${w}">${esc(STATIONS[w].who)}<small>${esc(STATIONS[w].place)}</small></button>`).join('')}</div>`);
-        await gain(t, +w, x, y);
-      }
-    } else pingCell(i, 'bad');
+    const quiet = type === 'spy' ? 'الجاسوس اختفى في الظل' : type === 'wise' ? 'الحكيم هزّ راسه وسكت' : `${s.who} سكت وما قال شي`;
+    const r = await question(t, `${s.who} بيتكلم…`, quiet);
+    if (r === 'right') await gain(t, i, x, y); else pingCell(i, 'bad');
     endTurn();
   }
   const glyph = (k) => `<svg viewBox="-24 -24 48 48"><path d="${ICONS[k]}"/></svg>`;
-  const wiseText = () => `المجرم متخبّي ورا ${GATES[st.kase.hide]}.`;
   // كسب دليل شاهد: شرر عند المحطة ثم اللفافة
   async function gain(t, w, x, y) {
-    book(t).clues.push(w);
+    if (!book(t).heard.includes(w)) book(t).heard.push(w);
     burst(x, y, '#E9B44C'); S.chirp(0.05, 3400);
     render();
     const d = $$('.stand', el.standings)[st.cur]; if (d) d.classList.add('gain');
     await wait(380);
-    await showClue(t, STATIONS[w], st.kase.clues[w].text);
+    await showClue(t, STATIONS[w], st.kase.says[w]);
   }
   // اللفافة: في الوضع السرّي تُسبق بتنبيه للفرق الثانية
   async function showClue(t, s, text) {
@@ -677,11 +686,13 @@
     if (k === 'again') { endTurn(true); return; }
     if (k === 'home') { await jump(t, t.home); endTurn(); return; }
     if (k === 'wind') { st.teams.forEach((x) => { x.pos = x.home; }); placePawns(); S.gust(); await wait(520); endTurn(); return; }
-    if (k === 'whisper') {
-      const left = WITNESSES.filter((w) => !b.clues.includes(w));
+    if (k === 'whisper' || k === 'copy') {
+      const left = TALKERS.filter((w) => !b.heard.includes(w));
+      // «دفتر مكشوف»: معلومة يعرفها فريق ثاني إن وُجدت
+      const seen = k === 'copy' ? left.filter((w) => st.teams.some((x) => x !== t && book(x).heard.includes(w))) : [];
       if (!left.length) { endTurn(true); return; }
       const [x, y] = cxy(t.pos);
-      await gain(t, pick(left), x, y); endTurn(); return;
+      await gain(t, pick(seen.length ? seen : left), x, y); endTurn(); return;
     }
     // العربة: أي محطة
     const to = await dialog(`<h3>وين تبون توصلون؟</h3><p>العربة توديكم أي محطة.</p>
@@ -700,10 +711,10 @@
         <div class="m-actions"><button class="btn btn-primary" data-act="ok" data-focus>افتحوا الدفتر</button><button class="btn" data-act="no">لا، هوّنت</button></div>`, 'hush-card');
       if (a !== 'ok') return;
     }
-    const lines = WITNESSES.map((w) => {
-      const s = STATIONS[w], has = b.clues.includes(w);
-      return `<li class="${has ? 'has' : ''}"><strong>${esc(s.who)}</strong><span>${has ? esc(st.kase.clues[w].text) : `ما زرتوه (${esc(s.place)})`}</span></li>`;
-    }).join('') + `<li class="${b.wise ? 'has' : ''}"><strong>الحكيم</strong><span>${b.wise ? esc(wiseText()) : 'ما زرتوه'}</span></li>`;
+    const lines = TALKERS.map((w) => {
+      const s = STATIONS[w], has = b.heard.includes(w);
+      return `<li class="${has ? 'has' : ''}"><strong>${esc(s.who)}</strong><span>${has ? esc(st.kase.says[w]) : `ما زرتوه (${esc(s.place)})`}</span></li>`;
+    }).join('');
     const draw = () => SUSPECTS.map((s, i) => susCard(s, { out: b.marks.includes(s.id), d: stag(i, 120) })).join('');
     const c = openModal(`<h3>دفتر التحري${st.secret ? ` · ${esc(t.name)}` : ''}</h3>
       <ul class="clue-list">${lines}</ul>
@@ -739,17 +750,17 @@
   // ---------- الاتهام ----------
   async function accuse(t) {
     phase = 'busy'; render();
-    let sel = 0, gate = 0;
+    let sel = 0, gate = '';
     const c = openModal(`<h3>مين المجرم يا ${esc(t.name)}؟</h3>
       <div class="gallery pick-gallery">${SUSPECTS.map((s, i) => susCard(s, { sel: false, d: stag(i, 80) })).join('')}</div>
       <h4>ووين متخبّي؟</h4>
-      <div class="gate-row">${GATE_IDS.map((g) => `<button type="button" class="chip gate" data-g="${g}" aria-pressed="false">${GATES[g]}</button>`).join('')}</div>
+      <div class="gate-row">${Object.keys(HIDES).map((g) => `<button type="button" class="chip gate" data-g="${g}" style="--hc:${HIDES[g].c}" aria-pressed="false"><i></i>${HIDES[g].n}</button>`).join('')}</div>
       <div class="m-actions"><button class="btn btn-accuse" data-go disabled>نتّهم!</button><button class="btn" data-no>لا، هوّنت</button></div>`, 'accuse-card');
     const go = await new Promise((res) => {
       const h = (e) => {
         const sb = e.target.closest('.sus'), gb = e.target.closest('.gate');
         if (sb) { sel = +sb.dataset.s; $$('.sus', c).forEach((x) => { const on = x === sb; x.classList.toggle('sel', on); x.setAttribute('aria-pressed', String(on)); }); S.tongue(0, 0.2); }
-        else if (gb) { gate = +gb.dataset.g; $$('.gate', c).forEach((x) => x.setAttribute('aria-pressed', String(x === gb))); S.tongue(0, 0.2); }
+        else if (gb) { gate = gb.dataset.g; $$('.gate', c).forEach((x) => x.setAttribute('aria-pressed', String(x === gb))); S.tongue(0, 0.2); }
         else if (e.target.closest('[data-no]')) { c.removeEventListener('click', h); res(false); return; }
         else if (e.target.closest('[data-go]') && sel && gate) { c.removeEventListener('click', h); res(true); return; }
         $('[data-go]', c).disabled = !(sel && gate);
@@ -762,7 +773,7 @@
     c.className = 'modal-card verdict-card';
     c.innerHTML = `<p class="kicker">القاضي يراجع الأدلة…</p>
       <div class="verdict">${susCard(sus(sel))}<span class="stamp" hidden></span></div>
-      <h3>${esc(sus(sel).name)} · ${esc(GATES[gate])}</h3><div class="verdict-foot"></div>`;
+      <h3>${esc(sus(sel).name)} · ${esc(HIDES[gate].n)}</h3><div class="verdict-foot"></div>`;
     if (!reduced()) { for (let i = 0; i < 9; i++) S.tongue(i * (0.2 - i * 0.012), 0.2); await sleep(1500); }
     const stamp = $('.stamp', c), v = $('.verdict', c);
     stamp.hidden = false; stamp.textContent = ok ? 'هو المجرم!' : 'غلط!';
@@ -791,7 +802,7 @@
       const home = GATE_IDS[i];
       teams.push({ name: (cfg.names[i] || '').trim() || TEAM_THEMES[i].name, color: TEAM_THEMES[i].c, pos: home, home, skip: false, book: newBook() });
     }
-    st = { teams, cur: 0, kase: newCase(), secret: cfg.secret, pub: newBook(), wrongs: [], deck: [] };
+    st = { teams, cur: 0, kase: buildCase(cfg.puzzle), secret: cfg.secret, pub: newBook(), wrongs: [], deck: [] };
     S.whoosh(true);
     enterGame(true);
   }
@@ -804,7 +815,7 @@
     if (fresh) {
       await wait(650);
       const words = st.kase.story.split(' ').map((w, i) => `<span class="w" style="--d:${300 + stag(i)}ms">${esc(w)}</span>`).join(' ');
-      await dialog(`<span class="kicker">قضية جديدة</span><h3 class="story">${words}</h3>
+      await dialog(`<span class="kicker">${st.kase.n ? `القضية ${ar(st.kase.n)} · ` : ''}${esc(st.kase.title)}</span><h3 class="story">${words}</h3>
         <p>مين سوّاها؟ ووين متخبّي؟</p><button class="btn btn-primary late" data-act="ok" data-focus>يلا نحقق!</button>`, 'story-card');
     }
     if (st) announce();
@@ -812,7 +823,7 @@
   function toSetup() {
     st = null; store.del(SAVE_KEY);
     cancelAnimationFrame(confettiRaf);
-    renderCounts(); renderTeamInputs(); renderModes();
+    renderCounts(); renderTeamInputs(); renderModes(); renderPuzzles();
     show('screen-setup');
   }
   // w = رقم الفريق الفائز، أو null إذا انتهت بلا اتهام صحيح
@@ -823,8 +834,10 @@
     $('#winnerName').style.setProperty('--c', t ? t.color : 'var(--text)');
     $('#winnerText').textContent = t ? 'كفو والله، تستاهلون! القضية انحلّت.' : 'شكلكم جايين تتفرجون… نعيدها؟';
     $('#reveal').innerHTML = `<div class="spot">${susCard(cu)}</div>
-      <p class="reveal-line">المجرم <strong>${esc(cu.name)}</strong>، وكان متخبّي ورا <strong>${esc(GATES[k.hide])}</strong></p>`;
-    $('#recap').innerHTML = `<h3>كل الأدلة</h3><ul class="clue-list">${WITNESSES.map((x, i) => `<li class="has" style="--d:${900 + stag(i)}ms"><strong>${esc(STATIONS[x].who)}</strong><span>${esc(k.clues[x].text)}</span></li>`).join('')}</ul>`;
+      <p class="reveal-line">المجرم <strong>${esc(cu.name)}</strong>، وكان متخبّي عند <strong>${esc(HIDES[k.hide].n)}</strong></p>`;
+    $('#recap').innerHTML = `<h3>كل اللي انقال</h3><ul class="clue-list">${TALKERS.map((x, i) => `<li class="has${x === k.liar ? ' lie' : ''}" style="--d:${900 + stag(i)}ms"><strong>${esc(STATIONS[x].who)}</strong><span>${esc(k.says[x])}${x === k.liar ? ' <b>كذّاب!</b>' : ''}</span></li>`).join('')}</ul>`;
+    if (t && k.n) { markSolved(k.n); cfg.puzzle = k.n % PUZZLES.length + 1; saveCfg(); }
+    $('#againBtn').textContent = t && k.n ? `القضية الجاية: ${PUZZLES[cfg.puzzle - 1].t}` : 'نعيدها؟';
     store.del(SAVE_KEY);
     const colors = t ? [t.color, '#E9B44C', '#D1432F'] : null;
     st = null; clearOpts();
@@ -867,15 +880,15 @@
     try {
       const d = JSON.parse(store.get(SAVE_KEY) || 'null');
       if (!d || !Array.isArray(d.teams) || d.teams.length < MIN_TEAMS || d.teams.length > MAX_TEAMS) return false;
-      if (!d.kase || !sus(d.kase.culprit) || !GATES[d.kase.hide] || !WITNESSES.every((w) => d.kase.clues && d.kase.clues[w])) return false;
-      const fixBook = (b) => ({ clues: (b && b.clues || []).filter((w) => WITNESSES.includes(w)), wise: !!(b && b.wise), marks: (b && b.marks || []).filter((m) => sus(m)) });
+      if (!d.kase || !sus(d.kase.culprit) || !HIDES[d.kase.hide] || !TALKERS.every((w) => d.kase.says && typeof d.kase.says[w] === 'string')) return false;
+      const fixBook = (b) => ({ heard: (b && b.heard || []).filter((w) => TALKERS.includes(w)), marks: (b && b.marks || []).filter((m) => sus(m)) });
       d.teams = d.teams.map((t, i) => ({
         name: String(t.name || TEAM_THEMES[i].name).slice(0, 16), color: TEAM_THEMES[i].c,
         pos: ((parseInt(t.pos, 10) || 0) % N + N) % N, home: GATE_IDS[i], skip: !!t.skip, book: fixBook(t.book)
       }));
       d.cur = Math.min(d.teams.length - 1, Math.max(0, parseInt(d.cur, 10) || 0));
       d.secret = d.secret !== false; d.pub = fixBook(d.pub);
-      d.wrongs = (d.wrongs || []).filter((w) => sus(w.s) && GATES[w.h]);
+      d.wrongs = (d.wrongs || []).filter((w) => sus(w.s) && HIDES[w.h]);
       d.deck = (d.deck || []).filter((k) => CARDS[k]);
       st = d;
       return true;
@@ -923,6 +936,6 @@
   $('#changeTeamsBtn').addEventListener('click', () => { S.tongue(0, 0.2); toSetup(); });
 
   // ---------- تهيئة أولى ----------
-  renderCounts(); renderTeamInputs(); renderModes();
+  renderCounts(); renderTeamInputs(); renderModes(); renderPuzzles();
   if (loadSave()) enterGame(false);
 })();
