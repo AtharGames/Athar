@@ -37,7 +37,7 @@ assets/*.png                    شعارات أثَر (الأساسي والمع
 assets/fonts/                   ملفات خط ثمانية (لا تُرفع بسبب الترخيص)
 tarabee/                        لعبة ترابيع
 telephone/                      مسابقة من سيربح التيلفون
-beijing/                        خفايا بكين (img/pattern.svg النقش المائي)
+beijing/                        خفايا بكين (img/pattern.svg النقش المائي، weird.js فئة «غرائب حَبْكَة»: مئة سؤال غريب بتمويهاته)
 snakes/                         لعبة السلم والثعبان
 buzzer/                         جرس أثَر (index.html شاشة المقدّم، play.html صفحة المشارك، net.js الاتصال، sounds/ مؤثرات الجرس المولّدة؛ مشروع Firebase مستقل: firebase-config.js و database.rules.json)
 huroof/                         إنسان حيوان جماد (index.html شاشة المقدّم، play.html ورقة المشارك، shared.js الحروف والتصحيح الآلي، ai.js التصحيح بالذكاء، net.js الاتصال؛ مشروع Firebase مستقل: firebase-config.js و database.rules.json)
@@ -45,9 +45,9 @@ maarek/                         معارك (map.js الخريطتان (٢٠ و٣
 barbarossa/                     الأخوان بربروسا (motion.js و motion.css الحركة: ضربة الفرشاة والقذيفة القوسية والأختام، img/ أصول مقصوصة من ملف الكروت الأصلي: العنوان والرسومات السبع ووجه الكرت ولوحة البحر ونقش السفينتين، المؤثرات مولّدة في app.js)
 mines/                          حقل الألغام (img/pattern.svg النقش المائي، المؤثرات مولّدة في app.js)
 haraj/                          على السَّوم (الأسئلة من ../diwan/data.js، img/pattern.svg النقش المائي، المؤثرات مولّدة في app.js)
-hex/                            حروف (index.html شاشة المقدّم، app.js اللعب، motion.js و motion.css الحركة المأخوذة من «موشن خام»، bell.js الربط بجرس أثَر عبر ../buzzer/net.js، img/pattern.svg النقش المائي)
+hex/                            حروف (index.html شاشة المقدّم، app.js اللعب، motion.js و motion.css الحركة المأخوذة من «موشن خام»، bell.js الربط بجرس أثَر عبر ../buzzer/net.js، img/pattern.svg النقش المائي، weird.js فئة «غرائب حَبْكَة»: مئة سؤال غريب بتمويهاته)
 segal/                          سِجَال (index.html شاشة المقدّم، play.html جوال المشارك، games.js الفقرات، scenes.js المشاهد المولّدة، content.js المحتوى، maps.js الخرائط المولّدة بـ img/make_maps.mjs، ai.js التحكيم بالذكاء، net.js الاتصال؛ مشروع Firebase مستقل: firebase-config.js و database.rules.json)
-habka/                          حَبْكَة (صفحة واحدة لكل لاعب، motion.js و motion.css الحركة المأخوذة من «موشن خام»، net.js الاتصال: Firebase مستقل إذا عُبّئت firebase-config.js وإلا محلي بين تبويبات المتصفح، وقواعده في habka/database.rules.json، img/pattern.svg النقش المائي)
+habka/                          حَبْكَة (صفحة واحدة لكل لاعب، motion.js و motion.css الحركة المأخوذة من «موشن خام»، net.js الاتصال: Firebase مستقل إذا عُبّئت firebase-config.js وإلا محلي بين تبويبات المتصفح، وقواعده في habka/database.rules.json، img/pattern.svg النقش المائي، weird.js فئة «غرائب حَبْكَة»: مئة سؤال غريب بتمويهاته)
 diwan/                          بنك أسئلة ديوان (data.js مولّد من ملفات الأسئلة الأصلية)
 bank/                           بنك أثر (data.js مولّد من «بنك أسئلتي»: المنقّح فقط، مرتب بالموضوع ثم المستوى ثم التقييم)
 sahm/                           مسابقة سهمك الصاعد (الأسئلة من ../diwan/data.js)

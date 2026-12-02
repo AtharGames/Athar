@@ -40,8 +40,19 @@
   // حَبْكَة تطلب تأليف إجابات غير صحيحة، فاستبعدنا موضوعات القرآن والحديث والعقيدة والفقه والسيرة
   // وقصص الأنبياء والصحابة حتى ما يُؤلَّف فيها كلام غير صحيح ولو على سبيل اللعب.
   const ALLOWED = ['a09', 'a10', 'a11', 'a12', 'a13', 'a14', 'a15', 'a16', 'a17', 'a18'];
-  const DEF_CATS = ['a11', 'a13', 'a14', 'a15', 'a16', 'a17', 'a18'];
-  const HCATS = (Q && Q.cats ? Q.cats : []).filter((c) => ALLOWED.includes(c.id));
+  const DEF_CATS = ['hbk', 'a11', 'a13', 'a14', 'a15', 'a16', 'a17', 'a18'];
+  // فئة اللعبة الخاصة «غرائب حَبْكَة» (weird.js): أسئلة غريبة بإجابات أغرب، وتظهر دائمًا ضمن الفئات المعروضة للاختيار
+  const WEIRD = window.HABKA_WEIRD || [];
+  const HBK = { id: 'hbk', short: 'غرائب حَبْكَة', q: WEIRD.map((x) => ['hbk', x.s, 1, x.q, x.a, 0]) };
+  const HCATS = (WEIRD.length ? [HBK] : []).concat((Q && Q.cats ? Q.cats : []).filter((c) => ALLOWED.includes(c.id)));
+  function nextWeird() {
+    let used = ls.get('habka-weird-used', []);
+    let left = WEIRD.map((_, i) => i).filter((i) => !used.includes(i));
+    if (!left.length) { used = []; left = WEIRD.map((_, i) => i); } // خلصت المئة: نبدأ من جديد
+    const i = pick(left), x = WEIRD[i];
+    ls.set('habka-weird-used', used.concat(i));
+    return { q: x.q, answer: x.a[0], opts: x.a, correct: 0 };
+  }
   const BAD = /مما يلي|التالي|الآتي|أي من|أيّ من|ما سبق|جميع ما|كل ما ذكر|صح أم|صواب أم/;
   const OKQ = (x) => !BAD.test(x[3]) && x[4].every((o) => String(o).length <= 30) && !BAD.test(x[4].join(' '));
   const catName = (id) => { const c = HCATS.find((x) => x.id === id); return c ? c.short : 'ثقافة عامة'; };
@@ -531,12 +542,12 @@
       const cats = R.s.cats.split(',').filter((id) => HCATS.some((c) => c.id === id));
       if (cats.length <= 1) { await startWrite(String(r), cats[0] || (HCATS[0] && HCATS[0].id), true); return; }
       const order = active(), ch = order[(r - g - 1) % order.length];
-      await N.update(code + '/s', { ph: 'cat', r: String(r), cc: shuffle(cats).slice(0, 3).join(','), ch: ch.id, at: N.TS, q: null, cat: null });
+      await N.update(code + '/s', { ph: 'cat', r: String(r), cc: (cats.includes('hbk') ? ['hbk'].concat(shuffle(cats.filter((x) => x !== 'hbk')).slice(0, 2)) : shuffle(cats).slice(0, 3)).join(','), ch: ch.id, at: N.TS, q: null, cat: null });
     });
   }
   async function startWrite(r, catId, direct) {
     const lv = R.s.lv.split('').map(Number);
-    let q = Q.next({ cats: [catId], levels: lv }, { filter: OKQ }) || Q.next({ cats: HCATS.map((c) => c.id), levels: [0, 1, 2] }, { filter: OKQ });
+    let q = (catId === 'hbk' && WEIRD.length ? nextWeird() : Q.next({ cats: [catId], levels: lv }, { filter: OKQ })) || Q.next({ cats: HCATS.map((c) => c.id), levels: [0, 1, 2] }, { filter: OKQ });
     if (!q) { toast('ما لقينا أسئلة مناسبة'); return; }
     const c = HCATS.find((x) => x.id === catId);
     const pool = c ? shuffle(c.q.filter(OKQ)).slice(0, 12).map((x) => x[4][x[5]]).filter((t) => norm(t) !== norm(q.answer)) : [];
