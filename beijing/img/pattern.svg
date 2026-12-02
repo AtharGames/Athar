@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<!-- فانوس -->
+<g transform="translate(46 34)"><path d="M0-14v-8M-9-14h18M-9 22h18M-13 4a13 18 0 0 1 26 0a13 18 0 0 1-26 0ZM0 22v10M-4 32h8"/></g>
+<!-- سحابة -->
+<path d="M132 60q0-12 13-12q3-10 15-9q12-7 21 5q14-2 15 11q0 9-11 9h-41q-12 0-12-4Z"/>
+<!-- عملة مثقوبة -->
+<g transform="translate(206 150)"><circle r="20"/><rect x="-7" y="-7" width="14" height="14" rx="2"/></g>
+<!-- عدسة -->
+<g transform="translate(60 150)"><circle r="17"/><path d="M12 12l16 16"/></g>
+<!-- سقف -->
+<path d="M96 222q26-4 38-22h44q12 18 38 22q-30-6-60-6t-60 6Z"/>
+<!-- أثر أقدام -->
+<path d="M22 228q4-10 11 0q-5 7-11 0ZM40 212q4-10 11 0q-5 7-11 0Z"/>
+<!-- مروحة -->
+<g transform="translate(140 138)"><path d="M0 24L-22-6a28 28 0 0 1 44 0ZM0 24L-9-12M0 24L9-12"/></g>
+</svg>
