@@ -1,0 +1,96 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "habka": {
+      "$room": {
+        ".read": "$room.matches(/^[0-9]{5}$/)",
+        ".write": "$room.matches(/^[0-9]{5}$/) && !newData.exists()",
+        "s": {
+          ".write": "$room.matches(/^[0-9]{5}$/)",
+          ".validate": "newData.hasChildren(['c', 'ph', 'r', 'R', 'dl', 'host'])",
+          "c": { ".validate": "newData.isNumber()" },
+          "host": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{10}$/)" },
+          "ph": { ".validate": "newData.isString() && newData.val().matches(/^(lobby|cat|write|vote|reveal|end)$/)" },
+          "r": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]{1,4}$/)" },
+          "R": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 30" },
+          "dl": { ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 300" },
+          "vt": { ".validate": "newData.isNumber() && newData.val() >= 5 && newData.val() <= 120" },
+          "g": { ".validate": "newData.isNumber()" },
+          "at": { ".validate": "newData.isNumber()" },
+          "q": { ".validate": "newData.isString() && newData.val().length <= 300" },
+          "cat": { ".validate": "newData.isString() && newData.val().length <= 60" },
+          "ch": { ".validate": "newData.isString() && newData.val().length <= 10" },
+          "cc": { ".validate": "newData.isString() && newData.val().length <= 40" },
+          "cats": { ".validate": "newData.isString() && newData.val().length <= 200" },
+          "lv": { ".validate": "newData.isString() && newData.val().matches(/^[012]{1,3}$/)" },
+          "demo": { ".validate": "newData.isBoolean()" },
+          "$other": { ".validate": false }
+        },
+        "p": {
+          "$pid": {
+            ".write": "$room.matches(/^[0-9]{5}$/) && $pid.matches(/^[a-z0-9]{10}$/) && (!newData.exists() || root.child('habka').child($room).child('s').exists())",
+            ".validate": "newData.hasChildren(['n', 'j'])",
+            "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 16" },
+            "j": { ".validate": "newData.isNumber()" },
+            "on": { ".validate": "newData.isBoolean()" },
+            "aw": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999" },
+            "awn": { ".validate": "newData.isBoolean()" },
+            "b": { ".validate": "newData.isBoolean()" },
+            "$other": { ".validate": false }
+          }
+        },
+        "a": {
+          "$r": {
+            "$pid": {
+              ".write": "$room.matches(/^[0-9]{5}$/) && $pid.matches(/^[a-z0-9]{10}$/) && root.child('habka').child($room).child('s').child('ph').val() === 'write' && root.child('habka').child($room).child('s').child('r').val() === $r",
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+            }
+          }
+        },
+        "x": {
+          "$r": {
+            "$pid": {
+              ".write": "$room.matches(/^[0-9]{5}$/)",
+              ".validate": "newData.isNumber()"
+            }
+          }
+        },
+        "pk": {
+          "$r": {
+            ".write": "$room.matches(/^[0-9]{5}$/) && !data.exists()",
+            ".validate": "newData.isString() && newData.val().length <= 8"
+          }
+        },
+        "o": {
+          "$r": {
+            ".write": "$room.matches(/^[0-9]{5}$/) && !data.exists()",
+            "$i": { ".validate": "$i.matches(/^[0-9]{1,2}$/) && newData.isString() && newData.val().length <= 60" }
+          }
+        },
+        "v": {
+          "$r": {
+            "$pid": {
+              ".write": "$room.matches(/^[0-9]{5}$/) && $pid.matches(/^[a-z0-9]{10}$/) && !data.exists() && root.child('habka').child($room).child('s').child('ph').val() === 'vote' && root.child('habka').child($room).child('s').child('r').val() === $r",
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 40"
+            }
+          }
+        },
+        "k": {
+          "$r": {
+            ".write": "$room.matches(/^[0-9]{5}$/) && !data.exists()",
+            ".validate": "newData.hasChildren(['t'])",
+            "t": { ".validate": "newData.isNumber()" },
+            "w": { "$i": { ".validate": "newData.isString() && newData.val().length <= 600" } },
+            "d": { "$pid": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 200" } },
+            "$other": { ".validate": false }
+          }
+        },
+        "sc": {
+          ".write": "$room.matches(/^[0-9]{5}$/)",
+          "$pid": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999" }
+        }
+      }
+    }
+  }
+}

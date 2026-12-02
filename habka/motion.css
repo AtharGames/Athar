@@ -1,0 +1,22 @@
+/* =========================================================
+   حَبْكَة | عناصر ترسمها الحركة (الأرقام والقواعد في motion.js)
+   ========================================================= */
+.mo-layer{position:fixed; inset:0; z-index:65; pointer-events:none; overflow:hidden;}
+.mo-spark{position:absolute; width:8px; height:8px; border-radius:50%;}
+.mo-spark.bt{width:13px; height:13px; box-shadow:inset 0 0 0 3px rgba(0,0,0,.28);}
+.mo-ring{position:absolute; border:4px dashed; border-radius:50%;}
+.mo-float{position:absolute; font-size:1.9rem; font-weight:700; direction:ltr; text-shadow:0 2px 0 rgba(0,0,0,.35); white-space:nowrap;}
+
+/* الغرزة: خيط متقطع يمسح أعلى الشاشة عند كل انتقال */
+.mo-stitch{position:fixed; top:0; left:0; right:0; height:5px; z-index:66; pointer-events:none;
+  background:repeating-linear-gradient(90deg, var(--sc) 0 18px, transparent 18px 28px);}
+
+/* اللافتة */
+.mo-banner{position:fixed; inset:0; z-index:67; display:grid; place-items:center; pointer-events:none; overflow:hidden;}
+.mb-beam{position:absolute; inset:-30% 30%; background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--bc) 50%, transparent), transparent); filter:blur(6px);}
+.mb-pill{display:grid; justify-items:center; padding:12px clamp(26px,6vw,44px); border-radius:26px; background:var(--solid); border:3px dashed var(--bc);
+  box-shadow:0 8px 0 rgba(0,0,0,.35), 0 30px 80px rgba(0,0,0,.5); text-align:center; max-width:92vw;}
+.mb-pill .mb-k{font-size:clamp(.9rem,2.6vw,1.1rem); color:var(--text-2); font-weight:700;}
+.mb-pill b{font-size:clamp(1.7rem,7vw,3rem); line-height:1.4;}
+
+@media (prefers-reduced-motion: reduce){ .mo-layer,.mb-beam,.mo-stitch{display:none !important;} }

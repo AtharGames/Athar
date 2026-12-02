@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="habka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>حَبْكَة | أثَر للألعاب</title>
+<meta name="description" content="حَبْكَة: لعبة جماعية من أثَر. احبك إجابة مضللة تخدع بها أصحابك، وصِد الإجابة الصحيحة من بين التمويهات.">
+<meta name="theme-color" content="#1B1030">
+<!-- تطبيق الثيم المحفوظ قبل الرسم: اللعبة تفتح على ثيمها الخاص «قماش الليل» -->
+<script>
+(function(){
+  var t=null;
+  try{ t=localStorage.getItem('athar-habka-theme'); }catch(e){}
+  if(['habka','light','navy','blue'].indexOf(t)<0) t='habka';
+  document.documentElement.setAttribute('data-theme',t);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/athar.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="motion.css">
+<script src="../assets/athar-analytics.js" defer></script>
+</head>
+<body>
+
+<!-- ============ الشريط العلوي ============ -->
+<header class="topbar">
+  <a class="brand" href="../" aria-label="أثَر للألعاب">
+    <img class="logo logo-main" src="../assets/athar-mark.png" alt="" width="52" height="60">
+    <img class="logo logo-rev" src="../assets/athar-mark-reversed.png" alt="" width="52" height="60">
+    <span class="brand-text">
+      <strong>حَبْكَة</strong>
+      <small id="roomChip">احبكها وخلّهم يصدّقون</small>
+    </span>
+  </a>
+  <div class="top-tools">
+    <span class="net" id="netDot" data-on="false" hidden><i></i><b id="netText">يتصل…</b></span>
+    <button class="icon-btn snd" id="soundBtn" aria-pressed="true" aria-label="المؤثرات الصوتية">
+      <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </button>
+    <div class="theme-switch" role="group" aria-label="ألوان الواجهة">
+      <button class="theme-dot" data-set-theme="habka" aria-label="ثيم قماش الليل" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="light" aria-label="الثيم الفاتح" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="navy" aria-label="الثيم الكحلي" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="blue" aria-label="ثيم أزرق أثَر" aria-pressed="false"></button>
+    </div>
+  </div>
+</header>
+
+<!-- شريط اللاعبين (أزرار خياطة بأسمائهم) يظهر أثناء اللعب -->
+<div class="strip" id="strip" hidden aria-label="اللاعبون"></div>
+
+<main id="stage" aria-live="polite"></main>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<!-- نافذة تأكيد داخل الصفحة -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <p id="modalText"></p>
+    <div class="modal-row">
+      <button class="btn ghost" id="modalNo">لا، خلّنا</button>
+      <button class="btn lie" id="modalYes">نعم</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="../assets/athar-sound.js" defer></script>
+<script src="../bank/data.js" defer></script>
+<script src="../diwan/data.js" defer></script>
+<script src="../assets/account-config.js" defer></script>
+<script src="../assets/athar-account.js" defer></script>
+<script src="../assets/athar-banks.js" defer></script>
+<script src="../assets/athar-quiz.js" defer></script>
+<script src="firebase-config.js" defer></script>
+<script src="net.js" defer></script>
+<script src="motion.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

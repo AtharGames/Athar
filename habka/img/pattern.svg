@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <!-- إبرة وخيط -->
+  <path d="M20 60 62 18"/><ellipse cx="57" cy="23" rx="2.5" ry="5" transform="rotate(45 57 23)"/><path d="M57 23c14 4 20 18 8 26s-26-2-18 12"/>
+  <!-- زر خياطة -->
+  <circle cx="160" cy="46" r="20"/><circle cx="153" cy="39" r="2"/><circle cx="167" cy="39" r="2"/><circle cx="153" cy="53" r="2"/><circle cx="167" cy="53" r="2"/>
+  <!-- بكرة خيط -->
+  <path d="M34 132h36M34 184h36M40 132v52M64 132v52M40 145l24 8M40 158l24 8M40 171l24 8"/>
+  <!-- عقدة -->
+  <path d="M132 150c10-22 44-22 44 0s-34 30-44 10 30-34 52-14"/>
+  <!-- غرز -->
+  <path d="M110 100h14M132 100h14M154 100h14" stroke-dasharray="0"/><path d="M92 204l8-8M108 204l8-8M124 204l8-8"/>
+  <!-- علامة استفهام مخيّطة -->
+  <path d="M96 30c0-12 18-12 18 0 0 8-9 8-9 18" stroke-dasharray="6 5"/><circle cx="105" cy="58" r="1.5"/>
+</svg>
