@@ -6,6 +6,8 @@
      الخروج ثلث الدخول ويتسارع في آخره (power4.in، ٠٫٢ث)
      التتابع غير منتظم في عناقيد (٢–٤ إطارات)، وما يتجاوز نص ثانية حتى ما يبطّئ اللعب
      بعد ما يستقر الشي يثبت، ويبقى حوله عنصر صغير حي
+   الإصدار ٢: النابض صار محسوبًا (motion.js يضعه في --ease-back)، والشاشة الجديدة تبدأ أكبر قليلًا
+   وهي تتحرك (القطع على الحركة)، ودخول مرتّب لشعار البداية، ولونا الطرفين في شعاع الانتقال
    ما يغيّر أي بيانات أو قواعد لعب: شكل وحركة فقط
    ========================================================= */
 :root{
@@ -18,7 +20,25 @@
 
 /* ---------- انتقال الشاشات ---------- */
 .screen.active{animation:moScreen var(--mo-el) var(--ease-out) both;}
-@keyframes moScreen{from{opacity:0; transform:translateY(18px) scale(.985);} to{opacity:1; transform:none;}}
+@keyframes moScreen{0%{opacity:0; transform:scale(1.035);} 16%{opacity:1;} 100%{opacity:1; transform:none;}}
+
+/* ---------- شاشة البداية: الشارة تنزل بوزن، ثم الاسم، ثم الخيارات (كلها خلال ٠٫٩ث) ---------- */
+.screen.active .hero .lg-badge{animation:moLand .62s var(--ease-back) backwards;}
+.screen.active .hero .lg-rays{animation:lgTurn 48s linear infinite, moFade .9s var(--ease-out) .25s backwards;}
+@keyframes moLand{0%{opacity:0; transform:translateY(46px) scale(.6);} 12%{opacity:1;} 100%{opacity:1; transform:none;}}
+@keyframes moFade{from{opacity:0;}}
+.screen.active .intro h1,.screen.active .join h1{animation:moWord .45s var(--ease-out) .16s backwards;}
+.screen.active .intro .lead{animation:moRise .42s var(--ease-out) .26s backwards;}
+.screen.active .mode-card{animation:moIn var(--mo-el) var(--ease-back) .3s backwards;}
+.screen.active .mode-card:nth-child(2){animation-delay:.355s;}
+.screen.active .intro-actions > *{animation:moIn var(--mo-el) var(--ease-back) .4s backwards;}
+.screen.active .intro-actions > :nth-child(2){animation-delay:.44s;}
+.screen.active .intro-actions > :nth-child(3){animation-delay:.505s;}
+.screen.active .booths{animation:moRise .42s var(--ease-out) .55s backwards;}
+.screen.active .join .field,.screen.active .join > .btn{animation:moIn var(--mo-el) var(--ease-back) .3s backwards;}
+.screen.active .join .field:nth-of-type(2){animation-delay:.355s;}
+.screen.active .join > .btn{animation-delay:.42s;}
+@keyframes moRise{from{opacity:0; transform:translateY(14px);}}
 
 /* ---------- دخول متتابع (تضيفه motion.js مع تأخير لكل عنصر) ---------- */
 .mo-in{animation:moIn var(--mo-el) var(--ease-back) var(--mo-d, 0ms) both;}
@@ -52,9 +72,38 @@ button.mc-opt:active:not(:disabled),.rx-cell:active:not(:disabled),.mode-card:ac
 .tres.ok,.rx-me.ok,.hk-ans{animation:moPop .5s var(--ease-back) both;}
 @keyframes moPop{0%{opacity:0; transform:scale(.7);} 100%{opacity:1; transform:none;}}
 
+/* ---------- طبقة المؤثرات (شرارات، حلقات، رقم الكسب) ---------- */
+.mo-layer{position:fixed; inset:0; z-index:60; pointer-events:none; overflow:hidden;}
+.mo-dot{position:absolute; width:9px; height:9px; border-radius:50%; pointer-events:none;}
+.mo-dot.sq{border-radius:2px; width:8px; height:12px;}
+.mo-ring2{position:absolute; border:5px solid; border-radius:50%; pointer-events:none;}
+.mo-plus{position:absolute; padding:2px 12px; border-radius:99px; background:var(--gold); color:var(--gold-ink); font-weight:800; font-size:1.05rem; line-height:1.5; box-shadow:0 3px 0 var(--gold-dk); white-space:nowrap; direction:ltr;}
+/* وميض حواف الشاشة في جوال المشارك */
+.mo-flash{position:fixed; inset:0; z-index:58; pointer-events:none; --fc:var(--ok); box-shadow:inset 0 0 0 5px var(--fc), inset 0 0 80px 8px color-mix(in srgb, var(--fc) 55%, transparent); animation:moFlash .72s var(--ease-out) forwards;}
+.mo-flash.no{--fc:var(--bad);}
+@keyframes moFlash{0%{opacity:0;} 12%{opacity:1;} 100%{opacity:0;}}
+/* شعاع الانتقال بلونَي الطرفين */
+.mo-beam{position:fixed; inset:-20% -10%; z-index:54; pointer-events:none; opacity:.5; background:linear-gradient(100deg, transparent 36%, var(--duel-b) 45%, var(--gold) 50%, var(--duel-a) 55%, transparent 64%); transform:translateX(110%); animation:moSweep .58s var(--ease-io) forwards;}
+/* خانة اللغم الآمنة تنقلب عند فتحها */
+.mo-flip{animation:moFlip .5s var(--ease-back) backwards;}
+@keyframes moFlip{0%{transform:perspective(400px) rotateY(88deg) scale(.86);} 100%{transform:none;}}
+/* آخر ثوانٍ في العدّاد */
+.ring.hot .r-fg{filter:drop-shadow(0 0 5px var(--bad));}
+
+/* ---------- منصة الفائز: أشعة ضوء تدور خلفها، واسم الأول ينزل بقوة ---------- */
+.cer-stage{isolation:isolate;}
+.cer-stage::before{content:""; position:absolute; z-index:-1; left:50%; top:38%; width:min(150%,900px); aspect-ratio:1; translate:-50% -50%; border-radius:50%; pointer-events:none; opacity:0; transition:opacity .9s ease;
+  background:repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--gold) 20%, transparent) 0 8deg, transparent 8deg 24deg);
+  -webkit-mask:radial-gradient(circle, #000 8%, transparent 64%); mask:radial-gradient(circle, #000 8%, transparent 64%);}
+.cer-stage.lit::before{opacity:1; animation:moRays 36s linear infinite;}
+@keyframes moRays{to{rotate:360deg;}}
+.cer-col.p1.up .cer-who b{animation:moSlam .55s var(--ease-out) .4s backwards;}
+@keyframes moSlam{0%{opacity:0; transform:scale(2.3);} 22%{opacity:1;} 100%{transform:none;}}
+.crown{filter:drop-shadow(0 0 22px color-mix(in srgb, var(--gold) 60%, transparent));}
+
 /* ---------- لافتة الجولة ---------- */
 .mo-round{position:fixed; inset:0; z-index:55; display:grid; place-items:center; pointer-events:none; overflow:hidden;}
-.mo-round .band{position:absolute; inset:-20% -10%; background:linear-gradient(100deg, transparent 38%, color-mix(in srgb, var(--gold) 55%, transparent) 50%, transparent 62%); transform:translateX(110%); animation:moSweep .7s var(--ease-io) forwards;}
+.mo-round .band{position:absolute; inset:-20% -10%; opacity:.6; background:linear-gradient(100deg, transparent 36%, var(--duel-b) 45%, var(--gold) 50%, var(--duel-a) 55%, transparent 64%); transform:translateX(110%); animation:moSweep .7s var(--ease-io) forwards;}
 .mo-round .pill{display:flex; align-items:center; gap:12px; padding:14px 30px; border-radius:999px; background:var(--solid); border:3px solid var(--gold); box-shadow:0 8px 0 var(--gold-dk), 0 24px 60px rgba(0,0,0,.45); font-weight:800; font-size:clamp(1.3rem,4vw,2.4rem); animation:moPill 1.05s both;}
 .mo-round .pill i{font-style:normal; font-size:1.3em;}
 .mo-round .pill small{font-size:.6em; color:var(--text-2); font-weight:700;}
@@ -84,5 +133,7 @@ button.mc-opt:active:not(:disabled),.rx-cell:active:not(:disabled),.mode-card:ac
 @media (prefers-reduced-motion: reduce){
   .screen.active,.mo-in,.mo-in-text,.mo-in-row,.mo-lock,.mo-lock::after,.mc-opt.is-right,.rx-cell.is-right,.mc-opt.is-right::after,.rx-cell.is-right::after,
   .tres.ok,.tres.no,.rx-me.ok,.rx-me.no,.hk-ans,.tdot.pts,.mo-gain,.my-pts.mo-win,#nextBtn,#boardNext,.rx-cell.my-wrong{animation:none !important;}
-  .mo-round,.mo-rip,.mo-spark{display:none !important;}
+  .mo-round,.mo-rip,.mo-spark,.mo-layer,.mo-flash,.mo-beam{display:none !important;}
+  .screen.active .hero .lg-badge,.screen.active .hero .lg-rays,.screen.active .intro h1,.screen.active .join h1,.screen.active .intro .lead,.screen.active .mode-card,
+  .screen.active .intro-actions > *,.screen.active .booths,.screen.active .join .field,.screen.active .join > .btn,.mo-flip,.cer-stage.lit::before,.cer-col.p1.up .cer-who b{animation:none !important;}
 }
