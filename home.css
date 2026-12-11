@@ -455,3 +455,15 @@ a.game-card:hover .art-beijing .lens{transform:translateX(70px);}
 a.game-card:hover .art-sak .sa{animation:sakDraw .7s cubic-bezier(.16,1,.3,1) both;}
 a.game-card:hover .art-sak .seal{animation:sakSeal .26s cubic-bezier(.7,0,.84,0) .45s both;}
 @media (prefers-reduced-motion: reduce){ .art-sak .pin{animation:none;} }
+
+/* بينيات أثَر: ساعة الفاصل بين تذكرتين */
+.art-bayn{background:linear-gradient(150deg,#0F2529 0%,#163A40 100%);}
+.art-bayn svg{width:56%; height:auto; overflow:visible;}
+.art-bayn .tk{opacity:.9;} .art-bayn .t1{fill:#FF6B4A;} .art-bayn .t2{fill:#3DDC97;}
+.art-bayn .bd{fill:#FFB020;} .art-bayn .cr{fill:#C98200;}
+.art-bayn .fc{fill:#163238; stroke:#C98200; stroke-width:1.6;}
+.art-bayn .sl{fill:#FF6B4A;}
+.art-bayn .hd{stroke:#FFF6E5; stroke-width:2.6; stroke-linecap:round; fill:#FFF6E5; transform-origin:60px 35px;}
+a.game-card:hover .art-bayn .hd{animation:baynSweep 1.2s cubic-bezier(.16,1,.3,1) both;}
+a.game-card:hover .art-bayn .tk{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both; transform-box:fill-box; transform-origin:center;}
+@keyframes baynSweep{to{transform:rotate(360deg);}}

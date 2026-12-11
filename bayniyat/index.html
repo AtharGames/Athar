@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="fasel">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بينيات أثَر | بنك الفواصل التنشيطية للمسابقات والبرامج</title>
+<meta name="description" content="بينيات أثَر: أكثر من ١٤٠ فاصلًا تنشيطيًا ومسابقة خفيفة، منقّحة ومرتّبة بالأجمل والأسهل، مع مؤقت للمقدّم واختيار عشوائي.">
+<!-- تطبيق الثيم المحفوظ قبل الرسم (الافتراضي: ثيم «فاصل») -->
+<script>
+(function(){
+  var t=null;
+  try{ t=localStorage.getItem('athar-bayniyat-theme'); }catch(e){}
+  if(['fasel','light','navy','blue'].indexOf(t)<0){ t='fasel'; }
+  document.documentElement.setAttribute('data-theme',t);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/athar.css">
+<link rel="stylesheet" href="style.css">
+<script src="../assets/athar-analytics.js" defer></script>
+</head>
+<body>
+
+<!-- ============ الشريط العلوي ============ -->
+<header class="topbar">
+  <a class="brand" href="../" aria-label="الرجوع إلى أثَر للألعاب">
+    <img class="logo logo-main" src="../assets/athar-mark.png" alt="" width="52" height="60">
+    <img class="logo logo-rev" src="../assets/athar-mark-reversed.png" alt="" width="52" height="60">
+    <span class="brand-text">
+      <strong>بينيات أثَر</strong>
+      <small>بنك الفواصل التنشيطية</small>
+    </span>
+  </a>
+  <div class="top-tools">
+    <button class="icon-btn" id="soundBtn" aria-pressed="true" aria-label="الصوت">
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+    <div class="theme-switch" role="group" aria-label="ألوان الواجهة">
+      <button class="theme-dot" data-set-theme="fasel" aria-label="ثيم فاصل" title="فاصل" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="light" aria-label="أثَر: الثيم الفاتح" title="أثَر: الفاتح" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="navy" aria-label="أثَر: الثيم الكحلي" title="أثَر: الكحلي" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="blue" aria-label="أثَر: أزرق أثَر" title="أثَر: الأزرق" aria-pressed="false"></button>
+    </div>
+  </div>
+</header>
+
+<div class="bg-pattern" aria-hidden="true"></div>
+
+<main>
+  <!-- ============ البطل: ساعة الفاصل ============ -->
+  <section class="hero" id="hero">
+    <div class="watch" aria-hidden="true">
+      <svg viewBox="0 0 200 220">
+        <g class="w-rings"><circle cx="100" cy="124" r="92"/><circle cx="100" cy="124" r="92"/></g>
+        <rect class="w-crown" x="88" y="14" width="24" height="20" rx="6"/>
+        <rect class="w-btn" x="150" y="40" width="20" height="14" rx="5" transform="rotate(42 160 47)"/>
+        <circle class="w-body" cx="100" cy="124" r="78"/>
+        <circle class="w-face" cx="100" cy="124" r="64"/>
+        <path class="w-slice" d="M100 124 L100 60 A64 64 0 0 1 160.9 104.2 Z"/>
+        <g class="w-ticks">
+          <path d="M100 66v10M158 124h-10M100 182v-10M42 124h10"/>
+          <path d="M129 73.8l-4 7M150.2 95l-7 4M150.2 153l-7-4M129 174.2l-4-7M71 174.2l4-7M49.8 153l7-4M49.8 95l7 4M71 73.8l4 7"/>
+        </g>
+        <g class="w-hand"><path d="M100 132V72"/><circle cx="100" cy="124" r="8"/></g>
+      </svg>
+    </div>
+    <p class="kicker">فاصل ونواصل</p>
+    <h1 id="heroTitle">بينيات أثَر</h1>
+    <p class="lead">فواصل خفيفة بين الجولات تجدّد النشاط وترفع الحماس. منقّحة ومرتّبة: الأجمل والأسهل أولًا، واللي يحتاج أدوات في الآخر.</p>
+    <div class="stats" id="stats">
+      <div class="stat"><b id="stAll">٠</b><span>فاصل ومسابقة</span></div>
+      <div class="stat"><b id="stFree">٠</b><span>بدون أدوات</span></div>
+      <div class="stat"><b id="stScr">٠</b><span>تصلح على الشاشة</span></div>
+    </div>
+    <div class="hero-cta">
+      <button class="btn primary big" id="pickBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3.5c5 0 5 10 10 10H20M17 14l3 3-3 3M4 17h3.5c1.4 0 2.4-.8 3.2-1.9M20 7h-2.5c-1.4 0-2.4.8-3.2 1.9M17 4l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        اختر لي فاصل
+      </button>
+      <a class="btn ghost big" href="#list">تصفّحها كلها</a>
+    </div>
+  </section>
+
+  <!-- ============ شريط البحث والفلاتر ============ -->
+  <section class="filters" id="list" aria-label="البحث والتصفية">
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <input type="search" id="q" placeholder="ابحث: كرة، ذاكرة، باص، حرف…" autocomplete="off" enterkeyhint="search">
+    </label>
+    <div class="chips" id="typeChips" role="group" aria-label="النوع"></div>
+    <div class="row2">
+      <div class="seg" id="gearSeg" role="group" aria-label="التجهيز">
+        <button data-g="all" aria-pressed="true">أي تجهيز</button>
+        <button data-g="0" aria-pressed="false">بدون أدوات</button>
+        <button data-g="1" aria-pressed="false">أدوات بسيطة</button>
+        <button data-g="2" aria-pressed="false">تجهيز مسبق</button>
+      </div>
+      <button class="chip toggle" id="scrChip" aria-pressed="false">تصلح على الشاشة</button>
+      <button class="chip toggle fav-chip" id="favChip" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+        مفضلتي <i id="favCount"></i>
+      </button>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+  </section>
+
+  <!-- ============ شبكة البطاقات ============ -->
+  <section class="grid" id="grid" aria-label="الفواصل"></section>
+  <div class="empty" id="empty" hidden>
+    <b>ما لقينا شي!</b>
+    <span>جرّب كلمة ثانية أو خفّف الفلاتر.</span>
+    <button class="btn ghost" id="resetBtn">رجّع الكل</button>
+  </div>
+
+  <footer class="foot">
+    <p>المحتوى منقّح ومدموج من «المرجع للمسابقات الثقافية» (طارق الشبانات، محمد العبداللطيف) و«الدر المجموع في تحريك الجموع». جزاهم الله خيرًا.</p>
+  </footer>
+</main>
+
+<!-- ============ بطاقة التفاصيل ============ -->
+<div class="sheet-wrap" id="sheetWrap" hidden>
+  <div class="scrim" data-close></div>
+  <article class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shName">
+    <button class="icon-btn x" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    <div class="sh-head">
+      <span class="sh-type" id="shType"></span>
+      <h2 id="shName"></h2>
+      <p class="sh-idea" id="shIdea"></p>
+      <div class="sh-meta" id="shMeta"></div>
+    </div>
+    <div class="sh-body" id="shBody"></div>
+    <div class="sh-actions">
+      <button class="btn primary" id="startBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        يلا نبدأ الفاصل
+      </button>
+      <button class="btn ghost fav" id="shFav" aria-pressed="false" aria-label="أضف للمفضلة">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+      </button>
+      <button class="btn ghost" id="copyBtn">انسخ الشرح</button>
+    </div>
+  </article>
+</div>
+
+<!-- ============ الاختيار العشوائي ============ -->
+<div class="picker" id="picker" hidden aria-live="polite">
+  <div class="scrim"></div>
+  <div class="deck" id="deck" aria-hidden="true"></div>
+  <p class="picker-say" id="pickerSay">نخلط الأوراق…</p>
+</div>
+
+<!-- ============ وضع المقدّم: الفاصل شغّال ============ -->
+<section class="stage" id="stage" hidden>
+  <header class="stage-top">
+    <button class="btn ghost sm" id="stageBack">رجّعني</button>
+    <span class="stage-type" id="stType"></span>
+    <button class="btn ghost sm" id="stageNext">فاصل ثاني</button>
+  </header>
+  <div class="stage-main">
+    <div class="stage-text">
+      <h2 id="stName"></h2>
+      <p class="stage-idea" id="stIdea"></p>
+      <ol class="steps" id="stSteps"></ol>
+      <p class="stage-eg" id="stEg" hidden></p>
+    </div>
+    <div class="timer" id="timer">
+      <div class="dial">
+        <svg viewBox="0 0 220 220" aria-hidden="true">
+          <circle class="d-track" cx="110" cy="110" r="96"/>
+          <circle class="d-prog" id="dProg" cx="110" cy="110" r="96" transform="rotate(-90 110 110)"/>
+        </svg>
+        <div class="d-num"><b id="tNum">٥:٠٠</b><span id="tSay">جاهزين؟</span></div>
+      </div>
+      <div class="seg mins" id="minSeg" role="group" aria-label="مدة الفاصل">
+        <button data-m="1" aria-pressed="false">دقيقة</button>
+        <button data-m="3" aria-pressed="false">٣ دقايق</button>
+        <button data-m="5" aria-pressed="true">٥ دقايق</button>
+      </div>
+      <div class="t-actions">
+        <button class="btn primary big" id="tGo">يلا!</button>
+        <button class="btn ghost" id="tReset">من جديد</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../assets/athar-sound.js"></script>
+<script src="data.js"></script>
+<script src="motion.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
