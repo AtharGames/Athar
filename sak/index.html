@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>صَكّ | أثَر للألعاب</title>
-<meta name="description" content="صَكّ: مسابقة السوق العقاري على خريطة أحياء شمال الرياض. جاوب صح واكسب ١٠ آلاف، اشترِ أرضك، وراقب الأسعار تطلع وتنزل كل جولة. من أثَر للألعاب.">
+<meta name="description" content="صَكّ: مسابقة السوق العقاري على خرائط أحياء الرياض (شمال وشرق وجنوب والرياض كاملة). جاوب صح واكسب ١٠ آلاف، اشترِ أرضك، وراقب الأسعار تطلع وتنزل كل جولة. من أثَر للألعاب.">
 <meta name="theme-color" content="#0B1F1A">
 <!-- تطبيق الثيم قبل الرسم: اللعبة تفتح على ثيمها الخاص «ليل المخطط» -->
 <script>
@@ -38,7 +38,7 @@
     <img class="logo logo-rev" src="../assets/athar-mark-reversed.png" alt="" width="52" height="60">
     <span class="brand-text">
       <strong>صَكّ</strong>
-      <small>السوق العقاري · شمال الرياض</small>
+      <small id="brandSub">السوق العقاري · الرياض</small>
     </span>
   </a>
   <div class="top-tools">
@@ -117,6 +117,15 @@
       <div class="card">
         <div class="card-head"><h2>السوق</h2><span class="muted">يُحفظ على الجهاز</span></div>
         <div class="field">
+          <span>أي خريطة؟</span>
+          <div class="chips c2" id="mapChips" role="group" aria-label="الخريطة">
+            <button class="chip" data-v="north">شمال الرياض<small>خريطة اللعبة الأصلية</small></button>
+            <button class="chip" data-v="east">شرق الرياض<small>من الروضة إلى الجنادرية</small></button>
+            <button class="chip" data-v="south">جنوب الرياض<small>من الشفا إلى الحائر</small></button>
+            <button class="chip" data-v="all">الرياض كاملة<small>أشهر أحياء الجهات الخمس</small></button>
+          </div>
+        </div>
+        <div class="field">
           <span>كم جولة؟</span>
           <div class="chips c3" id="roundChips" role="group" aria-label="عدد الجولات">
             <button class="chip" data-v="4">٤<small>على السريع</small></button>
@@ -178,7 +187,7 @@
             </div>
           </div>
           <div class="map-wrap" id="mapWrap">
-            <svg class="map" id="map" viewBox="20 0 770 770" role="group" aria-label="خريطة أحياء شمال الرياض"></svg>
+            <svg class="map" id="map" viewBox="20 0 770 770" role="group" aria-label="خريطة أحياء الرياض"></svg>
           </div>
           <p class="muted map-hint">اضغطوا أي حي للشراء أو المبايعة · السعر بالألف ريال</p>
         </div>

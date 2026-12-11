@@ -2,7 +2,8 @@
    صَكّ | أثَر للألعاب (مسابقة السوق العقاري على خريطة شمال الرياض)
    - من ٢ إلى ٦ مجموعات، و٤ أو ٥ أو ٦ جولات
    - كل جولة: نشرة أسعار، ثم سؤال لكل مجموعة (الصح بـ١٠ آلاف)، وبيع وشراء حر على الخريطة
-   - ١٨ حيًّا بجداول أسعار اللعبة الأصلية (أو أسعار مفاجئة)، وصك واحد لكل حي
+   - أربع خرائط (شمال، شرق، جنوب، الرياض كاملة) بـ١٨ حيًّا لكل خريطة، وصك واحد لكل حي
+   - جداول أسعار اللعبة الأصلية (أو أسعار مفاجئة)
    - مبايعة بين المجموعات بأي سعر، وبيع اختياري للمكتب بسعر اليوم
    - أسئلة من البنوك أو المقدّم أو بدون (assets/athar-quiz.js)
    - تراجع بلا حد، وحفظ تلقائي للمتابعة
@@ -23,7 +24,7 @@
   const THEME_KEY = 'athar-sak-theme', CFG_KEY = 'athar-sak-cfg', SAVE_KEY = 'athar-sak-save';
 
   // الأحياء بترتيب جداول اللعبة: الاسم، مضلّع الحي، مركز الكتابة، لون الحي في الخريطة الأصلية
-  const D = [
+  const NORTH = [
     { n: 'بنبان', pts: '96,150 62,104 232,20 640,20 640,150', c: [385, 92], hue: '#E9B100', big: 1 },
     { n: 'القيروان', pts: '96,150 280,150 280,330 110,330 72,240', c: [185, 245], hue: '#9CCB3B', big: 1 },
     { n: 'النرجس', pts: '460,150 640,150 640,430 460,430', c: [550, 292], hue: '#1FA2D6', big: 1 },
@@ -39,10 +40,72 @@
     { n: 'المصيف', pts: '520,655 640,655 640,752 520,752', c: [580, 707], hue: '#F5D36B' },
     { n: 'الوادي', pts: '555,540 665,540 665,640 555,640', c: [610, 594], hue: '#F3B49B' },
     { n: 'الندى', pts: '500,430 610,430 610,540 500,540', c: [555, 489], hue: '#F07A1F' },
-    { n: 'جامعة الإمام', pts: '610,430 640,430 775,505 775,540 610,540', c: [690, 503], hue: '#19A64A', sm: 1 },
+    { n: 'جامعة الإمام', pts: '610,430 640,430 775,505 775,540 610,540', c: [690, 503], hue: '#19A64A', sm: 1, bl: 1 },
     { n: 'الفلاح', pts: '665,540 775,540 775,640 665,640', c: [720, 594], hue: '#E6D21F' },
     { n: 'العارض', pts: '280,150 460,150 460,330 280,330', c: [370, 245], hue: '#7C8F2A', big: 1 }
   ];
+  // بقية الخرائط: مخططات مبسّطة بنفس المقاس، ١٨ حيًّا لكل خريطة
+  const HUES = ['#E9B100', '#9CCB3B', '#1FA2D6', '#E5262B', '#2A9BD3', '#F2A77B', '#F2B600', '#F4C9A8', '#E9D2BC', '#B79AC8', '#F08FA0', '#F2C230', '#F5D36B', '#F3B49B', '#F07A1F', '#19A64A', '#E6D21F', '#7C8F2A'];
+  const R = (n, x1, x2, y1, y2, o) => Object.assign({ n, pts: `${x1},${y1} ${x2},${y1} ${x2},${y2} ${x1},${y2}`, c: [(x1 + x2) / 2, (y1 + y2) / 2 + 4] }, o || {});
+  const P = (n, pts, c, o) => Object.assign({ n, pts, c }, o || {});
+  const EAST = [
+    P('الرمال', '60,60 150,20 520,20 520,160 60,160', [300, 98], { big: 1 }),
+    R('الجنادرية', 520, 775, 20, 300, { big: 1 }), R('النظيم', 520, 775, 300, 470, { big: 1 }),
+    P('خشم العان', '520,470 775,470 775,752 610,752 610,650 520,610', [668, 585], { big: 1 }),
+    P('السلي', '290,490 520,490 520,610 610,650 610,752 290,752', [440, 640], { big: 1 }),
+    R('غرناطة', 60, 175, 160, 270), R('قرطبة', 175, 290, 160, 270), R('المونسية', 290, 405, 160, 270), R('اليرموك', 405, 520, 160, 270),
+    R('الحمراء', 60, 175, 270, 380), R('إشبيلية', 175, 290, 270, 380), R('الخليج', 290, 405, 270, 380), R('النهضة', 405, 520, 270, 380),
+    R('القدس', 60, 175, 380, 490), R('الروضة', 175, 290, 380, 490), R('النسيم', 290, 520, 380, 490),
+    R('الريان', 60, 175, 490, 600), R('الروابي', 175, 290, 490, 600)
+  ];
+  const SOUTH = [
+    R('الحزم', 60, 180, 60, 170), R('الشفا', 180, 300, 60, 170), R('المروة', 300, 410, 60, 170), R('اليمامة', 410, 520, 60, 170),
+    R('العزيزية', 520, 640, 60, 170), R('الدار البيضاء', 640, 775, 60, 170, { sm: 1 }),
+    R('ديراب', 60, 190, 170, 280), R('عكاظ', 190, 320, 170, 280), R('بدر', 320, 470, 170, 390, { big: 1 }),
+    R('المنصورية', 470, 610, 170, 280), R('طيبة', 610, 775, 170, 280),
+    R('نمار', 60, 190, 280, 390), R('أحد', 190, 320, 280, 390), R('المصانع', 470, 610, 280, 390),
+    R('المصفاة', 610, 775, 280, 510, { big: 1 }),
+    P('عريض', '60,390 470,390 470,650 300,752 60,650', [255, 540], { big: 1 }),
+    P('الحائر', '470,390 610,390 610,510 680,510 680,752 300,752 470,650', [565, 625], { big: 1 }),
+    P('هيت', '680,510 775,510 775,700 680,752', [727, 612])
+  ];
+  const ALL = [
+    P('بنبان', '130,70 220,20 510,20 510,150 130,150', [335, 92], { big: 1 }),
+    R('الملقا', 130, 257, 150, 270), R('الياسمين', 257, 384, 150, 270), R('النرجس', 384, 510, 150, 270),
+    R('الرمال', 510, 775, 20, 230, { big: 1 }), R('الجنادرية', 640, 775, 230, 420), R('النسيم', 510, 640, 230, 420),
+    R('عرقة', 130, 257, 270, 400), R('العليا', 257, 384, 270, 400), R('الملز', 384, 510, 270, 400),
+    R('لبن', 60, 257, 400, 520), R('الديرة', 257, 384, 400, 520), R('العزيزية', 384, 510, 400, 520),
+    R('السلي', 510, 775, 420, 560, { big: 1 }),
+    P('طويق', '60,520 257,520 257,640 100,640', [168, 584]), R('الشفا', 257, 384, 520, 640),
+    P('عريض', '100,640 384,640 384,752 200,752', [272, 700]),
+    P('الحائر', '384,520 510,520 510,560 640,560 640,752 384,752', [512, 660], { big: 1 })
+  ];
+  [EAST, SOUTH, ALL].forEach((m) => m.forEach((d, i) => { d.hue = HUES[i]; }));
+  const compass = (x, y) => `<g class="compass" transform="translate(${x} ${y})"><circle r="24"/><path d="M0-17L6 0 0 17-6 0z"/><text y="-28">ش</text></g>`;
+  // لكل خريطة: العنوان، أحياؤها، زخرفة الطرق، وترتيب أعمدة جداول الأسعار عليها (col: رقم الحي ← عمود الجدول)
+  const MAPS = {
+    north: { t: 'شمال الرياض', s: 'خريطة اللعبة الأصلية', D: NORTH, col: (i) => i, decor: `
+        <path class="rd" d="M34 40Q40 190 70 300T96 470V760"/><path class="rd" d="M96 647H790"/><path class="rd" d="M648 424L790 503"/>
+        <text class="rl" transform="translate(52 400) rotate(-88)">طريق الملك خالد</text>
+        <text class="rl" x="255" y="676">الدائري الشمالي</text>
+        <text class="rl" transform="translate(722 452) rotate(29)">الدائري الشرقي</text>
+        <text class="rl ap" transform="translate(712 290) rotate(90)">مطار الملك خالد الدولي</text>
+        <path class="plane" transform="translate(712 140) rotate(180) scale(1.5)" d="M0-13c1.6 0 2.4 2 2.4 4.4V-2l11 6.6v2.6l-11-3.4v6l3.2 2.4v2L0 14.6l-5.6 1.6v-2l3.2-2.4v-6l-11 3.4V6.6L-2.4-2v-6.6C-2.4-11-1.6-13 0-13z"/>
+        ${compass(150, 716)}<text class="cart" x="716" y="72">شمال الرياض</text>` },
+    east: { t: 'شرق الرياض', s: 'من الروضة إلى الجنادرية', D: EAST, col: (i) => (i * 7 + 3) % 18, decor: `
+        <path class="rd" d="M46 150V618H286"/>
+        <text class="rl" transform="translate(34 385) rotate(-90)">الدائري الشرقي</text>
+        <text class="rl" x="170" y="646">طريق خريص</text>
+        ${compass(84, 708)}<text class="cart" x="200" y="722">شرق الرياض</text>` },
+    south: { t: 'جنوب الرياض', s: 'من الشفا إلى الحائر', D: SOUTH, col: (i) => (i * 5 + 11) % 18, decor: `
+        <path class="rd" d="M60 42H775"/>
+        <text class="rl" x="418" y="30">الدائري الجنوبي</text>
+        ${compass(88, 716)}<text class="cart" x="172" y="756">جنوب الرياض</text>` },
+    all: { t: 'الرياض كاملة', s: 'أشهر أحياء الجهات الخمس', D: ALL, col: (i) => (i * 11 + 6) % 18, decor: `
+        ${compass(707, 705)}<text class="cart" x="707" y="628">الرياض</text>` }
+  };
+  let D = NORTH, mapKey = 'north';
+  const useMap = (k) => { mapKey = MAPS[k] ? k : 'north'; D = MAPS[mapKey].D; };
   // جداول الأسعار الأصلية بالألف ريال (الجولة الأولى الكل بعشرة)
   const TABLES = [
     [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10],
@@ -100,7 +163,7 @@
   };
 
   // ---------- الحالة ----------
-  let cfg = Object.assign({ count: 3, names: DEF_NAMES.slice(), rounds: 6, prices: 'orig', office: 0 }, store.get(CFG_KEY, {}) || {});
+  let cfg = Object.assign({ count: 3, names: DEF_NAMES.slice(), rounds: 6, prices: 'orig', office: 0, map: 'north' }, store.get(CFG_KEY, {}) || {});
   let G = null, quiz = null, history = [], busy = false, shown = {};
 
   const saveCfg = () => store.set(CFG_KEY, cfg);
@@ -126,10 +189,13 @@
 
   function newGame() {
     const rounds = cfg.rounds;
-    const tables = cfg.prices === 'rand' ? randomPrices(rounds) : TABLES.slice(0, rounds);
+    useMap(cfg.map);
+    // الخرائط الجديدة تستعمل نفس جداول اللعبة بترتيب أعمدة خاص بكل خريطة
+    const col = MAPS[mapKey].col;
+    const tables = cfg.prices === 'rand' ? randomPrices(rounds) : TABLES.slice(0, rounds).map((row) => row.map((_, i) => row[col(i)]));
     G = {
       teams: Array.from({ length: cfg.count }, (_, i) => ({ name: (cfg.names[i] || '').trim() || DEF_NAMES[i], color: COLORS[i], cash: 0 })),
-      rounds, round: 0, prices: tables.map((row) => row.map((k) => Math.round(k * 1000))),
+      map: mapKey, rounds, round: 0, prices: tables.map((row) => row.map((k) => Math.round(k * 1000))),
       owner: Array(18).fill(-1), paid: Array(18).fill(0),
       turn: 0, asked: 0, office: +cfg.office,
       qset: quiz ? quiz.get() : { src: 'none' }
@@ -186,20 +252,20 @@
       <label class="team-input" style="--c:${COLORS[i]}"><i>${ar(i + 1)}</i>
         <input type="text" maxlength="18" data-i="${i}" value="${esc(cfg.names[i] || DEF_NAMES[i])}" aria-label="اسم المجموعة ${ar(i + 1)}"></label>`).join('');
     const mark = (id, v) => $$(`#${id} .chip`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
-    mark('roundChips', cfg.rounds); mark('priceChips', cfg.prices); mark('officeChips', cfg.office);
+    mark('mapChips', MAPS[cfg.map] ? cfg.map : 'north'); mark('roundChips', cfg.rounds); mark('priceChips', cfg.prices); mark('officeChips', cfg.office);
     const sv = store.get(SAVE_KEY, null);
     $('#resumeCard').hidden = !sv;
-    if (sv) $('#resumeText').textContent = `الجولة ${ar(sv.round + 1)} من ${ar(sv.rounds)} · ${sv.teams.map((t) => t.name).join('، ')}`;
+    if (sv) $('#resumeText').textContent = `${(MAPS[sv.map] || MAPS.north).t} · الجولة ${ar(sv.round + 1)} من ${ar(sv.rounds)} · ${sv.teams.map((t) => t.name).join('، ')}`;
   }
   function bindSetup() {
     const chipSet = (id, key, cast = (v) => v) => $(`#${id}`).addEventListener('click', (e) => {
       const b = e.target.closest('.chip'); if (!b) return;
       cfg[key] = cast(b.dataset.v); saveCfg(); renderSetup(); SND.tap(); M.press($(`#${id} [data-v="${b.dataset.v}"]`));
     });
-    chipSet('counts', 'count', Number); chipSet('roundChips', 'rounds', Number); chipSet('priceChips', 'prices'); chipSet('officeChips', 'office', Number);
+    chipSet('counts', 'count', Number); chipSet('mapChips', 'map'); chipSet('roundChips', 'rounds', Number); chipSet('priceChips', 'prices'); chipSet('officeChips', 'office', Number);
     $('#teamInputs').addEventListener('input', (e) => { const i = e.target.dataset.i; if (i != null) { cfg.names[i] = e.target.value; saveCfg(); } });
     $('#startBtn').addEventListener('click', () => { store.del(SAVE_KEY); newGame(); enterGame(true); });
-    $('#resumeBtn').addEventListener('click', () => { G = store.get(SAVE_KEY, null); if (!G) return; history = []; shown = {}; enterGame(false); });
+    $('#resumeBtn').addEventListener('click', () => { G = store.get(SAVE_KEY, null); if (!G) return; useMap(G.map); history = []; shown = {}; enterGame(false); });
     $('#discardBtn').addEventListener('click', async () => {
       if (!(await confirmBox({ title: 'تبي تهدم كل شي وتبدأ من جديد؟', text: 'السوق المحفوظ بيروح عليكم.', yes: 'إيه، من جديد' }))) return;
       store.del(SAVE_KEY); renderSetup();
@@ -210,19 +276,10 @@
   // الخريطة
   // =========================================================
   function buildMap() {
-    const roads = `
-      <g class="roads" aria-hidden="true">
-        <path class="rd" d="M34 40Q40 190 70 300T96 470V760"/>
-        <path class="rd" d="M96 647H790"/>
-        <path class="rd" d="M648 424L790 503"/>
-        <text class="rl" transform="translate(52 400) rotate(-88)">طريق الملك خالد</text>
-        <text class="rl" x="255" y="676">الدائري الشمالي</text>
-        <text class="rl" transform="translate(722 452) rotate(29)">الدائري الشرقي</text>
-        <text class="rl ap" transform="translate(712 290) rotate(90)">مطار الملك خالد الدولي</text>
-        <path class="plane" transform="translate(712 140) rotate(180) scale(1.5)" d="M0-13c1.6 0 2.4 2 2.4 4.4V-2l11 6.6v2.6l-11-3.4v6l3.2 2.4v2L0 14.6l-5.6 1.6v-2l3.2-2.4v-6l-11 3.4V6.6L-2.4-2v-6.600000000000001C-2.4-11-1.6-13 0-13z"/>
-        <g class="compass" transform="translate(150 716)"><circle r="24"/><path d="M0-17L6 0 0 17-6 0z"/><text y="-28">ش</text></g>
-        <text class="cart" x="716" y="72">شمال الرياض</text>
-      </g>`;
+    const mp = MAPS[mapKey];
+    const roads = `<g class="roads" aria-hidden="true">${mp.decor}</g>`;
+    $('#map').setAttribute('aria-label', `خريطة أحياء ${mp.t}`);
+    $('#brandSub').textContent = `السوق العقاري · ${mp.t}`;
     const ds = D.map((d, i) => {
       const [x, y] = d.c, fs = d.big ? 30 : d.sm ? 17 : 21, cw = d.big ? 96 : 78, ch = d.big ? 36 : 30;
       const ny = d.big ? y - 14 : y - 9, cy = d.big ? y + 2 : y + 2;
@@ -234,7 +291,7 @@
           <rect x="${x - cw / 2}" y="${cy}" width="${cw}" height="${ch}" rx="${ch / 2}"/>
           <text class="cp" x="${x}" y="${cy + ch / 2 + (d.big ? 9 : 7.5)}" style="font-size:${d.big ? 25 : 21}px"><tspan class="cv"></tspan><tspan class="ca" dx="5"></tspan></text>
         </g>
-        <g class="own" transform="translate(${d.big ? x + 76 : d.sm ? x - 58 : x + 36} ${d.big ? ny - 10 : d.sm ? y - 44 : y - 39})"><circle r="${d.big ? 15 : 11.5}"/><text y="${d.big ? 7 : 5.5}" style="font-size:${d.big ? 20 : 15}px"></text></g>
+        <g class="own" transform="translate(${d.big ? x + 76 : d.bl ? x - 58 : x + 36} ${d.big ? ny - 10 : d.bl ? y - 44 : y - 39})"><circle r="${d.big ? 15 : 11.5}"/><text y="${d.big ? 7 : 5.5}" style="font-size:${d.big ? 20 : 15}px"></text></g>
       </g>`;
     }).join('');
     $('#map').innerHTML = roads + ds;
@@ -671,5 +728,5 @@
   M.word($('.setup-hero h1'), 80);
   M.stagger($$('#screen-setup .card, #startBtn'), M.land, { y: 34, scale: 0.92, dur: 560 });
 
-  window.SAK = { get G() { return G; }, D };
+  window.SAK = { get G() { return G; }, get D() { return D; }, MAPS };
 })();
