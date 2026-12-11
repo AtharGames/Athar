@@ -828,14 +828,6 @@ input::placeholder{color:var(--text-2); opacity:.6; font-weight:500;}
 @keyframes deedIn{from{opacity:0; transform:translateY(40px) rotate(-8deg) scale(.9);}}
 @keyframes stampIn{from{opacity:0; transform:rotate(-14deg) scale(2.6);}}
 
-/* رابط المطبوعات */
-.print-link{
-  display:flex; align-items:center; gap:10px; margin-top:4px; padding:10px 12px; border-radius:13px;
-  border:2px dashed var(--line); color:var(--text); text-decoration:none; font-size:.95rem;
-}
-.print-link:hover{background:var(--surface-2); border-color:var(--accent);}
-.print-link svg{flex:none;}
-
 @media (max-width:1020px){
   .prices{display:grid; grid-template-columns:1fr 1fr; gap:0 14px;}
 }

@@ -54,7 +54,18 @@
     { name: 'مكسيما', body: 'sedan', base: 98000 },
     { name: 'مازدا', body: 'sedan', base: 55000 },
     { name: 'أكورد', body: 'sedan', base: 88000 },
-    { name: 'بي إم دبليو', body: 'sedan', base: 200000, lux: true }
+    { name: 'السيارة الفخمة', body: 'sedan', base: 200000, lux: true }
+  ];
+  // سيارات «العرض العاجل»: وحدة منها عشوائيًا في كل مسابقة
+  const LUX_CARS = [
+    { name: 'بي إم دبليو', body: 'sedan', paint: '#1B1E24', paintName: 'أسود ملكي' },
+    { name: 'مرسيدس', body: 'sedan', paint: '#B8BEC7', paintName: 'فضي' },
+    { name: 'بنتلي', body: 'sedan', paint: '#24427E', paintName: 'كحلي' },
+    { name: 'رولز رويس', body: 'sedan', paint: '#F4F6F8', paintName: 'أبيض لؤلؤي' },
+    { name: 'رنج روفر', body: 'suv', paint: '#2A2E35', paintName: 'أسود' },
+    { name: 'جي كلاس', body: 'suv', paint: '#5B6B3A', paintName: 'زيتي' },
+    { name: 'بورش', body: 'sedan', paint: '#D93A3F', paintName: 'أحمر' },
+    { name: 'مازيراتي', body: 'sedan', paint: '#7A1F2B', paintName: 'عنابي' }
   ];
   const LUX = MODELS.length - 1;                                           // سيارة العرض العاجل (خارج اللوحة)
   const BOARD = MODELS.map((_, i) => i).filter((i) => !MODELS[i].lux);     // موديلات لوحة المعرض
@@ -350,7 +361,7 @@
   // =========================================================
   const cfg = Object.assign({
     count: 3, names: [], cash: 150000, lots: 2, rounds: 6, hammer: 3,
-    qsrc: 'diwan', mode: 'seq', tAnswer: 30, dealer: true, luck: true, showroom: true, urgent: true,
+    qsrc: 'diwan', mode: 'seq', tAnswer: 30, dealer: true, luck: true,
     cats: (window.ATHAR_DEFAULT_CATS && ATHAR_DEFAULT_CATS.length ? ATHAR_DEFAULT_CATS : QB.map((c) => c.id)).slice(), levels: [0, 1, 2]
   }, store.get(CFG_KEY, {}) || {});
   cfg.count = clamp(parseInt(cfg.count, 10) || 3, 2, 6);
@@ -380,6 +391,8 @@
     pauseBtn: $('#pauseBtn'), confetti: $('#confetti')
   };
 
+  // الموديل بالاسم والشكل (السيارة الفخمة تتغيّر من مسابقة لمسابقة)
+  const mdl = (mi) => (mi === LUX && G && G.lux ? G.lux : MODELS[mi]);
   const scale = () => (G ? G.cfg.cash : cfg.cash) / 150000;
   const condOf = (car) => CONDS.find((c) => c.k === car.cond) || CONDS[2];
   const carEst = (car) => r500(car.base * G.models[car.m].idx);                  // القيمة التقديرية (بدون الحالة)
@@ -491,8 +504,6 @@
     staticChips($('#modeChips'), () => cfg.mode, (v) => { cfg.mode = v; });
     staticChips($('#dealerChips'), () => (cfg.dealer ? '1' : '0'), (v) => { cfg.dealer = v === '1'; });
     staticChips($('#luckChips'), () => (cfg.luck ? '1' : '0'), (v) => { cfg.luck = v === '1'; });
-    staticChips($('#showChips'), () => (cfg.showroom ? '1' : '0'), (v) => { cfg.showroom = v === '1'; });
-    staticChips($('#urgentChips'), () => (cfg.urgent ? '1' : '0'), (v) => { cfg.urgent = v === '1'; });
     const syncQ = () => {
       $$('[data-needs-q]').forEach((f) => { f.hidden = cfg.qsrc === 'none'; });
       $$('[data-needs-diwan]').forEach((f) => { f.hidden = cfg.qsrc !== 'diwan'; });
@@ -523,7 +534,7 @@
   function readSave() {
     const d = store.get(SAVE_KEY);
     // الحفظ القديم (قبل لوحة العشرين موديل) ما يتوافق
-    return d && Array.isArray(d.teams) && Array.isArray(d.models) && d.models.length === MODELS.length ? d : null;
+    return d && Array.isArray(d.teams) && Array.isArray(d.models) && d.models.length === MODELS.length && d.lux ? d : null;
   }
   function refreshResume() {
     const d = readSave();
@@ -540,7 +551,7 @@
     let src = cfg.qsrc;
     if (src === 'diwan' && !QB.length) src = 'host';
     G = {
-      cfg: { cash: cfg.cash, lots: cfg.lots, rounds: cfg.rounds, hammer: cfg.hammer, qsrc: src, mode: cfg.mode, tAnswer: cfg.tAnswer, dealer: cfg.dealer, luck: cfg.luck, showroom: cfg.showroom, urgent: cfg.urgent, cats: cfg.cats.slice(), levels: cfg.levels.slice() },
+      cfg: { cash: cfg.cash, lots: cfg.lots, rounds: cfg.rounds, hammer: cfg.hammer, qsrc: src, mode: cfg.mode, tAnswer: cfg.tAnswer, dealer: cfg.dealer, luck: cfg.luck, showroom: false, urgent: true, cats: cfg.cats.slice(), levels: cfg.levels.slice() },
       teams: Array.from({ length: cfg.count }, (_, i) => ({
         name: (cfg.names[i] || '').trim() || TEAM_NAMES[i], color: TEAM_COLORS[i], cash: cfg.cash, cars: [], prev: cfg.cash
       })),
@@ -549,7 +560,8 @@
       round: 1, turn: 0, turnDone: false, phase: 'turn', elig: [], slot: 0, log: [], lastModel: -1, intro: null, market: null,
       bought: [],
       // جولة «العرض العاجل»: مرة وحدة في المسابقة، من الجولة الثانية وطالع
-      urgent: cfg.urgent ? (cfg.rounds ? rint(2, Math.max(2, cfg.rounds - 1)) : rint(2, 4)) : 0, urgentDone: false
+      urgent: cfg.rounds ? rint(2, Math.max(2, cfg.rounds - 1)) : rint(2, 4), urgentDone: false,
+      lux: pick(LUX_CARS)
     };
     S.whoosh(true); FX.horn();
     show('screen-game');
@@ -876,7 +888,7 @@
       const car = makeCar(pick(CHEAP));   // من الموديلات الأرخص
       car.owner = ti; car.paid = 0;
       G.cars[car.id] = car; t.cars.push(car.id);
-      return { type, tone: 'ok', title: 'ورث من العم!', text: `عم ${t.name} أهداهم ${MODELS[car.m].name} ${num(car.year)}… وطلعت «${condOf(car).t}» بقيمة ${money(carVal(car))}.` };
+      return { type, tone: 'ok', title: 'ورث من العم!', text: `عم ${t.name} أهداهم ${MODELS[car.m].name} ${ar(car.year)}… وطلعت «${condOf(car).t}» بقيمة ${money(carVal(car))}.` };
     }
     const fine = Math.min(t.cash, r500(G.cfg.cash * rnd(0.02, 0.05)));
     t.cash -= fine;
@@ -920,7 +932,7 @@
   // سيارة «العرض العاجل»: فخمة ومضمونة، بس قيمتها تتقلّب بقوة كل جولة
   function makeLux() {
     return {
-      id: G.nextId++, m: LUX, year: 2026, km: 0, paint: '#1B1E24', paintName: 'أسود ملكي', cond: 'clean',
+      id: G.nextId++, m: LUX, year: 2026, km: 0, paint: G.lux.paint, paintName: G.lux.paintName, cond: 'clean',
       note: 'وارد الوكالة… توّها نازلة', base: MODELS[LUX].base * scale(), owner: -1, paid: 0, lux: true
     };
   }
@@ -943,8 +955,8 @@
       <div class="panel center urgent">
         <span class="urgent-tag">عرض عاجل</span>
         <h2 class="big">${esc(pick(TXT.urgent))}</h2>
-        <div class="urgent-car" style="--car:#1B1E24">${carSVG('sedan')}</div>
-        <p class="urgent-line">نزول سيارة <b>${esc(MODELS[LUX].name)}</b> · تبدأ المزايدة من <b>${num(r1000(est * 0.3))}</b> ريال</p>
+        <div class="urgent-car" style="--car:${G.lux.paint}">${carSVG(G.lux.body)}</div>
+        <p class="urgent-line">نزول سيارة <b>${esc(G.lux.name)}</b> · تبدأ المزايدة من <b>${num(r1000(est * 0.3))}</b> ريال</p>
         <p class="muted">المزايدة مفتوحة <b>لكل الفرق</b> حتى اللي برّا الحراج. سيارة وكالة ومضمونة… بس قيمتها تتقلّب كل جولة: يا تطير يا تطيح!</p>
         <button class="btn btn-primary btn-big" data-act="urgentLot">دخّلوها الساحة!</button>
       </div>`;
@@ -1026,13 +1038,13 @@
   }
 
   function renderLot() {
-    const car = A.car, m = MODELS[car.m];
+    const car = A.car, m = mdl(car.m);
     el.stage.innerHTML = `
       <div class="panel auction${A.urgent ? ' is-urgent' : ''}">
         <div class="auc-head">
           <div>
             <p class="lot-no">${A.urgent ? '<span class="urgent-tag sm">عرض عاجل</span> مفتوح لكل الفرق' : `السيارة ${num(G.slot + 1)} من ${num(G.cfg.lots)}`} · الجولة ${num(G.round)}</p>
-            <h2>${esc(m.name)} ${num(car.year)}</h2>
+            <h2>${esc(m.name)} ${ar(car.year)}</h2>
           </div>
           <span class="muted">قيمتها التقديرية بالسوق: <b>${money(A.est)}</b></span>
         </div>
@@ -1043,7 +1055,7 @@
         </div>
         <div class="specs">
           <span>${esc(m.name)}</span>
-          <span>موديل ${num(car.year)}</span>
+          <span>موديل ${ar(car.year)}</span>
           <span>${car.km ? `الممشى ${num(car.km)} كم` : 'عدّادها صفر'}</span>
           <span><i class="sw" style="--sw:${car.paint}"></i>${esc(car.paintName)}</span>
         </div>
@@ -1352,7 +1364,7 @@
         </ul>
         ${m.lux ? `<div class="lux-row ${m.lux.pct > 0 ? 'up' : 'down'}">
           <span class="urgent-tag sm">عرض عاجل</span>
-          <span class="m-name">${esc(MODELS[LUX].name)}</span>
+          <span class="m-name">${esc(G.lux.name)}</span>
           ${badge(m.lux.pct)}
           <span class="m-price">${money(m.lux.old)} ← <b>${money(m.lux.price)}</b></span>
         </div>` : ''}
@@ -1382,8 +1394,8 @@
     const cars = teamCars(t);
     const list = cars.length ? cars.map((c) => `
       <button class="g-car" data-act="sellCar" data-id="${c.id}" style="--car:${c.paint}">
-        ${carSVG(MODELS[c.m].body)}
-        <span class="gc-t"><b>${esc(MODELS[c.m].name)} ${num(c.year)}</b><small>${c.lux ? 'عرض عاجل' : c.src === 'show' ? 'من المعرض' : esc(condOf(c).t)} · ${c.paid ? `شريتوها ${money(c.paid)}` : 'هدية'}</small></span>
+        ${carSVG(mdl(c.m).body)}
+        <span class="gc-t"><b>${esc(mdl(c.m).name)} ${ar(c.year)}</b><small>${c.lux ? 'عرض عاجل' : c.src === 'show' ? 'من المعرض' : esc(condOf(c).t)} · ${c.paid ? `شريتوها ${money(c.paid)}` : 'هدية'}</small></span>
         <span class="gc-v">${money(carVal(c))}<span class="gc-sell">بيع</span></span>
       </button>`).join('') : '<p class="g-empty">الكراج فاضي</p>';
     return `<div class="garage" style="--c:${t.color}">
@@ -1406,7 +1418,7 @@
     if (G.cfg.dealer && !toShow) FX.whistle(); else S.tongue(0, 0.2);
     ask({
       title: toShow ? `المعرض ياخذها بسعر اللوحة: ${money(offer)}… نبيع؟` : G.cfg.dealer ? `الشريطي يعرض عليكم ${money(offer)}… ها؟ نبيع؟` : `المعرض يشتريها بـ${money(offer)}`,
-      text: `${MODELS[car.m].name} ${num(car.year)} قيمتها الحين ${money(val)}، وشريتوها بـ${money(car.paid)}.`,
+      text: `${mdl(car.m).name} ${ar(car.year)} قيمتها الحين ${money(val)}، وشريتوها بـ${money(car.paid)}.`,
       yes: 'إيه، بعها'
     }, () => {
       t.cash += offer;
@@ -1415,7 +1427,7 @@
       save();
       S.drop(700, 0.05); S.drop(880, 0.15);
       renderMarket(false);
-      deed('sell', { car: `${MODELS[car.m].name} ${num(car.year)}`, owner: t.name, price: offer, color: t.color });
+      deed('sell', { car: `${mdl(car.m).name} ${ar(car.year)}`, owner: t.name, price: offer, color: t.color });
     });
   }
 
@@ -1553,7 +1565,7 @@
     // سيارة الفائز: أغلى سيارة في كراجه، وإلا جيب بلونه
     const w0 = winners[0].t;
     const best = teamCars(w0).sort((a, b) => carVal(b) - carVal(a))[0];
-    $('#winCar').innerHTML = `<div class="car-wrap bounce" style="--car:${best ? best.paint : w0.color}">${carSVG(best ? MODELS[best.m].body : 'suv')}<div class="sold-sticker">${winners.length > 1 ? 'راس براس!' : 'مبروك!'}</div></div>`;
+    $('#winCar').innerHTML = `<div class="car-wrap bounce" style="--car:${best ? best.paint : w0.color}">${carSVG(best ? mdl(best.m).body : 'suv')}<div class="sold-sticker">${winners.length > 1 ? 'راس براس!' : 'مبروك!'}</div></div>`;
     $('.victory').style.setProperty('--win-c', w0.color);
     if (winners.length > 1) {
       $('#victoryKicker').textContent = 'راس براس!';
