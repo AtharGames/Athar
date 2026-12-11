@@ -25,17 +25,52 @@
   const TYPES = [
     { k: 'zihn', label: 'ذهنية ولغوية' },
     { k: 'iman', label: 'قرآن وسنّة' },
-    { k: 'haraka', label: 'حركية' },
-    { k: 'bas', label: 'للباص والجلسات' },
-    { k: 'samar', label: 'مسابقات السمر' },
-    { k: 'prog', label: 'برامج ممتدة' }
+    { k: 'haraka', label: 'حركية' }
   ];
   const TLABEL = Object.fromEntries(TYPES.map((t) => [t.k, t.label]));
   const GEAR = ['بدون أدوات', 'أدوات بسيطة', 'تجهيز مسبق'];
   const SRC = { 1: 'المرجع للمسابقات الثقافية', 2: 'الدر المجموع', 3: 'المرجع، والدر المجموع' };
 
   // ---------- البيانات: الترتيب الافتراضي (الأسهل تجهيزًا ثم الأجمل) ----------
-  const ALL = (window.BAYNIYAT || []).map((b, i) => Object.assign({ i }, b, { key: norm([b.n, b.d, (b.h || []).join(' '), b.e || '', b.k || '', b.p, TLABEL[b.t]].join(' ')) }));
+  // ---------- الأمثلة الجاهزة: «السؤال|الجواب»، وبعض الفواصل تُشتق شاشتها من الجواب ----------
+  const bare = (s) => s.replace(/[\u064B-\u0652\u0670\u0640]/g, '');
+  const isAr = (c) => /[\u0621-\u064A]/.test(c || '');
+  // كتابة بلا نقاط كالرسم القديم
+  function dotless(s) {
+    const t = bare(s), M1 = { 'ج': 'ح', 'خ': 'ح', 'ذ': 'د', 'ز': 'ر', 'ش': 'س', 'ض': 'ص', 'ظ': 'ط', 'غ': 'ع', 'ف': 'ڡ', 'ق': 'ٯ', 'ة': 'ه', 'ب': 'ٮ', 'ت': 'ٮ', 'ث': 'ٮ', 'أ': 'ا', 'إ': 'ا', 'آ': 'ا' };
+    let o = '';
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i], last = !isAr(t[i + 1]);
+      if (c === 'ن') o += last ? 'ں' : 'ٮ';
+      else if (c === 'ي') o += last ? 'ى' : 'ٮ';
+      else o += M1[c] || c;
+    }
+    return o;
+  }
+  const reverseSay = (s) => [...bare(s)].reverse().map((c) => (c === ' ' ? 'مسافة' : c)).join(' ، ');
+  function scramble(s) {
+    const cs = [...bare(s).replace(/\s/g, '')];
+    for (let k = 0; k < 8; k++) {
+      for (let i = cs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cs[i], cs[j]] = [cs[j], cs[i]]; }
+      if (cs.join('') !== bare(s)) break;
+    }
+    return cs.join('  ');
+  }
+  const ABC = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
+  const cipher = (s) => [...bare(s).replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')].filter((c) => ABC.includes(c)).map((c) => ar(ABC.indexOf(c) + 1)).join(' - ');
+  function ready(b) {
+    return (b.r || []).map((raw) => {
+      const p = raw.split('|');
+      if (b.m === 'dotless') return { p: dotless(p[0]), a: p[0], cls: 'dl' };
+      if (b.m === 'reverse') return { p: reverseSay(p[0]), a: p[0] };
+      if (b.m === 'scramble') return { p: scramble(p[0]), a: p[0], cls: 'big' };
+      if (b.m === 'cipher') return { p: cipher(p[0]), a: p[0], cls: 'big' };
+      if (b.m === 'flash') return { p: p[0], q: p[1] || 'وش اللي ظهر؟', a: p[2] || p[0], flash: b.fl || 4, cls: p[1] ? '' : 'big' };
+      return { p: p[0], a: p[1] || '' };
+    });
+  }
+
+  const ALL = (window.BAYNIYAT || []).map((b, i) => Object.assign({ i }, b, { R: ready(b), key: norm([b.n, b.d, (b.h || []).join(' '), b.e || '', b.k || '', b.p, TLABEL[b.t], (b.r || []).join(' ')].join(' ')) }));
   ALL.sort((a, b) => a.g - b.g || b.s - a.s || a.i - b.i);
   const byName = new Map(ALL.map((b) => [b.n, b]));
 
@@ -104,7 +139,7 @@
     <svg class="b-fav" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
     <span class="b-top"><span class="b-ico"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[b.t]}</svg></span><h3>${esc(b.n)}</h3></span>
     <p>${esc(b.d)}</p>
-    <span class="b-foot">${gearPill(b.g)}<span class="pill">${esc(b.w)}</span>${stars(b.s)}</span>
+    <span class="b-foot">${gearPill(b.g)}${b.R.length ? `<span class="pill rdy">${ar(b.R.length)} جاهزة</span>` : `<span class="pill">${esc(b.w)}</span>`}${stars(b.s)}</span>
   </button>`;
 
   // ---------- الرسم مع الدخول المتتابع ----------
@@ -151,7 +186,7 @@
     $('#shMeta').innerHTML = `<span class="pill">${GEAR[b.g]}</span><span class="pill">${esc(b.w)}</span><span class="pill">${esc(b.p)}</span>${b.scr ? '<span class="pill">تصلح على الشاشة</span>' : ''}`;
     $('#shBody').innerHTML =
       `<div class="blk"><h4>كيف نلعب؟</h4><ol class="steps">${b.h.map((x) => `<li><span>${esc(x)}</span></li>`).join('')}</ol></div>` +
-      (b.e ? `<div class="note eg blk"><b>مثال</b>${esc(b.e)}</div>` : '') +
+      (b.R.length ? `<div class="blk"><h4>جاهزة للتطبيق (${ar(b.R.length)})${b.m === 'flash' ? '، تظهر على الشاشة ثم تختفي' : ''}</h4><ul class="rlist">${b.R.map((x) => `<li><span class="rp ${x.cls || ''}">${esc(x.p)}</span>${x.q ? `<span class="rq">${esc(x.q)}</span>` : ''}${x.a && x.a !== x.p ? `<span class="ra">${esc(x.a)}</span>` : ''}</li>`).join('')}</ul></div>` : (b.e ? `<div class="note eg blk"><b>مثال</b>${esc(b.e)}</div>` : '')) +
       (b.k ? `<div class="note kit blk"><b>وش نحتاج؟</b>${esc(b.k)}</div>` : '') +
       (b.x ? `<div class="note warn blk"><b>انتبه</b>${esc(b.x)}</div>` : '') +
       `<p class="count blk">المصدر: ${SRC[b.o]}</p>`;
@@ -170,6 +205,7 @@
     M.word($('#shName'), 90); M.word($('#shIdea'), 150);
     $$('#shBody .steps li').forEach((li, i) => M.row(li, 170 + M.gap(i)));
     $$('#shBody .note').forEach((n, i) => M.row(n, 300 + i * 40));
+    $$('#shBody .rlist li').slice(0, 8).forEach((n, i) => M.row(n, 240 + M.gap(i)));
     snd('drop', picked ? 620 : 480, 0, 0.2);
     setTimeout(() => $('#startBtn').focus({ preventScroll: true }), 60);
   }
@@ -195,7 +231,7 @@
     else { M.shake(e.currentTarget); toast('شلناه من المفضلة'); }
   });
   function plain(b) {
-    return [b.n, b.d, '', 'كيف نلعب؟', ...b.h.map((x, i) => `${ar(i + 1)}. ${x}`), b.e ? `\nمثال: ${b.e}` : '', b.k ? `الأدوات: ${b.k}` : '', b.x ? `تنبيه: ${b.x}` : ''].filter((x) => x !== '').join('\n').replace('\n\n\n', '\n\n');
+    return [b.n, b.d, '', 'كيف نلعب؟', ...b.h.map((x, i) => `${ar(i + 1)}. ${x}`), b.R.length ? '\nالجاهز:\n' + b.R.map((x) => '- ' + x.p + (x.q ? ' / ' + x.q : '') + (x.a && x.a !== x.p ? ' ← ' + x.a : '')).join('\n') : (b.e ? `\nمثال: ${b.e}` : ''), b.k ? `الأدوات: ${b.k}` : '', b.x ? `تنبيه: ${b.x}` : ''].filter((x) => x !== '').join('\n').replace('\n\n\n', '\n\n');
   }
   $('#copyBtn').addEventListener('click', async (e) => {
     if (!cur) return;
@@ -215,7 +251,7 @@
     if (cur && src.length > 1) while (b === cur) b = src[Math.floor(Math.random() * src.length)];
     if (M.reduced()) { openSheet(b, null, true); return; }
     picking = true;
-    const cols = ['zihn', 'haraka', 'bas', 'iman', 'samar'];
+    const cols = ['zihn', 'haraka', 'bas', 'iman', 'zihn'];
     deck.innerHTML = cols.map((c) => `<i style="--cc:var(--c-${c})"></i>`).join('');
     $('#pickerSay').textContent = SAY[Math.floor(Math.random() * SAY.length)];
     picker.hidden = false;
@@ -305,9 +341,10 @@
     $('#stName').textContent = b.n;
     $('#stIdea').textContent = b.d;
     $('#stSteps').innerHTML = b.h.map((x) => `<li><span>${esc(x)}</span></li>`).join('');
-    const eg = $('#stEg'); eg.hidden = !b.e; eg.textContent = b.e ? 'مثال: ' + b.e : '';
-    // المدة الافتراضية: خمس دقائق للمسابقات، وثلاث للفواصل الخفيفة
-    setMins(b.t === 'samar' || b.t === 'prog' ? 5 : 3);
+    const eg = $('#stEg'); eg.hidden = !b.e || b.R.length > 0; eg.textContent = b.e ? 'مثال: ' + b.e : '';
+    setMins(3);
+    rd.i = 0; rd.list = b.R; $('#ready').hidden = !b.R.length; clearTimeout(rd.t);
+    if (b.R.length) paintReady(true);
     stage.hidden = false; stage.scrollTop = 0;
     document.body.style.overflow = 'hidden';
     M.stitch('var(--cc)');
@@ -315,9 +352,42 @@
     M.word($('#stIdea'), 120);
     $$('#stSteps li').forEach((li, i) => M.row(li, 160 + M.gap(i)));
     if (!eg.hidden) M.row(eg, 330);
+    if (b.R.length) M.land($('#ready'), { delay: 120, y: 40, scale: 0.86, dur: 520 });
     M.land($('.dial'), { delay: swap ? 0 : 80, y: 40, scale: 0.7 });
     snd('drop', 560, 0, 0.22);
   }
+  // ---------- البطاقة الجاهزة في وضع المقدّم: مثال واحد كبير، كشف الجواب، ثم التالي ----------
+  const rd = { i: 0, list: [], t: 0 };
+  function paintReady(first) {
+    const x = rd.list[rd.i]; if (!x) return;
+    clearTimeout(rd.t);
+    const rp = $('#rP'), ra = $('#rA'), show = $('#rShow');
+    $('#rCount').textContent = `${ar(rd.i + 1)} / ${ar(rd.list.length)}`;
+    rp.className = 'r-p ' + (x.cls || ''); rp.textContent = x.p;
+    ra.textContent = x.a; ra.hidden = true;
+    const hasA = !!x.a && x.a !== x.p || !!x.flash;
+    show.hidden = !hasA; show.disabled = false;
+    $('#rNext').textContent = rd.i === rd.list.length - 1 ? 'من الأول' : 'اللي بعده';
+    $('#rPrev').disabled = rd.i === 0;
+    if (!first) { M.word(rp); snd('tongue', 0, 0.18); }
+    if (x.flash) {
+      const bar = $('#rBar'); bar.hidden = false;
+      M.anim(bar.firstElementChild, [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: x.flash * 1000, easing: 'linear' });
+      rd.t = setTimeout(() => { bar.hidden = true; rp.className = 'r-p'; rp.textContent = x.q; M.word(rp); snd('whoosh', false); }, x.flash * 1000);
+    } else $('#rBar').hidden = true;
+  }
+  $('#rNext').addEventListener('click', () => { rd.i = (rd.i + 1) % rd.list.length; paintReady(); });
+  $('#rPrev').addEventListener('click', () => { if (rd.i > 0) { rd.i--; paintReady(); } });
+  $('#rShow').addEventListener('click', (e) => {
+    const ra = $('#rA'); if (!ra.hidden) return;
+    clearTimeout(rd.t); $('#rBar').hidden = true;
+    ra.hidden = false; e.currentTarget.disabled = true;
+    M.land(ra, { y: 18, scale: 0.8, dur: 460 });
+    const r = ra.getBoundingClientRect();
+    M.sparks(r.left + r.width / 2, r.top + r.height / 2, ['#3DDC97', '#FFB020', '#fff'], 12, 70);
+    snd('chirp', 0, 3100);
+  });
+
   $('#startBtn').addEventListener('click', () => {
     if (!cur) return;
     const b = cur;
@@ -325,7 +395,7 @@
     showStage(b);
   });
   $('#stageBack').addEventListener('click', () => {
-    stopT();
+    stopT(); clearTimeout(rd.t);
     M.leave($('.stage-main'), { dur: 170 }).then(() => {
       $('.stage-main').getAnimations().forEach((a) => a.cancel());
       stage.hidden = true; document.body.style.overflow = '';
@@ -338,12 +408,17 @@
   // ---------- لوحة المفاتيح والرابط المباشر ----------
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { if (!stage.hidden) $('#stageBack').click(); else closeSheet(); }
+    if (!stage.hidden && rd.list.length && !/^(INPUT)$/.test(document.activeElement.tagName)) {
+      if (e.key === 'ArrowLeft') $('#rNext').click();
+      if (e.key === 'ArrowRight') $('#rPrev').click();
+      if (e.key === 'Enter' && document.activeElement.tagName !== 'BUTTON') $('#rShow').click();
+    }
     if (e.key === ' ' && !stage.hidden && !/^(BUTTON|INPUT)$/.test(document.activeElement.tagName)) { e.preventDefault(); goT(); }
   });
 
   // ---------- التشغيل ----------
   $('#stAll').textContent = ar(ALL.length);
-  const nFree = ALL.filter((b) => b.g === 0).length, nScr = ALL.filter((b) => b.scr).length;
+  const nFree = ALL.filter((b) => b.g === 0).length, nScr = ALL.reduce((n, b) => n + b.R.length, 0);
   render(true);
   if (!M.reduced()) {
     M.land($('.watch'), { y: 30, scale: 0.5 });
