@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <!-- قلم رصاص -->
+  <g transform="translate(26 70) rotate(-38)"><path d="M0 0h46v12H0zM46 0l14 6-14 6M-9 0h9v12h-9z"/><path d="M54 3.5v5"/></g>
+  <!-- مربع مقفول بتظليل -->
+  <g transform="translate(150 22)"><path d="M0 0h44v44H0z"/><path d="M8 10l28-2-28 12 28-2-28 12 28-2"/><circle cx="0" cy="0" r="3" fill="#000"/><circle cx="44" cy="0" r="3" fill="#000"/><circle cx="0" cy="44" r="3" fill="#000"/><circle cx="44" cy="44" r="3" fill="#000"/></g>
+  <!-- برّاية -->
+  <g transform="translate(30 150) rotate(12)"><path d="M0 0h40l6 14-6 14H0z"/><path d="M8 8h18v12H8z"/><circle cx="34" cy="14" r="3"/><path d="M-4 20q-8 4-6 12q6-2 10-6"/></g>
+  <!-- ثلاثة أضلاع تنتظر الرابع -->
+  <g transform="translate(130 130)"><path d="M0 0h40M40 0v40M40 40H0"/><path d="M0 8v24" stroke-dasharray="3 8"/><circle cx="0" cy="0" r="3" fill="#000"/><circle cx="40" cy="0" r="3" fill="#000"/><circle cx="0" cy="40" r="3" fill="#000"/><circle cx="40" cy="40" r="3" fill="#000"/></g>
+  <!-- ممحاة -->
+  <g transform="translate(182 196) rotate(-14)"><path d="M0 0h36v18H0zM12 0v18"/></g>
+  <!-- خربشة -->
+  <path d="M84 206q8-14 14 0t14 0t14 0"/>
+  <!-- نجمة مرسومة باليد -->
+  <path d="M100 26l5 11 12 1-9 8 3 12-11-6-10 6 3-12-9-8 12-1z"/>
+  <!-- نقاط متفرقة -->
+  <circle cx="210" cy="110" r="3" fill="#000"/><circle cx="84" cy="112" r="3" fill="#000"/><circle cx="16" cy="218" r="3" fill="#000"/>
+</svg>

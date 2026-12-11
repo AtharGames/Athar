@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="daftar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>قَفْلة | أثَر للألعاب</title>
+<meta name="description" content="لعبة النقاط والمربعات على دفتر: كل دور خط بين نقطتين، واللي يقفل المربع بالضلع الرابع ياخذه. من أثَر للألعاب.">
+<meta name="theme-color" content="#FBF6E9">
+<!-- تطبيق الثيم المحفوظ قبل الرسم لتفادي الوميض (daftar و sabbura ثيمان خاصان باللعبة) -->
+<script>
+(function(){
+  var t=null;
+  try{ t=localStorage.getItem('athar-qafla-theme'); }catch(e){}
+  if(['daftar','sabbura','light','navy','blue'].indexOf(t)<0){ t='daftar'; }
+  document.documentElement.setAttribute('data-theme',t);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/athar.css">
+<link rel="stylesheet" href="../assets/athar-quiz.css">
+<link rel="stylesheet" href="style.css">
+<!-- إحصائيات الزيارات (Google Analytics) -->
+<script src="../assets/athar-analytics.js" defer></script>
+</head>
+<body>
+
+<!-- ============ الخلفية: صفحة دفتر مربعات بهامش أحمر ونقش أدوات مدرسية ============ -->
+<div class="page-bg" aria-hidden="true"><i class="ruled"></i><i class="margin"></i><i class="doodles"></i></div>
+
+<!-- فلتر خشونة القلم (يُستخدم لخطوط اللوحة والتظليل) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="rough" filterUnits="userSpaceOnUse" x="-20" y="-20" width="700" height="700">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- القلم: رأسه عند (0,0) -->
+    <g id="pencil">
+      <path class="pc-body" d="M4 -9L9 -4L33 -28L28 -33Z"/>
+      <path class="pc-band" d="M28 -33L33 -28L35.5 -30.5L30.5 -35.5Z"/>
+      <path class="pc-eraser" d="M30.5 -35.5L35.5 -30.5L39 -34Q39.5 -38 35 -39Z"/>
+      <path class="pc-wood" d="M0 0L4 -9L9 -4Z"/>
+      <path class="pc-tip" d="M0 0L1.7 -3.8L3.8 -1.7Z"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- ============ الشريط العلوي ============ -->
+<header class="topbar">
+  <a class="brand" href="../" aria-label="الرجوع إلى أثَر للألعاب">
+    <img class="logo logo-main" src="../assets/athar-mark.png" alt="" width="52" height="60">
+    <img class="logo logo-rev" src="../assets/athar-mark-reversed.png" alt="" width="52" height="60">
+    <span class="brand-text">
+      <strong>قَفْلة</strong>
+      <small>من أثَر للألعاب</small>
+    </span>
+  </a>
+  <div class="top-tools">
+    <button class="icon-btn snd" id="soundBtn" aria-pressed="true" aria-label="المؤثرات الصوتية">
+      <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </button>
+    <div class="theme-switch" role="group" aria-label="ألوان الواجهة">
+      <button class="theme-dot" data-set-theme="daftar" aria-label="ثيم الدفتر" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="sabbura" aria-label="ثيم السبورة" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="light" aria-label="الثيم الفاتح" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="navy" aria-label="الثيم الكحلي" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="blue" aria-label="ثيم أزرق أثَر" aria-pressed="false"></button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ ١) البداية والتجهيز ============ -->
+  <section class="screen active" id="screen-setup">
+    <div class="setup">
+      <div class="setup-hero" data-in>
+        <!-- صورة البطل: ثلاثة أضلاع مرسومة، والقلم يقفل الرابع ثم يتظلل المربع -->
+        <svg class="hero-svg" viewBox="0 0 220 170" aria-hidden="true">
+          <g class="h-dots">
+            <circle cx="40" cy="30" r="4"/><circle cx="110" cy="30" r="4"/><circle cx="180" cy="30" r="4"/>
+            <circle cx="40" cy="100" r="4"/><circle cx="110" cy="100" r="4"/><circle cx="180" cy="100" r="4"/>
+            <circle cx="40" cy="160" r="3" opacity=".5"/><circle cx="110" cy="160" r="3" opacity=".5"/><circle cx="180" cy="160" r="3" opacity=".5"/>
+          </g>
+          <path class="h-fill" d="M118 40L172 38L118 50L172 50L118 62L172 62L118 74L172 74L118 86L172 88"/>
+          <text class="h-letter" x="145" y="78" text-anchor="middle">ق</text>
+          <g class="h-lines" filter="url(#rough)">
+            <path d="M110 30Q145 28 180 30"/><path d="M180 30Q182 65 180 100"/><path d="M180 100Q145 102 110 100"/>
+            <path class="h-old" d="M40 30Q75 32 110 30"/><path class="h-old" d="M40 30Q38 65 40 100"/>
+            <path class="h-fourth" pathLength="100" d="M110 100Q108 65 110 30"/>
+          </g>
+          <g class="h-pencil"><use href="#pencil" transform="scale(1.9)"/></g>
+        </svg>
+        <h1>قَفْلة</h1>
+        <p class="lead">الضلع الرابع… هو اللي يكسب.</p>
+      </div>
+
+      <div class="card how" data-in>
+        <div class="card-head"><h2>كيف نلعب؟ (باختصار)</h2></div>
+        <ol class="steps">
+          <li><span><b>خط واحد</b> بين نقطتين متجاورتين في كل دور.</span></li>
+          <li><span>اللي يرسم <b>الضلع الرابع</b> يقفل المربع، ياخذه، ويخط مرة ثانية.</span></li>
+          <li><span>مع الأسئلة: قبل ما تاخذ المربع <b>جاوب صح</b>… ولو غلطت طار المربع.</span></li>
+          <li><span>لين تمتلي اللوحة، نعدّ ونعلن البطل.</span></li>
+        </ol>
+      </div>
+
+      <div class="card" data-in>
+        <div class="card-head"><h2>مين بيلعب؟</h2><span class="muted">من ٢ إلى ٤ فرق</span></div>
+        <div class="counts" id="counts" role="group" aria-label="عدد الفرق"></div>
+        <div class="team-inputs" id="teamInputs"></div>
+        <p class="muted tiny">ما عجبك اللون؟ اضغطه</p>
+      </div>
+
+      <div class="card" data-in>
+        <div class="card-head"><h2>كم مربع نبي؟</h2></div>
+        <div class="sizes" id="sizes" role="group" aria-label="حجم اللوحة"></div>
+      </div>
+
+      <div class="card" data-in>
+        <div class="card-head"><h2>الأسئلة</h2><span class="muted">نحفظها لك على الجهاز</span></div>
+        <div id="quizSetup"></div>
+      </div>
+
+      <button class="btn btn-primary btn-big" id="startBtn" data-in>نبدأ يا اخواان؟</button>
+      <button class="btn btn-ghost" id="resumeBtn" hidden data-in>كمّل اللعبة اللي وقفنا عندها</button>
+      <a class="home-link" href="../" data-in>← كل ألعاب أثَر</a>
+    </div>
+  </section>
+
+  <!-- ============ ٢) اللعب ============ -->
+  <section class="screen" id="screen-game">
+    <div class="game">
+      <div class="scores" id="scores" data-in></div>
+      <p class="speech" id="speech" aria-live="polite" data-in></p>
+
+      <div class="board-wrap" data-in>
+        <div class="board-paper">
+          <svg id="board" class="board" role="group" aria-label="لوحة النقاط والمربعات"></svg>
+        </div>
+      </div>
+
+      <div class="game-bar" data-in>
+        <span class="left-pill">باقي <b id="leftNow">٠</b> مربع</span>
+        <div class="bar-btns">
+          <button class="btn btn-sm" id="undoBtn">تراجع</button>
+          <button class="btn btn-sm" id="endBtn">انتهت اللعبة</button>
+          <button class="btn btn-sm btn-ghost" id="homeBtn">رجّعني</button>
+        </div>
+      </div>
+      <p class="hint" data-in>تبي تنقل الدور؟ اضغط على بطاقة الفريق</p>
+    </div>
+  </section>
+
+  <!-- ============ ٣) الفوز ============ -->
+  <section class="screen" id="screen-victory">
+    <canvas id="confetti" aria-hidden="true"></canvas>
+    <div class="victory">
+      <p class="kicker" id="victoryKicker" data-in></p>
+      <h1 class="winner" id="winnerName" data-in><span class="w-text"></span>
+        <svg class="w-line" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M296 9Q220 2 150 8T4 7"/></svg>
+      </h1>
+      <p class="lead" id="winnerText" data-in></p>
+      <div class="final" id="finalBoard"></div>
+      <div class="final-paper" id="finalPaper" data-in></div>
+      <div class="v-btns" data-in>
+        <button class="btn btn-primary btn-big" id="againBtn">نعيدها؟</button>
+        <button class="btn" id="teamsBtn">نغيّر الفرق</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ تأكيد ============ -->
+<div class="modal" id="confirm" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h3 id="confirmTitle"></h3>
+    <p id="confirmText"></p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="confirmYes"></button>
+      <button class="btn" id="confirmNo"></button>
+    </div>
+  </div>
+</div>
+
+<!-- طبقة مؤثرات الحركة -->
+<div class="mo-layer" id="moLayer" aria-hidden="true"></div>
+
+<script src="../assets/athar-sound.js" defer></script>
+<script src="../bank/data.js" defer></script>
+<script src="../diwan/data.js" defer></script>
+<script src="../assets/account-config.js" defer></script>
+<script src="../assets/athar-account.js" defer></script>
+<script src="../assets/athar-banks.js" defer></script>
+<script src="../assets/athar-quiz.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

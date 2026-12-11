@@ -404,6 +404,22 @@ a.game-card:hover .art-barbarossa img{transform:scale(1.07) rotate(-1.5deg);}
 .art-habka .nd{transform-origin:124px 38px;}
 a.game-card:hover .art-habka .nd{animation:habkaNeedle 1.2s ease-in-out infinite;}
 @keyframes habkaNeedle{50%{transform:rotate(-8deg) translateY(-2px);}}
+/* ---------- قَفْلة: القلم يقفل الضلع الرابع عند المرور ---------- */
+.art-qafla{background:linear-gradient(rgba(47,93,168,.16) 1.5px, transparent 1.5px) 0 0/100% 15px, linear-gradient(90deg, rgba(47,93,168,.16) 1.5px, transparent 1.5px) 0 0/15px 100%, #FBF6E9;}
+.art-qafla svg{width:100%; height:100%; display:block;}
+.art-qafla .qd circle{fill:#2B2A33;}
+.art-qafla .ql{fill:none; stroke:#3A3944; stroke-width:3; stroke-linecap:round; stroke-linejoin:round;}
+.art-qafla .q4{fill:none; stroke:#E8554E; stroke-width:3.4; stroke-linecap:round; stroke-dasharray:100; stroke-dashoffset:100; transition:stroke-dashoffset .5s cubic-bezier(.3,.1,.2,1);}
+.art-qafla .qs{fill:none; stroke:#E8554E; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:0; transition:opacity .3s ease .45s;}
+.art-qafla .qt{font-size:20px; font-weight:700; fill:#E8554E; paint-order:stroke; stroke:#FBF6E9; stroke-width:4px; opacity:0; transition:opacity .25s ease .6s;}
+.art-qafla .qp{fill:#F2B632; transform:translate(80px,50px); transition:transform .5s cubic-bezier(.3,.1,.2,1); animation:qaflaPen 2.6s ease-in-out infinite;}
+.art-qafla .qp .qe{fill:#F08A8A;}
+a.game-card:hover .art-qafla .q4{stroke-dashoffset:0;}
+a.game-card:hover .art-qafla .qs{opacity:.45;}
+a.game-card:hover .art-qafla .qt{opacity:1;}
+a.game-card:hover .art-qafla .qp{transform:translate(80px,20px); animation:none;}
+@keyframes qaflaPen{50%{transform:translate(80px,46px) rotate(-6deg);}}
+@media (prefers-reduced-motion: reduce){ .art-qafla .qp{animation:none;} }
 /* ---------- خفايا بكين: فانوس يتأرجح وعدسة تتبع الأثر ---------- */
 .art-beijing{background:radial-gradient(circle at 50% 44%, #5A1A1C, #1B0F14 78%);}
 .art-beijing svg{width:100%; height:100%; display:block;}
