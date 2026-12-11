@@ -47,7 +47,7 @@
     out: 'cubic-bezier(.16,1,.3,1)', in: 'cubic-bezier(.7,0,.84,0)', pen: 'cubic-bezier(.3,.1,.2,1)',
     spring: canLinear ? springCurve() : 'cubic-bezier(.34,1.5,.64,1)'
   };
-  const D = { el: 450, card: 620, exit: 180, line: 280, scribble: 460 };
+  const D = { el: 450, card: 620, exit: 180, line: 190, scribble: 300 };
   document.body.style.setProperty('--spring', E.spring);
   const GAP = [0, 55, 95, 160, 200, 265, 305, 365, 405, 440];
   const gap = (i) => GAP[Math.min(i, GAP.length - 1)];
@@ -308,9 +308,11 @@
   // مسار متعرّج قليلًا مثل خط اليد
   function linePath(id, rev) {
     let [a, b] = ends(id); if (rev) [a, b] = [b, a];
-    const off = (hash(id) - 0.5) * 6, horiz = id[0] === 'h';
-    const mx = (a[0] + b[0]) / 2 + (horiz ? 0 : off), my = (a[1] + b[1]) / 2 + (horiz ? off : 0);
-    return `M${a[0]} ${a[1]}Q${mx.toFixed(1)} ${my.toFixed(1)} ${b[0]} ${b[1]}`;
+    // التعرّج في هندسة المسار نفسها (بلا فلتر SVG حتى يبقى الرسم خفيفًا على الجوال)
+    const horiz = id[0] === 'h', o1 = (hash(id) - 0.5) * 5, o2 = (hash(id + 'x') - 0.5) * 5;
+    const pt = (t, o) => [(a[0] + (b[0] - a[0]) * t + (horiz ? 0 : o)).toFixed(1), (a[1] + (b[1] - a[1]) * t + (horiz ? o : 0)).toFixed(1)];
+    const c1 = pt(0.3, o1), c2 = pt(0.7, o2);
+    return `M${a[0]} ${a[1]}C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${b[0]} ${b[1]}`;
   }
 
   function buildBoard() {
@@ -318,9 +320,9 @@
     board.innerHTML = '';
     board.setAttribute('viewBox', `0 0 ${W} ${W}`);
     board.classList.remove('locked');
-    gBoxes = svg('g', { class: 'boxes', filter: 'url(#rough)' }, board);
+    gBoxes = svg('g', { class: 'boxes' }, board);
     gGhosts = svg('g', { class: 'ghosts' }, board);
-    gLines = svg('g', { class: 'lines', filter: 'url(#rough)' }, board);
+    gLines = svg('g', { class: 'lines' }, board);
     gHits = svg('g', { class: 'hits' }, board);
     gDots = svg('g', { class: 'dots' }, board);
     gFx = svg('g', { class: 'fx' }, board);
@@ -398,18 +400,18 @@
     if (!animate || reduced()) return;
     const len = scr.getTotalLength();
     scr.style.strokeDasharray = len; scr.style.strokeDashoffset = len;
-    anim(tint, [{ opacity: 0 }, { opacity: lost ? 0.08 : 0.13 }], { duration: 300, delay, fill: 'backwards' });
-    const a = anim(scr, [{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: lost ? 300 : D.scribble, delay, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' });
+    anim(tint, [{ opacity: 0 }, { opacity: lost ? 0.08 : 0.13 }], { duration: 200, delay, fill: 'backwards' });
+    const a = anim(scr, [{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: lost ? 220 : D.scribble, delay, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' });
     done(a).then(() => { scr.style.strokeDasharray = ''; scr.style.strokeDashoffset = ''; if (a) a.cancel(); });
     // الحرف «ينكتب»: يدخل أكبر ١٤٪ وأوطى ١٢px ثم يستقر بنابض
-    if (txt) anim(txt, [{ transform: 'translateY(12px) scale(1.14)', opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: 'none', opacity: 1 }], { duration: D.card, delay: delay + D.scribble - 160, easing: E.spring, fill: 'backwards' });
-    if (!lost) setTimeout(() => dust(x + CELL / 2, y + CELL / 2, t.color), delay + D.scribble - 120);
+    if (txt) anim(txt, [{ transform: 'translateY(12px) scale(1.14)', opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: 'none', opacity: 1 }], { duration: D.card, delay: delay + 110, easing: E.spring, fill: 'backwards' });
+    if (!lost) setTimeout(() => dust(x + CELL / 2, y + CELL / 2, t.color), delay + 150);
   }
   // غبار رصاص يتطاير عند القفلة
   function dust(x, y, color) {
     if (reduced() || !gFx) return;
-    for (let i = 0; i < 9; i++) {
-      const ang = (Math.PI * 2 * i) / 9 + Math.random() * 0.5, dist = 26 + Math.random() * 22;
+    for (let i = 0; i < 6; i++) {
+      const ang = (Math.PI * 2 * i) / 6 + Math.random() * 0.5, dist = 26 + Math.random() * 22;
       const c = svg('circle', { class: 'dust', cx: x, cy: y, r: 2 + Math.random() * 2.4 }, gFx);
       if (i % 2) c.style.fill = color;
       const a = anim(c, [{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${Math.cos(ang) * dist}px,${Math.sin(ang) * dist + 10}px)`, opacity: 0 }], { duration: 520, easing: E.out, fill: 'forwards' });
@@ -470,12 +472,12 @@
     Snd.play(pen('line'), { rate: jitter(), vol: 0.95 });
     const drawn = drawLine(id, team, true, rev);
     if (!closed.length) { nextTurn(); saveGame(); return; }
-    // الضلع الرابع: قفلة
+    // الضلع الرابع: قفلة. بدون أسئلة: التظليل يبدأ والخط لسه ينرسم، واللمس ما ينقفل
+    if (!window.AtharQuiz || !G.quiz || G.quiz.src === 'none') { claim(closed, team, 90); return; }
     busy = true; board.classList.add('locked');
     drawn.then(() => {
-      if (!window.AtharQuiz || !G.quiz || G.quiz.src === 'none') return claim(closed, team);
       const t = G.teams[team];
-      return wait(140).then(() => AtharQuiz.ask({
+      return Promise.resolve().then(() => AtharQuiz.ask({
         settings: G.quiz, team: { name: t.name, color: t.color }, kicker: 'سؤال القفلة',
         rightText: closed.length > 1 ? 'المربعين لكم… وخط زيادة' : 'المربع لكم… وخط زيادة',
         wrongText: 'طار المربع… والقلم للي بعدكم',
@@ -490,22 +492,23 @@
     return [bb.left + (PAD + (c + 0.5) * CELL) * k, bb.top + (PAD + (r + 0.5) * CELL) * k];
   }
 
-  function claim(closed, team) {
+  function claim(closed, team, base = 0) {
     const t = G.teams[team];
     closed.forEach((b, i) => {
       G.boxes[b] = team;
-      drawBox(b, team, true, i * 150);
-      Snd.play(pen('scribble'), { rate: jitter(), delay: i * 0.15 });
+      drawBox(b, team, true, base + i * 110);
+      Snd.play(pen('scribble'), { rate: jitter(), delay: (base + i * 110) / 1000 });
     });
     const [fx, fy] = boxPoint(closed[0]);
-    setTimeout(() => float('+' + ar(closed.length), fx, fy, t.color), D.scribble - 100);
-    setTimeout(() => { refresh(); S.drop(560, 0, 0.14); }, D.scribble);
+    setTimeout(() => float('+' + ar(closed.length), fx, fy, t.color), base + 120);
+    refresh();
+    setTimeout(() => S.drop(560, 0, 0.14), base + 200);
     setSpeech(say(closed.length > 1 ? 'double' : 'again', t));
     afterBox();
   }
 
   function lose(closed, team) {
-    closed.forEach((b, i) => { G.boxes[b] = -1; drawBox(b, -1, true, i * 120); });
+    closed.forEach((b, i) => { G.boxes[b] = -1; drawBox(b, -1, true, i * 90); });
     Snd.play('tear', { vol: 0.9 });
     shake($('.board-paper'));
     const msg = say('lost', G.teams[team]);
@@ -516,8 +519,9 @@
   function afterBox() {
     saveGame();
     if (!leftBoxes()) {
-      setTimeout(() => setSpeech(T.full), 700);
-      setTimeout(() => endGame(), 1700);
+      busy = true; board.classList.add('locked');
+      setTimeout(() => setSpeech(T.full), 450);
+      setTimeout(() => endGame(), 1250);
       return;
     }
     busy = false; board.classList.remove('locked');

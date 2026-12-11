@@ -47,7 +47,7 @@ html,body{overflow-x:clip;}
 html{-webkit-text-size-adjust:100%;}
 body{
   font-family:"Thmanyah Sans","IBM Plex Sans Arabic",system-ui,sans-serif; font-weight:500;
-  background:var(--bg-paint); background-attachment:fixed; color:var(--text);
+  background:var(--bg-paint); color:var(--text);
   min-height:100dvh; line-height:1.7; transition:background-color .3s ease, color .3s ease;
   --spring:cubic-bezier(.34,1.5,.64,1); --out:cubic-bezier(.16,1,.3,1); --in:cubic-bezier(.7,0,.84,0);
 }
@@ -203,10 +203,10 @@ main{padding:6px clamp(12px,3vw,28px) 40px;}
 .board-paper{position:relative; width:min(100%, 560px, calc(100dvh - 330px)); min-width:min(100%,280px); border-radius:14px; background:var(--paper);
   border:2px solid var(--line); box-shadow:0 6px 0 var(--line), var(--shadow); transform:rotate(-.6deg);}
 .board-paper::before{content:""; position:absolute; top:-9px; inset-inline-start:50%; width:92px; height:20px; margin-inline-start:-46px; border-radius:3px;
-  background:color-mix(in srgb, var(--hl) 38%, transparent); transform:rotate(2deg); backdrop-filter:blur(1px);}
-.board{display:block; width:100%; height:auto; touch-action:manipulation; user-select:none; -webkit-user-select:none;}
+  background:color-mix(in srgb, var(--hl) 38%, transparent); transform:rotate(2deg);}
+.board{display:block; width:100%; height:auto; touch-action:manipulation; contain:layout paint; user-select:none; -webkit-user-select:none;}
 .board .dot{fill:var(--dot); transform-box:fill-box; transform-origin:50% 50%; pointer-events:none;}
-.board .ln{fill:none; stroke:var(--ink); stroke-width:5.5; stroke-linecap:round; pointer-events:none; transition:stroke .5s ease;}
+.board .ln{fill:none; stroke:var(--ink); stroke-width:5.5; stroke-linecap:round; pointer-events:none; transition:stroke .25s ease;}
 .board .ln.last{stroke:var(--tc);}
 .board .ghost{fill:none; stroke:var(--tc); stroke-width:4; stroke-linecap:round; stroke-dasharray:1 9; opacity:0; pointer-events:none; transition:opacity .12s;}
 .board .hit{fill:transparent; cursor:pointer;}
