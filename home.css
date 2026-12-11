@@ -436,3 +436,22 @@ a.game-card:hover .art-qafla .qp{transform:translate(80px,20px); animation:none;
 a.game-card:hover .art-beijing .lens{transform:translateX(70px);}
 @keyframes bjSway{0%,100%{transform:rotate(-5deg);} 50%{transform:rotate(5deg);}}
 @media (prefers-reduced-motion: reduce){ .art-beijing .lan{animation:none;} }
+
+/* صَكّ: مخطط ودبوس وسهم أسعار وختم */
+.art-sak{background:radial-gradient(120% 90% at 80% 0, rgba(232,195,106,.28), transparent 60%), #0B1F1A;}
+.art-sak svg{width:100%; height:100%; display:block;}
+.art-sak .sp{stroke:#0B1F1A; stroke-width:2.5; stroke-linejoin:round;}
+.art-sak .s1{fill:#9CCB3B;} .art-sak .s2{fill:#E9B100;} .art-sak .s3{fill:#1FA2D6;} .art-sak .s4{fill:#E5484D;}
+.art-sak .sa,.art-sak .sh{fill:none; stroke:#3DDC84; stroke-width:4; stroke-linecap:round; stroke-linejoin:round;}
+.art-sak .sa{stroke-dasharray:100; stroke-dashoffset:0;}
+.art-sak .pin path{fill:#E5484D; stroke:#fff; stroke-width:2;} .art-sak .pin circle{fill:#fff;}
+.art-sak .pin{transform-box:fill-box; transform-origin:50% 100%; animation:sakPin 2.8s ease-in-out infinite;}
+.art-sak .seal{transform-box:fill-box; transform-origin:center; transform:rotate(-12deg);}
+.art-sak .seal circle{fill:#FFF8E6; stroke:#D62F2F; stroke-width:3;}
+.art-sak .seal text{font-size:12px; font-weight:700; fill:#D62F2F;}
+@keyframes sakPin{50%{transform:translateY(-4px);}}
+@keyframes sakDraw{from{stroke-dashoffset:100;}}
+@keyframes sakSeal{from{transform:rotate(-30deg) scale(2.4); opacity:0;}}
+a.game-card:hover .art-sak .sa{animation:sakDraw .7s cubic-bezier(.16,1,.3,1) both;}
+a.game-card:hover .art-sak .seal{animation:sakSeal .26s cubic-bezier(.7,0,.84,0) .45s both;}
+@media (prefers-reduced-motion: reduce){ .art-sak .pin{animation:none;} }

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="deed">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>صَكّ | أثَر للألعاب</title>
+<meta name="description" content="صَكّ: مسابقة السوق العقاري على خريطة أحياء شمال الرياض. جاوب صح واكسب ١٠ آلاف، اشترِ أرضك، وراقب الأسعار تطلع وتنزل كل جولة. من أثَر للألعاب.">
+<meta name="theme-color" content="#0B1F1A">
+<!-- تطبيق الثيم قبل الرسم: اللعبة تفتح على ثيمها الخاص «ليل المخطط» -->
+<script>
+(function(){
+  var t=null;
+  try{ t=localStorage.getItem('athar-sak-theme'); }catch(e){}
+  if(['deed','sand','light','navy','blue'].indexOf(t)<0){ t='deed'; }
+  document.documentElement.setAttribute('data-theme',t);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/athar.css">
+<link rel="stylesheet" href="../assets/athar-quiz.css">
+<link rel="stylesheet" href="style.css">
+<script src="../assets/athar-analytics.js" defer></script>
+</head>
+<body>
+
+<!-- ============ خلفية المكتب العقاري: ورق مخطط ونقش مائي ============ -->
+<div class="plan-bg" aria-hidden="true">
+  <div class="plan-glow"></div>
+  <div class="plan-pattern"></div>
+</div>
+
+<!-- ============ الشريط العلوي ============ -->
+<header class="topbar">
+  <a class="brand" href="../" aria-label="الرجوع إلى أثَر للألعاب">
+    <img class="logo logo-main" src="../assets/athar-mark.png" alt="" width="52" height="60">
+    <img class="logo logo-rev" src="../assets/athar-mark-reversed.png" alt="" width="52" height="60">
+    <span class="brand-text">
+      <strong>صَكّ</strong>
+      <small>السوق العقاري · شمال الرياض</small>
+    </span>
+  </a>
+  <div class="top-tools">
+    <button class="icon-btn undo-top" id="undoBtn" aria-label="تراجع عن آخر حركة" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+      <span>تراجع</span>
+    </button>
+    <button class="icon-btn snd" id="soundBtn" aria-pressed="true" aria-label="المؤثرات الصوتية">
+      <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </button>
+    <div class="theme-switch" role="group" aria-label="ألوان الواجهة">
+      <button class="theme-dot" data-set-theme="deed" aria-label="ثيم ليل المخطط" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="sand" aria-label="ثيم ورق الصك" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="light" aria-label="الثيم الفاتح" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="navy" aria-label="الثيم الكحلي" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="blue" aria-label="ثيم أزرق أثَر" aria-pressed="false"></button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ ١) البداية والإعدادات ============ -->
+  <section class="screen active" id="screen-setup">
+    <div class="setup">
+      <div class="setup-hero">
+        <svg class="hero" viewBox="0 0 280 190" aria-hidden="true">
+          <!-- مخطط الأراضي -->
+          <g class="h-plots">
+            <path class="p p1" d="M26 150L60 96L112 104L98 160Z"/>
+            <path class="p p2" d="M60 96L84 58L140 62L112 104Z"/>
+            <path class="p p3" d="M112 104L140 62L196 70L176 116Z"/>
+            <path class="p p4" d="M98 160L112 104L176 116L168 170Z"/>
+            <path class="p p5" d="M176 116L196 70L252 82L240 128Z"/>
+            <path class="p p6" d="M168 170L176 116L240 128L236 176Z"/>
+          </g>
+          <!-- سهم الأسعار -->
+          <path class="h-arrow" pathLength="100" d="M34 136L78 112L112 126L160 84L196 96L246 44"/>
+          <path class="h-arrow-head" d="M228 42H248V62"/>
+          <!-- دبوس الموقع -->
+          <g class="h-pin">
+            <ellipse class="pin-sh" cx="140" cy="108" rx="14" ry="4"/>
+            <path class="pin-b" d="M140 34c-17 0-30 13-30 29 0 22 30 45 30 45s30-23 30-45c0-16-13-29-30-29z"/>
+            <circle class="pin-c" cx="140" cy="63" r="11"/>
+          </g>
+          <!-- الصك المختوم -->
+          <g class="h-deed">
+            <path class="d-paper" d="M186 108h62l12 12v58h-74z"/>
+            <path class="d-fold" d="M248 108v12h12"/>
+            <path class="d-lines" d="M196 128h44M196 139h44M196 150h26"/>
+            <g class="d-seal"><circle cx="238" cy="160" r="13"/><path d="M231 160l5 5 9-10"/></g>
+          </g>
+        </svg>
+        <h1>صَكّ</h1>
+        <p class="lead">جاوب صح واكسب <b>١٠ آلاف ريال</b>، وبعدها القرار لك: تشتري أرض ولا تحفظ فلوسك؟ الأسعار تطلع وتنزل كل جولة… واللي يجمع أكبر ثروة هو اللي يضحك بالأخير.</p>
+      </div>
+
+      <!-- متابعة مسابقة محفوظة -->
+      <div class="card resume" id="resumeCard" hidden>
+        <div>
+          <h2>عندكم سوق ما قفل</h2>
+          <p class="muted" id="resumeText"></p>
+        </div>
+        <div class="resume-actions">
+          <button class="btn btn-primary" id="resumeBtn">نكمّل البيع والشراء</button>
+          <button class="btn" id="discardBtn">احذفه</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>مين بيلعب؟</h2><span class="muted">من ٢ إلى ٦ مجموعات</span></div>
+        <div class="chips c5" id="counts" role="group" aria-label="عدد المجموعات"></div>
+        <div class="team-inputs" id="teamInputs"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>السوق</h2><span class="muted">يُحفظ على الجهاز</span></div>
+        <div class="field">
+          <span>كم جولة؟</span>
+          <div class="chips c3" id="roundChips" role="group" aria-label="عدد الجولات">
+            <button class="chip" data-v="4">٤<small>على السريع</small></button>
+            <button class="chip" data-v="5">٥<small>وسط</small></button>
+            <button class="chip" data-v="6">٦<small>الأصلية</small></button>
+          </div>
+        </div>
+        <div class="field">
+          <span>نشرة الأسعار</span>
+          <div class="chips c2" id="priceChips" role="group" aria-label="نشرة الأسعار">
+            <button class="chip" data-v="orig">جداول اللعبة<small>نفس أسعار الأصل بالترتيب</small></button>
+            <button class="chip" data-v="rand">مفاجئة<small>أسعار جديدة كل مرة</small></button>
+          </div>
+        </div>
+        <div class="field">
+          <span>البيع للمكتب العقاري بسعر اليوم</span>
+          <div class="chips c2" id="officeChips" role="group" aria-label="البيع للمكتب العقاري">
+            <button class="chip" data-v="0">مقفول<small>البيع بين المجموعات فقط (الأصل)</small></button>
+            <button class="chip" data-v="1">مفتوح<small>تبيع أرضك للسوق متى ما تبي</small></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>الأسئلة</h2><span class="muted">جواب صح = ١٠ آلاف</span></div>
+        <div id="quizBox"></div>
+      </div>
+
+      <details class="card rules">
+        <summary>كيف نلعب؟ (باختصار)</summary>
+        <ul>
+          <li>كل جولة تبدأ بـ<strong>نشرة الأسعار</strong>، وبعدها كل مجموعة لها سؤال، والجواب الصح بـ<strong>١٠ آلاف ريال</strong>.</li>
+          <li>بفلوسكم: اشتروا أرض من الخريطة (اضغطوا الحي)، أو احفظوا المال. الجولة الأولى كل الأراضي بـ<strong>١٠ آلاف</strong>.</li>
+          <li>من الجولة الثانية الأسعار تتغيّر: أراضٍ <b class="t-up">ترتفع</b> وأراضٍ <b class="t-down">تنزل</b>… وهكذا لين النهاية.</li>
+          <li>كل حي له <strong>صك واحد</strong>. وتقدرون تبيعون أرضكم لمجموعة ثانية بالمبلغ اللي تتفقون عليه.</li>
+          <li>فاصل تنشيطي عليه مبلغ؟ اضغطوا بطاقة المجموعة وزيدوا رصيدها.</li>
+          <li>بعد آخر جولة نقيّم الأراضي بآخر سعر، و<strong>الثروة = الرصيد + قيمة الأراضي</strong>، والأعلى يفوز.</li>
+        </ul>
+      </details>
+
+      <button class="btn btn-primary btn-big" id="startBtn">يلا نفتح السوق!</button>
+      <a class="home-link" href="../">← كل ألعاب أثَر</a>
+    </div>
+  </section>
+
+  <!-- ============ ٢) اللعب ============ -->
+  <section class="screen" id="screen-game">
+    <div class="game">
+      <!-- شريط الأسعار المتحرك -->
+      <div class="ticker" aria-hidden="true"><div class="ticker-run" id="ticker"></div></div>
+
+      <div class="game-grid">
+        <div class="map-col">
+          <div class="bar">
+            <div class="pill round-pill" id="roundPill"></div>
+            <div class="bar-btns">
+              <button class="btn btn-ghost btn-sm" id="endBtn">إنهاء</button>
+              <button class="btn btn-gold btn-sm" id="nextBtn"></button>
+            </div>
+          </div>
+          <div class="map-wrap" id="mapWrap">
+            <svg class="map" id="map" viewBox="20 0 770 770" role="group" aria-label="خريطة أحياء شمال الرياض"></svg>
+          </div>
+          <p class="muted map-hint">اضغطوا أي حي للشراء أو المبايعة · السعر بالألف ريال</p>
+        </div>
+
+        <div class="side-col">
+          <div class="turn" id="turn" aria-live="polite"></div>
+          <div class="teams" id="teams"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ٣) النتيجة ============ -->
+  <section class="screen" id="screen-end">
+    <div class="end" id="endBox"></div>
+  </section>
+</main>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<!-- ورقة الحي / المجموعة (تطلع من تحت) -->
+<div class="sheet-wrap" id="sheetWrap" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+</div>
+
+<!-- نافذة تأكيد داخل الصفحة -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <h3 id="modalTitle"></h3>
+    <p id="modalText" class="muted"></p>
+    <div class="modal-row">
+      <button class="btn" id="modalNo">لا، هوّنت</button>
+      <button class="btn btn-primary" id="modalYes">إيه</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="../assets/athar-sound.js" defer></script>
+<script src="../bank/data.js" defer></script>
+<script src="../diwan/data.js" defer></script>
+<script src="../assets/account-config.js" defer></script>
+<script src="../assets/athar-account.js" defer></script>
+<script src="../assets/athar-banks.js" defer></script>
+<script src="../assets/athar-quiz.js" defer></script>
+<script src="motion.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

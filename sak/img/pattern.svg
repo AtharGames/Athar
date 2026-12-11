@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<!-- دبوس موقع -->
+<path d="M36 22c-9 0-16 7-16 16 0 12 16 28 16 28s16-16 16-28c0-9-7-16-16-16z"/><circle cx="36" cy="38" r="5"/>
+<!-- صك مختوم -->
+<path d="M140 20h44l12 12v48h-56z"/><path d="M184 20v12h12"/><path d="M150 42h30M150 52h30M150 62h16"/><circle cx="182" cy="68" r="7"/>
+<!-- مخطط أراضي -->
+<path d="M20 130h72v60H20z"/><path d="M44 130v60M68 130v60M20 160h72"/>
+<!-- سهم صعود -->
+<path d="M140 190l20-22 14 12 26-30"/><path d="M186 150h14v14"/>
+<!-- مفتاح -->
+<circle cx="120" cy="108" r="8"/><path d="M128 108h22M142 108v7M150 108v5"/>
+<!-- بيت -->
+<path d="M196 118l-18 14v22h36v-22z"/><path d="M190 154v-12h12v12"/>
+</svg>
