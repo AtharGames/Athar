@@ -31,19 +31,34 @@
   const TEAM_NAMES = ['الفريق الأول', 'الفريق الثاني', 'الفريق الثالث', 'الفريق الرابع', 'الفريق الخامس', 'الفريق السادس'];
   const FLAG_COLORS = ['#E8554E', '#FFC21A', '#1E6FE0', '#1FA971', '#F97316', '#8257E5'];
 
-  // الموديلات: السعر الأساسي لرصيد ١٥٠ ألف (يتناسب مع الرصيد الذي يختاره المقدّم)
+  // الموديلات العشرون من مسابقة «معارض السيارات» الأصلية + سيارة «العرض العاجل» الفخمة
+  // السعر الأساسي لرصيد ١٥٠ ألف (يتناسب مع الرصيد الذي يختاره المقدّم)
   const MODELS = [
-    { name: 'أكسنت', body: 'sedan', base: 42000 },
-    { name: 'سوناتا', body: 'sedan', base: 68000 },
+    { name: 'لاندكروزر', body: 'suv', base: 250000 },
     { name: 'كامري', body: 'sedan', base: 92000 },
-    { name: 'كابرس', body: 'sedan', base: 105000 },
-    { name: 'ددسن', body: 'pickup', base: 38000 },
     { name: 'هايلكس', body: 'pickup', base: 86000 },
-    { name: 'شاص', body: 'pickup', base: 150000 },
-    { name: 'يوكن', body: 'suv', base: 190000 },
-    { name: 'باترول', body: 'suv', base: 215000 },
-    { name: 'لاندكروزر', body: 'suv', base: 250000 }
+    { name: 'بريفيا', body: 'suv', base: 70000 },
+    { name: 'كورلا', body: 'sedan', base: 60000 },
+    { name: 'ددسن', body: 'pickup', base: 38000 },
+    { name: 'لومينا', body: 'sedan', base: 75000 },
+    { name: 'التيما', body: 'sedan', base: 82000 },
+    { name: 'إيكو', body: 'sedan', base: 36000 },
+    { name: 'لكزس', body: 'sedan', base: 230000 },
+    { name: 'أكسنت', body: 'sedan', base: 42000 },
+    { name: 'همر', body: 'suv', base: 210000 },
+    { name: 'برادو', body: 'suv', base: 170000 },
+    { name: 'باث فندر', body: 'suv', base: 140000 },
+    { name: 'أفلون', body: 'sedan', base: 120000 },
+    { name: 'كرسيدا', body: 'sedan', base: 48000 },
+    { name: 'كابرس', body: 'sedan', base: 105000 },
+    { name: 'مكسيما', body: 'sedan', base: 98000 },
+    { name: 'مازدا', body: 'sedan', base: 55000 },
+    { name: 'أكورد', body: 'sedan', base: 88000 },
+    { name: 'بي إم دبليو', body: 'sedan', base: 200000, lux: true }
   ];
+  const LUX = MODELS.length - 1;                                           // سيارة العرض العاجل (خارج اللوحة)
+  const BOARD = MODELS.map((_, i) => i).filter((i) => !MODELS[i].lux);     // موديلات لوحة المعرض
+  const CHEAP = BOARD.filter((i) => MODELS[i].base <= 60000);
   const PAINTS = [
     { n: 'أبيض', c: '#F4F6F8' }, { n: 'أسود', c: '#2A2E35' }, { n: 'فضي', c: '#B8BEC7' }, { n: 'رمادي', c: '#6B737D' },
     { n: 'أحمر', c: '#D93A3F' }, { n: 'كحلي', c: '#24427E' }, { n: 'بيج', c: '#D9C7A3' }, { n: 'عنابي', c: '#7A1F2B' },
@@ -94,6 +109,8 @@
     gain: ['كسبانين يا {t}!', 'زينة والله يا {t}', 'ما شاء الله، شريتوا صح'],
     even: ['راس براس… لا كسب ولا خسارة', 'شريتوها بقيمتها بالضبط'],
     loss: ['أفا! طلعت مقلب', 'يا ساتر… شربتوها يا {t}!', 'الله يعوّض عليكم يا {t}'],
+    urgent: ['عرض عاجل! نزلت سيارة ما تتفوّت', 'وقّفوا كل شي… عرض عاجل!', 'يا جماعة! سيارة فخمة نزلت الحين'],
+    showBuy: ['مبروك عليكم يا {t}! سيارة وكالة ومضمونة', 'بالبركة يا {t}! توّها من المعرض', 'كفو يا {t}! شريتوا على نظافة'],
     dealerIdle: ['الشريطي يتفرّج… ويحسب', 'الشريطي ساكت… وعينه على السيارة', 'الشريطي يشرب شاهي ويراقب']
   };
 
@@ -286,6 +303,12 @@
         tone(t + 0.24, { f0: 2500, f1: 1400, dur: 0.36, vol: 0.12, atk: 0.03 });
         burst(t, { dur: 0.6, vol: 0.03, f0: 2200, q: 2, atk: 0.05 });
       },
+      // ختم «مصدّق» على البطاقة
+      stamp(delay = 0.18) {
+        const c = ac(); if (!c) return; const t = c.currentTime + delay;
+        tone(t, { f0: 120, f1: 55, dur: 0.16, vol: 0.55, atk: 0.002 });
+        burst(t, { dur: 0.09, vol: 0.4, f0: 700, q: 0.7, type: 'lowpass', atk: 0.001 });
+      },
       // سوم جديد: نقرة وقطرة تعلو
       bid(level = 0) { S.tongue(0, 0.25); S.drop(520 + Math.min(level, 10) * 40, 0.03, 0.22); }
     };
@@ -327,7 +350,7 @@
   // =========================================================
   const cfg = Object.assign({
     count: 3, names: [], cash: 150000, lots: 2, rounds: 6, hammer: 3,
-    qsrc: 'diwan', mode: 'seq', tAnswer: 30, dealer: true, luck: true,
+    qsrc: 'diwan', mode: 'seq', tAnswer: 30, dealer: true, luck: true, showroom: true, urgent: true,
     cats: (window.ATHAR_DEFAULT_CATS && ATHAR_DEFAULT_CATS.length ? ATHAR_DEFAULT_CATS : QB.map((c) => c.id)).slice(), levels: [0, 1, 2]
   }, store.get(CFG_KEY, {}) || {});
   cfg.count = clamp(parseInt(cfg.count, 10) || 3, 2, 6);
@@ -468,6 +491,8 @@
     staticChips($('#modeChips'), () => cfg.mode, (v) => { cfg.mode = v; });
     staticChips($('#dealerChips'), () => (cfg.dealer ? '1' : '0'), (v) => { cfg.dealer = v === '1'; });
     staticChips($('#luckChips'), () => (cfg.luck ? '1' : '0'), (v) => { cfg.luck = v === '1'; });
+    staticChips($('#showChips'), () => (cfg.showroom ? '1' : '0'), (v) => { cfg.showroom = v === '1'; });
+    staticChips($('#urgentChips'), () => (cfg.urgent ? '1' : '0'), (v) => { cfg.urgent = v === '1'; });
     const syncQ = () => {
       $$('[data-needs-q]').forEach((f) => { f.hidden = cfg.qsrc === 'none'; });
       $$('[data-needs-diwan]').forEach((f) => { f.hidden = cfg.qsrc !== 'diwan'; });
@@ -497,7 +522,8 @@
 
   function readSave() {
     const d = store.get(SAVE_KEY);
-    return d && Array.isArray(d.teams) && Array.isArray(d.models) ? d : null;
+    // الحفظ القديم (قبل لوحة العشرين موديل) ما يتوافق
+    return d && Array.isArray(d.teams) && Array.isArray(d.models) && d.models.length === MODELS.length ? d : null;
   }
   function refreshResume() {
     const d = readSave();
@@ -514,13 +540,16 @@
     let src = cfg.qsrc;
     if (src === 'diwan' && !QB.length) src = 'host';
     G = {
-      cfg: { cash: cfg.cash, lots: cfg.lots, rounds: cfg.rounds, hammer: cfg.hammer, qsrc: src, mode: cfg.mode, tAnswer: cfg.tAnswer, dealer: cfg.dealer, luck: cfg.luck, cats: cfg.cats.slice(), levels: cfg.levels.slice() },
+      cfg: { cash: cfg.cash, lots: cfg.lots, rounds: cfg.rounds, hammer: cfg.hammer, qsrc: src, mode: cfg.mode, tAnswer: cfg.tAnswer, dealer: cfg.dealer, luck: cfg.luck, showroom: cfg.showroom, urgent: cfg.urgent, cats: cfg.cats.slice(), levels: cfg.levels.slice() },
       teams: Array.from({ length: cfg.count }, (_, i) => ({
         name: (cfg.names[i] || '').trim() || TEAM_NAMES[i], color: TEAM_COLORS[i], cash: cfg.cash, cars: [], prev: cfg.cash
       })),
       models: MODELS.map(() => ({ idx: 1, hist: [1], last: 0, ups: 0 })),
       cars: {}, nextId: 1,
-      round: 1, turn: 0, turnDone: false, phase: 'turn', elig: [], slot: 0, log: [], lastModel: -1, intro: null, market: null
+      round: 1, turn: 0, turnDone: false, phase: 'turn', elig: [], slot: 0, log: [], lastModel: -1, intro: null, market: null,
+      bought: [],
+      // جولة «العرض العاجل»: مرة وحدة في المسابقة، من الجولة الثانية وطالع
+      urgent: cfg.urgent ? (cfg.rounds ? rint(2, Math.max(2, cfg.rounds - 1)) : rint(2, 4)) : 0, urgentDone: false
     };
     S.whoosh(true); FX.horn();
     show('screen-game');
@@ -536,6 +565,7 @@
     S.whoosh(true);
     show('screen-game');
     if (G.phase === 'market' && G.market) renderMarket(false);
+    else if (G.phase === 'show') renderShowroom(false);
     else if (G.phase === 'gate' || G.phase === 'auction') showGate();
     else if (G.turnDone) advance();
     else beginTurn();
@@ -579,7 +609,8 @@
   // =========================================================
   function renderTeams(active = -1, bump = -1) {
     el.teams.style.setProperty('--n', G.teams.length);
-    const auction = G.phase === 'gate' || G.phase === 'auction';
+    const open = A && A.urgent && !A.sold;   // العرض العاجل مفتوح للكل
+    const auction = !open && (G.phase === 'gate' || G.phase === 'auction' || G.phase === 'show');
     el.teams.innerHTML = G.teams.map((t, i) => {
       const n = t.cars.length;
       const tag = G.elig[i] ? '<span class="team-tag in">بالحراج</span>'
@@ -609,10 +640,10 @@
 
   function renderBoard() {
     el.board.innerHTML = `
-      <h3>أسعار الحراج اليوم</h3>
-      <ul class="prices">${MODELS.map((m, i) => `
+      <h3>لوحة أسعار المعرض</h3>
+      <ul class="prices">${BOARD.map((i) => `
         <li>
-          <span class="p-name">${esc(m.name)}</span>
+          <span class="p-name">${esc(MODELS[i].name)}</span>
           ${spark(G.models[i].hist)}
           <b class="p-price">${money(modelPrice(i))}</b>
           ${badge(G.models[i].last)}
@@ -638,7 +669,7 @@
   function beginRound() {
     stopLoop();
     G.elig = G.teams.map(() => false);
-    G.turn = 0; G.turnDone = false; G.slot = 0; G.log = []; G.intro = null; G.market = null; G.lastModel = -1;
+    G.turn = 0; G.turnDone = false; G.slot = 0; G.log = []; G.intro = null; G.market = null; G.lastModel = -1; G.bought = [];
     if (qsrc() === 'none') {
       // بدون أسئلة: الكل يدخل الحراج، وقد تسبقه مفاجأة لفريق
       G.elig = G.teams.map(() => true);
@@ -828,7 +859,7 @@
       return { type, tone: 'bad', title: 'البطاقة انرفضت!', text: `جهاز الشبكة علّق على ${t.name}… ما تقدرون تسوّمون هالجولة.` };
     }
     if (type === 'drop' || type === 'rise') {
-      const mi = rint(0, MODELS.length - 1);
+      const mi = pick(BOARD);
       const f = type === 'drop' ? rnd(0.7, 0.85) : rnd(1.15, 1.35);
       moveModel(mi, f);
       const p = num(Math.abs(Math.round(G.models[mi].last * 100)));
@@ -842,7 +873,7 @@
       return { type, tone: 'ok', title: 'عمولة سمسرة!', text: `${t.name} سمسروا على صفقة وأخذوا ${money(gift)} ريال.` };
     }
     if (type === 'car') {
-      const car = makeCar(rint(0, 4));   // من الموديلات الأرخص
+      const car = makeCar(pick(CHEAP));   // من الموديلات الأرخص
       car.owner = ti; car.paid = 0;
       G.cars[car.id] = car; t.cars.push(car.id);
       return { type, tone: 'ok', title: 'ورث من العم!', text: `عم ${t.name} أهداهم ${MODELS[car.m].name} ${num(car.year)}… وطلعت «${condOf(car).t}» بقيمة ${money(carVal(car))}.` };
@@ -867,7 +898,7 @@
   // =========================================================
   function makeCar(forceModel = -1) {
     let m = forceModel;
-    if (m < 0) { do { m = rint(0, MODELS.length - 1); } while (m === G.lastModel && MODELS.length > 1); G.lastModel = m; }
+    if (m < 0) { do { m = pick(BOARD); } while (m === G.lastModel); G.lastModel = m; }
     const year = rint(2014, 2025);
     const yf = 0.62 + (year - 2014) * 0.045;
     const cond = weighted(CONDS);
@@ -886,16 +917,52 @@
     };
   }
 
+  // سيارة «العرض العاجل»: فخمة ومضمونة، بس قيمتها تتقلّب بقوة كل جولة
+  function makeLux() {
+    return {
+      id: G.nextId++, m: LUX, year: 2026, km: 0, paint: '#1B1E24', paintName: 'أسود ملكي', cond: 'clean',
+      note: 'وارد الوكالة… توّها نازلة', base: MODELS[LUX].base * scale(), owner: -1, paid: 0, lux: true
+    };
+  }
+  // سيارة من معرض الوكالة: جديدة وسليمة، وقيمتها سعر اللوحة بالضبط
+  function makeShowCar(mi) {
+    const paint = pick(PAINTS);
+    return {
+      id: G.nextId++, m: mi, year: 2026, km: 0, paint: paint.c, paintName: paint.n, cond: 'clean',
+      note: '', base: MODELS[mi].base * scale(), owner: -1, paid: 0, src: 'show'
+    };
+  }
+  const urgentNow = () => !!(G.cfg.urgent && !G.urgentDone && G.urgent && G.round >= G.urgent);
+  const afterLots = () => (G.cfg.showroom && G.elig.some(Boolean)
+    ? { act: 'showroom', label: 'افتحوا معرض الوكالة' } : { act: 'market', label: 'ورّني لوحة الحراج' });
+
+  // العرض العاجل: يقطع الجولة، والمزايدة مفتوحة لكل الفرق
+  function showUrgent() {
+    const est = modelPrice(LUX);
+    el.stage.innerHTML = `
+      <div class="panel center urgent">
+        <span class="urgent-tag">عرض عاجل</span>
+        <h2 class="big">${esc(pick(TXT.urgent))}</h2>
+        <div class="urgent-car" style="--car:#1B1E24">${carSVG('sedan')}</div>
+        <p class="urgent-line">نزول سيارة <b>${esc(MODELS[LUX].name)}</b> · تبدأ المزايدة من <b>${num(r1000(est * 0.3))}</b> ريال</p>
+        <p class="muted">المزايدة مفتوحة <b>لكل الفرق</b> حتى اللي برّا الحراج. سيارة وكالة ومضمونة… بس قيمتها تتقلّب كل جولة: يا تطير يا تطيح!</p>
+        <button class="btn btn-primary btn-big" data-act="urgentLot">دخّلوها الساحة!</button>
+      </div>`;
+    FX.horn(); FX.horn(0.5); S.gust(0.2);
+  }
+
   // =========================================================
   // بوابة الحراج: من دخل ومن يتفرّج
   // =========================================================
   function showGate() {
     stopTimer(); stopLoop();
+    A = null;
     G.phase = 'gate';
     save();
     renderPill();
     setLayout('full');
     renderTeams();
+    if (urgentNow()) return showUrgent();
     const any = G.elig.some(Boolean);
     const chips = G.teams.map((t, i) => `<span class="${G.elig[i] ? '' : 'off'}" style="--c:${t.color}">${esc(t.name)}</span>`).join('');
     const intro = G.intro ? surpriseHTML(G.intro) : '';
@@ -929,20 +996,20 @@
   function stopLoop() { clearInterval(loopId); loopId = 0; }
   const hammerMs = () => G.cfg.hammer * 1000;
 
-  function startLot() {
+  function startLot(urgent = false) {
     stopLoop();
     G.phase = 'auction';
-    const car = makeCar();
+    const car = urgent ? makeLux() : makeCar();
     save();
     const est = carEst(car);
     const steps = [...new Set([nice(est * 0.02), nice(est * 0.05), nice(est * 0.1)])];
     const cond = condOf(car);
     A = {
-      car, est, steps, step: steps[Math.min(1, steps.length - 1)],
-      open: r1000(est * rnd(0.45, 0.6)),
+      car, est, steps, step: steps[Math.min(1, steps.length - 1)], urgent,
+      open: r1000(est * (urgent ? 0.3 : rnd(0.45, 0.6))),
       cur: 0, lead: -1, bids: [], stage: 0, due: 0, paused: false, ready: false, sold: false,
       // الشريطي يعرف حالة السيارة الحقيقية، ويدفع أقل منها
-      dmax: G.cfg.dealer ? r500(est * cond.f * rnd(0.72, 0.92)) : 0,
+      dmax: G.cfg.dealer ? r500(est * cond.f * (urgent ? rnd(0.55, 0.8) : rnd(0.72, 0.92))) : 0,
       line: '', hot: false, dline: pick(TXT.dealerIdle), dtalk: false
     };
     A.line = say('open', { p: money(A.open) });
@@ -961,10 +1028,10 @@
   function renderLot() {
     const car = A.car, m = MODELS[car.m];
     el.stage.innerHTML = `
-      <div class="panel auction">
+      <div class="panel auction${A.urgent ? ' is-urgent' : ''}">
         <div class="auc-head">
           <div>
-            <p class="lot-no">السيارة ${num(G.slot + 1)} من ${num(G.cfg.lots)} · الجولة ${num(G.round)}</p>
+            <p class="lot-no">${A.urgent ? '<span class="urgent-tag sm">عرض عاجل</span> مفتوح لكل الفرق' : `السيارة ${num(G.slot + 1)} من ${num(G.cfg.lots)}`} · الجولة ${num(G.round)}</p>
             <h2>${esc(m.name)} ${num(car.year)}</h2>
           </div>
           <span class="muted">قيمتها التقديرية بالسوق: <b>${money(A.est)}</b></span>
@@ -977,7 +1044,7 @@
         <div class="specs">
           <span>${esc(m.name)}</span>
           <span>موديل ${num(car.year)}</span>
-          <span>الممشى ${num(car.km)} كم</span>
+          <span>${car.km ? `الممشى ${num(car.km)} كم` : 'عدّادها صفر'}</span>
           <span><i class="sw" style="--sw:${car.paint}"></i>${esc(car.paintName)}</span>
         </div>
         <p class="note-q">صاحبها يقول: <b>«${esc(car.note)}»</b></p>
@@ -1003,7 +1070,7 @@
     const price = nextPrice();
     const bidders = G.teams.map((t, i) => {
       let why = '';
-      if (!G.elig[i]) why = 'يتفرّج';
+      if (!A.urgent && !G.elig[i]) why = 'يتفرّج';
       else if (lead === i) why = '';
       else if (price > t.cash) why = 'ما يكفي الرصيد';
       const off = !A.ready || !!why || lead === i;
@@ -1102,7 +1169,7 @@
   }
 
   function teamBid(i) {
-    if (!A || A.sold || !A.ready || !G.elig[i] || A.lead === i) return;
+    if (!A || A.sold || !A.ready || (!A.urgent && !G.elig[i]) || A.lead === i) return;
     const t = G.teams[i], price = nextPrice();
     if (price > t.cash) return;
     A.cur = price; A.lead = i; A.stage = 0;
@@ -1139,7 +1206,7 @@
       G.cars[car.id] = car; t.cars.push(car.id);
     }
     G.log.push({ m: car.m, price, est: A.est });
-    G.slot++;
+    if (A.urgent) G.urgentDone = true; else G.slot++;
     save();
     FX.gavel(); FX.claps(lead === -2 ? 6 : 14, 0.12);
     knockGavel('slam');
@@ -1160,7 +1227,7 @@
   function unsold() {
     if (!A || A.sold) return;
     A.sold = true; stopLoop();
-    G.slot++;
+    if (A.urgent) G.urgentDone = true; else G.slot++;
     save();
     S.sigh(); knockGavel('slam'); FX.knock();
     const wrap = $('#carWrap');
@@ -1180,7 +1247,8 @@
     const cond = condOf(car);
     const value = r500(car.base * G.models[car.m].idx * cond.f);
     const more = G.slot < G.cfg.lots;
-    const nextBtn = `<button class="btn btn-primary btn-big" data-act="${more ? 'lot' : 'market'}">${more ? 'دخّل السيارة اللي بعدها' : 'ورّني لوحة الحراج'}</button>`;
+    const nx = A.urgent ? { act: 'gate', label: 'نرجع للحراج' } : more ? { act: 'lot', label: 'دخّل السيارة اللي بعدها' } : afterLots();
+    const nextBtn = `<button class="btn btn-primary btn-big" data-act="${nx.act}">${nx.label}</button>`;
     let line = '', tone = cond.tone, rows = '';
     if (lead >= 0) {
       const t = G.teams[lead], diff = value - price;
@@ -1200,9 +1268,9 @@
     }
     box.innerHTML = `
       <div class="reveal ${tone}">
-        <span class="rv-k">فتحنا الكبوت… وطلعت:</span>
-        <h3>${esc(cond.t)}</h3>
-        <p>${esc(cond.d)}</p>
+        <span class="rv-k">${car.lux ? 'سيارة العرض العاجل:' : 'فتحنا الكبوت… وطلعت:'}</span>
+        <h3>${car.lux ? 'وكالة ومضمونة' : esc(cond.t)}</h3>
+        <p>${car.lux ? 'ما فيها ولا ملاحظة… بس قيمتها تتقلّب كل جولة: يا تطير يا تطيح!' : esc(cond.d)}</p>
         ${rows}
         <p class="rv-line">${line}</p>
         ${nextBtn}
@@ -1234,14 +1302,21 @@
 
   function endRound() {
     stopLoop(); A = null;
-    const rows = MODELS.map((_, i) => {
+    const rows = BOARD.map((i) => {
       const old = modelPrice(i);
       moveModel(i, 1 + computeChange(i));
-      return { old, price: modelPrice(i), pct: G.models[i].last };
+      return { i, old, price: modelPrice(i), pct: G.models[i].last };
     });
+    // سيارة العرض العاجل: تقلّب قوي بعد نزولها (النازلة ترجع تطلع)
+    let lux = null;
+    if (G.urgentDone) {
+      const old = modelPrice(LUX), last = G.models[LUX].last;
+      moveModel(LUX, 1 + (last < 0 ? rnd(0.15, 0.5) : Math.random() < 0.5 ? -rnd(0.2, 0.45) : rnd(0.15, 0.45)));
+      lux = { old, price: modelPrice(LUX), pct: G.models[LUX].last };
+    }
     G.phase = 'market';
     G.market = {
-      rows,
+      rows, lux,
       ranks: G.teams.map((t, i) => { const w = wealth(t); const d = w - t.prev; t.prev = w; return { i, w, d }; }).sort((a, b) => b.w - a.w)
     };
     save();
@@ -1268,17 +1343,23 @@
           </div>
           <p><span class="chg up">${ICON.up}${num(ups)} طالعة</span> <span class="chg down">${ICON.down}${num(m.rows.length - ups)} نازلة</span></p>
         </div>
-        <ul class="m-list">${m.rows.map((r, i) => `
-          <li class="m-row ${r.pct > 0 ? 'up' : 'down'}" style="--d:${(i * 0.12).toFixed(2)}s">
-            <span class="m-name">${esc(MODELS[i].name)}</span>
+        <ul class="m-list">${m.rows.map((r, k) => `
+          <li class="m-row ${r.pct > 0 ? 'up' : 'down'}" style="--d:${(k * 0.06).toFixed(2)}s">
+            <span class="m-name">${esc(MODELS[r.i].name)}</span>
             ${badge(r.pct)}
             <span class="m-price">${money(r.old)} ← <b>${money(r.price)}</b></span>
           </li>`).join('')}
         </ul>
+        ${m.lux ? `<div class="lux-row ${m.lux.pct > 0 ? 'up' : 'down'}">
+          <span class="urgent-tag sm">عرض عاجل</span>
+          <span class="m-name">${esc(MODELS[LUX].name)}</span>
+          ${badge(m.lux.pct)}
+          <span class="m-price">${money(m.lux.old)} ← <b>${money(m.lux.price)}</b></span>
+        </div>` : ''}
         <h3 class="sec-title">الترتيب (الفلوس + قيمة الكراج)</h3>
         <ol class="ranks">${m.ranks.map((r, k) => {
           const t = G.teams[r.i];
-          return `<li class="rank" style="--c:${t.color}; --d:${(m.rows.length * 0.12 + k * 0.1).toFixed(2)}s">
+          return `<li class="rank" style="--c:${t.color}; --d:${(m.rows.length * 0.06 + k * 0.1).toFixed(2)}s">
             <span class="rank-no">${num(k + 1)}</span>
             <span class="rank-name">${esc(t.name)}</span>
             <span class="rank-delta ${r.d > 0 ? 'up' : r.d < 0 ? 'down' : ''}">${Math.round(r.d) ? signed(Math.round(r.d)) : ''}</span>
@@ -1287,13 +1368,13 @@
         }).join('')}
         </ol>
         ${any ? `<h3 class="sec-title">الكراجات</h3>
-        <p class="muted">تبون تبيعون؟ اضغطوا على السيارة و${buyer} يعطيكم سعره.</p>
+        <p class="muted">تبون تبيعون؟ اضغطوا على السيارة و${buyer} يعطيكم سعره${G.cfg.showroom ? '، وسيارات المعرض ترجع بسعر اللوحة كامل' : ''}.</p>
         <div class="garages">${G.teams.map((t, i) => (t.cars.length ? garageHTML(t, i) : '')).join('')}</div>` : ''}
         <button class="btn btn-primary btn-big" data-act="${last ? 'finish' : 'nextRound'}">${last ? 'لحظة الحقيقة… ورّني النتيجة' : 'الجولة اللي بعدها'}</button>
       </div>`;
     if (animate) {
       FX.knock();
-      if (!reducedMotion()) m.rows.forEach((r, i) => S.drop(r.pct > 0 ? 640 : 300, 0.2 + i * 0.12, 0.18));
+      if (!reducedMotion()) m.rows.forEach((r, i) => S.drop(r.pct > 0 ? 640 : 300, 0.2 + i * 0.06, 0.14));
     }
   }
 
@@ -1302,7 +1383,7 @@
     const list = cars.length ? cars.map((c) => `
       <button class="g-car" data-act="sellCar" data-id="${c.id}" style="--car:${c.paint}">
         ${carSVG(MODELS[c.m].body)}
-        <span class="gc-t"><b>${esc(MODELS[c.m].name)} ${num(c.year)}</b><small>${esc(condOf(c).t)} · شريتوها ${money(c.paid)}</small></span>
+        <span class="gc-t"><b>${esc(MODELS[c.m].name)} ${num(c.year)}</b><small>${c.lux ? 'عرض عاجل' : c.src === 'show' ? 'من المعرض' : esc(condOf(c).t)} · ${c.paid ? `شريتوها ${money(c.paid)}` : 'هدية'}</small></span>
         <span class="gc-v">${money(carVal(c))}<span class="gc-sell">بيع</span></span>
       </button>`).join('') : '<p class="g-empty">الكراج فاضي</p>';
     return `<div class="garage" style="--c:${t.color}">
@@ -1316,14 +1397,15 @@
     const car = G.cars[id];
     if (!car || car.owner < 0) return;
     const t = G.teams[car.owner], val = carVal(car);
+    const toShow = car.src === 'show';   // سيارة المعرض ترجع له بسعر اللوحة كامل (بطاقة بيع)
     if (!car.offer || car.offer.r !== G.round) {
-      car.offer = { r: G.round, v: G.cfg.dealer ? r500(val * rnd(0.86, 0.97)) : r500(val * 0.95) };
+      car.offer = { r: G.round, v: toShow ? val : G.cfg.dealer ? r500(val * rnd(0.86, 0.97)) : r500(val * 0.95) };
       save();
     }
     const offer = car.offer.v;
-    if (G.cfg.dealer) FX.whistle(); else S.tongue(0, 0.2);
+    if (G.cfg.dealer && !toShow) FX.whistle(); else S.tongue(0, 0.2);
     ask({
-      title: G.cfg.dealer ? `الشريطي يعرض عليكم ${money(offer)}… ها؟ نبيع؟` : `المعرض يشتريها بـ${money(offer)}`,
+      title: toShow ? `المعرض ياخذها بسعر اللوحة: ${money(offer)}… نبيع؟` : G.cfg.dealer ? `الشريطي يعرض عليكم ${money(offer)}… ها؟ نبيع؟` : `المعرض يشتريها بـ${money(offer)}`,
       text: `${MODELS[car.m].name} ${num(car.year)} قيمتها الحين ${money(val)}، وشريتوها بـ${money(car.paid)}.`,
       yes: 'إيه، بعها'
     }, () => {
@@ -1331,9 +1413,122 @@
       t.cars = t.cars.filter((x) => x !== id);
       delete G.cars[id];
       save();
-      FX.claps(6, 0); S.drop(700, 0.05); S.drop(880, 0.15);
+      S.drop(700, 0.05); S.drop(880, 0.15);
       renderMarket(false);
+      deed('sell', { car: `${MODELS[car.m].name} ${num(car.year)}`, owner: t.name, price: offer, color: t.color });
     });
+  }
+
+  // =========================================================
+  // بطاقة الشراء / البيع (من مطبوعات المسابقة الأصلية) بختم «مصدّق»
+  // =========================================================
+  function deed(kind, { car, owner, price, color }) {
+    $$('.deed-wrap').forEach((x) => x.remove());
+    const d = document.createElement('div');
+    d.className = 'deed-wrap';
+    d.innerHTML = `<div class="deed ${kind}" style="--c:${color}" role="status">
+      <h4>بطاقة ${kind === 'buy' ? 'شراء' : 'بيع'} سيارة</h4>
+      <dl>
+        <div><dt>نوع السيارة</dt><dd>${esc(car)}</dd></div>
+        <div><dt>اسم المالك</dt><dd>${esc(owner)}</dd></div>
+        <div><dt>قيمة ${kind === 'buy' ? 'الشراء' : 'البيع'}</dt><dd>( ${num(price)} ) ريال</dd></div>
+      </dl>
+      <span class="deed-stamp">مصدّق<small>مدير المعرض</small></span>
+    </div>`;
+    document.body.append(d);
+    FX.stamp();
+    const kill = () => d.remove();
+    d.addEventListener('click', kill);
+    setTimeout(kill, 2400);
+  }
+
+  // =========================================================
+  // معرض الوكالة: شراء مباشر بسعر اللوحة (روح المسابقة الأصلية)
+  // اللي داخل الحراج يشتري سيارة وحدة مضمونة في الجولة، ويضارب على سعرها
+  // =========================================================
+  let showSel = -1;
+  function openShowroom() {
+    G.phase = 'show'; showSel = -1;
+    if (!Array.isArray(G.bought)) G.bought = [];
+    save();
+    S.whoosh(true);
+    renderShowroom(true);
+  }
+  function showWhy(i, price) {
+    const t = G.teams[i];
+    if (!G.elig[i]) return 'يتفرّج';
+    if (G.bought.includes(i)) return 'شرى هالجولة';
+    if (price > t.cash) return 'ما يكفي الرصيد';
+    return '';
+  }
+  function renderShowroom(animate) {
+    stopTimer(); stopLoop(); A = null;
+    renderPill();
+    setLayout('full');
+    renderTeams();
+    const half = Math.ceil(BOARD.length / 2);
+    const row = (mi, k) => {
+      const price = modelPrice(mi);
+      return `<button class="sr-row${mi === showSel ? ' on' : ''}" data-act="pickModel" data-i="${mi}" style="--d:${(k * 0.04).toFixed(2)}s; --car:var(--accent)">
+        <span class="sr-ico">${carSVG(MODELS[mi].body)}</span>
+        <span class="sr-name">${esc(MODELS[mi].name)}</span>
+        ${badge(G.models[mi].last)}
+        <b class="sr-price">${num(price)}</b>
+      </button>`;
+    };
+    let bar = '<p class="muted sr-hint">اضغطوا على السيارة اللي تبونها، وبعدين اختاروا الفريق.</p>';
+    if (showSel >= 0) {
+      const price = modelPrice(showSel);
+      bar = `<div class="buybar" id="buybar">
+        <p>مين يشتري <b>${esc(MODELS[showSel].name)}</b> بـ<b>${num(price)}</b> ريال؟</p>
+        <div class="bidders">${G.teams.map((t, i) => {
+          const why = showWhy(i, price);
+          return `<button class="bid-btn" style="--c:${t.color}" data-act="buyShow" data-i="${i}" ${why ? 'disabled' : ''}><b>${esc(t.name)}</b><small>${why || 'اشترِ'}</small></button>`;
+        }).join('')}</div>
+      </div>`;
+    }
+    const left = G.teams.filter((_, i) => G.elig[i] && !G.bought.includes(i)).length;
+    el.stage.innerHTML = `
+      <div class="panel showboard${animate ? ' anim' : ''}">
+        <div class="market-head">
+          <div>
+            <p class="kicker">الجولة ${num(G.round)} · أسعار اليوم</p>
+            <h2>معرض الوكالة</h2>
+          </div>
+          <span class="sr-round" aria-hidden="true">${num(G.round)}</span>
+        </div>
+        <p class="muted">سيارات جديدة ومضمونة بسعر اللوحة. كل فريق داخل الحراج له <b>سيارة وحدة</b> هالجولة… والشاطر اللي يعرف أي سعر بيطلع الجولة الجاية.</p>
+        ${bar}
+        <div class="sr-cols">
+          <div class="sr-col">${BOARD.slice(0, half).map(row).join('')}</div>
+          <div class="sr-col">${BOARD.slice(half).map((mi, k) => row(mi, k + half)).join('')}</div>
+        </div>
+        <button class="btn btn-primary btn-big" data-act="market">${left ? 'سكّروا المعرض… ورّني لوحة الحراج' : 'الكل شرى… ورّني لوحة الحراج'}</button>
+      </div>`;
+  }
+  function pickModel(mi) {
+    showSel = showSel === mi ? -1 : mi;
+    S.tongue(0, 0.2);
+    renderShowroom(false);
+    const bar = $('#buybar');
+    if (bar) bar.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+  }
+  function buyShow(i) {
+    if (G.phase !== 'show' || showSel < 0) return;
+    const mi = showSel, price = modelPrice(mi), t = G.teams[i];
+    if (showWhy(i, price)) return;
+    const car = makeShowCar(mi);
+    car.owner = i; car.paid = price;
+    t.cash -= price;
+    G.cars[car.id] = car; t.cars.push(car.id);
+    G.bought.push(i);
+    G.log.push({ m: mi, price, est: price });   // الشراء من المعرض يرفع الطلب على الموديل
+    showSel = -1;
+    save();
+    renderShowroom(false);
+    renderTeams(-1, i);
+    deed('buy', { car: MODELS[mi].name, owner: t.name, price, color: t.color });
+    S.chirp(0.5, 3000);
   }
 
   function nextRound() {
@@ -1451,6 +1646,16 @@
     () => { store.del(SAVE_KEY); refreshResume(); }
   ));
   $('#resetBtn').addEventListener('click', backToSetup);
+  // شاشة العرض الكاملة (للبروجكتر)
+  const fsBtn = $('#fsBtn'), root = document.documentElement;
+  if (fsBtn) {
+    if (!root.requestFullscreen) fsBtn.hidden = true;
+    fsBtn.addEventListener('click', () => {
+      S.tongue(0, 0.2);
+      try { (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()).catch(() => {}); } catch { /* تجاهل */ }
+    });
+    document.addEventListener('fullscreenchange', () => fsBtn.setAttribute('aria-pressed', String(!!document.fullscreenElement)));
+  }
   el.pauseBtn.addEventListener('click', togglePause);
   $('#endBtn').addEventListener('click', () => ask(
     { title: 'هل تريد أن تنهي اللعبة يا محترم؟', text: 'بنقيّم كل السيارات بقيمتها السوقية ونعلن الفائز قدّام الكل.', yes: 'إيه، خلّصنا', no: 'لا، كمّلوا' },
@@ -1472,6 +1677,11 @@
       case 'judge': judge(i === 1); break;
       case 'next': S.tongue(0, 0.2); advance(); break;
       case 'lot': S.tongue(0, 0.2); startLot(); break;
+      case 'urgentLot': startLot(true); break;
+      case 'gate': S.tongue(0, 0.2); showGate(); break;
+      case 'showroom': openShowroom(); break;
+      case 'pickModel': pickModel(i); break;
+      case 'buyShow': buyShow(i); break;
       case 'bid': teamBid(i); break;
       case 'step': if (A) { A.step = parseInt(b.dataset.s, 10); S.tongue(0, 0.2); renderBidZone(); } break;
       case 'undo': undoBid(); break;
