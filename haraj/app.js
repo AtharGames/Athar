@@ -32,29 +32,30 @@
   const FLAG_COLORS = ['#E8554E', '#FFC21A', '#1E6FE0', '#1FA971', '#F97316', '#8257E5'];
 
   // موديلات حقيقية منتشرة في شوارع السعودية + سيارة «العرض العاجل» الفخمة
-  // السعر الأساسي لرصيد ١٥٠ ألف (يتناسب مع الرصيد الذي يختاره المقدّم)، و body شكل السيارة
+  // base سعر الجديدة التقريبي بالريال في السوق السعودي (٢٠٢٦)، ويبقى كما هو عند رصيد ٣٠٠ ألف
+  // (ويتناسب مع الرصيد إذا غيّره المقدّم)، و body شكل السيارة
   const MODELS = [
-    { make: 'تويوتا', name: 'لاندكروزر', body: 'bigsuv', base: 250000 },
-    { make: 'نيسان', name: 'باترول', body: 'bigsuv', base: 215000 },
-    { make: 'جي إم سي', name: 'يوكن', body: 'bigsuv', base: 200000 },
-    { make: 'شفروليه', name: 'تاهو', body: 'bigsuv', base: 190000 },
-    { make: 'لكزس', name: 'لكزس ES', body: 'sedan', base: 170000 },
-    { make: 'تويوتا', name: 'برادو', body: 'suv', base: 165000 },
+    { make: 'تويوتا', name: 'لاندكروزر', body: 'bigsuv', base: 320000 },
+    { make: 'نيسان', name: 'باترول', body: 'bigsuv', base: 290000 },
+    { make: 'جي إم سي', name: 'يوكن', body: 'bigsuv', base: 310000 },
+    { make: 'شفروليه', name: 'تاهو', body: 'bigsuv', base: 270000 },
+    { make: 'لكزس', name: 'لكزس ES', body: 'sedan', base: 210000 },
+    { make: 'تويوتا', name: 'برادو', body: 'suv', base: 240000 },
     { make: 'تويوتا', name: 'شاص', body: 'cab', base: 150000 },
-    { make: 'تويوتا', name: 'فورتشنر', body: 'suv', base: 125000 },
-    { make: 'تويوتا', name: 'راف فور', body: 'cross', base: 110000 },
-    { make: 'فورد', name: 'توروس', body: 'sedan', base: 105000 },
-    { make: 'تويوتا', name: 'كامري', body: 'sedan', base: 100000 },
-    { make: 'هوندا', name: 'أكورد', body: 'sedan', base: 98000 },
-    { make: 'تويوتا', name: 'هايلكس', body: 'pickup', base: 95000 },
-    { make: 'هيونداي', name: 'توسان', body: 'cross', base: 88000 },
-    { make: 'نيسان', name: 'التيما', body: 'sedan', base: 85000 },
-    { make: 'هيونداي', name: 'سوناتا', body: 'sedan', base: 82000 },
-    { make: 'إيسوزو', name: 'ديماكس', body: 'pickup', base: 80000 },
-    { make: 'تويوتا', name: 'كورلا', body: 'compact', base: 65000 },
-    { make: 'هيونداي', name: 'إلنترا', body: 'compact', base: 62000 },
-    { make: 'هيونداي', name: 'أكسنت', body: 'compact', base: 45000 },
-    { name: 'السيارة الفخمة', body: 'sedan', base: 200000, lux: true }
+    { make: 'تويوتا', name: 'فورتشنر', body: 'suv', base: 170000 },
+    { make: 'تويوتا', name: 'راف فور', body: 'cross', base: 135000 },
+    { make: 'فورد', name: 'توروس', body: 'sedan', base: 135000 },
+    { make: 'تويوتا', name: 'كامري', body: 'sedan', base: 125000 },
+    { make: 'هوندا', name: 'أكورد', body: 'sedan', base: 135000 },
+    { make: 'تويوتا', name: 'هايلكس', body: 'pickup', base: 120000 },
+    { make: 'هيونداي', name: 'توسان', body: 'cross', base: 115000 },
+    { make: 'نيسان', name: 'التيما', body: 'sedan', base: 110000 },
+    { make: 'هيونداي', name: 'سوناتا', body: 'sedan', base: 115000 },
+    { make: 'إيسوزو', name: 'ديماكس', body: 'pickup', base: 105000 },
+    { make: 'تويوتا', name: 'كورلا', body: 'compact', base: 85000 },
+    { make: 'هيونداي', name: 'إلنترا', body: 'compact', base: 85000 },
+    { make: 'هيونداي', name: 'أكسنت', body: 'compact', base: 66000 },
+    { name: 'السيارة الفخمة', body: 'sedan', base: 450000, lux: true }
   ];
   // سيارات «العرض العاجل»: وحدة منها عشوائيًا في كل مسابقة
   const LUX_CARS = [
@@ -69,7 +70,7 @@
   ];
   const LUX = MODELS.length - 1;                                           // سيارة العرض العاجل (خارج اللوحة)
   const BOARD = MODELS.map((_, i) => i).filter((i) => !MODELS[i].lux);     // موديلات لوحة المعرض
-  const CHEAP = BOARD.filter((i) => MODELS[i].base <= 65000);
+  const CHEAP = BOARD.filter((i) => MODELS[i].base <= 90000);
   const PAINTS = [
     { n: 'أبيض', c: '#F4F6F8' }, { n: 'أسود', c: '#2A2E35' }, { n: 'فضي', c: '#B8BEC7' }, { n: 'رمادي', c: '#6B737D' },
     { n: 'أحمر', c: '#D93A3F' }, { n: 'كحلي', c: '#24427E' }, { n: 'بيج', c: '#D9C7A3' }, { n: 'عنابي', c: '#7A1F2B' },
@@ -400,10 +401,11 @@
   // الإعدادات
   // =========================================================
   const cfg = Object.assign({
-    count: 3, names: [], cash: 150000, lots: 2, rounds: 6, hammer: 3,
+    count: 3, names: [], cash: 300000, lots: 2, rounds: 6, hammer: 3,
     qsrc: 'diwan', mode: 'seq', tAnswer: 30, dealer: true, luck: true,
     cats: (window.ATHAR_DEFAULT_CATS && ATHAR_DEFAULT_CATS.length ? ATHAR_DEFAULT_CATS : QB.map((c) => c.id)).slice(), levels: [0, 1, 2]
   }, store.get(CFG_KEY, {}) || {});
+  if (cfg.pv !== 2) { cfg.cash = 300000; cfg.pv = 2; }   // الأسعار الحقيقية تحتاج رصيد ٣٠٠ ألف
   cfg.count = clamp(parseInt(cfg.count, 10) || 3, 2, 6);
   if (!Array.isArray(cfg.names)) cfg.names = [];
   if (!['diwan', 'host', 'none'].includes(cfg.qsrc)) cfg.qsrc = 'diwan';
@@ -433,7 +435,8 @@
 
   // الموديل بالاسم والشكل (السيارة الفخمة تتغيّر من مسابقة لمسابقة)
   const mdl = (mi) => (mi === LUX && G && G.lux ? G.lux : MODELS[mi]);
-  const scale = () => (G ? G.cfg.cash : cfg.cash) / 150000;
+  const REF_CASH = 300000;   // عند هذا الرصيد تكون الأسعار حقيقية
+  const scale = () => (G ? G.cfg.cash : cfg.cash) / REF_CASH;
   const condOf = (car) => CONDS.find((c) => c.k === car.cond) || CONDS[2];
   const carEst = (car) => r500(car.base * G.models[car.m].idx);                  // القيمة التقديرية (بدون الحالة)
   const carVal = (car) => r500(car.base * G.models[car.m].idx * condOf(car).f);  // القيمة الحقيقية
@@ -565,7 +568,7 @@
     });
     el.cashInput.value = cfg.cash;
     el.cashInput.addEventListener('change', () => {
-      cfg.cash = clamp(r1000(parseInt(el.cashInput.value, 10) || 150000), 50000, 2000000);
+      cfg.cash = clamp(r1000(parseInt(el.cashInput.value, 10) || 300000), 50000, 2000000);
       el.cashInput.value = cfg.cash; saveCfg();
     });
     refreshResume();
@@ -586,7 +589,7 @@
   // البداية والحفظ
   // =========================================================
   function startGame() {
-    cfg.cash = clamp(r1000(parseInt(el.cashInput.value, 10) || 150000), 50000, 2000000);
+    cfg.cash = clamp(r1000(parseInt(el.cashInput.value, 10) || 300000), 50000, 2000000);
     saveCfg();
     let src = cfg.qsrc;
     if (src === 'diwan' && !QB.length) src = 'host';
@@ -967,7 +970,7 @@
     let m = forceModel;
     if (m < 0) { do { m = pick(BOARD); } while (m === G.lastModel); G.lastModel = m; }
     const year = rint(2014, 2025);
-    const yf = 0.62 + (year - 2014) * 0.045;
+    const yf = 0.95 * Math.pow(0.93, 2025 - year);   // المستعملة تنزل نحو ٧٪ عن كل سنة
     // وصف البائع يحدد احتمالات الحالة الحقيقية
     const claim = weighted(CLAIMS);
     const ck = weighted(claim.truth.map(([k, w]) => ({ k, w }))).k;
