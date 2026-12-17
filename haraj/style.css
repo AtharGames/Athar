@@ -840,6 +840,32 @@ input::placeholder{color:var(--text-2); opacity:.6; font-weight:500;}
   .prices .spark,.prices .chg{display:none;}
   .sr-round{width:44px; height:44px; font-size:1.2rem;}
 }
+/* ---------- بطاقة وصف البائع ---------- */
+.seller{
+  --tone:var(--tag);
+  position:relative; margin:12px 16px 0; padding:14px 16px 10px; border-radius:16px; text-align:center;
+  background:var(--solid); border:2px solid var(--line); border-inline-start:8px solid var(--tone);
+}
+.seller.good{--tone:var(--win);} .seller.bad{--tone:var(--loss);}
+.seller-k{
+  position:absolute; top:-11px; inset-inline-start:14px; padding:0 10px; border-radius:999px;
+  background:var(--tone); color:#fff; font-size:.78rem; font-weight:700;
+}
+.seller.mid .seller-k{color:var(--tag-ink);}
+.seller-q{font-weight:700; font-size:clamp(1.25rem,4vw,1.9rem); line-height:1.5; overflow-wrap:anywhere;}
+.seller-m{color:var(--text-2); font-size:.92rem; margin-top:2px;}
+.seller-m b{color:var(--text); font-size:1.05rem;}
+.seller-v{display:inline-block; margin-top:6px; padding:2px 14px; border-radius:999px; font-weight:700; font-size:.95rem; color:#fff;}
+.seller-v.good,.seller-v.ok{background:var(--win);} .seller-v.bad{background:var(--loss);}
+/* احتساب الإجابة بعد الوقت + نافذة الجائزة */
+.grant{margin-top:12px; padding:10px 12px; border-radius:14px; border:2px dashed var(--line);}
+.bar #bonusBtn{margin-inline-start:auto;}
+.bar #bonusBtn + #endBtn{margin-inline-start:0;}
+#bonus .buzz-row{margin-bottom:12px;}
+.bonus-amounts{margin-bottom:12px;}
+#bonus .field{margin-bottom:14px;}
+.bonus-close{width:100%; margin-top:8px;}
+@media (max-width:600px){ .seller{margin:10px 8px 0;} .chips.c4.bonus-amounts{grid-template-columns:repeat(4,1fr);} .bonus-amounts .chip{font-size:.85rem; padding:2px;} }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;}
 }

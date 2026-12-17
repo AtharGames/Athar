@@ -31,29 +31,29 @@
   const TEAM_NAMES = ['الفريق الأول', 'الفريق الثاني', 'الفريق الثالث', 'الفريق الرابع', 'الفريق الخامس', 'الفريق السادس'];
   const FLAG_COLORS = ['#E8554E', '#FFC21A', '#1E6FE0', '#1FA971', '#F97316', '#8257E5'];
 
-  // الموديلات العشرون من مسابقة «معارض السيارات» الأصلية + سيارة «العرض العاجل» الفخمة
-  // السعر الأساسي لرصيد ١٥٠ ألف (يتناسب مع الرصيد الذي يختاره المقدّم)
+  // موديلات حقيقية منتشرة في شوارع السعودية + سيارة «العرض العاجل» الفخمة
+  // السعر الأساسي لرصيد ١٥٠ ألف (يتناسب مع الرصيد الذي يختاره المقدّم)، و body شكل السيارة
   const MODELS = [
-    { name: 'لاندكروزر', body: 'suv', base: 250000 },
-    { name: 'كامري', body: 'sedan', base: 92000 },
-    { name: 'هايلكس', body: 'pickup', base: 86000 },
-    { name: 'بريفيا', body: 'suv', base: 70000 },
-    { name: 'كورلا', body: 'sedan', base: 60000 },
-    { name: 'ددسن', body: 'pickup', base: 38000 },
-    { name: 'لومينا', body: 'sedan', base: 75000 },
-    { name: 'التيما', body: 'sedan', base: 82000 },
-    { name: 'إيكو', body: 'sedan', base: 36000 },
-    { name: 'لكزس', body: 'sedan', base: 230000 },
-    { name: 'أكسنت', body: 'sedan', base: 42000 },
-    { name: 'همر', body: 'suv', base: 210000 },
-    { name: 'برادو', body: 'suv', base: 170000 },
-    { name: 'باث فندر', body: 'suv', base: 140000 },
-    { name: 'أفلون', body: 'sedan', base: 120000 },
-    { name: 'كرسيدا', body: 'sedan', base: 48000 },
-    { name: 'كابرس', body: 'sedan', base: 105000 },
-    { name: 'مكسيما', body: 'sedan', base: 98000 },
-    { name: 'مازدا', body: 'sedan', base: 55000 },
-    { name: 'أكورد', body: 'sedan', base: 88000 },
+    { make: 'تويوتا', name: 'لاندكروزر', body: 'bigsuv', base: 250000 },
+    { make: 'نيسان', name: 'باترول', body: 'bigsuv', base: 215000 },
+    { make: 'جي إم سي', name: 'يوكن', body: 'bigsuv', base: 200000 },
+    { make: 'شفروليه', name: 'تاهو', body: 'bigsuv', base: 190000 },
+    { make: 'لكزس', name: 'لكزس ES', body: 'sedan', base: 170000 },
+    { make: 'تويوتا', name: 'برادو', body: 'suv', base: 165000 },
+    { make: 'تويوتا', name: 'شاص', body: 'cab', base: 150000 },
+    { make: 'تويوتا', name: 'فورتشنر', body: 'suv', base: 125000 },
+    { make: 'تويوتا', name: 'راف فور', body: 'cross', base: 110000 },
+    { make: 'فورد', name: 'توروس', body: 'sedan', base: 105000 },
+    { make: 'تويوتا', name: 'كامري', body: 'sedan', base: 100000 },
+    { make: 'هوندا', name: 'أكورد', body: 'sedan', base: 98000 },
+    { make: 'تويوتا', name: 'هايلكس', body: 'pickup', base: 95000 },
+    { make: 'هيونداي', name: 'توسان', body: 'cross', base: 88000 },
+    { make: 'نيسان', name: 'التيما', body: 'sedan', base: 85000 },
+    { make: 'هيونداي', name: 'سوناتا', body: 'sedan', base: 82000 },
+    { make: 'إيسوزو', name: 'ديماكس', body: 'pickup', base: 80000 },
+    { make: 'تويوتا', name: 'كورلا', body: 'compact', base: 65000 },
+    { make: 'هيونداي', name: 'إلنترا', body: 'compact', base: 62000 },
+    { make: 'هيونداي', name: 'أكسنت', body: 'compact', base: 45000 },
     { name: 'السيارة الفخمة', body: 'sedan', base: 200000, lux: true }
   ];
   // سيارات «العرض العاجل»: وحدة منها عشوائيًا في كل مسابقة
@@ -62,14 +62,14 @@
     { name: 'مرسيدس', body: 'sedan', paint: '#B8BEC7', paintName: 'فضي' },
     { name: 'بنتلي', body: 'sedan', paint: '#24427E', paintName: 'كحلي' },
     { name: 'رولز رويس', body: 'sedan', paint: '#F4F6F8', paintName: 'أبيض لؤلؤي' },
-    { name: 'رنج روفر', body: 'suv', paint: '#2A2E35', paintName: 'أسود' },
-    { name: 'جي كلاس', body: 'suv', paint: '#5B6B3A', paintName: 'زيتي' },
+    { name: 'رنج روفر', body: 'bigsuv', paint: '#2A2E35', paintName: 'أسود' },
+    { name: 'جي كلاس', body: 'bigsuv', paint: '#5B6B3A', paintName: 'زيتي' },
     { name: 'بورش', body: 'sedan', paint: '#D93A3F', paintName: 'أحمر' },
     { name: 'مازيراتي', body: 'sedan', paint: '#7A1F2B', paintName: 'عنابي' }
   ];
   const LUX = MODELS.length - 1;                                           // سيارة العرض العاجل (خارج اللوحة)
   const BOARD = MODELS.map((_, i) => i).filter((i) => !MODELS[i].lux);     // موديلات لوحة المعرض
-  const CHEAP = BOARD.filter((i) => MODELS[i].base <= 60000);
+  const CHEAP = BOARD.filter((i) => MODELS[i].base <= 65000);
   const PAINTS = [
     { n: 'أبيض', c: '#F4F6F8' }, { n: 'أسود', c: '#2A2E35' }, { n: 'فضي', c: '#B8BEC7' }, { n: 'رمادي', c: '#6B737D' },
     { n: 'أحمر', c: '#D93A3F' }, { n: 'كحلي', c: '#24427E' }, { n: 'بيج', c: '#D9C7A3' }, { n: 'عنابي', c: '#7A1F2B' },
@@ -85,12 +85,25 @@
     { k: 'gear', t: 'القير يرفس!', d: 'تبي لها قير جديد', f: 0.62, w: 1, tone: 'bad' },
     { k: 'engine', t: 'مكينة ضاربة!', d: 'المكينة تبي فتح من أولها', f: 0.48, w: 0.6, tone: 'bad' }
   ];
-  // ملاحظة صاحب السيارة: أحيانًا تصدق وأحيانًا لا
-  const NOTES = {
-    good: ['سيارة شيخ، ما تشكي من شي', 'ما تنزل من كراجها إلا يوم الجمعة', 'مكيفها يجمّد الموية', 'على الفحص، وأتحدى', 'راعيها مسافر ويبي يبيعها على السريع', 'صيانتها كلها بالوكالة'],
-    bad: ['فيها ملاحظات بسيطة', 'تشغيل وتمشي', 'على الكرت… وما أضمن شي', 'تبي لها شوية لمسات', 'صوت خفيف من تحت… عادي', 'أبيعها على حالها'],
-    any: ['ممشاها قليل وراعيها ما يطلع إلا للمسجد', 'ما ينقصها إلا الكلام', 'الصبغ وكالة… تقريبًا', 'استخدام عائلي', 'لا تسأل عن السعر، تعال وشوف']
-  };
+  // وصف البائع: مصطلحات الحراج، وكل وصف له معنى ويأثّر على السعر (f) وعلى الحالة الحقيقية (truth)
+  // البائع غالبًا صادق في «الشرط»، وكل ما قلّ الضمان زادت المجازفة
+  const CLAIMS = [
+    { k: 'door', f: 1.2, w: 1.2, tone: 'good', mean: 'شرط من الباب للباب: يضمنها كاملة، فتكون نظيفة وأغلى',
+      say: ['الموتر شرط من الباب للباب', 'شرط من الباب للباب، واللي يلقى فيها شي يرجّعها', 'نظيفة شرط من الباب للباب… وعلى الفحص'],
+      truth: [['blanc', 55], ['agency', 27], ['clean', 12], ['paint', 6]] },
+    { k: 'mech', f: 1.08, w: 2, tone: 'good', mean: 'شرط على المكينة والقير والشاصي: يضمن الماكينة، والبدي ما يضمنه',
+      say: ['شرط على المكينة والقير والشاصي', 'مكينة وقير شرط، والبدي على ما تشوف', 'شرط على المحركات، وصيانتها بالوكالة'],
+      truth: [['agency', 35], ['clean', 38], ['paint', 22], ['crash', 5]] },
+    { k: 'plain', f: 1, w: 3, tone: 'mid', mean: 'كلام بدون شرط: ما فيه ضمان… يا صابت يا خابت',
+      say: ['نظيفة وما تشكي من شي', 'استخدام عائلي وراعيها حريص', 'ما ينقصها إلا الكلام', 'سيارة شيخ، ما تطلع إلا للمسجد'],
+      truth: [['clean', 40], ['paint', 24], ['agency', 10], ['crash', 13], ['gear', 8], ['engine', 5]] },
+    { k: 'notes', f: 0.82, w: 2.5, tone: 'bad', mean: 'فيها ملاحظات: معترف بعيوبها، فتكون قيمتها أقل',
+      say: ['فيها بعض الملاحظات', 'فيها رش تجميلي وملاحظات بسيطة', 'تبي لها شوية لمسات', 'فيها صدمة خفيفة ومعدّلة'],
+      truth: [['paint', 42], ['crash', 34], ['gear', 14], ['clean', 10]] },
+    { k: 'asis', f: 0.62, w: 1.5, tone: 'bad', mean: 'على السوم بدون أي شرط: تشتريها على حالها… مجازفة، وقد تطلع لقطة',
+      say: ['على السوم وبدون شرط', 'أبيعها على حالها، تشغيل وتمشي', 'كومة حديد قدّامك… ولا لي دخل'],
+      truth: [['gear', 30], ['engine', 28], ['crash', 26], ['clean', 11], ['blanc', 5]] }
+  ];
 
   const ANSWER_TIMES = [15, 30, 45, 60, 90];
   const LOT_OPTIONS = [1, 2, 3];
@@ -161,20 +174,47 @@
   // رسومات SVG: السيارة والمطرقة والشريطي
   // =========================================================
   const BODY = {
+    // سيدان متوسطة (كامري، أكورد، سوناتا…)
     sedan: {
       body: 'M10 80Q8 66 22 62L60 56Q80 36 106 32L150 32Q172 32 190 52L216 58Q232 62 232 76L232 86Q232 92 224 92L16 92Q10 92 10 86Z',
       glass: 'M68 56Q84 40 104 38L118 38L118 56ZM124 38L148 38Q166 40 182 56L124 56Z',
       line: 'M121 58V90M10 78H232', extra: '', wheels: [58, 186], wy: 92
     },
+    // سيدان صغيرة (كورلا، إلنترا، أكسنت)
+    compact: {
+      body: 'M26 80Q24 68 36 64L68 58Q86 40 108 36L144 36Q164 36 178 54L204 60Q218 64 218 76L218 86Q218 92 210 92L32 92Q26 92 26 86Z',
+      glass: 'M76 58Q90 44 106 42L118 42L118 58ZM124 42L142 42Q158 44 170 58L124 58Z',
+      line: 'M121 60V90M26 78H218', extra: '', wheels: [66, 178], wy: 92
+    },
+    // كروس أوفر (راف فور، توسان): مرتفعة وخلفيتها هاتشباك
+    cross: {
+      body: 'M14 82Q12 66 26 62L58 56L80 32Q84 28 92 28L176 28Q190 28 198 38L212 56Q228 60 228 72L228 86Q228 92 220 92L20 92Q14 92 14 86Z',
+      glass: 'M66 56L84 35L120 35L120 56ZM126 35L170 35Q180 35 186 42L196 56L126 56Z',
+      line: 'M123 58V90M14 76H228', extra: '<path class="c-rack" d="M98 24H172"/>', wheels: [58, 186], wy: 92
+    },
+    // جيب وسط (برادو، فورتشنر)
     suv: {
       body: 'M10 82Q8 64 22 60L52 56L70 28Q74 22 82 22L198 22Q208 22 212 30L224 56Q232 60 232 72L232 86Q232 92 224 92L16 92Q10 92 10 86Z',
       glass: 'M60 56L75 30L116 30L116 56ZM122 30L160 30L160 56L122 56ZM166 30L202 30L214 56L166 56Z',
       line: 'M119 58V90M163 58V90M10 76H232', extra: '<path class="c-rack" d="M86 17H196M100 17V22M180 17V22"/>', wheels: [56, 188], wy: 92
     },
+    // جيب كبير صندوقي (لاندكروزر، باترول، يوكن، تاهو): طويل وسقفه مستوي
+    bigsuv: {
+      body: 'M6 82Q4 62 18 58L46 54L62 24Q66 18 74 18L214 18Q226 18 228 28L234 54Q238 58 238 70L238 86Q238 92 230 92L12 92Q6 92 6 86Z',
+      glass: 'M54 54L68 26L112 26L112 54ZM118 26L162 26L162 54L118 54ZM168 26L216 26Q220 26 221 30L226 54L168 54Z',
+      line: 'M115 56V90M165 56V90M6 74H238', extra: '<path class="c-rack" d="M80 13H212M96 13V18M196 13V18"/>', wheels: [54, 192], wy: 92
+    },
+    // وانيت غمارتين (هايلكس، ديماكس)
     pickup: {
-      body: 'M10 82Q8 64 22 60L54 56L72 28Q76 24 84 24L128 24Q136 24 136 32L136 58L232 58L232 86Q232 92 224 92L16 92Q10 92 10 86Z',
-      glass: 'M62 56L78 30L128 30L128 56Z',
-      line: 'M100 58V90M136 62H232M10 76H232', extra: '', wheels: [56, 190], wy: 92
+      body: 'M10 82Q8 64 22 60L50 56L66 30Q70 26 78 26L146 26Q154 26 154 34L154 58L234 58L234 86Q234 92 226 92L16 92Q10 92 10 86Z',
+      glass: 'M58 56L72 32L104 32L104 56ZM110 32L146 32L146 56L110 56Z',
+      line: 'M107 58V90M154 62H234M10 76H234', extra: '', wheels: [56, 194], wy: 92
+    },
+    // شاص غمارة وحدة: كبينة صندوقية وصندوق طويل وشنوركل
+    cab: {
+      body: 'M10 82Q8 62 20 60L52 58L60 30Q62 24 70 24L116 24Q124 24 124 32L124 54L236 54L236 86Q236 92 228 92L16 92Q10 92 10 86Z',
+      glass: 'M62 56L68 32L116 32L116 56Z',
+      line: 'M90 58V90M124 62H236M124 72H236M10 78H124', extra: '<path class="c-rack" d="M57 58V20h7"/>', wheels: [54, 196], wy: 92
     }
   };
   function carSVG(body, cls = '') {
@@ -187,7 +227,7 @@
         <path class="c-glass" d="${b.glass}"/>
         <path class="c-line" d="${b.line}"/>
         <path class="c-lamp" d="M12 68Q12 64 20 63L32 62L30 71L14 72Z"/>
-        <rect class="c-tail" x="226" y="${body === 'pickup' ? 64 : 62}" width="6" height="10" rx="2"/>
+        <rect class="c-tail" x="226" y="${body === 'pickup' || body === 'cab' ? 64 : 62}" width="6" height="10" rx="2"/>
         ${b.wheels.map(wheel).join('')}
       </g>
     </svg>`;
@@ -534,7 +574,7 @@
   function readSave() {
     const d = store.get(SAVE_KEY);
     // الحفظ القديم (قبل لوحة العشرين موديل) ما يتوافق
-    return d && Array.isArray(d.teams) && Array.isArray(d.models) && d.models.length === MODELS.length && d.lux ? d : null;
+    return d && Array.isArray(d.teams) && Array.isArray(d.models) && d.models.length === MODELS.length && d.lux && d.v === 3 ? d : null;
   }
   function refreshResume() {
     const d = readSave();
@@ -558,7 +598,7 @@
       models: MODELS.map(() => ({ idx: 1, hist: [1], last: 0, ups: 0 })),
       cars: {}, nextId: 1,
       round: 1, turn: 0, turnDone: false, phase: 'turn', elig: [], slot: 0, log: [], lastModel: -1, intro: null, market: null,
-      bought: [],
+      bought: [], v: 3,
       // جولة «العرض العاجل»: مرة وحدة في المسابقة، من الجولة الثانية وطالع
       urgent: cfg.rounds ? rint(2, Math.max(2, cfg.rounds - 1)) : rint(2, 4), urgentDone: false,
       lux: pick(LUX_CARS)
@@ -832,6 +872,13 @@
     if (kind === 'correct') renderTeams(cur.team, cur.team);
   }
 
+  // احتساب الإجابة بعد انتهاء الوقت (بقرار المقدّم)
+  function grantAnswer(i) {
+    if (!cur || !cur.done || !cur.result || cur.result.kind !== 'timeout' || !G.teams[i]) return;
+    cur.done = false; cur.team = i;
+    finishQuestion('correct');
+  }
+
   function resultHTML() {
     const r = cur.result;
     if (r.kind === 'correct') {
@@ -847,8 +894,16 @@
     const t = cur.team >= 0 ? G.teams[cur.team] : null;
     const msg = r.kind === 'timeout' ? fill(pick(TXT.timeout), { t: t ? t.name : '' }) : r.kind === 'allwrong' ? 'كل الفرق غلطت!' : fill(pick(TXT.wrong), { t: t ? t.name : '' });
     const sub = isFast() ? 'ولا أحد ياخذ هالسؤال.' : 'تتفرّجون على الحراج هالجولة.';
+    // بعد انتهاء الوقت: المقدّم يقدر يحسبها صح لو جاوبوا قبل الصافرة
+    let grant = '';
+    if (r.kind === 'timeout') {
+      const who = isFast() ? G.teams.map((_, i) => i).filter((i) => !cur.locked.includes(i)) : [cur.team];
+      grant = `<div class="grant"><span class="muted">جاوبوا صح والوقت راح عليهم؟ احسبها لـ:</span>
+        <div class="buzz-row">${who.map((i) => `<button class="buzz-btn" style="--c:${G.teams[i].color}" data-act="grant" data-i="${i}">${esc(G.teams[i].name)}</button>`).join('')}</div></div>`;
+    }
     return `
       <div class="result bad"><strong>${esc(msg)}</strong><span>${sub}</span></div>
+      ${grant}
       <button class="btn btn-primary btn-big" data-act="next">تمام، نكمّل</button>`;
   }
 
@@ -913,17 +968,15 @@
     if (m < 0) { do { m = pick(BOARD); } while (m === G.lastModel); G.lastModel = m; }
     const year = rint(2014, 2025);
     const yf = 0.62 + (year - 2014) * 0.045;
-    const cond = weighted(CONDS);
-    let pool;
-    const r = Math.random();
-    if (cond.tone === 'good') pool = r < 0.55 ? NOTES.good : r < 0.7 ? NOTES.bad : NOTES.any;
-    else if (cond.tone === 'bad') pool = r < 0.4 ? NOTES.good : r < 0.75 ? NOTES.bad : NOTES.any;
-    else pool = pick([NOTES.good, NOTES.bad, NOTES.any]);
+    // وصف البائع يحدد احتمالات الحالة الحقيقية
+    const claim = weighted(CLAIMS);
+    const ck = weighted(claim.truth.map(([k, w]) => ({ k, w }))).k;
+    const cond = CONDS.find((c) => c.k === ck);
     const paint = pick(PAINTS);
     return {
       id: G.nextId++, m, year,
       km: Math.max(3, Math.round((2026 - year) * rnd(9, 28))) * 1000,
-      paint: paint.c, paintName: paint.n, cond: cond.k, note: pick(pool),
+      paint: paint.c, paintName: paint.n, cond: cond.k, claim: claim.k, note: pick(claim.say),
       base: MODELS[m].base * scale() * yf * rnd(0.94, 1.06),
       owner: -1, paid: 0
     };
@@ -1014,11 +1067,13 @@
     const car = urgent ? makeLux() : makeCar();
     save();
     const est = carEst(car);
+    const cl0 = CLAIMS.find((c) => c.k === car.claim);
+    const claimV = r500(est * (cl0 ? cl0.f : 1));   // قيمتها لو صدق وصف البائع
     const steps = [...new Set([nice(est * 0.02), nice(est * 0.05), nice(est * 0.1)])];
     const cond = condOf(car);
     A = {
       car, est, steps, step: steps[Math.min(1, steps.length - 1)], urgent,
-      open: r1000(est * (urgent ? 0.3 : rnd(0.45, 0.6))),
+      claim: claimV, open: r1000(urgent ? est * 0.3 : claimV * rnd(0.45, 0.6)),
       cur: 0, lead: -1, bids: [], stage: 0, due: 0, paused: false, ready: false, sold: false,
       // الشريطي يعرف حالة السيارة الحقيقية، ويدفع أقل منها
       dmax: G.cfg.dealer ? r500(est * cond.f * (urgent ? rnd(0.55, 0.8) : rnd(0.72, 0.92))) : 0,
@@ -1037,6 +1092,18 @@
     }, reducedMotion() ? 200 : 1300);
   }
 
+  const claimOf = (car) => CLAIMS.find((c) => c.k === car.claim) || null;
+  // بطاقة وصف البائع: الوصف، ومعناه، وكم تسوى السيارة لو صدق
+  function sellerHTML(car) {
+    const c = claimOf(car);
+    if (!c) return `<div class="seller good"><span class="seller-k">وصف البائع</span><p class="seller-q">«${esc(car.note)}»</p><p class="seller-m">وكالة ومضمونة، ما فيها مجازفة بالحالة</p></div>`;
+    return `<div class="seller ${c.tone}">
+        <span class="seller-k">وصف البائع</span>
+        <p class="seller-q">«${esc(car.note)}»</p>
+        <p class="seller-m">${esc(c.mean)}.<br>لو صدق كلامه تسوى تقريبًا <b>${money(A.claim)}</b></p>
+      </div>`;
+  }
+
   function renderLot() {
     const car = A.car, m = mdl(car.m);
     el.stage.innerHTML = `
@@ -1044,9 +1111,9 @@
         <div class="auc-head">
           <div>
             <p class="lot-no">${A.urgent ? '<span class="urgent-tag sm">عرض عاجل</span> مفتوح لكل الفرق' : `السيارة ${num(G.slot + 1)} من ${num(G.cfg.lots)}`} · الجولة ${num(G.round)}</p>
-            <h2>${esc(m.name)} ${ar(car.year)}</h2>
+            <h2>${m.make && !m.name.startsWith(m.make) ? esc(m.make) + ' ' : ''}${esc(m.name)} ${ar(car.year)}</h2>
           </div>
-          <span class="muted">قيمتها التقديرية بالسوق: <b>${money(A.est)}</b></span>
+          <span class="muted">سعر مثلها بالسوق (سليمة): <b>${money(A.est)}</b></span>
         </div>
         <div class="showroom" id="showroom">
           <div class="bunting"></div>
@@ -1059,7 +1126,7 @@
           <span>${car.km ? `الممشى ${num(car.km)} كم` : 'عدّادها صفر'}</span>
           <span><i class="sw" style="--sw:${car.paint}"></i>${esc(car.paintName)}</span>
         </div>
-        <p class="note-q">صاحبها يقول: <b>«${esc(car.note)}»</b></p>
+        ${sellerHTML(car)}
         <div class="bid-zone" id="bidZone"></div>
         <div id="revealBox"></div>
       </div>`;
@@ -1258,6 +1325,12 @@
     if (!box || !A || A.car !== car) return;
     const cond = condOf(car);
     const value = r500(car.base * G.models[car.m].idx * cond.f);
+    // هل صدق البائع في وصفه؟
+    const cl = claimOf(car);
+    const gap = cl ? cond.f - cl.f : 0;
+    const verdict = !cl ? '' : gap < -0.1 ? '<p class="seller-v bad">البائع زوّدها… الوصف أحلى من الحقيقة!</p>'
+      : gap > 0.1 ? '<p class="seller-v good">طلعت أنظف من كلام صاحبها… لقطة!</p>'
+        : '<p class="seller-v ok">صدق البائع في وصفه</p>';
     const more = G.slot < G.cfg.lots;
     const nx = A.urgent ? { act: 'gate', label: 'نرجع للحراج' } : more ? { act: 'lot', label: 'دخّل السيارة اللي بعدها' } : afterLots();
     const nextBtn = `<button class="btn btn-primary btn-big" data-act="${nx.act}">${nx.label}</button>`;
@@ -1283,6 +1356,7 @@
         <span class="rv-k">${car.lux ? 'سيارة العرض العاجل:' : 'فتحنا الكبوت… وطلعت:'}</span>
         <h3>${car.lux ? 'وكالة ومضمونة' : esc(cond.t)}</h3>
         <p>${car.lux ? 'ما فيها ولا ملاحظة… بس قيمتها تتقلّب كل جولة: يا تطير يا تطيح!' : esc(cond.d)}</p>
+        ${verdict}
         ${rows}
         <p class="rv-line">${line}</p>
         ${nextBtn}
@@ -1658,6 +1732,53 @@
     () => { store.del(SAVE_KEY); refreshResume(); }
   ));
   $('#resetBtn').addEventListener('click', backToSetup);
+
+  // =========================================================
+  // جائزة مسابقة جانبية: المقدّم يضيف (أو يخصم) مبلغًا لفريق في أي وقت
+  // =========================================================
+  const bonus = { team: 0, amount: 0, wasPaused: false };
+  function renderBonus() {
+    $('#bonusTeams').innerHTML = G.teams.map((t, i) => `<button type="button" class="buzz-btn${i === bonus.team ? ' on' : ''}" style="--c:${t.color}" data-i="${i}">${esc(t.name)}</button>`).join('');
+    const base = G.cfg.cash;
+    const presets = [...new Set([0.02, 0.05, 0.1, 0.2].map((f) => r1000(base * f)))];
+    $('#bonusAmounts').innerHTML = presets.map((v) => `<button type="button" class="chip" data-v="${v}" aria-pressed="${v === bonus.amount}">${money(v)}</button>`).join('');
+    $('#bonusInput').value = bonus.amount || '';
+  }
+  function openBonus() {
+    if (!G) return;
+    bonus.wasPaused = !!(A && !A.sold && !A.paused);
+    if (bonus.wasPaused) A.paused = true;          // المطرقة تتوقف ما دامت النافذة مفتوحة
+    if (T.id && !T.paused) togglePause();
+    bonus.team = Math.min(bonus.team, G.teams.length - 1);
+    if (!bonus.amount) bonus.amount = r1000(G.cfg.cash * 0.05);
+    renderBonus();
+    $('#bonus').hidden = false;
+  }
+  function closeBonus() {
+    $('#bonus').hidden = true;
+    if (bonus.wasPaused && A) A.paused = false;
+    bonus.wasPaused = false;
+  }
+  function applyBonus(sign) {
+    const v = Math.max(0, Math.round(parseInt($('#bonusInput').value, 10) || 0));
+    const t = G.teams[bonus.team];
+    if (!v || !t) return;
+    const d = sign > 0 ? v : -Math.min(v, t.cash);
+    t.cash += d;
+    save();
+    closeBonus();
+    renderTeams(-1, bonus.team);
+    if (A && !A.sold) renderBidZone();
+    if (d > 0) { S.chirp(0, 3000); S.drop(700, 0.1); } else S.sigh();
+  }
+  $('#bonusBtn').addEventListener('click', () => { S.tongue(0, 0.2); openBonus(); });
+  $('#bonusTeams').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) { bonus.team = +b.dataset.i; S.tongue(0, 0.2); renderBonus(); } });
+  $('#bonusAmounts').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) { bonus.amount = +b.dataset.v; S.tongue(0, 0.2); renderBonus(); } });
+  $('#bonusInput').addEventListener('input', () => { bonus.amount = parseInt($('#bonusInput').value, 10) || 0; $$('#bonusAmounts .chip').forEach((c) => c.setAttribute('aria-pressed', String(+c.dataset.v === bonus.amount))); });
+  $('#bonusAdd').addEventListener('click', () => applyBonus(1));
+  $('#bonusSub').addEventListener('click', () => applyBonus(-1));
+  $('#bonusClose').addEventListener('click', closeBonus);
+  $('#bonus').addEventListener('click', (e) => { if (e.target.id === 'bonus') closeBonus(); });
   // شاشة العرض الكاملة (للبروجكتر)
   const fsBtn = $('#fsBtn'), root = document.documentElement;
   if (fsBtn) {
@@ -1688,6 +1809,7 @@
       case 'answer': answer(i); break;
       case 'judge': judge(i === 1); break;
       case 'next': S.tongue(0, 0.2); advance(); break;
+      case 'grant': grantAnswer(i); break;
       case 'lot': S.tongue(0, 0.2); startLot(); break;
       case 'urgentLot': startLot(true); break;
       case 'gate': S.tongue(0, 0.2); showGate(); break;
@@ -1712,7 +1834,7 @@
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !$('#confirm').hidden) return closeAsk(false);
     // اختصار للمقدّم: رقم الفريق يسوّم له (١–٦)
-    if (!A || A.sold || !$('#confirm').hidden || /input|textarea/i.test((e.target && e.target.tagName) || '')) return;
+    if (!A || A.sold || !$('#confirm').hidden || !$('#bonus').hidden || /input|textarea/i.test((e.target && e.target.tagName) || '')) return;
     const d = '١٢٣٤٥٦'.indexOf(e.key) >= 0 ? '١٢٣٤٥٦'.indexOf(e.key) : '123456'.indexOf(e.key);
     if (d >= 0 && d < G.teams.length) teamBid(d);
   });

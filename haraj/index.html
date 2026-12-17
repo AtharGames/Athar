@@ -204,7 +204,8 @@
           <li>لكل فريق <strong>رصيد</strong> يشتري فيه سيارات من الحراج.</li>
           <li>في كل جولة سؤال لكل فريق: <strong>اللي يجاوب صح</strong> ياخذ عمولة ويدخل الحراج، واللي يغلط يتفرّج هالجولة.</li>
           <li><strong>المزاد:</strong> تدخل السيارة بسوم افتتاحي، وكل فريق يزيد بضغطة. إذا سكت الكل تبدأ المطرقة: «أول مرة… ثاني مرة… تم البيع!».</li>
-          <li>كل سيارة لها <strong>حالة مخفية</strong> ما تنكشف إلا بعد البيع: من «كرت بلانش» إلى «مكينة ضاربة». ملاحظة صاحبها ممكن تصدق وممكن تكذب!</li>
+          <li><strong>وصف البائع</strong> نص اللعبة: «شرط من الباب للباب» يعني نظيفة وأغلى، «شرط على المكينة والقير» يضمن الماكينة بس، «فيها ملاحظات» قيمتها أقل، و«على السوم بدون شرط» مجازفة. والحالة الحقيقية تنكشف بعد البيع: من «كرت بلانش» إلى «مكينة ضاربة»… والبائع مرات يزوّدها!</li>
+          <li>إذا راح الوقت والفريق جاوب صح، المقدّم يقدر <strong>يحسبها لهم</strong>. وزر <strong>«+ جائزة مسابقة»</strong> يزيد رصيد أي فريق لو سوّيتوا مسابقة على جنب.</li>
           <li><strong>الشريطي</strong> يعرف السيارات: إذا زاحمكم فغالبًا السيارة زينة، وتقدرون تبيعون عليه سياراتكم بنهاية كل جولة (بس بياكل منكم شوي).</li>
           <li><strong>العرض العاجل:</strong> مرة وحدة تنزل سيارة فخمة والمزايدة عليها مفتوحة لكل الفرق… وقيمتها تتقلّب بقوة كل جولة.</li>
           <li>بعد كل جولة تتغيّر <strong>أسعار الموديلات</strong>: شيء حظ، وشيء منطق: <strong>الموديل اللي نزل يرجع يطلع</strong>، والمطلوب في المزاد يغلى.</li>
@@ -226,6 +227,7 @@
           <span class="timer-ring" id="timerRing"><b id="timerNum"></b></span>
           <button class="btn btn-sm" id="pauseBtn">وقّف الوقت</button>
         </div>
+        <button class="btn btn-sm" id="bonusBtn">+ جائزة مسابقة</button>
         <button class="btn btn-ghost btn-sm" id="endBtn">خلّصنا؟</button>
       </div>
 
@@ -263,6 +265,22 @@
       <button class="btn btn-primary" id="confirmYes"></button>
       <button class="btn" id="confirmNo">لا، هوّنت</button>
     </div>
+  </div>
+</div>
+
+<!-- ============ جائزة مسابقة جانبية ============ -->
+<div class="modal" id="bonus" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="bonusTitle">
+    <h3 id="bonusTitle">جائزة مسابقة</h3>
+    <p>سوّيتوا مسابقة على جنب؟ زيدوا رصيد الفريق الفايز (أو اخصموا منه).</p>
+    <div class="buzz-row" id="bonusTeams"></div>
+    <div class="chips c4 bonus-amounts" id="bonusAmounts"></div>
+    <label class="field"><span>أو اكتب المبلغ بالريال</span><input type="number" id="bonusInput" min="0" step="1000" inputmode="numeric"></label>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="bonusAdd">أضف للرصيد</button>
+      <button class="btn" id="bonusSub">اخصم</button>
+    </div>
+    <button class="btn btn-ghost bonus-close" id="bonusClose">لا، هوّنت</button>
   </div>
 </div>
 
