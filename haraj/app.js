@@ -234,14 +234,14 @@
   function carArt(mi, year) {
     const md = mdl(mi), p = photoFor(mi, year);
     if (!p) return carSVG(md.body, md);
-    return `<img class="car car-photo" src="img/cars/${p.f}.jpg" alt="${esc(md.name)} ${ar(year)}" decoding="async" draggable="false">`;
+    return `<img class="car car-photo" src="img/cars/${p.f}.jpg?v=2" alt="${esc(md.name)} ${ar(year)}" decoding="async" draggable="false">`;
   }
   // سطر حقوق الصورة (مطلوب في تراخيص المشاع الإبداعي)
   function creditHTML(mi, year) {
     const p = photoFor(mi, year);
     if (!p) return '';
     const lic = p.lu ? `<a href="${esc(p.lu)}" target="_blank" rel="noopener">${esc(p.l)}</a>` : esc(p.l);
-    return `<p class="photo-credit">الصورة: <a href="${esc(p.s)}" target="_blank" rel="noopener">${esc(p.a || 'ويكيميديا كومنز')}</a> · ${lic} · ويكيميديا كومنز</p>`;
+    return `<p class="photo-credit">رسم كرتوني عن صورة: <a href="${esc(p.s)}" target="_blank" rel="noopener">${esc(p.a || 'ويكيميديا كومنز')}</a> · ${lic} · ويكيميديا كومنز</p>`;
   }
 
   // تفاصيل كل شكل: مقدمة السيارة ومؤخرتها، مقابض الأبواب، المراية، وحجم الكفر
