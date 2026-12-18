@@ -35,38 +35,38 @@
   // base سعر الجديدة التقريبي بالريال في السوق السعودي (٢٠٢٦)، ويبقى كما هو عند رصيد ٣٠٠ ألف
   // (ويتناسب مع الرصيد إذا غيّره المقدّم)، و body شكل السيارة
   const MODELS = [
-    { make: 'تويوتا', name: 'لاندكروزر', body: 'bigsuv', rim: 'six', trim: 'chrome', base: 320000 },
-    { make: 'نيسان', name: 'باترول', body: 'bigsuv', rim: 'multi', trim: 'chrome', base: 290000 },
-    { make: 'جي إم سي', name: 'يوكن', body: 'bigsuv', rim: 'turbine', trim: 'chrome', base: 310000 },
-    { make: 'شفروليه', name: 'تاهو', body: 'bigsuv', rim: 'five', trim: 'black', base: 270000 },
-    { make: 'لكزس', name: 'لكزس ES', body: 'sedan', rim: 'multi', trim: 'chrome', base: 210000 },
-    { make: 'تويوتا', name: 'برادو', body: 'suv', rim: 'six', trim: 'chrome', base: 240000 },
-    { make: 'تويوتا', name: 'شاص', body: 'cab', rim: 'steel', trim: 'black', base: 150000 },
-    { make: 'تويوتا', name: 'فورتشنر', body: 'suv', rim: 'five', trim: 'chrome', base: 170000 },
-    { make: 'تويوتا', name: 'راف فور', body: 'cross', rim: 'turbine', trim: 'black', base: 135000 },
-    { make: 'فورد', name: 'توروس', body: 'sedan', rim: 'five', trim: 'chrome', base: 135000 },
-    { make: 'تويوتا', name: 'كامري', body: 'sedan', rim: 'multi', trim: 'chrome', base: 125000 },
-    { make: 'هوندا', name: 'أكورد', body: 'sedan', rim: 'turbine', trim: 'chrome', base: 135000 },
-    { make: 'تويوتا', name: 'هايلكس', body: 'pickup', rim: 'six', trim: 'black', base: 120000 },
-    { make: 'هيونداي', name: 'توسان', body: 'cross', rim: 'five', trim: 'black', base: 115000 },
-    { make: 'نيسان', name: 'التيما', body: 'sedan', rim: 'multi', trim: 'black', base: 110000 },
-    { make: 'هيونداي', name: 'سوناتا', body: 'sedan', rim: 'turbine', trim: 'chrome', base: 115000 },
-    { make: 'إيسوزو', name: 'ديماكس', body: 'pickup', rim: 'steel', trim: 'black', base: 105000 },
-    { make: 'تويوتا', name: 'كورلا', body: 'compact', rim: 'five', trim: 'chrome', base: 85000 },
-    { make: 'هيونداي', name: 'إلنترا', body: 'compact', rim: 'multi', trim: 'black', base: 85000 },
-    { make: 'هيونداي', name: 'أكسنت', body: 'compact', rim: 'six', trim: 'chrome', base: 66000 },
+    { make: 'تويوتا', id: 'landcruiser', name: 'لاندكروزر', body: 'bigsuv', rim: 'six', trim: 'chrome', base: 320000 },
+    { make: 'نيسان', id: 'patrol', name: 'باترول', body: 'bigsuv', rim: 'multi', trim: 'chrome', base: 290000 },
+    { make: 'جي إم سي', id: 'yukon', name: 'يوكن', body: 'bigsuv', rim: 'turbine', trim: 'chrome', base: 310000 },
+    { make: 'شفروليه', id: 'tahoe', name: 'تاهو', body: 'bigsuv', rim: 'five', trim: 'black', base: 270000 },
+    { make: 'لكزس', id: 'lexus_es', name: 'لكزس ES', body: 'sedan', rim: 'multi', trim: 'chrome', base: 210000 },
+    { make: 'تويوتا', id: 'prado', name: 'برادو', body: 'suv', rim: 'six', trim: 'chrome', base: 240000 },
+    { make: 'تويوتا', id: 'shas', name: 'شاص', body: 'cab', rim: 'steel', trim: 'black', base: 150000 },
+    { make: 'تويوتا', id: 'fortuner', name: 'فورتشنر', body: 'suv', rim: 'five', trim: 'chrome', base: 170000 },
+    { make: 'تويوتا', id: 'rav4', name: 'راف فور', body: 'cross', rim: 'turbine', trim: 'black', base: 135000 },
+    { make: 'فورد', id: 'taurus', name: 'توروس', body: 'sedan', rim: 'five', trim: 'chrome', base: 135000 },
+    { make: 'تويوتا', id: 'camry', name: 'كامري', body: 'sedan', rim: 'multi', trim: 'chrome', base: 125000 },
+    { make: 'هوندا', id: 'accord', name: 'أكورد', body: 'sedan', rim: 'turbine', trim: 'chrome', base: 135000 },
+    { make: 'تويوتا', id: 'hilux', name: 'هايلكس', body: 'pickup', rim: 'six', trim: 'black', base: 120000 },
+    { make: 'هيونداي', id: 'tucson', name: 'توسان', body: 'cross', rim: 'five', trim: 'black', base: 115000 },
+    { make: 'نيسان', id: 'altima', name: 'التيما', body: 'sedan', rim: 'multi', trim: 'black', base: 110000 },
+    { make: 'هيونداي', id: 'sonata', name: 'سوناتا', body: 'sedan', rim: 'turbine', trim: 'chrome', base: 115000 },
+    { make: 'إيسوزو', id: 'dmax', name: 'ديماكس', body: 'pickup', rim: 'steel', trim: 'black', base: 105000 },
+    { make: 'تويوتا', id: 'corolla', name: 'كورلا', body: 'compact', rim: 'five', trim: 'chrome', base: 85000 },
+    { make: 'هيونداي', id: 'elantra', name: 'إلنترا', body: 'compact', rim: 'multi', trim: 'black', base: 85000 },
+    { make: 'هيونداي', id: 'accent', name: 'أكسنت', body: 'compact', rim: 'six', trim: 'chrome', base: 66000 },
     { name: 'السيارة الفخمة', body: 'sedan', base: 450000, lux: true }
   ];
   // سيارات «العرض العاجل»: وحدة منها عشوائيًا في كل مسابقة
   const LUX_CARS = [
-    { name: 'بي إم دبليو', body: 'sedan', rim: 'turbine', trim: 'chrome', paint: '#1B1E24', paintName: 'أسود ملكي' },
-    { name: 'مرسيدس', body: 'sedan', rim: 'multi', trim: 'chrome', paint: '#B8BEC7', paintName: 'فضي' },
-    { name: 'بنتلي', body: 'sedan', rim: 'multi', trim: 'chrome', paint: '#24427E', paintName: 'كحلي' },
-    { name: 'رولز رويس', body: 'sedan', rim: 'six', trim: 'chrome', paint: '#F4F6F8', paintName: 'أبيض لؤلؤي' },
-    { name: 'رنج روفر', body: 'bigsuv', rim: 'turbine', trim: 'chrome', paint: '#2A2E35', paintName: 'أسود' },
-    { name: 'جي كلاس', body: 'bigsuv', rim: 'six', trim: 'chrome', paint: '#5B6B3A', paintName: 'زيتي' },
-    { name: 'بورش', body: 'sedan', rim: 'five', trim: 'chrome', paint: '#D93A3F', paintName: 'أحمر' },
-    { name: 'مازيراتي', body: 'sedan', rim: 'five', trim: 'chrome', paint: '#7A1F2B', paintName: 'عنابي' }
+    { id: 'bmw', name: 'بي إم دبليو', body: 'sedan', rim: 'turbine', trim: 'chrome', paint: '#1B1E24', paintName: 'أسود ملكي' },
+    { id: 'mercedes', name: 'مرسيدس', body: 'sedan', rim: 'multi', trim: 'chrome', paint: '#B8BEC7', paintName: 'فضي' },
+    { id: 'bentley', name: 'بنتلي', body: 'sedan', rim: 'multi', trim: 'chrome', paint: '#24427E', paintName: 'كحلي' },
+    { id: 'rollsroyce', name: 'رولز رويس', body: 'sedan', rim: 'six', trim: 'chrome', paint: '#F4F6F8', paintName: 'أبيض لؤلؤي' },
+    { id: 'rangerover', name: 'رنج روفر', body: 'bigsuv', rim: 'turbine', trim: 'chrome', paint: '#2A2E35', paintName: 'أسود' },
+    { id: 'gclass', name: 'جي كلاس', body: 'bigsuv', rim: 'six', trim: 'chrome', paint: '#5B6B3A', paintName: 'زيتي' },
+    { id: 'porsche', name: 'بورش', body: 'sedan', rim: 'five', trim: 'chrome', paint: '#D93A3F', paintName: 'أحمر' },
+    { id: 'maserati', name: 'مازيراتي', body: 'sedan', rim: 'five', trim: 'chrome', paint: '#7A1F2B', paintName: 'عنابي' }
   ];
   const LUX = MODELS.length - 1;                                           // سيارة العرض العاجل (خارج اللوحة)
   const BOARD = MODELS.map((_, i) => i).filter((i) => !MODELS[i].lux);     // موديلات لوحة المعرض
@@ -220,6 +220,30 @@
       line: 'M90 58V90M124 62H236M124 72H236M10 78H124', extra: '<path class="c-rack" d="M57 58V20h7"/>', wheels: [54, 196], wy: 92
     }
   };
+  // =========================================================
+  // صور السيارات الحقيقية (ويكيميديا كومنز، تراخيص حرة) من photos.js
+  // لكل موديل صورة الجيل اللي تقع فيه سنة السيارة، والرسم الكرتوني احتياط
+  // =========================================================
+  const PHOTOS = window.HARAJ_PHOTOS || {};
+  function photoFor(mi, year) {
+    const list = PHOTOS[(mdl(mi) || {}).id];
+    if (!list || !list.length) return null;
+    return list.find((p) => p.y0 == null || (year >= p.y0 && year <= p.y1)) || list[list.length - 1];
+  }
+  // صورة السيارة (أو رسمها إذا ما لها صورة)
+  function carArt(mi, year) {
+    const md = mdl(mi), p = photoFor(mi, year);
+    if (!p) return carSVG(md.body, md);
+    return `<img class="car car-photo" src="img/cars/${p.f}.jpg" alt="${esc(md.name)} ${ar(year)}" decoding="async" draggable="false">`;
+  }
+  // سطر حقوق الصورة (مطلوب في تراخيص المشاع الإبداعي)
+  function creditHTML(mi, year) {
+    const p = photoFor(mi, year);
+    if (!p) return '';
+    const lic = p.lu ? `<a href="${esc(p.lu)}" target="_blank" rel="noopener">${esc(p.l)}</a>` : esc(p.l);
+    return `<p class="photo-credit">الصورة: <a href="${esc(p.s)}" target="_blank" rel="noopener">${esc(p.a || 'ويكيميديا كومنز')}</a> · ${lic} · ويكيميديا كومنز</p>`;
+  }
+
   // تفاصيل كل شكل: مقدمة السيارة ومؤخرتها، مقابض الأبواب، المراية، وحجم الكفر
   const GEO = {
     sedan: { fx: 10, rx: 232, handles: [[104, 65], [164, 65]], mirror: [70, 55], tyre: 18 },
@@ -1067,7 +1091,8 @@
       <div class="panel center urgent">
         <span class="urgent-tag">عرض عاجل</span>
         <h2 class="big">${esc(pick(TXT.urgent))}</h2>
-        <div class="urgent-car" style="--car:${G.lux.paint}">${carSVG(G.lux.body, G.lux)}</div>
+        <div class="urgent-car" style="--car:${G.lux.paint}">${carArt(LUX, 2026)}</div>
+        ${creditHTML(LUX, 2026)}
         <p class="urgent-line">نزول سيارة <b>${esc(G.lux.name)}</b> · تبدأ المزايدة من <b>${num(r1000(est * 0.3))}</b> ريال</p>
         <p class="muted">المزايدة مفتوحة <b>لكل الفرق</b> حتى اللي برّا الحراج. سيارة وكالة ومضمونة… بس قيمتها تتقلّب كل جولة: يا تطير يا تطيح!</p>
         <button class="btn btn-primary btn-big" data-act="urgentLot">دخّلوها الساحة!</button>
@@ -1177,14 +1202,15 @@
         <div class="showroom" id="showroom">
           <div class="bunting"></div>
           ${GAVEL}
-          <div class="car-wrap arrive" id="carWrap" style="--car:${car.paint}">${carSVG(m.body, m)}</div>
+          <div class="car-wrap arrive${photoFor(car.m, car.year) ? ' has-photo' : ''}" id="carWrap" style="--car:${car.paint}">${carArt(car.m, car.year)}</div>
         </div>
         <div class="specs">
           <span>${esc(m.name)}</span>
           <span>موديل ${ar(car.year)}</span>
           <span>${car.km ? `الممشى ${num(car.km)} كم` : 'عدّادها صفر'}</span>
-          <span><i class="sw" style="--sw:${car.paint}"></i>${esc(car.paintName)}</span>
+          ${photoFor(car.m, car.year) ? '' : `<span><i class="sw" style="--sw:${car.paint}"></i>${esc(car.paintName)}</span>`}
         </div>
+        ${creditHTML(car.m, car.year)}
         ${sellerHTML(car)}
         <div class="bid-zone" id="bidZone"></div>
         <div id="revealBox"></div>
@@ -1527,7 +1553,7 @@
     const cars = teamCars(t);
     const list = cars.length ? cars.map((c) => `
       <button class="g-car" data-act="sellCar" data-id="${c.id}" style="--car:${c.paint}">
-        ${carSVG(mdl(c.m).body, mdl(c.m))}
+        <span class="gc-ico">${carArt(c.m, c.year)}</span>
         <span class="gc-t"><b>${esc(mdl(c.m).name)} ${ar(c.year)}</b><small>${c.lux ? 'عرض عاجل' : c.src === 'show' ? 'من المعرض' : esc(condOf(c).t)} · ${c.paid ? `شريتوها ${money(c.paid)}` : 'هدية'}</small></span>
         <span class="gc-v">${money(carVal(c))}<span class="gc-sell">بيع</span></span>
       </button>`).join('') : '<p class="g-empty">الكراج فاضي</p>';
@@ -1698,7 +1724,7 @@
     // سيارة الفائز: أغلى سيارة في كراجه، وإلا جيب بلونه
     const w0 = winners[0].t;
     const best = teamCars(w0).sort((a, b) => carVal(b) - carVal(a))[0];
-    $('#winCar').innerHTML = `<div class="car-wrap bounce" style="--car:${best ? best.paint : w0.color}">${carSVG(best ? mdl(best.m).body : 'suv', best ? mdl(best.m) : {})}<div class="sold-sticker">${winners.length > 1 ? 'راس براس!' : 'مبروك!'}</div></div>`;
+    $('#winCar').innerHTML = `<div class="car-wrap bounce" style="--car:${best ? best.paint : w0.color}">${best ? carArt(best.m, best.year) : carSVG('suv')}<div class="sold-sticker">${winners.length > 1 ? 'راس براس!' : 'مبروك!'}</div></div>`;
     $('.victory').style.setProperty('--win-c', w0.color);
     if (winners.length > 1) {
       $('#victoryKicker').textContent = 'راس براس!';
