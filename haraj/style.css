@@ -216,9 +216,29 @@ main{flex:1; padding:clamp(10px,3vw,24px) clamp(12px,3vw,28px) 40px;}
 .c-rack{fill:none; stroke:var(--car-line); stroke-width:3; stroke-linecap:round;}
 .c-lamp{fill:#FFF3B0; stroke:var(--car-line); stroke-width:2;}
 .c-tail{fill:#E5484D; stroke:var(--car-line); stroke-width:1.5;}
-.c-wheel circle{fill:#1B1E24; stroke:var(--car-line); stroke-width:2;}
-.c-wheel .rim{fill:#C9CED6; stroke:#7A828E; stroke-width:1.5;}
-.c-wheel .spoke{fill:none; stroke:#7A828E; stroke-width:2;}
+.c-outline{fill:none;}
+.c-shine{fill:#fff; opacity:.16;}
+.c-sill{fill:#000; opacity:.22;}
+.c-crease{fill:none; stroke:#000; stroke-width:1.6; opacity:.18; stroke-linecap:round;}
+.c-arch{fill:#0B0D10; opacity:.72;}
+.c-glare{fill:#fff; opacity:.42;}
+.c-handle{fill:#fff; opacity:.55; stroke:var(--car-line); stroke-width:1;}
+.c-mirror{fill:var(--car,#E8554E); stroke:var(--car-line); stroke-width:2;}
+.c-trim{fill:#D5D9DF; stroke:var(--car-line); stroke-width:1.5;}
+.c-trim.black{fill:#2B2F36;}
+.c-grille{fill:#15181D; stroke:#C9CED6; stroke-width:1;}
+.c-grille.black{stroke:#3A3F47;}
+.c-drl{fill:none; stroke:#fff; stroke-width:1.6; stroke-linecap:round;}
+.c-tail-in{fill:#FFD9A0;}
+.c-wheel .w-tyre{fill:#1B1E24; stroke:var(--car-line); stroke-width:2;}
+.c-wheel .w-rim{fill:#C9CED6; stroke:#7A828E; stroke-width:1.2;}
+.c-wheel .w-rim.dark{fill:#2A2E35; stroke:#0B0D10;}
+.c-wheel .w-rim.steel{fill:#F1F3F5; stroke:#9AA1AB;}
+.c-wheel .w-spoke{fill:none; stroke:#D5D9DF; stroke-linecap:round;}
+.c-wheel .w-blade{fill:#D5D9DF;}
+.c-wheel .w-ring{fill:none; stroke:#D5D9DF; stroke-width:1.6;}
+.c-wheel .w-hole{fill:#2A2E35;}
+.c-wheel .w-cap{fill:#8A919B; stroke:#5B626C; stroke-width:.8;}
 .hero .h-car{--car:#E8554E;}
 .hero .h-sold{transform-box:fill-box; transform-origin:center; animation:heroSold 3.2s ease-in-out infinite;}
 .hero .h-sold rect{fill:var(--sold); stroke:#fff; stroke-width:3;}
@@ -878,3 +898,6 @@ input::placeholder{color:var(--text-2); opacity:.6; font-weight:500;}
 [data-theme="blue"] .reveal h3{color:#FFFFFF;}
 [data-theme="blue"] .reveal{border-color:#FFFFFF;}
 @media (max-width:600px){ .m-row{padding:6px 10px;} .m-price{font-size:.78rem;} }
+/* صورة البطل في شاشة البداية (رسمة ثابتة مبسّطة) */
+.hero .c-wheel circle{fill:#1B1E24; stroke:var(--car-line); stroke-width:2;}
+.hero .c-wheel .rim{fill:#C9CED6; stroke:#7A828E; stroke-width:1.5;}

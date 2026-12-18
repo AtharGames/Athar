@@ -35,46 +35,48 @@
   // base سعر الجديدة التقريبي بالريال في السوق السعودي (٢٠٢٦)، ويبقى كما هو عند رصيد ٣٠٠ ألف
   // (ويتناسب مع الرصيد إذا غيّره المقدّم)، و body شكل السيارة
   const MODELS = [
-    { make: 'تويوتا', name: 'لاندكروزر', body: 'bigsuv', base: 320000 },
-    { make: 'نيسان', name: 'باترول', body: 'bigsuv', base: 290000 },
-    { make: 'جي إم سي', name: 'يوكن', body: 'bigsuv', base: 310000 },
-    { make: 'شفروليه', name: 'تاهو', body: 'bigsuv', base: 270000 },
-    { make: 'لكزس', name: 'لكزس ES', body: 'sedan', base: 210000 },
-    { make: 'تويوتا', name: 'برادو', body: 'suv', base: 240000 },
-    { make: 'تويوتا', name: 'شاص', body: 'cab', base: 150000 },
-    { make: 'تويوتا', name: 'فورتشنر', body: 'suv', base: 170000 },
-    { make: 'تويوتا', name: 'راف فور', body: 'cross', base: 135000 },
-    { make: 'فورد', name: 'توروس', body: 'sedan', base: 135000 },
-    { make: 'تويوتا', name: 'كامري', body: 'sedan', base: 125000 },
-    { make: 'هوندا', name: 'أكورد', body: 'sedan', base: 135000 },
-    { make: 'تويوتا', name: 'هايلكس', body: 'pickup', base: 120000 },
-    { make: 'هيونداي', name: 'توسان', body: 'cross', base: 115000 },
-    { make: 'نيسان', name: 'التيما', body: 'sedan', base: 110000 },
-    { make: 'هيونداي', name: 'سوناتا', body: 'sedan', base: 115000 },
-    { make: 'إيسوزو', name: 'ديماكس', body: 'pickup', base: 105000 },
-    { make: 'تويوتا', name: 'كورلا', body: 'compact', base: 85000 },
-    { make: 'هيونداي', name: 'إلنترا', body: 'compact', base: 85000 },
-    { make: 'هيونداي', name: 'أكسنت', body: 'compact', base: 66000 },
+    { make: 'تويوتا', name: 'لاندكروزر', body: 'bigsuv', rim: 'six', trim: 'chrome', base: 320000 },
+    { make: 'نيسان', name: 'باترول', body: 'bigsuv', rim: 'multi', trim: 'chrome', base: 290000 },
+    { make: 'جي إم سي', name: 'يوكن', body: 'bigsuv', rim: 'turbine', trim: 'chrome', base: 310000 },
+    { make: 'شفروليه', name: 'تاهو', body: 'bigsuv', rim: 'five', trim: 'black', base: 270000 },
+    { make: 'لكزس', name: 'لكزس ES', body: 'sedan', rim: 'multi', trim: 'chrome', base: 210000 },
+    { make: 'تويوتا', name: 'برادو', body: 'suv', rim: 'six', trim: 'chrome', base: 240000 },
+    { make: 'تويوتا', name: 'شاص', body: 'cab', rim: 'steel', trim: 'black', base: 150000 },
+    { make: 'تويوتا', name: 'فورتشنر', body: 'suv', rim: 'five', trim: 'chrome', base: 170000 },
+    { make: 'تويوتا', name: 'راف فور', body: 'cross', rim: 'turbine', trim: 'black', base: 135000 },
+    { make: 'فورد', name: 'توروس', body: 'sedan', rim: 'five', trim: 'chrome', base: 135000 },
+    { make: 'تويوتا', name: 'كامري', body: 'sedan', rim: 'multi', trim: 'chrome', base: 125000 },
+    { make: 'هوندا', name: 'أكورد', body: 'sedan', rim: 'turbine', trim: 'chrome', base: 135000 },
+    { make: 'تويوتا', name: 'هايلكس', body: 'pickup', rim: 'six', trim: 'black', base: 120000 },
+    { make: 'هيونداي', name: 'توسان', body: 'cross', rim: 'five', trim: 'black', base: 115000 },
+    { make: 'نيسان', name: 'التيما', body: 'sedan', rim: 'multi', trim: 'black', base: 110000 },
+    { make: 'هيونداي', name: 'سوناتا', body: 'sedan', rim: 'turbine', trim: 'chrome', base: 115000 },
+    { make: 'إيسوزو', name: 'ديماكس', body: 'pickup', rim: 'steel', trim: 'black', base: 105000 },
+    { make: 'تويوتا', name: 'كورلا', body: 'compact', rim: 'five', trim: 'chrome', base: 85000 },
+    { make: 'هيونداي', name: 'إلنترا', body: 'compact', rim: 'multi', trim: 'black', base: 85000 },
+    { make: 'هيونداي', name: 'أكسنت', body: 'compact', rim: 'six', trim: 'chrome', base: 66000 },
     { name: 'السيارة الفخمة', body: 'sedan', base: 450000, lux: true }
   ];
   // سيارات «العرض العاجل»: وحدة منها عشوائيًا في كل مسابقة
   const LUX_CARS = [
-    { name: 'بي إم دبليو', body: 'sedan', paint: '#1B1E24', paintName: 'أسود ملكي' },
-    { name: 'مرسيدس', body: 'sedan', paint: '#B8BEC7', paintName: 'فضي' },
-    { name: 'بنتلي', body: 'sedan', paint: '#24427E', paintName: 'كحلي' },
-    { name: 'رولز رويس', body: 'sedan', paint: '#F4F6F8', paintName: 'أبيض لؤلؤي' },
-    { name: 'رنج روفر', body: 'bigsuv', paint: '#2A2E35', paintName: 'أسود' },
-    { name: 'جي كلاس', body: 'bigsuv', paint: '#5B6B3A', paintName: 'زيتي' },
-    { name: 'بورش', body: 'sedan', paint: '#D93A3F', paintName: 'أحمر' },
-    { name: 'مازيراتي', body: 'sedan', paint: '#7A1F2B', paintName: 'عنابي' }
+    { name: 'بي إم دبليو', body: 'sedan', rim: 'turbine', trim: 'chrome', paint: '#1B1E24', paintName: 'أسود ملكي' },
+    { name: 'مرسيدس', body: 'sedan', rim: 'multi', trim: 'chrome', paint: '#B8BEC7', paintName: 'فضي' },
+    { name: 'بنتلي', body: 'sedan', rim: 'multi', trim: 'chrome', paint: '#24427E', paintName: 'كحلي' },
+    { name: 'رولز رويس', body: 'sedan', rim: 'six', trim: 'chrome', paint: '#F4F6F8', paintName: 'أبيض لؤلؤي' },
+    { name: 'رنج روفر', body: 'bigsuv', rim: 'turbine', trim: 'chrome', paint: '#2A2E35', paintName: 'أسود' },
+    { name: 'جي كلاس', body: 'bigsuv', rim: 'six', trim: 'chrome', paint: '#5B6B3A', paintName: 'زيتي' },
+    { name: 'بورش', body: 'sedan', rim: 'five', trim: 'chrome', paint: '#D93A3F', paintName: 'أحمر' },
+    { name: 'مازيراتي', body: 'sedan', rim: 'five', trim: 'chrome', paint: '#7A1F2B', paintName: 'عنابي' }
   ];
   const LUX = MODELS.length - 1;                                           // سيارة العرض العاجل (خارج اللوحة)
   const BOARD = MODELS.map((_, i) => i).filter((i) => !MODELS[i].lux);     // موديلات لوحة المعرض
   const CHEAP = BOARD.filter((i) => MODELS[i].base <= 90000);
+  // ألوان السيارات المنتشرة في الشوارع (w وزن الظهور: الأبيض والفضي الأكثر)
   const PAINTS = [
-    { n: 'أبيض', c: '#F4F6F8' }, { n: 'أسود', c: '#2A2E35' }, { n: 'فضي', c: '#B8BEC7' }, { n: 'رمادي', c: '#6B737D' },
-    { n: 'أحمر', c: '#D93A3F' }, { n: 'كحلي', c: '#24427E' }, { n: 'بيج', c: '#D9C7A3' }, { n: 'عنابي', c: '#7A1F2B' },
-    { n: 'زيتي', c: '#5B6B3A' }, { n: 'ذهبي', c: '#C9A24A' }
+    { n: 'أبيض', c: '#F4F6F8', w: 5 }, { n: 'أبيض لؤلؤي', c: '#ECE9E0', w: 3 }, { n: 'فضي', c: '#B8BEC7', w: 3 },
+    { n: 'رمادي', c: '#6B737D', w: 3 }, { n: 'أسود', c: '#2A2E35', w: 3 }, { n: 'بيج', c: '#D9C7A3', w: 2 },
+    { n: 'برونزي', c: '#8A6B4A', w: 1.2 }, { n: 'عنابي', c: '#7A1F2B', w: 1.2 }, { n: 'كحلي', c: '#24427E', w: 1.2 },
+    { n: 'ذهبي', c: '#C9A24A', w: 0.8 }, { n: 'أحمر', c: '#C8323A', w: 0.8 }, { n: 'زيتي', c: '#5B6B3A', w: 0.5 }
   ];
   // الحالة المخفية: تنكشف بعد البيع (f معامل القيمة، w وزن الظهور)
   const CONDS = [
@@ -218,18 +220,72 @@
       line: 'M90 58V90M124 62H236M124 72H236M10 78H124', extra: '<path class="c-rack" d="M57 58V20h7"/>', wheels: [54, 196], wy: 92
     }
   };
-  function carSVG(body, cls = '') {
-    const b = BODY[body] || BODY.sedan;
-    const wheel = (x) => `<g class="c-wheel"><circle cx="${x}" cy="${b.wy}" r="19"/><g class="wheel-rot"><circle class="rim" cx="${x}" cy="${b.wy}" r="9"/><path class="spoke" d="M${x - 9} ${b.wy}H${x + 9}M${x} ${b.wy - 9}V${b.wy + 9}"/></g></g>`;
-    return `<svg class="${cls}" viewBox="0 0 242 120" aria-hidden="true">
+  // تفاصيل كل شكل: مقدمة السيارة ومؤخرتها، مقابض الأبواب، المراية، وحجم الكفر
+  const GEO = {
+    sedan: { fx: 10, rx: 232, handles: [[104, 65], [164, 65]], mirror: [70, 55], tyre: 18 },
+    compact: { fx: 26, rx: 218, handles: [[106, 67], [158, 67]], mirror: [78, 57], tyre: 17 },
+    cross: { fx: 14, rx: 228, handles: [[108, 65], [168, 65]], mirror: [66, 55], tyre: 19 },
+    suv: { fx: 10, rx: 232, handles: [[104, 65], [150, 65]], mirror: [60, 55], tyre: 20 },
+    bigsuv: { fx: 6, rx: 238, handles: [[100, 63], [152, 63]], mirror: [54, 53], tyre: 21 },
+    pickup: { fx: 10, rx: 234, handles: [[94, 65], [140, 65]], mirror: [58, 55], tyre: 20 },
+    cab: { fx: 10, rx: 236, handles: [[108, 66]], mirror: [61, 56], tyre: 21 }
+  };
+  // أشكال الجنوط (رسم كرتوني أصلي): خمس أذرع، ست أذرع عريضة، شبك كثير، مروحة، وحديد أبيض
+  function rimSVG(x, y, R, style) {
+    const r = R - 6, pt = (ang, rad) => `${(x + Math.cos(ang) * rad).toFixed(1)} ${(y + Math.sin(ang) * rad).toFixed(1)}`;
+    let inner = '';
+    if (style === 'steel') {
+      inner = `<circle class="w-rim steel" cx="${x}" cy="${y}" r="${r}"/>` +
+        Array.from({ length: 6 }, (_, k) => `<circle class="w-hole" cx="${pt(k * Math.PI / 3, r * 0.6).split(' ')[0]}" cy="${pt(k * Math.PI / 3, r * 0.6).split(' ')[1]}" r="1.7"/>`).join('') +
+        `<circle class="w-cap" cx="${x}" cy="${y}" r="${(r * 0.3).toFixed(1)}"/>`;
+    } else if (style === 'turbine') {
+      const blades = Array.from({ length: 7 }, (_, k) => { const a = k * 2 * Math.PI / 7; return `M${pt(a, 2.5)}Q${pt(a + 0.5, r * 0.6)} ${pt(a + 0.35, r - 1)}L${pt(a + 0.75, r - 1)}Q${pt(a + 0.8, r * 0.5)} ${pt(a + 0.6, 2.5)}Z`; }).join('');
+      inner = `<circle class="w-rim dark" cx="${x}" cy="${y}" r="${r}"/><path class="w-blade" d="${blades}"/><circle class="w-cap" cx="${x}" cy="${y}" r="2.6"/>`;
+    } else {
+      const n = style === 'multi' ? 10 : style === 'six' ? 6 : 5, w = style === 'multi' ? 1.6 : style === 'six' ? 3.6 : 3;
+      const spokes = Array.from({ length: n }, (_, k) => { const a = k * 2 * Math.PI / n - Math.PI / 2; return `M${pt(a, 2)}L${pt(a, r - 1)}`; }).join('');
+      inner = `<circle class="w-rim dark" cx="${x}" cy="${y}" r="${r}"/><path class="w-spoke" style="stroke-width:${w}" d="${spokes}"/><circle class="w-ring" cx="${x}" cy="${y}" r="${r - 0.5}"/><circle class="w-cap" cx="${x}" cy="${y}" r="3"/>`;
+    }
+    return `<g class="c-wheel"><circle class="w-tyre" cx="${x}" cy="${y}" r="${R}"/><g class="wheel-rot">${inner}</g></g>`;
+  }
+  // رسم السيارة: هيكل بلمعة وظل، زجاج بانعكاس، أقواس كفرات، مقابض ومراية وصدامات وشبك وأنوار وجنوط
+  // opt: { rim: شكل الجنط, trim: 'chrome' | 'black' }
+  let svgSeq = 0;
+  function carSVG(body, opt = {}) {
+    const b = BODY[body] || BODY.sedan, g = GEO[body] || GEO.sedan;
+    const id = ++svgSeq, rim = opt.rim || 'five', trim = opt.trim === 'black' ? ' black' : '';
+    const top = body === 'pickup' || body === 'cab';
+    const ty = top ? 64 : 62, dx = g.fx - 10;
+    return `<svg viewBox="0 0 242 120" aria-hidden="true">
+      <defs>
+        <clipPath id="cb${id}"><path d="${b.body}"/></clipPath>
+        <clipPath id="cg${id}"><path d="${b.glass}"/></clipPath>
+      </defs>
       <ellipse class="shadow" cx="121" cy="112" rx="112" ry="6"/>
       <g class="car">
-        <path class="c-body" d="${b.body}"/>${b.extra}
+        <path class="c-body" d="${b.body}"/>
+        <g clip-path="url(#cb${id})">
+          <path class="c-shine" d="M0 0H242V${ty - 1}H0Z"/>
+          <path class="c-sill" d="M0 81H242V96H0Z"/>
+          <path class="c-crease" d="M${g.fx + 10} ${ty + 9}H${g.rx - 8}"/>
+          ${b.wheels.map((x) => `<circle class="c-arch" cx="${x}" cy="${b.wy}" r="${g.tyre + 4}"/>`).join('')}
+        </g>
+        <path class="c-body c-outline" d="${b.body}"/>${b.extra}
         <path class="c-glass" d="${b.glass}"/>
+        <g clip-path="url(#cg${id})"><path class="c-glare" d="M84 14L96 14L72 62L60 62ZM104 14L110 14L86 62L80 62ZM176 14L188 14L164 62L152 62Z"/></g>
         <path class="c-line" d="${b.line}"/>
-        <path class="c-lamp" d="M12 68Q12 64 20 63L32 62L30 71L14 72Z"/>
-        <rect class="c-tail" x="226" y="${body === 'pickup' || body === 'cab' ? 64 : 62}" width="6" height="10" rx="2"/>
-        ${b.wheels.map(wheel).join('')}
+        ${g.handles.map(([x, y]) => `<rect class="c-handle" x="${x}" y="${y}" width="10" height="3.4" rx="1.7"/>`).join('')}
+        <rect class="c-mirror" x="${g.mirror[0] - 9}" y="${g.mirror[1] - 7}" width="11" height="7.5" rx="3"/>
+        <rect class="c-trim${trim}" x="${g.fx - 2}" y="83" width="15" height="7" rx="3"/>
+        <rect class="c-trim${trim}" x="${g.rx - 13}" y="83" width="15" height="7" rx="3"/>
+        <rect class="c-grille${trim}" x="${g.fx + 0.5}" y="73" width="5" height="9" rx="1.5"/>
+        <g transform="translate(${dx} 0)">
+          <path class="c-lamp" d="M12 68Q12 64 20 63L32 62L30 71L14 72Z"/>
+          <path class="c-drl" d="M16 69.5L28 68.6"/>
+        </g>
+        <rect class="c-tail" x="${g.rx - 7}" y="${ty}" width="7" height="11" rx="2.5"/>
+        <rect class="c-tail-in" x="${g.rx - 5.4}" y="${ty + 6.5}" width="3.8" height="2.6" rx="1"/>
+        ${b.wheels.map((x) => rimSVG(x, b.wy, g.tyre, rim)).join('')}
       </g>
     </svg>`;
   }
@@ -975,7 +1031,7 @@
     const claim = weighted(CLAIMS);
     const ck = weighted(claim.truth.map(([k, w]) => ({ k, w }))).k;
     const cond = CONDS.find((c) => c.k === ck);
-    const paint = pick(PAINTS);
+    const paint = weighted(PAINTS);
     return {
       id: G.nextId++, m, year,
       km: Math.max(3, Math.round((2026 - year) * rnd(9, 28))) * 1000,
@@ -994,7 +1050,7 @@
   }
   // سيارة من معرض الوكالة: جديدة وسليمة، وقيمتها سعر اللوحة بالضبط
   function makeShowCar(mi) {
-    const paint = pick(PAINTS);
+    const paint = weighted(PAINTS);
     return {
       id: G.nextId++, m: mi, year: 2026, km: 0, paint: paint.c, paintName: paint.n, cond: 'clean',
       note: '', base: MODELS[mi].base * scale(), owner: -1, paid: 0, src: 'show'
@@ -1011,7 +1067,7 @@
       <div class="panel center urgent">
         <span class="urgent-tag">عرض عاجل</span>
         <h2 class="big">${esc(pick(TXT.urgent))}</h2>
-        <div class="urgent-car" style="--car:${G.lux.paint}">${carSVG(G.lux.body)}</div>
+        <div class="urgent-car" style="--car:${G.lux.paint}">${carSVG(G.lux.body, G.lux)}</div>
         <p class="urgent-line">نزول سيارة <b>${esc(G.lux.name)}</b> · تبدأ المزايدة من <b>${num(r1000(est * 0.3))}</b> ريال</p>
         <p class="muted">المزايدة مفتوحة <b>لكل الفرق</b> حتى اللي برّا الحراج. سيارة وكالة ومضمونة… بس قيمتها تتقلّب كل جولة: يا تطير يا تطيح!</p>
         <button class="btn btn-primary btn-big" data-act="urgentLot">دخّلوها الساحة!</button>
@@ -1121,7 +1177,7 @@
         <div class="showroom" id="showroom">
           <div class="bunting"></div>
           ${GAVEL}
-          <div class="car-wrap arrive" id="carWrap" style="--car:${car.paint}">${carSVG(m.body)}</div>
+          <div class="car-wrap arrive" id="carWrap" style="--car:${car.paint}">${carSVG(m.body, m)}</div>
         </div>
         <div class="specs">
           <span>${esc(m.name)}</span>
@@ -1471,7 +1527,7 @@
     const cars = teamCars(t);
     const list = cars.length ? cars.map((c) => `
       <button class="g-car" data-act="sellCar" data-id="${c.id}" style="--car:${c.paint}">
-        ${carSVG(mdl(c.m).body)}
+        ${carSVG(mdl(c.m).body, mdl(c.m))}
         <span class="gc-t"><b>${esc(mdl(c.m).name)} ${ar(c.year)}</b><small>${c.lux ? 'عرض عاجل' : c.src === 'show' ? 'من المعرض' : esc(condOf(c).t)} · ${c.paid ? `شريتوها ${money(c.paid)}` : 'هدية'}</small></span>
         <span class="gc-v">${money(carVal(c))}<span class="gc-sell">بيع</span></span>
       </button>`).join('') : '<p class="g-empty">الكراج فاضي</p>';
@@ -1559,7 +1615,7 @@
     const row = (mi, k) => {
       const price = modelPrice(mi);
       return `<button class="sr-row${mi === showSel ? ' on' : ''}" data-act="pickModel" data-i="${mi}" style="--d:${(k * 0.04).toFixed(2)}s; --car:var(--accent)">
-        <span class="sr-ico">${carSVG(MODELS[mi].body)}</span>
+        <span class="sr-ico">${carSVG(MODELS[mi].body, MODELS[mi])}</span>
         <span class="sr-name">${esc(MODELS[mi].name)}</span>
         ${badge(G.models[mi].last)}
         <b class="sr-price">${num(price)}</b>
@@ -1642,7 +1698,7 @@
     // سيارة الفائز: أغلى سيارة في كراجه، وإلا جيب بلونه
     const w0 = winners[0].t;
     const best = teamCars(w0).sort((a, b) => carVal(b) - carVal(a))[0];
-    $('#winCar').innerHTML = `<div class="car-wrap bounce" style="--car:${best ? best.paint : w0.color}">${carSVG(best ? mdl(best.m).body : 'suv')}<div class="sold-sticker">${winners.length > 1 ? 'راس براس!' : 'مبروك!'}</div></div>`;
+    $('#winCar').innerHTML = `<div class="car-wrap bounce" style="--car:${best ? best.paint : w0.color}">${carSVG(best ? mdl(best.m).body : 'suv', best ? mdl(best.m) : {})}<div class="sold-sticker">${winners.length > 1 ? 'راس براس!' : 'مبروك!'}</div></div>`;
     $('.victory').style.setProperty('--win-c', w0.color);
     if (winners.length > 1) {
       $('#victoryKicker').textContent = 'راس براس!';
