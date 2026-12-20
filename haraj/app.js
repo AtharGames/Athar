@@ -59,14 +59,14 @@
   ];
   // سيارات «العرض العاجل»: وحدة منها عشوائيًا في كل مسابقة
   const LUX_CARS = [
-    { id: 'bmw', name: 'بي إم دبليو', body: 'sedan', rim: 'turbine', trim: 'chrome', paint: '#1B1E24', paintName: 'أسود ملكي' },
-    { id: 'mercedes', name: 'مرسيدس', body: 'sedan', rim: 'multi', trim: 'chrome', paint: '#B8BEC7', paintName: 'فضي' },
-    { id: 'bentley', name: 'بنتلي', body: 'sedan', rim: 'multi', trim: 'chrome', paint: '#24427E', paintName: 'كحلي' },
-    { id: 'rollsroyce', name: 'رولز رويس', body: 'sedan', rim: 'six', trim: 'chrome', paint: '#F4F6F8', paintName: 'أبيض لؤلؤي' },
-    { id: 'rangerover', name: 'رنج روفر', body: 'bigsuv', rim: 'turbine', trim: 'chrome', paint: '#2A2E35', paintName: 'أسود' },
-    { id: 'gclass', name: 'جي كلاس', body: 'bigsuv', rim: 'six', trim: 'chrome', paint: '#5B6B3A', paintName: 'زيتي' },
-    { id: 'porsche', name: 'بورش', body: 'sedan', rim: 'five', trim: 'chrome', paint: '#D93A3F', paintName: 'أحمر' },
-    { id: 'maserati', name: 'مازيراتي', body: 'sedan', rim: 'five', trim: 'chrome', paint: '#7A1F2B', paintName: 'عنابي' }
+    { id: 'bmw', name: 'بي إم دبليو', body: 'sedan', rim: 'turbine', trim: 'chrome', paint: '#4A4F54', paintName: 'رمادي غامق' },
+    { id: 'mercedes', name: 'مرسيدس', body: 'sedan', rim: 'multi', trim: 'chrome', paint: '#F4F6F8', paintName: 'أبيض' },
+    { id: 'bentley', name: 'بنتلي', body: 'sedan', rim: 'multi', trim: 'chrome', paint: '#1F3FA8', paintName: 'أزرق' },
+    { id: 'rollsroyce', name: 'رولز رويس', body: 'sedan', rim: 'six', trim: 'chrome', paint: '#A9D3CB', paintName: 'فستقي فاتح' },
+    { id: 'rangerover', name: 'رنج روفر', body: 'bigsuv', rim: 'turbine', trim: 'chrome', paint: '#C9B79A', paintName: 'شامبين' },
+    { id: 'gclass', name: 'جي كلاس', body: 'bigsuv', rim: 'six', trim: 'chrome', paint: '#F4F6F8', paintName: 'أبيض' },
+    { id: 'porsche', name: 'بورش', body: 'sedan', rim: 'five', trim: 'chrome', paint: '#F4F6F8', paintName: 'أبيض' },
+    { id: 'maserati', name: 'مازيراتي', body: 'sedan', rim: 'five', trim: 'chrome', paint: '#6E7175', paintName: 'رمادي' }
   ];
   const LUX = MODELS.length - 1;                                           // سيارة العرض العاجل (خارج اللوحة)
   const BOARD = MODELS.map((_, i) => i).filter((i) => !MODELS[i].lux);     // موديلات لوحة المعرض
@@ -220,29 +220,36 @@
       line: 'M90 58V90M124 62H236M124 72H236M10 78H124', extra: '<path class="c-rack" d="M57 58V20h7"/>', wheels: [54, 196], wy: 92
     }
   };
-  // =========================================================
-  // صور السيارات الحقيقية (ويكيميديا كومنز، تراخيص حرة) من photos.js
-  // لكل موديل صورة الجيل اللي تقع فيه سنة السيارة، والرسم الكرتوني احتياط
-  // =========================================================
-  const PHOTOS = window.HARAJ_PHOTOS || {};
-  function photoFor(mi, year) {
-    const list = PHOTOS[(mdl(mi) || {}).id];
-    if (!list || !list.length) return null;
-    return list.find((p) => p.y0 == null || (year >= p.y0 && year <= p.y1)) || list[list.length - 1];
+  // ألوان السيارات حسب الموديل والسنة (مأخوذة من ألوان الصور المرجعية): [من سنة، إلى سنة، اللون، اسمه]
+  const CAR_COLORS = {
+    landcruiser: [[2014, 2021, '#F4F6F8', 'أبيض'], [2022, 2025, '#ECE9E0', 'أبيض لؤلؤي']],
+    yukon: [[2014, 2014, '#C5C8CC', 'فضي'], [2015, 2020, '#C5C8CC', 'فضي'], [2021, 2025, '#4B4F55', 'رمادي غامق']],
+    patrol: [[2014, 2019, '#F4F6F8', 'أبيض'], [2020, 2025, '#ECE9E0', 'أبيض لؤلؤي']],
+    tahoe: [[2014, 2014, '#F4F6F8', 'أبيض'], [2015, 2020, '#BFB08F', 'بيج'], [2021, 2025, '#F4F6F8', 'أبيض']],
+    prado: [[2014, 2025, '#F4F6F8', 'أبيض']],
+    lexus_es: [[2014, 2018, '#9EA2A8', 'فضي غامق'], [2019, 2025, '#1B2A55', 'كحلي']],
+    fortuner: [[2014, 2015, '#F4F6F8', 'أبيض'], [2016, 2025, '#C9CCD0', 'فضي']],
+    shas: [[2014, 2025, '#F4F6F8', 'أبيض']],
+    rav4: [[2014, 2018, '#F4F6F8', 'أبيض'], [2019, 2025, '#C5C8CC', 'فضي']],
+    taurus: [[2014, 2018, '#C7BFA3', 'شامبين'], [2019, 2022, '#55585C', 'رمادي غامق'], [2023, 2025, '#2E4A8A', 'أزرق']],
+    accord: [[2014, 2017, '#C5C8CC', 'فضي'], [2018, 2022, '#B8222E', 'أحمر'], [2023, 2025, '#ECE9E0', 'أبيض لؤلؤي']],
+    camry: [[2014, 2017, '#A39683', 'برونزي'], [2018, 2024, '#C5C8CC', 'فضي'], [2025, 2025, '#F4F6F8', 'أبيض']],
+    hilux: [[2014, 2015, '#6B7078', 'رمادي'], [2016, 2025, '#F4F6F8', 'أبيض']],
+    tucson: [[2014, 2015, '#E8E4DA', 'أبيض كريمي'], [2016, 2020, '#23262B', 'أسود'], [2021, 2025, '#F4F6F8', 'أبيض']],
+    sonata: [[2014, 2014, '#F4F6F8', 'أبيض'], [2015, 2019, '#23262B', 'أسود'], [2020, 2025, '#70757A', 'رمادي']],
+    altima: [[2014, 2018, '#6B5D55', 'بني'], [2019, 2025, '#8E1F2D', 'عنابي']],
+    dmax: [[2014, 2020, '#5F6B7D', 'رمادي مزرق'], [2021, 2025, '#F4F6F8', 'أبيض']],
+    corolla: [[2014, 2018, '#C5C8CC', 'فضي'], [2019, 2025, '#F4F6F8', 'أبيض']],
+    elantra: [[2014, 2025, '#F4F6F8', 'أبيض']],
+    accent: [[2014, 2017, '#E3E6EA', 'فضي فاتح'], [2018, 2022, '#6F7890', 'رمادي مزرق'], [2023, 2025, '#F4F6F8', 'أبيض']]
+  };
+  function colorFor(mi, year) {
+    const list = CAR_COLORS[(MODELS[mi] || {}).id];
+    const c = list && (list.find((x) => year >= x[0] && year <= x[1]) || list[list.length - 1]);
+    return c ? { c: c[2], n: c[3] } : weighted(PAINTS);
   }
-  // صورة السيارة (أو رسمها إذا ما لها صورة)
-  function carArt(mi, year) {
-    const md = mdl(mi), p = photoFor(mi, year);
-    if (!p) return carSVG(md.body, md);
-    return `<img class="car car-photo" src="img/cars/${p.f}.jpg?v=2" alt="${esc(md.name)} ${ar(year)}" decoding="async" draggable="false">`;
-  }
-  // سطر حقوق الصورة (مطلوب في تراخيص المشاع الإبداعي)
-  function creditHTML(mi, year) {
-    const p = photoFor(mi, year);
-    if (!p) return '';
-    const lic = p.lu ? `<a href="${esc(p.lu)}" target="_blank" rel="noopener">${esc(p.l)}</a>` : esc(p.l);
-    return `<p class="photo-credit">رسم كرتوني عن صورة: <a href="${esc(p.s)}" target="_blank" rel="noopener">${esc(p.a || 'ويكيميديا كومنز')}</a> · ${lic} · ويكيميديا كومنز</p>`;
-  }
+  // رسم السيارة حسب الموديل
+  const carArt = (mi) => { const md = mdl(mi); return carSVG(md.body, md); };
 
   // تفاصيل كل شكل: مقدمة السيارة ومؤخرتها، مقابض الأبواب، المراية، وحجم الكفر
   const GEO = {
@@ -284,32 +291,44 @@
       <defs>
         <clipPath id="cb${id}"><path d="${b.body}"/></clipPath>
         <clipPath id="cg${id}"><path d="${b.glass}"/></clipPath>
+        <linearGradient id="gl${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".3" stop-color="#fff" stop-opacity=".12"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".26"/></linearGradient>
+        <linearGradient id="gs${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".12"/><stop offset=".18" stop-color="#000" stop-opacity="0"/><stop offset=".82" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
+        <linearGradient id="gg${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DDF1FF"/><stop offset=".5" stop-color="#7FB4D8"/><stop offset="1" stop-color="#274E6E"/></linearGradient>
+        <radialGradient id="gt${id}" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#3A3F47"/><stop offset=".8" stop-color="#14161A"/><stop offset="1" stop-color="#2A2E35"/></radialGradient>
+        <radialGradient id="gw${id}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
       </defs>
-      <ellipse class="shadow" cx="121" cy="112" rx="112" ry="6"/>
-      <g class="car">
+      <ellipse class="shadow s3d" cx="121" cy="112" rx="116" ry="8" style="fill:url(#gw${id})"/>
+      <g class="car c3d">
+        ${b.wheels.map((x) => `<ellipse class="c-far" cx="${x + 9}" cy="${b.wy + 1}" rx="${g.tyre - 3}" ry="${g.tyre - 1}"/>`).join('')}
+        <path class="c-under" d="M${g.fx + 14} 88H${g.rx - 10}V97H${g.fx + 14}Z"/>
         <path class="c-body" d="${b.body}"/>
         <g clip-path="url(#cb${id})">
-          <path class="c-shine" d="M0 0H242V${ty - 1}H0Z"/>
-          <path class="c-sill" d="M0 81H242V96H0Z"/>
+          <rect x="0" y="0" width="242" height="100" fill="url(#gl${id})"/>
+          <rect x="0" y="0" width="242" height="100" fill="url(#gs${id})"/>
+          <path class="c-streak" d="M${g.fx + 6} ${ty + 3}H${g.rx - 6}"/>
           <path class="c-crease" d="M${g.fx + 10} ${ty + 9}H${g.rx - 8}"/>
+          <path class="c-sill" d="M0 85H242V96H0Z"/>
           ${b.wheels.map((x) => `<circle class="c-arch" cx="${x}" cy="${b.wy}" r="${g.tyre + 4}"/>`).join('')}
         </g>
         <path class="c-body c-outline" d="${b.body}"/>${b.extra}
-        <path class="c-glass" d="${b.glass}"/>
+        <path class="c-glass" d="${b.glass}" style="fill:url(#gg${id})"/>
         <g clip-path="url(#cg${id})"><path class="c-glare" d="M84 14L96 14L72 62L60 62ZM104 14L110 14L86 62L80 62ZM176 14L188 14L164 62L152 62Z"/></g>
         <path class="c-line" d="${b.line}"/>
         ${g.handles.map(([x, y]) => `<rect class="c-handle" x="${x}" y="${y}" width="10" height="3.4" rx="1.7"/>`).join('')}
         <rect class="c-mirror" x="${g.mirror[0] - 9}" y="${g.mirror[1] - 7}" width="11" height="7.5" rx="3"/>
+        <rect class="c-mirror-hi" x="${g.mirror[0] - 7.5}" y="${g.mirror[1] - 6}" width="8" height="2" rx="1"/>
         <rect class="c-trim${trim}" x="${g.fx - 2}" y="83" width="15" height="7" rx="3"/>
         <rect class="c-trim${trim}" x="${g.rx - 13}" y="83" width="15" height="7" rx="3"/>
         <rect class="c-grille${trim}" x="${g.fx + 0.5}" y="73" width="5" height="9" rx="1.5"/>
         <g transform="translate(${dx} 0)">
           <path class="c-lamp" d="M12 68Q12 64 20 63L32 62L30 71L14 72Z"/>
           <path class="c-drl" d="M16 69.5L28 68.6"/>
+          <ellipse class="c-glow" cx="14" cy="68" rx="9" ry="5"/>
         </g>
         <rect class="c-tail" x="${g.rx - 7}" y="${ty}" width="7" height="11" rx="2.5"/>
         <rect class="c-tail-in" x="${g.rx - 5.4}" y="${ty + 6.5}" width="3.8" height="2.6" rx="1"/>
-        ${b.wheels.map((x) => rimSVG(x, b.wy, g.tyre, rim)).join('')}
+        ${b.wheels.map((x) => rimSVG(x, b.wy, g.tyre, rim).replace('class="w-tyre"', `class="w-tyre" style="fill:url(#gt${id})"`)).join('')}
+        ${b.wheels.map((x) => `<path class="w-hi" d="M${x - g.tyre + 7} ${b.wy - 5}A${g.tyre - 6} ${g.tyre - 6} 0 0 1 ${x + 4} ${b.wy - g.tyre + 6.5}"/>`).join('')}
       </g>
     </svg>`;
   }
@@ -1055,7 +1074,7 @@
     const claim = weighted(CLAIMS);
     const ck = weighted(claim.truth.map(([k, w]) => ({ k, w }))).k;
     const cond = CONDS.find((c) => c.k === ck);
-    const paint = weighted(PAINTS);
+    const paint = colorFor(m, year);
     return {
       id: G.nextId++, m, year,
       km: Math.max(3, Math.round((2026 - year) * rnd(9, 28))) * 1000,
@@ -1091,8 +1110,7 @@
       <div class="panel center urgent">
         <span class="urgent-tag">عرض عاجل</span>
         <h2 class="big">${esc(pick(TXT.urgent))}</h2>
-        <div class="urgent-car" style="--car:${G.lux.paint}">${carArt(LUX, 2026)}</div>
-        ${creditHTML(LUX, 2026)}
+        <div class="urgent-car" style="--car:${G.lux.paint}">${carArt(LUX)}</div>
         <p class="urgent-line">نزول سيارة <b>${esc(G.lux.name)}</b> · تبدأ المزايدة من <b>${num(r1000(est * 0.3))}</b> ريال</p>
         <p class="muted">المزايدة مفتوحة <b>لكل الفرق</b> حتى اللي برّا الحراج. سيارة وكالة ومضمونة… بس قيمتها تتقلّب كل جولة: يا تطير يا تطيح!</p>
         <button class="btn btn-primary btn-big" data-act="urgentLot">دخّلوها الساحة!</button>
@@ -1202,15 +1220,14 @@
         <div class="showroom" id="showroom">
           <div class="bunting"></div>
           ${GAVEL}
-          <div class="car-wrap arrive${photoFor(car.m, car.year) ? ' has-photo' : ''}" id="carWrap" style="--car:${car.paint}">${carArt(car.m, car.year)}</div>
+          <div class="car-wrap arrive" id="carWrap" style="--car:${car.paint}">${carArt(car.m)}</div>
         </div>
         <div class="specs">
           <span>${esc(m.name)}</span>
           <span>موديل ${ar(car.year)}</span>
           <span>${car.km ? `الممشى ${num(car.km)} كم` : 'عدّادها صفر'}</span>
-          ${photoFor(car.m, car.year) ? '' : `<span><i class="sw" style="--sw:${car.paint}"></i>${esc(car.paintName)}</span>`}
+          <span><i class="sw" style="--sw:${car.paint}"></i>${esc(car.paintName)}</span>
         </div>
-        ${creditHTML(car.m, car.year)}
         ${sellerHTML(car)}
         <div class="bid-zone" id="bidZone"></div>
         <div id="revealBox"></div>
@@ -1553,7 +1570,7 @@
     const cars = teamCars(t);
     const list = cars.length ? cars.map((c) => `
       <button class="g-car" data-act="sellCar" data-id="${c.id}" style="--car:${c.paint}">
-        <span class="gc-ico">${carArt(c.m, c.year)}</span>
+        <span class="gc-ico">${carArt(c.m)}</span>
         <span class="gc-t"><b>${esc(mdl(c.m).name)} ${ar(c.year)}</b><small>${c.lux ? 'عرض عاجل' : c.src === 'show' ? 'من المعرض' : esc(condOf(c).t)} · ${c.paid ? `شريتوها ${money(c.paid)}` : 'هدية'}</small></span>
         <span class="gc-v">${money(carVal(c))}<span class="gc-sell">بيع</span></span>
       </button>`).join('') : '<p class="g-empty">الكراج فاضي</p>';
@@ -1724,7 +1741,7 @@
     // سيارة الفائز: أغلى سيارة في كراجه، وإلا جيب بلونه
     const w0 = winners[0].t;
     const best = teamCars(w0).sort((a, b) => carVal(b) - carVal(a))[0];
-    $('#winCar').innerHTML = `<div class="car-wrap bounce" style="--car:${best ? best.paint : w0.color}">${best ? carArt(best.m, best.year) : carSVG('suv')}<div class="sold-sticker">${winners.length > 1 ? 'راس براس!' : 'مبروك!'}</div></div>`;
+    $('#winCar').innerHTML = `<div class="car-wrap bounce" style="--car:${best ? best.paint : w0.color}">${best ? carArt(best.m) : carSVG('suv')}<div class="sold-sticker">${winners.length > 1 ? 'راس براس!' : 'مبروك!'}</div></div>`;
     $('.victory').style.setProperty('--win-c', w0.color);
     if (winners.length > 1) {
       $('#victoryKicker').textContent = 'راس براس!';

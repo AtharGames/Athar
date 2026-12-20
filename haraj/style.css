@@ -886,24 +886,18 @@ input::placeholder{color:var(--text-2); opacity:.6; font-weight:500;}
 #bonus .field{margin-bottom:14px;}
 .bonus-close{width:100%; margin-top:8px;}
 @media (max-width:600px){ .seller{margin:10px 8px 0;} .chips.c4.bonus-amounts{grid-template-columns:repeat(4,1fr);} .bonus-amounts .chip{font-size:.85rem; padding:2px;} }
-/* ---------- صور السيارات الحقيقية ---------- */
-.car-photo{
-  display:block; width:100%; aspect-ratio:16/10; object-fit:cover; background:#D5D9DF;
-  border-radius:14px; border:5px solid #fff; box-shadow:0 12px 26px rgba(0,0,0,.38);
-  user-select:none; -webkit-user-drag:none;
-}
-.car-wrap.has-photo{aspect-ratio:auto; width:min(600px,96%); margin-bottom:18px;}
-.car-wrap.has-photo .sold-sticker{top:50%;}
-.urgent-car .car-photo,.win-car .car-photo{border-width:4px;}
+/* ---------- لمسات الرسم الثلاثي الأبعاد ---------- */
 .gc-ico{display:block; width:54px; flex:none;}
 .gc-ico svg{width:54px; height:26px; overflow:visible;}
-.gc-ico .car-photo{width:54px; aspect-ratio:3/2; border-width:2px; border-radius:7px; box-shadow:none;}
 .g-car{grid-template-columns:54px minmax(0,1fr) auto;}
-.photo-credit{
-  text-align:center; color:var(--text-2); font-size:.72rem; line-height:1.5; margin:6px 12px 0; opacity:.85;
-  overflow-wrap:anywhere;
-}
-.photo-credit a{color:inherit;}
+.shadow.s3d{opacity:1 !important;}
+.c-far{fill:#0B0D10;}
+.c-under{fill:#0B0D10;}
+.c-streak{fill:none; stroke:#fff; stroke-width:2.2; opacity:.5; stroke-linecap:round;}
+.c-mirror-hi{fill:#fff; opacity:.45;}
+.c-glow{fill:#FFF3B0; opacity:.28;}
+.w-hi{fill:none; stroke:#fff; stroke-width:1.6; opacity:.5; stroke-linecap:round;}
+.c3d .c-shine{display:none;}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;}
 }
