@@ -355,6 +355,10 @@ body.hide-opts .q-card:not(.opts-open) .opt{display:none;}
 body.hide-opts .q-card:not(.opts-open).show .opt.correct{display:flex;}
 body.hide-opts .q-card:not(.opts-open):not(.show) .opts{margin-top:0;}
 body:not(.hide-opts) [data-showopts]{display:none;}
+/* سؤال بإجابة فقط: لا خيارات تُعرض، والإجابة تظهر عند طلبها */
+.q-card.oral:not(.show) .opt{display:none;}
+.q-card.oral:not(.show) .opts{margin-top:0;}
+.q-card.oral .opt .ltr, .q-card.oral [data-showopts]{display:none;}
 .answers-on [data-reveal]{display:none;}
 body:not(.hide-opts) .answers-on .q-foot{display:none;}
 .grade-row{

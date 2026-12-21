@@ -274,7 +274,7 @@
     const dw = DIWANS[q[D]];
     const optTag = big ? 'button' : 'div';
     return `
-    <article class="q-card${big ? ' big' : ''}${shown ? ' show' : ''}" data-q="${qi}">
+    <article class="q-card${big ? ' big' : ''}${shown ? ' show' : ''}${q[OPTS].length < 2 ? ' oral' : ''}" data-q="${qi}">
       <div class="q-meta">
         <span>${esc(dw.title)}</span><span aria-hidden="true">·</span><span>${esc(dw.sections[q[SEC]].name)}</span>
         <span class="lvl lv-${q[LVL]}">${LEVELS[q[LVL]]}</span>
@@ -396,8 +396,10 @@
     nextBtn.textContent = quiz.i === total - 1 ? 'النتيجة' : 'التالي';
     revealBtn.disabled = false;
     // عند إخفاء الخيارات: زر لإظهارها، وتقييم يدوي بعد إظهار الإجابة
-    showOptsBtn.hidden = !state.hideOpts; showOptsBtn.disabled = false;
-    $('.quiz-actions').classList.toggle('three', state.hideOpts);
+    // سؤال بإجابة فقط (بلا خيارات): تُخفى إجابته حتى تُظهر، ثم يحكم المقدّم
+    const oral = QUESTIONS[quiz.list[quiz.i]][OPTS].length < 2;
+    showOptsBtn.hidden = !state.hideOpts || oral; showOptsBtn.disabled = false;
+    $('.quiz-actions').classList.toggle('three', state.hideOpts && !oral);
     gradeRow.hidden = true;
     $$('[data-grade]', gradeRow).forEach((b) => b.setAttribute('aria-pressed', 'false'));
   }
@@ -416,12 +418,13 @@
     $('#progressBar').style.width = `${((quiz.i + 1) / quiz.list.length) * 100}%`;
     nextBtn.disabled = false; revealBtn.disabled = true; showOptsBtn.disabled = true;
     // أُظهرت الإجابة والخيارات مخفية: المقدّم يحكم بنفسه
-    if (result === 'skip' && state.hideOpts && !card.classList.contains('opts-open')) gradeRow.hidden = false;
+    if (result === 'skip' && (card.classList.contains('oral') || (state.hideOpts && !card.classList.contains('opts-open')))) gradeRow.hidden = false;
     nextBtn.focus({ preventScroll: true });
   }
   function pick(k) {
     if (current !== 'quiz' || quiz.results[quiz.i]) return;
     // لا اختيار والخيارات مخفية
+    if ($('.q-card', quizCard).classList.contains('oral')) return;
     if (state.hideOpts && !$('.q-card', quizCard).classList.contains('opts-open')) return;
     const q = QUESTIONS[quiz.list[quiz.i]];
     settle(k === q[ANS] ? 'right' : 'wrong', k);
