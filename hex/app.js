@@ -169,14 +169,34 @@
   chipGroup('#pickChips', 'pick', 'pick');
   chipGroup('#bellChips', 'bell', 'bell');
 
+  // أسئلة الحروف: بنك خاص باللعبة، جواب كل سؤال يبدأ بحرف الخلية، وما يتكرر السؤال حتى تخلص أسئلة الحرف
+  const ABJAD = window.HEX_ABJAD || null;
+  const abjadCount = ABJAD ? Object.values(ABJAD).reduce((n, a) => n + a.length, 0) : 0;
+  const ABJ_KEY = 'athar-hex-abjad-used';
+  let abjUsed = (() => { try { return JSON.parse(localStorage.getItem(ABJ_KEY)) || {}; } catch { return {}; } })();
+  function drawAbjad(L) {
+    const list = (ABJAD && ABJAD[L]) || [];
+    if (!list.length) return null;
+    let used = Array.isArray(abjUsed[L]) ? abjUsed[L] : [];
+    let free = list.filter((x) => !used.includes(x[0]));
+    if (!free.length) { used = []; free = list; }
+    const x = free[Math.floor(Math.random() * free.length)];
+    abjUsed[L] = used.concat(x[0]);
+    try { localStorage.setItem(ABJ_KEY, JSON.stringify(abjUsed)); } catch { /* تجاهل */ }
+    return { q: x[1], answer: x[4] ? `${x[2]} (أو: ${x[4]})` : x[2], cat: x[3] };
+  }
+  const fromBankSrc = () => ['diwan', 'abjad'].includes(quizUI.get().src);
+
   const quizUI = Quiz ? Quiz.settingsUI($('#quizSetup'), {
-    game: 'hex', def: 'diwan', sources: ['diwan', 'host'],
-    labels: { diwan: { s: 'سؤال جوابه يبدأ بحرف الخلية' }, host: { s: 'تسأل من عندك بنفس الحرف' } },
+    game: 'hex', def: ABJAD ? 'abjad' : 'diwan', sources: ABJAD ? ['abjad', 'diwan', 'host'] : ['diwan', 'host'],
+    labels: { abjad: { t: 'أسئلة الحروف', s: 'مخصصة للعبة: ' + abjadCount + ' سؤالًا' }, diwan: { s: 'سؤال جوابه يبدأ بحرف الخلية' }, host: { s: 'تسأل من عندك بنفس الحرف' } },
     onChange: () => syncQuizHint()
-  }) : { get: () => ({ src: 'host' }) };
+  }) : { get: () => ({ src: ABJAD ? 'abjad' : 'host' }) };
   function syncQuizHint() {
     const s = quizUI.get();
-    $('#quizHint').textContent = s.src === 'diwan'
+    $('#quizHint').textContent = s.src === 'abjad'
+      ? 'أسئلة الحروف: أسئلة معدّة للعبة، جواب كل سؤال يبدأ بحرف الخلية، يظهر لك السؤال مع الإجابة وما يتكرر حتى تخلص أسئلة الحرف.'
+      : s.src === 'diwan'
       ? 'من البنوك: سؤال جوابه يبدأ بحرف الخلية، يظهر لك على الشاشة مع الإجابة. وإذا ما لقينا سؤالًا بهذا الحرف في اختياركم، تسأل من عندك.'
       : 'من المقدّم: تظهر الخلية وحرفها، وأنت تسأل سؤالًا جوابه يبدأ بالحرف وتحكم.';
   }
@@ -387,6 +407,7 @@
 
   function drawQ(L) {
     const s = quizUI.get();
+    if (s.src === 'abjad') return drawAbjad(L);
     if (s.src !== 'diwan' || !Quiz || !Quiz.available) return null;
     return Quiz.next(s, { filter: letterFilter(L) });
   }
@@ -422,14 +443,14 @@
       qel.reveal.hidden = false;
       qel.swap.textContent = 'سؤال ثاني';
     } else {
-      const fromBank = quizUI.get().src === 'diwan';
+      const fromBank = fromBankSrc();
       qel.cat.textContent = fromBank ? 'ما لقينا سؤالًا بهذا الحرف في اختياركم' : 'سؤال المقدّم';
       qel.text.innerHTML = `اسأل سؤالًا جوابه يبدأ بحرف <b class="q-l">«${esc(show(L))}»</b>`;
       qel.answer.hidden = true;
       qel.reveal.hidden = true;
       qel.swap.textContent = fromBank ? 'جرّب سؤالًا ثانيًا' : 'تجاوز';
     }
-    qel.swap.hidden = !Q.q && quizUI.get().src !== 'diwan';
+    qel.swap.hidden = !Q.q && !fromBankSrc();
     qel.reveal.textContent = Q.shown ? 'خبّ الإجابة' : 'أظهر الإجابة';
     renderBuzz();
   }
