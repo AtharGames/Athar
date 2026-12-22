@@ -421,7 +421,7 @@
   function buildMap() {
     const svg = $('#map');
     svg.innerHTML = '';
-    svg.setAttribute('viewBox', `0 0 ${MAP.w} ${MAP.h}`);
+    camFull(0);
     const defs = svgEl('defs', {}, svg);
     // ملمس الرَقّ: بقع وخدوش خفيفة
     const pat = svgEl('pattern', { id: 'paperTex', width: 120, height: 120, patternUnits: 'userSpaceOnUse' }, defs);
@@ -494,8 +494,9 @@
       }
       if (r.oldCap && !(t && t.capital === m.id)) h += `<path class="oldcap" transform="translate(${t ? 0 : 0} ${t ? -40 : -34}) scale(.7)" d="M-13 6l-2-12 7 5 8-10 8 10 7-5-2 12z"/>`;
       h += `<text class="nm" x="0" y="${t ? 36 : 30}" text-anchor="middle">${esc(r.name)}</text>`;
-      g.innerHTML = h;
+      g.innerHTML = `<g class="lb-in">${h}</g>`;
     });
+    camApply();
   }
 
   // أهداف صالحة لكل وضع
@@ -539,15 +540,70 @@
     });
   }
 
-  // على الشاشات الضيقة الخريطة تُسحب أفقيًا: نوسّطها على الإقليم المطلوب
-  function focusRegion(id) {
-    const sc = $('#mapScroll');
-    if (!sc || !id || sc.scrollWidth <= sc.clientWidth + 2) return;
-    const m = MAP.regions[id - 1];
-    const sw = sc.scrollWidth, cw = sc.clientWidth;
-    const lx = Math.max(0, Math.min(sw - cw, (m.x / MAP.w) * sw - cw / 2));
-    // في اتجاه RTL يبدأ التمرير من اليمين (صفر) وتكون القيم سالبة نحو اليسار
-    sc.scrollTo({ left: lx - (sw - cw), behavior: reduced ? 'auto' : 'smooth' });
+  // ---------- كاميرا الخريطة على الجوال ----------
+  // الخريطة تظهر كاملة، ولمسة الإقليم تقرّبه هو وجيرانه، وعند اختيار الهدف تقترب من المصدر وأهدافه.
+  // بإصبعين تقريب وتبعيد، وبإصبع واحد تحريك بعد التقريب. الشاشات الواسعة تبقى كما هي.
+  const cam = { x: 0, y: 0, w: 0, h: 0, raf: 0, moved: false };
+  const small = window.matchMedia('(max-width: 720px)');
+  function camApply() {
+    const svg = $('#map'), f = $('#mapFrame'); if (!svg || !cam.w) return;
+    svg.setAttribute('viewBox', `${cam.x.toFixed(1)} ${cam.y.toFixed(1)} ${cam.w.toFixed(1)} ${cam.h.toFixed(1)}`);
+    const px = (svg.clientWidth || MAP.w) / cam.w;               // كم بكسل لكل وحدة رسم
+    svg.style.setProperty('--ls', small.matches ? Math.max(1, 1 + (0.9 - px) * 1.66).toFixed(3) : 1);
+    f.classList.toggle('far', small.matches && px < 0.52);
+    f.classList.toggle('zoomed', cam.w < MAP.w - 2);
+  }
+  function camTo(x, y, w, ms = 520) {
+    const h = w * MAP.h / MAP.w;
+    x = Math.max(0, Math.min(MAP.w - w, x)); y = Math.max(0, Math.min(MAP.h - h, y));
+    cancelAnimationFrame(cam.raf);
+    if (reduced || !ms || !cam.w) { Object.assign(cam, { x, y, w, h }); camApply(); return; }
+    const a = { x: cam.x, y: cam.y, w: cam.w, h: cam.h }, t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 4);
+      cam.x = a.x + (x - a.x) * e; cam.y = a.y + (y - a.y) * e; cam.w = a.w + (w - a.w) * e; cam.h = a.h + (h - a.h) * e;
+      camApply();
+      if (k < 1) cam.raf = requestAnimationFrame(step);
+    };
+    cam.raf = requestAnimationFrame(step);
+  }
+  const camFull = (ms) => camTo(0, 0, MAP.w, ms);
+  function camFit(ids) {
+    if (!small.matches) return;
+    const ms = ids.map((id) => MAP.regions[id - 1]).filter(Boolean); if (!ms.length) return;
+    const xs = ms.map((m) => m.x), ys = ms.map((m) => m.y), pad = 95, k = MAP.w / MAP.h;
+    const x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad;
+    const w = Math.min(MAP.w, Math.max(x1 - x0, (y1 - y0) * k, MAP.w * 0.42));
+    camTo((x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - w / k / 2, w);
+  }
+  function camInit() {
+    const svg = $('#map'), pts = new Map(); let g0 = null;
+    const pos = (e) => { const b = svg.getBoundingClientRect(); return { x: (e.clientX - b.left) / b.width, y: (e.clientY - b.top) / b.height }; };
+    const grab = () => { const p = [...pts.values()]; g0 = { p, cam: { ...cam }, d: p[1] ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0 }; };
+    svg.addEventListener('pointerdown', (e) => { if (!small.matches) return; pts.set(e.pointerId, pos(e)); if (pts.size === 1) cam.moved = false; cancelAnimationFrame(cam.raf); grab(); });
+    svg.addEventListener('pointermove', (e) => {
+      if (!pts.has(e.pointerId) || !g0) return;
+      pts.set(e.pointerId, pos(e));
+      const p = [...pts.values()], c = g0.cam;
+      if (p.length >= 2 && g0.p[1]) {
+        const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), w = Math.max(MAP.w * 0.3, Math.min(MAP.w, c.w * g0.d / Math.max(0.02, d)));
+        const mx = (g0.p[0].x + g0.p[1].x) / 2, my = (g0.p[0].y + g0.p[1].y) / 2, nx = (p[0].x + p[1].x) / 2, ny = (p[0].y + p[1].y) / 2;
+        cam.moved = true;
+        camTo(c.x + mx * c.w - nx * w, c.y + my * c.h - ny * w * MAP.h / MAP.w, w, 0);
+      } else if (cam.w < MAP.w - 2) {
+        const dx = p[0].x - g0.p[0].x, dy = p[0].y - g0.p[0].y;
+        if (!cam.moved && Math.hypot(dx, dy) < 0.03) return;
+        cam.moved = true;
+        camTo(c.x - dx * c.w, c.y - dy * c.h, c.w, 0);
+      }
+    });
+    const up = (e) => { pts.delete(e.pointerId); if (pts.size) grab(); else g0 = null; };
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((k) => svg.addEventListener(k, up));
+    // السحب ما يُحسب ضغطة على إقليم
+    svg.addEventListener('click', (e) => { if (cam.moved) { cam.moved = false; e.stopImmediatePropagation(); } }, true);
+    $('#mapFull').onclick = () => { SFX.click(); if (cam.w < MAP.w - 2) camFull(); else camFit([UI.sel || team().capital || (regionsOf(G.turn)[0] || {}).id || 1]); };
+    small.addEventListener('change', () => camFull(0));
+    window.addEventListener('resize', camApply);
   }
 
   // غرس الراية وانتشار لون الفريق
@@ -580,6 +636,7 @@
   function setMode(mode, src = null) {
     UI.mode = mode; UI.src = src;
     refreshMap(); renderHint(); renderActions();
+    if (small.matches) { if (mode && mode.endsWith('-dst')) camFit([src].concat(targets())); else camFull(); }
   }
   function renderHint() {
     const h = $('#hint');
@@ -609,7 +666,12 @@
       }
       save(); renderAll([id]); return;
     }
-    if (!UI.mode) { UI.sel = id; SFX.click(); renderRegionCard(); refreshMap(); return; }
+    if (!UI.mode) {
+      const again = UI.sel === id && cam.w < MAP.w - 2;
+      UI.sel = id; SFX.click(); renderRegionCard(); refreshMap();
+      if (small.matches) { if (again) camFull(); else camFit([id].concat(NB(id))); }
+      return;
+    }
 
     const [kind, step] = UI.mode.split('-');
     if (!tg.includes(id)) {
@@ -624,7 +686,7 @@
       toast(whyNot(kind, step, id), 'bad'); return;
     }
     SFX.click();
-    if (step === 'src') { setMode(kind + '-dst', id); focusRegion(id); return; }
+    if (step === 'src') { setMode(kind + '-dst', id); return; }
     if (kind === 'attack') openAttack(UI.src, id);
     else if (kind === 'occupy') openOccupy(UI.src, id);
     else if (kind === 'move') openMove(UI.src, id);
@@ -1103,7 +1165,7 @@
     }
     save();
     if (t.needCap && regionsOf(G.turn).length) setMode('capital');
-    setTimeout(() => focusRegion(t.capital || (regionsOf(G.turn)[0] || {}).id), 60);
+    if (small.matches) camFull();
   }
 
   async function endTurn() {
@@ -1286,6 +1348,7 @@
 
     // الحملة
     $$('.act').forEach((b) => b.addEventListener('click', () => onAction(b.dataset.act)));
+    camInit();
     $('#cancelMode').onclick = () => { SFX.click(); setMode(null); };
     $('#quitBtn').onclick = async () => {
       if (await confirmBox('إنهاء الحملة؟', 'تنتهي الحملة الآن ويُحسب الفائز بالنقاط.', 'نعم، احسب النقاط', 'لا')) endGame('quit');
