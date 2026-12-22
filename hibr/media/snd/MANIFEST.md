@@ -38,4 +38,4 @@
 | `snoring` | [snore.wav](http://www.freesound.org/people/sirplus/sounds/20545/) | sirplus |
 | `sea_waves` | [Waves in sea.wav](http://www.freesound.org/people/Ryding/sounds/125966/) | Ryding |
 
-`r00`–`r29`: كلمات منطوقة بصوت مولّد محليًا بـ[Piper](https://github.com/OHF-Voice/piper1-gpl) (صوت ar_JO kareem)، وتُعكس داخل المتصفح.
+`r00`–`r29`: كلمات منطوقة بصوت مولّد محليًا بـ[Piper](https://github.com/OHF-Voice/piper1-gpl) (صوت ar_JO kareem من [arabicttstrain](https://github.com/AliMokhammad/arabicttstrain)، ولم يُذكر لبياناته ترخيص صريح)، وتُعكس داخل المتصفح.
