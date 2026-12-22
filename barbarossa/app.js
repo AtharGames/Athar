@@ -112,7 +112,7 @@
   })();
 
   // ---------- الحالة ----------
-  let cfg = Object.assign({ n: 3, names: [], rounds: 5, strict: 0 }, store.get(CFG_KEY, {}) || {});
+  let cfg = Object.assign({ n: 3, names: [], rounds: 5, strict: 0, mode: 'now' }, store.get(CFG_KEY, {}) || {});
   let G = null, quiz = null, busy = false, aim = null, undo = [];
   const saveCfg = () => store.set(CFG_KEY, cfg);
   const save = () => { if (G) store.set(SAVE_KEY, G); };
@@ -168,11 +168,14 @@
       </label>`).join('');
     $$('#roundChips .chip').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === cfg.rounds)));
     $$('#strictChips .chip').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === cfg.strict)));
+    $$('#modeChips .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === cfg.mode)));
   }
   $('#counts').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; cfg.n = +b.dataset.v; saveCfg(); renderSetup(); S.tongue(0, 0.2); M.stagger($$('#teamInputs .team-in'), M.brush); });
   $('#teamInputs').addEventListener('input', (e) => { const i = e.target.dataset.i; if (i == null) return; cfg.names[+i] = e.target.value; saveCfg(); });
   $('#roundChips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; cfg.rounds = +b.dataset.v; saveCfg(); renderSetup(); S.tongue(0, 0.2); M.pop(b, 1.05); });
   $('#strictChips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; cfg.strict = +b.dataset.v; saveCfg(); renderSetup(); S.tongue(0, 0.2); M.pop(b, 1.05); });
+
+  $('#modeChips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; cfg.mode = b.dataset.v; saveCfg(); renderSetup(); S.tongue(0, 0.2); M.pop(b, 1.03); });
 
   function renderResume() {
     const sv = store.get(SAVE_KEY, null), card = $('#resumeCard');
@@ -190,7 +193,7 @@
         name: (cfg.names[i] || '').trim() || NAMES[i], color: COLORS[i], men: MEN, gold: GOLD,
         inv: { cannon: 0, grenade: 0, jam: 0, shield: 0, armor: 0, spy: 0 }, fired: false, jammed: false, out: false
       })),
-      turn: 0, round: 1, rounds: cfg.rounds, strict: !!cfg.strict, phase: 'ask', canAttack: true, over: false, qset
+      turn: 0, round: 1, rounds: cfg.rounds, strict: !!cfg.strict, mode: cfg.mode, orders: [], phase: 'ask', canAttack: true, over: false, qset
     };
     undo = [];
     enterGame(true);
@@ -232,10 +235,14 @@
         <span class="gold"><i class="coin"></i><b class="gold-n">${num(t.gold)}</b></span>
         <div class="arsenal">${arsenalHTML(t)}</div>
       </div>
+      <div class="f-orders">${ordersHTML(i)}</div>
       <span class="f-turn">الدور</span>
       <span class="f-sunk">غرق</span>
     </article>`;
   }
+  // «الطلقة الواحدة»: أوامر الفريق المجهّزة، ولون الهدف على كل أمر
+  const volleyMode = () => G.mode === 'volley';
+  const ordersHTML = (i) => (G.orders || []).filter((o) => o.a === i).map((o) => `<i class="ord" style="--dc:${G.teams[o.d].color}" title="${esc(CARD[o.id].name)} على ${esc(G.teams[o.d].name)}"><img src="img/${o.id}.webp" alt=""><u></u></i>`).join('');
   const fleetEl = (i) => $(`.fleet[data-i="${i}"]`);
   function renderFleets(animate) {
     const box = $('#fleets');
@@ -270,6 +277,7 @@
     if (prev && prev.gold !== t.gold) { M.countUp($('.gold-n', el), prev.gold, t.gold, num, 600); M.pop($('.gold', el), 1.12); }
     else $('.gold-n', el).textContent = num(t.gold);
     $('.arsenal', el).innerHTML = arsenalHTML(t);
+    $('.f-orders', el).innerHTML = ordersHTML(i);
     $('.f-name', el).textContent = t.name;
     el.classList.toggle('out', !!t.out);
     el.classList.toggle('active', i === G.turn && !G.over);
@@ -321,7 +329,7 @@
       $('#askKicker').textContent = qsrc() === 'host' ? 'المقدّم بيسألكم' : 'سؤالكم جاهز';
       $('#askName').textContent = t.name;
     }
-    $('#deckHint').textContent = t.jammed ? 'أنتم معطّلين هالجولة: تشترون بس، والسلاح مربوط.' : !G.canAttack ? 'جوابكم غلط: تشترون بس، والهجوم الجولة الجاية.' : 'اشتروا اللي تبون، واضغطوا زر السلاح ثم اختاروا الأسطول الهدف.';
+    $('#deckHint').textContent = t.jammed ? 'أنتم معطّلين هالجولة: تشترون بس، والسلاح مربوط.' : !G.canAttack ? 'جوابكم غلط: تشترون بس، والهجوم الجولة الجاية.' : volleyMode() ? 'جهّزوا ضرباتكم: تنطلق كلها مع بعض آخر الجولة.' : 'اشتروا اللي تبون، واضغطوا زر السلاح ثم اختاروا الأسطول الهدف.';
     $('#nextBtn').disabled = asking;
     if (dealIn) M.stagger($$('#hand .wcard'), M.deal);
   }
@@ -407,6 +415,11 @@
     let i = G.turn, wrapped = false;
     do { i = (i + 1) % G.teams.length; if (i === 0) wrapped = true; } while (G.teams[i].out);
     if (i <= G.turn) wrapped = true;
+    if (wrapped && volleyMode() && G.orders.length) {
+      await volley();
+      if (alive().length <= 1) return finish();
+      i = G.teams.findIndex((t) => !t.out);
+    }
     if (wrapped) {
       if (G.rounds && G.round >= G.rounds) return finish();
       G.round++;
@@ -505,12 +518,60 @@
     return M.stamp(el, '<span>غرق الأسطول</span>', { hold: 800 }).then(() => true);
   }
 
+  // ---------- «الطلقة الواحدة» ----------
+  // الأمر يُسجَّل الآن (السلاح ينخصم)، والضربة تنطلق آخر الجولة مع الباقين
+  function order(id, di) {
+    const a = me();
+    if (id === 'cannon' || id === 'double') a.fired = true; else a.inv[id]--;
+    G.orders.push({ a: G.turn, d: di, id }); save();
+    SFX.stamp(); syncFleet(G.turn);
+    const last = $('.f-orders .ord:last-child', fleetEl(G.turn)); if (last) M.land(last, { y: -26, scale: 1.8 });
+    M.flash(fleetEl(di), 'var(--hit)');
+    toast(`الأمر جاهز: ${CARD[id].name} على ${G.teams[di].name}`, 'good');
+    renderDeck(false);
+  }
+  async function volley() {
+    busy = true;
+    const O = G.orders, prev = G.teams.map(cloneT), hit = {}, inn = {};
+    // الحساب كله من حال الأساطيل قبل الطلقة، فما يفرق مين بدأ أول
+    O.forEach((o) => {
+      const d = G.teams[o.d];
+      if (o.id === 'cannon') { if (d.inv.shield > 0) { d.inv.shield--; o.block = 'shield'; } else hit[o.d] = (hit[o.d] || 0) + DMG.cannon; }
+      else if (o.id === 'double') hit[o.d] = (hit[o.d] || 0) + DMG.double;
+      else if (o.id === 'grenade') { if (d.inv.armor > 0) o.block = 'armor'; else hit[o.d] = (hit[o.d] || 0) + DMG.grenade; }
+      else if (o.id === 'jam') d.jammed = true;
+    });
+    G.teams.forEach((t, i) => { t.men -= Math.min(t.men, hit[i] || 0); });
+    O.filter((o) => o.id === 'spy').forEach((o) => { const d = G.teams[o.d], n = Math.min(DMG.spy, d.men); d.men -= n; o.n = n; inn[o.a] = (inn[o.a] || 0) + n; });
+    Object.keys(inn).forEach((i) => { G.teams[i].men += inn[i]; });
+    G.orders = []; save();
+    $('#fleets').scrollIntoView({ block: 'center', behavior: M.reduced() ? 'auto' : 'smooth' });
+    S.whoosh(true);
+    await M.banner(`<span class="mb-k">${ar(O.length)} ${O.length > 10 ? 'ضربة' : O.length > 2 ? 'ضربات' : O.length === 2 ? 'ضربتان' : 'ضربة'} في الهواء</span><b>الطلقة الواحدة!</b>`, { color: 'var(--brush)', hold: 700 });
+    $$('.f-orders').forEach((x) => { x.innerHTML = ''; });
+    const gapMs = Math.max(70, Math.min(170, 1300 / O.length));
+    await Promise.all(O.map(async (o, k) => {
+      await M.wait(k * gapMs);
+      const from = $('.f-ship', fleetEl(o.a)), toEl = fleetEl(o.d), to = $('.f-ship', toEl);
+      if (k % 2 === 0 || O.length < 5) (o.id === 'cannon' || o.id === 'double' ? SFX.boom(o.id === 'double') : S.whoosh(k % 4 === 0));
+      await M.shot(from, to, { kind: { cannon: 'ball', double: 'mega', grenade: 'nade', jam: 'jam', spy: 'jam' }[o.id], dur: 560 });
+      if (o.block) { SFX.clank(); M.guard(toEl); } else if (o.id !== 'spy' && o.id !== 'jam') { if (k % 2 === 0) SFX.boom(false); M.impact(toEl, { big: o.id === 'double' }); } else SFX.stamp();
+    }));
+    G.teams.forEach((t, i) => { const el = fleetEl(i), n = t.men - prev[i].men; if (n) M.floatText($('.f-men', el), signed(n), n > 0 ? 'var(--gain)' : undefined); syncFleet(i, prev[i]); });
+    const blocked = O.filter((o) => o.block).length, worst = G.teams.map((t, i) => ({ t, n: prev[i].men - t.men })).sort((x, y) => y.n - x.n)[0];
+    toast(worst.n > 0 ? `أكثر من تضرّر: ${worst.t.name}، راح منهم ${ar(worst.n)}` : blocked ? 'كل الضربات انصدّت!' : 'عدّت على خير…', worst.n > 0 ? 'bad' : '');
+    await M.wait(1100);
+    for (let i = 0; i < G.teams.length; i++) await sinkCheck(i);
+    save(); busy = false;
+  }
+
   async function resolve(id, di) {
     if (busy) return;
     const ai = G.turn, a = me(), d = G.teams[di];
     if (di === ai || d.out) return;
     const from = fleetEl(ai), to = fleetEl(di), v = { a: a.name, d: d.name };
     if (id === 'double') { setAim(null); return duel(di); }
+    if (volleyMode()) { snap(); setAim(null); return order(id, di); }
     snap(); busy = true; setAim(null);
     const pa = cloneT(a), pd = cloneT(d);
     if (id === 'cannon') {
@@ -598,6 +659,7 @@
     snap(); busy = true;
     const ai = G.turn, a = me(), d = G.teams[di], from = fleetEl(ai), to = fleetEl(di), v = { a: a.name, d: d.name };
     const pa = cloneT(a), pd = cloneT(d);
+    if (w === 'a' && volleyMode()) { busy = false; order('double', di); return; }
     a.fired = true;
     if (w === 'a') {
       const n = Math.min(DMG.double, d.men);

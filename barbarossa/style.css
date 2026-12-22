@@ -355,3 +355,11 @@ body.aiming .fleet.active{opacity:1;}
 @media (prefers-reduced-motion: reduce){
   .hero,.hero-flash,.swell path,.fleet.active .f-ship,.fleet.aimable,.fleet.aimable::after,.win-ship,.snd .bars i{animation:none !important;}
 }
+
+/* ---------- «الطلقة الواحدة»: الأوامر المجهّزة على الأسطول ---------- */
+.f-orders{display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;} .f-orders:empty{display:none;}
+.ord{position:relative; width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:color-mix(in srgb, var(--dc) 22%, var(--solid)); border:2px solid var(--dc);}
+.ord img{width:24px; height:24px; object-fit:contain;} .ord u{position:absolute; inset-inline-end:-5px; bottom:-5px; width:13px; height:13px; border-radius:50%; background:var(--dc); border:2px solid var(--solid);}
+#modeChips .chip small{line-height:1.5;}
+/* الرسالة فوق في اللعب، حتى ما تغطي أزرار الكروت */
+body:has(#screen-game.active) .toast{bottom:auto; top:calc(env(safe-area-inset-top) + 74px);}

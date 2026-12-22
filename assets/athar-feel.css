@@ -53,3 +53,9 @@
 .aq-drop[open] > .aq-drop-in,.aq-sub-drop[open] > .aq-cats{animation:aqDrop .42s cubic-bezier(.16,1,.3,1) both;}
 @keyframes aqDrop{from{opacity:0; transform:translateY(-12px);}}
 @media (prefers-reduced-motion:reduce){.aq-drop[open] > .aq-drop-in,.aq-sub-drop[open] > .aq-cats{animation:none;} .aq-chev{transition:none;}}
+
+/* انتقال ناعم بين صفحات الموقع (المتصفحات اللي ما تدعمه تنتقل عادي) */
+@view-transition{navigation:auto;}
+::view-transition-old(root){animation:afPageOut .18s ease-in both;} ::view-transition-new(root){animation:afPageIn .45s cubic-bezier(.16,1,.3,1) both;}
+@keyframes afPageOut{to{opacity:0; transform:scale(.985);}} @keyframes afPageIn{from{opacity:0; transform:translateY(26px) scale(1.01);}}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none;}}
