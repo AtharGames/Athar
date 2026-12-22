@@ -25,3 +25,20 @@
 | wbig.mp3 | motion/whoosh-heavy-1 | إعلان الجولة الذهبية وانتقالات الحفل |
 
 كلها مؤثرات صوتية بلا موسيقى ولا آلات. `make.py` يعيد توليد الثلاثة الأولى.
+
+## مؤثرات الشرح المتحرك (demo.js)
+
+تسجيلات حقيقية برخصة CC0 1.0 من Freesound عبر مكتبة «موشن خام»، رُفع مستواها وحُوّلت إلى mp3.
+
+| الملف | الاستعمال | المصدر |
+|---|---|---|
+| `k-card.mp3` | البطاقة تهبط | [flipCard.wav](https://freesound.org/people/Splashdust/sounds/84322) by Splashdust |
+| `k-deal.mp3` | توزيع البطاقات | [Playing Card Deal Variation 3](https://freesound.org/people/el_boss/sounds/571575) by el_boss |
+| `k-pencil.mp3` | الرسم والكتابة | [Pencil writing on paper (7 strokes)](https://freesound.org/people/ani_music/sounds/632476) by ani_music |
+| `k-stamp.mp3` | الدبوس والنتيجة | [Stamp](https://freesound.org/people/kermite607/sounds/362624) by kermite607 |
+| `k-lid.mp3` | غطاء عين الصقر | [Cardboard box (open close)](https://freesound.org/people/FirediesProductions/sounds/235807) by FirediesProductions |
+| `k-click.mp3` | ضغطة الإصبع | [SFX UI Button Click](https://freesound.org/people/suntemple/sounds/253168) by suntemple |
+| `k-page.mp3` | انكشاف المربعات | [Page Flip](https://freesound.org/people/qubodup/sounds/454707) by qubodup |
+| `k-slide.mp3` | تبديل المشهد | [Sliding Envelope.wav](https://freesound.org/people/MTJohnson/sounds/444431) by MTJohnson |
+| `k-cup.mp3` | نزول السلعة | [Cup set Down](https://freesound.org/people/aldenroth2/sounds/272022) by aldenroth2 |
+| `k-dig.mp3` | دفن اللغم | [Shovel - Sand/Gravel/Snow](https://freesound.org/people/Bricklover/sounds/560957) by Bricklover |

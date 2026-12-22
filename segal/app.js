@@ -91,6 +91,7 @@
         <label class="row-set chk"><span>نظام البطولة: الفائز بكل فقرة ٣ نقاط والثاني ٢ والثالث ١ (والتعادل بمجموع النقاط)</span><input type="checkbox" id="cupChk" ${SET.cup ? 'checked' : ''}></label>
         <label class="row-set chk" ${SET.play === 'teams' ? '' : 'hidden'}><span>القائد يتبدّل كل فقرة</span><input type="checkbox" id="rotChk" ${SET.rotate ? 'checked' : ''}></label>
         <label class="row-set chk" ${SET.play === 'teams' ? '' : 'hidden'}><span>🪙 الحصالة: ${esc(window.FZ_BANK ? FZ_BANK.RULES : '')}</span><input type="checkbox" id="bankChk" ${SET.bank !== false ? 'checked' : ''}></label>
+        <label class="row-set chk"><span>شرح متحرك قصير قبل كل فقرة</span><input type="checkbox" id="demoChk" ${SET.demo !== false ? 'checked' : ''}></label>
         <label class="row-set chk"><span>تحكيم الرسم والوصف بالذكاء الاصطناعي ${AI.ready ? '' : '<small>(يحتاج تفعيل AI Logic في Firebase)</small>'}</span><input type="checkbox" id="aiChk" ${SET.ai && AI.ready ? 'checked' : ''} ${AI.ready ? '' : 'disabled'}></label>
       </section>
 
@@ -175,6 +176,7 @@
     $('#cupChk', b).addEventListener('change', (e) => { SET.cup = e.target.checked; saveSettings(); });
     $('#rotChk', b).addEventListener('change', (e) => { SET.rotate = e.target.checked; saveSettings(); });
     $('#bankChk', b).addEventListener('change', (e) => { SET.bank = e.target.checked; saveSettings(); });
+    $('#demoChk', b).addEventListener('change', (e) => { SET.demo = e.target.checked; saveSettings(); });
     $('#aiChk', b).addEventListener('change', (e) => { SET.ai = e.target.checked; saveSettings(); });
     // أسئلة السرعة من بنك ديوان أو من المقدّم
     if (window.AtharQuiz) window.AtharQuiz.settingsUI($('#quizBox', b), { game: 'fazaa', def: 'diwan', sources: ['diwan', 'host'], labels: { host: { t: 'من المقدّم', s: 'تكتب السؤال وخياراته قبل كل جولة' } } });
@@ -301,6 +303,7 @@
   }
 
   // ---------- المشاركون والفرق ----------
+  const AV = (pid, mood, cls) => (window.FZ_CAST && pid ? FZ_CAST.of(pid, mood, cls) : '');
   const online = (pid) => P[pid] && P[pid].on !== false;
   const teamIds = () => Object.keys(T).sort((a, b) => a - b);
   const membersOf = (tid) => F.members(P, tid).sort((a, b) => (P[a].j || 0) - (P[b].j || 0));
@@ -342,7 +345,7 @@
     if (ind) {
       const ps = unitIds();
       $('#teamsBoard').innerHTML = `<div class="tcol solo-col" style="--tc:#E59A1C"><header><b>المشاركون</b><span>${ar(ps.length)}</span></header>
-        <div class="chips">${ps.map((pid) => `<button class="pchip ${online(pid) ? '' : 'off'}" data-pid="${pid}" style="--tc:${F.pcolor(pid)}">${esc(P[pid].n)}</button>`).join('') || '<span class="empty">بانتظار المشاركين… امسحوا الرمز وادخلوا</span>'}</div></div>`;
+        <div class="chips">${ps.map((pid) => `<button class="pchip ${online(pid) ? '' : 'off'}" data-pid="${pid}" style="--tc:${F.pcolor(pid)}">${AV(pid, online(pid) ? null : 3)}${esc(P[pid].n)}</button>`).join('') || '<span class="empty">بانتظار المشاركين… امسحوا الرمز وادخلوا</span>'}</div></div>`;
       sideScore();
       if (S.ph === 'play') liveAnswers();
       return;
@@ -350,7 +353,7 @@
     $('#teamsBoard').innerHTML = teamIds().map((tid) => {
       const ms = membersOf(tid);
       return `<div class="tcol" style="--tc:${T[tid].c}"><header><b>${esc(T[tid].n)}</b><span>${ar(ms.length)}</span></header>
-        <div class="chips">${ms.map((pid) => `<button class="pchip ${online(pid) ? '' : 'off'} ${T[tid].l === pid ? 'lead' : ''}" data-pid="${pid}">${T[tid].l === pid ? '<i>👑</i>' : ''}${esc(P[pid].n)}</button>`).join('') || '<span class="empty">بانتظار المشاركين…</span>'}</div></div>`;
+        <div class="chips">${ms.map((pid) => `<button class="pchip ${online(pid) ? '' : 'off'} ${T[tid].l === pid ? 'lead' : ''}" data-pid="${pid}">${AV(pid, online(pid) ? null : 3, T[tid].l === pid ? 'ldr' : '')}${esc(P[pid].n)}</button>`).join('') || '<span class="empty">بانتظار المشاركين…</span>'}</div></div>`;
     }).join('');
     sideScore();
     if (S.ph === 'play') liveAnswers();
@@ -358,7 +361,7 @@
   // قائمة مشارك: قائد / نقل / إخراج
   function playerMenu(pid) {
     const p = P[pid]; if (!p) return;
-    $('#pmName').textContent = p.n;
+    $('#pmName').innerHTML = `${AV(pid)} ${esc(p.n)}`;
     const tid = String(p.t);
     $('#pmBody').innerHTML = ind ? '<button class="btn btn-ghost danger" data-a="kick">إخراج من الغرفة</button>' : `<button class="btn tactile" data-a="lead" ${T[tid] && T[tid].l === pid ? 'disabled' : ''}>👑 اجعله قائد ${esc(T[tid] ? T[tid].n : '')}</button>
       <div class="pm-move"><small>انقله إلى:</small>${teamIds().filter((x) => x !== tid).map((x) => `<button class="chip" data-a="move" data-t="${x}" style="--tc:${T[x].c}">${esc(T[x].n)}</button>`).join('')}</div>
@@ -396,7 +399,7 @@
     const st = standings(), max = Math.max(1, ...st.map((x) => x.pts));
     const rows = ind ? st.slice(0, 12) : st;
     $('#sideScore').innerHTML = `<h4>${ind ? 'الترتيب' : 'الفرق'}</h4>${rows.map((x, i) => `<div class="srow" style="--tc:${unitColor(x.t)};--w:${(x.pts / max * 100).toFixed(1)}%">
-      <span class="pos">${ar(i + 1)}</span><span class="nm"><b>${esc(unitName(x.t))}</b>${ind ? '' : `<small>${T[x.t].l && P[T[x.t].l] ? '👑 ' + esc(P[T[x.t].l].n) : 'بلا قائد'}</small>`}</span>
+      <span class="pos">${ar(i + 1)}</span><span class="nm"><b>${ind ? AV(x.t) : ''}${esc(unitName(x.t))}</b>${ind ? '' : `<small>${T[x.t].l && P[T[x.t].l] ? AV(T[x.t].l, null, 'ldr') + esc(P[T[x.t].l].n) : 'بلا قائد'}</small>`}</span>
       <span class="pts">${num(x.pts)}${SET.cup ? `<small>🏅${ar(x.cup)}</small>` : ''}</span><i class="bar"></i></div>`).join('')}${!ind && SET.bank !== false && SCORE.B ? `<p class="side-bank">🪙 باقي في الحصالة <b>${num(SCORE.B)}</b></p>` : ''}`;
   }
   // تطبيق نقاط جولة: pp شخصية، tp للفريق (إن وُجدت) وإلا تُجمع من الأعضاء
@@ -502,16 +505,32 @@
     track($('#gTrack'));
   }
 
+  // بطلا الشرح: قائدان من فريقين (أو مشاركان)، ومن ينقص تكمله شخصية من الساحة
+  let stopDemo = null;
+  function demoCast() {
+    const ids = ind ? F.shuffle(Object.keys(P).filter(online)).slice(0, 2) : F.shuffle(teamIds()).map((t) => T[t].l).filter((pid) => pid && P[pid]).slice(0, 2);
+    const col = (pid) => (ind ? F.pcolor(pid) : T[P[pid].t].c);
+    const list = ids.map((pid) => ({ pid, n: P[pid].n, c: col(pid) }));
+    const sub = F.shuffle(['xxxxxxx002', 'xxxxxxx450', 'xxxxxxx231', 'xxxxxxx630']);
+    while (list.length < 2) { const x = sub.pop(); list.push({ pid: x, n: FZ_CAST.CHARS[+x[7]].n, c: FZ_CAST.COLORS[+x[8]] }); }
+    return { a: list[0], b: list[1] };
+  }
   function renderIntro() {
     const g = gameOf(), q = run.queue[run.gi];
     head(g, `الفقرة ${ar(run.gi + 1)} من ${ar(run.queue.length)} — ${ar(q.rounds)} ${q.rounds > 2 ? 'جولات' : q.rounds === 2 ? 'جولتان' : 'جولة'}`);
     $('#timer').innerHTML = ''; $('#answered').innerHTML = '';
     const roles = ind ? '' : g.mode === 'duel'
-      ? `<div class="roles"><b>الرسّامون:</b> ${Object.keys(run.dw || {}).map((pid) => `<span class="tchip" style="--tc:${T[P[pid].t].c}">✏️ ${esc(P[pid].n)}</span>`).join('') || 'ما فيه أحد متصل'} <button class="chip" id="reDraw">بدّل الرسّامين</button></div>`
+      ? `<div class="roles"><b>الرسّامون:</b> ${Object.keys(run.dw || {}).map((pid) => `<span class="tchip" style="--tc:${T[P[pid].t].c}">${AV(pid)}✏️ ${esc(P[pid].n)}</span>`).join('') || 'ما فيه أحد متصل'} <button class="chip" id="reDraw">بدّل الرسّامين</button></div>`
       : (g.mode === 'team' || (g.mode === 'mines' && mUnit() === 'team'))
-        ? `<div class="roles"><b>القادة:</b> ${teamIds().map((tid) => `<span class="tchip" style="--tc:${T[tid].c}">👑 ${T[tid].l && P[T[tid].l] ? esc(P[T[tid].l].n) : '—'}</span>`).join('')}</div>` : '';
-    $('#stage').innerHTML = `<div class="g-intro" style="--d:0"><div class="booth-sign"><span class="b-ico">${g.ico}</span><h2>${esc(g.name)}</h2>
-      <span class="mode-badge m-${GM.effMode(g, ind)}">${GM.modeLabel(g, ind)}</span></div><p class="how">${esc(GM.howOf(g, ind))}</p>${roles}</div>`;
+        ? `<div class="roles"><b>القادة:</b> ${teamIds().map((tid) => `<span class="tchip" style="--tc:${T[tid].c}">${T[tid].l && P[T[tid].l] ? AV(T[tid].l, null, 'ldr') + esc(P[T[tid].l].n) : '👑 —'}</span>`).join('')}</div>` : '';
+    const gid = run.queue[run.gi].id, dem = window.FZ_DEMO && FZ_DEMO.has(gid) && SET.demo !== false;
+    const badge = `<span class="mode-badge m-${GM.effMode(g, ind)}">${GM.modeLabel(g, ind)}</span>`;
+    // شرح متحرك قصير يلعبه اثنان من الحاضرين، والقواعد كاملة لمن يبيها
+    $('#stage').innerHTML = dem
+      ? `<div class="g-intro has-demo">${badge}<div id="demoBox"></div>${roles}<details class="full-how"><summary>القواعد كاملة</summary><p class="how">${esc(GM.howOf(g, ind))}</p></details></div>`
+      : `<div class="g-intro" style="--d:0"><div class="booth-sign"><span class="b-ico">${g.ico}</span><h2>${esc(g.name)}</h2>${badge}</div><p class="how">${esc(GM.howOf(g, ind))}</p>${roles}</div>`;
+    if (stopDemo) stopDemo();
+    stopDemo = dem ? FZ_DEMO.play($('#demoBox'), Object.assign({ id: gid, ind }, demoCast())) : null;
     const rd = $('#reDraw');
     if (rd) rd.onclick = () => { teamIds().forEach((t) => { run.duel[t] = (run.duel[t] || 0) + 1; }); pickDrawers(); Net.set(path('s/dw'), run.dw); renderIntro(); };
     $('#nextBtn').textContent = 'ابدأ الجولة'; $('#nextBtn').disabled = false;
@@ -523,6 +542,7 @@
 
   // ---------- جولة عادية ----------
   async function startRound(hostQ = null) {
+    if (stopDemo) { stopDemo(); stopDemo = null; }
     const g = gameOf(), id = run.queue[run.gi].id;
     if (g.mode === 'mines') { minesPlace(); return; }
     // أسئلة السرعة من المقدّم: نطلب السؤال أولًا
@@ -582,9 +602,12 @@
     if (S.m === 'team' || S.m === 'duel') {
       $('#whoStrip').innerHTML = teamIds().map((t) => {
         const who = S.m === 'duel' ? Object.keys(S.dw || {}).find((pid) => P[pid] && String(P[pid].t) === t) : T[t].l;
-        return `<span class="tdot ${who && A[who] ? 'done' : ''}" style="--tc:${T[t].c}">${esc(T[t].n)}${who && A[who] ? ' ✓' : ''}</span>`;
+        return `<span class="tdot ${who && A[who] ? 'done' : ''}" style="--tc:${T[t].c}">${who ? AV(who, A[who] ? 0 : 1) : ''}${esc(T[t].n)}${who && A[who] ? ' ✓' : ''}</span>`;
       }).join('');
-    } else $('#whoStrip').innerHTML = '';
+    } else {
+      // فردي: صورة كل متصل، وتنوّر أول ما يرسل
+      $('#whoStrip').innerHTML = exp.slice(0, 16).map((pid) => `<span class="who-av ${got.includes(pid) ? 'done' : ''}" style="--tc:${ind ? F.pcolor(pid) : (T[P[pid].t] || {}).c || '#888'}" title="${esc(P[pid].n)}">${AV(pid, got.includes(pid) ? 0 : 1)}</span>`).join('');
+    }
     if (run.queue[run.gi].id === 'draw') {
       $$('.drawer', $('#stage')).forEach((el, i) => { const pid = Object.keys(S.dw || {})[i]; el.classList.toggle('done', !!(pid && A[pid])); });
     }
@@ -657,7 +680,7 @@
     $('#nextBtn').disabled = false;
   }
   const roundTeamPts = (tp) => (ind
-    ? Object.keys(tp).filter((k) => tp[k] > 0).sort((a, b) => tp[b] - tp[a]).slice(0, 8).map((k) => `<span class="tdot pts" style="--tc:${unitColor(k)}">${esc(unitName(k))} <b>${plus(tp[k])}</b></span>`).join('')
+    ? Object.keys(tp).filter((k) => tp[k] > 0).sort((a, b) => tp[b] - tp[a]).slice(0, 8).map((k) => `<span class="tdot pts" style="--tc:${unitColor(k)}">${AV(k, 0)}${esc(unitName(k))} <b>${plus(tp[k])}</b></span>`).join('')
     : teamIds().map((t) => `<span class="tdot pts" style="--tc:${T[t].c}">${esc(T[t].n)} <b>${plus(tp[t] || 0)}</b></span>`).join(''));
 
   function afterRound() {
@@ -866,13 +889,13 @@
   function boardList(el, st, gp = null) {
     const max = Math.max(1, ...st.map((x) => x.pts));
     el.innerHTML = st.map((x, i) => `<div class="prow ${i === 0 ? 'first' : ''}" style="--tc:${unitColor(x.t)};--w:${(x.pts / max * 100).toFixed(1)}%;--i:${i}">
-      <span class="pos">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : ar(i + 1)}</span><b class="nm">${esc(unitName(x.t))}</b>
+      <span class="pos">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : ar(i + 1)}</span><b class="nm">${ind ? AV(x.t, i === 0 ? 0 : i < 3 ? 1 : null) : ''}${esc(unitName(x.t))}</b>
       <span class="bar"><i></i></span><span class="pts">${num(x.pts)}${gp ? `<small>${plus(gp[x.t] || 0)}</small>` : ''}${SET.cup ? `<em>🏅 ${ar(x.cup)}</em>` : ''}</span></div>`).join('');
   }
   function playersTop(el) {
     if (ind) { el.innerHTML = ''; return; } // في الفردي الترتيب نفسه للأشخاص
     const top = Object.keys(SCORE.P || {}).filter((pid) => P[pid]).sort((a, b) => SCORE.P[b] - SCORE.P[a]).slice(0, 5);
-    el.innerHTML = top.length ? `<h4>نجوم الساحة</h4><ol>${top.map((pid) => `<li><span class="tchip" style="--tc:${T[P[pid].t] ? T[P[pid].t].c : '#888'}">${esc(P[pid].n)}</span><b>${num(SCORE.P[pid])}</b></li>`).join('')}</ol>` : '';
+    el.innerHTML = top.length ? `<h4>نجوم الساحة</h4><ol>${top.map((pid, i) => `<li><span class="tchip" style="--tc:${T[P[pid].t] ? T[P[pid].t].c : '#888'}">${AV(pid, i === 0 ? 0 : null)}${esc(P[pid].n)}</span><b>${num(SCORE.P[pid])}</b></li>`).join('')}</ol>` : '';
   }
   // إحصائيات طريفة للحفل الختامي
   function collectStats(gid, res) {
@@ -902,7 +925,7 @@
     const el = $('#ceremony'); if (!el) return;
     const top = st.filter((x) => x.pts > 0).slice(0, 3);
     const wait = (ms) => new Promise((r) => setTimeout(r, F.reduced && F.reduced() ? 60 : ms));
-    const slot = (x, i) => x ? `<div class="cer-col p${i + 1}" style="--tc:${unitColor(x.t)}"><div class="cer-who"><span class="cer-medal">${['🥇', '🥈', '🥉'][i]}</span><b>${esc(unitName(x.t))}</b><em>${num(x.pts)}</em></div><div class="cer-block"><span>${ar(i + 1)}</span></div></div>` : `<div class="cer-col p${i + 1} empty"></div>`;
+    const slot = (x, i) => x ? `<div class="cer-col p${i + 1}" style="--tc:${unitColor(x.t)}"><div class="cer-who"><span class="cer-avs">${(ind ? [x.t] : membersOf(x.t).slice(0, 4)).map((pid) => AV(pid, i === 0 ? 0 : i === 1 ? 1 : 2)).join('')}</span><span class="cer-medal">${['🥇', '🥈', '🥉'][i]}</span><b>${esc(unitName(x.t))}</b><em>${num(x.pts)}</em></div><div class="cer-block"><span>${ar(i + 1)}</span></div></div>` : `<div class="cer-col p${i + 1} empty"></div>`;
     const cards = statCards();
     el.innerHTML = `<h2 class="cer-title">🎉 الحفل الختامي</h2><div class="cer-stage">${[1, 0, 2].map((i) => slot(top[i], i)).join('')}<div class="cer-spot"></div></div>
       ${cards.length ? `<div class="cer-stats">${cards.map(([e, t, n, v], i) => `<div class="cer-card" style="--d:${i}"><i>${e}</i><small>${t}</small><b>${esc(n)}</b><span>${esc(v)}</span></div>`).join('')}</div>` : ''}`;

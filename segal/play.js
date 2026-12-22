@@ -24,6 +24,24 @@
   const now = () => Date.now() + offset;
   const room = () => me && me.room;
 
+  // ---------- الشخصية ----------
+  const CAST = window.FZ_CAST;
+  let av = store.get('fazaa-av'); if (!CAST.ok(av)) av = CAST.random();
+  function paintPick(mood) {
+    const c = CAST.CHARS[+av[0]];
+    $('#avPick').innerHTML = `<div class="pk-top"><span class="av big">${CAST.svg(av, mood)}</span><div><b>${c.n}</b><small>${c.t}</small><button type="button" class="chip" data-rnd>شخصية عشوائية</button></div></div>
+      <div class="pk-row" role="group" aria-label="الشخصية">${CAST.CHARS.map((x, i) => `<button type="button" class="pk-ch" data-i="0" data-v="${i}" aria-label="${x.n}" aria-pressed="${+av[0] === i}"><span class="av">${CAST.svg(i + av.slice(1))}</span></button>`).join('')}</div>
+      <div class="pk-row cols" role="group" aria-label="اللون">${CAST.COLORS.map((x, i) => `<button type="button" class="pk-col" data-i="1" data-v="${i}" style="--c:${x}" aria-label="${CAST.COLOR_NAMES[i]}" aria-pressed="${+av[1] === i}"></button>`).join('')}</div>
+      <div class="pk-row" role="group" aria-label="التعبير">${CAST.FACES.map((x, i) => `<button type="button" class="chip pk-fc ${+av[2] === i ? 'on' : ''}" data-i="2" data-v="${i}" aria-pressed="${+av[2] === i}">${x}</button>`).join('')}</div>`;
+  }
+  $('#avPick').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.rnd != null) av = CAST.random();
+    else { const a = av.split(''); a[+b.dataset.i] = b.dataset.v; av = a.join(''); }
+    store.set('fazaa-av', av); paintPick(); FX.pop(520);
+  });
+  paintPick();
+
   // ---------- الدخول ----------
   const qs = new URLSearchParams(location.search);
   if (qs.get('r')) $('#codeIn').value = ar(qs.get('r'));
@@ -38,11 +56,12 @@
     err.hidden = true;
     if (code.length !== 5) { err.textContent = 'الرمز ٥ أرقام'; err.hidden = false; return; }
     if (!name) { err.textContent = 'اكتب اسمك'; err.hidden = false; return; }
-    const btn = $('button', e.currentTarget); btn.disabled = true;
+    const btn = $('.btn-gold', e.currentTarget); btn.disabled = true;
     try {
       const s = await Net.get(code + '/s');
       if (!s) { err.textContent = 'ما لقينا غرفة بهذا الرمز'; err.hidden = false; return; }
-      const pid = me && me.room === code && me.pid ? me.pid : F.uid(10);
+      // الشخصية محفوظة في معرّف المشارك، فمن رجع لنفس الغرفة ترجع له شخصيته
+      const pid = me && me.room === code && me.pid ? me.pid : CAST.pid(av);
       me = { room: code, pid, name };
       meStore.put(ME_KEY, me);
       const ex = await Net.get(`${code}/p/${pid}`);
@@ -175,15 +194,15 @@
   function render(force) {
     if (!S || !P[me.pid]) return;
     const m = whoAmI();
-    $('#meName').textContent = me.name;
+    $('#meName').innerHTML = CAST.of(me.pid) + esc(me.name);
     $('#meRoom').innerHTML = m.ind ? `غرفة ${ar(me.room)}` : `<span class="tchip mini" style="--tc:${m.color}">${esc(m.teamName)}</span>${m.isLeader ? ' 👑 القائد' : ''}`;
     const key = [S.ph, S.r, S.sub, S.g, m.isLeader, m.leader, m.team, S.cur, (S.dw && S.dw[me.pid]) ? 1 : 0, S.ph === 'play' && S.g === 'mines' ? S.d : '', mineAns != null ? 1 : 0].join('|');
     if (!force && key === rendered) return;
     rendered = key;
     clearInterval(timer);
     if (S.ph !== 'reveal' && window.FZ_BANK) FZ_BANK.close();
-    if (S.ph === 'lobby' && m.ind) return waitView(`<div class="w-ico">⏳</div><h2>أهلًا ${esc(me.name)}</h2><p><span class="tchip" style="--tc:${m.color}">👤 تلعب لنفسك</span></p><p class="muted">انتظر المقدّم يبدأ السِّجال…</p>`);
-    if (S.ph === 'lobby') return waitView(`<div class="w-ico">⏳</div><h2>أهلًا ${esc(me.name)}</h2><p>أنت في فريق <span class="tchip" style="--tc:${m.color}">${esc(m.teamName)}</span>${m.isLeader ? '<br><b class="lead-badge">👑 أنت قائد الفريق</b>' : ''}</p><p class="muted">انتظر المقدّم يبدأ السِجَال…</p><button class="btn btn-ghost" id="chgTeam">غيّر فريقي</button>`, () => { $('#chgTeam').onclick = () => { watchers.forEach((w) => w()); watchers = []; teamScreen(true); }; });
+    if (S.ph === 'lobby' && m.ind) return waitView(`${CAST.of(me.pid, null, 'big')}<h2>أهلًا ${esc(me.name)}</h2><p><span class="tchip" style="--tc:${m.color}">👤 تلعب لنفسك</span></p><p class="muted">انتظر المقدّم يبدأ السِّجال…</p>`);
+    if (S.ph === 'lobby') return waitView(`${CAST.of(me.pid, null, 'big')}<h2>أهلًا ${esc(me.name)}</h2><p>أنت في فريق <span class="tchip" style="--tc:${m.color}">${esc(m.teamName)}</span>${m.isLeader ? '<br><b class="lead-badge">👑 أنت قائد الفريق</b>' : ''}</p><p class="muted">انتظر المقدّم يبدأ السِجَال…</p><button class="btn btn-ghost" id="chgTeam">غيّر فريقي</button>`, () => { $('#chgTeam').onclick = () => { watchers.forEach((w) => w()); watchers = []; teamScreen(true); }; });
     if (S.ph === 'intro') return introView(m);
     if (S.ph === 'board') return boardView(m);
     if (S.ph === 'end') return endView(m);
@@ -207,7 +226,7 @@
   function introView(m) {
     const g = G[S.g]; if (!g) return;
     waitView(`<div class="booth-sign small"><span class="b-ico">${g.ico}</span><h2>${esc(g.name)}</h2><span class="mode-badge m-${GM.effMode(g, m.ind)}">${GM.modeLabel(g, m.ind)}</span></div>
-      <p class="how">${esc(GM.howOf(g, m.ind))}</p><p>${roleLine(g, m)}</p><p class="muted">الفقرة ${ar((S.gi || 0) + 1)} من ${ar(S.gn || 1)}</p>`);
+      ${window.FZ_DEMO && FZ_DEMO.has(S.g) ? FZ_DEMO.sumHtml(S.g, m.ind) + '<p class="muted">الشرح على شاشة العرض 📺</p>' : `<p class="how">${esc(GM.howOf(g, m.ind))}</p>`}<p>${roleLine(g, m)}</p><p class="muted">الفقرة ${ar((S.gi || 0) + 1)} من ${ar(S.gn || 1)}</p>`);
     FX.swoosh();
   }
   function bar(g, m) {
