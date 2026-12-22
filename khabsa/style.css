@@ -133,6 +133,12 @@ summary{min-height:44px;cursor:pointer}details ul{margin:0;padding-inline-start:
 .pod>div{width:46%;max-width:240px;height:100%}
 .conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
 .conf i{position:absolute;top:-30px;width:16px;height:22px;animation:fall linear forwards}
+/* زر الفعل: على يمين الملعب، والعصا بأي مكان */
+.act{position:absolute;z-index:4;right:10px;bottom:10px;width:clamp(78px,23%,104px);aspect-ratio:1;padding:4px;display:grid;justify-items:center;align-content:center;background:var(--yel);color:var(--ink);border:4px solid var(--ink);border-radius:26px;box-shadow:0 7px 0 var(--ink);font:400 21px/1.05 Lalezar,Tahoma,sans-serif;touch-action:none;overflow:hidden}
+.act svg{width:52%;height:auto;fill:none;stroke:currentColor;stroke-width:5.500;stroke-linecap:round;stroke-linejoin:round}
+.act i{position:absolute;inset:auto 0 0;height:calc(var(--k,0)*100%);background:rgba(43,33,24,.34);pointer-events:none}
+.act.dn{transform:translateY(5px);box-shadow:0 2px 0 var(--ink)}.act.cold{background:#D9C48C}.act.blue{background:#8AD3F0}.act.red{background:#F0705A}
+body.tv .act{display:none}
 /* الشرح */
 .steps{display:flex;gap:8px}
 .steps span{flex:1;height:8px;background:var(--deep)}.steps .on{background:var(--red)}
@@ -209,3 +215,10 @@ body.tv .scene{max-height:50dvh}
 .pick.p2 .cast,.pick.p3 .cast{overflow:hidden}
 a.lnk{display:inline-grid;place-items:center}
 @view-transition{navigation:auto}
+/* أوضاع اللعب واختيار ملعب القولف */
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.modes button{border:3px solid var(--ink);background:var(--cream);color:var(--ink);padding:2px 2px 5px;font:400 18px/1.2 Lalezar,Tahoma,sans-serif}.modes [aria-pressed=true]{background:var(--yel);box-shadow:3px 4px 0 var(--sh)}.modes svg{display:block;height:46px;margin:2px auto 0;stroke:var(--ink);stroke-width:3.500;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.maps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:56dvh;overflow-y:auto;padding:2px}.maps button{border:3px solid var(--ink);background:#fff;color:var(--ink);padding:4px 4px 6px;font-size:14px;line-height:1.3;display:grid;align-content:start;gap:4px}.maps [aria-pressed=true]{background:var(--yel)}.maps svg{display:block;width:100%;height:auto;border:2px solid var(--ink)}.maps button:first-child{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:8px 12px}.maps b{font:400 20px/1.2 Lalezar,Tahoma,sans-serif}
+/* العوالم الكبيرة: ملء الشاشة والشريط فوقها */
+body.bigw #app{zoom:1!important;max-width:none}body.bigw .in>*{animation:none}body.bigw #app>.game{position:static;display:block}body.bigw #app>.dots{display:none}body.bigw #fld{position:fixed;inset:0;width:auto;margin:0;z-index:0}body.bigw .top,body.bigw .time{position:relative;z-index:6;width:100%;max-width:560px;align-self:center}body.bigw .time{pointer-events:none}body.bigw .time b{color:var(--cream);text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink)}
+body.tv.bigw[data-t=play] #app{display:flex}body.tv.bigw .top,body.tv.bigw .time{max-width:760px}
+.opts{display:flex;gap:8px}.opts .gbtn{flex:1;min-width:0;flex-direction:column;align-items:stretch;justify-content:center;gap:0;min-height:56px;padding:3px 10px 5px}.opts span{font-size:14px;line-height:1.3}.opts b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -43,20 +43,39 @@
   }
   const ask = (t, sub, yes, no, fn) => sheet(`<h2>${t}</h2><p>${sub}</p><button class="btn red" data-yes>${yes}</button><button class="btn" data-no>${no}</button>`, (s, close) => { $('[data-yes]', s).onclick = () => { close(); fn(); }; });
   function paint(theme, html, anim = true) {
-    wipe(); document.body.dataset.t = theme; app.innerHTML = html; app.className = '';
+    wipe(); document.body.dataset.t = theme; document.body.classList.toggle('bigw', !!(theme === 'play' && A && A.s && A.s.ph === 'play' && Core.game(A.s).world)); app.innerHTML = html; app.className = '';
     if (anim) { void app.offsetWidth; app.className = 'in'; }
     const m = $('meta[name=theme-color]'); if (m) m.content = { last: '#17352B' }[theme] || '#86D160';
   }
 
   /* ---------- الشرح المتحرك: كل لعبة تأتي بشرحها (demo) وقواعدها (RULES) ---------- */
   const PTS = '<li>النقاط كل جولة: 5 ثم 3 ثم 2، والبقية 1</li><li>قبل الأخيرة نلمّ الشمل، والأخيرة نقاطها مضاعفة</li>';
-  const games = () => Object.values(Core.list);
+  const games = () => Object.values(Core.list).filter((g) => !g.world), worlds = () => Object.values(Core.list).filter((g) => g.world), listOf = (l) => l.map((g) => g.id).join(',');
+  // ثلاثة أوضاع: الألعاب السريعة، وكل لعبة كبيرة لحالها
+  const modeOf = (gs) => { const g = Core.list[Core.names(gs)[0]]; return g && g.world ? g.id : 'quick'; }, ROUNDS = { quick: [3, 5, 10], w: [2, 3, 5] };
+  const ART = {
+    quick: '<path d="M8 30h40v24H8z" fill="#D9A566"/><path d="M20 54V42a8 8 0 0 1 16 0v12z" fill="#4A3020"/><path d="M70 54V14l18 7-18 8" fill="#E8593F"/><circle cx="60" cy="48" r="7" fill="#fff"/>',
+    habsha: '<ellipse cx="48" cy="38" rx="27" ry="18" fill="#FFFBF0"/><path d="M36 54v5M60 54v5"/><ellipse cx="74" cy="32" rx="11" ry="12" fill="#4A3A30"/><circle cx="72" cy="31" r="2.6" fill="#fff" stroke="none"/><circle cx="79" cy="31" r="2.6" fill="#fff" stroke="none"/><path d="M61 20q13-12 27 0l4 3H60z" fill="#3E6FB8"/><path d="M8 58q3-22-2-30M16 58q0-18 4-26" stroke="#D9A93A" stroke-width="5"/>',
+    thalj: '<circle cx="34" cy="36" r="14" fill="#2F8FE0"/><path d="M27 33l4 4M31 33l-4 4M38 33l4 4M42 33l-4 4M30 44q4-3 8 0"/><path d="M14 14h40v44H14z" fill="#A9E6FF" fill-opacity=".55"/><path d="M20 24l8-6"/><circle cx="76" cy="40" r="14" fill="#4DB2E3"/><circle cx="72" cy="38" r="1.6"/><circle cx="80" cy="38" r="1.6"/><path d="M71 44q5 5 10 0M76 26q-6-8 0-16 6 8 0 16z" fill="#8AD3F0"/>' };
+  const modes = (m) => `<div class="modes" role="group" aria-label="نوع اللعب">${[['quick', 'ألعاب سريعة'], ...worlds().map((g) => [g.id, g.name])].map(([k, n]) => `<button data-mode="${k}" aria-pressed="${m === k}"><svg viewBox="0 0 96 66" aria-hidden="true">${ART[k]}</svg>${n}</button>`).join('')}</div>`;
+  // ملاعب القولف: رقم يجمع المختار منها، وصفر = منوّع
+  const bits = (m) => Golf.HOLES.map((_, i) => i).filter((i) => Math.floor(m / 2 ** i) % 2), withMaps = (l, m) => l.map((i) => (i === 'golf' && m ? 'golf.' + m.toString(36) : i)).join(',');
+  const mapName = (m) => { const b = bits(m); return !b.length ? 'منوّع' : b.length === 1 ? Golf.HOLES[b[0]].n : `${b.length} ملاعب`; };
+  const optRow = (t, map) => `<div class="opts"><button class="gbtn" id="og"><span>الألعاب</span><b>${t}</b></button>${map ? `<button class="gbtn" id="mp"><span>اختر الملعب</span><b>${map}</b></button>` : ''}</div>`;
+  function pickMaps(m, done) {
+    let l = bits(m); const all = Golf.HOLES.map((h, i) => i).sort((a, b) => (Golf.HOLES[b].th ? 1 : 0) - (Golf.HOLES[a].th ? 1 : 0) || a - b);
+    sheet(`<h2>اختر الملعب</h2><p class="sm">اختر ملعبًا أو أكثر، ونلعبها بالترتيب عشوائيًا</p><div class="maps"><button data-m="-1"><b>منوّع</b><small>معالم السعودية أولًا</small></button>${all.map((i) => `<button data-m="${i}">${World.mini(Golf.build(Golf.HOLES[i], 'mini'))}<span>${Golf.HOLES[i].n}</span></button>`).join('')}</div><button class="btn s" data-ok>تم</button>`, (s, close) => {
+      const draw = () => s.querySelectorAll('[data-m]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.m < 0 ? !l.length : l.includes(+b.dataset.m))); draw();
+      s.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => { Snd.play('stick', .7); const i = +b.dataset.m; l = i < 0 ? [] : l.includes(i) ? l.filter((y) => y !== i) : l.concat(i); draw(); }; });
+      $('[data-ok]', s).onclick = () => { close(); done(l.reduce((a, i) => a + 2 ** i, 0)); };
+    });
+  }
   const howto = () => {
-    const gs = games(); let g = gs[0];
+    const gs = [...worlds(), ...games()]; let g = Core.list[key.split('|')[0] === 'L' && A && A.s.gs.split(',').length === 1 ? A.s.g : 'golf'];
     sheet(`${gs.length > 1 ? `<div class="chips row1">${gs.map((x) => `<button data-g="${x.id}">${x.name}</button>`).join('')}</div>` : ''}<div id="hd" class="col"></div><details><summary>القواعد كاملة</summary><ul id="ru"></ul></details><div class="row"><button class="btn s grow" data-no>فهمت</button><button class="btn s crm" id="re">أعد الشرح</button></div>`, (s) => {
       const go = () => { const run = Symbol(), hd = $('#hd', s); s._r = run; if (g.ui.stop) g.ui.stop(); s.querySelectorAll('[data-g]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.g === g.id)); $('#ru', s).innerHTML = g.RULES.map((t) => `<li>${t}</li>`).join('') + PTS; g.demo(hd, '02', (ms, f) => setTimeout(() => { if (s._r === run && hd.isConnected) f(); }, ms), '61'); };
       go(); $('#re', s).onclick = go; s.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => { g = Core.list[b.dataset.g]; go(); }; });
-    }, () => games().forEach((x) => x.ui.stop && x.ui.stop()));
+    }, () => Object.values(Core.list).forEach((x) => x.ui.stop && x.ui.stop()));
   };
 
   // اختيار الألعاب: many = أكثر من لعبة. sel معرّفات مختارة، done(القائمة)
@@ -78,7 +97,7 @@
     paint('home', `<div class="top"><button class="btn crm s" id="how">كيف نلعب؟</button>${up ? `<a class="lnk up" href="${up}">ألعاب أثَر</a>` : ''}${mute()}</div>
       <div class="sign" role="heading" aria-level="1">خبصة</div>
       ${World.hero()}
-      <p class="c lead">${Net.ready ? 'ألعاب سريعة لكم كلكم، من جوالاتكم' : `${games().length} لعبة سريعة ضد لاعبين آليين`}</p>
+      <p class="c lead">${Net.ready ? `${games().length} لعبة سريعة، وحبشة، وثلج مويه` : 'العب ضد لاعبين آليين'}</p>
       <div class="col push">${seat ? `<button class="btn red" id="ret">ارجع لغرفة ${toAr(seat)}</button>` : ''}
       ${Net.ready ? '' : '<button class="btn" id="solo">يلا نلعب</button><button class="lnk" id="mk" style="align-self:center">اللعب مع أصحابك بالجوالات: قريبًا</button>'}
       ${!Net.ready ? '' : `<button class="btn" id="mk">سوّ غرفة</button>
@@ -98,12 +117,12 @@
     paint('home', `<div class="top"><button class="ic" id="bk" aria-label="رجوع">${I.back}</button>${code ? `<span class="tag">غرفة ${toAr(code)}</span>` : ''}${mute()}</div>
       <h1>من أنت؟</h1><div class="hero" id="hr"></div>
       <label>اسمك<input id="nm" maxlength="12" autocomplete="off" placeholder="12 حرفًا كحد أعلى" value="${esc(prof.n)}"></label>
+      ${mode === 'solo' ? '<div id="gm" class="col"></div>' : ''}
       <div class="tabs" role="tablist">${['الشكل', 'اللون', 'الوجه', 'الرأس'].map((t, i) => `<button role="tab" data-t="${i}">${t}</button>`).join('')}</div>
       <div id="pk"></div>
-      ${mode === 'solo' ? '<button class="gbtn" id="og"><span>اللعبة</span><b></b></button>' : ''}
       <button class="btn push" id="ok">${{ make: 'سوّ الغرفة', join: 'ادخل', solo: 'نبدأ' }[mode]}</button>`);
-    let one = Core.list[q.get('only')] ? q.get('only') : '';
-    if ($('#og')) { const m = () => { $('#og b').textContent = one ? Core.list[one].name : `كل الألعاب (${games().length})`; }; m(); $('#og').onclick = () => pickGames(one ? [one] : [], false, (l) => { one = l[0] || ''; m(); }); }
+    let one = Core.list[q.get('only')] ? q.get('only') : '', gm = one && Core.list[one].world ? one : 'quick', maps = 0; if (gm !== 'quick') one = '';
+    const opts = () => { const b = $('#gm'); if (!b) return; b.innerHTML = `${modes(gm)}${gm === 'quick' ? optRow(one ? Core.list[one].name : `الكل (${games().length})`, (!one || one === 'golf') && mapName(maps)) : ''}`; b.querySelectorAll('[data-mode]').forEach((x) => { x.onclick = () => { gm = x.dataset.mode; Snd.play('tap2'); opts(); }; }); if ($('#og')) $('#og').onclick = () => pickGames(one ? [one] : [], false, (l) => { one = l[0] || ''; opts(); }); if ($('#mp')) $('#mp').onclick = () => pickMaps(maps, (m) => { maps = m; if (m && !one) one = 'golf'; opts(); }); }; opts();
     let tab = 0; const set = (i, v) => prof.av.slice(0, i) + v + prof.av.slice(i + 1), names = [Cast.COL.map((_, i) => `شكل ${i + 1}`), Cast.COL.map((_, i) => `لون ${i + 1}`), Cast.MARKS, Cast.HATS];
     const draw = () => {
       $('#hr').innerHTML = Cast.svg(prof.av, 'happy');
@@ -119,7 +138,7 @@
       if (!n) { $('#nm').focus(); return toast('اكتب اسمك أول'); }
       if (Names.bad(n)) { $('#nm').focus(); return toast('اختر اسمًا غيره يا غالي'); }
       prof.n = n; store.set('name', n); store.set('av', prof.av);
-      if (mode === 'solo') return solo(one);
+      if (mode === 'solo') return solo(gm === 'quick' ? one : gm, maps);
       const b = $('#ok'); b.disabled = true; b.textContent = 'لحظة…';
       const slow = setTimeout(() => toast('الاتصال بطيء، ننتظر…'), 6000);
       try { mode === 'make' ? await make() : await join(code); } catch (e) { console.warn(e); toast(e.say || 'ما قدرنا نتصل. جرّب مرة ثانية'); if (b.isConnected) { b.disabled = false; b.textContent = 'جرّب ثانية'; } }
@@ -135,7 +154,7 @@
     const net = cloud(); let k;
     for (let i = 0; i < 6; i++) { k = newKey(); const at = await net.get(k + '/s/at'); if (!at) break; if (at < Date.now() - OLD) { await net.remove(k); break; } k = null; }
     if (!k) throw oops('جرّب مرة ثانية');
-    const s = Core.lobby(ME, 5, 0, rnd(10), games().map((g) => g.id).join(',')); s.t0 = s.at = net.TS;
+    const s = Core.lobby(ME, 5, 0, rnd(10), listOf(games())); s.t0 = s.at = net.TS;
     await net.set(k + '/s', s); await sit(net, k, null);
   }
   async function join(k) {
@@ -155,11 +174,11 @@
     try { const net = cloud(), s = await net.get(k + '/s'), p = await net.get(`${k}/p/${ME}`); if (!s || !p || s.at < Date.now() - OLD) throw oops('الغرفة انتهت'); await net.presence(`${k}/p/${ME}/on`); open(net, k, ME); }
     catch (e) { store.set('seat', null); toast(e.say || 'ما قدرنا نرجعك'); home(); }
   }
-  function solo(one) {
-    const net = Net.memory(), k = 'solo', s = Core.lobby(ME, one ? 3 : 5, Date.now(), rnd(10), one || games().map((g) => g.id).join(',')), p = {};
+  function solo(one, maps) {
+    const net = Net.memory(), k = 'solo', s = Core.lobby(ME, one ? 3 : 5, Date.now(), rnd(10), withMaps(one ? [one] : games().map((g) => g.id), maps)), p = {};
     const used = [prof.av[0]], pool = Core.shuffle([0, 1, 2, 3, 4, 5, 6, 7], Math.random).filter((x) => !used.includes('' + x));
     p[ME] = { n: prof.n, av: prof.av, j: 1, on: true };
-    ['طرد', 'شريط', 'بكرة'].forEach((n, i) => { p['bot0000' + i] = { n, av: '' + pool[i] + ((+prof.av[1] + 2 * i + 1) % 8) + (Math.random() * 8 | 0) + [3, 4, 2][i], j: 2 + i, on: true, b: true }; });
+    ['طرد', 'شريط', 'بكرة', 'كرتونة', 'ملصق'].slice(0, one && Core.list[one].world ? 5 : 3).forEach((n, i) => { p['bot0000' + i] = { n, av: '' + pool[i] + ((+prof.av[1] + 2 * i + 1) % 8) + (Math.random() * 8 | 0) + [3, 4, 2, 1, 0][i], j: 2 + i, on: true, b: true }; });
     net.set(k + '/s', Core.start(s, p, Date.now(), true)); net.set(k + '/p', p); open(net, k, ME);
   }
   function open(net, k, me) {
@@ -241,22 +260,25 @@
 
   const S = {
     lobby() {
-      const ids = Core.ids(A.p), b = isBoss(), url = `${location.origin}${location.pathname}?g=${A.k}`, n = Core.online(A.p).length;
+      const ids = Core.ids(A.p), b = isBoss(), url = `${location.origin}${location.pathname}?g=${A.k}`, n = Core.online(A.p).length, GL = Core.names(A.s.gs), opts2 = modeOf(A.s.gs) !== 'quick' ? '' : optRow(GL.length === games().length ? `الكل (${GL.length})` : GL.length === 1 ? Core.game(A.s).name : `${GL.length} من ${games().length}`, GL.includes('golf') && mapName(Core.opt(A.s, 'golf')));
       const Q = qrcode(0, 'M'); Q.addData(url); Q.make();
       paint('home', `<div class="top"><button class="ic" data-quit aria-label="اطلع">${I.x}</button><h2>${A.tv ? 'ادخلوا من جوالاتكم' : 'غرفة الانتظار'}</h2>${mute()}</div>
         <div class="ticket"><div class="col"><span>رمز الغرفة</span><div class="code" aria-label="${toAr(A.k)}">${[...toAr(A.k)].map((c) => `<b>${c}</b>`).join('')}</div></div><div class="qr">${Q.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}</div></div>
         ${A.tv ? '' : `<div class="row"><button class="btn s crm grow" id="cp">انسخ الرابط</button>${navigator.share ? '<button class="btn s crm grow" id="sh">أرسله</button>' : ''}<button class="btn s crm grow" id="tv">شاشة العرض</button></div>`}
+        ${b ? modes(modeOf(A.s.gs)) + opts2 : ''}
         <div class="seats">${[...Array(MAX)].map((_, i) => { const id = ids[i]; if (!id) return '<div class="seat no">فاضي</div>'; const t = b && id !== A.me; return `<${t ? 'button' : 'div'} class="seat ${A.p[id].on ? '' : 'off'}" ${t ? `data-kick="${id}" aria-label="أخرج ${esc(A.p[id].n)}"` : ''}>${id === boss() ? '<i>القائد</i>' : id === A.me ? '<i>أنت</i>' : A.p[id].b ? '<i>آلي</i>' : ''}${Cast.svg(A.p[id].av, A.p[id].on ? 'happy' : 'sleep')}<span class="nm">${nm(id)}</span></${t ? 'button' : 'div'}>`; }).join('')}</div>
-        ${b ? `<div class="row"><div class="seg" role="group" aria-label="عدد الجولات">${[3, 5, 10].map((r) => `<button data-r="${r}" aria-pressed="${A.s.R === r}" aria-label="${r} جولات">${r}</button>`).join('')}</div><span>جولات</span><button class="btn s crm grow" id="bot" ${ids.length >= MAX ? 'disabled' : ''}>+ لاعب آلي</button></div>
-          <button class="gbtn" id="og"><span>الألعاب</span><b>${A.s.gs.split(',').length === games().length ? `الكل (${games().length})` : A.s.gs.split(',').length === 1 ? Core.game(A.s).name : `${A.s.gs.split(',').length} من ${games().length}`}</b></button>
-          <button class="btn push" id="st" ${n < 2 ? 'disabled' : ''}>${n < 2 ? 'باقي لاعب واحد' : 'توكلنا على الله، نبدأ'}</button>` : `<p class="c push">${boss() ? `ننتظر ${nm(boss())} يبدأ` : 'ننتظر القائد'}</p>`}`, key.split('|')[0] !== 'L');
+        ${b ? `<div class="row"><div class="seg" role="group" aria-label="عدد الجولات">${(modeOf(A.s.gs) === 'quick' ? ROUNDS.quick : ROUNDS.w).map((r) => `<button data-r="${r}" aria-pressed="${A.s.R === r}" aria-label="${r} جولات">${r}</button>`).join('')}</div><span>جولات</span><button class="btn s crm grow" id="bot" ${ids.length >= MAX ? 'disabled' : ''}>+ لاعب آلي</button></div>
+          <button class="btn push" id="st" ${n < 2 ? 'disabled' : ''}>${n < 2 ? 'باقي لاعب واحد' : 'توكلنا على الله، نبدأ'}</button>` : `<p class="c push">${modeOf(A.s.gs) === 'quick' ? '' : `نلعب «${Core.game(A.s).name}». `}${boss() ? `ننتظر ${nm(boss())} يبدأ` : 'ننتظر القائد'}</p>`}`, key.split('|')[0] !== 'L');
       const copy = (t, m) => navigator.clipboard.writeText(t).then(() => toast(m)).catch(() => sheet(`<h2>انسخ الرابط</h2><input readonly dir="ltr" value="${esc(t)}"><button class="btn" data-no>تم</button>`, (s) => $('input', s).select()));
       if ($('#cp')) $('#cp').onclick = () => copy(url, 'نسخناه، أرسله لهم');
       if ($('#sh')) $('#sh').onclick = () => navigator.share({ title: 'خبصة', text: `تعال العب خبصة، الرمز ${toAr(A.k)}`, url }).catch(() => {});
       if ($('#tv')) $('#tv').onclick = () => copy(url + '&tv=1', 'افتح الرابط على الشاشة الكبيرة');
       if (!b) return;
       app.querySelectorAll('[data-r]').forEach((x) => { x.onclick = () => { Snd.play('tap2'); move((c) => bump(c, { R: +x.dataset.r })); }; });
-      $('#og').onclick = () => pickGames(A.s.gs.split(','), true, (l) => A && A.s.ph === 'lobby' && move((c) => bump(c, { gs: l.join(','), g: l[0] })));
+      const setGs = (l, m, R) => A && A.s.ph === 'lobby' && move((c) => bump(c, { gs: withMaps(l, m), g: l[0], R: R || c.R })), mk = Core.opt(A.s, 'golf');
+      app.querySelectorAll('[data-mode]').forEach((x) => { x.onclick = () => { const k = x.dataset.mode; if (k === modeOf(A.s.gs)) return; Snd.play('tap2'); k === 'quick' ? setGs(games().map((g) => g.id), 0, 5) : setGs([k], 0, 3); }; });
+      if ($('#og')) $('#og').onclick = () => pickGames(GL, true, (l) => setGs(l, mk));
+      if ($('#mp')) $('#mp').onclick = () => pickMaps(mk, (m) => setGs(m ? ['golf', ...GL.filter((i) => i !== 'golf')] : GL, m));
       app.querySelectorAll('[data-kick]').forEach((x) => { x.onclick = () => { const id = x.dataset.kick, bt = A.p[id].b, go = async () => { if (!A) return; if (!bt) await A.net.set(`${A.k}/x/${id}`, true); A.net.remove(`${A.k}/p/${id}`); }; bt ? go() : ask(`نطلّع ${nm(id)}؟`, 'ما يقدر يرجع لهالغرفة من نفس الجهاز.', 'إيه، طلّعه', 'لا، خلّه', go); }; });
       $('#bot').onclick = () => { const free = (at) => '' + (Core.shuffle([0, 1, 2, 3, 4, 5, 6, 7], Math.random).find((v, k) => k === 7 || !ids.some((i) => A.p[i].av[at] === '' + v))), have = ids.map((i) => A.p[i].n), n = ['طرد', 'شريط', 'بكرة', 'كرتونة', 'ملصق', 'مقص', 'صمغ', 'خيط', 'طابع'].find((x) => !have.includes(x)); if (n) A.net.set(`${A.k}/p/b${rnd(7)}`, { n, av: free(0) + free(1) + (Math.random() * 8 | 0) + (Math.random() * 5 | 0), j: A.net.TS, on: true, b: true }); };
       $('#st').onclick = () => { Snd.play('tape'); move((c) => Core.start(Object.assign({}, c, { host: A.me }), A.p, 0, false)); };

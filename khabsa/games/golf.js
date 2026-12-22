@@ -36,9 +36,9 @@
       L.mover.forEach((m, i) => { const p = G.moverAt(m, T); mv[i].setAttribute('transform', `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})`); });
       L.fan.forEach((f, i) => { const on = G.fanOn(f, T); wind[i].classList.toggle('on', on); spin += on ? dt * 900 : dt * 60; blades[i].setAttribute('transform', `rotate(${(Math.floor(spin / 30) * 30) % 360})`); });
       const S = scale * dpr; x.setTransform(S, 0, 0, S, 0, 0); x.clearRect(0, 0, 360, 480); x2.setTransform(S, 0, 0, S, 0, 0); x2.clearRect(0, 0, 360, 480);
-      list.forEach((p) => { const b = p.b; if (p.me || b.off || b.in || b.tun) return; if (p.id === turn) ring(b, ts); face(x, b, p, 7.6);
+      list.forEach((p) => { const b = p.b; if (p.me || b.off || b.in || b.tun) return; if (p.id === turn) ring(b, ts); face(x, b, p, 7.6 / L.g);
         if (Math.hypot(b.x - L.tee[0], b.y - L.tee[1]) > 22) { x2.font = '700 11px Marhey,Tahoma,sans-serif'; x2.textAlign = 'center'; x2.lineWidth = 3.5; x2.strokeStyle = '#FFF6E3'; x2.lineJoin = 'round'; x2.fillStyle = INK; { const u = Cast.part(p.av, 3) ? 17 : 12; x2.strokeText(p.name, b.x, b.y - u); x2.fillText(p.name, b.x, b.y - u); } } });
-      if (mine && !mine.off) { if (!mine.in && !mine.tun) face(x, mine, mine.p, 9.4);
+      if (mine && !mine.off) { if (!mine.in && !mine.tun) face(x, mine, mine.p, 9.4 / Math.sqrt(L.g));
         if (ready && !aim) ring(mine, ts);
         if (aim && aim.pow) drawAim(mine, aim); }
       bits = bits.filter((q) => (q.t += dt) < q.l); bits.forEach((q) => { q.vy += 160 * dt; q.x += q.vx * dt; q.y += q.vy * dt; x2.save(); x2.translate(q.x, q.y); x2.rotate(q.r + Math.floor(q.t * 12)); x2.globalAlpha = Math.min(1, (q.l - q.t) * 5); x2.fillStyle = q.c; x2.fillRect(-q.s / 2, -q.s / 2, q.s, q.s * 1.3); x2.restore(); });
@@ -86,7 +86,7 @@
       if (turn && E.balls[turn].off) G.place(E, turn);
       const mine = E.balls[o.me] || null, ready = !!(turn && turn === o.me && o.shoot && o.can() && (G.quiet(mine) || E.k > E.ready + 90)); if (aim && !ready && aim.id !== -1) aim = null;
       list.forEach((p) => { const i = o.info(p.id); p.col = i.col; p.name = i.name; p.av = i.av; p.done = E.n[p.id] >= E.max; }); if (mine) mine.p = list.find((p) => p.me);
-      D.draw({ T: E.k, list, mine, aim, ready, dt, ts, turn, last: settled ? null : E.last });
+      D.draw({ T: E.k, list, mine, aim, ready, dt, ts, turn, last: settled ? null : E.last, first: E.last });
       if (o.hud) o.hud(E, turn, settled);
     }
     // السحب من أي مكان في الملعب، والإفلات يضرب عكس اتجاه السحب
@@ -108,7 +108,6 @@
 
   const plays = (c) => c.me && Core.actOf(c.s).includes(c.me);
   const LIGHT = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]flat=1/.test(location.search); // للاختبار المحلي فقط
-  const FLAT_ROUNDS = 1; // الجولة الأولى مسطّحة، ثم يقوم العالم ثلاثي الأبعاد
   const list = (w) => { const o = []; if (w) for (let i = 0; w[i]; i++) o.push(w[i]); return o; };
   const times = (n) => (n === 1 ? 'ضربة وحدة' : n === 2 ? 'ضربتين' : `${n} ضربات`);
 
@@ -133,7 +132,7 @@
       const open = (K) => { if (!box.isConnected) return; const mk = (k) => view(box, L, { K: k, ids: act, me: mine ? c.me : null, tick, W, hud, info: (id) => ({ col: col[id], name: c.p[id] ? c.p[id].n : 'لاعب', av: c.p[id] ? c.p[id].av : '00' }), turn: (E) => G.whose(E, ord, on), can: () => c.now() - c.s.t0 > G.INTRO, shoot: mine ? put : null });
         try { cur = mk(K); } catch (e) { console.warn('[khabsa] 3d', e && e.message); cur = mk(null); } intro(); };
       const intro = () => { const left = G.INTRO + 600 - (c.now() - c.s.t0); if (left < 700) return; const d = document.createElement('div'); d.className = 'intro'; d.innerHTML = `<b>${L.n}</b><span>${L.tip}</span>`; box.querySelector('.field').append(d); setTimeout(() => d.remove(), left); };
-      const deep = c.s.r + (c.s.duel ? c.s.duel.i : 0) >= FLAT_ROUNDS && !LIGHT && W3.ok();
+      const deep = !LIGHT && W3.ok();
       if (deep) { box.innerHTML = '<div class="field"></div>'; W3.load().then(open, () => open(null)); } else { open(null); !LIGHT && W3.ok() && setTimeout(() => W3.load().catch(() => {}), 2500); }
       c.onTimeout(() => { const E = st.E; if (E && mine && !(c.a && c.a[c.me] && c.a[c.me].f) && !st.fin[c.me]) { st.fin[c.me] = 1; c.submit('f', G.final(E, c.me)); } });
     },
