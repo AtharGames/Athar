@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="hibr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>حِبْر | أثَر للألعاب</title>
+<meta name="description" content="لوحة فئات على طاولة خطّاط: جاوبوا، استولوا على الخانة بحبركم، واختموا الفئة. من أثَر للألعاب.">
+<!-- معاينة الرابط في واتساب وتويتر: الصورة من tools/share-images.py -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="أثَر للألعاب">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:url" content="https://athar-games.com/hibr/">
+<meta property="og:title" content="حِبْر | أثَر للألعاب">
+<meta property="og:description" content="لوحة فئات على طاولة خطّاط: اختاروا الخانة، وجاوبوا قبل ما يجف الحبر، واختموا الفئة باسمكم… والغلط يفتح باب السرقة!">
+<meta property="og:image" content="https://athar-games.com/hibr/img/share.jpg?v=1">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://athar-games.com/hibr/img/share.jpg?v=1">
+<meta name="theme-color" content="#2B1B12">
+<!-- تطبيق الثيم المحفوظ قبل الرسم لتفادي الوميض (hibr ثيم خاص باللعبة، وهو الافتراضي) -->
+<script>
+(function(){
+  var t=null;
+  try{ t=localStorage.getItem('athar-hibr-theme'); }catch(e){}
+  if(['hibr','light','navy','blue'].indexOf(t)<0){ t='hibr'; }
+  document.documentElement.setAttribute('data-theme',t);
+})();
+</script>
+<link rel="preload" href="fonts/aref-ruqaa-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/athar.css">
+<link rel="stylesheet" href="../assets/athar-quiz.css">
+<link rel="stylesheet" href="../assets/athar-feel.css">
+<link rel="stylesheet" href="../assets/athar-explain.css">
+<link rel="stylesheet" href="style.css">
+<!-- إحصائيات الزيارات (Google Analytics) -->
+<script src="../assets/athar-analytics.js" defer></script>
+</head>
+<body>
+
+<!-- ============ الخلفية: طاولة الخطّاط ============ -->
+<div class="desk" aria-hidden="true"><i class="grain"></i><i class="tools"></i><i class="lamp"></i></div>
+
+<!-- ============ الشريط العلوي ============ -->
+<header class="topbar">
+  <a class="brand" href="../" aria-label="الرجوع إلى أثَر للألعاب">
+    <img class="logo logo-main" src="../assets/athar-mark.png" alt="" width="52" height="60">
+    <img class="logo logo-rev" src="../assets/athar-mark-reversed.png" alt="" width="52" height="60">
+    <span class="brand-text"><strong>حِبْر</strong><small>من أثَر للألعاب</small></span>
+  </a>
+  <div class="top-tools">
+    <button class="icon-btn snd" id="soundBtn" aria-pressed="true" aria-label="المؤثرات الصوتية"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+    <div class="theme-switch" role="group" aria-label="ألوان الواجهة">
+      <button class="theme-dot" data-set-theme="hibr" aria-label="ثيم طاولة الخطّاط" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="light" aria-label="الثيم الفاتح" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="navy" aria-label="الثيم الكحلي" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="blue" aria-label="ثيم أزرق أثَر" aria-pressed="false"></button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ ١) البداية والتجهيز ============ -->
+  <section class="screen active" id="screen-setup">
+    <div class="setup">
+      <div class="setup-hero">
+        <div class="hero-row" aria-hidden="true">
+          <svg class="hero-well" viewBox="0 0 150 150">
+            <ellipse cx="75" cy="140" rx="60" ry="7" fill="#000" opacity=".25"/>
+            <path class="w-glass" d="M36 62Q14 78 14 104V122Q14 138 30 138H120Q136 138 136 122V104Q136 78 114 62Z"/>
+            <path class="w-ink" d="M20 96Q48 88 75 96T130 96V121Q130 132 119 132H31Q20 132 20 121Z"/>
+            <path class="w-neck" d="M44 40H106V62H44Z"/><path class="w-lip" d="M37 28H113Q118 28 118 34T113 40H37Q32 40 32 34T37 28Z"/>
+            <path d="M30 88Q26 98 26 110" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".55"/>
+          </svg>
+          <div class="hero-word" id="heroWord"></div>
+        </div>
+        <h1 class="sr">حِبْر</h1>
+        <p class="lead">جاوبوا، واكتبوا حرفكم على الخانة… والفئة لمن يختمها.</p>
+      </div>
+
+      <div class="resume card" id="resumeCard" hidden>
+        <div><b>عندكم لعبة ما كملت</b><p id="resumeText"></p></div>
+        <button class="btn btn-primary" id="resumeBtn">كمّلها</button><button class="btn" id="discardBtn">شيلها</button>
+      </div>
+
+      <div class="card">
+        <h2>مين بيلعب؟</h2>
+        <div class="chips c3" id="counts" role="group" aria-label="عدد الفرق"></div>
+        <div class="team-inputs" id="teamInputs"></div>
+        <p class="tiny">ما عجبك لون الحبر؟ اضغط القطرة</p>
+      </div>
+
+      <div class="card">
+        <h2>كم خانة نبي؟</h2>
+        <div class="chips c2" id="modes" role="group" aria-label="طول اللعبة"></div>
+        <p class="tiny" id="modeNote"></p>
+      </div>
+
+      <div class="card">
+        <h2>من وين الأسئلة؟</h2>
+        <div class="chips c2" id="srcs" role="group" aria-label="مصدر الأسئلة"></div>
+      </div>
+
+      <div class="card" data-fold="الوقت، وختم الفئة، وإظهار الخيارات">
+        <h2>إعدادات أكثر</h2>
+        <div class="set"><span>وقت الإجابة</span><div class="chips c5" id="times" role="group" aria-label="وقت الإجابة"></div></div>
+        <label class="sw"><span><b>ختم الفئة</b><small id="sealNote"></small></span><input type="checkbox" id="sealSw"><i></i></label>
+        <label class="sw" id="optsRow"><span><b>الخيارات ظاهرة مع السؤال</b><small>إذا طفّيتها يكشفها المقدّم وقت ما يبي</small></span><input type="checkbox" id="optsSw"><i></i></label>
+      </div>
+
+      <button class="btn btn-primary btn-big" id="startBtn">يلا نختار الفئات!</button>
+    </div>
+  </section>
+
+  <!-- ============ ٢) اختيار الفئات بالتناوب ============ -->
+  <section class="screen" id="screen-pick">
+    <div class="pick">
+      <div class="pick-turn" id="pickTurn" aria-live="polite"></div>
+      <ol class="slots" id="slots"></ol>
+      <form class="custom" id="customCat" autocomplete="off"><input type="text" id="customName" maxlength="22" placeholder="اكتبوا فئة من عندكم" aria-label="فئة من عندكم"><button class="btn">أضفها</button></form>
+      <div class="groups" id="groups"></div>
+      <div class="pick-foot">
+        <button class="btn" id="pickBack">رجّعني</button>
+        <button class="btn" id="pickUndo">شيل آخر فئة</button>
+        <button class="btn" id="pickRand">كمّلوا لنا عشوائي</button>
+        <button class="btn btn-primary" id="pickGo" disabled>افتحوا المحابر!</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ٣) اللوحة ============ -->
+  <section class="screen" id="screen-board">
+    <div class="play">
+      <aside class="side">
+        <div class="turn" id="turnBox" aria-live="polite"></div>
+        <div class="wells" id="wells"></div>
+        <div class="helps" id="helps" role="group" aria-label="وسائل الفريق"></div>
+        <div class="tools-row">
+          <button class="btn btn-sm" id="undoBtn"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a6 6 0 0 1 0 12"/></svg>تراجع</button>
+          <button class="btn btn-sm" id="endBtn">خلّصنا</button>
+          <button class="btn btn-sm" id="homeBtn">طلّعني</button>
+        </div>
+      </aside>
+      <div class="sheets" id="sheets"></div>
+    </div>
+  </section>
+
+  <!-- ============ ٤) الفائز ============ -->
+  <section class="screen" id="screen-victory">
+    <div class="win" id="winBox"></div>
+  </section>
+</main>
+
+<!-- ============ رقعة السؤال ============ -->
+<div class="qwrap" id="qwrap" hidden><div class="qcard" id="qcard" role="dialog" aria-modal="true" aria-label="السؤال"></div></div>
+
+<!-- ============ تعديل النقاط ============ -->
+<div class="modal" id="scoreModal" hidden><div class="mcard" role="dialog" aria-modal="true" aria-labelledby="scT"><h3 id="scT"></h3>
+  <div class="sc-row"><button class="btn" data-d="-100">−١٠٠</button><output id="scV"></output><button class="btn" data-d="100">+١٠٠</button></div>
+  <button class="btn btn-primary" id="scOk">تمام</button></div></div>
+
+<!-- ============ التأكيد ============ -->
+<div class="modal" id="confirm" hidden><div class="mcard" role="alertdialog" aria-modal="true" aria-labelledby="cfT" aria-describedby="cfP"><h3 id="cfT"></h3><p id="cfP"></p>
+  <div class="mrow"><button class="btn btn-primary" id="cfY"></button><button class="btn" id="cfN"></button></div></div></div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="../bank/meta.js" defer></script>
+<script src="../diwan/data.js" defer></script>
+<script src="../assets/account-config.js" defer></script>
+<script src="../assets/athar-account.js" defer></script>
+<script src="../assets/athar-banks.js" defer></script>
+<script src="../assets/athar-quiz.js" defer></script>
+<script src="../assets/athar-sound.js" defer></script>
+<script src="../assets/athar-feel.js" data-pal="book" data-pat="img/pattern.svg" defer></script>
+<script src="ink.js" defer></script>
+<script src="app.js" defer></script>
+<script src="../assets/athar-explain.js" defer></script>
+<script src="explain.js" defer></script>
+</body>
+</html>
