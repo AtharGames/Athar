@@ -17,7 +17,7 @@
 
   // ---------- ثوابت ----------
   const COLORS = ['#E8554E', '#E59A1C', '#1FA971', '#8257E5', '#E0559B', '#0FA3B1'];
-  const DEF_NAMES = ['الصقور', 'النخبة', 'الأبطال', 'الفرسان', 'النجوم', 'الشهب'];
+  const DEF_NAMES = ['النماء', 'الإخاء', 'العطاء', 'الفرسان', 'النجوم', 'الشهب'];
   const PRIZE = 10000;
   const THEMES = ['deed', 'sand', 'light', 'navy', 'blue'];
   const ATHAR_THEMES = ['light', 'navy', 'blue'];

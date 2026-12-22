@@ -3,7 +3,7 @@
   'use strict';
   const cd = (t, k) => `<b data-k="${k}" style="width:88px;height:116px;border-radius:12px;background:#F4EFE3;color:#1a1a1a;border:3px solid #111;display:grid;place-items:center;font-size:18px;transition:opacity .3s,filter .3s">${t}</b>`;
   AtharExplain.scene({
-    id: 'crime', title: 'مسرح جريمة',
+    id: 'crime', title: 'مسرح جريمة', who: ['الإخاء', 'العطاء'],
     sum: [['▤', 'بطاقتك تستبعد احتمالًا'], ['؟', 'جاوبوا وخذوا ورقة خصم'], ['!', 'اتهموا القاتل']],
     async run(s) {
       s.cap('مين القاتل؟ بطاقاتكم تستبعد'); s.set(`<div style="display:flex;gap:14px">${cd('جاسر', 0) + cd('فيصل', 1) + cd('ماجد', 2)}</div>`); await s.w(1100); await s.tap('[data-k="0"]', { sound: 'card' }); s.el('[data-k="0"]').style.cssText += 'opacity:.35;filter:grayscale(1);text-decoration:line-through'; s.say(0, 'معنا، مو هو', 1); await s.w(1100);

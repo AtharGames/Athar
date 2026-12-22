@@ -3,7 +3,7 @@
   'use strict';
   const line = 'M10 150L60 128L105 140L150 96L200 110';
   AtharExplain.scene({
-    id: 'sahm', title: 'سهمك الصاعد',
+    id: 'sahm', title: 'سهمك الصاعد', who: ['العطاء', 'النماء'],
     sum: [['؟', 'جاوبوا وخذوا مكافأة'], ['＋', 'اشتروا سهم مدينة'], ['↗', 'بيعوا وهو طالع']],
     async run(s) {
       s.cap('جواب صح = مكافأة ودخول السوق'); s.set('<div style="display:grid;gap:12px;justify-items:center"><b style="font-size:19px;color:var(--text-2)">رصيدكم</b><b id="c" style="font-size:50px;line-height:1.3">١٠٬٠٠٠</b></div>'); await s.w(900); s.count('#c', 10000, 10400, 700); s.pts(0, '+٤٠٠'); await s.w(1200);

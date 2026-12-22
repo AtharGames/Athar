@@ -5,7 +5,7 @@
    - «اضغط للتخطي» ظاهرة من أول لحظة، ولمسة في أي مكان تتخطاه
    - من أوقف الحركة في جهازه يرى الخلاصة ثابتة
    مشاهد كل لعبة في ملفها explain.js:
-     AtharExplain.scene({ id, title, sum: [[أيقونة، نص] × ٣], who: ['الصقور','النمور'], async run(s) { … } })
+     AtharExplain.scene({ id, title, sum: [[أيقونة، نص] × ٣], who: ['النماء','الإخاء'], async run(s) { … } })
    مساحة الرسم ثابتة ٣٦٠×٣٠٠ وتتمدد مع الشاشة.
    ========================================================= */
 window.AtharExplain = (() => {
@@ -29,7 +29,7 @@ window.AtharExplain = (() => {
   function build() {
     const o = document.createElement('div');
     o.className = 'xp' + (S.solo ? ' solo' : ''); o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', (S.head || 'كيف نلعب') + ' ' + S.title);
-    const who = S.who || ['الصقور', 'النمور'];
+    const who = S.who || ['النماء', 'الإخاء'];
     o.innerHTML = `<div class="xp-in">
       <header class="xp-top"><p><small>${S.head || 'كيف نلعب؟'}</small><b>${S.title}</b></p><button type="button" class="xp-skip" data-snd="back">تخطّي</button></header>
       <div class="xp-bar" aria-hidden="true"><i></i><i></i><i></i></div>

@@ -17,6 +17,20 @@ window.AtharFeel = (() => {
   const reduced = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const soundOn = () => { try { return window.AtharSound ? AtharSound.on : localStorage.getItem('athar-sound') !== '0'; } catch { return true; } };
 
+  // ---------- أسماء الفرق المبدئية الجديدة ----------
+  // من حُفظت عنده الأسماء القديمة كما هي (بلا تعديل منه) تنتقل للجديدة، والاسم اللي كتبه بنفسه لا يُمس
+  (() => {
+    const OLD = { 'athar-mines-cfg': ['الصقور', 'النخبة', 'الأبطال'], 'athar-sak-cfg': ['الصقور', 'النخبة', 'الأبطال'], 'athar-qafla-setup': ['الصقور', 'النمور', 'الفهود', 'الأسود'], 'maarek-prefs': ['الصقور', 'الفرسان', 'النخيل'], 'fazaa-settings': ['الصقور', 'النخيل', 'الدروع'], 'athar-beijing-cfg': ['طلحة', 'نخلة', 'سدرة'] };
+    const NEW = ['النماء', 'الإخاء', 'العطاء', 'الوفاء'];
+    Object.keys(OLD).forEach((k) => {
+      try {
+        const v = JSON.parse(localStorage.getItem(k)); if (!v || !Array.isArray(v.names)) return;
+        let ch = false; OLD[k].forEach((o, i) => { if (v.names[i] === o) { v.names[i] = NEW[i]; ch = true; } });
+        if (ch) localStorage.setItem(k, JSON.stringify(v));
+      } catch { /* تجاهل */ }
+    });
+  })();
+
   // ---------- لوحات الأصوات: لكل لعبة مادة تُعرف بها ----------
   // tap خيار، go زر رئيسي، on/off مفتاح، step زيادة ونقص، open/close نافذة، back رجوع، move انتقال شاشة
   const PALS = {

@@ -3,7 +3,7 @@
   'use strict';
   const car = (c = '#E5484D') => `<svg id="car" viewBox="0 0 220 110" style="width:230px"><path d="M14 78V58q0-8 9-10l26-5 22-24q5-5 13-5h54q9 0 14 7l16 22 28 6q12 3 12 15v14q0 6-7 6H22q-8 0-8-6z" fill="${c}" stroke="#141414" stroke-width="5" stroke-linejoin="round"/><path d="M64 42l17-18h24v18zM114 24h22l13 18h-35z" fill="#CFEBFA" stroke="#141414" stroke-width="4" stroke-linejoin="round"/><g stroke="#141414" stroke-width="5" fill="#CDD5DF"><circle cx="58" cy="84" r="17"/><circle cx="166" cy="84" r="17"/></g></svg>`;
   AtharExplain.scene({
-    id: 'haraj', title: 'على السَّوم',
+    id: 'haraj', title: 'على السَّوم', who: ['الإخاء', 'العطاء'],
     sum: [['؟', 'جاوبوا وادخلوا الحراج'], ['▲', 'سوّموا قبل المطرقة'], ['!', 'وتنكشف حالة السيارة']],
     async run(s) {
       s.cap('الجواب الصح يدخّلكم الحراج'); s.set(AtharExplain.h.q('ما عاصمة السعودية؟') + AtharExplain.h.o(['جدة', 'الرياض'])); await s.w(1100); await s.tap('[data-o="1"]'); s.on('[data-o="1"]', 'ok'); s.pts(0, 'ادخلوا!'); await s.w(800);

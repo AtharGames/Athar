@@ -3,7 +3,7 @@
   'use strict';
   const P = (x, y) => [40 + x * 52, 178 - y * 52];
   AtharExplain.scene({
-    id: 'snakes', title: 'السلم والثعبان',
+    id: 'snakes', title: 'السلم والثعبان', who: ['العطاء', 'الإخاء'],
     sum: [['٦', 'دوّروا الرقم'], ['▲', 'السلم يرفعكم'], ['▼', 'والثعبان ينزّلكم']],
     async run(s) {
       const col = ['#E8554E', '#F2B53A', '#3B82F6', '#22A565', '#F6F1E4'];
