@@ -82,6 +82,7 @@ window.Cast = (() => {
     return `<svg class="crate c-${state}" viewBox="0 0 100 104" aria-hidden="true"><path d="${flap}" fill="#B97F40" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>${open ? `<path d="M10 46h80v8H10z" fill="${INK}"/>` : ''}${star}<path d="M10 ${open ? 50 : 46}h80v52H10z" fill="#D9A566" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M42 ${open ? 52 : 48}h16v48H42z" fill="${tape}"/></svg>`;
   }
   // لون مميز لكل لاعب داخل الجولة، حتى لو اختار اثنان اللون نفسه
-  const uniq = (ids, p) => { const used = new Set(), o = {}; ids.forEach((i) => { let c = +((p[i] && p[i].av) || '00')[1] || 0, n = 0; while (used.has(c) && n++ < 8) c = (c + 3) % 8; used.add(c); o[i] = COL[c]; }); return o; };
+  const MORE = ['#A8DB6B', '#B9C2C9'];   // لونان للتاسع والعاشر حين تنتهي الألوان الثمانية
+  const uniq = (ids, p) => { const used = new Set(), o = {}; ids.forEach((i) => { let c = +((p[i] && p[i].av) || '00')[1] || 0, n = 0; while (used.has(c) && n++ < 8) c = (c + 3) % 8; if (used.has(c)) c = 8 + (used.size - 8) % 2; used.add(c); o[i] = COL[c] || MORE[c - 8]; }); return o; };
   return { svg, crate, face, hat, cap, uniq, COL, MARKS, HATS, part, n: K.length };
 })();
