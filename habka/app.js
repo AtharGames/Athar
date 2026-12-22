@@ -9,7 +9,7 @@
    ========================================================= */
 (() => {
   'use strict';
-  const N = window.HabkaNet, M = window.HBM, Q = window.AtharQuiz;
+  const N = window.HabkaNet, M = window.HBM, Q = window.AtharQuiz, K = window.HabkaCast;
   const S = window.AtharSound || { on: false, toggle: () => false, tongue() {}, drop() {}, chirp() {}, sigh() {}, whoosh() {}, gust() {}, winner() {} };
   const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
   const stage = $('#stage'), strip = $('#strip');
@@ -33,8 +33,7 @@
     get(k, d) { try { const v = sessionStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* تجاهل */ } }
   };
-  const COLORS = ['#E8554E', '#E59A1C', '#1FA971', '#8257E5', '#E0559B', '#0FA3B1', '#5B8DEF', '#B8860B'];
-  const BOTS = ['سلطان الآلي', 'نورة الآلية', 'فهد الآلي'];
+  const BOTS = ['سلطان الآلي', 'نورة الآلية', 'فهد الآلي'], BOT_AV = ['140', '361', '632'];
 
   // ---------- الفئات المناسبة للعبة ----------
   // حَبْكَة تطلب تأليف إجابات غير صحيحة، فاستبعدنا موضوعات القرآن والحديث والعقيدة والفقه والسيرة
@@ -62,16 +61,21 @@
   const idStore = N.local ? ss : ls;
   const me = { id: idStore.get('habka-pid', null), name: idStore.get('habka-name', '') || ls.get('habka-name', '') };
   if (!/^[a-z0-9]{10}$/.test(me.id || '')) { me.id = Array.from({ length: 10 }, () => pick('abcdefghijklmnopqrstuvwxyz0123456789'.split(''))).join(''); idStore.set('habka-pid', me.id); }
+  // الشخصية: تُحفظ على الجهاز، وأول مرة تُختار عشوائيًا
+  me.av = idStore.get('habka-av', null) || ls.get('habka-av', null);
+  if (!K.ok(me.av)) me.av = K.random();
+  const saveAv = () => { ls.set('habka-av', me.av); idStore.set('habka-av', me.av); };
   let code = null, R = null, unwatch = null, offset = 0, phaseKey = '', swapTok = 0, H = null, busy = false, lastX = 0, myVote = null;
   let revealRun = '', fast = false, lastTick = -1, botTimers = [];
   const now = () => Date.now() + offset;
   const isHost = () => !!(R && R.s && R.s.host === me.id);
   const rnd = () => (R && R.s ? String(R.s.r) : '0');
   const shownRound = () => (R && R.s ? (+R.s.r) - (R.s.g || 0) : 0);
+  const isDouble = () => !!(R && R.s && R.s.dbl && shownRound() >= R.s.R); // الجولة الأخيرة بنقاط مضاعفة (خيار المشرف)
   const players = () => Object.entries((R && R.p) || {}).filter(([, p]) => p && p.n)
-    .sort((a, b) => (a[1].j - b[1].j) || (a[0] < b[0] ? -1 : 1)).map(([id, p], i) => Object.assign({ id, c: COLORS[i % COLORS.length] }, p));
+    .sort((a, b) => (a[1].j - b[1].j) || (a[0] < b[0] ? -1 : 1)).map(([id, p]) => { const av = K.fix(p.av, id); return Object.assign({ id, c: K.color(av) }, p, { av }); });
   const active = () => players().filter((p) => p.on !== false);
-  const P = (id) => players().find((p) => p.id === id) || { id, n: '؟', c: '#888' };
+  const P = (id) => players().find((p) => p.id === id) || { id, n: '؟', c: '#888', av: K.fix('', id) };
 
   // ---------- تنبيه ونافذة تأكيد ----------
   let toastT = 0;
@@ -104,23 +108,58 @@
       <g class="needle"><path d="M196 52 240 8l6 6-44 44-10 4z"/><ellipse cx="237" cy="17" rx="2.2" ry="5" transform="rotate(45 237 17)"/></g>
     </svg></div>`;
 
+  // ---------- اختيار الشخصية: الشكل واللون والتعبير ----------
+  function castPicker() {
+    return `<div class="picker" id="picker">
+      <div class="pk-stage"><div class="pk-big" id="pkBig"></div><div class="pk-info"><b id="pkName"></b><small id="pkTag"></small>
+        <button type="button" class="btn small ghost" id="pkRnd">شخصية عشوائية</button></div></div>
+      <div class="pk-row" role="group" aria-label="اختر الشخصية">${K.CHARS.map((c, i) => `<button type="button" class="pk-ch" data-ch="${i}" aria-label="${c.n}"></button>`).join('')}</div>
+      <div class="pk-cols" role="group" aria-label="اللون">${K.COLORS.map((c, i) => `<button type="button" class="pk-col" data-col="${i}" style="--c:${c}" aria-label="${K.COLOR_NAMES[i]}"></button>`).join('')}</div>
+      <div class="pk-face"><button type="button" class="pk-ar" data-fc="-1" aria-label="التعبير السابق">‹</button><span>التعبير: <b id="pkFace"></b></span><button type="button" class="pk-ar" data-fc="1" aria-label="التعبير التالي">›</button></div>
+    </div>`;
+  }
+  function bindPicker(sc) {
+    const box = $('#picker', sc); if (!box) return;
+    const paint = (pop) => {
+      const [c, k, f] = [...me.av].map(Number), big = $('#pkBig', box);
+      big.innerHTML = K.svg(me.av); big.style.setProperty('--c', K.COLORS[k]);
+      $('#pkName', box).textContent = K.CHARS[c].n; $('#pkTag', box).textContent = K.CHARS[c].t; $('#pkFace', box).textContent = K.FACES[f];
+      $$('.pk-ch', box).forEach((b, i) => { b.innerHTML = K.svg(`${i}${k}${f}`); b.setAttribute('aria-pressed', String(i === c)); });
+      $$('.pk-col', box).forEach((b, i) => b.setAttribute('aria-pressed', String(i === k)));
+      if (pop) { M.pop(big.firstElementChild, 1.12); S.tongue(0, 0.2); }
+    };
+    box.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      const a = [...me.av].map(Number);
+      if (b.dataset.ch != null) a[0] = +b.dataset.ch;
+      else if (b.dataset.col != null) a[1] = +b.dataset.col;
+      else if (b.dataset.fc != null) a[2] = (a[2] + +b.dataset.fc + K.FACES.length) % K.FACES.length;
+      else { const was = me.av; let nx; do { nx = K.random(); } while (nx === was); me.av = nx; saveAv(); paint(true); return; }
+      me.av = a.join(''); saveAv(); paint(true);
+    });
+    paint(false);
+  }
+
   function home(msg) {
-    code = null; R = null; phaseKey = 'home'; H = null; strip.hidden = true; ss.set('habka-room', null);
+    code = null; R = null; phaseKey = 'home'; H = null; strip.hidden = true; $('#rxBar').hidden = true; ss.set('habka-room', null);
     $('#roomChip').textContent = 'احبكها وخلّهم يصدّقون'; $('#netDot').hidden = true;
     const pre = new URLSearchParams(location.search).get('r') || '';
+    const inv = /^\d{5}$/.test(pre); // جاء من رابط دعوة: دخول مباشر بلا خطوات زائدة
     swap(`<section class="scene center" data-scene="home">
-      ${HERO}
+      ${inv ? `<div class="invite stitched"><span class="kicker">وصلتك دعوة</span><b>${esc(pre)}</b></div>` : HERO}
       <h1 class="title">حَبْ<b>كَ</b>ة</h1>
       <p class="tag">احبك إجابة مضللة تخدع أصحابك، وصِد الصحيحة من بين التمويهات.</p>
-      <div class="steps">
+      <div class="steps"${inv ? ' hidden' : ''}>
         <div class="step"><b>${ar(1)}</b><span>يطلع السؤال، وكلٌّ <em>يحبك تمويهًا</em> مقنعًا</span></div>
         <div class="step"><b>${ar(2)}</b><span>تختلط التمويهات بالصحيحة و<em>تصوّتون</em></span></div>
         <div class="step"><b>${ar(3)}</b><span>${plus(2)} لمن صادها و${plus(1)} عن كل من <em>خدعته</em></span></div>
       </div>
       <div class="card stitched" style="width:100%; display:grid; gap:12px; padding:22px 20px;">
         <input class="field" id="nameIn" maxlength="16" placeholder="اسمك في اللعبة" value="${esc(me.name)}" autocomplete="off" enterkeyhint="done">
-        <button class="btn wide" id="createBtn">أنشئ غرفة</button>
-        <div class="row" style="flex-wrap:nowrap;">
+        ${castPicker()}
+        ${inv ? '<button class="btn wide" id="invBtn">ادخل الغرفة</button>' : ''}
+        <button class="btn wide${inv ? ' ghost' : ''}" id="createBtn">أنشئ غرفة${inv ? ' جديدة' : ''}</button>
+        <div class="row" style="flex-wrap:nowrap;"${inv ? ' hidden' : ''}>
           <input class="field" id="codeIn" inputmode="numeric" maxlength="5" placeholder="رمز الغرفة" value="${esc(pre)}" style="text-align:center; direction:ltr; flex:1 1 0; min-width:0;">
           <button class="btn ghost" id="joinBtn" style="flex:0 0 auto;">ادخل</button>
         </div>
@@ -133,11 +172,13 @@
       M.stagger($$('.step', sc), M.land, { y: 40, scale: 0.8 });
       M.land($('.card', sc), { delay: 160 });
       const err = (t) => { $('#homeErr').textContent = t; M.shake($('.card', sc)); S.sigh(); };
-      const name = () => { const v = $('#nameIn').value.trim().slice(0, 16); if (!v) { err('اكتب اسمك أول'); $('#nameIn').focus(); return null; } me.name = v; ls.set('habka-name', v); idStore.set('habka-name', v); return v; };
+      const name = () => { const v = $('#nameIn').value.trim().slice(0, 16); if (!v) { err('اكتب اسمك أول'); $('#nameIn').focus(); return null; } me.name = v; ls.set('habka-name', v); idStore.set('habka-name', v); saveAv(); return v; };
+      bindPicker(sc);
       $('#createBtn').onclick = () => name() && createRoom(false).catch(() => err('ما قدرنا ننشئ الغرفة، جرّب مرة ثانية'));
       $('#demoBtn').onclick = () => name() && createRoom(true).catch(() => err('ما قدرنا نبدأ التجربة'));
       const join = () => { if (!name()) return; const c = $('#codeIn').value.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim(); if (!/^\d{5}$/.test(c)) return err('الرمز خمسة أرقام'); joinRoom(c).catch(() => err('ما لقينا غرفة بهذا الرمز')); };
       $('#joinBtn').onclick = join;
+      const ib = $('#invBtn'); if (ib) ib.onclick = join;
       $('#codeIn').onkeydown = (e) => { if (e.key === 'Enter') join(); };
     });
   }
@@ -151,15 +192,18 @@
     for (let i = 0; i < 6; i++) { c = String(10000 + Math.floor(Math.random() * 90000)); if (!(await N.get(c + '/s'))) break; }
     const saved = ls.get('habka-set', {});
     const cats = (saved.cats || DEF_CATS).filter((id) => HCATS.some((x) => x.id === id));
-    await N.set(c + '/s', { c: N.TS, host: me.id, ph: 'lobby', r: '0', g: 0, R: saved.R || 8, dl: saved.dl || 45, vt: 20, cats: (cats.length ? cats : HCATS.map((x) => x.id)).join(','), lv: saved.lv || '012', demo: !!demo });
-    if (demo) for (let i = 0; i < BOTS.length; i++) await N.set(`${c}/p/bot000000${i}`, { n: BOTS[i], j: Date.now() + 1 + i, on: true, b: true });
+    await N.set(c + '/s', { c: N.TS, host: me.id, ph: 'lobby', r: '0', g: 0, R: saved.R || 8, dl: saved.dl || 45, dbl: saved.dbl || 0, vt: 20, cats: (cats.length ? cats : HCATS.map((x) => x.id)).join(','), lv: saved.lv || '012', demo: !!demo });
+    if (demo) for (let i = 0; i < BOTS.length; i++) await N.set(`${c}/p/bot000000${i}`, { n: BOTS[i], j: Date.now() + 1 + i, on: true, b: true, av: BOT_AV[i] });
     await joinRoom(c);
   }
   async function joinRoom(c) {
     const s = await N.get(c + '/s');
     if (!s) throw new Error('none');
     const old = await N.get(`${c}/p/${me.id}`);
-    await N.update(`${c}/p/${me.id}`, { n: me.name || (old && old.n) || 'لاعب', j: (old && old.j) || N.TS, awn: false });
+    // إذا سبقك لاعب لنفس الشخصية واللون: نعطيك أقرب لون فاضي حتى ما تتشابهون
+    const taken = Object.entries((await N.get(c + '/p')) || {}).filter(([id]) => id !== me.id).map(([id, p]) => K.fix(p && p.av, id).slice(0, 2));
+    for (let i = 0; i < 8 && taken.includes(me.av.slice(0, 2)); i++) me.av = me.av[0] + ((+me.av[1] + 1) % 8) + me.av[2];
+    await N.update(`${c}/p/${me.id}`, { n: me.name || (old && old.n) || 'لاعب', j: (old && old.j) || N.TS, awn: false, av: me.av });
     N.presence(`${c}/p/${me.id}/on`, true, false);
     code = c; ss.set('habka-room', c); H = ss.get('habka-h-' + c, null); phaseKey = ''; lastX = 0;
     try { history.replaceState(null, '', '?r=' + c); } catch { /* تجاهل */ }
@@ -192,11 +236,39 @@
   function enter(ph) {
     myVote = null; fast = false; lastTick = -1;
     $('#roomChip').textContent = ph === 'lobby' ? 'غرفة ' + code : `الجولة ${ar(shownRound())} من ${ar(R.s.R)}`;
-    strip.hidden = ph === 'lobby' || ph === 'end';
+    strip.hidden = ph === 'lobby' || ph === 'end'; moods = {};
+    $('#rxBar').hidden = ph === 'end'; if (ph !== 'end') rxBar();
     ({ lobby, cat: catScene, write: writeScene, vote: voteScene, reveal: revealScene, end: endScene }[ph] || lobby)();
   }
 
   // ---------- أزرار اللاعبين (تحديث بالمفتاح حتى ما تُعاد الحركة) ----------
+  // تعبير الوجه يتغير مع ما يحدث: ضاحك لمن كسب، منصدم لمن انخدع (بعد نهاية الكشف فقط)
+  let moods = {};
+  const moodOf = (id) => (id in moods ? moods[id] : null);
+  // التفاعل: وجه اللاعب نفسه يطير من زره ويراه الجميع
+  const RX = [6, 4, 2, 3, 5, 1], rxSeen = {};
+  function react(el, p) {
+    if (!p.rx || rxSeen[p.id] === p.rx.t) return;
+    const first = !(p.id in rxSeen); rxSeen[p.id] = p.rx.t;
+    if (first && now() - p.rx.t > 4000) return;
+    if (!el.closest('#strip, #lobbyPl')) return;
+    const rc = el.getBoundingClientRect(), f = document.createElement('div');
+    f.className = 'rx-fly'; f.innerHTML = K.svg(p.av, RX[p.rx.k] == null ? 0 : RX[p.rx.k]) + `<b>${esc(p.n)}</b>`;
+    f.style.left = rc.left + rc.width / 2 + 'px'; f.style.top = rc.top + rc.height / 2 + 'px';
+    document.body.appendChild(f); setTimeout(() => f.remove(), 1900);
+    if (p.id !== me.id) S.drop(760, 0, 0.16);
+  }
+  let rxAt = 0;
+  function rxBar() {
+    const bar = $('#rxBar');
+    bar.innerHTML = RX.map((m, i) => `<button type="button" data-rx="${i}" aria-label="تفاعل: ${K.FACES[m]}">${K.svg(me.av, m)}</button>`).join('');
+    bar.onclick = (e) => {
+      const b = e.target.closest('[data-rx]'); if (!b || !code || Date.now() - rxAt < 1200) return;
+      rxAt = Date.now(); M.pop(b, 1.25); S.tongue(0, 0.2);
+      N.set(`${code}/p/${me.id}/rx`, { k: +b.dataset.rx, t: N.TS }).catch(() => {});
+    };
+  }
+
   function syncPlayers(box, { score = false, status = null } = {}) {
     if (!box) return;
     const first = !box.dataset.ready, seen = new Set();
@@ -212,7 +284,9 @@
         if (!first) S.drop(620, 0, 0.16);
       }
       el.style.setProperty('--c', p.c);
-      $('.bt span', el).textContent = [...p.n][0] || '؟';
+      const mood = moodOf(p.id), ak = p.av + (mood == null ? '' : 'm' + mood);
+      if (el.dataset.av !== ak) { const was = el.dataset.av; el.dataset.av = ak; $('.bt span', el).innerHTML = K.svg(p.av, mood); if (was) M.pop($('.bt', el), 1.15); }
+      react(el, p);
       $('.nm', el).textContent = p.n;
       if (score) $('.sc', el).textContent = ar((R.sc && R.sc[p.id]) || 0);
       el.classList.toggle('me', p.id === me.id);
@@ -244,6 +318,7 @@
       <div class="card" style="display:grid; gap:14px;">
         <div class="set"><span>عدد الجولات</span><div class="chips" data-k="R">${[5, 8, 10, 15].map((n) => `<button class="chip" data-v="${n}">${ar(n)}</button>`).join('')}</div></div>
         <div class="set"><span>وقت كتابة التمويه</span><div class="chips" data-k="dl">${[30, 45, 60, 90].map((n) => `<button class="chip" data-v="${n}">${ar(n)} ثانية</button>`).join('')}</div></div>
+        <div class="set"><span>الجولة الأخيرة</span><div class="chips" data-k="dbl"><button class="chip" data-v="0">نقاط عادية</button><button class="chip" data-v="1">نقاط مضاعفة ×٢</button></div></div>
         <div class="set"><span>الفئات</span><div class="chips" data-k="cats">${HCATS.map((c) => `<button class="chip" data-v="${c.id}">${esc(c.short)}</button>`).join('')}</div></div>
         <div class="set"><span>المستوى</span><div class="chips" data-k="lv">${['سهل', 'متوسط', 'صعب'].map((l, i) => `<button class="chip" data-v="${i}">${l}</button>`).join('')}</div></div>
       </div>
@@ -259,7 +334,7 @@
       sc.addEventListener('click', (e) => {
         const b = e.target.closest('.chip'); if (!b || !isHost()) return;
         const k = b.parentElement.dataset.k, v = b.dataset.v, s = R.s; let val;
-        if (k === 'R' || k === 'dl') val = +v;
+        if (k === 'R' || k === 'dl' || k === 'dbl') val = +v;
         else if (k === 'cats') { const cur = s.cats.split(','); val = cur.includes(v) ? cur.filter((x) => x !== v) : cur.concat(v); if (!val.length) return; val = val.join(','); }
         else { const cur = s.lv.split(''); val = cur.includes(v) ? cur.filter((x) => x !== v) : cur.concat(v).sort(); if (!val.length) return; val = val.join(''); }
         S.tongue(0, 0.2); M.pop(b, 1.06);
@@ -273,7 +348,7 @@
   // =========================================================
   // ٢) اختيار الفئة
   // =========================================================
-  function roundBanner() { M.banner(`<span class="mb-k">الجولة</span><b>${ar(shownRound())} / ${ar(R.s.R)}</b>`, { hold: 450 }); S.whoosh(true); }
+  function roundBanner() { M.banner(`<span class="mb-k">الجولة</span><b>${isDouble() ? 'الأخيرة ×٢' : `${ar(shownRound())} / ${ar(R.s.R)}`}</b>`, { hold: 450 }); S.whoosh(true); }
   function catScene() {
     const ch = P(R.s.ch), mine = R.s.ch === me.id, cc = (R.s.cc || '').split(',').filter(Boolean);
     roundBanner();
@@ -295,7 +370,8 @@
   // =========================================================
   // ٣) كتابة التمويه
   // =========================================================
-  const qCard = (mini) => `<div class="card q ${mini ? 'mini' : 'stitched'}"><span class="cat">${esc(R.s.cat || '')}</span><p id="qText">${esc(R.s.q || '')}</p></div>`;
+  const qCard = (mini) => `<div class="card q ${mini ? 'mini' : 'stitched'}"><span class="cat">${esc(R.s.cat || '')}</span><p id="qText">${esc(R.s.q || '')}</p>${!mini && R.s.hw ? `<span class="hint">تلميح: الجواب ${wordsLabel(R.s.hw)}</span>` : ''}</div>`;
+  const wordsLabel = (n) => (n === 1 ? 'كلمة واحدة' : n === 2 ? 'كلمتان' : `${ar(n)} كلمات`);
   const timerHTML = (dur) => `<div class="timer" data-dur="${dur}"><div class="track"><div class="fill"></div></div><span class="sec"></span></div>`;
   function writeScene() {
     if (!(R.s.cc)) roundBanner();
@@ -376,10 +452,11 @@
       <div id="after" class="scene"></div>
     </section>`, (sc) => { sc.addEventListener('click', () => { fast = true; }); });
   }
-  const whoChip = (p) => `<span class="who" style="--c:${p.c}"><i></i>${esc(p.n)}</span>`;
+  const whoChip = (p, mood) => `<span class="who" style="--c:${p.c}"><i>${K.svg(p.av, mood)}</i>${esc(p.n)}</span>`;
   async function playReveal() {
     const r = rnd(), run = phaseKey, k = R.k[r], votes = (R.v && R.v[r]) || {}, d = k.d || {}, w = k.w || {};
     const alive = () => run === phaseKey && $('#opts');
+    const mul = k.m || 1;
     const wait = (ms) => sleep(fast ? 40 : ms);
     const by = {}; Object.entries(votes).forEach(([pid, i]) => { (by[i] = by[i] || []).push(pid); });
     const cards = $$('#opts .opt');
@@ -387,7 +464,7 @@
     const fill = (c, i, label) => {
       const authors = (w[i] || '').split(',').filter(Boolean).map(P), fooled = (by[i] || []).map(P);
       const meta = $('.meta', c);
-      meta.innerHTML = (label ? `<span>${label}</span>` : '') + authors.map(whoChip).join('') + (fooled.length ? `<span>${i === k.t ? 'صادها:' : 'انخدع:'}</span>` + fooled.map(whoChip).join('') : '');
+      meta.innerHTML = (label ? `<span>${label}</span>` : '') + authors.map((p) => whoChip(p, fooled.length ? 2 : 5)).join('') + (fooled.length ? `<span>${i === k.t ? 'صادها:' : 'انخدع:'}</span>` + fooled.map((p) => whoChip(p, i === k.t ? 6 : 4)).join('') : '');
       M.stagger($$('.who', meta), M.land, { y: 16, scale: 0.5, dur: 420 });
       return { authors, fooled };
     };
@@ -400,7 +477,7 @@
       const { authors, fooled } = fill(c, i, authors0(w[i]) ? 'حبكها:' : 'تمويه من اللعبة');
       M.shake(c); S.sigh();
       const rc = c.getBoundingClientRect();
-      if (authors.length) M.float(rc.left + rc.width / 2, rc.top + 10, '+' + ar(fooled.filter((f) => !authors.some((a) => a.id === f.id)).length), 'var(--lie)');
+      if (authors.length) M.float(rc.left + rc.width / 2, rc.top + 10, '+' + ar(mul * fooled.filter((f) => !authors.some((a) => a.id === f.id)).length), 'var(--lie)');
       await wait(1150);
     }
     if (!alive()) return;
@@ -415,17 +492,17 @@
       const { fooled } = fill(tc, k.t, fooled0(by[k.t]) ? '' : 'ما صادها أحد!');
       const rc = tc.getBoundingClientRect(), x = rc.left + rc.width / 2, y = rc.top + rc.height / 2;
       M.pop(tc, 1.06); M.ring(x, y, 'var(--gold)', 220); M.sparks(x, y, ['#F5B83D', '#fff', '#FFD27A', '#2FBF9B'], 18, 110);
-      if (fooled.length) M.float(x, rc.top + 10, '+' + ar(2)); S.chirp();
+      if (fooled.length) M.float(x, rc.top + 10, '+' + ar(2 * mul)); S.chirp();
     }
     await wait(900);
     if (!alive()) return;
     // حصيلتي + الترتيب
     const mine = d[me.id] || 0, mv = votes[me.id], got = mv === k.t, tricked = Object.values(by).length && Object.entries(by).filter(([i]) => (w[i] || '').split(',').includes(me.id)).reduce((n, [, a]) => n + a.filter((p) => p !== me.id).length, 0);
     const lines = [];
-    if (got) lines.push('صدتها! ' + plus(2));
+    if (got) lines.push('صدتها! ' + plus(2 * mul));
     else if (mv != null) { const au = (w[mv] || '').split(',').filter(Boolean).map((id) => P(id).n); lines.push(au.length ? `انخدعت بحبكة ${au.join(' و')}` : 'انخدعت بتمويه اللعبة'); }
     else lines.push('ما صوّتت هالجولة');
-    if (tricked) lines.push(`وخدعت ${ar(tricked)}! ${plus(tricked)}`);
+    if (tricked) lines.push(`وخدعت ${ar(tricked)}! ${plus(tricked * mul)}`);
     const after = $('#after');
     after.innerHTML = `<div class="verdict ${mine ? 'good' : 'bad'}">${lines.map(esc).join('<br>')}</div>
       <span class="kicker">الترتيب</span><div class="board" id="board"></div>
@@ -433,6 +510,8 @@
     M.land($('.verdict', after)); if (mine) S.chirp(0.1);
     board($('#board'), d, true);
     const nb = $('#nextBtn'); if (nb) { M.land(nb, { delay: 300 }); nb.onclick = () => { nb.disabled = true; S.whoosh(true); nextRound(); }; }
+    // الوجوه تتبع النتيجة: من كسب يضحك، ومن انخدع ينصدم
+    players().forEach((p) => { if (d[p.id]) moods[p.id] = 6; else if (votes[p.id] != null) moods[p.id] = 4; });
     syncPlayers(strip, { score: true });
   }
   const authors0 = (s) => !!(s && s.length);
@@ -442,7 +521,7 @@
   function board(box, d, animate) {
     const sc = R.sc || {};
     const rows = players().map((p) => ({ p, now: sc[p.id] || 0, was: (sc[p.id] || 0) - ((d && d[p.id]) || 0), dl: (d && d[p.id]) || 0 }));
-    const html = (x, i) => `<div class="brow${x.p.id === me.id ? ' me' : ''}" data-pid="${x.p.id}" style="--c:${x.p.c}"><span class="rk">${ar(i + 1)}</span><i></i><span class="nm">${esc(x.p.n)}</span>${x.dl ? `<span class="dl">+${ar(x.dl)}</span>` : ''}<span class="pt">${ar(animate ? x.was : x.now)}</span></div>`;
+    const html = (x, i) => `<div class="brow${x.p.id === me.id ? ' me' : ''}" data-pid="${x.p.id}" style="--c:${x.p.c}"><span class="rk">${ar(i + 1)}</span><i>${K.svg(x.p.av)}</i><span class="nm">${esc(x.p.n)}</span>${x.dl ? `<span class="dl">+${ar(x.dl)}</span>` : ''}<span class="pt">${ar(animate ? x.was : x.now)}</span></div>`;
     const sorted = (key) => [...rows].sort((a, b) => b[key] - a[key] || a.p.j - b.p.j);
     box.innerHTML = sorted(animate ? 'was' : 'now').map(html).join('');
     M.stagger($$('.brow', box), M.row);
@@ -469,7 +548,7 @@
     swap(`<section class="scene center" data-scene="end">
       <span class="kicker">${tie ? 'تعادل على القمة' : 'أحبك الحابكين'}</span>
       <h2 class="win-name">${esc(tie ? rank.filter((x) => x.pts === top[0].pts).map((x) => x.n).join(' و') : top[0].n)}</h2>
-      <div class="podium">${order.map((p) => { const i = top.indexOf(p) + 1; return `<div class="pod p${i}" style="--c:${p.c}"><div class="pl${p.id === me.id ? ' me' : ''}"><div class="bt"><span>${esc([...p.n][0])}</span></div><span class="nm">${esc(p.n)}</span></div><div class="bar">${ar(p.pts)}</div></div>`; }).join('')}</div>
+      <div class="podium">${order.map((p) => { const i = top.indexOf(p) + 1; return `<div class="pod p${i}" style="--c:${p.c}"><div class="pl${p.id === me.id ? ' me' : ''}"><div class="bt"><span>${K.svg(p.av, i === 1 ? 6 : i === 2 ? 1 : 0)}</span></div><span class="nm">${esc(p.n)}</span></div><div class="bar">${ar(p.pts)}</div></div>`; }).join('')}</div>
       <div class="board" id="board" style="width:100%;"></div>
       <div class="row" style="width:100%;">${isHost() ? '<button class="btn" id="againBtn">جلسة جديدة بنفس اللاعبين</button>' : ''}<button class="btn ghost" id="leaveBtn">اخرج</button></div>
       ${isHost() ? '<p class="note">الجلسة الجديدة تكمّل بأسئلة ما طلعت لكم.</p>' : ''}
@@ -553,7 +632,7 @@
     const pool = c ? shuffle(c.q.filter(OKQ)).slice(0, 12).map((x) => x[4][x[5]]).filter((t) => norm(t) !== norm(q.answer)) : [];
     H = { r, answer: q.answer, decoys: q.opts.filter((_, i) => i !== q.correct), pool, owners: null, t: -1 };
     saveH();
-    await N.update(code + '/s', Object.assign({ ph: 'write', r, q: q.q, cat: catName(catId), at: N.TS }, direct ? { cc: null, ch: null } : {}));
+    await N.update(code + '/s', Object.assign({ ph: 'write', r, q: q.q, cat: catName(catId), hw: String(q.answer).trim().split(/\s+/).length, at: N.TS }, direct ? { cc: null, ch: null } : {}));
     runBots('write');
   }
   async function startVote() {
@@ -570,14 +649,15 @@
   }
   async function startReveal() {
     const r = rnd(), votes = (R.v && R.v[r]) || {}, d = {}, w = {};
+    const m = isDouble() ? 2 : 1;
     H.owners.forEach((own, i) => { if (own.length) w[i] = own.join(','); });
     Object.entries(votes).forEach(([pid, i]) => {
-      if (i === H.t) d[pid] = (d[pid] || 0) + 2;
-      else (H.owners[i] || []).forEach((o) => { if (o !== pid) d[o] = (d[o] || 0) + 1; });
+      if (i === H.t) d[pid] = (d[pid] || 0) + 2 * m;
+      else (H.owners[i] || []).forEach((o) => { if (o !== pid) d[o] = (d[o] || 0) + m; });
     });
     const sc = Object.assign({}, R.sc || {});
     Object.keys(d).forEach((pid) => { sc[pid] = (sc[pid] || 0) + d[pid]; });
-    await N.set(`${code}/k/${r}`, { t: H.t, w, d });
+    await N.set(`${code}/k/${r}`, { t: H.t, w, d, m });
     if (Object.keys(sc).length) await N.set(code + '/sc', sc);
     await N.update(code + '/s', { ph: 'reveal', at: N.TS });
   }

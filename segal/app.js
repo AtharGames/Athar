@@ -200,6 +200,7 @@
     if (gid === 'odd') return `<li><div><b>${it.w.map((w0, i) => { const [t, e] = String(w0).split('|'), w = (e ? e + ' ' : '') + t; return i === it.ans ? `<mark>${esc(w)}</mark>` : esc(w); }).join('، ')}</b><small>${esc(it.why)}</small></div>${cat}</li>`;
     if (gid === 'proverb') return `<li><div><small>${esc(it.kd)}</small><b>${esc(it.t).replace('……', `<mark>${esc(it.a)}</mark>`).replace(' … ', ' ✦ ')}</b></div>${cat}</li>`;
     if (gid === 'hawk') return `<li><span class="bk-emo bk-photo"><img src="img/hawk/${it.img}.jpg" alt="" loading="lazy"></span><div><b>${esc(it.t)}</b><small>${ar(it.qs.length)} أسئلة: ${esc(it.qs.map((q) => q[0]).join(' • '))}</small></div>${cat}</li>`;
+    if (gid === 'snap') return `<li><span class="bk-emo bk-photo">${it.img[0] === '@' ? `<img src="img/pin/${esc(it.img.slice(1))}.jpg" alt="" loading="lazy">` : FZ_SNAP.svg(it.img)}</span><div><b>${esc(it.q)}</b><small>${esc(it.f)}</small></div><strong>${esc(it.a)}</strong>${cat}</li>`;
     if (gid === 'pin') return `<li><span class="bk-emo">📍</span><div><b>${esc(it.p)}</b><small>${ar(it.lat.toFixed(2))}° ، ${ar(it.lon.toFixed(2))}°</small></div>${cat}</li>`;
     return '';
   }
@@ -484,10 +485,21 @@
     });
   }
 
+  // شريط الفقرات: أيقونة لكل فقرة، المنتهية بلون الفائز بها والجارية بارزة
+  function track(el, done = run.gi) {
+    if (!el) return;
+    el.innerHTML = run.queue.map((q, i) => {
+      const gp = (SCORE.G || {})[String(i)] || {}, best = Math.max(0, ...Object.values(gp));
+      const w = i < done && best > 0 ? unitIds().find((t) => (gp[t] || 0) === best) : null;
+      const lbl = `${G[q.id].name}${w ? ' — فاز بها ' + unitName(w) : i === run.gi ? ' — الحالية' : ''}`;
+      return `<i class="${i < done ? 'done' : i === run.gi ? 'now' : ''}" ${w ? `style="--tc:${unitColor(w)}"` : ''} title="${esc(lbl)}" aria-label="${esc(lbl)}" role="img">${G[q.id].ico}</i>`;
+    }).join('');
+  }
   function head(g, sub) {
     $('#gIco').textContent = g.ico;
     $('#gName').textContent = g.name;
     $('#gMeta').textContent = sub;
+    track($('#gTrack'));
   }
 
   function renderIntro() {
@@ -847,6 +859,7 @@
     boardList($('#boardList'), ind ? st.slice(0, 10) : st, gp);
     playersTop($('#playersTop'));
     $('#boardNext').textContent = last ? 'إعلان الفائز 🏆' : `الفقرة التالية: ${G[run.queue[run.gi + 1].id].ico} ${G[run.queue[run.gi + 1].id].name}`;
+    track($('#boardTrack'), run.gi + 1);
     F.show('screen-board');
     FX.clap(4);
   }

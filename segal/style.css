@@ -1202,3 +1202,19 @@ body.play main{padding:10px 12px 22px;}
 .cm-col.p1 .cm-block{height:90px;} .cm-col.p2 .cm-block{height:64px;} .cm-col.p3 .cm-block{height:46px;}
 .cm-col.mine .cm-block{outline:3px solid var(--gold); outline-offset:2px;}
 @media (prefers-reduced-motion: reduce){.cer-block{transition:none;} .cer-fw{display:none;}}
+
+/* ---------- وش في اللقطة؟ + شريط الفقرات ---------- */
+.sn-wrap{position:relative; width:min(100%,640px); aspect-ratio:400/250; flex:none; border-radius:18px; overflow:hidden; border:4px solid var(--gold); box-shadow:0 8px 0 var(--edge), 0 18px 40px rgba(0,0,0,.3); background:var(--solid);}
+.sn-wrap > svg,.sn-wrap > img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; user-select:none; -webkit-user-drag:none;}
+.host .stage .sn-wrap{width:auto; height:min(33vh,360px); max-width:100%;}
+.sn-tiles{position:absolute; inset:0; direction:ltr; display:grid; grid-template-columns:repeat(6,1fr); grid-template-rows:repeat(4,1fr);}
+.sn-tiles i{margin:-.5px; background:linear-gradient(135deg,#3A2A7A,#251B52); box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14); transition:transform .38s cubic-bezier(.7,0,.84,0), opacity .38s;}
+.sn-tiles i:nth-child(odd){background:linear-gradient(135deg,#4A3594,#2E2163);}
+.sn-tiles i.off{transform:scale(.2) rotate(50deg); opacity:0;}
+.sn-pts{position:absolute; bottom:8px; inset-inline-start:8px; padding:2px 14px; border-radius:999px; background:var(--gold); color:var(--gold-ink); font-size:.95rem;}
+.sn-rev{display:flex; flex-direction:column; align-items:center; gap:12px; width:100%;}
+.g-track{display:flex; flex-wrap:wrap; justify-content:center; gap:6px;}
+.g-track i{width:38px; height:38px; border-radius:50%; display:grid; place-items:center; font-style:normal; font-size:1.05rem; background:var(--surface); border:2px solid var(--line); filter:grayscale(1); opacity:.6;}
+.g-track i.done{filter:none; opacity:1; background:color-mix(in srgb,var(--tc,var(--surface-2)) 45%,var(--solid)); border-color:var(--tc,var(--line));}
+.g-track i.now{filter:none; opacity:1; border-color:var(--gold); box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 35%,transparent); transform:scale(1.12);}
+@media (prefers-reduced-motion: reduce){ .sn-tiles i{transition:none;} }

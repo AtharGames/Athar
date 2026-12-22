@@ -249,3 +249,42 @@ h1,h2,h3{line-height:1.4;}
   .hero .thread{animation:none; stroke-dashoffset:0;} .hero .knot{animation:none; transform:none;}
   .hero .needle,.pl.away .bt,.wait .spool,.timer.hot .sec,.snd .bars i,.net i{animation:none !important;}
 }
+
+/* =========================================================
+   شخصيات اللاعبين واختيارها والتفاعلات (cast.js)
+   ========================================================= */
+.cast{display:block; width:100%; height:100%; overflow:visible;}
+.pl .bt{background:color-mix(in srgb,var(--c) 30%,var(--solid)); box-shadow:inset 0 0 0 2.5px var(--c), 0 3px 0 rgba(0,0,0,.25);}
+.pl .bt::before{display:none;}
+.pl .bt span{width:84%; height:84%; text-shadow:none;}
+.who i,.brow i{background:none !important; box-shadow:none !important; border-radius:0 !important;}
+.opt .who i{width:22px; height:22px;}
+.brow i{width:36px; height:36px;}
+.pod.p1 .bt{width:66px; height:66px; box-shadow:0 0 0 4px var(--gold), 0 0 26px var(--gold);}
+
+.picker{display:grid; gap:12px; padding:12px; border-radius:18px; background:var(--surface); border:1px solid var(--line); min-width:0;}
+.pk-stage{display:flex; align-items:center; gap:14px; text-align:start;}
+.pk-big{--c:#8E63E8; flex:none; width:112px; height:112px; padding:10px; border-radius:22px; background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c) 42%,transparent),transparent 72%),var(--surface-2);}
+.pk-info{display:grid; gap:4px; justify-items:start; min-width:0;}
+.pk-info b{font-size:1.3rem; line-height:1.4;} .pk-info small{color:var(--text-2); line-height:1.5;}
+.pk-row{display:grid; grid-template-columns:repeat(8,1fr); gap:6px;}
+.pk-ch{aspect-ratio:1; padding:4px; min-width:0; border-radius:12px; background:var(--surface-2); border:2.5px solid transparent; touch-action:manipulation;}
+.pk-ch[aria-pressed="true"]{border-color:var(--gold); background:color-mix(in srgb,var(--gold) 20%,var(--solid));}
+.pk-cols{display:flex; justify-content:center; gap:8px;}
+.pk-col{width:32px; height:32px; border-radius:50%; background:var(--c); border:3px solid var(--solid); touch-action:manipulation;}
+.pk-col[aria-pressed="true"]{box-shadow:0 0 0 3px var(--gold);}
+.pk-face{display:flex; align-items:center; justify-content:space-between; font-size:.95rem;}
+.pk-ar{width:44px; height:44px; border-radius:12px; background:var(--surface-2); font-size:1.5rem; line-height:1;}
+@media (max-width:420px){ .pk-row{grid-template-columns:repeat(4,1fr);} .pk-ch{aspect-ratio:auto; height:58px;} .pk-col{width:29px; height:29px;} .pk-big{width:96px; height:96px;} }
+.invite{display:grid; justify-items:center; padding:20px 34px; border-radius:20px; background:var(--solid);}
+.invite b{font-size:2.6rem; letter-spacing:.12em; direction:ltr; color:var(--gold); line-height:1.3;}
+.q .hint{display:inline-block; margin-top:8px; font-size:.88rem; font-weight:700; color:var(--ok);}
+
+.rxbar{position:sticky; bottom:0; z-index:20; display:flex; justify-content:center; gap:6px; width:max-content; max-width:calc(100% - 16px); margin:0 auto 10px; padding:6px 8px; border-radius:18px; background:var(--solid); border:1px solid var(--line); box-shadow:var(--shadow);}
+.rxbar button{width:44px; height:44px; padding:3px; border-radius:12px; touch-action:manipulation;}
+.rxbar button:active{background:var(--surface-2);}
+.rx-fly{position:fixed; z-index:75; width:78px; margin:-39px 0 0 -39px; pointer-events:none; text-align:center; animation:rxfly 1.9s cubic-bezier(.16,1,.3,1) forwards;}
+.rx-fly .cast{height:78px;} .rx-fly b{display:inline-block; font-size:.75rem; padding:0 8px; border-radius:99px; background:var(--text); color:var(--bg);}
+@keyframes rxfly{0%{transform:translateY(0) scale(.3); opacity:0;}15%{transform:translateY(34px) scale(1.15); opacity:1;}30%{transform:translateY(48px) scale(1);}75%{transform:translateY(60px) scale(1); opacity:1;}100%{transform:translateY(100px) scale(.8); opacity:0;}}
+@media (prefers-reduced-motion: reduce){ .rx-fly{animation-timing-function:steps(2);} }
+.strip{padding-top:16px;}

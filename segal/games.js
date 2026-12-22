@@ -487,6 +487,48 @@ window.FZ_GAMES = (() => {
     })();
   }
 
+  // ---------- وش في اللقطة؟: صورة مغطاة بمربعات تنكشف مع الوقت ----------
+  const SN_COLS = 6, SN_ROWS = 4, SN_N = SN_COLS * SN_ROWS, SN_END = 0.85; // كل المربعات مكشوفة عند ٨٥٪ من الوقت
+  const snOpen = (sec, dl) => Math.max(0, Math.min(SN_N, 1 + Math.floor((sec / (dl * SN_END)) * (SN_N - 1))));
+  const snPic = (img) => (img[0] === '@' ? `<img src="img/pin/${esc(img.slice(1))}.jpg" alt="" draggable="false">` : window.FZ_SNAP.svg(img));
+  const snPts = (n) => 50 + Math.round((100 * (1 - (n - 1) / (SN_N - 1))) / 5) * 5; // من ١٥٠ (مربع واحد) إلى ٥٠ (كلها)
+  const snFrame = (d) => `<div class="sn-wrap">${snPic(d.img)}<div class="sn-tiles" aria-hidden="true">${Array.from({ length: SN_N }, (_, i) => `<i data-t="${i}"></i>`).join('')}</div><b class="sn-pts"></b></div>`;
+  function snRun(el, c) {
+    const wrap = $('.sn-wrap', el), tiles = $$('.sn-tiles i', wrap), pts = $('.sn-pts', wrap);
+    let last = -1;
+    const step = () => {
+      if (!wrap.isConnected) return;
+      const sec = c.dl - c.left(), n = sec < 0 ? 0 : snOpen(sec, c.dl);
+      if (n !== last) {
+        c.d.o.slice(0, n).forEach((t) => tiles[t].classList.add('off'));
+        if (last >= 0 && n > last) FX.tick(0.1);
+        last = n; pts.textContent = n ? `الآن ${ar(snPts(n))} نقطة` : 'استعدّوا…';
+      }
+      if (n < SN_N) setTimeout(step, 150);
+    };
+    step();
+  }
+  function snReveal(el, c, { done, mine } = {}) {
+    const d = c.d, rv = c.rev || {}, ans = rv.ans || {}, myU = mine ? mine.unit : null;
+    el.innerHTML = `<div class="sn-rev">${snFrame(d)}<div class="q-big small">${esc(d.q)}</div><div class="hk-ans" hidden>✓ ${esc(d.opts[rv.k] || '')}</div><p class="od-why" hidden><i>💡</i> ${esc(rv.f || '')}</p><div class="team-res sn-res"></div></div>`;
+    const root = $('.sn-rev', el), tiles = $$('.sn-tiles i', root), alive = () => root.isConnected;
+    const wait = (ms) => new Promise((x) => setTimeout(x, window.FZ.reduced() ? Math.min(ms, 80) : ms));
+    $('.sn-pts', root).remove();
+    (async () => {
+      await wait(350); if (!alive()) return;
+      FX.swoosh(); tiles.forEach((t, i) => { t.style.transitionDelay = (i % SN_COLS) * 45 + 'ms'; t.classList.add('off'); });
+      await wait(800); if (!alive()) return;
+      $('.hk-ans', root).hidden = false; FX.pop(820); await wait(500); if (!alive()) return;
+      $('.od-why', root).hidden = !rv.f; await wait(400); if (!alive()) return;
+      const keys = c.ind ? Object.keys(ans).sort((a, b) => (ans[b].p - ans[a].p)) : Object.keys(c.T);
+      $('.sn-res', root).innerHTML = keys.map((u) => { const a = ans[u]; return `<span class="tres ${a ? (a.ok ? 'ok' : 'no') : 'none'} ${u === myU ? 'me' : ''}" style="--tc:${unitColor(c, u)}">${esc(c.ind ? pname(c.P, u) : teamName(c.T, u))}<b>${a ? (a.ok ? '✓' : '✗') : '—'}</b>${a && a.ok ? `<em>من ${ar(a.n)} ${a.n > 2 && a.n < 11 ? 'مربعات' : 'مربع'}</em>` : ''}</span>`; }).join('') || '<span class="dim">ما وصل جواب</span>';
+      const any = Object.values(ans).some((a) => a.ok);
+      if (any) { FX.right(); setTimeout(() => FX.clap(4), 250); } else FX.wrong();
+      if (myU != null && ans[myU] && ans[myU].ok) window.FZ.confetti(document.getElementById('confetti'), { count: 70 });
+      await wait(1500); if (alive() && done) done();
+    })();
+  }
+
   // ---------- أكمل المثل أو البيت: كشف بالإقصاء ثم كتابة التكملة ----------
   const pvLine = (d, fill) => `<span class="q-cat">${esc(d.kd)}</span><blockquote class="verse">${esc(d.t).replace('……', fill != null ? `<mark class="pv-fill">${esc(fill)}</mark>` : '<span class="gap">……</span>').replace(' … ', '<br>')}</blockquote>`;
   function provReveal(el, c, { done, mine } = {}) {
@@ -897,6 +939,35 @@ window.FZ_GAMES = (() => {
         mcPhone(el, c.d.opts, c);
       },
       phoneRev(el, c) { hawkReveal(el, c, { done: c.done, mine: c.me }); }
+    },
+
+    // ---------- وش في اللقطة؟ ----------
+    snap: {
+      name: 'وش في اللقطة؟', ico: '🎬', mode: 'team', rounds: 4, time: 24, anim: true,
+      idea: 'صورة تنكشف مربعًا مربعًا، واللي يعرفها بدري يكسب أكثر',
+      how: 'لقطة مغطاة بـ٢٤ مربعًا تنكشف واحدًا واحدًا، ومعها سؤال بأربعة خيارات. تشاوروا والقائد يرسل: كل ما جاوبتوا والمكشوف أقل زادت نقاطكم (من ١٥٠ إلى ٥٠). للقائد جواب واحد فقط، والغلط صفر.',
+      howSolo: 'لقطة مغطاة بـ٢٤ مربعًا تنكشف واحدًا واحدًا، ومعها سؤال بأربعة خيارات. كل ما جاوبت والمكشوف أقل زادت نقاطك (من ١٥٠ إلى ٥٠). لك جواب واحد فقط، والغلط صفر.',
+      make(c) {
+        const it = fromBank(c, 'snap'), q = rng(c.seed);
+        const opts = q.shuffle([it.a, ...it.o]);
+        // الأطراف تنكشف أولًا والوسط آخرًا (مع عشوائية) حتى يبقى التشويق
+        const o = Array.from({ length: SN_N }, (_, i) => i)
+          .map((i) => [i, Math.hypot((i % SN_COLS) - (SN_COLS - 1) / 2, (Math.floor(i / SN_COLS) - (SN_ROWS - 1) / 2) * 1.3) + q() * 2.2]).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+        return { d: { img: it.img, q: it.q, opts, o }, k: { correct: opts.indexOf(it.a), f: it.f } };
+      },
+      score(c) {
+        const tp = {}, ans = {};
+        Object.keys(c.A || {}).forEach((pid) => {
+          if (!c.P[pid]) return;
+          const a = c.A[pid], u = unitKey(c, pid), ok = +a.v === c.k.correct, n = Math.max(1, snOpen((a.t - c.at) / 1000, c.dl));
+          tp[u] = ok ? snPts(n) : 0; ans[u] = { v: +a.v, ok, n, p: tp[u] };
+        });
+        return { tp, rev: { k: c.k.correct, f: c.k.f, ans } };
+      },
+      host(el, c) { el.innerHTML = `${snFrame(c.d)}<div class="q-big small">${esc(c.d.q)}</div>${mcHost(c.d.opts)}`; snRun(el, c); },
+      reveal(el, c) { snReveal(el, c, { done: c.done }); },
+      phone(el, c) { el.innerHTML = `${snFrame(c.d)}<div class="q-big small">${esc(c.d.q)}</div>`; mcPhone(el, c.d.opts, c); snRun(el, c); },
+      phoneRev(el, c) { snReveal(el, c, { done: c.done, mine: c.me }); }
     },
 
     // ---------- ٤) أسئلة السرعة ----------
@@ -1409,13 +1480,13 @@ window.FZ_GAMES = (() => {
     await wait(400);
   }
 
-  const ORDER = ['price', 'reflex', 'hawk', 'quick', 'draw', 'number', 'describe', 'pin', 'order', 'odd', 'proverb', 'mines'];
+  const ORDER = ['price', 'reflex', 'hawk', 'snap', 'quick', 'draw', 'number', 'describe', 'pin', 'order', 'odd', 'proverb', 'mines'];
   // نظام الفقرة الفعلي: في اللعب الفردي كل الفقرات فردية (والألغام لكل مشارك)
   const howOf = (g, ind) => (ind && g.howSolo ? g.howSolo : g.how);
   const modeLabel = (g, ind) => (ind ? (g.mode === 'mines' ? 'بالدور — لغم لكل مشارك' : g.mode === 'duel' ? 'فردي — الكل يرسم' : MODE_LABEL.solo) : MODE_LABEL[g.mode]);
   const effMode = (g, ind) => (ind ? (g.mode === 'mines' ? 'mines' : 'solo') : g.mode);
   const MODE_LABEL = { team: 'جماعي — القائد يرسل', solo: 'فردي — الكل من جواله', duel: 'مواجهة — رسّام من كل فريق', mines: 'بالدور — لغم لكل فريق' };
   // فقرات لها بنك محتوى يُستعرض ويُصفّى
-  const BANKED = ['price', 'hawk', 'number', 'order', 'odd', 'proverb', 'pin'];
+  const BANKED = ['price', 'hawk', 'snap', 'number', 'order', 'odd', 'proverb', 'pin'];
   return { GAMES, ORDER, BANKED, MODE_LABEL, effMode, howOf, modeLabel, minesBoard, minesFx, minesEndAnim, pinSvg, tag, teamColor, teamName, pname, mcHost };
 })();
