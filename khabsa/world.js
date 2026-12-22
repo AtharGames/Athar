@@ -71,6 +71,13 @@ window.World = (() => {
     return { under, over };
   }
 
+  // صورة مصغّرة لاختيار الملعب
+  const TINT = { najd: ['#E8CA90', '#EFD5A0'], alula: ['#E7B57A', '#EEC28C'], jeddah: ['#EADCBE', '#F1E6CC'], ahsa: ['#93C961', '#9ED36B'] };
+  function mini(L) {
+    const t = L.th && TINT[L.th], blob = ([x, y, r, k]) => (k === 'palm' ? tree([x, y, r + 5]) : k === 'rock' ? `<circle cx="${x}" cy="${y}" r="${r}" fill="#D98E52" ${ol(5)}/>` : `<circle cx="${x}" cy="${y}" r="${r + 3}" fill="${k === 'pigeon' ? '#EBC791' : '#D9A66A'}" ${ol(5)}/><circle cx="${x}" cy="${y}" r="${r * .4}" fill="#FFF3DC" ${ol(3)}/>`);
+    return `<svg viewBox="0 0 360 480" aria-hidden="true">${floor(L, t ? { a: t[0], b: t[1] } : null)}${L.curves.map(river).join('')}${L.bridge.map(plank).join('')}${L.mound.map(mound).join('')}${cup(L.hole)}${L.rect.map((b) => (b.kind === 'none' ? '' : `<path d="M${b.x - b.w / 2} ${b.y - b.h / 2}h${b.w}v${b.h}h${-b.w}z" fill="${b.kind === 'house' ? '#FFF3DC' : '#D9A66A'}" ${ol(5)}/>`)).join('')}${L.elephant ? `<g transform="translate(${L.elephant[0]} ${L.elephant[1]}) scale(28 -20) translate(0 -2.200)"><path d="M-3.500 0-3.700 1.100-3.550 2.300-3 3.500-2 4.350-.7 4.750.9 4.700 2.300 4.200 3.300 3.200 3.700 1.800 3.800 0 .55 0 .4 1.200-.1 2.050-.95 2.500-1.750 2.350-2.200 1.500-2.300 0Z" fill="#D98E52" stroke="${INK}" stroke-width=".22"/></g>` : ''}${L.round.map(blob).join('')}${L.stone.map(stone).join('')}${L.box.map((b) => box(b.x, b.y, b.w, b.h)).join('')}${L.tun.map((t) => (t.s ? blob([t.a.x, t.a.y, t.z, 'pigeon']) + blob([t.b.x, t.b.y, t.z, 'pigeon']) : mouth(t.b.x, t.b.y, t.b.d, Golf.COL[t.c], t.c) + mouth(t.a.x, t.a.y, t.a.d, Golf.COL[t.c], t.c))).join('')}${L.bridge.filter((b) => b.roof).map(roof).join('')}${L.tree.map(tree).join('')}<g transform="translate(${L.hole[0]} ${L.hole[1]}) scale(1.500) translate(${-L.hole[0]} ${-L.hole[1]})">${flag(L.hole)}</g><circle cx="${L.tee[0]}" cy="${L.tee[1]}" r="13" fill="#fff" ${ol(5)}/></svg>`;
+  }
+
   // خلفية الصفحات: تلال ونهر وأشجار حول المحتوى
   const back = () => { const wide = innerWidth > innerHeight * 1.1; const rv = { w: 86, p: Golf.curve({ p: [[-40, 700], [60, 742], [190, 716], [300, 770], [440, 748]] }) }; let s = `<svg viewBox="${wide ? '-300 330 1000 560' : '0 0 400 860'}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M-300-400h1000v1400H-300z" fill="#7CC957"/>`;
     for (let y = -400; y < 900; y += 90) s += `<path d="M-300 ${y}h1000v45H-300z" fill="#86D160"/>`;
@@ -79,5 +86,5 @@ window.World = (() => {
   // مشهد الرئيسية: الكرة تدخل كرتونة وتقفز من أختها عبر النهر
   const hero = (ch) => `<svg class="scene" viewBox="0 0 360 230" aria-hidden="true">${river({ w: 58, p: Golf.curve({ p: [[-30, 128], [70, 112], [180, 130], [290, 112], [400, 126]] }) })}
     ${mouth(84, 176, 1, '#E8593F', 0)}${mouth(268, 52, 3, '#E8593F', 0)}${tree([26, 62, 20])}${tree([334, 186, 18])}${stone([222, 196, 12])}${cup([64, 46])}${flag([64, 46])}<g class="hb"><circle r="10" fill="#fff" ${ol()}/><circle cx="-3" cy="-1" r="1.900" fill="${INK}"/><circle cx="4" cy="-1" r="1.900" fill="${INK}"/><path d="M-3 4q3 2.500 6 0" fill="none" ${ol(1.800)}/></g></svg>`;
-  return { course, floor, back, hero, box, mouth, tree, river, stone, flag, cup, grass, INK };
+  return { course, floor, mini, back, hero, box, mouth, tree, river, stone, flag, cup, grass, INK };
 })();

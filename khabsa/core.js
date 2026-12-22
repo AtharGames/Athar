@@ -35,6 +35,8 @@
     return a;
   }
 
+  // حجم الشخصية نسبةً إلى الساحة: كلما زاد العدد كبرت الساحات
+  const room = (n) => (n <= 3 ? 1 : n <= 5 ? .92 : n <= 7 ? .84 : .76);
   const ids = (p) => Object.keys(p || {}).sort((a, b) => (p[a].j - p[b].j) || (a < b ? -1 : 1));
   const online = (p) => ids(p).filter((k) => p[k].on);
   const actOf = (s) => (s.act ? s.act.split(',') : []);
@@ -59,14 +61,17 @@
   }
 
   function lobby(host, R, now, seed, gs) {
-    return { v: 1, ph: 'lobby', gs: gs || 'golf', g: (gs || 'golf').split(',')[0], gm: 1, r: 0, R, seed, t0: now, d: 0, host, at: now };
+    return { v: 1, ph: 'lobby', gs: gs || 'golf', g: names(gs || 'golf')[0], gm: 1, r: 0, R, seed, t0: now, d: 0, host, at: now };
   }
   // لعبة هذه الجولة من القائمة المختارة، بلا تكرار حتى تنتهي القائمة
   function gameAt(s) {
-    const l = s.gs.split(',').filter((g) => G[g]), n = l.length, i = s.r + (s.duel ? s.duel.i : 0), o = shuffle(l, rng(s.seed + 'gs' + s.gm + '-' + Math.floor(i / n)));
+    const l = names(s.gs).filter((g) => G[g]), n = l.length, i = s.r + (s.duel ? s.duel.i : 0), o = shuffle(l, rng(s.seed + 'gs' + s.gm + '-' + Math.floor(i / n)));
     if (s.gm === 1 && i < n) { o.splice(o.indexOf(l[0]), 1); o.unshift(l[0]); } // أول مباراة تبدأ بأول لعبة مختارة
     return o[i % n] || Object.keys(G)[0];
   }
+  // خيار لعبة من القائمة: 'golf.1kz' ← رقم بأساس 36 (صفر إن لم يُختر)
+  const opt = (s, g) => { const t = (s.gs || '').split(',').find((x) => x.split('.')[0] === g); return t && t.includes('.') ? parseInt(t.split('.')[1], 36) || 0 : 0; };
+  const names = (gs) => (gs || '').split(',').map((x) => x.split('.')[0]);
   const tag = (s) => s.gm * 100 + s.r;   // علامة «تخطيت شرح هذه الجولة»
   const timeOf = (g, n) => (typeof g.time === 'function' ? g.time(n) : g.time);
   const step = (s, patch, now) => Object.assign({}, s, patch, { v: s.v + 1, t0: now, at: now });
@@ -157,5 +162,5 @@
     return step(s, { ph: 'lobby', d: 0, gm: s.gm + 1, r: 0, seed, sc: null, res: null, duel: null, win: null, act: null }, now);
   }
 
-  return { T, GAP, tag, gameAt, list: G, reg, game, rng, shuffle, ids, online, actOf, keyOf, rankPts, squeeze, seats, lobby, start, next, ready, finish, again };
+  return { T, GAP, room, opt, names, tag, gameAt, list: G, reg, game, rng, shuffle, ids, online, actOf, keyOf, rankPts, squeeze, seats, lobby, start, next, ready, finish, again };
 });

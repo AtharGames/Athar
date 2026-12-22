@@ -10,9 +10,10 @@
   'use strict';
   const RAD = [7.6, 6.3, 5.0, 3.8, 2.7, 1.8], SEG = [10, 9, 7, 6, 4];     // أنصاف أقطار الحلقات وعدد قطع كل حلقة. الباقي قلب ثابت
   const DROP = [8000, 11000, 14200, 17200, 20200, 23000, 25800, 28600, 32000], WARN = 1700; // حلقتان لكل دفعتين، والأخيرة دفعة
-  const TIME = 38000, START = 2200, D = 1.72, SPOTR = 4.9;                  // مسافة التلامس، ونصف قطر دائرة البداية
+  const TIME = 38000, START = 2200, SPOTR = 4.9;                  // مسافة التلامس، ونصف قطر دائرة البداية
   const ACC = 14, VMAX = 6.6, DRAG = 1.05, DASH = 5.4, DCD = 1500, EDGE = .3; // تسارع الدفع، أقصى سرعة به، احتكاك الجليد، الانزلاقة وراحتها، وسماح الحافة
-  const TOP = 3, SC = 1.16, BASE = 9.9;                                    // ارتفاع السطح، ومقياس الشخصية، ونصف قطر سفح الثلج
+  const TOP = 3, BASE = 9.9;                                    // ارتفاع السطح، ومقياس الشخصية، ونصف قطر سفح الثلج
+  let D = 1.72, SC = 1.16; const size = (n) => { const q = Core.room(n); D = 1.72 * q; SC = 1.16 * q; };   // الساحة تكبر مع العدد
   const r2 = (v) => Math.round(v * 100) / 100, pick = (a) => a[Math.random() * a.length | 0], TAU = Math.PI * 2;
   const buzz = (n) => { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) try { navigator.vibrate(n); } catch { /* تجاهل */ } };
 
@@ -200,10 +201,10 @@ body.tv .under.sl{font-size:22px}@keyframes sl{0%{transform:translateX(-50%) sca
   const UI = {
     get cur() { return cur; }, get bots() { return bots; },
     stop() { gen++; if (cur) cur.stop(); cur = null; if (pad) pad.stop(); pad = null; if (un) un(); un = null; UI.me = null; },
-    html: (c) => `<div id="fld"><div class="field"></div></div>${plays(c) ? '<div class="under sl"><span id="slh">اسحب تزلق، وانقر تنطح</span><b id="slb">نطحة<i></i></b></div>' : c.tv ? '' : '<p class="c">تفرّج عليهم، ودورك الجولة الجاية</p>'}`,
+    html: (c) => `<div id="fld"><div class="field"></div></div>${plays(c) ? '<div class="under sl"><span id="slh">اسحب تزلق، والزر ينطح</span><b id="slb">نطحة<i></i></b></div>' : c.tv ? '' : '<p class="c">تفرّج عليهم، ودورك الجولة الجاية</p>'}`,
     // حالة أي لاعب الآن: من جسمه المحلي إن كنت أحركه، وإلا من آخر رسالة
     state(c, id, t) { const l = id === c.me ? UI.me : c.boss() && bots[id] && botK === c.s.k ? bots[id] : null, m = l ? wire(l) : (c.a && c.a[id] && c.a[id].m) || null; if (l) { m.x = l.x; m.y = l.z; } if (!m) { const s = spawn(c.s, id); return { x: s[0], z: s[1], vx: 0, vz: 0, m: null }; } return Object.assign(pred(m, t), { m, dash: l ? l.dash : 0 }); },
-    play(c, el) {
+    play(c, el) { size(Core.actOf(c.s).length);
       const my = ++gen, I = iceOf(c.s), mine = plays(c), box = el.querySelector('#fld'), now = () => c.now() - c.s.t0, all = Core.actOf(c.s), ids = () => all.filter((i) => c.p[i]), act = (i) => (c.a && c.a[i]) || {};
       if (botK !== c.s.k) { bots = {}; botK = c.s.k; }
       let B = null, told = false, sent = null; const mm = {}, J0 = all.indexOf(c.me), shown = {};
@@ -237,24 +238,24 @@ body.tv .under.sl{font-size:22px}@keyframes sl{0%{transform:translateX(-50%) sca
               else if (t > START - 200) { const w = wire(B); if (!sent || Math.abs(w.x - sent.x) + Math.abs(w.y - sent.y) > .05 || (w.u === 0) !== (sent.u === 0) || w.g !== sent.g) { if (Math.hypot(w.u, w.v) < .12) w.u = w.v = 0; if (c.live(c.me, w)) sent = w; } }
               if (slb) { const v = Math.max(0, Math.min(1, 1 - (B.cd - B.t) / DCD)), q = Math.round(v * 10); if (q !== bar) { bar = q; slb.style.setProperty('--v', q / 10); } }
             }
-            const a = L.find((q) => q.me); if (a) { a.x = B.x; a.z = B.z; a.vx = B.out ? 0 : B.vx; a.vz = B.out ? 0 : B.vz; a.go = Math.hypot(inp.x, inp.y) > .12; a.dash = B.dash; a.ready = B.t >= B.cd; a.out = B.out; }
+            if (UI.btn) { UI.btn.show(!B.out); UI.btn.cool((B.cd - B.t) / DCD); } const a = L.find((q) => q.me); if (a) { a.x = B.x; a.z = B.z; a.vx = B.out ? 0 : B.vx; a.vz = B.out ? 0 : B.vz; a.go = Math.hypot(inp.x, inp.y) > .12; a.dash = B.dash; a.ready = B.t >= B.cd; a.out = B.out; }
           }
           if (c.boss()) Object.keys(bots).forEach((i) => { const q = bots[i]; if (!q.out && !act(i).f && q.m) drive(c, i, q, I, t); });
           return L;
         } });
         hint();
         if (B && !B.out) {
-          const F = cur.F; pad = Live.pad(F); let d = null; // نقرة أو سحبة خاطفة = انزلاقة بطن
+          const F = cur.F; pad = Live.pad(F); // العصا بإبهام، وزر «انطح» بالثاني
           const go = (x, y) => { const l = Math.hypot(x, y); if (l < 12) { x = B.fx; y = B.fz; } if (slideOn(B, x, y)) { cur.S.puff(B.x, TOP + .2, B.z, ['#fff', '#DDF3FC'], 7, 2.6); Snd.play('slide', .9, 1.5); } };
-          const dn = (e) => { if (e.isPrimary) d = [e.clientX, e.clientY, performance.now()]; }, up = (e) => { if (!d || !e.isPrimary) return; if (performance.now() - d[2] < 210) go(e.clientX - d[0], e.clientY - d[1]); d = null; }, ky = (e) => { if (e.code === 'Space' && !e.repeat && !(e.target && /INPUT|BUTTON/.test(e.target.tagName))) { e.preventDefault(); go(0, 0); } };
-          F.addEventListener('pointerdown', dn); F.addEventListener('pointerup', up); addEventListener('keydown', ky); un = () => removeEventListener('keydown', ky);
+          const ky = (e) => { if (e.code === 'Space' && !e.repeat && !(e.target && /INPUT|BUTTON/.test(e.target.tagName))) { e.preventDefault(); go(0, 0); } }; const btn = Live.btn(F, 'انطح', 'push', () => go(0, 0)); UI.btn = btn;
+          addEventListener('keydown', ky); un = () => { UI.btn = null; removeEventListener('keydown', ky); };
         }
         if (now() < START - 600) { const e = document.createElement('div'); e.className = 'intro'; e.innerHTML = '<b>جبل اللوز</b><span>ادفعهم من فوق الجليد!</span>'; cur.F.append(e); setTimeout(() => e.remove(), START - now()); }
       };
       if (!W3.ok()) return dead(); W3.load().then(open).catch((e) => { console.warn('[khabsa] 3d', e && e.message); dead(); });
     },
     update() {},
-    bot(c, id, m, late) {
+    bot(c, id, m, late) { size(Core.actOf(c.s).length);
       if (m.f) return; const t = c.now() - c.s.t0, I = iceOf(c.s); if (t <= 0) return; if (botK !== c.s.k) { bots = {}; botK = c.s.k; }
       let B = bots[id]; if (!B) { const q = c.a && c.a[id] && c.a[id].m, s = spawn(c.s, id); B = bots[id] = q ? body(q.x, q.y, q.t || 0, q) : body(s[0], s[1], 0); B.m = mind(); }
       drive(c, id, B, I, t); if (!B.out && alone(c, id, m, t)) B.out = crown(B, t); if (!B.out && late) B.out = crown(B, TIME);
@@ -278,7 +279,7 @@ body.tv .under.sl{font-size:22px}@keyframes sl{0%{transform:translateX(-50%) sca
   /* ---------- الشرح ---------- */
   const STEPS = ['اسحب وازلق', 'انطحهم برّا', 'والحافة تتكسر!'];
   const HAND = '<svg viewBox="0 0 60 70"><path d="M22 34V11c0-7 11-7 11 0v19l17 5c5 2 7 6 6 11l-4 20H22L7 45c-3-6 4-10 8-6z" fill="#FFF6E3" stroke="#2B2118" stroke-width="4" stroke-linejoin="round"/></svg>';
-  function demo(root, av, wait, av2) {
+  function demo(root, av, wait, av2) { size(2);
     UI.stop(); const my = ++gen; root.innerHTML = `<h1 id="dt">${STEPS[0]}</h1><div class="steps"><span class="on"></span><span></span><span></span></div><div id="fld" class="dm"><div class="field"></div></div>`;
     const st = (i) => { const h = root.querySelector('#dt'); if (!h) return; h.textContent = STEPS[i]; root.querySelectorAll('.steps span').forEach((x, j) => x.classList.toggle('on', j <= i)); };
     wait(2700, () => st(1)); wait(5900, () => st(2)); const V = { stop() { UI.stop(); } };
@@ -302,7 +303,7 @@ body.tv .under.sl{font-size:22px}@keyframes sl{0%{transform:translateX(-50%) sca
   Core.reg({
     id: 'slide', name: 'زحلقة الثلج', time: TIME, ui: UI, demo, rank, STEPS,
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f && !x.f.o ? '×' : ''),
-    RULES: ['اسحب بإصبعك وازلق على الجليد، والوقوف عليه صعب!', 'نقرة أو سحبة خاطفة تنطح بها غيرك، وتتجدد بعد لحظة', 'أطراف الجليد تتشقق ثم تتكسر، فاقرب من النص', 'من يطيح يصير كرة ثلج ويطلع، والأول آخر من يصمد. وإن بقي أكثر من واحد فالأقرب للنص، ونصف اللاعبين يأخذون نقاط مراكزهم'],
-    T: { ice, iceOf, body, step, take, pred, wire, spawn, think, mind, slideOn, crown, until: (s, x, z) => iceOf(s).until(x, z), RAD, DROP, START, TIME, D } // للاختبار
+    RULES: ['اسحب بإصبعك وازلق على الجليد، والوقوف عليه صعب!', 'زر «انطح» يرميك على غيرك، ويتجدد بعد لحظة', 'أطراف الجليد تتشقق ثم تتكسر، فاقرب من النص', 'من يطيح يصير كرة ثلج ويطلع، والأول آخر من يصمد. وإن بقي أكثر من واحد فالأقرب للنص، ونصف اللاعبين يأخذون نقاط مراكزهم'],
+    T: { ice, iceOf, body, step, take, pred, wire, spawn, think, mind, slideOn, crown, until: (s, x, z) => iceOf(s).until(x, z), RAD, DROP, START, TIME, get D() { return D; } } // للاختبار
   });
 })();
