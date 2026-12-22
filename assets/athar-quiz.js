@@ -101,6 +101,14 @@ window.AtharQuiz = (() => {
     if (!box) return { get: () => load(game, def, sources) };
     const s = load(game, def, sources);
     const lab = (k) => Object.assign({}, SOURCES[k], labels[k] || {});
+    // القوائم المنسدلة: مغلقة من البداية حتى ما تزحم الشاشة، وتبقى على حالها عند التعديل
+    const opened = { main: false, athar: false, diwan: false };
+    function summary() {
+      const names = BANKS.filter((b) => CATS.some((c) => c.bank === b.k && s.cats.includes(c.id))).map((b) => b.t).join(' و');
+      const k = s.cats.length;
+      const lv = s.levels.length === 3 ? 'كل المستويات' : s.levels.slice().sort().map((l) => LEVELS[l]).join(' و');
+      return `${names} · ${k === 1 ? 'موضوع واحد' : k === 2 ? 'موضوعان' : `${num(k)} ${k < 11 ? 'مواضيع' : 'موضوعًا'}`} · ${lv}`;
+    }
     function render() {
       const n = poolSize(s);
       box.classList.add('aq-settings');
@@ -109,22 +117,30 @@ window.AtharQuiz = (() => {
           ${sources.map((k) => `<button type="button" class="aq-chip" data-src="${k}" aria-pressed="${s.src === k}" ${k === 'diwan' && !CATS.length ? 'disabled' : ''}>${esc(lab(k).t)}<small>${esc(lab(k).s)}</small></button>`).join('')}
         </div>
         <div class="aq-diwan" ${s.src === 'diwan' ? '' : 'hidden'}>
-          ${BANKS.map((b) => {
-            const cs = CATS.filter((c) => c.bank === b.k), on = cs.filter((c) => s.cats.includes(c.id)).length;
-            return `<div class="aq-bank-head"><span class="aq-label">${b.t}</span>
-              <button type="button" class="aq-mini" data-bank="${b.k}" data-all="${on === cs.length ? 0 : 1}">${on === cs.length ? 'ألغِ الكل' : 'اختر الكل'}</button></div>
-            <div class="aq-cats" role="group" aria-label="${b.t}">
-              ${cs.map((c) => `<button type="button" class="aq-chip" data-cat="${c.id}" aria-pressed="${s.cats.includes(c.id)}">${esc(c.short)}<small>${num(c.q.length)} سؤال</small></button>`).join('')}
-            </div>`;
-          }).join('')}
-          <span class="aq-label">المستوى</span>
-          <div class="aq-src aq-c3" role="group" aria-label="المستوى">
-            ${LEVELS.map((l, i) => `<button type="button" class="aq-chip" data-lv="${i}" aria-pressed="${s.levels.includes(i)}">${l}</button>`).join('')}
-          </div>
-          <p class="aq-note">${CATS.length ? `${num(n)} سؤالًا في اختياركم، منها ${num(freeCount(s))} ما طلعت لكم بعد. عشوائية وما تتكرر حتى تخلص.` : 'تعذّر تحميل بنوك الأسئلة.'}</p>
-          ${ACC() ? `<p class="aq-acc">${ACC().user ? `محفوظة في حساب <b>${esc(ACC().user.name || '')}</b>` : 'سجّلوا الدخول لحفظ الأسئلة المستعملة في حسابكم على كل الأجهزة.'} <button type="button" class="aq-mini" data-acc="1">${ACC().user ? 'الحساب' : 'تسجيل الدخول'}</button></p>` : ''}
+          <details class="aq-drop" data-dd="main" ${opened.main ? 'open' : ''}>
+            <summary><span class="aq-drop-t"><b>المواضيع والمستوى</b><small>${esc(summary())}</small></span><i class="aq-chev" aria-hidden="true"></i></summary>
+            <div class="aq-drop-in">
+              <span class="aq-label">المستوى</span>
+              <div class="aq-src aq-c3" role="group" aria-label="المستوى">
+                ${LEVELS.map((l, i) => `<button type="button" class="aq-chip" data-lv="${i}" aria-pressed="${s.levels.includes(i)}">${l}</button>`).join('')}
+              </div>
+              ${BANKS.map((b) => {
+                const cs = CATS.filter((c) => c.bank === b.k), on = cs.filter((c) => s.cats.includes(c.id)).length;
+                return `<details class="aq-drop aq-sub-drop" data-dd="${b.k}" ${opened[b.k] ? 'open' : ''}>
+                  <summary><span class="aq-drop-t"><b>${b.t}</b><small>${on === cs.length ? 'كل المواضيع' : on ? `${num(on)} من ${num(cs.length)}` : 'مو مختار'}</small></span><i class="aq-chev" aria-hidden="true"></i></summary>
+                  <button type="button" class="aq-mini" data-bank="${b.k}" data-all="${on === cs.length ? 0 : 1}">${on === cs.length ? 'ألغِ الكل' : 'اختر الكل'}</button>
+                  <div class="aq-cats" role="group" aria-label="${b.t}">
+                    ${cs.map((c) => `<button type="button" class="aq-chip" data-cat="${c.id}" aria-pressed="${s.cats.includes(c.id)}">${esc(c.short)}<small>${num(c.q.length)} سؤال</small></button>`).join('')}
+                  </div>
+                </details>`;
+              }).join('')}
+              <p class="aq-note">${CATS.length ? `${num(n)} سؤالًا في اختياركم، منها ${num(freeCount(s))} ما طلعت لكم بعد. عشوائية وما تتكرر حتى تخلص.` : 'تعذّر تحميل بنوك الأسئلة.'}</p>
+              ${ACC() ? `<p class="aq-acc">${ACC().user ? `محفوظة في حساب <b>${esc(ACC().user.name || '')}</b>` : 'سجّلوا الدخول لحفظ الأسئلة المستعملة في حسابكم على كل الأجهزة.'} <button type="button" class="aq-mini" data-acc="1">${ACC().user ? 'الحساب' : 'تسجيل الدخول'}</button></p>` : ''}
+            </div>
+          </details>
         </div>`;
     }
+    box.addEventListener('toggle', (e) => { if (e.target.dataset && e.target.dataset.dd) opened[e.target.dataset.dd] = e.target.open; }, true);
     box.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b || b.disabled) return;

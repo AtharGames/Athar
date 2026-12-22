@@ -164,10 +164,10 @@ main{flex:1; display:flex; flex-direction:column;}
 .chip:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.18);}
 .chip[aria-pressed="true"]{background:var(--gold); color:var(--gold-ink); border-color:color-mix(in srgb, var(--gold) 60%, #000); box-shadow:0 3px 0 color-mix(in srgb, var(--gold) 52%, #000);}
 .chip[aria-pressed="true"] small{color:var(--gold-ink); opacity:.8;}
-.team-inputs{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-top:12px;}
-.team-in{display:flex; align-items:center; gap:8px; padding:4px 10px; border-radius:12px; background:var(--surface); border:1.5px solid var(--line); border-inline-start:6px solid var(--tc);}
+.team-inputs{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px;}
+.team-in{min-width:0; display:flex; align-items:center; gap:8px; padding:4px 10px; border-radius:12px; background:var(--surface); border:1.5px solid var(--line); border-inline-start:6px solid var(--tc);}
 .team-in .dot{width:12px; height:12px; border-radius:50%; background:var(--tc); flex:none;}
-.team-in input{flex:1; min-width:0; padding:7px 0; background:none; border:0; outline:0; font-weight:700;}
+.team-in input{flex:1; min-width:0; width:100%; padding:7px 0; background:none; border:0; outline:0; font-weight:700;}
 .team-in input::placeholder{color:var(--text-2); opacity:.8; font-weight:500;}
 .resume{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; border-color:var(--gold);}
 .resume h2{font-size:1.05rem;}
@@ -343,7 +343,7 @@ body.aiming .fleet.active{opacity:1;}
   .icon-btn{min-width:38px; height:38px;} .top-tools{gap:5px;} .topbar{gap:6px; padding-inline:10px;}
   .brand .logo{height:42px;} .brand{gap:6px;} .brand-text strong{font-size:.98rem;}
   .chips.c4{grid-template-columns:repeat(2,1fr);}
-  .team-inputs{grid-template-columns:1fr;}
+  .team-inputs{grid-template-columns:minmax(0,1fr);}
   .fleet{padding:6px 8px 8px; gap:5px;}
   .pips{gap:2px;}
   .f-edit{width:24px; height:24px;}

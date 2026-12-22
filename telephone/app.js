@@ -37,7 +37,9 @@
 
   // ---------- ثوابت اللعب ----------
   const LADDER = [100, 300, 500, 800, 1000, 1500, 2000, 3000, 5000];  // سُلّم النقاط
-  const MAX_ROUNDS = 20;
+  const ROUND_OPTIONS = [8, 12, 20];   // ٢٠ هي الأصلية
+  const BET = 50, MAX_CALL = 6;        // «لا تقفل الخط»: قيمة التوقع، وأقصى أسئلة المكالمة
+  const SAVE_KEY = 'athar-telephone-game';
   const BANK_GAP = 2;            // الخزينة مرة كل جولتين
   const POINT_STEP = 50, MIN_POINTS = 50;
   const MIN_TEAMS = 2, MAX_TEAMS = 6;
@@ -69,19 +71,22 @@
     title: store.get('telephone-title', DEFAULT_TITLE),
     host:  store.get('telephone-host', DEFAULT_HOST),
     count: 2,
-    names: TEAM_THEMES.map((t) => t.name)
+    names: TEAM_THEMES.map((t) => t.name),
+    way: store.get('telephone-way', 'classic') === 'call' ? 'call' : 'classic',
+    rounds: ROUND_OPTIONS.includes(+store.get('telephone-rounds', 20)) ? +store.get('telephone-rounds', 20) : 20
   };
   const title = () => cfg.title.trim() || DEFAULT_TITLE;
   const host  = () => cfg.host.trim() || DEFAULT_HOST;
 
   // ---------- حالة اللعب ----------
-  let teams = [], cur = 0, round = 1;
+  let teams = [], cur = 0, round = 1, way = 'classic', maxRounds = 20;
+  let call = { sum: 0, n: 0 }, bets = {}, hist = [], judging = false;
 
   const el = {
     soundBtn: $('#soundBtn'), titleInput: $('#titleInput'), hostInput: $('#hostInput'),
     counts: $('#counts'), teamInputs: $('#teamInputs'),
     game: $('.game'), desks: $('#desks'), hostSpeech: $('#hostSpeech'), roundNow: $('#roundNow'), roundMax: $('#roundMax'),
-    qPoints: $('#qPoints'), ladder: $('#ladder'), activeName: $('#activeName'), audienceNote: $('#audienceNote'),
+    ladder: $('#ladder'), activeName: $('#activeName'), audienceNote: $('#audienceNote'),
     modal: $('#modal'), modalIcon: $('#modalIcon'), modalTitle: $('#modalTitle'), modalText: $('#modalText'), modalOk: $('#modalOk'),
     confirm: $('#confirm'), confirmTitle: $('#confirmTitle'), confirmText: $('#confirmText'), confirmYes: $('#confirmYes'), confirmNo: $('#confirmNo'),
     victoryKicker: $('#victoryKicker'), winnerName: $('#winnerName'), winnerText: $('#winnerText'), finalBoard: $('#finalBoard'),
@@ -182,10 +187,44 @@
     }
   }
 
+  function renderWays() {
+    $$('#ways .way').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.way === cfg.way)));
+    $('#rounds').innerHTML = ROUND_OPTIONS.map((n) => `<button type="button" class="chip" data-r="${n}" aria-pressed="${n === cfg.rounds}">${num(n)}<small>${n === 20 ? 'الأصلية' : n === 8 ? 'على السريع' : 'وسط'}</small></button>`).join('');
+  }
+  $('#ways').addEventListener('click', (e) => { const b = e.target.closest('.way'); if (!b) return; cfg.way = b.dataset.way; store.set('telephone-way', cfg.way); if (cfg.way === 'call' && cfg.rounds === 20) { cfg.rounds = 8; store.set('telephone-rounds', 8); } S.tongue(0, 0.2); renderWays(); });
+  $('#rounds').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; cfg.rounds = +b.dataset.r; store.set('telephone-rounds', cfg.rounds); S.tongue(0, 0.2); renderWays(); });
+
+  // ---------- الحفظ والاستئناف والتراجع ----------
+  const snapNow = () => JSON.stringify({ teams, cur, round, way, maxRounds, call, bets, qs, Q });
+  function save() { store.set(SAVE_KEY, snapNow()); $('#undoBtn').hidden = !hist.length || !$('#screen-game').classList.contains('active'); }
+  function snap() { hist.push(snapNow()); if (hist.length > 30) hist.shift(); }
+  function load(raw) {
+    const d = JSON.parse(raw);
+    if (!d || !Array.isArray(d.teams) || d.teams.length < 2) throw new Error('bad');
+    ({ teams, cur, round, way, maxRounds, call, bets, qs, Q } = d);
+    qLocked = false; answering = false; judging = false;
+    if (Q) Q.picked = null;
+  }
+  function undo() {
+    if (!hist.length || answering) return;
+    [el.modal, el.confirm, $('#callModal')].forEach((m) => { m.hidden = true; }); modalAfter = null;
+    load(hist.pop()); S.whoosh(false); render(); save();
+  }
+  $('#undoBtn').addEventListener('click', undo);
+  function checkResume() {
+    let d = null; try { d = JSON.parse(store.get(SAVE_KEY, 'null')); } catch { d = null; }
+    const ok = d && Array.isArray(d.teams) && d.teams.length >= 2;
+    $('#resumeCard').hidden = !ok;
+    if (ok) $('#resumeText').textContent = `الجولة ${num(d.round)} من ${num(d.maxRounds)} · ${d.teams.map((t) => `${t.name} ${num(t.score)}`).join('، ')}`;
+  }
+  $('#resumeBtn').addEventListener('click', () => { try { load(store.get(SAVE_KEY, '')); } catch { store.set(SAVE_KEY, ''); checkResume(); return; } hist = []; render(); show('screen-game'); playRing(); });
+  $('#discardBtn').addEventListener('click', () => { store.set(SAVE_KEY, ''); checkResume(); S.tongue(0, 0.2); });
+
   // =========================================================
   // اللعب
   // =========================================================
   function startGame() {
+    way = cfg.way; maxRounds = cfg.rounds; call = { sum: 0, n: 0 }; bets = {}; hist = []; judging = false;
     qs = quizUI ? quizUI.get() : { src: 'host' }; Q = null;
     teams = [];
     for (let i = 0; i < cfg.count; i++) {
@@ -202,8 +241,8 @@
     }
     cur = 0; round = 1;
     cancelAnimationFrame(confettiRaf);
-    render();
     show('screen-game');
+    render();
     playRing(); // رنّة التيلفون عند فتح الاستوديو
   }
 
@@ -238,9 +277,10 @@
   }
   function pickOption(i) {
     if (!Q || qLocked || Q.picked != null || answering) return;
+    snap();
     Q.picked = i; qLocked = true;
     renderQ();
-    handleAnswer(i === Q.correct);
+    handleAnswer(i === Q.correct, true);
   }
 
   function render(bumpIdx = -1) {
@@ -255,28 +295,30 @@
       d.className = 'desk' + (i === cur ? ' active' : '');
       d.style.setProperty('--c', team.color);
       d.setAttribute('aria-pressed', String(i === cur));
-      d.innerHTML =
-        '<span class="desk-top"><span class="desk-no"></span><span class="desk-live">الدور هنا</span></span>' +
-        '<h4 class="desk-name"></h4>' +
-        '<div class="desk-score"><span></span><small>نقطة</small></div>' +
-        '<div class="desk-meta"><span>الخزينة الآمنة: <b class="m-bank"></b></span><span>السؤال القادم: <b class="m-next"></b></span></div>';
-      $('.desk-no', d).textContent = `طاولة ${num(i + 1)}`;
-      $('.desk-name', d).textContent = team.name;
+      d.innerHTML = '<span class="desk-lamp" aria-hidden="true"></span><h4 class="desk-name"></h4><div class="desk-score"><span></span></div><small class="desk-bank"></small>';
+      $('.desk-name', d).textContent = team.name.replace(/^(ال)?فريق /, '');
+      d.setAttribute('aria-label', `${team.name}، رصيدهم ${num(team.score)}`);
       $('.desk-score span', d).textContent = num(team.score);
-      $('.m-bank', d).textContent = num(team.bankedScore);
-      $('.m-next', d).textContent = num(team.currentQuestionPoints);
+      $('.desk-bank', d).textContent = team.bankedScore ? `محفوظ ${num(team.bankedScore)}` : 'ما حفظوا شي';
       if (i === bumpIdx) $('.desk-score', d).classList.add('bump');
       d.addEventListener('click', () => selectTeam(i));
       el.desks.append(d);
     });
 
     el.roundNow.textContent = num(round);
-    el.roundMax.textContent = num(MAX_ROUNDS);
+    el.roundMax.textContent = num(maxRounds);
     el.activeName.textContent = t.name;
-    el.qPoints.textContent = num(t.currentQuestionPoints);
-    el.hostSpeech.textContent = useDiwan()
-      ? `الدور الآن على (${t.name}). السؤال على الشاشة بقيمة ${num(t.currentQuestionPoints)} نقطة… اختاروا جوابكم.`
-      : `الدور الآن على (${t.name}). ألقِ السؤال شفهيًا بقيمة ${num(t.currentQuestionPoints)} نقطة، ثم سجّل النتيجة.`;
+    const worth = num(t.currentQuestionPoints);
+    ['#qPoints', '#qPoints2', '#qPoints3'].forEach((k) => { $(k).textContent = worth; });
+    el.hostSpeech.innerHTML = way === 'call'
+      ? (call.n ? `الخط مفتوح مع <b></b>… معهم في المكالمة ${num(call.sum)}` : 'ترررن… الخط مع <b></b>')
+      : 'السؤال على <b></b>… خذوا راحتكم';
+    $('b', el.hostSpeech).textContent = t.name;
+    const oral = !useDiwan();
+    $('#oral').hidden = !oral;
+    $('#eval').hidden = !(oral || judging);
+    $('#tqSwap').hidden = $('#judgeBtn').hidden = oral;
+    renderBets();
     renderQ();
 
     // سُلّم الفريق
@@ -290,22 +332,79 @@
     });
 
     // وسائل المساعدة
-    $$('.life').forEach((b) => {
+    $$('.life[data-life]').forEach((b) => {
       const ok = t.lifelines[b.dataset.life];
       b.disabled = !ok;
-      $('em', b).textContent = ok ? 'متاحة' : 'مستخدمة';
+      b.setAttribute('aria-label', `${$('span', b).textContent}${ok ? '' : ' (مستخدمة)'}`);
     });
+    const bk = $('#bankBtn'), wait = t.lastBankedRound !== 0 && round - t.lastBankedRound < BANK_GAP;
+    bk.hidden = way === 'call'; bk.classList.toggle('wait', wait || t.score === t.bankedScore);
+    $('.helps').classList.toggle('three', way === 'call');
     el.audienceNote.hidden = true;
+    save();
   }
 
+  // تحويل الدور بتأكيد، والسؤال الحالي ينتقل مع الفريق ولا يضيع
   function selectTeam(i) {
-    if (i < 0 || i >= teams.length || i === cur) return;
-    cur = i; Q = null;
-    S.tongue(0, 0.25); S.drop(440, 0.05, 0.16);
-    render();
+    if (i < 0 || i >= teams.length || i === cur || answering) return;
+    S.tongue(0, 0.25);
+    ask({ title: `نحوّل الدور لـ${teams[i].name}؟`, text: Q ? 'السؤال الحالي ينتقل لهم كما هو.' : 'يصير السؤال عليهم.', yes: 'إيه، حوّله' }, () => {
+      snap(); cur = i; call = { sum: 0, n: 0 }; bets = {};
+      S.drop(440, 0.05, 0.16); render();
+    });
   }
+
+  // ---------- رهان الفرق المنتظرة ----------
+  function renderBets() {
+    const box = $('#bets'); box.hidden = way !== 'call';
+    if (box.hidden) return;
+    box.innerHTML = `<p>وش تتوقعون يا باقي الفرق؟ <small>التوقع الصحيح بـ${num(BET)}</small></p>` + teams.map((t, i) => (i === cur ? '' : `<div class="bet" style="--c:${t.color}"><b></b><button type="button" data-t="${i}" data-v="1" aria-pressed="${bets[i] === 1}">بيجاوبون</button><button type="button" data-t="${i}" data-v="0" aria-pressed="${bets[i] === 0}">بيغلطون</button></div>`)).join('');
+    let k = 0; teams.forEach((t, i) => { if (i !== cur) $$('.bet b', box)[k++].textContent = t.name; });
+  }
+  $('#bets').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || answering) return; const i = +b.dataset.t, v = +b.dataset.v; bets[i] = bets[i] === v ? undefined : v; renderBets(); save(); });
+  function settleBets(correct) {
+    const won = [];
+    if (way === 'call') teams.forEach((t, i) => { if (i !== cur && bets[i] === (correct ? 1 : 0)) { t.score += BET; t.bankedScore += BET; won.push(t.name); } });
+    bets = {};
+    return won.length ? ` وتوقّعها صح: ${won.join(' و')} (+${num(BET)}).` : '';
+  }
+
+  // ---------- «لا تقفل الخط» ----------
+  function callAnswer(correct) {
+    const t = teams[cur], extra = settleBets(correct);
+    if (!correct) {
+      const lost = call.sum;
+      t.score -= lost; t.ladderIndex = 0; t.currentQuestionPoints = LADDER[0];
+      S.tongue(0, 0.3); S.tongue(0.13, 0.3); S.sigh(0.3);
+      render(cur); ladderMoment('cut');
+      afterMoment(() => info({ title: 'انقطع الخط!', text: (lost ? `طارت ${num(lost)} نقطة كانت في المكالمة، والمحفوظ باقي لـ${t.name}.` : `أول سؤال وانقطع… ما خسر ${t.name} شي.`) + extra, icon: 'bad', tone: 'bad' }, nextTurn));
+      return;
+    }
+    const gained = t.currentQuestionPoints;
+    call.sum += gained; call.n++; t.score += gained;
+    t.ladderIndex = Math.min(t.ladderIndex + 1, LADDER.length - 1); t.currentQuestionPoints = LADDER[t.ladderIndex];
+    S.drop(480, 0); S.drop(600, 0.09); S.drop(760, 0.18); S.chirp(0.32, 3100);
+    render(cur); ladderMoment('surge');
+    afterMoment(() => {
+      if (call.n >= MAX_CALL) { info({ title: 'مكالمة كاملة!', text: `${t.name} جاوبوا ${num(MAX_CALL)} أسئلة ورا بعض، وانحفظت ${num(call.sum)} نقطة.${extra}`, icon: 'ok', tone: 'ok' }, hangUp); return; }
+      $('#callKicker').textContent = `كفو يا ${t.name}!${extra}`;
+      $('#callTitle').textContent = 'تقفلون الخط ولا تكملون؟';
+      $('#callSum').textContent = num(call.sum);
+      $('#callNext').textContent = `السؤال الجاي بـ${num(t.currentQuestionPoints)}`;
+      $('#callSafe').textContent = `${num(call.sum)} في الخزينة`;
+      $('#callModal').hidden = false; $('#callGo').focus({ preventScroll: true });
+    });
+  }
+  function hangUp() {
+    const t = teams[cur]; t.bankedScore = t.score; t.ladderIndex = 0; t.currentQuestionPoints = LADDER[0];
+    S.drop(220, 0, 0.3); S.drop(170, 0.14, 0.3);
+    nextTurn();
+  }
+  $('#callGo').addEventListener('click', () => { $('#callModal').hidden = true; Q = null; playRing(); render(); });
+  $('#callEnd').addEventListener('click', () => { $('#callModal').hidden = true; hangUp(); });
 
   function changePoints(delta) {
+    snap();
     const t = teams[cur];
     t.currentQuestionPoints = Math.max(MIN_POINTS, t.currentQuestionPoints + delta);
     S.tongue(0, 0.16);
@@ -333,8 +432,10 @@
     }, MOMENT_MS);
   }
 
-  function handleAnswer(correct) {
+  function handleAnswer(correct, snapped = false) {
     if (answering) return;
+    if (!snapped) snap();
+    if (way === 'call') { callAnswer(correct); return; }
     const t = teams[cur];
     if (correct) {
       const gained = t.currentQuestionPoints;
@@ -346,8 +447,8 @@
       render(cur);
       ladderMoment('surge');
       afterMoment(() => info({
-        title: 'إجابة صحيحة!',
-        text: `إجابة ممتازة من ${t.name}! أُضيفت ${num(gained)} نقطة وصار رصيدهم ${num(t.score)} نقطة. قيمة سؤالهم القادم ارتفعت إلى ${num(t.currentQuestionPoints)} نقطة.`,
+        title: `كفو يا ${t.name}!`,
+        text: `+${num(gained)} لـ${t.name}، وصار رصيدهم ${num(t.score)}. سؤالهم الجاي بـ${num(t.currentQuestionPoints)}.`,
         icon: 'ok', tone: 'ok'
       }, nextTurn));
     } else {
@@ -359,25 +460,26 @@
       render(cur);
       ladderMoment('cut');
       afterMoment(() => info({
-        title: 'إجابة خاطئة!',
-        text: `للأسف إجابة غير صحيحة من ${t.name}. ضاعت النقاط غير المحفوظة، ورصيدهم المؤكد بالخزينة ${num(t.score)} نقطة. قيمة سؤالهم القادم رجعت إلى ${num(LADDER[0])} نقطة.`,
+        title: 'أفا! انقطع الخط',
+        text: `راحت النقاط اللي ما انحفظت، وباقي لـ${t.name} ${num(t.score)}. يرجعون لأول السُلّم.`,
         icon: 'bad', tone: 'bad'
       }, nextTurn));
     }
   }
 
   function nextTurn() {
-    Q = null;
+    Q = null; call = { sum: 0, n: 0 }; bets = {}; judging = false;
     cur++;
     if (cur >= teams.length) { cur = 0; round++; }
-    if (round > MAX_ROUNDS) endGame();
+    if (round > maxRounds) endGame();
     else { S.whoosh(true); render(); }
   }
 
   // ---------- وسائل المساعدة ----------
   function useLifeline(type) {
     const t = teams[cur];
-    if (!t.lifelines[type]) return;
+    if (!t.lifelines[type] || answering) return;
+    snap();
     t.lifelines[type] = false;
     S.whoosh(true); S.drop(640, 0.2, 0.18);
     render();
@@ -408,18 +510,19 @@
     const t = teams[cur];
     if (t.lastBankedRound !== 0 && round - t.lastBankedRound < BANK_GAP) {
       S.tongue(0, 0.28); S.tongue(0.09, 0.2);
-      info({ title: 'الخزينة مقفلة مؤقتًا', text: `الخزينة متاحة مرة واحدة كل جولتين لكل فريق. انتظروا الجولة القادمة يا ${t.name}.`, icon: 'lock' });
+      info({ title: 'الخزينة مقفلة مؤقتًا', text: `الخزينة مرة كل جولتين يا ${t.name}… الجولة الجاية تفتح لكم.`, icon: 'lock' });
       return;
     }
     S.tongue(0, 0.2);
     ask({
       title: 'خزينة حفظ النقاط',
-      text: `طاولة ${t.name}، رصيدهم الحالي ${num(t.score)} نقطة. نحفظه في الخزينة حتى لا يضيع عند أي إجابة خاطئة؟ (قيمة سؤالهم القادم ترجع إلى ${num(LADDER[0])} نقطة.)`,
-      yes: 'تأكيد الحفظ'
+      text: `رصيد ${t.name} ${num(t.score)}، نحفظه عن أي غلطة؟ وسؤالهم الجاي يرجع بـ${num(LADDER[0])}.`,
+      yes: 'إيه، احفظوه'
     }, confirmBank);
   }
 
   function confirmBank() {
+    snap();
     const t = teams[cur];
     t.bankedScore = t.score;
     t.lastBankedRound = round;
@@ -430,7 +533,7 @@
     render();
     info({
       title: 'تم الحفظ بالخزينة',
-      text: `صار رصيد ${t.name} آمنًا (${num(t.bankedScore)} نقطة) ولن يضيع عند الإجابة الخاطئة. قيمة سؤالهم القادم رجعت إلى ${num(LADDER[0])} نقطة.`,
+      text: `${num(t.bankedScore)} نقطة بأمان لـ${t.name}، ما تطير لو غلطوا.`,
       icon: 'lock'
     });
   }
@@ -476,6 +579,7 @@
     });
 
     show('screen-victory');
+    store.set(SAVE_KEY, ''); $('#undoBtn').hidden = true;
     if (top > 0) {
       // انبثاق + هتاف جمهور + تصفيق
       S.winner();
@@ -520,7 +624,7 @@
   function resetGame() {
     cancelAnimationFrame(confettiRaf);
     S.tongue(0, 0.2);
-    show('screen-setup');
+    show('screen-setup'); checkResume();
   }
 
   // =========================================================
@@ -560,7 +664,8 @@
   $('#tqOpts').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b && !b.disabled) pickOption(+b.dataset.i); });
   $('#tqSwap').addEventListener('click', () => { if (Q && Q.picked == null) { drawQ(); renderQ(); S.tongue(0, 0.2); } });
   $('#wrongBtn').addEventListener('click', () => handleAnswer(false));
-  $$('.life').forEach((b) => b.addEventListener('click', () => useLifeline(b.dataset.life)));
+  $$('.life[data-life]').forEach((b) => b.addEventListener('click', () => useLifeline(b.dataset.life)));
+  $('#judgeBtn').addEventListener('click', () => { judging = !judging; render(); });
   $('#bankBtn').addEventListener('click', openBank);
   $('#endBtn').addEventListener('click', () => {
     S.tongue(0, 0.2);
@@ -578,4 +683,6 @@
   bindNames();
   renderCounts();
   renderTeamInputs();
+  renderWays();
+  checkResume();
 })();

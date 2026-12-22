@@ -21,6 +21,8 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/athar.css">
 <link rel="stylesheet" href="../assets/athar-quiz.css">
+<link rel="stylesheet" href="../assets/athar-feel.css">
+<link rel="stylesheet" href="../assets/athar-explain.css">
 <link rel="stylesheet" href="style.css">
 <!-- إحصائيات الزيارات (Google Analytics) -->
 <script src="../assets/athar-analytics.js" defer></script>
@@ -170,13 +172,15 @@
           <div class="chips c5" id="answerChips" role="group" aria-label="مدة الإجابة"></div>
         </div>
         <div class="field" data-needs-diwan>
-          <span>دواوين الأسئلة</span>
-          <div class="chips cats" id="catChips" role="group" aria-label="الدواوين"></div>
-        </div>
-        <div class="field" data-needs-diwan>
-          <span>المستوى</span>
-          <div class="chips c3" id="levelChips" role="group" aria-label="المستوى"></div>
-          <p class="muted note" id="catNote"></p>
+          <details class="aq-drop">
+            <summary><span class="aq-drop-t"><b>المواضيع والمستوى</b><small id="catNote"></small></span><i class="aq-chev" aria-hidden="true"></i></summary>
+            <div class="aq-drop-in">
+              <span class="aq-label">المستوى</span>
+              <div class="chips c3" id="levelChips" role="group" aria-label="المستوى"></div>
+              <span class="aq-label">المواضيع</span>
+              <div class="chips cats" id="catChips" role="group" aria-label="المواضيع"></div>
+            </div>
+          </details>
         </div>
       </div>
 
@@ -285,6 +289,7 @@
 </div>
 
 <script src="../assets/athar-sound.js" defer></script>
+<script src="../assets/athar-feel.js" data-pal="metal" data-pat="img/pattern.svg" defer></script>
 <script src="../bank/data.js" defer></script>
 <script src="../diwan/data.js" defer></script>
 <script src="../assets/account-config.js" defer></script>
@@ -292,5 +297,7 @@
 <script src="../assets/athar-banks.js" defer></script>
 <script src="../assets/athar-quiz.js" defer></script>
 <script src="app.js" defer></script>
+<script src="../assets/athar-explain.js" defer></script>
+<script src="explain.js" defer></script>
 </body>
 </html>
