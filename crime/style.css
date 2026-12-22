@@ -13,7 +13,7 @@ body{
   color:var(--text);
   font-family:"Thmanyah Sans","IBM Plex Sans Arabic",system-ui,sans-serif;
   font-weight:500; font-size:16px; line-height:1.7;
-  display:flex; flex-direction:column; overflow-x:hidden;
+  display:flex; flex-direction:column; overflow-x:clip;
 }
 h1,h2,h3,h4,strong,b,legend{font-weight:700;}
 button,input,select,textarea{font:inherit; color:inherit;}
