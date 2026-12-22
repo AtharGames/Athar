@@ -28,10 +28,10 @@ window.AtharExplain = (() => {
 
   function build() {
     const o = document.createElement('div');
-    o.className = 'xp'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'كيف نلعب ' + S.title);
+    o.className = 'xp' + (S.solo ? ' solo' : ''); o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', (S.head || 'كيف نلعب') + ' ' + S.title);
     const who = S.who || ['الصقور', 'النمور'];
     o.innerHTML = `<div class="xp-in">
-      <header class="xp-top"><p><small>كيف نلعب؟</small><b>${S.title}</b></p><button type="button" class="xp-skip" data-snd="back">تخطّي</button></header>
+      <header class="xp-top"><p><small>${S.head || 'كيف نلعب؟'}</small><b>${S.title}</b></p><button type="button" class="xp-skip" data-snd="back">تخطّي</button></header>
       <div class="xp-bar" aria-hidden="true"><i></i><i></i><i></i></div>
       <p class="xp-cap" aria-live="polite"></p>
       <div class="xp-stage"><div class="xp-box">
@@ -40,7 +40,7 @@ window.AtharExplain = (() => {
         <span class="xp-hand" aria-hidden="true"><svg viewBox="0 0 48 56"><path d="M17 27V9a4.5 4.5 0 0 1 9 0v14l12 3.4c4 1.2 6 4 5.4 8L41 46c-.8 5-4 8-9 8h-7c-4 0-6.6-1.6-9-5L6 36c-2.6-4 1.6-8 5.4-5z" fill="#fff" stroke="#1A1330" stroke-width="3.4" stroke-linejoin="round"/></svg></span>
       </div></div>
       <ol class="xp-sum">${S.sum.map(([ic, t], i) => `<li style="--i:${i}"><i>${ic}</i><span>${t}</span></li>`).join('')}</ol>
-      <div class="xp-end"><button type="button" class="xp-go" data-snd="go">فهمنا، يلا نلعب!</button><button type="button" class="xp-re" data-snd="tap">أعد الشرح</button></div>
+      <div class="xp-end"><button type="button" class="xp-go" data-snd="go">${S.go || 'فهمنا، يلا نلعب!'}</button><button type="button" class="xp-re" data-snd="tap">أعد الشرح</button></div>
       <p class="xp-hint">اضغط في أي مكان للتخطي</p></div>`;
     return o;
   }
@@ -143,13 +143,13 @@ window.AtharExplain = (() => {
     // زر في الأعلى، وزر واضح تحت عنوان اللعبة
     const tools = document.querySelector('.top-tools');
     if (tools && !document.getElementById('xpBtn')) {
-      const b = document.createElement('button'); b.type = 'button'; b.id = 'xpBtn'; b.className = 'icon-btn xp-open-btn'; b.dataset.snd = 'open'; b.setAttribute('aria-label', 'كيف نلعب؟'); b.title = 'كيف نلعب؟';
+      const b = document.createElement('button'); b.type = 'button'; b.id = 'xpBtn'; b.className = 'icon-btn xp-open-btn'; b.dataset.snd = 'open'; b.setAttribute('aria-label', S.head || 'كيف نلعب؟'); b.title = S.head || 'كيف نلعب؟';
       b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 9.200a3.5 3.5 0 1 1 5.2 3c-1.2.7-1.8 1.3-1.8 2.6"/><circle cx="12" cy="18.4" r=".9"/></svg>';
       tools.prepend(b); b.addEventListener('click', open);
     }
     const lead = S.at ? document.querySelector(S.at) : (document.querySelector('.screen.active .lead') || document.querySelector('.lead') || document.querySelector('.screen.active p'));
     if (lead && !document.querySelector('.xp-pill')) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'xp-pill'; b.dataset.snd = 'open'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z"/></svg>شاهد كيف نلعب';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'xp-pill'; b.dataset.snd = 'open'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z"/></svg>' + (S.pill || 'شاهد كيف نلعب');
       lead.after(b); b.addEventListener('click', open);
     }
   }
@@ -164,5 +164,23 @@ window.AtharExplain = (() => {
     o: (l) => `<div class="xo">${l.map((t, i) => `<b data-o="${i}">${t}</b>`).join('')}</div>`,
     svg: (x, vb = '0 0 340 206') => `<svg class="xshot-svg" viewBox="${vb}">${x}</svg>`
   };
-  return { scene, open, close, h, get isOpen() { return !!ui; } };
+  // شرح البنوك: تقسيم المواضيع والأقسام، ثم المستوى، ثم الاختبار أو التصفح (بلا فرق ولا نقاط)
+  async function bank(s, c) {
+    const chip = (t, k, n) => `<b class="xb-ch" data-${k}="${n}">${t}</b>`;
+    s.cap('اختر موضوعك… وادخل أقسامه');
+    s.set(`<div class="xb"><div class="xb-row">${c.topics.map((t, i) => chip(t, 't', i)).join('')}</div>
+      <div class="xb-open" hidden><p>أقسام <b>${c.topics[c.pick]}</b></p><div class="xb-secs">${c.secs.map(([t, sub, n], i) => `<span class="xb-sec" data-s="${i}"><i></i><b>${t}</b><small>${sub}</small><em>${ar(n)}</em></span>`).join('')}</div></div></div>`);
+    await s.w(550); await s.tap(`[data-t="${c.pick}"]`, { sound: 'page' }); s.on(`[data-t="${c.pick}"]`); s.rest(); await s.w(200);
+    const op = s.el('.xb-open'); op.hidden = false; s.snd('card', { vol: 0.5 }); op.animate([{ transform: 'translateY(-18px) scaleY(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: OUT });
+    await s.w(700); await s.tap('[data-s="0"]', { sound: 'tap1' }); s.on('[data-s="0"]'); await s.w(650);
+    s.cap('وحدّد المستوى اللي يناسبك');
+    s.set(`<div class="xb"><div class="xb-lv">${['سهل', 'متوسط', 'صعب'].map((t, i) => `<b data-l="${i}" class="l${i}">${t}<small>${ar(c.lv[i])} سؤالًا</small></b>`).join('')}</div><p class="xb-n"><b id="xn">${ar(c.secs[0][2])}</b> سؤالًا في «${c.secs[0][0]}»</p></div>`);
+    await s.w(500); await s.tap('[data-l="0"]', { sound: 'tap1' }); s.on('[data-l="0"]'); s.count('#xn', c.secs[0][2], c.lv[0], 600); await s.w(950);
+    s.cap('اختبر نفسك… أو تصفّح البنك كامل');
+    s.set(`<div class="xb xb-two"><div class="xb-card" data-c="0"><u>اختبر نفسك</u><p>${c.q[0]}</p>${c.q[1].map((t, i) => `<b data-q="${i}">${t}</b>`).join('')}<small class="xb-src">${c.src || ''}</small></div>
+      <div class="xb-card" data-c="1"><u>تصفّح البنك</u><div class="xb-list"><div>${c.list.concat(c.list).map((t) => `<p>${t}</p>`).join('')}</div></div></div></div>`);
+    await s.w(950); await s.tap(`[data-q="${c.q[2]}"]`, { sound: 'tap1' }); s.on(`[data-q="${c.q[2]}"]`, 'ok'); s.snd('cup', { vol: 0.6, rate: 1.2 }); s.on('.xb-src'); await s.w(900); s.rest();
+    const li = s.el('.xb-list > div'); s.snd('page', { vol: 0.6 }); li.animate([{ transform: 'none' }, { transform: 'translateY(-46%)' }], { duration: 1500, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' }); await s.w(1600);
+  }
+  return { scene, open, close, bank, h, get isOpen() { return !!ui; } };
 })();

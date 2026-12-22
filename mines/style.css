@@ -465,3 +465,8 @@ body.quake{animation:quake .5s ease;}
   .tape span{animation:none;}
 }
 [data-theme="blue"] .chip[aria-pressed="true"]{background:#0A2463; color:#fff;} [data-theme="blue"] .chip[aria-pressed="true"] small{color:#E6F1FF;}
+/* الرسوم المتحركة بدل الإيموجي */
+.tile.open .o-ic{font-size:clamp(1.15rem,36cqw,2.9rem);} .tile.k-bomb .o-ic{font-size:clamp(1.5rem,50cqw,4rem);}
+.reveal-card .r-ic{font-size:6rem;} .fly-bomb{font-size:54px;}
+.boom-art{position:fixed; font-size:120px; line-height:1; transform:translate(-50%,-50%); animation:boomOut .9s ease-in forwards;} @keyframes boomOut{0%,60%{opacity:1;} 100%{opacity:0; transform:translate(-50%,-50%) scale(1.35);}}
+.tile.k-gain .o-ic,.tile.k-loss .o-ic,.tile.k-shield .o-ic,.tile.k-magnet .o-ic,.tile.k-double .o-ic{font-size:clamp(1.3rem,44cqw,3.4rem);} .tile.k-shield .o-v,.tile.k-magnet .o-v,.tile.k-double .o-v{font-size:clamp(.62rem,15cqw,1.1rem);}

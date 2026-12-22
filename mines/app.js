@@ -427,6 +427,7 @@
   }
   function blast(el) {
     const p = center(el), layer = $('#fxLayer');
+    if (window.AtharArt) { const x = document.createElement('span'); x.className = 'boom-art'; x.innerHTML = AtharArt.img('boom'); x.style.left = p.x + 'px'; x.style.top = p.y + 'px'; layer.append(x); setTimeout(() => x.remove(), 900); }
     ['blast', 'ring'].forEach((c) => { const d = document.createElement('span'); d.className = c; d.style.left = p.x + 'px'; d.style.top = p.y + 'px'; layer.append(d); setTimeout(() => d.remove(), 900); });
     document.body.classList.remove('quake'); void document.body.offsetWidth; document.body.classList.add('quake');
     setTimeout(() => document.body.classList.remove('quake'), 600);

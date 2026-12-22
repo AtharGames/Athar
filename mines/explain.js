@@ -5,7 +5,7 @@
   const field = () => `<div style="display:grid;grid-template-columns:repeat(4,62px);gap:11px">${[1, 2, 3, 4, 5, 6, 7, 8].map(tile).join('')}</div>`;
   AtharExplain.scene({
     id: 'mines', title: 'حقل الألغام',
-    sum: [['؟', 'جاوبوا واحفروا'], ['＋', 'نقاط تزيد أو تنقص'], ['✹', 'القنبلة على الخصم']],
+    sum: [['؟', 'جاوبوا واحفروا'], ['＋', 'نقاط تزيد أو تنقص'], ['💣', 'القنبلة على الخصم']],
     async run(s) {
       const dig = async (n, t, bg) => { await s.tap(`[data-t="${n}"]`, { sound: 'dig' }); const e = s.el(`[data-t="${n}"]`); e.style.background = bg; e.style.color = '#fff'; e.textContent = t; e.animate([{ transform: 'scale(.5)' }, { transform: 'none' }], { duration: 480, easing: AtharFeel.spring }); };
       s.cap('جاوبوا صح، واختاروا رقمًا'); s.set(field()); await s.w(1000); await dig(3, '+١٥٠', '#16855A'); s.el('[data-t="3"]').style.direction = 'ltr'; s.sparks('[data-t="3"]'); s.pts(0, '+١٥٠'); await s.w(1000);
