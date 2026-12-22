@@ -162,7 +162,7 @@ window.AtharFeel = (() => {
       scr.forEach((s) => mo.observe(s, { attributes: true, attributeFilter: ['class'] }));
     }
     // زر البدء يلصق أسفل الشاشة حتى توصلون له، وتحته تدرّج يخفي ما خلفه
-    document.querySelectorAll('.setup > #startBtn, .setup > .setup-actions, .setup > #createBtn').forEach((b) => {
+    document.querySelectorAll('.setup > #startBtn, .setup > .setup-actions, .setup > #createBtn, .intro > #toSetupBtn').forEach((b) => {
       if (b.classList.contains('setup-actions') && !b.closest('#screen-setup')) return;
       const d = document.createElement('div'); d.className = 'af-dock'; b.replaceWith(d); d.append(b);
     });

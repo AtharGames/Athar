@@ -109,6 +109,14 @@
       </div>
 
       <div class="card">
+        <div class="card-head"><h2>طريقة اللعب</h2><span class="muted">تنحفظ على هذا الجهاز</span></div>
+        <div class="ways" id="ways" role="group" aria-label="طريقة اللعب">
+          <button type="button" class="way" data-way="classic" aria-pressed="true"><i class="way-n" aria-hidden="true"><u>٤</u></i><b>الأصلية</b><small>رقم واحد، وأنتم وحظّكم</small></button>
+          <button type="button" class="way" data-way="two" aria-pressed="false"><i class="way-n" aria-hidden="true"><u>٢</u><u>٥</u></i><b>طريقان <em>جديدة</em></b><small>يطلع رقمان، وتشوفون وين يوصّلكم كل واحد، وتختارون</small></button>
+        </div>
+      </div>
+
+      <div class="card">
         <div class="card-head"><h2>شكل اللوحة</h2><span class="muted">تقدرون تغيّرونه وأنتم تلعبون</span></div>
         <div class="skins" id="skins" role="group" aria-label="شكل اللوحة"></div>
       </div>
@@ -131,6 +139,7 @@
           <li><strong>السلّم:</strong> لو وقفتوا عند أوله طلعتوا لآخره على طول.</li>
           <li><strong>الثعبان:</strong> لو وقفتوا على راسه نزّلكم لذيله.</li>
           <li>بعد ما يوقف الرقم وتمشون اضغطوا <strong>«تجاوز الدور»</strong> عشان ينتقل الدور للفريق اللي بعده.</li>
+          <li><strong>طريقان (جديدة):</strong> بعد الجواب الصح يطلع لكم رقمان مختلفان، وتختارون واحدًا منهما.</li>
           <li><strong>النقل اليدوي:</strong> ينقل الفريق صاحب الدور لأي مربع تكتبونه.</li>
           <li>أول فريق يوصل المربع ١٠٠ هو الفائز، وبعدها تختارون: نعلن الفائز أو تكمّلون على باقي المراكز.</li>
           <li><strong>إنهاء اللعبة:</strong> تقدرون توقفون بأي وقت، والفائز هو الأبعد على اللوحة.</li>
@@ -214,7 +223,12 @@
             </div>
           </div>
 
-          <button class="btn btn-next" id="nextBtn">تجاوز الدور</button>
+          <div class="two" id="two" hidden></div>
+
+          <div class="turn-btns">
+            <button class="btn btn-next" id="nextBtn">تجاوز الدور</button>
+            <button class="btn" id="undoBtn" aria-label="تراجع عن آخر حركة">تراجع</button>
+          </div>
         </div>
 
         <!-- مواقع الفرق -->

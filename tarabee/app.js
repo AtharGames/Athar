@@ -67,7 +67,7 @@
   // =========================================================
   const Sound = (() => {
     let ctx = null, master = null, noiseBuf = null;
-    let on = store.get('tarabee-sound', '1') === '1';
+    let on = window.AtharSound ? AtharSound.on : true;   // نفس كتم باقي الألعاب
 
     function ac() {
       if (!on) return null;
@@ -185,7 +185,7 @@
 
     return {
       get on() { return on; },
-      toggle() { on = !on; store.set('tarabee-sound', on ? '1' : '0'); if (on) this.click(); return on; },
+      toggle() { on = window.AtharSound ? AtharSound.toggle() : !on; return on; },
       click() { tongue(0, 0.22); },
       // احتلال: قطرات ماء متتابعة، والسرقة قطرات أثقل مع نقرة
       pop(i, stolen) {
@@ -466,6 +466,7 @@
     if (askNow && game.quiz.src === 'diwan' && !game.over) { clearTimeout(askTimer); askTimer = setTimeout(askQuestion, 900); }
     el.turnBox.classList.remove('swap'); void el.turnBox.offsetWidth; el.turnBox.classList.add('swap');
     $$('.score', el.scores).forEach((s, k) => s.classList.toggle('now', !game.over && k === game.turn));
+    save();
   }
 
   let prevCounts = [];
@@ -491,7 +492,42 @@
       }
     });
     prevCounts = cs;
+    // شريط السيطرة: نصيب كل فريق من اللوحة
+    const tug = $('#tug');
+    if (tug.children.length !== game.teams.length) tug.innerHTML = game.teams.map((t) => `<i style="--c:${t.color}"><b></b></i>`).join('');
+    [...tug.children].forEach((d, k) => { d.style.flexGrow = cs[k]; $('b', d).textContent = cs[k] / total() >= 0.12 ? num(cs[k]) : ''; });
+    tug.style.setProperty('--left', total() - cs.reduce((a, v) => a + v, 0));
   }
+
+  // ---------- الحفظ والاستئناف: تحديث الصفحة ما يضيّع اللعبة ----------
+  const SAVE_KEY = 'athar-tarabee-game';
+  function save() { if (!game) return; store.set(SAVE_KEY, game.over ? '' : JSON.stringify(Object.assign({}, game, { history: game.history.slice(-20) }))); }
+  function checkResume() {
+    let g = null; try { g = JSON.parse(store.get(SAVE_KEY, 'null') || 'null'); } catch { g = null; }
+    const ok = !!(g && Array.isArray(g.grid) && g.teams && !g.over && g.grid.length === g.rows * g.cols && g.grid.some((v) => v >= 0));
+    $('#resumeCard').hidden = !ok;
+    if (ok) $('#resumeText').textContent = g.teams.map((t, k) => `${t.name} ${num(g.grid.filter((v) => v === k).length)}`).join('، ') + ` · الدور على ${g.teams[g.turn].name}`;
+    return ok ? g : null;
+  }
+  function resume() {
+    const g = checkResume(); if (!g) return;
+    game = g; clearInterval(miniTimer); hideReveal(); buildBoard(); paintAll();
+    prevCounts = []; el.scores.innerHTML = ''; renderScores(); renderTurn();
+    el.skipBtn.disabled = el.undoBtn.disabled = el.endBtn.disabled = false; el.endBtn.textContent = 'انتهت اللعبة';
+    show('screen-game'); toast(`رجعنا مكاننا… الدور على ${game.teams[game.turn].name}`);
+  }
+
+  // ---------- معاينة قبل الاختيار: وش بياخذ هذا المربع؟ ----------
+  function aim(i) {
+    cells.forEach((b) => b.classList.remove('aim', 'aim-hot'));
+    if (i == null || !game || game.over) return;
+    const o = game.grid[i]; if (o >= 0 && o !== game.turn) return;
+    const c = i % game.cols;
+    if (game.random) { cells[i].classList.add('aim'); return; }
+    [i, i - game.cols, i + game.cols, c > 0 ? i - 1 : -1, c < game.cols - 1 ? i + 1 : -1].forEach((k) => { if (cells[k]) { cells[k].classList.add('aim'); if (game.grid[k] >= 0 && game.grid[k] !== game.turn) cells[k].classList.add('aim-hot'); } });
+  }
+  el.board.addEventListener('pointerover', (e) => { const b = e.target.closest('.cell'); aim(b ? +b.dataset.i : null); });
+  el.board.addEventListener('pointerleave', () => aim(null));
 
   // المربعات التي تُعبّأ عند اختيار مربع
   function targetsFor(i) {
@@ -605,6 +641,7 @@
     el.board.classList.add('locked');
     el.skipBtn.disabled = el.undoBtn.disabled = true;
     clearTimeout(askTimer); if (Quiz) Quiz.close();
+    save();
     el.endBtn.disabled = false;
     el.endBtn.textContent = 'ورّني النتيجة';
     $$('.score', el.scores).forEach((s) => s.classList.remove('now'));
@@ -750,8 +787,8 @@
   $('#brandLink').addEventListener('click', (e) => {
     e.preventDefault();
     if ($('#screen-game').classList.contains('active') && game && !game.over) {
-      ask({ title: 'تبي تطلع من اللعبة؟', text: 'اللعبة الحالية بتروح عليكم.', yes: 'إيه، طلّعني', no: 'لا، هوّنت' },
-        () => { clearInterval(miniTimer); show('screen-intro'); });
+      ask({ title: 'تبي تطلع من اللعبة؟', text: 'اللعبة محفوظة، وترجعون لها من البداية.', yes: 'إيه، طلّعني', no: 'لا، هوّنت' },
+        () => { clearInterval(miniTimer); show('screen-intro'); checkResume(); });
     } else {
       hideReveal(); clearInterval(miniTimer); show('screen-intro');
     }
@@ -804,7 +841,11 @@
   $('#changeBtn').addEventListener('click', () => { hideReveal(); show('screen-setup'); renderRandom(); });
   $('#peekBtn').addEventListener('click', hideReveal);
 
+  $('#resumeBtn').addEventListener('click', resume);
+  $('#discardBtn').addEventListener('click', () => { store.set(SAVE_KEY, ''); checkResume(); Sound.click(); });
+
   // تهيئة أولى
+  checkResume();
   renderTeams();
   renderSize();
   renderRandom();

@@ -73,6 +73,12 @@
       <h1>ترابيع</h1>
       <p class="lead">جاوب صح… واحتل المربعات! واللي يجمع أكثر هو اللي يضحك بالأخير.</p>
 
+      <div class="af-resume" id="resumeCard" hidden>
+        <div><strong>عندكم لعبة ما كملت</strong><p id="resumeText"></p></div>
+        <button class="btn btn-primary" id="resumeBtn">نكمّلها</button>
+        <button class="btn" id="discardBtn">شيلها</button>
+      </div>
+
       <ol class="steps">
         <li>
           <span class="step-num">١</span>
@@ -156,8 +162,8 @@
 
       <div class="setup-actions">
         <button class="btn btn-primary btn-big" id="startBtn">نبدأ في تكسير الروس؟</button>
-        <button class="btn btn-ghost" id="backIntroBtn">رجّعني للشرح</button>
       </div>
+      <button class="btn btn-ghost" id="backIntroBtn">رجّعني للبداية</button>
     </div>
   </section>
 
@@ -171,6 +177,7 @@
       </div>
 
       <div class="board-card">
+        <div class="tug" id="tug" aria-hidden="true"></div>
         <div class="board" id="board" role="grid" aria-label="لوحة المربعات"></div>
       </div>
 

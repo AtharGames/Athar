@@ -147,7 +147,7 @@ window.AtharExplain = (() => {
       b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 9.200a3.5 3.5 0 1 1 5.2 3c-1.2.7-1.8 1.3-1.8 2.6"/><circle cx="12" cy="18.4" r=".9"/></svg>';
       tools.prepend(b); b.addEventListener('click', open);
     }
-    const lead = S.at ? document.querySelector(S.at) : document.querySelector('.screen.active .lead, .setup-hero .lead, .intro .lead, .screen.active p');
+    const lead = S.at ? document.querySelector(S.at) : (document.querySelector('.screen.active .lead') || document.querySelector('.lead') || document.querySelector('.screen.active p'));
     if (lead && !document.querySelector('.xp-pill')) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'xp-pill'; b.dataset.snd = 'open'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z"/></svg>شاهد كيف نلعب';
       lead.after(b); b.addEventListener('click', open);

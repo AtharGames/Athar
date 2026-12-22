@@ -143,13 +143,14 @@
     count: 4,
     names: TEAM_THEMES.map((t) => t.name),
     skin: store.get(SKIN_KEY, 'classic'),
-    layout: 'original'
+    layout: 'original',
+    way: store.get('snakes-way', 'classic') === 'two' ? 'two' : 'classic'
   };
   if (!SKINS.some((s) => s.id === cfg.skin)) cfg.skin = 'classic';
 
   // ---------- حالة اللعب ----------
   let teams = [], cur = 0, busy = false, turnTitle = '', turnSub = '';
-  let ladders = {}, snakes = {};
+  let ladders = {}, snakes = {}, way = 'classic', moved = false, hist = [];
 
   const el = {
     soundBtn: $('#soundBtn'), counts: $('#counts'), teamInputs: $('#teamInputs'),
@@ -539,7 +540,7 @@
       name: (cfg.names[i] || '').trim() || TEAM_THEMES[i].name,
       color: TEAM_THEMES[i].c, pos: 1, rank: 0
     }));
-    cur = 0;
+    cur = 0; way = cfg.way; moved = false; hist = [];
     enterGame();
     el.reelResult.textContent = '';
     S.whoosh(true);
@@ -569,6 +570,11 @@
     el.turnSub.textContent = turnSub;
     el.manualHint.textContent = `اكتبوا رقم المربع (من ١ إلى ١٠٠) وننقل ${t.name} له على طول.`;
     el.spinBtn.disabled = el.nextBtn.disabled = busy;
+    $('#undoBtn').disabled = busy || !hist.length;
+    // بعد المشي: الزر الأهم يصير نقل الدور، ومكتوب عليه اسم اللي بعدهم
+    const nx = nextOf();
+    el.nextBtn.textContent = moved ? `الدور على ${nx ? nx.name : 'اللي بعدكم'}` : 'تجاوز الدور';
+    el.turnPanel.classList.toggle('moved', moved && !busy);
 
     el.standings.innerHTML = '';
     teams.forEach((tm, i) => {
@@ -584,9 +590,38 @@
     });
   }
 
+  // الفريق اللي عليه الدور بعد الحالي (بدون من وصل)
+  function nextOf() { for (let k = 1; k <= teams.length; k++) { const t = teams[(cur + k) % teams.length]; if (!t.rank) return t; } return null; }
+
+  // ---------- التراجع ----------
+  function snap() { hist.push({ cur, moved, teams: teams.map((t) => ({ pos: t.pos, rank: t.rank })) }); if (hist.length > 40) hist.shift(); }
+  function undo() {
+    if (busy || !hist.length) return;
+    const h = hist.pop(); cur = h.cur; moved = h.moved; teams.forEach((t, i) => Object.assign(t, h.teams[i]));
+    el.reelResult.textContent = ''; S.whoosh(false); newTurnText(); placePawns(420); render(); save();
+  }
+
+  // ---------- «طريقان»: رقمان وتختارون ----------
+  function landing(from, n) { const x = Math.min(LAST, from + n); return { x, end: ladders[x] || snakes[x] || x, up: !!ladders[x], down: !!snakes[x] }; }
+  function chooseTwo(a, b) {
+    return new Promise((done) => {
+      const box = $('#two'), t = teams[cur];
+      const g = svg('g', { id: 'aims' }); el.pawns.before(g);
+      box.innerHTML = '<p>وين تروحون؟</p>' + [a, b].map((n, i) => {
+        const L = landing(t.pos, n), c = center(L.end), h = center(L.x);
+        [[h, .5], [c, 1]].forEach(([q, o]) => svg('circle', { cx: q.x, cy: q.y, r: 43, fill: 'none', stroke: i ? '#0A2463' : '#E5484D', 'stroke-width': 13, opacity: o, class: 'aim' }, g));
+        const what = L.end === LAST ? 'توصلون النهاية!' : L.up ? `سلّم! تطلعون لـ${num(L.end)}` : L.down ? `ثعبان… تنزلون لـ${num(L.end)}` : `المربع ${num(L.end)}`;
+        return `<button type="button" class="two-btn t${i} ${L.up || L.end === LAST ? 'up' : L.down ? 'down' : ''}" data-n="${n}"><b>${num(n)}</b><span>${what}</span></button>`;
+      }).join('');
+      box.hidden = false; S.drop(620, 0.05);
+      box.querySelector('button').focus({ preventScroll: true });
+      box.onclick = (e) => { const k = e.target.closest('[data-n]'); if (!k) return; box.onclick = null; box.hidden = true; g.remove(); S.chirp(0, 3100); done(+k.dataset.n); };
+    });
+  }
+
   function save() {
     store.set(SAVE_KEY, JSON.stringify({
-      v: 1, layout: cfg.layout, cur,
+      v: 1, layout: cfg.layout, cur, way, moved,
       teams: teams.map((t) => ({ name: t.name, pos: t.pos, rank: t.rank }))
     }));
   }
@@ -609,6 +644,7 @@
       teams.forEach((t, i) => { cfg.names[i] = t.name; });
       cfg.layout = d.layout;
       cur = Math.min(teams.length - 1, Math.max(0, parseInt(d.cur, 10) || 0));
+      way = d.way === 'two' ? 'two' : 'classic'; moved = !!d.moved;
       if (teams[cur].rank) advance();
       return true;
     } catch { return false; }
@@ -617,13 +653,26 @@
   // سحب رقم عشوائي من ١ إلى ٦ بالعدّاد الدوّار ثم المشي
   async function roll() {
     if (busy) return;
+    snap();
+    // على الجوال: اللوحة والعدّاد قدّام العين مع بعض
+    if (matchMedia('(max-width: 900px)').matches) { const h = document.querySelector('.board-wrap, #board')?.getBoundingClientRect(); if (h) scrollBy({ top: h.top - 70, behavior: reducedMotion() ? 'auto' : 'smooth' }); }
     busy = true; render();
-    const n = Math.floor(Math.random() * 6) + 1;
+    let n = Math.floor(Math.random() * 6) + 1;
     el.reelResult.textContent = '…';
     await spinReel(n);
+    if (way === 'two') {
+      const m = 1 + ((n + Math.floor(Math.random() * 5)) % 6);   // رقم ثانٍ مختلف
+      S.drop(520); el.reelResult.textContent = `${num(n)} و…`;
+      await sleep(reducedMotion() ? 0 : 260);
+      await spinReel(m);
+      el.reelResult.textContent = `${num(n)} أو ${num(m)}`;
+      n = await chooseTwo(n, m);
+      showReel(n);
+    }
     S.drop(520);
     el.reelResult.textContent = `وقف على ${num(n)}`;
     await sleep(reducedMotion() ? 0 : 350);
+    moved = true;
     await walk(teams[cur], n);
     await resolve(teams[cur]);
   }
@@ -707,6 +756,7 @@
     if (left <= 1) { finish(); return; }       // بقي فريق واحد: انتهى الترتيب
 
     const go = () => {
+      moved = false;
       advance(); newTurnText();
       el.reelResult.textContent = '';
       busy = false;
@@ -727,6 +777,7 @@
 
   function nextTurn() {
     if (busy) return;
+    snap(); moved = false;
     advance();
     newTurnText();
     el.reelResult.textContent = '';
@@ -750,6 +801,7 @@
     }
     el.manualInput.value = '';
     el.manualInput.blur();
+    snap();
     busy = true; render();
     teams[cur].pos = v;
     S.whoosh(true);
@@ -884,6 +936,10 @@
   }
   el.spinBtn.addEventListener('click', spinClick);
   el.nextBtn.addEventListener('click', nextTurn);
+  $('#undoBtn').addEventListener('click', undo);
+  function renderWays() { $$('#ways .way').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.way === cfg.way))); }
+  $('#ways').addEventListener('click', (e) => { const b = e.target.closest('.way'); if (!b) return; cfg.way = b.dataset.way; store.set('snakes-way', cfg.way); S.tongue(0, 0.2); renderWays(); });
+  renderWays();
   el.manualForm.addEventListener('submit', (e) => { e.preventDefault(); manualMove(); });
 
   $('#restartBtn').addEventListener('click', () => {

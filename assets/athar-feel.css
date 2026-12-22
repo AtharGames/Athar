@@ -12,9 +12,14 @@
 @keyframes afWipe{0%{transform:translateX(118%);} 100%{transform:translateX(-118%);}}
 
 /* زر البدء ملتصق أسفل الشاشة */
-.setup > .af-dock{position:sticky; bottom:0; z-index:20; padding:22px 0 max(14px,env(safe-area-inset-bottom)); display:flex; justify-content:center; pointer-events:none;}
+.af-dock{position:sticky; bottom:0; z-index:20; padding:22px 0 max(14px,env(safe-area-inset-bottom)); display:flex; justify-content:center; pointer-events:none;}
 .af-dock::before{content:""; position:absolute; inset:0 -14px; z-index:-1; background:linear-gradient(transparent, color-mix(in srgb, var(--bg) 92%, transparent) 46%);}
 .af-dock > *{pointer-events:auto; margin:0 !important; flex:1; max-width:560px;}
+
+/* بطاقة «عندكم لعبة ما كملت» */
+.af-resume{display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:10px; align-items:center; margin:14px 0; padding:14px 16px; border-radius:18px; background:var(--solid); border:2px solid var(--line); border-inline-start:8px solid var(--accent); text-align:start; box-shadow:var(--shadow);}
+.af-resume[hidden]{display:none;} .af-resume p{margin:0; font-size:.92rem; color:var(--text-2);} .af-resume .btn{min-height:46px;}
+@media (max-width:560px){.af-resume{grid-template-columns:1fr 1fr;} .af-resume > div{grid-column:1/3;}}
 
 @media (max-width:560px){
   .theme-switch.af-fold{position:relative;}
