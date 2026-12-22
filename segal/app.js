@@ -276,6 +276,7 @@
   // =========================================================
   async function openRoom() {
     const btn = $('#openRoom'); btn.disabled = true;
+    if (window.AtharQuiz) window.AtharQuiz.load('fazaa', 'diwan', ['diwan', 'host']); // نجهّز أسئلة السرعة من الآن
     try {
       let code = '';
       for (let k = 0; k < 6; k++) {

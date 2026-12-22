@@ -54,6 +54,8 @@
   }
   const BAD = /مما يلي|التالي|الآتي|أي من|أيّ من|ما سبق|جميع ما|كل ما ذكر|صح أم|صواب أم/;
   const OKQ = (x) => !BAD.test(x[3]) && x[4].every((o) => String(o).length <= 30) && !BAD.test(x[4].join(' '));
+  // الفئات تكتمل في الخلفية حتى يكون أول سؤال من كل أسئلتها
+  if (window.ATHAR_BANKS && ATHAR_BANKS.need) window.addEventListener('load', () => ATHAR_BANKS.need(HCATS.map((c) => c.id)));
   const catName = (id) => { const c = HCATS.find((x) => x.id === id); return c ? c.short : 'ثقافة عامة'; };
 
   // ---------- الحالة ----------
