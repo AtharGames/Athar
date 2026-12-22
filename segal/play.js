@@ -113,7 +113,7 @@
       if (!P[me.pid]) { kicked(); return; }
       render(false);
     }));
-    watchers.push(Net.watch(me.room + '/sc', (v) => { SCORE = v; }));
+    watchers.push(Net.watch(me.room + '/sc', (v) => { SCORE = v; if (S && S.ph === 'intro') render(true); }));
     watchers.push(Net.watch(me.room + '/s', (v) => {
       if (!v) { closed(); return; }
       const fresh = !S || S.r !== v.r || S.ph !== v.ph || S.sub !== v.sub;
@@ -196,7 +196,7 @@
     const m = whoAmI();
     $('#meName').innerHTML = CAST.of(me.pid) + esc(me.name);
     $('#meRoom').innerHTML = m.ind ? `غرفة ${ar(me.room)}` : `<span class="tchip mini" style="--tc:${m.color}">${esc(m.teamName)}</span>${m.isLeader ? ' 👑 القائد' : ''}`;
-    const key = [S.ph, S.r, S.sub, S.g, m.isLeader, m.leader, m.team, S.cur, (S.dw && S.dw[me.pid]) ? 1 : 0, S.ph === 'play' && S.g === 'mines' ? S.d : '', mineAns != null ? 1 : 0].join('|');
+    const key = [S.ph, S.r, S.sub, S.g, m.isLeader, m.leader, m.team, S.cur, (S.dw && S.dw[me.pid]) ? 1 : 0, S.ph === 'board' || S.ph === 'end' || (S.ph === 'play' && S.g === 'mines') ? S.d : '', mineAns != null ? 1 : 0].join('|');
     if (!force && key === rendered) return;
     rendered = key;
     clearInterval(timer);
@@ -223,10 +223,11 @@
     if (g.mode === 'mines') return parse(S.d) && parse(S.d).unit === 'solo' ? '<b class="lead-badge">💣 كل واحد يلعب بنفسه</b>' : (m.isLeader ? '<b class="lead-badge">👑 أنت تضغط عن فريقك</b>' : '<span class="muted">القائد يخبّي اللغم ويضغط عن الفريق</span>');
     return '<b class="lead-badge">📱 كلكم تجاوبون من جوالاتكم</b>';
   }
+  const jokerLine = (m) => (!m.ind && SCORE && SCORE.J && SCORE.J[m.team] != null && +SCORE.J[m.team] === (S.gi || 0) ? '<p><span class="cu-tag md">الجوكر معكم: نقاط البطولة ×٢</span></p>' : '');
   function introView(m) {
     const g = G[S.g]; if (!g) return;
     waitView(`<div class="booth-sign small"><span class="b-ico">${g.ico}</span><h2>${esc(g.name)}</h2><span class="mode-badge m-${GM.effMode(g, m.ind)}">${GM.modeLabel(g, m.ind)}</span></div>
-      ${window.FZ_DEMO && FZ_DEMO.has(S.g) ? FZ_DEMO.sumHtml(S.g, m.ind) + '<p class="muted">الشرح على شاشة العرض 📺</p>' : `<p class="how">${esc(GM.howOf(g, m.ind))}</p>`}<p>${roleLine(g, m)}</p><p class="muted">الفقرة ${ar((S.gi || 0) + 1)} من ${ar(S.gn || 1)}</p>`);
+      ${window.FZ_DEMO && FZ_DEMO.has(S.g) ? FZ_DEMO.sumHtml(S.g, m.ind) + '<p class="muted">الشرح على شاشة العرض 📺</p>' : `<p class="how">${esc(GM.howOf(g, m.ind))}</p>`}<p>${roleLine(g, m)}</p>${jokerLine(m)}<p class="muted">الفقرة ${ar((S.gi || 0) + 1)} من ${ar(S.gn || 1)}</p>`);
     FX.swoosh();
   }
   function bar(g, m) {
@@ -407,39 +408,54 @@
   }
 
   // ---------- النتائج والنهاية ----------
+  const cupOn = () => !!(SCORE && SCORE.C);
+  const cupOf = (t) => (cupOn() ? SCORE.C[t] || 0 : 0);
+  const val = (x) => (cupOn() ? `${num(x.cup)} <small>بطولة</small>` : num(x.pts));
+  // النتيجة تنكشف على الشاشة الكبيرة أولًا، والجوال ينتظرها (ولا ينتظر للأبد)
+  let holdT = 0, holdOff = '';
+  function held(what) {
+    const d = parse(S.d) || {}, k = S.ph + S.r;
+    clearTimeout(holdT);
+    if (!d.h || holdOff === k) return false;
+    holdT = setTimeout(() => { holdOff = k; render(true); }, 30000);
+    waitView(`<div class="cu-ph"><div class="cu-look">${CAST.of(me.pid, 2)}</div><h2>${what}</h2><p class="muted">عيونكم على الشاشة الكبيرة</p></div>`);
+    return true;
+  }
   function standings() {
     if (isInd()) {
       const sp = (SCORE && SCORE.P) || {};
-      return Object.keys(P).map((pid) => ({ t: pid, n: P[pid].n, c: F.pcolor(pid), pts: sp[pid] || 0 })).sort((a, b) => b.pts - a.pts);
+      return Object.keys(P).map((pid) => ({ t: pid, n: P[pid].n, c: F.pcolor(pid), pts: sp[pid] || 0, cup: cupOf(pid) })).sort((a, b) => b.cup - a.cup || b.pts - a.pts);
     }
     const sc = (SCORE && SCORE.T) || {};
-    return F.teamList(T).map((t) => ({ t: t.id, n: t.n, c: t.c, pts: sc[t.id] || 0 })).sort((a, b) => b.pts - a.pts);
+    return F.teamList(T).map((t) => ({ t: t.id, n: t.n, c: t.c, pts: sc[t.id] || 0, cup: cupOf(t.id) })).sort((a, b) => b.cup - a.cup || b.pts - a.pts);
   }
   function boardView(m) {
-    const st = standings();
-    const pos = st.findIndex((x) => x.t === m.unit);
     const g = G[S.g];
-    if (m.ind) {
-      // أول ١٠ ومكاني إن كنت خارجهم
-      const top = st.slice(0, 10);
-      return waitView(`<div class="w-ico">${g ? g.ico : '📊'}</div><h2>نتائج ${g ? '«' + esc(g.name) + '»' : ''}</h2>
-        <p>مركزك <b class="big-num">${ar(pos + 1)}</b> من ${ar(st.length)}</p>
-        <ol class="mini-rank">${top.map((x, i) => `<li style="--tc:${x.c}" class="${x.t === m.unit ? 'mine' : ''}"><b>${ar(i + 1)}. ${esc(x.n)}</b><span>${num(x.pts)}</span></li>`).join('')}${pos >= 10 ? `<li style="--tc:${m.color}" class="mine"><b>${ar(pos + 1)}. ${esc(me.name)}</b><span>${num(st[pos].pts)}</span></li>` : ''}</ol>`);
-    }
-    waitView(`<div class="w-ico">${g ? g.ico : '📊'}</div><h2>نتائج ${g ? '«' + esc(g.name) + '»' : ''}</h2>
-      <p>فريقك <span class="tchip" style="--tc:${m.color}">${esc(m.teamName)}</span> في المركز <b class="big-num">${ar(pos + 1)}</b></p>
-      <ol class="mini-rank">${st.map((x) => `<li style="--tc:${x.c}" class="${x.t === m.team ? 'mine' : ''}"><b>${esc(x.n)}</b><span>${num(x.pts)}</span></li>`).join('')}</ol>
-      ${SCORE && SCORE.P && SCORE.P[me.pid] ? `<p class="muted">نقاطك الشخصية: ${num(SCORE.P[me.pid])}</p>` : ''}`);
+    if (held(`نتيجة ${g ? '«' + esc(g.name) + '»' : 'الفقرة'}`)) return;
+    const st = standings(), pos = st.findIndex((x) => x.t === m.unit), gp = (SCORE && SCORE.G && SCORE.G[S.gi]) || {}, md = (cupOn() && SCORE.M) || {};
+    // مكاني قبل الفقرة
+    const was = st.map((x) => ({ t: x.t, cup: x.cup - (md[x.t] || 0), pts: x.pts - (gp[x.t] || 0) })).sort((x, y) => y.cup - x.cup || y.pts - x.pts);
+    const up = was.some((x) => x.pts > 0) ? was.findIndex((x) => x.t === m.unit) - pos : 0, mine = gp[m.unit] || 0;
+    const tags = `${up ? `<span class="cu-tag ${up > 0 ? 'up' : 'dn'}">${up > 0 ? (m.ind ? '▲ صعدت' : '▲ صعدتوا') : (m.ind ? '▼ نزلت' : '▼ نزلتوا')} ${Math.abs(up) === 1 ? 'مركزًا' : Math.abs(up) === 2 ? 'مركزين' : ar(Math.abs(up)) + ' مراكز'}</span>` : ''}${cupOn() && md[m.unit] ? `<span class="cu-tag md">\u2066+${num(md[m.unit])}\u2069 بطولة</span>` : ''}`;
+    const top = m.ind ? st.slice(0, 10) : st;
+    if (!(st[0] && st[0].pts > 0)) return waitView(`<div class="cu-ph">${CAST.of(me.pid, 3, 'big')}<h2>محد سجّل للحين</h2><p class="muted">الفقرة الجاية فرصتكم</p></div>`);
+    waitView(`<div class="cu-ph"><h2>${pos === 0 && st[0].pts > 0 ? (m.ind ? 'أنت في الصدارة!' : 'أنتم في الصدارة!') : m.ind ? 'مركزك' : `مركز ${esc(m.teamName)}`}</h2><div class="cu-big" style="--tc:${m.color}">${ar(pos + 1)}</div>${tags}
+      <p class="muted">كسبت${m.ind ? '' : 'وا'} ${num(mine)} نقطة في «${g ? esc(g.name) : 'الفقرة'}»</p></div>
+      <ol class="mini-rank">${top.map((x, i) => `<li style="--tc:${x.c}" class="${x.t === m.unit ? 'mine' : ''}"><b>${ar(i + 1)}. ${esc(x.n)}</b><span>${val(x)}</span></li>`).join('')}${m.ind && pos >= 10 ? `<li style="--tc:${m.color}" class="mine"><b>${ar(pos + 1)}. ${esc(me.name)}</b><span>${val(st[pos])}</span></li>` : ''}</ol>
+      ${!m.ind && SCORE && SCORE.P && SCORE.P[me.pid] ? `<p class="muted">نقاطك الشخصية: ${num(SCORE.P[me.pid])}</p>` : ''}`);
+    if (up > 0) { FX.play('coin2', 0.7); F.vibrate([40, 40, 80]); }
   }
   function endView(m) {
-    const st = standings();
-    const won = m.ind ? (st[0] && st[0].t === me.pid && st[0].pts > 0) : (S.win != null && String(S.win) === m.team);
+    if (held('مين البطل؟')) return;
+    const st = standings(), lead = st[0], own = st.find((x) => x.t === m.unit);
+    // التعادل التام على الصدارة: البطل اثنان
+    const won = !!(lead && lead.pts > 0 && own && own.cup === lead.cup && own.pts === lead.pts);
     const pos = st.findIndex((x) => x.t === m.unit);
     const top = st.filter((x) => x.pts > 0).slice(0, 3);
     const onPod = pos >= 0 && pos < 3 && st[pos].pts > 0;
-    const podium = top.length ? `<div class="cer-mini">${[1, 0, 2].map((i) => (top[i] ? `<div class="cm-col p${i + 1} ${top[i].t === m.unit ? 'mine' : ''}" style="--tc:${top[i].c};--d:${2 - i}"><span>${['🥇', '🥈', '🥉'][i]}</span><b>${esc(top[i].n)}</b><em>${num(top[i].pts)}</em><div class="cm-block">${ar(i + 1)}</div></div>` : '<div class="cm-col empty"></div>')).join('')}</div>` : '';
+    const podium = top.length ? `<div class="cer-mini">${[1, 0, 2].map((i) => (top[i] ? `<div class="cm-col p${i + 1} ${top[i].t === m.unit ? 'mine' : ''}" style="--tc:${top[i].c};--d:${2 - i}"><span>${['🥇', '🥈', '🥉'][i]}</span><b>${esc(top[i].n)}</b><em>${val(top[i])}</em><div class="cm-block">${ar(i + 1)}</div></div>` : '<div class="cm-col empty"></div>')).join('')}</div>` : '';
     waitView(`<h2>${won ? (m.ind ? '🏆 أنت البطل!' : '🏆 فزتوا!') : onPod ? '🎖️ على منصة التتويج!' : '👏 انتهى السِّجال'}</h2>${podium}${m.ind ? `<p>مركزك <b class="big-num">${ar(pos + 1)}</b> من ${ar(st.length)}</p>` : ''}
-      <ol class="mini-rank">${st.slice(0, m.ind ? 10 : 6).map((x) => `<li style="--tc:${x.c}" class="${x.t === m.unit ? 'mine' : ''}"><b>${esc(x.n)}</b><span>${num(x.pts)}</span></li>`).join('')}</ol>`);
+      <ol class="mini-rank">${st.slice(0, m.ind ? 10 : 6).map((x) => `<li style="--tc:${x.c}" class="${x.t === m.unit ? 'mine' : ''}"><b>${esc(x.n)}</b><span>${val(x)}</span></li>`).join('')}</ol>`);
     // الأصوات والاحتفال مرة وحدة فقط
     const ek = 'end|' + S.r;
     if (endKey === ek) return;

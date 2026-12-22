@@ -66,7 +66,7 @@
     const pl = SET.playlist;
     b.innerHTML = `
       <section class="set-sec"><h4>الفقرات وترتيبها</h4>
-        <div class="presets"><button class="chip" data-pre="all">الكل</button><button class="chip" data-pre="quick">سريعة (٦)</button><button class="chip" data-pre="team">جماعية</button><button class="chip" data-pre="solo">فردية</button></div>
+        <div class="presets"><button class="chip" data-pre="all">الكل</button><button class="chip" data-pre="quick">سريعة (٦)</button><button class="chip" data-pre="mix3">منوّعة (٣)</button><button class="chip" data-pre="mix5">منوّعة (٥)</button><button class="chip" data-pre="team">جماعية</button><button class="chip" data-pre="solo">فردية</button></div>
         <ol class="pl">${pl.map((x, i) => `<li class="${x.on ? '' : 'off'}" data-i="${i}">
           <label class="sw-toggle"><input type="checkbox" ${x.on ? 'checked' : ''} data-k="on"><span></span></label>
           <i class="pl-ico">${G[x.id].ico}</i><span class="pl-name"><b>${esc(G[x.id].name)}</b><small>${GM.MODE_LABEL[G[x.id].mode]}</small></span>
@@ -88,7 +88,7 @@
         <div class="row-set"><span>الوقت</span><span class="seg" data-k="speed">${[[0.75, 'أسرع'], [1, 'عادي'], [1.5, 'أطول']].map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${SET.speed === v}">${t}</button>`).join('')}</span></div>
         <div class="row-set" ${SET.play === 'teams' ? '' : 'hidden'}><span>نقاط الفقرات الفردية للفريق</span><span class="seg" data-k="agg">${[['avg', 'متوسط الأعضاء'], ['sum', 'مجموع الأعضاء']].map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${SET.agg === v}">${t}</button>`).join('')}</span></div>
         <p class="hint">المتوسط عادل إذا اختلفت أعداد الفرق.</p>
-        <label class="row-set chk"><span>نظام البطولة: الفائز بكل فقرة ٣ نقاط والثاني ٢ والثالث ١ (والتعادل بمجموع النقاط)</span><input type="checkbox" id="cupChk" ${SET.cup ? 'checked' : ''}></label>
+        <label class="row-set chk"><span>بطولة أثَر: الأول في كل فقرة ٥ نقاط بطولة والثاني ٣ والثالث ١، والتعادل يحسمه مجموع النقاط</span><input type="checkbox" id="cupChk" ${SET.cup ? 'checked' : ''}></label>
         <label class="row-set chk" ${SET.play === 'teams' ? '' : 'hidden'}><span>القائد يتبدّل كل فقرة</span><input type="checkbox" id="rotChk" ${SET.rotate ? 'checked' : ''}></label>
         <label class="row-set chk" ${SET.play === 'teams' ? '' : 'hidden'}><span>🪙 الحصالة: ${esc(window.FZ_BANK ? FZ_BANK.RULES : '')}</span><input type="checkbox" id="bankChk" ${SET.bank !== false ? 'checked' : ''}></label>
         <label class="row-set chk"><span>شرح متحرك قصير قبل كل فقرة</span><input type="checkbox" id="demoChk" ${SET.demo !== false ? 'checked' : ''}></label>
@@ -138,6 +138,7 @@
     $$('.pl input[data-k="on"]', b).forEach((c) => c.addEventListener('change', () => { pl[+c.closest('li').dataset.i].on = c.checked; c.closest('li').classList.toggle('off', !c.checked); saveSettings(); lobbySum(); }));
     $$('[data-pre]', b).forEach((c) => c.addEventListener('click', () => {
       const pre = c.dataset.pre;
+      if (pre.startsWith('mix')) { mixList(+pre.slice(3)); settingsUI(); return; }
       const quick = ['price', 'reflex', 'hawk', 'quick', 'odd', 'mines'];
       pl.forEach((x) => { const m = G[x.id].mode; x.on = pre === 'all' || (pre === 'quick' && quick.includes(x.id)) || (pre === 'team' && (m === 'team' || m === 'duel' || m === 'mines')) || (pre === 'solo' && m === 'solo'); });
       saveSettings(); settingsUI(); lobbySum();
@@ -155,7 +156,7 @@
     $$('.seg', b).forEach((seg) => seg.addEventListener('click', (e) => {
       const btn = e.target.closest('button'); if (!btn) return;
       const k = seg.dataset.k, raw = btn.dataset.v, v = isNaN(+raw) ? raw : +raw;
-      if (k === 'play') { if (room) return; SET.play = v; saveSettings(); settingsUI(); paintMode(); return; }
+      if (k === 'play') { if (room) return; SET.play = v; saveSettings(); settingsUI(); paintMode(); cupUI(); return; }
       if (k === 'speed') SET.speed = v;
       if (k === 'agg') SET.agg = v;
       if (k === 'unit') SET.mines.unit = v;
@@ -173,7 +174,7 @@
       ch.classList.toggle('on'); saveSettings(); FX.tick(0.12);
     }));
     $('#openBank', b).addEventListener('click', () => openBank());
-    $('#cupChk', b).addEventListener('change', (e) => { SET.cup = e.target.checked; saveSettings(); });
+    $('#cupChk', b).addEventListener('change', (e) => { SET.cup = e.target.checked; saveSettings(); cupUI(); });
     $('#rotChk', b).addEventListener('change', (e) => { SET.rotate = e.target.checked; saveSettings(); });
     $('#bankChk', b).addEventListener('change', (e) => { SET.bank = e.target.checked; saveSettings(); });
     $('#demoChk', b).addEventListener('change', (e) => { SET.demo = e.target.checked; saveSettings(); });
@@ -232,15 +233,42 @@
   $('#bankClose').addEventListener('click', () => { $('#bankModal').hidden = true; });
   $('#bankModal').addEventListener('click', (e) => { if (e.target.id === 'bankModal') $('#bankModal').hidden = true; });
 
+  // ---------- البطولة: من الواجهة ----------
+  // قائمة منوّعة: فقرات عشوائية من أنواع مختلفة (جماعية وفردية ومبارزة وألغام)
+  function mixList(n) {
+    const by = {};
+    F.shuffle(SET.playlist.slice()).forEach((x) => { const m = G[x.id].mode; (by[m] = by[m] || []).push(x); });
+    const kinds = F.shuffle(Object.keys(by)), out = [];
+    while (out.length < n && kinds.some((k) => by[k].length)) kinds.forEach((k) => { if (out.length < n && by[k].length) out.push(by[k].shift()); });
+    SET.playlist = F.shuffle(out).concat(SET.playlist.filter((x) => !out.includes(x)));
+    SET.playlist.forEach((x) => { x.on = out.includes(x); });
+    saveSettings(); lobbySum(); cupUI();
+  }
+  function cupUI() {
+    const el = $('#cupPick'); if (!el) return;
+    const on = SET.playlist.filter((x) => x.on);
+    el.classList.toggle('on', !!SET.cup);
+    el.innerHTML = `<label><i>🏆</i><span><b>بطولة أثَر</b><small>${SET.cup ? `الأول في كل فقرة ٥ نقاط بطولة، والثاني ٣، والثالث ١${SET.play === 'teams' ? '. ولكل فريق جوكر واحد يضاعف نقاط فقرة يختارها' : ''}` : 'كل فقرة لها بطل، والترتيب بنقاط البطولة'}</small></span><span class="sw-toggle"><input type="checkbox" id="cupSw" ${SET.cup ? 'checked' : ''}><span></span></span></label>
+      <div class="cu-len" role="group" aria-label="طول البطولة">${[3, 5].map((n) => `<button type="button" class="chip" data-mix="${n}">${ar(n)} فقرات منوّعة</button>`).join('')}<button type="button" class="chip" data-mix="0">كل الفقرات</button></div>
+      ${SET.cup ? `<small>فقرات السهرة (${ar(on.length)}): ${on.map((x) => esc(G[x.id].name)).join('، ')}</small>` : ''}`;
+  }
+  $('#cupPick').addEventListener('change', (e) => { if (e.target.id === 'cupSw') { SET.cup = e.target.checked; saveSettings(); cupUI(); FX.tick(0.25); } });
+  $('#cupPick').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mix]'); if (!b) return;
+    const n = +b.dataset.mix;
+    if (n) mixList(n); else { SET.playlist.forEach((x) => { x.on = true; }); saveSettings(); lobbySum(); cupUI(); }
+    FX.play('k-deal', 0.6);
+  });
+
   function openSettings() { settingsUI(); $('#settingsModal').hidden = false; }
   function closeSettings() {
     // نقرأ النصوص حتى لو ما تحرك المؤشر منها
     ['#pricesTa', '#numsTa'].forEach((s) => { const t = $(s); if (t) t.dispatchEvent(new Event('change')); });
-    $('#settingsModal').hidden = true; lobbySum();
+    $('#settingsModal').hidden = true; lobbySum(); cupUI();
   }
   function lobbySum() {
     const on = SET.playlist.filter((x) => x.on);
-    $('#plSum').innerHTML = on.length ? `${ar(on.length)} فقرات: ${on.map((x) => G[x.id].ico).join(' ')}` : '<b class="warn">ما اخترت أي فقرة</b>';
+    $('#plSum').innerHTML = on.length ? `${SET.cup ? '🏆 بطولة · ' : ''}${ar(on.length)} فقرات: ${on.map((x) => G[x.id].ico).join(' ')}` : '<b class="warn">ما اخترت أي فقرة</b>';
   }
 
   // =========================================================
@@ -379,12 +407,20 @@
   // =========================================================
   // النقاط
   // =========================================================
-  function cupTable() {
+  // نقاط البطولة: ٥ و٣ و١، والجوكر يضاعف نقاط الفقرة التي اختارها الفريق (SCORE.J: الفريق ← رقم الفقرة)
+  const jokerAt = (t, gi) => SCORE.J && SCORE.J[t] != null && String(SCORE.J[t]) === String(gi);
+  function medalsOf(gi) {
+    const out = {}, gp = (SCORE.G || {})[gi] || {};
+    const rows = unitIds().map((t) => ({ t, v: -(gp[t] || 0) }));
+    F.rankBy(rows, 'v').forEach((r) => { if (-r.v > 0) out[r.t] = (FZ_CUP.PTS[r.rank] || 0) * (jokerAt(r.t, gi) ? 2 : 1); });
+    return out;
+  }
+  function cupTable(skip = null) {
     const cup = {};
     unitIds().forEach((t) => { cup[t] = 0; });
     Object.keys(SCORE.G || {}).forEach((gi) => {
-      const rows = unitIds().map((t) => ({ t, v: -(SCORE.G[gi][t] || 0) }));
-      F.rankBy(rows, 'v').forEach((r) => { if (-r.v > 0) cup[r.t] += [3, 2, 1][r.rank] || 0; });
+      if (gi === skip) return;
+      const m = medalsOf(gi); Object.keys(m).forEach((t) => { cup[t] = (cup[t] || 0) + m[t]; });
     });
     return cup;
   }
@@ -402,6 +438,11 @@
       <span class="pos">${ar(i + 1)}</span><span class="nm"><b>${ind ? AV(x.t) : ''}${esc(unitName(x.t))}</b>${ind ? '' : `<small>${T[x.t].l && P[T[x.t].l] ? AV(T[x.t].l, null, 'ldr') + esc(P[T[x.t].l].n) : 'بلا قائد'}</small>`}</span>
       <span class="pts">${num(x.pts)}${SET.cup ? `<small>🏅${ar(x.cup)}</small>` : ''}</span><i class="bar"></i></div>`).join('')}${!ind && SET.bank !== false && SCORE.B ? `<p class="side-bank">🪙 باقي في الحصالة <b>${num(SCORE.B)}</b></p>` : ''}`;
   }
+  // النقاط تُنشر للجوالات ومعها جدول البطولة حتى يطابق ترتيبها الشاشة
+  function pushScore() {
+    if (SET.cup) SCORE.C = cupTable(); else delete SCORE.C;
+    return Net.set(path('sc'), SCORE);
+  }
   // تطبيق نقاط جولة: pp شخصية، tp للفريق (إن وُجدت) وإلا تُجمع من الأعضاء
   let lastBank = null;
   const isLastRound = () => run.gi + 1 >= run.queue.length && run.ri + 1 >= run.queue[run.gi].rounds;
@@ -413,7 +454,7 @@
       const gi = String(run.gi);
       SCORE.G[gi] = SCORE.G[gi] || {};
       Object.keys(pp).forEach((pid) => { SCORE.G[gi][pid] = (SCORE.G[gi][pid] || 0) + pp[pid]; });
-      Net.set(path('sc'), SCORE);
+      pushScore();
       sideScore();
       return pp;
     }
@@ -437,7 +478,7 @@
       SCORE.T[tid] = (SCORE.T[tid] || 0) + (team[tid] || 0);
       SCORE.G[gi][tid] = (SCORE.G[gi][tid] || 0) + (team[tid] || 0);
     });
-    Net.set(path('sc'), SCORE);
+    pushScore();
     sideScore();
     return team;
   }
@@ -515,6 +556,23 @@
     while (list.length < 2) { const x = sub.pop(); list.push({ pid: x, n: FZ_CAST.CHARS[+x[7]].n, c: FZ_CAST.COLORS[+x[8]] }); }
     return { a: list[0], b: list[1] };
   }
+  // الجوكر: مرة واحدة لكل فريق في البطولة، ويُعلن قبل بداية الفقرة
+  function jokerUI() {
+    if (ind || !SET.cup || run.queue.length < 2) return;
+    let el = $('.cu-jbox', $('#stage'));
+    if (!el) { el = document.createElement('div'); el.className = 'cu-jbox'; $('#stage').append(el); el.addEventListener('click', onJoker); }
+    const gi = String(run.gi);
+    el.innerHTML = `<p><b class="cu-jk">الجوكر</b> مين يضاعف نقاط بطولته في هذه الفقرة؟ مرة واحدة لكل فريق.</p><div class="cu-js">${teamIds().map((t) => {
+      const u = SCORE.J && SCORE.J[t] != null ? String(SCORE.J[t]) : null, past = u != null && u !== gi;
+      return `<button type="button" data-t="${t}" style="--tc:${T[t].c}" aria-pressed="${u === gi}" ${past ? 'disabled' : ''}>${esc(T[t].n)}${u === gi ? ' ×٢' : past ? ` <small>لعبه في ${esc(G[run.queue[+u].id].name)}</small>` : ''}</button>`;
+    }).join('')}</div>`;
+  }
+  function onJoker(e) {
+    const b = e.target.closest('button[data-t]'); if (!b || S.ph !== 'intro') return;
+    const t = b.dataset.t; SCORE.J = SCORE.J || {};
+    if (jokerAt(t, run.gi)) { delete SCORE.J[t]; FX.tick(0.2); } else { SCORE.J[t] = run.gi; FX.play('k-card', 0.9); FX.play('stamp', 0.4); }
+    pushScore(); jokerUI();
+  }
   function renderIntro() {
     const g = gameOf(), q = run.queue[run.gi];
     head(g, `الفقرة ${ar(run.gi + 1)} من ${ar(run.queue.length)} — ${ar(q.rounds)} ${q.rounds > 2 ? 'جولات' : q.rounds === 2 ? 'جولتان' : 'جولة'}`);
@@ -529,6 +587,7 @@
     $('#stage').innerHTML = dem
       ? `<div class="g-intro has-demo">${badge}<div id="demoBox"></div>${roles}<details class="full-how"><summary>القواعد كاملة</summary><p class="how">${esc(GM.howOf(g, ind))}</p></details></div>`
       : `<div class="g-intro" style="--d:0"><div class="booth-sign"><span class="b-ico">${g.ico}</span><h2>${esc(g.name)}</h2>${badge}</div><p class="how">${esc(GM.howOf(g, ind))}</p>${roles}</div>`;
+    jokerUI();
     if (stopDemo) stopDemo();
     stopDemo = dem ? FZ_DEMO.play($('#demoBox'), Object.assign({ id: gid, ind }, demoCast())) : null;
     const rd = $('#reDraw');
@@ -875,22 +934,44 @@
     const st = standings();
     const last = run.gi + 1 >= run.queue.length;
     const gWin = unitIds().filter((t) => (gp[t] || 0) > 0).sort((a, b) => (gp[b] || 0) - (gp[a] || 0))[0];
-    setState({ ph: 'board', g: run.queue[run.gi].id, gi: run.gi, gn: run.queue.length, r: S.r });
+    SCORE.M = medalsOf(gi);
+    pushScore();
+    setState({ ph: 'board', g: run.queue[run.gi].id, gi: run.gi, gn: run.queue.length, r: S.r, d: '{"h":1}' });
     saveRun();
     $('#boardTitle').textContent = `نتائج «${g.name}»`;
     $('#boardSub').innerHTML = gWin ? `بطل الفقرة: <b style="color:${unitColor(gWin)}">${esc(unitName(gWin))}</b> ${plus(gp[gWin] || 0)}` : '';
-    boardList($('#boardList'), ind ? st.slice(0, 10) : st, gp);
     playersTop($('#playersTop'));
     $('#boardNext').textContent = last ? 'إعلان الفائز 🏆' : `الفقرة التالية: ${G[run.queue[run.gi + 1].id].ico} ${G[run.queue[run.gi + 1].id].name}`;
-    track($('#boardTrack'), run.gi + 1);
+    track($('#boardTrack'), run.gi);
     F.show('screen-board');
-    FX.clap(4);
+    showBoard(st, gi, gp);
+  }
+  // وحدات العرض: كل فريق (أو مشارك) بنقاطه قبل الفقرة وبعدها
+  function cupUnits(st, gi = null, gp = {}) {
+    const before = SET.cup && gi != null ? cupTable(gi) : {}, med = SET.cup && gi != null ? medalsOf(gi) : {};
+    return st.map((x) => ({ id: String(x.t), n: unitName(x.t), c: unitColor(x.t), gp: gp[x.t] || 0, medal: med[x.t] || 0, joker: gi != null && jokerAt(x.t, gi), pts: x.pts, cup: x.cup,
+      was: { pts: x.pts - (gp[x.t] || 0), cup: before[x.t] || 0 } }));
+  }
+  // شخصيات الوحدة: المشارك نفسه، أو قائد الفريق ومعه عضوان
+  const faces = (id, mood) => (ind ? AV(id, mood) : [T[id] && T[id].l].concat(membersOf(id)).filter((p, i, a) => p && P[p] && a.indexOf(p) === i).slice(0, 3).map((p) => AV(p, mood)).join(''));
+  const showOpts = () => ({ cup: !!SET.cup, ind, av: faces, avp: (p, mood) => AV(p, mood), members: (id) => (ind ? [id] : membersOf(id)) });
+  let show = null; // العرض الجاري: الضغطة الأولى تكمله والثانية تنتقل
+  async function showBoard(st, gi, gp) {
+    const sub = $('#boardSub'), box = $('#screen-board .board'), key = run.gi;
+    sub.style.visibility = 'hidden'; box.classList.add('cu-wait');
+    const me = show = FZ_CUP.board($('#boardList'), Object.assign(showOpts(), { units: cupUnits(ind ? st.slice(0, 10) : st, gi, gp) }));
+    await me.done;
+    if (show === me) show = null;
+    if (!run || run.gi !== key || S.ph !== 'board') return;
+    sub.style.visibility = ''; box.classList.remove('cu-wait'); track($('#boardTrack'), run.gi + 1);
+    // الجوالات تعرف النتيجة بعد ما تنكشف على الشاشة
+    Net.update(path('s'), { d: '{}' }); S.d = '{}';
   }
   function boardList(el, st, gp = null) {
-    const max = Math.max(1, ...st.map((x) => x.pts));
-    el.innerHTML = st.map((x, i) => `<div class="prow ${i === 0 ? 'first' : ''}" style="--tc:${unitColor(x.t)};--w:${(x.pts / max * 100).toFixed(1)}%;--i:${i}">
+    const v = (x) => (SET.cup ? x.cup : x.pts), max = Math.max(1, ...st.map(v));
+    el.innerHTML = st.map((x, i) => `<div class="prow ${i === 0 ? 'first' : ''}" style="--tc:${unitColor(x.t)};--w:${(v(x) / max * 100).toFixed(1)}%;--i:${i}">
       <span class="pos">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : ar(i + 1)}</span><b class="nm">${ind ? AV(x.t, i === 0 ? 0 : i < 3 ? 1 : null) : ''}${esc(unitName(x.t))}</b>
-      <span class="bar"><i></i></span><span class="pts">${num(x.pts)}${gp ? `<small>${plus(gp[x.t] || 0)}</small>` : ''}${SET.cup ? `<em>🏅 ${ar(x.cup)}</em>` : ''}</span></div>`).join('');
+      <span class="bar"><i></i></span><span class="pts">${num(v(x))}${SET.cup ? `<em>نقطة بطولة</em><small>${num(x.pts)} نقطة</small>` : ''}</span></div>`).join('');
   }
   function playersTop(el) {
     if (ind) { el.innerHTML = ''; return; } // في الفردي الترتيب نفسه للأشخاص
@@ -921,26 +1002,26 @@
     return out.slice(0, 6);
   }
   // الحفل الختامي: منصة تتويج تُكشف من الثالث إلى الأول، ألعاب نارية، وإحصائيات
-  async function ceremony(st) {
+  async function ceremony(st, quick = false) {
     const el = $('#ceremony'); if (!el) return;
     const top = st.filter((x) => x.pts > 0).slice(0, 3);
-    const wait = (ms) => new Promise((r) => setTimeout(r, F.reduced && F.reduced() ? 60 : ms));
-    const slot = (x, i) => x ? `<div class="cer-col p${i + 1}" style="--tc:${unitColor(x.t)}"><div class="cer-who"><span class="cer-avs">${(ind ? [x.t] : membersOf(x.t).slice(0, 4)).map((pid) => AV(pid, i === 0 ? 0 : i === 1 ? 1 : 2)).join('')}</span><span class="cer-medal">${['🥇', '🥈', '🥉'][i]}</span><b>${esc(unitName(x.t))}</b><em>${num(x.pts)}</em></div><div class="cer-block"><span>${ar(i + 1)}</span></div></div>` : `<div class="cer-col p${i + 1} empty"></div>`;
+    const wait = (ms) => new Promise((r) => setTimeout(r, F.reduced && F.reduced() ? 60 : quick ? ms * 0.22 : ms));
+    const slot = (x, i) => x ? `<div class="cer-col p${i + 1}" style="--tc:${unitColor(x.t)}"><div class="cer-who"><span class="cer-avs">${(ind ? [x.t] : membersOf(x.t).slice(0, 4)).map((pid) => AV(pid, i === 0 ? 0 : i === 1 ? 1 : 2)).join('')}</span><span class="cer-medal">${['🥇', '🥈', '🥉'][i]}</span><b>${esc(unitName(x.t))}</b><em>${num(SET.cup ? x.cup : x.pts)}</em></div><div class="cer-block"><span>${ar(i + 1)}</span></div></div>` : `<div class="cer-col p${i + 1} empty"></div>`;
     const cards = statCards();
     el.innerHTML = `<h2 class="cer-title">🎉 الحفل الختامي</h2><div class="cer-stage">${[1, 0, 2].map((i) => slot(top[i], i)).join('')}<div class="cer-spot"></div></div>
       ${cards.length ? `<div class="cer-stats">${cards.map(([e, t, n, v], i) => `<div class="cer-card" style="--d:${i}"><i>${e}</i><small>${t}</small><b>${esc(n)}</b><span>${esc(v)}</span></div>`).join('')}</div>` : ''}`;
     $('#screen-end .board.end').classList.add('cer-on');
-    FX.play('wbig', 0.7);
+    if (!quick) FX.play('wbig', 0.7);
     await wait(900);
     for (const i of [2, 1, 0]) {
       const col = $(`.cer-col.p${i + 1}`, el); if (!col || col.classList.contains('empty')) continue;
-      if (i === 0) { FX.play('riser', 0.7); await wait(1300); $('.cer-stage', el).classList.add('lit'); }
+      if (i === 0) { if (!quick) FX.play('riser', 0.7); await wait(1300); $('.cer-stage', el).classList.add('lit'); }
       col.classList.add('up');
       if (i === 0) {
-        FX.play('stamp', 0.8); window.AtharSound.winner();
-        for (let k = 0; k < 5; k++) setTimeout(() => fireworks(el), k * 520);
+        if (!quick) { FX.play('stamp', 0.8); window.AtharSound.winner(); }
+        for (let k = 0; k < (quick ? 2 : 5); k++) setTimeout(() => fireworks(el), k * 520);
         F.confetti($('#confetti')); setTimeout(() => F.confetti($('#confetti'), { x: 0.25 }), 700); setTimeout(() => F.confetti($('#confetti'), { x: 0.75 }), 1300);
-      } else { FX.pop(560 + i * 80); FX.clap(3); }
+      } else { FX.pop(560 + i * 80); if (!quick) FX.clap(3); }
       await wait(i === 0 ? 2600 : 1300);
     }
     const sc = $('.cer-stats', el); if (sc) { sc.classList.add('show'); FX.play('flip', 0.6); }
@@ -959,19 +1040,35 @@
     host.appendChild(fw); FX.play('fire', 0.55, 0.9 + Math.random() * 0.25);
     setTimeout(() => fw.remove(), 1700);
   }
+  let lastStand = [];
+  $('#cardBtn').addEventListener('click', async () => {
+    const b = await FZ_CUP.card(Object.assign(showOpts(), { units: cupUnits(lastStand), logo: '../assets/athar-logo-reversed.png',
+      svg: (id) => { const p = ind ? id : (T[id] && T[id].l) || membersOf(id)[0]; return FZ_CAST.svg(FZ_CAST.fix(p || 'x'), 0).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="176" height="183" '); } }));
+    if (!b) { F.toast('تعذّر حفظ الصورة'); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'نتيجة سجال.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    F.toast('انحفظت صورة النتيجة');
+  });
   function endShow() {
     stopTimer();
     const st = standings();
     const w = st[0];
     // في الفردي الجوالات تحسب الفائز من النقاط (رمز المشارك أطول من حقل win)
-    setState({ ph: 'end', r: S.r, win: w && !ind ? w.t : null });
+    pushScore();
+    setState({ ph: 'end', r: S.r, win: w && !ind ? w.t : null, d: '{"h":1}' });
     $('#winTitle').innerHTML = w && w.pts > 0 ? `${ind ? 'البطل' : 'الفائز'}: <span style="color:${unitColor(w.t)}">${esc(unitName(w.t))}</span>` : 'انتهى السِّجال';
     boardList($('#endList'), ind ? st.slice(0, 10) : st);
     playersTop($('#endPlayers'));
     F.show('screen-end');
     $('#screen-end .board.end').classList.remove('cer-on', 'cer-done');
-    if (w && w.pts > 0) ceremony(st);
-    else { $('#ceremony').innerHTML = ''; FX.clap(4); }
+    lastStand = st;
+    $('#cardBtn').hidden = !(w && w.pts > 0);
+    const told = () => { if (S.ph === 'end') { Net.update(path('s'), { d: '{}' }); S.d = '{}'; } };
+    if (w && w.pts > 0) {
+      $('#ceremony').innerHTML = ''; $('#screen-end .board.end').classList.add('cer-on');
+      const me = show = FZ_CUP.finale(Object.assign(showOpts(), { units: cupUnits(st) }));
+      me.done.then(() => { if (show === me) show = null; if (S.ph === 'end') ceremony(st, true); });
+      me.won.then(told);
+    } else { $('#ceremony').innerHTML = ''; FX.clap(4); told(); }
     store.del('fazaa-host-run');
   }
 
@@ -982,10 +1079,10 @@
   // اختيار طريقة اللعب من الواجهة
   const paintMode = () => $$('#modePick .mode-card').forEach((b) => b.setAttribute('aria-pressed', String((SET.play === 'teams' ? 'teams' : 'solo') === b.dataset.play)));
   $$('#modePick .mode-card').forEach((b) => b.addEventListener('click', () => {
-    SET.play = b.dataset.play; saveSettings(); paintMode(); FX.tick(0.25);
+    SET.play = b.dataset.play; saveSettings(); paintMode(); cupUI(); FX.tick(0.25);
     if (SET.play === 'teams') { const cm = $('.coin-mini', b); if (cm) { cm.style.animation = 'none'; void cm.offsetWidth; cm.style.animation = ''; } }
   }));
-  paintMode();
+  paintMode(); cupUI();
   $('#openSet').addEventListener('click', openSettings);
   $('#openBankIntro').addEventListener('click', () => openBank());
   $('#setBtn').addEventListener('click', openSettings);
@@ -996,7 +1093,7 @@
   $('#endClose').addEventListener('click', closeRoom);
   $('#startShow').addEventListener('click', startShow);
   $('#againBtn').addEventListener('click', () => { run = null; setState({ ph: 'lobby', r: S.r }); Net.set(path('sc'), null); enterLobby(); });
-  $('#boardNext').addEventListener('click', nextGame);
+  $('#boardNext').addEventListener('click', () => { if (show) { show.skip(); return; } nextGame(); });
   $('#teamsBoard').addEventListener('click', (e) => { const b = e.target.closest('.pchip'); if (b) playerMenu(b.dataset.pid); });
   $('#pmClose').addEventListener('click', () => { $('#pMenu').hidden = true; });
   $('#pMenu').addEventListener('click', (e) => { if (e.target.id === 'pMenu') $('#pMenu').hidden = true; });
@@ -1017,6 +1114,7 @@
   document.addEventListener('keydown', (e) => {
     if (e.target.closest('input,textarea,select') || !$('#settingsModal').hidden || !$('#hostQ').hidden) return;
     if (e.key === ' ' || e.key === 'Enter') {
+      if (show) { e.preventDefault(); show.skip(); return; }
       const scr = $('.screen.active');
       if (scr && scr.id === 'screen-stage' && !$('#nextBtn').disabled) { e.preventDefault(); $('#nextBtn').click(); }
       if (scr && scr.id === 'screen-board') { e.preventDefault(); $('#boardNext').click(); }

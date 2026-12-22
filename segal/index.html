@@ -36,8 +36,9 @@
 <link rel="stylesheet" href="../assets/athar-feel.css">
 <link rel="stylesheet" href="../assets/athar-art.css">
 <link rel="stylesheet" href="../assets/athar-explain.css">
-<link rel="stylesheet" href="style.css?v=1797916800">
-<link rel="stylesheet" href="motion.css?v=1797916800">
+<link rel="stylesheet" href="style.css?v=1797940000">
+<link rel="stylesheet" href="motion.css?v=1797940000">
+<link rel="stylesheet" href="cup.css">
 <script src="../assets/athar-analytics.js" defer></script>
 </head>
 <body class="host">
@@ -80,6 +81,7 @@
         <button type="button" class="mode-card" data-play="solo" aria-pressed="false"><span class="mc-ico">👤</span><b>فردي</b><small>كل واحد يلعب لنفسه من جواله</small></button>
         <button type="button" class="mode-card" data-play="teams" aria-pressed="false"><span class="mc-ico">👥</span><b>فرق</b><small>قائد لكل فريق، و<span class="coin-mini">🪙</span> حصالة يكسرها الأعلى كل جولة</small></button>
       </div>
+      <div class="cu-pick" id="cupPick"></div>
       <div class="intro-actions">
         <button class="btn btn-gold tactile big" id="openRoom">افتح الساحة</button>
         <button class="btn tactile" id="openSet">الفقرات والإعدادات</button>
@@ -156,6 +158,7 @@
       <div class="podium-list" id="endList"></div>
       <div class="players-top" id="endPlayers"></div>
       <div class="board-actions">
+        <button class="btn btn-gold tactile" id="cardBtn">احفظ النتيجة صورة</button>
         <button class="btn tactile" id="againBtn">جولة جديدة بنفس الغرفة</button>
         <button class="btn btn-ghost" id="endClose">إغلاق الغرفة</button>
       </div>
@@ -219,7 +222,7 @@
   </div>
 </div>
 
-<script src="firebase-config.js?v=1797916800" defer></script>
+<script src="firebase-config.js?v=1797940000" defer></script>
 <script src="../assets/athar-sound.js" defer></script>
 <script src="../assets/athar-art.js" defer></script>
 <script src="../assets/athar-feel.js" data-pal="card" data-pat="img/pattern.svg" data-motion="own" defer></script>
@@ -229,22 +232,23 @@
 <script src="../assets/athar-account.js" defer></script>
 <script src="../assets/athar-banks.js" defer></script>
 <script src="../assets/athar-quiz.js" defer></script>
-<script src="net.js?v=1797916800" defer></script>
-<script src="shared.js?v=1797916800" defer></script>
-<script src="cast.js?v=1797916800" defer></script>
-<script src="content.js?v=1797916800" defer></script>
-<script src="maps.js?v=1797916800" defer></script>
-<script src="reflex-art.js?v=1797916800" defer></script>
-<script src="scenes.js?v=1797916800" defer></script>
-<script src="bank.js?v=1797916800" defer></script>
-<script src="price-art.js?v=1797916800" defer></script>
-<script src="snap-art.js?v=1797916800" defer></script>
-<script src="demo.js?v=1797916800" defer></script>
-<script src="games.js?v=1797916800" defer></script>
-<script src="ai.js?v=1797916800" defer></script>
-<script src="lib/qrcode.js?v=1797916800" defer></script>
-<script src="app.js?v=1797916800" defer></script>
-<script src="motion.js?v=1797916800" defer></script>
+<script src="net.js?v=1797940000" defer></script>
+<script src="shared.js?v=1797940000" defer></script>
+<script src="cast.js?v=1797940000" defer></script>
+<script src="content.js?v=1797940000" defer></script>
+<script src="maps.js?v=1797940000" defer></script>
+<script src="reflex-art.js?v=1797940000" defer></script>
+<script src="scenes.js?v=1797940000" defer></script>
+<script src="bank.js?v=1797940000" defer></script>
+<script src="price-art.js?v=1797940000" defer></script>
+<script src="snap-art.js?v=1797940000" defer></script>
+<script src="demo.js?v=1797940000" defer></script>
+<script src="games.js?v=1797940000" defer></script>
+<script src="ai.js?v=1797940000" defer></script>
+<script src="lib/qrcode.js?v=1797940000" defer></script>
+<script src="cup.js" defer></script>
+<script src="app.js?v=1797940000" defer></script>
+<script src="motion.js?v=1797940000" defer></script>
 <script src="../assets/athar-explain.js" defer></script>
 <script src="explain.js" defer></script>
 </body>
