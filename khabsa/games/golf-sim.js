@@ -11,7 +11,7 @@
   const W = 360, H = 480, RAIL = 9, R = 7, HOLE = 12, HZ = 120, DT = 1 / HZ;
   const MAXV = 620, INTRO = 1800;
   const TURN = 12000;                 // مهلة الدور
-  const maxFor = (n) => (n <= 3 ? 6 : n <= 5 ? 5 : 4); // ضربات كل لاعب، أقل كلما زاد العدد حتى لا تطول الحفرة
+  const maxFor = (n) => (n <= 3 ? 6 : n <= 5 ? 5 : n <= 8 ? 4 : 3); // ضربات كل لاعب، أقل كلما زاد العدد حتى لا تطول الحفرة
   const A0 = 135, K0 = .9;            // احتكاك العشب
   const DIR = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // أعلى، يمين، أسفل، يسار
   const COL = ['#E8593F', '#F7C94B', '#B497E0'];
@@ -209,7 +209,7 @@
   const calm = (E) => E.ids.every((id) => { const b = E.balls[id]; return b.off || b.in || quiet(b); });
   const copy = (E) => { const o = Object.assign({}, E, { balls: {}, n: Object.assign({}, E.n), ev: [] }); E.ids.forEach((id) => { o.balls[id] = Object.assign({}, E.balls[id], { to: E.balls[id].to && Object.assign({}, E.balls[id].to) }); }); return o; };
   // مكان فاضي عند البداية
-  function place(E, id) { const b = E.balls[id]; if (!b.off) return; const [x, y] = E.L.tee, o = [[0, 0], [20, 0], [-20, 0], [0, -20], [20, -20], [-20, -20], [40, 0], [-40, 0]]; const c = o.find(([u, v]) => E.ids.every((j) => j === id || !vis(E.balls[j]) || Math.hypot(E.balls[j].x - x - u, E.balls[j].y - y - v) > 2 * R + 1)) || [0, 0]; Object.assign(b, ball(x + c[0], y + c[1]), { off: false }); }
+  function place(E, id) { const b = E.balls[id]; if (!b.off) return; const [x, y] = E.L.tee, o = [[0, 0], [20, 0], [-20, 0], [0, -20], [20, -20], [-20, -20], [40, 0], [-40, 0], [40, -20], [-40, -20]]; const c = o.find(([u, v]) => E.ids.every((j) => j === id || !vis(E.balls[j]) || Math.hypot(E.balls[j].x - x - u, E.balls[j].y - y - v) > 2 * R + 1)) || [0, 0]; Object.assign(b, ball(x + c[0], y + c[1]), { off: false }); }
   // سجل الدور من حال المحرك
   function record(E, id, sh) { place(E, id); const o = { id, k: sh ? sh.k : E.k, a: sh ? sh.a : 0, b: sh ? sh.b : 0, h: 0 }; if (!sh) o.z = 1; E.ids.forEach((j, n) => { const b = E.balls[j], w = b.wet || b.tun ? [b.ox, b.oy] : [b.x, b.y]; o['x' + n] = b.off ? -1 : r2(w[0]); o['y' + n] = b.off ? -1 : r2(w[1]); if (b.in) o.h |= 1 << n; }); return o; }
   function apply(E, r) {

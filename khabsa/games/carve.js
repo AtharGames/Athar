@@ -85,6 +85,7 @@
 #sheet #fld.cv.dm{width:min(100%,calc((100dvh - 400px)*.8))}
 body:not(.tv) #fld.cv.w{height:clamp(220px,calc(100dvh - 306px),560px)}
 body.tv #fld.cv{width:min(62vw,calc(100dvh - 46px)*1.12);height:calc(100dvh - 46px)}body.tv .cvo{height:72px}body.tv .cvo+.res .line{height:min(96px,11.4dvh)}body.tv .cvo b{font-size:44px}body.tv .cve .cvt{max-height:76px}body.tv .cvb span{font-size:26px}
+body:not(.tv) .cvo+.res{gap:6px}body:not(.tv) .cvo+.res .line{height:clamp(36px,calc((100dvh - 214px)/var(--n,8) - 6px),80px)}body:not(.tv) .cvo+.res .nm{font-size:17px;line-height:1.1}body:not(.tv) .cvo+.res small{font-size:13px;line-height:1.15}
 body.tv #fld.cv.dm{width:calc((100dvh - 260px)*.8);height:auto}`;
   const style = () => { if (document.getElementById('carve-css')) return; const e = document.createElement('style'); e.id = 'carve-css'; e.textContent = css; document.head.append(e); };
   // صورة مصغّرة: الأصل، أو نحت لاعب (أحمر = زايد ما انشال، مربع مفرّغ = انكسر وهو من التمثال)

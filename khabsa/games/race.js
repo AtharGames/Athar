@@ -14,7 +14,7 @@
   const DX = [-2.85, -.95, .95, 2.85], TAU = Math.PI * 2;
   const r2 = (v) => Math.round(v * 100) / 100, pick = (a) => a[Math.random() * a.length | 0], cl = (v, a, b) => Math.max(a, Math.min(b, v));
   const buzz = (n) => { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) try { navigator.vibrate(n); } catch { /* تجاهل */ } };
-  const NTH = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن'], sec = (ms) => (ms / 1000).toFixed(1);
+  const NTH = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'], sec = (ms) => (ms / 1000).toFixed(1);
 
   /* ---------- المضمار: دالة صافية من البذرة ---------- */
   const memo = {};
@@ -42,7 +42,7 @@
   const lane = {}; const barrels = (o, t) => { const out = [], life = (o.y1 - o.y0) / o.v * 1000, n = Math.floor(t / o.P); for (let j = n; j >= 0 && t - j * o.P < life; j--) { const k = o.s + ':' + j, x = lane[k] === undefined ? (lane[k] = [-2.4, 0, 2.4, -1.2, 1.2][Math.floor(Core.rng(k)() * 5)]) : lane[k]; out.push({ j, x, y: o.y1 - o.v * (t - j * o.P) / 1000, u: t - j * o.P }); } return out; };
 
   /* ---------- الشخصية ---------- */
-  const spawn = (s, id) => { const l = Core.actOf(s), i = Math.max(0, Core.shuffle(l, Core.rng(s.seed + s.k + 'sp')).indexOf(id)), n = Math.min(4, l.length), q = i % 4; return [(q - (Math.min(n, l.length - (i - q)) - 1) / 2) * 1.75, i > 3 ? 1.4 : 3.6]; };
+  const spawn = (s, id) => { const l = Core.actOf(s), i = Math.max(0, Core.shuffle(l, Core.rng(s.seed + s.k + 'sp')).indexOf(id)), n = Math.min(4, l.length), q = i % 4; return [(q - (Math.min(n, l.length - (i - q)) - 1) / 2) * 1.75, 3.6 - (i >> 2) * (l.length > 8 ? 1.5 : 2.2)]; };
   const body = (x, y, t, m) => ({ x, y, vx: 0, vy: 0, kx: 0, ky: 0, t, h: 0, j: 0, s: 0, k: 0, su: 0, c: (m && m.c) || 0, imm: 0, hits: 0, out: null });
   /* inp = { tx الهدف الجانبي, j وقت طلب القفزة, slow, sp }. ev(نوع, عقبة): jump land ham brl bar wall door splash back */
   function step(B, C, now, inp, near, ev, q = 16) {
@@ -174,7 +174,7 @@
       rings.forEach((m) => { const u = (m.userData.u += sdt); m.visible = u < .7; if (m.visible) { m.scale.setScalar(.8 + u * 3); m.material.opacity = .9 * (1 - u / .7); } });
       let me = null;
       A.forEach((a) => { const h = H[a.id] || (H[a.id] = mk(a)), g = h.g, q = h.q; let x = a.x, y = a.y, hy = a.h || 0, vis = true; q.rotation.set(0, 0, 0);
-        if (a.out && a.out.o) { const i = wins.indexOf(a), px = [0, -2.3, 2.3, -1.15, 1.15, 3, -2.6, 0][i % 8], py = L + 8.4 - Math.floor(i % 8 / 3) * 2.1; h.w = Math.min(1, (h.w || 0) + sdt / .8); if (h.w === sdt / .8) { S.puff(a.x, 2, Z(L), [C.yel, C.red, C.cream, '#6FB1E0'], a.me ? 26 : 12, 6); if (t - START - a.out.t < 1500) o.say('win', a); } x = h.x + (px - h.x) * h.w; y = h.y + (py - h.y) * h.w; if (h.w >= 1) { h.x = px; h.y = py; } g.anim(h.w < 1 ? 'run' : 'cheer').mood('happy'); h.ry += ((h.w < 1 ? Math.PI : 0) - h.ry) * Math.min(1, sdt * 8); hy = 0; }
+        if (a.out && a.out.o) { const i = wins.indexOf(a), px = [0, -2.3, 2.3, -1.15, 1.15, 3, -2.6, 0, 2.3, -1.15][i % 10], py = L + 8.4 - Math.floor(i % 10 / 3) * 2.1; h.w = Math.min(1, (h.w || 0) + sdt / .8); if (h.w === sdt / .8) { S.puff(a.x, 2, Z(L), [C.yel, C.red, C.cream, '#6FB1E0'], a.me ? 26 : 12, 6); if (t - START - a.out.t < 1500) o.say('win', a); } x = h.x + (px - h.x) * h.w; y = h.y + (py - h.y) * h.w; if (h.w >= 1) { h.x = px; h.y = py; } g.anim(h.w < 1 ? 'run' : 'cheer').mood('happy'); h.ry += ((h.w < 1 ? Math.PI : 0) - h.ry) * Math.min(1, sdt * 8); hy = 0; }
         else { h.x = x; h.y = y; const run = t >= START && a.s === 0 && (a.vy || 0) > 1, want = t < START - 900 ? 0 : Math.PI - cl((a.vx || 0) * .07, -.6, .6); h.ry += (want - h.ry) * Math.min(1, sdt * 9);
           if (a.s === 1) { const u = cl((a.now - a.k) / TUM, 0, 1); q.rotation.x = u * TAU; hy = Math.sin(u * Math.PI) * 1.1; g.anim('fall').mood('dizzy'); }
           else if (a.s === 2) { const u = cl((a.now - a.k) / FALL, 0, 1); hy = u < .18 ? .25 : -(u - .18) * 9; vis = hy > -3; q.rotation.z = u * 1.2; g.anim('fall').mood('shock'); if (hy < -1.6 && h.sp !== a.k) { h.sp = a.k; S.puff(x, -1.5, Z(y), ['#E8F8FF', '#8AD3F0', '#4DB2E3'], 18, 6); const m = rings[rn++ % 5]; m.position.set(x, -1.8, Z(y)); m.userData.u = 0; } }

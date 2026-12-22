@@ -54,8 +54,8 @@
     return (memo[seed] = { W, end: W[WN - 1].back });
   }
   const planOf = (s) => plan(s.seed + s.k);
-  const SPOT = [11, 13, 16, 18, 7, 22, 5, 9];
-  const spawn = (s, id) => { const l = Core.actOf(s), k = Core.shuffle(SPOT, Core.rng(s.seed + s.k + 'sp'))[Math.max(0, l.indexOf(id)) % 8]; return [TX(k), TZ(k)]; };
+  const SPOT = [11, 13, 16, 18, 7, 22, 5, 9, 20, 24];
+  const spawn = (s, id) => { const l = Core.actOf(s), k = Core.shuffle(SPOT, Core.rng(s.seed + s.k + 'sp'))[Math.max(0, l.indexOf(id)) % 10]; return [TX(k), TZ(k)]; };
   // على بلاطة آمنة في الموجة w؟ m سماح الحافة. وبُعده عن أقربها
   const off = (w, x, z) => Math.min(...w.safe.map((k) => Math.hypot(Math.max(0, Math.abs(x - TX(k)) - HALF), Math.max(0, Math.abs(z - TZ(k)) - HALF))));
   const on = (w, x, z, m = 0) => w.safe.some((k) => Math.abs(x - TX(k)) <= HALF + m && Math.abs(z - TZ(k)) <= HALF + m);

@@ -176,7 +176,7 @@ body.tv .climb .cgau{bottom:16px;width:22px;left:18px;top:22px}body.tv .cgau i{w
   /* ---------- الجولة ---------- */
   const plays = (c) => !!(c.me && Core.actOf(c.s).includes(c.me));
   const people = (c) => { const act = Core.actOf(c.s), U = Cast.uniq(act, c.p); return act.filter((i) => c.p[i]).map((i) => ({ id: i, me: i === c.me, av: c.p[i].av, col: U[i], name: c.p[i].n })); };
-  const place = (n) => ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن'][n] || '';
+  const place = (n) => ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'][n] || '';
 
   function play(c, el) {
     if (cur) cur.stop();

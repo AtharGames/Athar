@@ -143,7 +143,7 @@ body.tv .under.sl{font-size:22px}@keyframes sl{0%{transform:translateX(-50%) sca
     const flat = (col) => Cast.COL[+col[1] || 0];
     // كرة الثلج: جسم أبيض بوجه اللاعب ولفحة بلونه
     const snowball = (av) => { const g = new T.Group(), r = new T.Group(), b = K.ball(1, SNOW, .08), f = new T.Mesh(new T.PlaneGeometry(1.5, 1.12), new T.MeshBasicMaterial({ map: K.faceTex('dizzy'), transparent: true, depthWrite: false })); [[.6, .5, .5], [-.7, .3, .45], [.1, -.8, .5], [-.3, .75, -.5], [.6, -.2, -.7]].forEach(([x, y, z]) => r.add(K.at(K.ball(.2, SHADE, 0), x, y, z))); const sc = K.part(new T.TorusGeometry(.9, .2, 8, 22), new T.TorusGeometry(.9, .27, 8, 22), flat(av)), tail = K.box(.3, .75, .12, flat(av), .06); sc.rotation.x = Math.PI / 2 - .22; sc.position.y = -.4; tail.position.set(.45, -.72, .98); tail.rotation.set(-.2, 0, .2); f.position.set(0, .3, 1.02); f.rotation.x = -.24; const s = K.group(sc, tail); r.add(b); g.add(r, f, s); g.f = f; g.r = r; g.s = s; g.visible = false; add(g); return g; };
-    const seats = [[0, 10.4], [-2.2, 10.3], [2.2, 10.3], [-4.3, 9.9], [4.3, 9.9], [-6.2, 8.7], [6.2, 8.7], [-7.4, 6.4]];
+    const seats = [[0, 10.4], [-2.2, 10.3], [2.2, 10.3], [-4.3, 9.9], [4.3, 9.9], [-6.2, 8.7], [6.2, 8.7], [-7.4, 6.4], [7.4, 6.4], [-8, 4]];
     const mk = (a, i) => { const g = K.hero(a.av); g.scale.setScalar(SC); add(g); const nm = a.me || !a.name ? null : add(K.label(a.name, { h: .92, top: true })); return { g, nm, i, u: a.out && !a.out.o ? 99 : -1, x: a.x, z: a.z, ry: Math.atan2(-a.x, -a.z), sq: 0, win: 0, b: null, tr: 0 }; };
 
     function slabs(t) {
@@ -172,9 +172,9 @@ body.tv .under.sl{font-size:22px}@keyframes sl{0%{transform:translateX(-50%) sca
     }
     S.loop((ts, sdt) => {
       if (!live) return; const t = o.now(), dt = Math.max(0, Math.min(.4, (t - n0) / 1000)); n0 = t; const w = slabs(t), qs = Math.floor(ts * 12) / 12, L = o.actors(t, dt); let left = 0, me = null, seat = null;
-      const outs = L.filter((a) => a.out && !a.out.o).sort((a, b) => a.out.t - b.out.t); outs.forEach((a) => { const h = H[a.id]; if (h && h.seat === undefined) { const used = Object.values(H).map((q) => q.seat); h.seat = a.me && !used.includes(0) ? 0 : [1, 2, 3, 4, 5, 6, 7, 0].find((k) => !used.includes(k)); } });
+      const outs = L.filter((a) => a.out && !a.out.o).sort((a, b) => a.out.t - b.out.t); outs.forEach((a) => { const h = H[a.id]; if (h && h.seat === undefined) { const used = Object.values(H).map((q) => q.seat); h.seat = a.me && !used.includes(0) ? 0 : [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].find((k) => !used.includes(k)); } });
       L.forEach((a, i) => { const h = H[a.id] || (H[a.id] = mk(a, i)), g = h.g; if (!a.out) left++;
-        if (a.out && !a.out.o) { if (h.seat === undefined) h.seat = a.me ? 0 : Math.min(7, i + 1); if (h.u < 0) { h.u = 0; h.x = a.x; h.z = a.z; o.say('fall', a); } h.u += dt; tumble(h, a, h.u, ts); if (a.me && h.landed) seat = h; return; }
+        if (a.out && !a.out.o) { if (h.seat === undefined) h.seat = a.me ? 0 : Math.min(9, i + 1); if (h.u < 0) { h.u = 0; h.x = a.x; h.z = a.z; o.say('fall', a); } h.u += dt; tumble(h, a, h.u, ts); if (a.me && h.landed) seat = h; return; }
         const sp = Math.hypot(a.vx || 0, a.vz || 0), win = a.out && a.out.o, r = Math.hypot(a.x, a.z), risk = !win && I.until(a.x * (1 + 1.1 / (r || 1)), a.z * (1 + 1.1 / (r || 1))) <= t + 250; h.sq = Math.max(0, h.sq - sdt * 3.4); const q = Math.sin(h.sq * 9) * h.sq * .28;
         const belly = a.dash > t && !win; h.bl = (h.bl || 0) + ((belly ? 1 : 0) - (h.bl || 0)) * Math.min(1, sdt * 16); g.visible = true; g.position.set(a.x, TOP + h.bl * .55, a.z); g.scale.set(SC * (1 + q), SC * (1 - q), SC * (1 + q));
         const want = win ? 0 : sp > .8 ? Math.atan2(a.vx, a.vz) : h.ry; let d = want - h.ry; d = Math.atan2(Math.sin(d), Math.cos(d)); h.ry += d * Math.min(1, sdt * (win ? 6 : 12)); if (sp < .8 && !win) { let e = -h.ry; h.ry += e * Math.min(1, sdt * 1.5); } g.rotation.set(0, h.ry, 0); g.rotateX(h.bl * 1.35 + (still ? 0 : Math.min(.3, sp * .03)) * (1 - h.bl)); if (h.sq > 0) g.rotateZ(Math.sin(h.sq * 16) * h.sq * .5);

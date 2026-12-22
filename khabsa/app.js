@@ -19,6 +19,7 @@
   let ME = store.get('id'); if (!/^[a-z0-9]{8}$/.test(ME || '')) { ME = rnd(8); store.set('id', ME); }
   const prof = { n: store.get('name') || '', av: /^[0-7][0-7]([0-7][0-4])?$/.test(store.get('av') || '') ? (store.get('av') + '00').slice(0, 4) : '' + (Math.random() * 8 | 0) + (Math.random() * 8 | 0) + '00' };
 
+  const MAX = 10;          // أكثر عدد في الغرفة
   let A = null;            // الغرفة الحالية
   let timers = [], key = '', timeoutFn = null, tick = -1;
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
@@ -142,7 +143,7 @@
     if (!s || s.at < Date.now() - OLD) throw oops('ما لقينا غرفة بهالرمز');
     if (await net.get(k + '/x/' + ME)) throw oops('ما تقدر تدخل هالغرفة');
     const p = (await net.get(k + '/p')) || {};
-    if (!p[ME] && Object.keys(p).length >= 8) throw oops('الغرفة ممتلئة، 8 لاعبين');
+    if (!p[ME] && Object.keys(p).length >= MAX) throw oops(`الغرفة ممتلئة، ${MAX} لاعبين`);
     if (Object.keys(p).some((i) => i !== ME && Names.norm(p[i].n) === Names.norm(prof.n))) throw oops('فيه واحد بنفس الاسم، غيّره شوي');
     await sit(net, k, p[ME]);
   }
@@ -245,8 +246,8 @@
       paint('home', `<div class="top"><button class="ic" data-quit aria-label="اطلع">${I.x}</button><h2>${A.tv ? 'ادخلوا من جوالاتكم' : 'غرفة الانتظار'}</h2>${mute()}</div>
         <div class="ticket"><div class="col"><span>رمز الغرفة</span><div class="code" aria-label="${toAr(A.k)}">${[...toAr(A.k)].map((c) => `<b>${c}</b>`).join('')}</div></div><div class="qr">${Q.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}</div></div>
         ${A.tv ? '' : `<div class="row"><button class="btn s crm grow" id="cp">انسخ الرابط</button>${navigator.share ? '<button class="btn s crm grow" id="sh">أرسله</button>' : ''}<button class="btn s crm grow" id="tv">شاشة العرض</button></div>`}
-        <div class="seats">${[...Array(8)].map((_, i) => { const id = ids[i]; if (!id) return '<div class="seat no">فاضي</div>'; const t = b && id !== A.me; return `<${t ? 'button' : 'div'} class="seat ${A.p[id].on ? '' : 'off'}" ${t ? `data-kick="${id}" aria-label="أخرج ${esc(A.p[id].n)}"` : ''}>${id === boss() ? '<i>القائد</i>' : id === A.me ? '<i>أنت</i>' : A.p[id].b ? '<i>آلي</i>' : ''}${Cast.svg(A.p[id].av, A.p[id].on ? 'happy' : 'sleep')}<span class="nm">${nm(id)}</span></${t ? 'button' : 'div'}>`; }).join('')}</div>
-        ${b ? `<div class="row"><div class="seg" role="group" aria-label="عدد الجولات">${[3, 5, 10].map((r) => `<button data-r="${r}" aria-pressed="${A.s.R === r}" aria-label="${r} جولات">${r}</button>`).join('')}</div><span>جولات</span><button class="btn s crm grow" id="bot" ${ids.length >= 8 ? 'disabled' : ''}>+ لاعب آلي</button></div>
+        <div class="seats">${[...Array(MAX)].map((_, i) => { const id = ids[i]; if (!id) return '<div class="seat no">فاضي</div>'; const t = b && id !== A.me; return `<${t ? 'button' : 'div'} class="seat ${A.p[id].on ? '' : 'off'}" ${t ? `data-kick="${id}" aria-label="أخرج ${esc(A.p[id].n)}"` : ''}>${id === boss() ? '<i>القائد</i>' : id === A.me ? '<i>أنت</i>' : A.p[id].b ? '<i>آلي</i>' : ''}${Cast.svg(A.p[id].av, A.p[id].on ? 'happy' : 'sleep')}<span class="nm">${nm(id)}</span></${t ? 'button' : 'div'}>`; }).join('')}</div>
+        ${b ? `<div class="row"><div class="seg" role="group" aria-label="عدد الجولات">${[3, 5, 10].map((r) => `<button data-r="${r}" aria-pressed="${A.s.R === r}" aria-label="${r} جولات">${r}</button>`).join('')}</div><span>جولات</span><button class="btn s crm grow" id="bot" ${ids.length >= MAX ? 'disabled' : ''}>+ لاعب آلي</button></div>
           <button class="gbtn" id="og"><span>الألعاب</span><b>${A.s.gs.split(',').length === games().length ? `الكل (${games().length})` : A.s.gs.split(',').length === 1 ? Core.game(A.s).name : `${A.s.gs.split(',').length} من ${games().length}`}</b></button>
           <button class="btn push" id="st" ${n < 2 ? 'disabled' : ''}>${n < 2 ? 'باقي لاعب واحد' : 'توكلنا على الله، نبدأ'}</button>` : `<p class="c push">${boss() ? `ننتظر ${nm(boss())} يبدأ` : 'ننتظر القائد'}</p>`}`, key.split('|')[0] !== 'L');
       const copy = (t, m) => navigator.clipboard.writeText(t).then(() => toast(m)).catch(() => sheet(`<h2>انسخ الرابط</h2><input readonly dir="ltr" value="${esc(t)}"><button class="btn" data-no>تم</button>`, (s) => $('input', s).select()));
@@ -257,7 +258,7 @@
       app.querySelectorAll('[data-r]').forEach((x) => { x.onclick = () => { Snd.play('tap2'); move((c) => bump(c, { R: +x.dataset.r })); }; });
       $('#og').onclick = () => pickGames(A.s.gs.split(','), true, (l) => A && A.s.ph === 'lobby' && move((c) => bump(c, { gs: l.join(','), g: l[0] })));
       app.querySelectorAll('[data-kick]').forEach((x) => { x.onclick = () => { const id = x.dataset.kick, bt = A.p[id].b, go = async () => { if (!A) return; if (!bt) await A.net.set(`${A.k}/x/${id}`, true); A.net.remove(`${A.k}/p/${id}`); }; bt ? go() : ask(`نطلّع ${nm(id)}؟`, 'ما يقدر يرجع لهالغرفة من نفس الجهاز.', 'إيه، طلّعه', 'لا، خلّه', go); }; });
-      $('#bot').onclick = () => { const free = (at) => '' + (Core.shuffle([0, 1, 2, 3, 4, 5, 6, 7], Math.random).find((v) => !ids.some((i) => A.p[i].av[at] === '' + v)) || 0), have = ids.map((i) => A.p[i].n), n = ['طرد', 'شريط', 'بكرة', 'كرتونة', 'ملصق', 'مقص', 'صمغ'].find((x) => !have.includes(x)); if (n) A.net.set(`${A.k}/p/b${rnd(7)}`, { n, av: free(0) + free(1) + (Math.random() * 8 | 0) + (Math.random() * 5 | 0), j: A.net.TS, on: true, b: true }); };
+      $('#bot').onclick = () => { const free = (at) => '' + (Core.shuffle([0, 1, 2, 3, 4, 5, 6, 7], Math.random).find((v, k) => k === 7 || !ids.some((i) => A.p[i].av[at] === '' + v))), have = ids.map((i) => A.p[i].n), n = ['طرد', 'شريط', 'بكرة', 'كرتونة', 'ملصق', 'مقص', 'صمغ', 'خيط', 'طابع'].find((x) => !have.includes(x)); if (n) A.net.set(`${A.k}/p/b${rnd(7)}`, { n, av: free(0) + free(1) + (Math.random() * 8 | 0) + (Math.random() * 5 | 0), j: A.net.TS, on: true, b: true }); };
       $('#st').onclick = () => { Snd.play('tape'); move((c) => Core.start(Object.assign({}, c, { host: A.me }), A.p, 0, false)); };
     },
     demo() {

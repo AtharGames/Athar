@@ -32,14 +32,14 @@
     if (w === 0) return n + 1; if (w === 1) return n >= 6 ? Math.max(1, left - 1) : Math.max(1, left);
     return Math.max(1, left - Math.max(1, Math.ceil((left - 1) / (WN - w))));
   }
-  const split = (s) => ({ 1: [1], 2: [1, 1], 3: [2, 1], 4: [2, 2], 5: [3, 2], 6: [2, 2, 2], 7: [3, 2, 2], 8: [3, 3, 2] }[s] || [3, 3, 3]);
+  const split = (s) => ({ 1: [1], 2: [1, 1], 3: [2, 1], 4: [2, 2], 5: [3, 2], 6: [2, 2, 2], 7: [3, 2, 2], 8: [3, 3, 2], 10: [3, 3, 2, 2], 11: [3, 3, 3, 2] }[s] || [3, 3, 3]);
   const caps = (seed, w, left, n) => { const o = {}, r = Core.rng(seed + 'cap' + w)(); let l = split(seats(w, left, n)); if (w > 1 && l.length === 2 && l[0] === 1 && r < .5) l = [2]; l.forEach((c, j) => { o[orders(seed)[w][j]] = c; }); return o; };
   const waveAt = (t) => TW.find((w) => t >= w.t0 && t < w.end) || null;
   // مقدمة القطار بعد القفل بزمن u، وطوله
   const LEN = 10.3, front = (u) => -11 + (u - 700) * .0185;
   // من يأخذ أماكن التجويف k: الأقدم دخولًا. L = [{id,h,e}]
   const queue = (L, k) => L.filter((a) => a.h === k + 1).sort((a, b) => a.e - b.e || (a.id < b.id ? -1 : 1));
-  const spawn = (s, id) => { const l = Core.actOf(s), k = Core.shuffle([0, 1, 2, 3, 4, 5, 6, 7], Core.rng(s.seed + s.k + 'sp'))[Math.max(0, l.indexOf(id)) % 8]; return [k % 2 ? 1 : -1, (Math.floor(k / 2) - 1.5) * 3.1]; };
+  const spawn = (s, id) => { const l = Core.actOf(s), n = l.length > 8 ? 10 : 8, k = Core.shuffle([...Array(n).keys()], Core.rng(s.seed + s.k + 'sp'))[Math.max(0, l.indexOf(id)) % n]; return [k % 2 ? 1 : -1, n > 8 ? (Math.floor(k / 2) - 2) * 2.5 : (Math.floor(k / 2) - 1.5) * 3.1]; };
 
   /* ---------- الجولة: تجمع الخطة مع ما كتبه اللاعبون ----------
      G.caps(w) أماكن الموجة، G.list(w, me) حال كل باقٍ، G.act(i) */
@@ -165,7 +165,7 @@
       const x = n.cv.getContext('2d'), w = 20 + cap * 84; n.cv.width = w; n.tx.dispose(); x.fillStyle = L.length >= cap ? '#FFB9A6' : C.cream; x.fillRect(0, 0, w, 96); x.strokeStyle = C.ink; x.lineWidth = 9; x.strokeRect(4.5, 4.5, w - 9, 87); for (let i = 0; i < cap; i++) { x.beginPath(); x.arc(52 + i * 84, 48, 27, 0, 7); x.fillStyle = L[i] ? L[i].c : '#fff'; x.fill(); x.lineWidth = 8; x.setLineDash(L[i] ? [] : [12, 9]); x.stroke(); x.setLineDash([]); if (L[i]) { x.fillStyle = C.ink; x.beginPath(); x.arc(43 + i * 84, 44, 4.5, 0, 7); x.arc(61 + i * 84, 44, 4.5, 0, 7); x.fill(); } } n.sp.scale.set(w / 96 * 1.12, 1.12, 1); n.tx.needsUpdate = true;
     }
     /* القطار والدخان */
-    const train = loco(K, E); train.visible = false; add(train); const slots = [[-.95, .75], [.95, .75], [0, 1.6], [-1, 2.3], [1, 2.3], [0, .3], [-.5, 3], [.5, 3]], stuck = []; let trainW = -1;
+    const train = loco(K, E); train.visible = false; add(train); const slots = [[-.95, .75], [.95, .75], [0, 1.6], [-1, 2.3], [1, 2.3], [0, .3], [-.5, 3], [.5, 3], [-1, 3.7], [1, 3.7]], stuck = []; let trainW = -1;
     const smoke = [...Array(16)].map(() => { const m = K.ball(.5, '#FFFFFF', .07); m.visible = false; m.u = 9; add(m); return m; }); let sn = 0, st = 0; const puff = (x, y, z, v = 0) => { const m = smoke[sn++ % 16]; m.u = 0; m.position.set(x, y, z); m.v = v; m.dx = (sn % 3 - 1) * .8; };
     const rg = (a, b, c, y) => { const m = new T.Mesh(new T.RingGeometry(a, b, 28), new T.MeshBasicMaterial({ color: c })); m.rotation.x = -Math.PI / 2; m.position.y = y; return m; }, mark = K.group(rg(.8, 1.02, '#fff', .08), rg(.7, 1.12, C.ink, .06)), arrow = K.cone(.3, .5, C.red, 4, .08); arrow.rotation.x = Math.PI; const you = K.label('أنت', { h: 1, bg: C.yel, top: true }); you.renderOrder = 12; S.add(mark, arrow, you);
 
@@ -192,7 +192,7 @@
       let left = 0, me = null, seat = null;
       L.forEach((a, i) => { const h = H[a.id] || (H[a.id] = mk(a, i)), g = h.g; if (!a.out || a.out.o) left++;
         const f = a.out && !a.out.o ? a.out : null, wo = f && G.W[f.n];
-        if (f && h.st < 3) { if (!wo || t > wo.T + 2050) h.st = 3; else if (h.st < 2 && fz > a.z - 1 && u > 700) { h.st = 2; h.slot = slots[stuck.length % 8]; h.rz = (Math.random() - .5) * .9; stuck.push(a.id); h.pu = 0; o.say('stick', a); S.puff(a.x, 1.4, a.z, [C.tape, C.cream, C.red], 10, 5); } }
+        if (f && h.st < 3) { if (!wo || t > wo.T + 2050) h.st = 3; else if (h.st < 2 && fz > a.z - 1 && u > 700) { h.st = 2; h.slot = slots[stuck.length % 10]; h.rz = (Math.random() - .5) * .9; stuck.push(a.id); h.pu = 0; o.say('stick', a); S.puff(a.x, 1.4, a.z, [C.tape, C.cream, C.red], 10, 5); } }
         g.scale.setScalar(SC); g.rotation.set(0, 0, 0); g.visible = true; let hy = 0;
         if (h.st === 2) { h.pu += sdt; const s = Math.min(1, h.pu / .12); g.position.set(h.slot[0], .3 + h.slot[1] - .3, fz + .55); g.scale.set(SC * (1 + .25 * s), SC * (1 + .1 * s), SC * (1 - .72 * s)); g.rotation.z = h.rz; g.anim('wave').mood(h.pu < .35 ? 'shock' : 'dizzy'); if (h.nm) h.nm.visible = false; if (fz > 13.5) h.st = 3; }
         else if (h.st === 3) { h.su = (h.su || 0) + sdt; const v = Math.min(1, h.su / .3); g.position.set(h.seat[0], .95 + (1 - v) * 4, h.seat[1]); g.rotation.y = Math.PI * .88 * -Math.sign(h.seat[0]) * (h.su > 2.4 ? 1 : 0); g.anim(h.su < 1.5 ? 'idle' : 'wave').mood(h.su < 2.4 ? 'dizzy' : 'happy'); if (h.nm) h.nm.visible = false; if (a.me) seat = h; }

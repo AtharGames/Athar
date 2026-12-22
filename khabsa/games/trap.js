@@ -120,9 +120,9 @@ body.tv #fld.tp.dm{width:calc((100dvh - 260px)*.8);height:auto}`;
     /* اللاعبون */
     const A = {}, bub = o.me ? [0, 1, 2, 3, 4, 5].map((n) => { const l = K.label(' ' + n + ' ', { h: 1.05, bg: heat(n), top: true }); l.visible = false; S.add(l); return l; }) : [], you = o.me ? K.label('أنت', { h: .66, bg: C.cream, top: true }) : null; if (you) S.add(you);
     const mark = new T.Mesh(new T.RingGeometry(.62, .84, 26), new T.MeshBasicMaterial({ color: '#fff' })); mark.rotation.x = -Math.PI / 2; S.add(mark);
-    const SL = [[-.52, .36], [.52, .36], [-.52, -.4], [.52, -.4], [0, .5], [0, -.5], [-.55, 0], [.55, 0]];
+    const SL = [[-.52, .36], [.52, .36], [-.52, -.4], [.52, -.4], [0, .5], [0, -.5], [-.55, 0], [.55, 0], [-.2, .15], [.2, -.15]];
     let seats = 0;
-    const place = (v, c, r) => { const me = v.p.me, s = me ? [0, 0] : SL[v.i % 8]; if (r === ROWS) { if (v.seat === undefined) v.seat = seats++; const q = [0, 1, -1, 2, -2, 3, -3, 4][v.seat % 8]; return [q * 1.12, .04, TENT + .1 + (Math.abs(q) % 2) * .5]; } if (r < 0) return [me ? 0 : ((v.i % 2 ? 1 : -1) * (1.2 + (v.i >> 1) * .95)), .05, Z(-1) + .1]; return [X(c) + s[0], .34, Z(r) + s[1]]; };
+    const place = (v, c, r) => { const me = v.p.me, s = me ? [0, 0] : SL[v.i % 10]; if (r === ROWS) { if (v.seat === undefined) v.seat = seats++; const q = [0, 1, -1, 2, -2, 3, -3, 4][v.seat % 8]; if (v.seat > 7) return [v.seat % 2 ? 1.7 : -1.7, .04, TENT - .75]; return [q * 1.12, .04, TENT + .1 + (Math.abs(q) % 2) * .5]; } if (r < 0) return [me ? 0 : ((v.i % 2 ? 1 : -1) * (1.2 + (v.i >> 1) * .95)), .05, Z(-1) + .1]; return [X(c) + s[0], .34, Z(r) + s[1]]; };
     const api = {
       S, V, A,
       put(p, c, r) { const h = K.hero(p.av); S.add(h); const v = A[p.id] = { p, h, i: Object.keys(A).length, q: [], k: 1, dz: 0, tag: null, sc: p.me ? .82 : o.me ? .56 : .66 }; if (!p.me && p.name) { v.tag = K.label(p.name.length > 9 ? p.name.slice(0, 8) + '..' : p.name, { h: o.me ? .56 : .8, top: true }); S.add(v.tag); } v.at = place(v, c, r); v.r = r; return v; },
