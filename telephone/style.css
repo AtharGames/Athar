@@ -611,3 +611,5 @@ html[data-lights="off"] .studio-bg .fl{animation:none;}
   .stage-floor{display:none;}
 }
 @media (prefers-reduced-motion:reduce){.desk.active .desk-lamp,.tower .rung.now,.call-go svg{animation:none;}}
+.helps .life{clip-path:none; background:var(--solid); border:2px solid var(--gold); border-radius:18px; justify-content:center; justify-items:center; padding:8px 4px; grid-template-columns:minmax(0,1fr);} .helps .life::before{display:none;} .helps .life span{text-align:center; width:100%;} .helps .life:disabled{border-color:var(--line);}
+@media (max-width:480px){.helps .life{font-size:.8rem;}}
