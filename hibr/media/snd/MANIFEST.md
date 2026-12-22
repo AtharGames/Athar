@@ -1,0 +1,41 @@
+# أصوات «خمن الصوت» و«كلمات معكوسة»
+
+أصوات «خمن الصوت» من مجموعة [ESC-50](https://github.com/karolpiczak/ESC-50)، واختير منها المقاطع التي رخصتها **CC0** فقط:
+
+| الملف | الأصل | المؤلف |
+|---|---|---|
+| `dog` | [dogs.aiff](http://www.freesound.org/people/Heigh-hoo/sounds/30226/) | Heigh-hoo |
+| `cat` | [catHowling1.wav](http://www.freesound.org/people/Zabuhailo/sounds/146964/) | Zabuhailo |
+| `rooster` | [animals-hen-rooster-Blaafarveverket-090721.wav](http://www.freesound.org/people/ra_gun/sounds/81270/) | ra_gun |
+| `cow` | [Two bulls singing in the desert of Arizona](http://www.freesound.org/people/felix.blume/sounds/202111/) | felix.blume |
+| `sheep` | [Sheep Herd](http://www.freesound.org/people/swiftoid/sounds/182508/) | swiftoid |
+| `rain` | [unlocki door to mod rain.wav](http://www.freesound.org/people/cognito%20perceptu/sounds/17367/) | cognito perceptu |
+| `crying_baby` | [Crying newborn baby child 3.WAV](http://www.freesound.org/people/the_yura/sounds/211527/) | the_yura |
+| `door_wood_knock` | [Knock on door.mp3](http://www.freesound.org/people/payattention/sounds/81001/) | payattention |
+| `clock_alarm` | [alarm clock.aif](http://www.freesound.org/people/hookhead/sounds/13613/) | hookhead |
+| `car_horn` | [Shanghai Nanjing Road 20100606_02.mp3](http://www.freesound.org/people/Unice.ys/sounds/100648/) | Unice.ys |
+| `thunderstorm` | [thunderstorm.wav](http://www.freesound.org/people/raoul_slayer/sounds/101296/) | raoul_slayer |
+| `crow` | [Crows_01.wav](http://www.freesound.org/people/Q.K./sounds/56233/) | Q.K. |
+| `hen` | [hen and rooster](http://www.freesound.org/people/signorvaso/sounds/171281/) | signorvaso |
+| `frog` | [file0306_pond_frog_bird_3.wav](http://www.freesound.org/people/maphill/sounds/187201/) | maphill |
+| `train` | [chichibu.wav](http://www.freesound.org/people/Heigh-hoo/sounds/88409/) | Heigh-hoo |
+| `helicopter` | [Small Helicopter Takes Off](http://www.freesound.org/people/senorstudy/sounds/172649/) | senorstudy |
+| `glass_breaking` | [Breaking Glass ](http://www.freesound.org/people/ngruber/sounds/204777/) | ngruber |
+| `siren` | [civildefense.wav](http://www.freesound.org/people/guitarguy1985/sounds/54084/) | guitarguy1985 |
+| `clock_tick` | [Old Scots Clock - Ticking.wav](http://www.freesound.org/people/fauxpress/sounds/42139/) | fauxpress |
+| `crickets` | [emmentaler crickets.wav](http://www.freesound.org/people/Zozzy/sounds/59102/) | Zozzy |
+| `crackling_fire` | [Foc.WAV](http://www.freesound.org/people/Everard/sounds/17808/) | Everard |
+| `keyboard_typing` | [Keyboard.wav](http://www.freesound.org/people/bsumusictech/sounds/62594/) | bsumusictech |
+| `hand_saw` | [WoodSaw1.wav](http://www.freesound.org/people/Pingel/sounds/9886/) | Pingel |
+| `brushing_teeth` | [brushingteeth.mp3](http://www.freesound.org/people/stomachache/sounds/45641/) | stomachache |
+| `can_opening` | [openning can.wav](http://www.freesound.org/people/Nic3_one/sounds/166546/) | Nic3_one |
+| `washing_machine` | [Washing Machine.wav](http://www.freesound.org/people/Walter_Odington/sounds/32373/) | Walter_Odington |
+| `vacuum_cleaner` | [Vacuum Cleaner in use.aif](http://www.freesound.org/people/DJ%20Burnham/sounds/141681/) | DJ Burnham |
+| `pouring_water` | [pouring_water_6.wav](http://www.freesound.org/people/vibe_crc/sounds/51436/) | vibe_crc |
+| `chainsaw` | [chainsaw.wav](http://www.freesound.org/people/UncleSigmund/sounds/116765/) | UncleSigmund |
+| `airplane` | [plane.wav](http://www.freesound.org/people/UncleSigmund/sounds/36929/) | UncleSigmund |
+| `footsteps` | [Footsteps in Factory Hall on Wood and Concrete.wav](http://www.freesound.org/people/RutgerMuller/sounds/155858/) | RutgerMuller |
+| `snoring` | [snore.wav](http://www.freesound.org/people/sirplus/sounds/20545/) | sirplus |
+| `sea_waves` | [Waves in sea.wav](http://www.freesound.org/people/Ryding/sounds/125966/) | Ryding |
+
+`r00`–`r29`: كلمات منطوقة بصوت مولّد محليًا بـ[Piper](https://github.com/OHF-Voice/piper1-gpl) (صوت ar_JO kareem)، وتُعكس داخل المتصفح.
