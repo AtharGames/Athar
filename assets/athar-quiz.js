@@ -5,7 +5,7 @@
    - اختيار الموضوعات والدواوين والمستويات، ويُحفظ لكل لعبة وحدها
    - عشوائي بلا تكرار بين كل الألعاب حتى تخلص، ويُحفظ في حساب أثَر إذا سجّلتم الدخول
    - نافذة سؤال جاهزة: سؤال بخيارات، أو حكم المقدّم (صح / غلط)
-   يحتاج قبله: ../bank/data.js و ../diwan/data.js و athar-banks.js (و athar-account.js اختياريًا)
+   يحتاج قبله: ../bank/meta.js و ../diwan/data.js و athar-banks.js (و athar-account.js اختياريًا)
    الاستخدام: AtharQuiz.settingsUI(…) و AtharQuiz.ask(…)
    ========================================================= */
 window.AtharQuiz = (() => {
@@ -25,6 +25,12 @@ window.AtharQuiz = (() => {
   const CATS = DW.diwans
     .map((d, i) => ({ id: d.id, bank: d.bank || 'diwan', short: d.short || d.title, name: d.title, q: DW.questions.filter((x) => x[0] === i && Array.isArray(x[4]) && x[4].length >= 2) }))
     .filter((c) => c.q.length);
+  // الموضوعات تصل على دفعات بعد فتح اللعبة: العيّنة تكفي للبداية، ثم يكتمل الموضوع في مكانه
+  const LAZY = window.ATHAR_BANKS && ATHAR_BANKS.need ? ATHAR_BANKS : null;
+  const need = (ids) => { if (LAZY) LAZY.need(ids); };
+  const full = (c) => !LAZY || LAZY.loaded(c.id);
+  const sizeOf = (c, lv) => (LAZY ? LAZY.count(c.id, lv) : c.q.filter((x) => !lv || lv.includes(x[2])).length);
+  window.addEventListener('athar-bank', (e) => { const c = CATS.find((x) => x.id === e.detail.id); if (c) c.q = e.detail.q; });
   const BANKS = [{ k: 'athar', t: 'بنك أثر' }, { k: 'diwan', t: 'ديوان' }].filter((b) => CATS.some((c) => c.bank === b.k));
   const DEF_CATS = () => { const d = CATS.filter((c) => c.bank === 'athar').map((c) => c.id); return d.length ? d : CATS.map((c) => c.id); };
 
@@ -50,10 +56,11 @@ window.AtharQuiz = (() => {
     if (!s.levels.length) s.levels = [0, 1, 2];
     // إذا تعذّر تحميل ديوان، نرجع لأسئلة المقدّم
     if (s.src === 'diwan' && !CATS.length) s.src = sources.includes('host') ? 'host' : 'none';
+    if (s.src === 'diwan') need(s.cats);
     return s;
   }
   const save = (game, s) => store.set('athar-quiz-' + game, { src: s.src, cats: s.cats, levels: s.levels });
-  const poolSize = (s) => CATS.filter((c) => s.cats.includes(c.id)).reduce((n, c) => n + c.q.filter((x) => s.levels.includes(x[2])).length, 0);
+  const poolSize = (s) => CATS.filter((c) => s.cats.includes(c.id)).reduce((n, c) => n + sizeOf(c, s.levels), 0);
 
   // ---------- المستعمل: في حساب أثَر إن وُجد، وإلا على الجهاز ----------
   const ACC = () => window.AtharAccount || null;
@@ -67,7 +74,7 @@ window.AtharQuiz = (() => {
     if (ACC()) return ACC().reset(cat, ids);
     const s = new Set(localUsed[cat] || []); ids.forEach((i) => s.delete(i)); localUsed[cat] = [...s]; store.set(USED_KEY, localUsed);
   }
-  const freeCount = (s) => CATS.filter((c) => s.cats.includes(c.id)).reduce((n, c) => { const u = usedSet(c.id); return n + c.q.filter((x, i) => s.levels.includes(x[2]) && !u.has(x[7] != null ? x[7] : i)).length; }, 0);
+  const freeCount = (s) => CATS.filter((c) => s.cats.includes(c.id)).reduce((n, c) => { const u = usedSet(c.id); return n + (full(c) ? c.q.filter((x, i) => s.levels.includes(x[2]) && !u.has(x[7] != null ? x[7] : i)).length : Math.max(0, sizeOf(c, s.levels) - u.size)); }, 0);
 
   // ---------- سحب سؤال عشوائي بلا تكرار ----------
   // opt.filter(سؤال خام) اختياري: يحصر السحب في أسئلة معيّنة (مثل جواب يبدأ بحرف)، وإذا ما بقي شي يرجّع null
@@ -79,6 +86,10 @@ window.AtharQuiz = (() => {
     let list = CATS.filter((c) => ids.includes(c.id)).map((c) => ({ c, idx: elig(c, lv) })).filter((x) => x.idx.length);
     if (!list.length && !f) list = CATS.map((c) => ({ c, idx: elig(c, [0, 1, 2]) })).filter((x) => x.idx.length);
     if (!list.length) return null;
+    need(ids);
+    // موضوع ما اكتمل تحميله وخلصت عيّنته: نسحب من غيره بدل ما نعيد أسئلته
+    const fresh = list.filter((x) => { if (full(x.c)) return true; const u = usedSet(x.c.id); return x.idx.some((i) => !u.has(x.c.q[i][7] != null ? x.c.q[i][7] : i)); });
+    if (fresh.length) list = fresh;
     const total = list.reduce((n, x) => n + x.idx.length, 0);
     let r = Math.random() * total, sel = list[0];
     for (const x of list) { if ((r -= x.idx.length) <= 0) { sel = x; break; } }
@@ -86,7 +97,7 @@ window.AtharQuiz = (() => {
     const u = usedSet(cat);
     let free = sel.idx.filter((i) => !u.has(qid(i)));
     // خلصت أسئلة هذا الاختيار: نبدأها من جديد
-    if (!free.length) { unmark(cat, sel.idx.map(qid)); free = sel.idx.slice(); }
+    if (!free.length) { if (full(sel.c)) unmark(cat, sel.idx.map(qid)); free = sel.idx.slice(); }
     const i = pick(free);
     markUsed(cat, qid(i));
     const [, , level, q, opts, right, cite] = sel.c.q[i];
@@ -130,7 +141,7 @@ window.AtharQuiz = (() => {
                   <summary><span class="aq-drop-t"><b>${b.t}</b><small>${on === cs.length ? 'كل المواضيع' : on ? `${num(on)} من ${num(cs.length)}` : 'مو مختار'}</small></span><i class="aq-chev" aria-hidden="true"></i></summary>
                   <button type="button" class="aq-mini" data-bank="${b.k}" data-all="${on === cs.length ? 0 : 1}">${on === cs.length ? 'ألغِ الكل' : 'اختر الكل'}</button>
                   <div class="aq-cats" role="group" aria-label="${b.t}">
-                    ${cs.map((c) => `<button type="button" class="aq-chip" data-cat="${c.id}" aria-pressed="${s.cats.includes(c.id)}">${esc(c.short)}<small>${num(c.q.length)} سؤال</small></button>`).join('')}
+                    ${cs.map((c) => `<button type="button" class="aq-chip" data-cat="${c.id}" aria-pressed="${s.cats.includes(c.id)}">${esc(c.short)}<small>${num(sizeOf(c))} سؤال</small></button>`).join('')}
                   </div>
                 </details>`;
               }).join('')}
@@ -158,6 +169,7 @@ window.AtharQuiz = (() => {
         if (s.levels.includes(l)) { if (s.levels.length === 1) return; s.levels = s.levels.filter((x) => x !== l); } else s.levels.push(l);
       } else return;
       save(game, s);
+      if (s.src === 'diwan') need(s.cats);
       render();
       if (window.AtharSound && AtharSound.tongue) AtharSound.tongue(0, 0.2);
       if (onChange) onChange(get());

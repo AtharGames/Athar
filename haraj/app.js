@@ -470,6 +470,8 @@
   // =========================================================
   const DW = window.DIWAN_DATA || { diwans: [], questions: [] };
   const QB = DW.diwans.map((d, i) => ({ id: d.id, name: d.title, q: DW.questions.filter((x) => x[0] === i && Array.isArray(x[4]) && x[4].length >= 2) })).filter((c) => c.q.length);
+  // عدد أسئلة الموضوع كاملًا، حتى قبل ما يكتمل تحميله
+  const nOf = (c, lv) => (window.ATHAR_BANKS && ATHAR_BANKS.count ? ATHAR_BANKS.count(c.id, lv) : c.q.filter((x) => !lv || lv.includes(x[2])).length);
   const Qs = (() => {
     const used = store.get(USED_KEY, {}) || {};
     const eligible = (c, lv) => c.q.map((x, i) => (lv.includes(x[2]) ? i : -1)).filter((i) => i >= 0);
@@ -627,12 +629,13 @@
   }
 
   function renderCats() {
+    if (window.ATHAR_BANKS && ATHAR_BANKS.need && cfg.qsrc === 'diwan') ATHAR_BANKS.need(cfg.cats);
     const box = $('#catChips');
     if (!QB.length) { box.innerHTML = ''; $('#catNote').textContent = 'تعذّر تحميل بنوك الأسئلة، استخدموا أسئلة المقدّم.'; return; }
-    box.innerHTML = QB.map((c) => `<button class="chip" type="button" data-c="${c.id}" aria-pressed="${cfg.cats.includes(c.id)}">${esc(c.name)} <small>${num(c.q.length)} سؤال</small></button>`).join('');
+    box.innerHTML = QB.map((c) => `<button class="chip" type="button" data-c="${c.id}" aria-pressed="${cfg.cats.includes(c.id)}">${esc(c.name)} <small>${num(nOf(c))} سؤال</small></button>`).join('');
     const lv = $('#levelChips');
     lv.innerHTML = LEVELS.map((l, i) => `<button class="chip" type="button" data-l="${i}" aria-pressed="${cfg.levels.includes(i)}">${l}</button>`).join('');
-    const n = QB.filter((c) => cfg.cats.includes(c.id)).reduce((s, c) => s + c.q.filter((x) => cfg.levels.includes(x[2])).length, 0);
+    const n = QB.filter((c) => cfg.cats.includes(c.id)).reduce((s, c) => s + nOf(c, cfg.levels), 0);
     $('#catNote').textContent = `${num(n)} سؤالًا في الاختيار الحالي، عشوائية وما تتكرر حتى تخلص.`;
   }
 

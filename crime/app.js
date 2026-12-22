@@ -10,7 +10,12 @@
   const DW = window.DIWAN_DATA || { diwans: [], questions: [] };
   // الافتراضي: موضوعات بنك أثر (وإن لم يتوفر فكل الدواوين)
   const defDw = () => { const a = DW.diwans.map((d, i) => (d.bank === 'athar' ? i : -1)).filter((i) => i >= 0); return a.length ? a : DW.diwans.map((_, i) => i); };
-  const QS = (DW.questions || []).filter((q) => Array.isArray(q) && q[3] && Array.isArray(q[4]) && q[4].length >= 2);
+  // الموضوعات تكتمل بعد فتح اللعبة، فالقائمة تتجدد مع كل موضوع يصل. مفتاح السؤال ثابت: الموضوع ثم رقمه
+  const BK = window.ATHAR_BANKS && ATHAR_BANKS.need ? ATHAR_BANKS : null;
+  const okQ = (q) => Array.isArray(q) && q[3] && Array.isArray(q[4]) && q[4].length >= 2;
+  const qKey = (q) => `${(DW.diwans[q[0]] || {}).id}#${q[7]}`;
+  let QS = (DW.questions || []).filter(okQ);
+  window.addEventListener('athar-bank', () => { QS = DW.questions.filter(okQ); });
   const LEVELS = ['سهل', 'متوسط', 'صعب'];
 
   const SKEY = 'athar-crime-settings';
@@ -136,7 +141,9 @@
   }
 
   // أسئلة ديوان: الدواوين والمستويات
-  const qPool = () => QS.map((_, i) => i).filter((i) => set.dw.includes(QS[i][0]) && set.lv.includes(QS[i][2]));
+  const qPool = () => QS.filter((q) => set.dw.includes(q[0]) && set.lv.includes(q[2])).map(qKey);
+  const dwIds = () => set.dw.map((i) => (DW.diwans[i] || {}).id).filter(Boolean);
+  const qTotal = () => (BK ? dwIds().reduce((n, id) => n + BK.count(id, set.lv), 0) : qPool().length);
   function renderQSetup() {
     const notes = {
       diwan: 'السؤال يطلع على الشاشة من بنك أثر أو ديوان، والمشرف يحكم: صح أو غلط.',
@@ -149,7 +156,8 @@
     if (set.qSource !== 'diwan') return;
     el.dwChips.innerHTML = DW.diwans.map((d, i) => `<button class="pchip" data-dw="${i}" aria-pressed="${set.dw.includes(i)}">${esc(d.title)}</button>`).join('');
     el.lvChips.innerHTML = LEVELS.map((l, i) => `<button class="pchip" data-lv="${i}" aria-pressed="${set.lv.includes(i)}">${l}</button>`).join('');
-    const n = qPool().length;
+    if (BK) BK.need(dwIds());
+    const n = qTotal();
     el.qCount.textContent = n ? `${num(n)} سؤالًا متاحًا` : 'ما فيه أسئلة بهذا الاختيار… اختر موضوعًا ومستوى';
     el.qCount.classList.toggle('warn', !n);
     el.dwAll.textContent = set.dw.length === DW.diwans.length ? 'ألغِ الكل' : 'اختر الكل';
@@ -207,6 +215,15 @@
     G = null; store.del(GKEY);
   }
 
+  // ننتظر الموضوعات المختارة لحظات حتى تكون القضية من كل ما اخترتموه، ولا نوقف اللعب على شبكة بطيئة
+  let opening = false;
+  async function openCase() {
+    if (opening) return;
+    opening = true;
+    if (BK && set.qSource === 'diwan') await Promise.race([BK.ready(dwIds()), new Promise((r) => setTimeout(r, 2500))]);
+    opening = false;
+    createGame();
+  }
   function createGame() {
     const T = set.count;
     for (const c of CATS) {
@@ -389,9 +406,12 @@
   function prepareQuestion() {
     G.q.shown = false;
     if (G.qSource !== 'diwan' || !G.q.order.length) { G.q.opts = null; return; }
-    G.q.opts = shuffle(curQ()[4].map((_, i) => i));
+    // السؤال نفسه يُحفظ مع اللعبة، فيرجع كما هو بعد تحديث الصفحة
+    const key = G.q.order[G.q.pos % G.q.order.length];
+    G.q.cur = QS.find((q) => qKey(q) === key) || QS[Math.floor(Math.random() * QS.length)];
+    G.q.opts = shuffle(G.q.cur[4].map((_, i) => i));
   }
-  const curQ = () => QS[G.q.order[G.q.pos % G.q.order.length]];
+  const curQ = () => { if (!G.q.cur) prepareQuestion(); return G.q.cur; };
 
   function qHTML(withReveal = true) {
     if (G.qSource !== 'diwan' || !G.q.opts) {
@@ -1011,8 +1031,8 @@
   $('#listsReset').addEventListener('click', () => { set.lists = JSON.parse(JSON.stringify(DEFAULT_LISTS)); saveSettings(); $$('.list-box textarea').forEach((t) => t.blur()); renderSetup(); toast('رجعت القوائم الأصلية'); });
   $('#startBtn').addEventListener('click', () => {
     if (G && G.phase !== 'over') {
-      ask('عندك تحقيق ما خلص', 'تبي تهدم كل شي وتبدأ من جديد؟', 'إيه، من جديد', createGame);
-    } else createGame();
+      ask('عندك تحقيق ما خلص', 'تبي تهدم كل شي وتبدأ من جديد؟', 'إيه، من جديد', openCase);
+    } else openCase();
   });
   $('#resumeBtn').addEventListener('click', () => { S.tongue(0, 0.2); go(); });
   $('#discardBtn').addEventListener('click', () => ask('نحذف التحقيق المحفوظ؟', 'اللعبة الحالية بتروح عليكم.', 'إيه، احذفه', () => { endGame(); renderSetup(); }));
