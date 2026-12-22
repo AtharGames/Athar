@@ -1,0 +1,359 @@
+/* =========================================================
+   خبصة | التطبيق: الدخول، غرفة الانتظار، محرّك المراحل، والترتيب
+   ========================================================= */
+(() => {
+  'use strict';
+  const $ = (q, r = document) => r.querySelector(q), app = $('#app');
+  const q = new URLSearchParams(location.search);
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const store = { get(k) { try { return localStorage.getItem('khabsa-' + k); } catch { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem('khabsa-' + k) : localStorage.setItem('khabsa-' + k, v); } catch { /* تجاهل */ } } };
+  const rnd = (n) => { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map((x) => 'abcdefghijklmnopqrstuvwxyz0123456789'[x % 36]).join(''); };
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // الرمز: 4 حروف عربية للناس، ومفتاح لاتيني للرابط وقاعدة البيانات
+  const AR = 'بدرسصطعفقكلمنهوي', EN = 'abcdefghijklmnop';
+  const toAr = (k) => [...k].map((c) => AR[EN.indexOf(c)]).join('');
+  const toEn = (t) => { const k = [...t.replace(/[\s\u0640\u064B-\u065F]/g, '').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و')].map((c) => EN[AR.indexOf(c)] || '?').join(''); return /^[a-p]{4}$/.test(k) ? k : null; };
+  const newKey = () => { for (;;) { const a = new Uint8Array(4); crypto.getRandomValues(a); const k = [...a].map((x) => EN[x % 16]).join(''); if (!Names.bad(toAr(k))) return k; } };
+
+  let ME = store.get('id'); if (!/^[a-z0-9]{8}$/.test(ME || '')) { ME = rnd(8); store.set('id', ME); }
+  const prof = { n: store.get('name') || '', av: /^[0-7][0-7]([0-7][0-4])?$/.test(store.get('av') || '') ? (store.get('av') + '00').slice(0, 4) : '' + (Math.random() * 8 | 0) + (Math.random() * 8 | 0) + '00' };
+
+  let A = null;            // الغرفة الحالية
+  let timers = [], key = '', timeoutFn = null, tick = -1;
+  const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+  const wipe = () => { Object.values(Core.list).forEach((g) => g.ui && g.ui.stop && g.ui.stop()); timers.forEach(clearTimeout); timers = []; timeoutFn = null; tick = -1; };
+
+  /* ---------- أدوات الواجهة ---------- */
+  const I = {
+    on: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9c1.500 1.800 1.500 4.200 0 6M19.500 6.500c3 3.200 3 7.800 0 11"/></svg>',
+    off: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9.500l5 5M22 9.500l-5 5"/></svg>',
+    x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>', back: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>'
+  };
+  const mute = () => `<button class="ic" data-mute aria-label="${Snd.on ? 'كتم الصوت' : 'تشغيل الصوت'}">${Snd.on ? I.on : I.off}</button>`;
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-mute]'); if (!b) return; Snd.toggle(); document.querySelectorAll('[data-mute]').forEach((m) => { m.outerHTML = mute(); }); if (Snd.on) Snd.play('tap2'); });
+  let tt = 0; const toast = (t) => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 2800); };
+  function sheet(html, bind, bye) {
+    const s = $('#sheet'), old = document.activeElement; s.innerHTML = `<div role="dialog" aria-modal="true">${html}</div>`; s.hidden = false;
+    const close = () => { s.hidden = true; s.innerHTML = ''; if (bye) bye(); if (old && old.isConnected) old.focus({ preventScroll: true }); };
+    s.onclick = (e) => { if (e.target === s || e.target.closest('[data-no]')) close(); };
+    s.onkeydown = (e) => { if (e.key === 'Escape') close(); };
+    const f = $('button', s); if (f) f.focus({ preventScroll: true }); if (bind) bind(s, close); return close;
+  }
+  const ask = (t, sub, yes, no, fn) => sheet(`<h2>${t}</h2><p>${sub}</p><button class="btn red" data-yes>${yes}</button><button class="btn" data-no>${no}</button>`, (s, close) => { $('[data-yes]', s).onclick = () => { close(); fn(); }; });
+  function paint(theme, html, anim = true) {
+    wipe(); document.body.dataset.t = theme; app.innerHTML = html; app.className = '';
+    if (anim) { void app.offsetWidth; app.className = 'in'; }
+    const m = $('meta[name=theme-color]'); if (m) m.content = { last: '#17352B' }[theme] || '#86D160';
+  }
+
+  /* ---------- الشرح المتحرك: كل لعبة تأتي بشرحها (demo) وقواعدها (RULES) ---------- */
+  const PTS = '<li>النقاط كل جولة: 5 ثم 3 ثم 2، والبقية 1</li><li>قبل الأخيرة نلمّ الشمل، والأخيرة نقاطها مضاعفة</li>';
+  const games = () => Object.values(Core.list);
+  const howto = () => {
+    const gs = games(); let g = gs[0];
+    sheet(`${gs.length > 1 ? `<div class="chips row1">${gs.map((x) => `<button data-g="${x.id}">${x.name}</button>`).join('')}</div>` : ''}<div id="hd" class="col"></div><details><summary>القواعد كاملة</summary><ul id="ru"></ul></details><div class="row"><button class="btn s grow" data-no>فهمت</button><button class="btn s crm" id="re">أعد الشرح</button></div>`, (s) => {
+      const go = () => { const run = Symbol(), hd = $('#hd', s); s._r = run; if (g.ui.stop) g.ui.stop(); s.querySelectorAll('[data-g]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.g === g.id)); $('#ru', s).innerHTML = g.RULES.map((t) => `<li>${t}</li>`).join('') + PTS; g.demo(hd, '02', (ms, f) => setTimeout(() => { if (s._r === run && hd.isConnected) f(); }, ms), '61'); };
+      go(); $('#re', s).onclick = go; s.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => { g = Core.list[b.dataset.g]; go(); }; });
+    }, () => games().forEach((x) => x.ui.stop && x.ui.stop()));
+  };
+
+  // اختيار الألعاب: many = أكثر من لعبة. sel معرّفات مختارة، done(القائمة)
+  function pickGames(sel, many, done) {
+    let l = sel.slice(); const all = games().map((g) => g.id);
+    sheet(`<h2>${many ? 'اختر الألعاب' : 'وش تلعب؟'}</h2><div class="chips all">${many ? '' : '<button data-g="">كل الألعاب</button>'}${games().map((g) => `<button data-g="${g.id}">${g.name}</button>`).join('')}</div>${many ? '<div class="row"><button class="btn s grow" data-ok>تم</button><button class="btn s crm" data-all>الكل</button></div>' : ''}`, (s, close) => {
+      const draw = () => s.querySelectorAll('[data-g]').forEach((b) => b.setAttribute('aria-pressed', many ? l.includes(b.dataset.g) : (l[0] || '') === b.dataset.g)); draw();
+      s.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => { Snd.play('stick', .7); const i = b.dataset.g; if (!many) { close(); return done(i ? [i] : []); } l = l.includes(i) ? l.filter((y) => y !== i) : l.concat(i); draw(); }; });
+      if (!many) return;
+      $('[data-all]', s).onclick = () => { l = l.length === all.length ? [] : all.slice(); draw(); };
+      $('[data-ok]', s).onclick = () => { if (!l.length) return toast('خلّ لعبة وحدة على الأقل'); close(); done(all.filter((i) => l.includes(i))); };
+    });
+  }
+
+  /* ---------- الرئيسية ---------- */
+  function home() {
+    leaveQuiet(); key = 'home'; document.body.classList.remove('tv');
+    const seat = Net.ready ? store.get('seat') : null, up = document.documentElement.dataset.home;
+    paint('home', `<div class="top"><button class="btn crm s" id="how">كيف نلعب؟</button>${up ? `<a class="lnk up" href="${up}">ألعاب أثَر</a>` : ''}${mute()}</div>
+      <div class="sign" role="heading" aria-level="1">خبصة</div>
+      ${World.hero()}
+      <p class="c lead">${Net.ready ? 'ألعاب سريعة لكم كلكم، من جوالاتكم' : `${games().length} لعبة سريعة ضد لاعبين آليين`}</p>
+      <div class="col push">${seat ? `<button class="btn red" id="ret">ارجع لغرفة ${toAr(seat)}</button>` : ''}
+      ${Net.ready ? '' : '<button class="btn" id="solo">يلا نلعب</button><button class="lnk" id="mk" style="align-self:center">اللعب مع أصحابك بالجوالات: قريبًا</button>'}
+      ${!Net.ready ? '' : `<button class="btn" id="mk">سوّ غرفة</button>
+      <form class="row" id="jf" style="align-items:flex-end"><label class="grow">معك رمز؟<input id="cd" placeholder="4 أحرف" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="8"></label><button class="btn red s" style="min-height:54px">ادخل</button></form>
+      <button class="lnk" id="solo" style="align-self:center">جرّب لحالك أول</button>`}</div>`);
+    $('#how').onclick = howto;
+    const locked = () => sheet('<h2>الغرف ما انفتحت بعد</h2><p>نجهّزها لكم: كل واحد يدخل من جواله برمز. الحين العب ضد لاعبين آليين.</p><button class="btn" id="go">يلا نلعب</button><button class="lnk" data-no>بعدين</button>', (s, close) => { $('#go', s).onclick = () => { close(); who(null, 'solo'); }; });
+    $('#mk').onclick = () => (Net.ready ? who(null, 'make') : locked());
+    $('#solo').onclick = () => who(null, 'solo');
+    if ($('#jf')) $('#jf').onsubmit = (e) => { e.preventDefault(); const k = toEn($('#cd').value); if (!k) return toast('الرمز 4 أحرف عربية، راجعه'); Net.ready ? who(k, 'join') : locked(); };
+    if (seat) $('#ret').onclick = () => rejoin(seat);
+  }
+
+  /* ---------- الاسم والشخصية ---------- */
+  function who(code, mode) {
+    key = 'who';
+    paint('home', `<div class="top"><button class="ic" id="bk" aria-label="رجوع">${I.back}</button>${code ? `<span class="tag">غرفة ${toAr(code)}</span>` : ''}${mute()}</div>
+      <h1>من أنت؟</h1><div class="hero" id="hr"></div>
+      <label>اسمك<input id="nm" maxlength="12" autocomplete="off" placeholder="12 حرفًا كحد أعلى" value="${esc(prof.n)}"></label>
+      <div class="tabs" role="tablist">${['الشكل', 'اللون', 'الوجه', 'الرأس'].map((t, i) => `<button role="tab" data-t="${i}">${t}</button>`).join('')}</div>
+      <div id="pk"></div>
+      ${mode === 'solo' ? '<button class="gbtn" id="og"><span>اللعبة</span><b></b></button>' : ''}
+      <button class="btn push" id="ok">${{ make: 'سوّ الغرفة', join: 'ادخل', solo: 'نبدأ' }[mode]}</button>`);
+    let one = Core.list[q.get('only')] ? q.get('only') : '';
+    if ($('#og')) { const m = () => { $('#og b').textContent = one ? Core.list[one].name : `كل الألعاب (${games().length})`; }; m(); $('#og').onclick = () => pickGames(one ? [one] : [], false, (l) => { one = l[0] || ''; m(); }); }
+    let tab = 0; const set = (i, v) => prof.av.slice(0, i) + v + prof.av.slice(i + 1), names = [Cast.COL.map((_, i) => `شكل ${i + 1}`), Cast.COL.map((_, i) => `لون ${i + 1}`), Cast.MARKS, Cast.HATS];
+    const draw = () => {
+      $('#hr').innerHTML = Cast.svg(prof.av, 'happy');
+      app.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-selected', +b.dataset.t === tab));
+      $('#pk').innerHTML = tab === 1 ? `<div class="sw">${Cast.COL.map((c, i) => `<button data-v="${i}" aria-label="${names[1][i]}" aria-pressed="${prof.av[1] === '' + i}" style="background:${c}"></button>`).join('')}</div>` : `<div class="pick p${tab}">${names[tab].map((n, i) => `<button data-v="${i}" aria-label="${n}" aria-pressed="${prof.av[tab] === '' + i}">${tab ? Cast.svg(set(tab, i), 'idle', false).replace('0 0 120 130', '4 0 112 104') : Cast.svg(set(0, i), prof.av[0] === '' + i ? 'wink' : 'idle')}${tab > 1 ? `<span>${n}</span>` : ''}</button>`).join('')}</div>`;
+      app.querySelectorAll('[data-v]').forEach((b) => { b.onclick = () => { prof.av = set(tab, b.dataset.v); Snd.play(tab === 1 ? 'stick' : tab === 3 ? 'cloth' : 'card', .7); draw(); }; });
+    };
+    draw();
+    app.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => { tab = +b.dataset.t; Snd.play('tap2', .5); draw(); }; });
+    $('#bk').onclick = home;
+    $('#ok').onclick = async () => {
+      const n = Names.clean($('#nm').value);
+      if (!n) { $('#nm').focus(); return toast('اكتب اسمك أول'); }
+      if (Names.bad(n)) { $('#nm').focus(); return toast('اختر اسمًا غيره يا غالي'); }
+      prof.n = n; store.set('name', n); store.set('av', prof.av);
+      if (mode === 'solo') return solo(one);
+      const b = $('#ok'); b.disabled = true; b.textContent = 'لحظة…';
+      const slow = setTimeout(() => toast('الاتصال بطيء، ننتظر…'), 6000);
+      try { mode === 'make' ? await make() : await join(code); } catch (e) { console.warn(e); toast(e.say || 'ما قدرنا نتصل. جرّب مرة ثانية'); if (b.isConnected) { b.disabled = false; b.textContent = 'جرّب ثانية'; } }
+      clearTimeout(slow);
+    };
+  }
+
+  /* ---------- الدخول والخروج ---------- */
+  let CL = null; const cloud = () => CL || (CL = Net.cloud());
+  const oops = (t) => Object.assign(new Error(t), { say: t });
+  const OLD = 7200000;
+  async function make() {
+    const net = cloud(); let k;
+    for (let i = 0; i < 6; i++) { k = newKey(); const at = await net.get(k + '/s/at'); if (!at) break; if (at < Date.now() - OLD) { await net.remove(k); break; } k = null; }
+    if (!k) throw oops('جرّب مرة ثانية');
+    const s = Core.lobby(ME, 5, 0, rnd(10), games().map((g) => g.id).join(',')); s.t0 = s.at = net.TS;
+    await net.set(k + '/s', s); await sit(net, k, null);
+  }
+  async function join(k) {
+    const net = cloud(), s = await net.get(k + '/s');
+    if (!s || s.at < Date.now() - OLD) throw oops('ما لقينا غرفة بهالرمز');
+    if (await net.get(k + '/x/' + ME)) throw oops('ما تقدر تدخل هالغرفة');
+    const p = (await net.get(k + '/p')) || {};
+    if (!p[ME] && Object.keys(p).length >= 8) throw oops('الغرفة ممتلئة، 8 لاعبين');
+    if (Object.keys(p).some((i) => i !== ME && Names.norm(p[i].n) === Names.norm(prof.n))) throw oops('فيه واحد بنفس الاسم، غيّره شوي');
+    await sit(net, k, p[ME]);
+  }
+  async function sit(net, k, old) {
+    await net.set(`${k}/p/${ME}`, Object.assign({}, old, { n: prof.n, av: prof.av, j: old ? old.j : net.TS, on: true }));
+    store.set('seat', k); open(net, k, ME);
+  }
+  async function rejoin(k) {
+    try { const net = cloud(), s = await net.get(k + '/s'), p = await net.get(`${k}/p/${ME}`); if (!s || !p || s.at < Date.now() - OLD) throw oops('الغرفة انتهت'); await net.presence(`${k}/p/${ME}/on`); open(net, k, ME); }
+    catch (e) { store.set('seat', null); toast(e.say || 'ما قدرنا نرجعك'); home(); }
+  }
+  function solo(one) {
+    const net = Net.memory(), k = 'solo', s = Core.lobby(ME, one ? 3 : 5, Date.now(), rnd(10), one || games().map((g) => g.id).join(',')), p = {};
+    const used = [prof.av[0]], pool = Core.shuffle([0, 1, 2, 3, 4, 5, 6, 7], Math.random).filter((x) => !used.includes('' + x));
+    p[ME] = { n: prof.n, av: prof.av, j: 1, on: true };
+    ['طرد', 'شريط', 'بكرة'].forEach((n, i) => { p['bot0000' + i] = { n, av: '' + pool[i] + ((+prof.av[1] + 2 * i + 1) % 8) + (Math.random() * 8 | 0) + [3, 4, 2][i], j: 2 + i, on: true, b: true }; });
+    net.set(k + '/s', Core.start(s, p, Date.now(), true)); net.set(k + '/p', p); open(net, k, ME);
+  }
+  function open(net, k, me) {
+    leaveQuiet();
+    const R = A = { net, k, me, tv: !me, s: null, p: {}, a: null, w: null, hk: '', got: 0, off: 0, conn: true, subs: [], hs: [], busy: 0, bots: {}, seen: false };
+    const guard = (f) => (v) => { if (A === R) f(v); };
+    R.subs.push(net.offset(guard((v) => { R.off = v; })));
+    R.subs.push(net.status(guard((v) => { R.conn = v; netBar(); if (v && me && R.seen) net.presence(`${k}/p/${me}/on`).catch(() => {}); })));
+    R.subs.push(net.watch(k + '/p', guard((v) => {
+      R.p = v || {};
+      if (me) {
+        const m = R.p[me];
+        if (m && !R.seen) { R.seen = true; net.presence(`${k}/p/${me}/on`).catch(() => {}); }
+        else if (!m && R.seen) { store.set('seat', null); toast('طلّعك القائد من الغرفة'); return home(); }
+        else if (m && !m.on && R.conn) net.presence(`${k}/p/${me}/on`).catch(() => {});
+      }
+      render();
+    })));
+    R.subs.push(net.watch(k + '/s', guard((v) => {
+      if (!v) { if (R.s) { store.set('seat', null); toast('انتهت الغرفة'); home(); } return; }
+      R.s = v;
+      if (v.k && v.k !== R.hk) {
+        R.hs.forEach((f) => f()); R.a = R.w = null; R.hk = v.k; R.got = 0;
+        R.hs = ['a', 'w'].map((c) => net.watch(`${k}/${c}/${v.k}`, guard((x) => { if (R.hk !== v.k) return; R[c] = x; R.got |= c === 'a' ? 1 : 2; render(); })));
+      }
+      render();
+    })));
+    key = ''; if ('wakeLock' in navigator) navigator.wakeLock.request('screen').catch(() => {});
+    paint('home', '<h1 class="push">لحظة…</h1><div class="push"></div>');
+  }
+  function leaveQuiet() { if (!A) return; A.subs.forEach((f) => f()); A.hs.forEach((f) => f()); A = null; netBar(); }
+  function quit() {
+    const R = A; if (!R || !R.s) return home();
+    const go = () => {
+      if (R.net.cloud && R.me) {
+        const pth = `${R.k}/p/${R.me}`;
+        if (R.s.ph === 'lobby') { store.set('seat', null); R.net.leave(pth + '/on').then(() => R.net.remove(pth)).catch(() => {}); } else R.net.leave(pth + '/on').catch(() => {});
+      }
+      home();
+    };
+    if (R.tv) return go();
+    ask('تبي تطلع من اللعبة يا معلم؟', R.net.cloud ? (R.s.ph === 'lobby' ? 'تقدر ترجع بنفس الرمز.' : 'مكانك ونقاطك محفوظة، وترجع لها من نفس الجهاز.') : 'اللعبة الحالية بتروح عليك.', 'إيه، طلّعني', 'لا، هوّنت', go);
+  }
+  function netBar() { let b = $('.net'); const show = A && !A.conn; if (show && !b) { b = document.createElement('div'); b.className = 'net'; b.textContent = 'انقطع اتصالك، نرجّعك…'; document.body.append(b); } else if (!show && b) b.remove(); }
+
+  /* ---------- حالة الغرفة ---------- */
+  const now = () => Date.now() + (A ? A.off : 0);
+  const nm = (id) => (A.p[id] ? `<bdi>${esc(A.p[id].n)}</bdi>` : 'لاعب');
+  const people = () => Core.online(A.p).filter((k) => !A.p[k].b);
+  const boss = () => (A.p[A.s.host] && A.p[A.s.host].on ? A.s.host : people()[0]);
+  const isBoss = () => A.me && boss() === A.me;
+  const move = async (fn) => { // نقلة ذرية: تُرفض إذا سبقنا جهاز آخر
+    const R = A, v = R.s.v; if (R.busy === v) return; R.busy = v;
+    try { await R.net.tx(R.k + '/s', (c) => { if (!c) return c; if (c.v !== v) return undefined; const n = fn(c); if (!n) return undefined; n.t0 = n.at = R.net.TS; Object.keys(n).forEach((x) => { if (n[x] === undefined || n[x] === null) delete n[x]; }); return n; }); }
+    catch (e) { console.warn('[khabsa] move', e && e.message); }
+    if (R.busy === v) R.busy = 0;
+  };
+  const bump = (c, o) => Object.assign({}, c, o, { v: c.v + 1 });
+  /* ما تأخذه كل لعبة (c):
+     s الحالة، p اللاعبون، a أفعالهم {id:{s:{0:…},m:{…},f:{…}}}، w أحداث مشتركة {0:…} أول كاتب يفوز بها، me أنا، tv شاشة عرض
+     put(id,'s/0',v) | put(id,'f',v) | live(id,v) موضع لحظي حتى 8 مرات في الثانية | share(i,v) حدث مشترك | boss() هل أنا من يحرّك الآليين */
+  const ctx = () => { const R = A, k = R.s.k, warn = (e) => console.warn('[khabsa] put', e && e.message), last = {};
+    const put = (id, path, v) => R.net.set(`${R.k}/a/${k}/${id}/${path}`, v).catch(warn);
+    return { get s() { return R.s; }, get p() { return R.p; }, get a() { return R.hk === k ? R.a : null; }, get w() { return R.hk === k ? R.w : null; }, me: R.me, tv: R.tv, nm, now, toast, dots, put,
+      submit: (path, v) => put(R.me, path, v),
+      live(id, v) { const t = Date.now(); if (t - (last[id] || 0) < 120) return false; last[id] = t; put(id, 'm', v); return true; },
+      share: (i, v) => R.net.set(`${R.k}/w/${k}/${i}`, v).then(() => true, () => false),
+      boss: () => !!R.me && R.conn && people()[0] === R.me,
+      onTimeout(f) { timeoutFn = f; }, later(ms, f) { later(Math.max(0, ms - (now() - R.s.t0)), f); } }; };
+  const dotList = () => Core.actOf(A.s).filter((i) => A.p[i]).map((i) => { const g = Core.game(A.s), x = A.a && A.a[i], ok = g.done(x), t = g.badge ? g.badge(x, i, A) : '', on = g.ui.turn && A.s.ph === 'play' && g.ui.turn(A) === i; return `<div class="${A.p[i].on ? '' : 'off '}${ok ? 'ok' : ''}${ok && x.f && !x.f.o ? ' out' : ''}${on ? ' turn' : ''}">${Cast.svg(A.p[i].av, !A.p[i].on ? 'sleep' : ok ? (x && x.f && x.f.o ? 'happy' : 'dizzy') : 'idle', false)}<div class="nm">${i === A.me ? 'أنت' : nm(i)}</div>${t !== '' ? `<b>${t}</b>` : ''}</div>`; }).join('');
+  const dots = () => `<div class="dots" id="dots">${dotList()}</div>`;
+
+  /* ---------- الشاشات ---------- */
+  const total = () => (A.s.r === A.s.R - 1 ? (A.s.duel && A.s.duel.i ? `الأخيرة، محاولة ${A.s.duel.i + 1}` : 'الأخيرة ×2') : `الجولة ${A.s.r + 1} من ${A.s.R}`);
+  const bar = () => `<div class="top"><button class="ic" data-quit aria-label="اطلع من اللعبة">${I.x}</button><span class="tag">${total()}</span>${mute()}</div>`;
+  const clock = () => '<div class="time"><div class="bar"><i></i></div><b id="tm"></b></div>';
+  const order = (sc) => Object.keys(sc).filter((i) => A.p[i]).sort((a, b) => sc[b] - sc[a] || A.p[a].j - A.p[b].j);
+  const rows = (sc, gain, mood) => order(sc).map((i, n) => `<div class="rk ${i === A.me ? 'me' : ''} ${A.p[i].on ? '' : 'off'}" data-i="${i}"><span class="pos">${n + 1}</span><div>${Cast.svg(A.p[i].av, mood ? mood(i, n) : 'idle', false)}</div><span class="nm">${nm(i)}</span><span>${gain && gain[i] ? `<span class="gn">+${gain[i]}</span>` : ''}</span><b class="num">${sc[i]}</b></div>`).join('');
+
+  const S = {
+    lobby() {
+      const ids = Core.ids(A.p), b = isBoss(), url = `${location.origin}${location.pathname}?g=${A.k}`, n = Core.online(A.p).length;
+      const Q = qrcode(0, 'M'); Q.addData(url); Q.make();
+      paint('home', `<div class="top"><button class="ic" data-quit aria-label="اطلع">${I.x}</button><h2>${A.tv ? 'ادخلوا من جوالاتكم' : 'غرفة الانتظار'}</h2>${mute()}</div>
+        <div class="ticket"><div class="col"><span>رمز الغرفة</span><div class="code" aria-label="${toAr(A.k)}">${[...toAr(A.k)].map((c) => `<b>${c}</b>`).join('')}</div></div><div class="qr">${Q.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}</div></div>
+        ${A.tv ? '' : `<div class="row"><button class="btn s crm grow" id="cp">انسخ الرابط</button>${navigator.share ? '<button class="btn s crm grow" id="sh">أرسله</button>' : ''}<button class="btn s crm grow" id="tv">شاشة العرض</button></div>`}
+        <div class="seats">${[...Array(8)].map((_, i) => { const id = ids[i]; if (!id) return '<div class="seat no">فاضي</div>'; const t = b && id !== A.me; return `<${t ? 'button' : 'div'} class="seat ${A.p[id].on ? '' : 'off'}" ${t ? `data-kick="${id}" aria-label="أخرج ${esc(A.p[id].n)}"` : ''}>${id === boss() ? '<i>القائد</i>' : id === A.me ? '<i>أنت</i>' : A.p[id].b ? '<i>آلي</i>' : ''}${Cast.svg(A.p[id].av, A.p[id].on ? 'happy' : 'sleep')}<span class="nm">${nm(id)}</span></${t ? 'button' : 'div'}>`; }).join('')}</div>
+        ${b ? `<div class="row"><div class="seg" role="group" aria-label="عدد الجولات">${[3, 5, 10].map((r) => `<button data-r="${r}" aria-pressed="${A.s.R === r}" aria-label="${r} جولات">${r}</button>`).join('')}</div><span>جولات</span><button class="btn s crm grow" id="bot" ${ids.length >= 8 ? 'disabled' : ''}>+ لاعب آلي</button></div>
+          <button class="gbtn" id="og"><span>الألعاب</span><b>${A.s.gs.split(',').length === games().length ? `الكل (${games().length})` : A.s.gs.split(',').length === 1 ? Core.game(A.s).name : `${A.s.gs.split(',').length} من ${games().length}`}</b></button>
+          <button class="btn push" id="st" ${n < 2 ? 'disabled' : ''}>${n < 2 ? 'باقي لاعب واحد' : 'توكلنا على الله، نبدأ'}</button>` : `<p class="c push">${boss() ? `ننتظر ${nm(boss())} يبدأ` : 'ننتظر القائد'}</p>`}`, key.split('|')[0] !== 'L');
+      const copy = (t, m) => navigator.clipboard.writeText(t).then(() => toast(m)).catch(() => sheet(`<h2>انسخ الرابط</h2><input readonly dir="ltr" value="${esc(t)}"><button class="btn" data-no>تم</button>`, (s) => $('input', s).select()));
+      if ($('#cp')) $('#cp').onclick = () => copy(url, 'نسخناه، أرسله لهم');
+      if ($('#sh')) $('#sh').onclick = () => navigator.share({ title: 'خبصة', text: `تعال العب خبصة، الرمز ${toAr(A.k)}`, url }).catch(() => {});
+      if ($('#tv')) $('#tv').onclick = () => copy(url + '&tv=1', 'افتح الرابط على الشاشة الكبيرة');
+      if (!b) return;
+      app.querySelectorAll('[data-r]').forEach((x) => { x.onclick = () => { Snd.play('tap2'); move((c) => bump(c, { R: +x.dataset.r })); }; });
+      $('#og').onclick = () => pickGames(A.s.gs.split(','), true, (l) => A && A.s.ph === 'lobby' && move((c) => bump(c, { gs: l.join(','), g: l[0] })));
+      app.querySelectorAll('[data-kick]').forEach((x) => { x.onclick = () => { const id = x.dataset.kick, bt = A.p[id].b, go = async () => { if (!A) return; if (!bt) await A.net.set(`${A.k}/x/${id}`, true); A.net.remove(`${A.k}/p/${id}`); }; bt ? go() : ask(`نطلّع ${nm(id)}؟`, 'ما يقدر يرجع لهالغرفة من نفس الجهاز.', 'إيه، طلّعه', 'لا، خلّه', go); }; });
+      $('#bot').onclick = () => { const free = (at) => '' + (Core.shuffle([0, 1, 2, 3, 4, 5, 6, 7], Math.random).find((v) => !ids.some((i) => A.p[i].av[at] === '' + v)) || 0), have = ids.map((i) => A.p[i].n), n = ['طرد', 'شريط', 'بكرة', 'كرتونة', 'ملصق', 'مقص', 'صمغ'].find((x) => !have.includes(x)); if (n) A.net.set(`${A.k}/p/b${rnd(7)}`, { n, av: free(0) + free(1) + (Math.random() * 8 | 0) + (Math.random() * 5 | 0), j: A.net.TS, on: true, b: true }); };
+      $('#st').onclick = () => { Snd.play('tape'); move((c) => Core.start(Object.assign({}, c, { host: A.me }), A.p, 0, false)); };
+    },
+    demo() {
+      const g = Core.game(A.s), av = A.me ? A.p[A.me].av : A.p[Core.online(A.p)[0]].av, other = A.p[Core.online(A.p).find((i) => i !== A.me)] || { av: '61' }, c = ctx();
+      paint('play', `<div class="top"><button class="ic" data-quit aria-label="اطلع">${I.x}</button><span class="tag">${g.name}</span>${mute()}</div><div id="hd" class="col"></div>${A.tv ? '' : '<button class="btn push" id="sk">تخطّ، فاهمها</button>'}`);
+      g.demo($('#hd'), av, c.later, other.av);
+      const k = $('#sk'); if (!k) return;
+      const wait = () => { k.disabled = true; k.textContent = 'ننتظر البقية…'; };
+      if (A.p[A.me].rd === Core.tag(A.s)) wait();
+      k.onclick = () => { wait(); A.net.set(`${A.k}/p/${A.me}/rd`, Core.tag(A.s)); };
+    },
+    play() { const c = ctx(), g = Core.game(A.s); paint('play', `${bar()}${clock()}<div class="game">${g.ui.html(c)}</div>${dots()}`); A.c = c; Snd.play('slide'); g.ui.play(c, app); },
+    show() { const c = ctx(), g = Core.game(A.s); paint('show', bar() + g.ui.show(c)); Snd.play(c.me && A.s.res.ok[c.me] ? 'stamp' : 'page'); if (g.ui.shown) g.ui.shown(c, app); },
+    board() {
+      const sc = A.s.sc, gain = A.s.res.gain, old = {}; Object.keys(sc).forEach((i) => { old[i] = sc[i] - (gain[i] || 0); });
+      paint('home', `${bar()}<h1>الترتيب</h1><div class="rank" id="rk" style="--n:${order(old).length}">${rows(old, gain)}</div>`);
+      Snd.play('page');
+      later(Math.max(0, 1100 - (now() - A.s.t0)), () => { // كل صف ينزلق إلى مركزه الجديد
+        const box = $('#rk'), y = {}; [...box.children].forEach((e) => { y[e.dataset.i] = e.getBoundingClientRect().top; });
+        const o = order(sc); box.innerHTML = rows(sc, gain, (i, n) => (n === 0 ? 'happy' : n === o.length - 1 && o.length > 2 ? 'dizzy' : 'idle'));
+        if (!still) [...box.children].forEach((e) => { const d = y[e.dataset.i] - e.getBoundingClientRect().top; if (d) e.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 480, easing: 'steps(8)' }); });
+        Snd.play('card');
+      });
+    },
+    last() {
+      const d = A.s.duel, w = d && Object.keys(d.need);
+      paint('last', `${bar()}<h1>لمّينا الشمل!</h1><p class="c" style="font-size:19px">${d ? (d.need[w[0]] === d.need[w[1]] ? 'متساويين. اللي يفوز بمحاولة يكسب اللعبة' : `${nm(w.find((i) => d.need[i] === 1))} يكفيه فوز واحد، و${nm(w.find((i) => d.need[i] === 2))} يحتاج فوزين`) : `ما أحد بعيد عن الأول بأكثر من ${Core.GAP}، والأخيرة للأول 10`}</p><div class="rank" style="--n:${order(A.s.sc).length}">${rows(A.s.sc)}</div>`);
+      Snd.play('tape'); later(500, () => Snd.play('snip'));
+    },
+    wait() {
+      paint('home', `${bar()}<h1>باقي لحالك؟</h1><p class="c">نكمل أول ما يرجع لاعب. الرمز:</p><div class="card"><div class="code" style="justify-content:center">${[...toAr(A.k)].map((c) => `<b>${c}</b>`).join('')}</div></div>${A.s.sc ? `<div class="rank" style="--n:${order(A.s.sc).length}">${rows(A.s.sc)}</div>` : ''}${A.tv ? '' : '<button class="btn push" id="fin">خلاص، علّن الفائز</button>'}`);
+      if ($('#fin')) $('#fin').onclick = () => move((c) => Core.finish(c, A.p, 0));
+    },
+    end() {
+      const w = (A.s.win || '').split(',').filter((i) => A.p[i]), sc = A.s.sc || {}, me = w.includes(A.me);
+      paint('end', `<div class="top"><button class="ic" data-quit aria-label="اطلع">${I.x}</button><span class="tag">النهاية</span>${mute()}</div>
+        <h1>${me ? 'الفااائز أنت!' : w.length > 1 ? 'تعادل الأبطال!' : `الفااائز ${w.length ? nm(w[0]) : ''}`}</h1><div class="pod ${order(sc).length > 5 ? 'many' : ''}">${w.map((i) => `<div class="hop">${Cast.svg(A.p[i].av, 'happy')}</div>`).join('')}</div>
+        <div class="rank" style="--n:${order(sc).length}">${rows(sc, null, (i) => (w.includes(i) ? 'happy' : 'dizzy'))}</div>
+        <div class="col push">${isBoss() ? '<button class="btn red" id="ag">لعبة ثانية</button>' : A.tv ? '' : `<p class="c">${boss() ? `${nm(boss())} يقدر يبدأ لعبة ثانية` : ''}</p>`}</div>`);
+      Snd.play('win'); Snd.play('thud');
+      if (!still) { const c = document.createElement('div'); c.className = 'conf'; c.innerHTML = [...Array(46)].map((_, i) => `<i style="left:${(i * 37) % 100}%;background:${Cast.COL[i % 8]};--x:${(i % 7 - 3) * 22}px;--r:${(i % 5 - 2) * 260}deg;animation-duration:${2.4 + (i % 6) * .35}s;animation-delay:${(i % 11) * .12}s"></i>`).join(''); app.append(c); later(6500, () => c.remove()); }
+      if ($('#ag')) $('#ag').onclick = async () => {
+        const R = A; Core.ids(R.p).filter((i) => !R.p[i].on).forEach((i) => R.net.remove(`${R.k}/p/${i}`));
+        if (!R.net.cloud) return move((c) => Core.start(Core.again(c, 0, rnd(10)), R.p, 0, false));
+        move((c) => Object.assign(Core.again(c, 0, rnd(10)), { host: R.me }));
+      };
+    }
+  };
+  app.addEventListener('click', (e) => { if (e.target.closest('[data-quit]')) quit(); });
+
+  function render() {
+    if (!A || !A.s || (A.me && !A.p[A.me])) return;
+    const s = A.s, game = s.ph === 'play' || s.ph === 'show';
+    document.body.classList.toggle('tv', A.tv);
+    if (game && A.got !== 3) return; // ننتظر بيانات الجولة
+    const sig = s.ph === 'lobby' ? 'L|' + s.v + JSON.stringify(A.p) : s.ph + '|' + s.v;
+    if (sig !== key) { if (S[s.ph]) S[s.ph](); key = sig; loop(); return; }
+    const d = $('#dots'), h = d && dotList(); if (d && d._h !== h) { d._h = h; d.innerHTML = h; }
+    const u = s.ph === 'play' && Core.game(s).ui; if (u && u.update) u.update(A.c, app);
+  }
+
+  /* ---------- المحرّك: ساعة الخادم والانتقال والآليون ---------- */
+  function loop() {
+    if (!A || !A.s) return;
+    const s = A.s, t = now() - s.t0, leftMs = s.d - t;
+    const tm = $('#tm'), ck = tm && s.ph === 'play' && Core.game(s).ui.clock, cv = ck ? ck(A.c) : null; // لعبة الدور تعرض وقت الدور
+    if (tm) {
+      const L = cv ? cv.left : leftMs, D = cv ? cv.of : s.d, n = Math.max(0, Math.ceil(L / 1000)); tm.textContent = n;
+      $('.bar i').style.transform = `scaleX(${Math.max(0, Math.min(1, L / D))})`;
+      $('.time').classList.toggle('hot', n <= 4 && !(cv && cv.calm));
+      if (n !== tick) { if (n <= 4 && n > 0 && tick > 0 && !(cv && cv.calm)) Snd.play('tap2', .6, n === 1 ? 1.4 : 1); tick = n; }
+      if (leftMs <= 0 && timeoutFn) { const f = timeoutFn; timeoutFn = null; f(); }
+    }
+    const gu = s.ph === 'play' && Core.game(s).ui; if (gu && gu.turn) { const d = $('#dots'), h = d && dotList(); if (d && d._h !== h) { d._h = h; d.innerHTML = h; } }
+    if (!A.me || !A.conn) return;
+    const rank = people().indexOf(A.me); if (rank < 0) return;
+    if (rank === 0) bots();
+    const done = Core.ready(s, A.p, A.a), slow = s.ph === 'play';
+    let due = Infinity;
+    if (s.d > 0) due = s.d + (slow && !done ? Core.T.grace : 0);
+    if (done && !(slow && A.got !== 3)) due = Math.min(due, Math.max(1500, (A.doneAt = A.doneV === s.v ? A.doneAt : t, A.doneV = s.v, A.doneAt) + (slow ? 1800 : 500)));
+    if (t >= due + rank * 700) move((c) => Core.next(c, A.p, A.a, 0));
+  }
+  function bots() { // كل لعبة تعرف كيف يلعب الآلي (ui.bot)، والقائد يحركهم
+    const s = A.s; if (s.ph !== 'play' || A.got !== 3 || !A.c || key !== 'play|' + s.v) return;
+    const g = Core.game(s); Core.actOf(s).forEach((i) => { if (A.p[i] && A.p[i].b && !g.done(A.a && A.a[i])) g.ui.bot(A.c, i, A.bots[s.k + i] || (A.bots[s.k + i] = {}), Math.max(0, now() - s.t0) >= s.d - 400); });
+  }
+  setInterval(loop, 200);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loop(); });
+
+  $('#world').innerHTML = World.back();
+  /* ---------- البداية ---------- */
+  const g = (q.get('g') || '').toLowerCase();
+  if (/^[a-p]{4}$/.test(g) && Net.ready) {
+    if (q.get('tv')) { document.body.classList.add('tv'); open(cloud(), g, null); }
+    else if (store.get('seat') === g) rejoin(g);
+    else who(g, 'join');
+  } else home();
+})();

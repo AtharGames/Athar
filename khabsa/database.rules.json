@@ -1,0 +1,205 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "khabsa": {
+      "$room": {
+        ".read": "$room.matches(/^[a-p][a-p][a-p][a-p]$/)",
+        ".write": "$room.matches(/^[a-p][a-p][a-p][a-p]$/) && !newData.exists() && data.child('s/at').val() < now - 7200000",
+        "s": {
+          ".write": "$room.matches(/^[a-p][a-p][a-p][a-p]$/) && newData.exists() && ((!data.exists() && newData.child('v').val() === 1) || newData.child('v').val() === data.child('v').val() + 1)",
+          ".validate": "newData.hasChildren(['v', 'ph', 'gm', 'r', 'R', 'seed', 't0', 'd', 'host', 'at']) && newData.child('at').val() === now && newData.child('t0').val() === now",
+          "v": {
+            ".validate": "newData.isNumber()"
+          },
+          "ph": {
+            ".validate": "newData.isString() && newData.val().matches(/^(lobby|demo|play|show|board|last|wait|end)$/)"
+          },
+          "gm": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 999"
+          },
+          "r": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20"
+          },
+          "R": {
+            ".validate": "newData.isNumber() && newData.val() >= 2 && newData.val() <= 15"
+          },
+          "k": {
+            ".validate": "newData.isString() && newData.val().length <= 12"
+          },
+          "seed": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "t0": {
+            ".validate": "newData.isNumber()"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "d": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 900000"
+          },
+          "host": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{8}$/)"
+          },
+          "act": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "win": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "sc": {
+            "$pid": {
+              ".validate": "$pid.matches(/^[a-z0-9]{8}$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 500"
+            }
+          },
+          "res": {
+            "ord": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "n": {
+              "$pid": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+              }
+            },
+            "ok": {
+              "$pid": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+              }
+            },
+            "gain": {
+              "$pid": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10"
+              }
+            },
+            "done": {
+              ".validate": "newData.isBoolean()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "duel": {
+            "i": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5"
+            },
+            "need": {
+              "$pid": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2"
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "$other": {
+            ".validate": false
+          },
+          "g": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,10}$/)"
+          },
+          "gs": {
+            ".validate": "newData.isString() && newData.val().length <= 160"
+          },
+          "dn": {
+            ".validate": "newData.isString() && newData.val().length <= 160"
+          }
+        },
+        "p": {
+          "$pid": {
+            ".write": "$room.matches(/^[a-p][a-p][a-p][a-p]$/) && $pid.matches(/^[a-z0-9]{8}$/) && (!newData.exists() || (root.child('khabsa/' + $room + '/s').exists() && !root.child('khabsa/' + $room + '/x/' + $pid).exists()))",
+            ".validate": "newData.hasChildren(['n', 'j', 'av'])",
+            "n": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12"
+            },
+            "j": {
+              ".validate": "newData.isNumber()"
+            },
+            "av": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-7][0-7]([0-7][0-4])?$/)"
+            },
+            "on": {
+              ".validate": "newData.isBoolean()"
+            },
+            "b": {
+              ".validate": "newData.isBoolean()"
+            },
+            "rd": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "x": {
+          "$pid": {
+            ".write": "$room.matches(/^[a-p][a-p][a-p][a-p]$/) && $pid.matches(/^[a-z0-9]{8}$/)",
+            ".validate": "newData.val() === true"
+          }
+        },
+        "$other": {
+          ".validate": false
+        },
+        "a": {
+          "$k": {
+            "$pid": {
+              "s": {
+                "$i": {
+                  ".write": "!data.exists() && newData.exists() && $i.matches(/^[0-9][0-9]?[0-9]?$/) && root.child('khabsa/' + $room + '/s/ph').val() === 'play' && root.child('khabsa/' + $room + '/s/k').val() === $k && $pid.matches(/^[a-z0-9]{8}$/) && root.child('khabsa/' + $room + '/p/' + $pid).exists()",
+                  "$v": {
+                    ".validate": "newData.isNumber() && newData.val() >= -100000 && newData.val() <= 1000000"
+                  }
+                }
+              },
+              "m": {
+                ".write": "newData.exists() && root.child('khabsa/' + $room + '/s/ph').val() === 'play' && root.child('khabsa/' + $room + '/s/k').val() === $k && $pid.matches(/^[a-z0-9]{8}$/) && root.child('khabsa/' + $room + '/p/' + $pid).exists()",
+                "$v": {
+                  ".validate": "newData.isNumber() && newData.val() >= -100000 && newData.val() <= 1000000"
+                }
+              },
+              "f": {
+                ".write": "!data.exists() && newData.exists() && root.child('khabsa/' + $room + '/s/ph').val() === 'play' && root.child('khabsa/' + $room + '/s/k').val() === $k && $pid.matches(/^[a-z0-9]{8}$/) && root.child('khabsa/' + $room + '/p/' + $pid).exists()",
+                ".validate": "newData.hasChildren(['o', 'n', 't', 'd'])",
+                "o": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                },
+                "n": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+                },
+                "t": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999"
+                },
+                "d": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "w": {
+          "$k": {
+            "$i": {
+              ".write": "!data.exists() && newData.exists() && $i.matches(/^[0-9][0-9]?[0-9]?$/) && root.child('khabsa/' + $room + '/s/ph').val() === 'play' && root.child('khabsa/' + $room + '/s/k').val() === $k",
+              "id": {
+                ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{8}$/)"
+              },
+              "to": {
+                ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{8}$/)"
+              },
+              "$v": {
+                ".validate": "newData.isNumber() && newData.val() >= -100000 && newData.val() <= 1000000"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
