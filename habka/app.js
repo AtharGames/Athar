@@ -215,7 +215,9 @@
     const c = code, host = isHost(), lobby = R && R.s && R.s.ph === 'lobby';
     if (unwatch) { unwatch(); unwatch = null; }
     botTimers.forEach(clearTimeout); botTimers = [];
-    if (c) { if (host && lobby) N.remove(c); else N.remove(`${c}/p/${me.id}`); }
+    // آخر لاعب متصل يخرج: تُحذف الغرفة حتى لا تتراكم في القاعدة
+    const last = R && !Object.entries(R.p || {}).some(([id, p]) => id !== me.id && p && !p.b && p.on);
+    if (c) { if ((host && lobby) || last) N.remove(c); else N.remove(`${c}/p/${me.id}`); }
     try { history.replaceState(null, '', location.pathname); } catch { /* تجاهل */ }
     home();
   }
