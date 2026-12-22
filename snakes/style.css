@@ -567,3 +567,4 @@ body::after{
 .turn-panel.moved #nextBtn{background:var(--c); color:#fff; border-color:transparent; box-shadow:0 5px 0 color-mix(in srgb, var(--c) 60%, #000);}
 @media (max-width:480px){.ways{grid-template-columns:1fr;}}
 @media (prefers-reduced-motion:reduce){.two-btn,#aims .aim{animation:none;}}
+[data-theme="blue"] .way[aria-pressed="true"] small{color:#fff;}

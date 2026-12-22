@@ -464,3 +464,5 @@ mark{background:var(--hl); color:#1D2A24; border-radius:4px; padding:0 2px;}
   .top-tools .acc-n{display:none;}
   .top-tools .acc-btn{padding:4px;}
 }
+.diwan-btn .d-num{color:var(--text-2);} #noDiwans{color:var(--text);} [data-theme="blue"] #browseBtn{background:#0A2463; color:#fff;}
+[data-theme="light"] details[data-diwan]>summary h3{color:var(--text);}

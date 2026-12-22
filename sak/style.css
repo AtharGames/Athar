@@ -407,3 +407,4 @@ html.sheet-open{overflow:hidden;}
   .ticker-run,.snd .bars i,.round-pill i,.btn.pulse,.team.on::after,.hero *,.spark path{animation:none !important;}
   .h-arrow,.spark path{stroke-dashoffset:0;} .h-arrow-head{opacity:1;}
 }
+[data-theme="blue"] .chip[aria-pressed="true"]{background:#0A2463; color:#fff;} [data-theme="blue"] .chip[aria-pressed="true"] small{color:#E6F1FF;}

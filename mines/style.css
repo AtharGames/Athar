@@ -464,3 +464,4 @@ body.quake{animation:quake .5s ease;}
   *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;}
   .tape span{animation:none;}
 }
+[data-theme="blue"] .chip[aria-pressed="true"]{background:#0A2463; color:#fff;} [data-theme="blue"] .chip[aria-pressed="true"] small{color:#E6F1FF;}

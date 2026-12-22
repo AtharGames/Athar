@@ -765,3 +765,4 @@ body.play .pick-l{width:auto;}
 /* زر سؤال ديوان لكل فريق، وزر الجولة في وضع «بدون أسئلة» */
 .qbtn.ask{font-weight:700; font-size:1.1rem; flex:1.2;}
 .round-strike{width:100%; margin:4px 0 10px;}
+[data-theme="light"] .u-pts.neg{color:#991B1B;} [data-theme="blue"] .u-pts.neg{color:#fff; background:#B91C1C;}
