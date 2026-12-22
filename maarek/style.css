@@ -314,6 +314,9 @@ select option{color:#111;}
 [data-theme="camp"] .map-frame{background:linear-gradient(135deg,#3A2716,#22170C); border-color:#5A3C1E;}
 [data-theme="parch"] .map-frame{background:#E3CFA2; border-color:rgba(58,40,20,.3);}
 .map-scroll{border-radius:14px; overflow:hidden;}
+.map-full{display:none; position:absolute; bottom:12px; left:12px; width:44px; height:44px; place-items:center; border:0; border-radius:14px; background:var(--scrim); color:#fff; cursor:pointer;}
+.map-full svg{width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round;}
+.map-full .z-out,.map-frame.zoomed .map-full .z-in{display:none;} .map-frame.zoomed .map-full .z-out{display:block;}
 .map{display:block; width:100%; height:auto; user-select:none; -webkit-user-select:none;}
 
 /* البحر والأرض */
@@ -653,12 +656,15 @@ select option{color:#111;}
   #rulesBtn{display:none;}
   .side{grid-template-columns:1fr;}
   .actions{grid-template-columns:1fr 1fr;}
-  /* الخريطة أعرض من الشاشة: تسحب أفقيًا داخل إطارها */
+  /* الخريطة كاملة في الشاشة، والتقريب بالكاميرا (app.js) */
   .map-frame{padding:6px; border-radius:18px;}
-  .map-scroll{overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin;}
-  .map{width:680px; max-width:none;}
-  .map-frame[data-size="m30"] .map{width:800px;}
-  .map-frame::after{content:"اسحب الخريطة ↔"; position:absolute; bottom:12px; left:12px; padding:2px 10px; border-radius:999px; font-size:.72rem; font-weight:700; background:var(--scrim); color:#fff; pointer-events:none; opacity:.85;}
+  .map{touch-action:pan-y;}
+  .map-frame.zoomed .map{touch-action:none;}
+  .lbl .lb-in{transform:scale(var(--ls,1));}
+  .lbl .nm,.deco{transition:opacity .25s;}
+  .map-frame.far .lbl .nm{opacity:0;}
+  .map-frame.far .deco{opacity:.35;}
+  .map-full{display:grid;}
   .opts{grid-template-columns:1fr;}
   .mrow{grid-template-columns:1fr 1fr; gap:8px;}
   .m-item{grid-column:1 / -1;}
@@ -687,3 +693,4 @@ select option{color:#111;}
 
 /* أزرار حكم المقدّم أو «بدون أسئلة» */
 .opts.judge .opt{justify-content:center; font-size:1.15rem; min-height:64px;}
+.reg:focus:not(:focus-visible){outline:none;}
