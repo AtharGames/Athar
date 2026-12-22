@@ -76,3 +76,4 @@ html,body{overflow-x:clip;}
 [data-theme="blue"] :is(.home-link,.tset-axis,.setup a[href$="play.html"],a[href$="play.html"]){color:#fff;}
 [data-theme="blue"] :is(.chip,.way):not([aria-pressed="true"]){background:#1A55C4; color:#fff;} [data-theme="blue"] :is(.chip,.way):not([aria-pressed="true"]) small{color:#E6F1FF;}
 [data-theme="blue"] .aq-drop>summary small{color:#fff;}
+[data-theme="blue"] .aq-drop{background:#1A55C4;}
