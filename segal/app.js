@@ -1107,7 +1107,11 @@
   });
   $('#skipBtn').addEventListener('click', async () => {
     const ok = await F.confirmBox({ title: 'تخطّي الفقرة؟', text: 'ننتقل للفقرة اللي بعدها بدون نقاط.', yes: 'تخطَّ' });
-    if (ok) { run.gi = run.gi; gameBoardOrNext(); }
+    if (ok) {
+      // الجوكر يرجع لصاحبه إذا انتخطت فقرته
+      Object.keys(SCORE.J || {}).forEach((t) => { if (jokerAt(t, run.gi)) delete SCORE.J[t]; }); pushScore();
+      gameBoardOrNext();
+    }
   });
   function gameBoardOrNext() { if (run.gi + 1 >= run.queue.length) endShow(); else nextGame(); }
   // لوحة المفاتيح: المسافة أو Enter = التالي

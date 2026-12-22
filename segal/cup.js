@@ -32,7 +32,9 @@ window.FZ_CUP = (() => {
   }
   const plusT = (n) => `\u2066+${num(n)}\u2069`;
   const main = (o, x) => (o.cup ? x.cup : x.pts);
-  const unitT = (o) => (o.cup ? 'نقطة بطولة' : 'نقطة');
+  const same = (o, x, y) => main(o, x) === main(o, y) && x.pts === y.pts;   // تعادل تام
+  const place = (o, x) => o.units.findIndex((y) => same(o, x, y)) + 1;       // المتعادلان في مركز واحد
+  const unitT = (o, x) => { const n = Math.abs(main(o, x)), w = n >= 3 && n <= 10 ? 'نقاط' : 'نقطة'; return o.cup ? w + ' بطولة' : w; };
 
   // =========================================================
   // نتيجة الفقرة ثم الترتيب
@@ -119,12 +121,12 @@ window.FZ_CUP = (() => {
       units.forEach((u, i) => {
         const r = R.get(u.id), dy = from.get(u.id) - r.getBoundingClientRect().top, up = old.indexOf(u) - i;
         r.classList.toggle('first', i === 0 && main(o, u) > 0);
-        r.querySelector('.cu-pos').textContent = ar(i + 1);
+        r.querySelector('.cu-pos').textContent = ar(place(o, u));
         const mv = r.querySelector('.cu-mv');
         if (up && old.some((x) => main(o, x.was) > 0)) { mv.hidden = false; mv.className = 'cu-mv ' + (up > 0 ? 'up' : 'dn'); mv.textContent = (up > 0 ? '▲ ' : '▼ ') + ar(Math.abs(up)); }
         const gapE = r.querySelector('.cu-gap');
-        if (i === 0) gapE.textContent = main(o, u) > 0 ? (units[1] && main(o, units[1]) === main(o, u) && units[1].pts === u.pts ? 'الصدارة مشتركة' : 'في الصدارة') : '';
-        else { const g = main(o, units[0]) - main(o, u); gapE.textContent = g > 0 ? `باقي ${num(g)} عن الصدارة` : o.cup && units[0].pts > u.pts ? `الفرق ${num(units[0].pts - u.pts)} نقطة` : ''; }
+        if (i === 0) gapE.textContent = main(o, u) > 0 ? (units[1] && same(o, units[1], u) ? 'الصدارة مشتركة' : 'في الصدارة') : '';
+        else { const g = main(o, units[0]) - main(o, u); gapE.textContent = g > 0 ? `باقي ${num(g)} عن الصدارة` : o.cup && units[0].pts > u.pts ? `الفرق ${num(units[0].pts - u.pts)} نقطة` : main(o, u) > 0 ? 'الصدارة مشتركة' : ''; }
         if (Math.abs(dy) > 2 && !tl.fast) {
           moved++;
           if (up > 0) r.classList.add('rise');
@@ -153,7 +155,7 @@ window.FZ_CUP = (() => {
     document.body.append(root); document.body.classList.add('cu-on');
     const tl = line(root), act = root.querySelector('.cu-act');
     root.addEventListener('click', () => tl.skip());
-    const tie = b && main(o, a) === main(o, b) && a.pts === b.pts;
+    const champs = u.filter((x) => same(o, x, a)), tie = champs.length > 1, many = champs.length > 2;
     const conf = document.getElementById('confetti');
     const face = (x, m) => o.av(x.id, m);
     const crew = (x, m) => o.members(x.id).slice(0, 5).map((p, i) => `<span style="--i:${i}">${o.avp(p, m)}</span>`).join('') || `<span>${face(x, m)}</span>`;
@@ -166,12 +168,12 @@ window.FZ_CUP = (() => {
       act.innerHTML = `<h2 class="cu-q">${b ? 'مين البطل؟' : 'وصلنا للنهاية!'}</h2>`;
       tl.play('hit', 0.6);
       await tl.wait(1150);
-      if (c) {
-        act.innerHTML = `<div class="cu-third" style="--tc:${c.c}"><span class="cu-md">${AWARD[2]}</span><div class="cu-crew">${crew(c, 1)}</div><small>المركز الثالث</small><b>${esc(c.n)}</b><em>${num(main(o, c))} ${unitT(o)}</em></div>`;
+      if (c && !many) {
+        act.innerHTML = `<div class="cu-third" style="--tc:${c.c}"><span class="cu-md">${AWARD[place(o, c) - 1]}</span><div class="cu-crew">${crew(c, 1)}</div><small>${place(o, c) === 2 ? 'المركز الثاني مشترك' : 'المركز الثالث'}</small><b>${esc(c.n)}</b><em>${num(main(o, c))} ${unitT(o, c)}</em></div>`;
         tl.play('k-stamp', 0.8); if (!tl.fast) FX.clap(4);
         await tl.wait(1900);
       }
-      if (b) {
+      if (b && !many) {
         // المواجهة: عمودان يتسابقان والصدارة تتبدل بينهما
         const side = F.shuffle([a, b]), mx = Math.max(main(o, a), main(o, b), 1);
         act.innerHTML = `<div class="cu-duel">${side.map((x) => `<div class="cu-side" data-u="${esc(x.id)}" style="--tc:${x.c}"><div class="cu-tower"><i></i><div class="cu-crew">${crew(x, 2)}</div></div><b>${esc(x.n)}</b><em>٠</em></div>`).join('')}<span class="cu-vs">ضد</span></div>`;
@@ -196,10 +198,10 @@ window.FZ_CUP = (() => {
         await tl.wait(900);
       }
       // لون الفائز يغمر الشاشة
-      const W = tie ? [a, b] : [a];
+      const W = champs;
       const f = document.createElement('div'); f.className = 'cu-flood' + (tie ? ' two' : ''); f.style.setProperty('--tc', a.c); if (tie) f.style.setProperty('--tc2', b.c);
-      f.innerHTML = `<i class="cu-rays"></i><div class="cu-win"><span class="cu-tro">🏆</span><small>${tie ? 'تعادل… والبطل اثنان!' : o.ind ? 'بطل سِجَال' : 'أبطال سِجَال'}</small>
-        <h2>${W.map((x) => `<span>${esc(x.n)}</span>`).join('<i> و</i>')}</h2><div class="cu-crew big">${W.map((x) => crew(x, 0)).join('')}</div><em>${num(main(o, a))} ${unitT(o)}</em></div>`;
+      f.innerHTML = `<i class="cu-rays"></i><div class="cu-win"><span class="cu-tro">🏆</span><small>${tie ? many ? `تعادل… والأبطال ${num(champs.length)}!` : 'تعادل… والبطل اثنان!' : o.ind ? 'بطل سِجَال' : 'أبطال سِجَال'}</small>
+        <h2>${W.map((x) => `<span>${esc(x.n)}</span>`).join('<i> و</i>')}</h2><div class="cu-crew big">${W.map((x) => (tie ? face(x, 0) : crew(x, 0))).join('')}</div><em>${num(main(o, a))} ${unitT(o, a)}</em></div>`;
       root.append(f); wonR();
       if (!tl.fast) { FX.play('boom', 0.5, 1.2); FX.play('stamp', 0.8); window.AtharSound.winner(); F.vibrate([80, 60, 160]); }
       root.classList.add('won');

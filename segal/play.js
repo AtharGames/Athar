@@ -432,10 +432,10 @@
   function boardView(m) {
     const g = G[S.g];
     if (held(`نتيجة ${g ? '«' + esc(g.name) + '»' : 'الفقرة'}`)) return;
-    const st = standings(), pos = st.findIndex((x) => x.t === m.unit), gp = (SCORE && SCORE.G && SCORE.G[S.gi]) || {}, md = (cupOn() && SCORE.M) || {};
+    const st = standings(), mineS = st.find((x) => x.t === m.unit) || {}, pos = st.findIndex((x) => x.cup === mineS.cup && x.pts === mineS.pts), gp = (SCORE && SCORE.G && SCORE.G[S.gi]) || {}, md = (cupOn() && SCORE.M) || {};
     // مكاني قبل الفقرة
     const was = st.map((x) => ({ t: x.t, cup: x.cup - (md[x.t] || 0), pts: x.pts - (gp[x.t] || 0) })).sort((x, y) => y.cup - x.cup || y.pts - x.pts);
-    const up = was.some((x) => x.pts > 0) ? was.findIndex((x) => x.t === m.unit) - pos : 0, mine = gp[m.unit] || 0;
+    const own = was.find((x) => x.t === m.unit) || {}, up = was.some((x) => x.pts > 0) ? was.findIndex((x) => x.cup === own.cup && x.pts === own.pts) - pos : 0, mine = gp[m.unit] || 0;
     const tags = `${up ? `<span class="cu-tag ${up > 0 ? 'up' : 'dn'}">${up > 0 ? (m.ind ? '▲ صعدت' : '▲ صعدتوا') : (m.ind ? '▼ نزلت' : '▼ نزلتوا')} ${Math.abs(up) === 1 ? 'مركزًا' : Math.abs(up) === 2 ? 'مركزين' : ar(Math.abs(up)) + ' مراكز'}</span>` : ''}${cupOn() && md[m.unit] ? `<span class="cu-tag md">\u2066+${num(md[m.unit])}\u2069 بطولة</span>` : ''}`;
     const top = m.ind ? st.slice(0, 10) : st;
     if (!(st[0] && st[0].pts > 0)) return waitView(`<div class="cu-ph">${CAST.of(me.pid, 3, 'big')}<h2>محد سجّل للحين</h2><p class="muted">الفقرة الجاية فرصتكم</p></div>`);

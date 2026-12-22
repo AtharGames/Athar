@@ -36,13 +36,16 @@ assets/athar-feel.js, .css      الإحساس المشترك: صوت لكل ض�
 assets/athar-explain.js, .css   محرّك الشرح المتحرك (٧ إلى ٩ ثوانٍ، ثلاث لقطات، «اضغط في أي مكان للتخطي»). مشهد كل لعبة في <اللعبة>/explain.js، ويفتح أول مرة فقط على الجهاز
 assets/athar-art.js, .css, art/  رسوم كرتونية متحركة بدل الإيموجي (المصادر في art/MANIFEST.md)
 assets/sounds/ui/               تسجيلات CC0 للمس والانتقال (المصادر في MANIFEST.md)
+bank/meta.js, bank/parts/       بنك أثر مقسّم للألعاب: الفهرس مع عيّنة تفتح بها اللعبة فورًا، ثم ملف لكل موضوع يُحمَّل في الخلفية عند اختياره. يولّدهما bank/tools/split.js من bank/data.js (الكامل، لصفحة البنك)، فشغّله بعد أي تغيير في البيانات
 bank/tools/                     options.json صياغات خيارات لا يكشف طولها الجواب، وapply-options.js يطبّقها بعد كل توليد جديد لبيانات البنكين
-assets/athar-banks.js           يدمج بنك أثر (bank/data.js) وديوان (diwan/data.js) لكل الألعاب، والافتراضي موضوعات بنك أثر
+assets/athar-banks.js           يدمج بنك أثر (bank/meta.js) وديوان (diwan/data.js) لكل الألعاب، والافتراضي موضوعات بنك أثر
 assets/athar-account.js         حساب أثَر: الدخول بـ Google أو بالبريد، وحفظ الأسئلة المستعملة في الحساب (وعلى الجهاز بدون دخول)
 assets/account-config.js        إعدادات Firebase لمشروع الحساب المستقل (null = الجهاز فقط)، وقواعده في account.rules.json
 assets/sounds/                  مقاطع صوتية مسجّلة (إعلان الفائز)
 assets/*.png                    شعارات أثَر (الأساسي والمعكوس)
 assets/fonts/                   ملفات خط ثمانية (لا تُرفع بسبب الترخيص)
+tools/share-images.py           صورة المشاركة لكل لعبة (<اللعبة>/img/share.jpg) ووسوم معاينة الرابط
+tests/                          الاختبار الآلي: python3 tests/run.py (أو --quick). يعمل تلقائيًا في GitHub مع كل رفع
 tarabee/                        لعبة ترابيع
 telephone/                      مسابقة من سيربح التيلفون
 beijing/                        خفايا بكين (img/pattern.svg النقش المائي، weird.js فئة «غرائب حَبْكَة»: مئة سؤال غريب بتمويهاته)
@@ -54,7 +57,7 @@ barbarossa/                     الأخوان بربروسا (motion.js و moti
 mines/                          حقل الألغام (img/pattern.svg النقش المائي، المؤثرات مولّدة في app.js)
 haraj/                          على السَّوم (الأسئلة من ../diwan/data.js، img/pattern.svg النقش المائي، المؤثرات مولّدة في app.js)
 hex/                            حروف (index.html شاشة المقدّم، app.js اللعب، motion.js و motion.css الحركة المأخوذة من «موشن خام»، bell.js الربط بجرس أثَر عبر ../buzzer/net.js، abjad.js أسئلة الحروف المعدّة للعبة من ورقة «أسئلة الحروف» في بنك أسئلتي، img/pattern.svg النقش المائي، weird.js فئة «غرائب حَبْكَة»: مئة سؤال غريب بتمويهاته)
-segal/                          سِجَال (index.html شاشة المقدّم، play.html جوال المشارك، games.js الفقرات، scenes.js المشاهد المولّدة، snap-art.js رسومات «وش في اللقطة؟» الأصلية، cast.js شخصيات المشاركين الثماني (تُحفظ في معرّف المشارك)، demo.js الشرح المتحرك قبل كل فقرة ومؤثراته sounds/k-*.mp3 (CC0)، content.js المحتوى، maps.js الخرائط المولّدة بـ img/make_maps.mjs، ai.js التحكيم بالذكاء، net.js الاتصال؛ مشروع Firebase مستقل: firebase-config.js و database.rules.json)
+segal/                          سِجَال (index.html شاشة المقدّم، play.html جوال المشارك، games.js الفقرات، scenes.js المشاهد المولّدة، snap-art.js رسومات «وش في اللقطة؟» الأصلية، cast.js شخصيات المشاركين الثماني (تُحفظ في معرّف المشارك)، cup.js و cup.css بطولة أثَر: مطابن الفقرة والترتيب والجوكر وإعلان الفائز وصورة النتيجة، demo.js الشرح المتحرك قبل كل فقرة ومؤثراته sounds/k-*.mp3 (CC0)، content.js المحتوى، maps.js الخرائط المولّدة بـ img/make_maps.mjs، ai.js التحكيم بالذكاء، net.js الاتصال؛ مشروع Firebase مستقل: firebase-config.js و database.rules.json)
 habka/                          حَبْكَة (صفحة واحدة لكل لاعب، cast.js شخصيات اللاعبين: ٨ شخصيات و٨ ألوان و٧ تعابير، motion.js و motion.css الحركة المأخوذة من «موشن خام»، net.js الاتصال: مشروع Firebase مستقل athar-habka في firebase-config.js، وقواعده في habka/database.rules.json، img/pattern.svg النقش المائي، weird.js فئة «غرائب حَبْكَة»: مئة سؤال غريب بتمويهاته)
 sak/                            صَكّ (الخريطة والأسعار في app.js، motion.js الحركة المأخوذة من «موشن خام»، img/pattern.svg النقش المائي، المؤثرات من athar-sound.js)
 diwan/                          بنك أسئلة ديوان (data.js مولّد من ملفات الأسئلة الأصلية)
@@ -77,9 +80,10 @@ database.rules.json, firebase.json   قواعد Firebase Realtime Database لم�
 - الأسئلة من بنك أثر وديوان مع خيار أسئلة المقدّم وخيار بدون أسئلة (`assets/athar-quiz.js`)، عشوائية وما تتكرر بين الألعاب حتى تخلص، وتُحفظ في حساب أثَر لمن سجّل دخوله
 
 ## إضافة لعبة جديدة
+قبل الدمج في main: `python3 tools/share-images.py <المجلد>` ثم `python3 tests/run.py`.
 أضف في كل لعبة جديدة `athar-feel` (بـ`data-pal` و`data-pat`) و`athar-explain` مع ملف `explain.js`، والبنوك أول قسم في الصفحة الرئيسية، وديوان آخر بنك فيها.
 أنشئ مجلدًا باسم اللعبة فيه `index.html` و`style.css` و`app.js`، واربط `../assets/athar.css` قبل ملف التنسيق، ثم أضف بطاقتها في `index.html` الرئيسي في قسمها: «ألعاب المقدّم» (شاشة واحدة) أو «ألعاب المقدّم والمشاركين» (جوال لكل مشارك أو فريق، وقبل بطاقة «قريبًا»). قسم «بنوك الأسئلة والفواصل» (ديوان ثم بنك أثر ثم بينيات أثَر) يبقى أول الصفحة.
-لعبة فيها أسئلة: حمّل قبل `athar-quiz.js` بالترتيب: `../bank/data.js` و`../diwan/data.js` و`../assets/account-config.js` و`../assets/athar-account.js` و`../assets/athar-banks.js`.
+لعبة فيها أسئلة: حمّل قبل `athar-quiz.js` بالترتيب: `../bank/meta.js` و`../diwan/data.js` و`../assets/account-config.js` و`../assets/athar-account.js` و`../assets/athar-banks.js`.
 
 ## الخط
 ضع `thmanyahsans-Medium.woff2` و`thmanyahsans-Bold.woff2` في `assets/fonts/` محليًا. بدونها يعمل الخط الاحتياطي IBM Plex Sans Arabic.
