@@ -10,7 +10,7 @@
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const K = window.HibrInk, SND = window.AtharSound, Q = window.AtharQuiz, BK = window.ATHAR_BANKS, FEEL = window.AtharFeel;
+  const K = window.HibrInk, SND = window.AtharSound, Q = window.AtharQuiz, BK = window.ATHAR_BANKS, FEEL = window.AtharFeel, KD = window.HibrKinds;
   const ar = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
   const num = (n) => ar(Math.round(n).toLocaleString('en-US')).replace(/,/g, '٬').replace('-', '−');
   const cnt = (n, one, two, many) => (!n ? '' : n === 1 ? one : n === 2 ? two : `${ar(n)} ${n > 10 ? one : many}`);
@@ -120,10 +120,20 @@
   // اختيار الفئات
   // =========================================================
   let P = null;  // { cats: [{id,name,by}], start }
-  const GROUPS = [['الوحي والفقه', ['a01', 'a02', 'a03', 'a04', 'a05']], ['السيرة والتاريخ', ['a06', 'a07', 'a08', 'a09', 'a10', 'a15']], ['اللغة والعالم', ['a11', 'a12', 'a13', 'a14']], ['علوم وألغاز', ['a16', 'a19', 'a20', 'a17', 'a18']]];
-  const catInfo = (id) => (Q ? Q.cats.find((c) => c.id === id) : null);
+  const GROUPS = [
+    ['إسلامي', ['islami', 'a01', 'amma', 'tabarak', 'a02', 'qari', 'a03', 'a04', 'a05', 'a06', 'a07', 'a08', 'a10', 'tarteeb_i', 'nasheed']],
+    ['السعودية', ['a13', 'haramain', 'shiarat_sa', 'matam', 'supermarket', 'hala', 'majd']],
+    ['عام', ['a17', 'man', 'a09', 'a15', 'a11', 'nahw', 'shir', 'a12', 'tech', 'apps', 'logos', 'cars', 'otoor_ar', 'otoor_w', 'a19', 'a16', 'a20', 'tarteeb']],
+    ['دول', ['awasem', 'flags', 'flagcolor', 'maps', 'a14']],
+    ['ركّزوا وخمّنوا', ['a18', 'mathal', 'rakkez', 'rebus', 'sound', 'zoom', 'rev']],
+    ['حروف وتمثيل', ['letters', 'word', 'wordg']]
+  ];
+  const SHORT = { a01: 'القرآن', a02: 'معاني القرآن', a03: 'أحاديث', a06: 'السيرة النبوية', a09: 'تاريخ إسلامي', a15: 'تاريخ عام', a11: 'لغة وأدب', a17: 'معلومات عامة', a18: 'ألغاز', a19: 'عالم الحيوان' };   // أسماء بنك أثر داخل حِبْر
+  const bankCat = (id) => (Q ? Q.cats.find((c) => c.id === id) : null);
+  const catInfo = (id) => { const own = KD.info(id); if (own) return own; const c = bankCat(id); return c && SHORT[id] ? { ...c, short: SHORT[id] } : c; };
+  const cntOf = (id, lv) => (KD.info(id) ? KD.count(id, lv) : BK && BK.count ? BK.count(id, lv) : per());
   // الفئة تظهر إذا كفت أسئلتها في كل مستوى
-  const enough = (id) => !BK || !BK.count || [0, 1, 2].every((l) => BK.count(id, [l]) >= per());
+  const enough = (id) => [0, 1, 2].every((l) => cntOf(id, [l]) >= per());
   function groupList() {
     const out = GROUPS.map(([t, ids]) => [t, ids.filter((id) => catInfo(id) && enough(id))]);
     const known = new Set(GROUPS.flatMap((g) => g[1]));
@@ -132,6 +142,7 @@
     if (Q) out.push(['ديوان', Q.cats.filter((c) => c.bank === 'diwan' && enough(c.id)).map((c) => c.id)]);   // ديوان آخر القائمة دائمًا
     return out.filter((g) => g[1].length);
   }
+  const cntTxt = (id) => (id === 'rakkez' ? 'مشهد جديد كل مرة' : `${num(cntOf(id, [0, 1, 2]))} ${['word', 'wordg'].includes(id) ? 'كلمة' : 'سؤال'}`);
   const pTeam = () => (P.cats.length % cfg.n);
   function startPick() { P = { cats: [] }; saveCfg(); show('pick'); renderPick(true); }
   function renderPick(first) {
@@ -141,12 +152,12 @@
     const box = $('#groups'), openT = first ? null : ($('details[open]', box) || { dataset: {} }).dataset.g;
     box.innerHTML = groupList().map(([t, ids]) => {
       const left = ids.filter((id) => !P.cats.some((c) => c.id === id)).length;
-      return `<details class="grp" name="hg" data-g="${t}" ${openT === t || (first && t === 'الوحي والفقه') ? 'open' : ''}><summary><b>${t}</b><small>${ar(left)} ${left > 10 ? 'فئة' : 'فئات'}</small><i class="aq-chev" aria-hidden="true"></i></summary><div class="cats">${ids.map((id) => { const c = catInfo(id), n = P.cats.some((x) => x.id === id); return `<button type="button" class="cat" data-c="${id}" ${n || full ? 'disabled' : ''} aria-pressed="${n}">${K.icon(id)}<b>${esc(c.short)}</b>${cfg.src === 'bank' && BK ? `<small>${num(BK.count(id))} سؤال</small>` : ''}</button>`; }).join('')}</div></details>`;
+      return `<details class="grp" name="hg" data-g="${t}" ${openT === t || (first && t === 'إسلامي') ? 'open' : ''}><summary><b>${t}</b><small>${ar(left)} ${left > 10 ? 'فئة' : 'فئات'}</small><i class="aq-chev" aria-hidden="true"></i></summary><div class="cats">${ids.map((id) => { const c = catInfo(id), n = P.cats.some((x) => x.id === id); return `<button type="button" class="cat" data-c="${id}" ${n || full ? 'disabled' : ''} aria-pressed="${n}">${K.icon(id)}<b>${esc(c.short)}</b>${cfg.src === 'bank' && BK ? `<small>${cntTxt(id)}</small>` : ''}</button>`; }).join('')}</div></details>`;
     }).join('');
     $('#customCat').hidden = cfg.src !== 'host' || full;
     $('#pickGo').disabled = !full; $('#pickUndo').disabled = !P.cats.length; $('#pickRand').disabled = full;
   }
-  const addCat = (id, name) => { P.cats.push({ id, name, by: pTeam() }); if (BK && BK.need && cfg.src === 'bank') BK.need([id]); };
+  const addCat = (id, name) => { P.cats.push({ id, name, by: pTeam() }); if (cfg.src === 'bank') { KD.need([id]); if (BK && BK.need) BK.need([id]); } };
   $('#groups').addEventListener('click', (e) => {
     const b = e.target.closest('.cat'); if (!b || b.disabled) return;
     addCat(b.dataset.c, catInfo(b.dataset.c).short); FX.play('drop1', 0.8, 0.9 + Math.random() * 0.2); renderPick(); landSlot();
@@ -161,7 +172,7 @@
   let opening = false;
   async function openGame() {
     if (opening || P.cats.length < NCAT) return; opening = true;
-    if (cfg.src === 'bank' && BK && BK.ready) await Promise.race([BK.ready(P.cats.map((c) => c.id)), new Promise((r) => setTimeout(r, 2500))]);
+    if (cfg.src === 'bank' && BK && BK.ready) { const ids = P.cats.map((c) => c.id); await Promise.race([Promise.all([BK.ready(ids), KD.ready(ids)]), new Promise((r) => setTimeout(r, 4000))]); }
     opening = false;
     const names = Array.from({ length: cfg.n }, (_, i) => (cfg.names[i] || '').trim() || NAMES[i]), L = letters(names);
     G = {
@@ -219,12 +230,15 @@
 
   function drawQ(cell) {
     if (G.src !== 'bank' || !Q) return null;
-    const x = Q.next({ cats: [G.cats[cell.c].id], levels: [cell.l] }, { filter: (r) => !G.used.includes(r[3]) });
+    const id = G.cats[cell.c].id; if (KD.info(id)) return KD.draw(id, cell.l, G.used);
+    const x = Q.next({ cats: [id], levels: [cell.l] }, { filter: (r) => !G.used.includes(r[3]) });
     if (x) G.used.push(x.q);
     return x ? { q: x.q, o: x.opts, k: x.correct, a: x.answer, cite: x.cite || '' } : null;
   }
   function openCell(i, el) {
-    const cell = G.cells[i], t = T(), r = el ? el.getBoundingClientRect() : null; seq++;
+    const cell = G.cells[i], t = T(), r = el ? el.getBoundingClientRect() : null, own = G.src === 'bank' && KD.info(G.cats[cell.c].id);
+    if (own && !KD.loaded(own.id)) { KD.need([own.id]); toast('الأسئلة قاعدة توصل… جرّبوا بعد ثانية'); return; }
+    seq++;
     const w8 = $('.sheet.waiting'); if (w8) { const c = G.cats[+w8.dataset.c]; toast(`${say('seal', G.teams[c.seal].n, c.name)} ${plus(SEAL_PTS)}`); }   // ختم لم ينزل بعد: نعلنه ونكمل
     $$('.big-seal,.ghost').forEach((x) => x.remove()); if (w8 || $('.cblob')) renderBoard();
     if (!cell.q) cell.q = drawQ(cell);          // قبل اللقطة: السؤال يثبت على خانته حتى لو تراجع المقدّم
@@ -233,8 +247,32 @@
     G.cur = { i, team: G.turn, dbl, two: false, twoN: 0, sec: false, wrong: [], seen: false, opts: G.opts, left: G.time, res: null };
     G.phase = 'q'; save();
     FX.play('drop1', 0.9, 0.92 + Math.random() * 0.16);
-    renderQ(true, r); clock(true);
+    renderQ(true, r); begin();
   }
+
+  // ---------- بداية السؤال حسب نوعه: التمثيل ينتظر الممثّل، والمشهد يظهر ثم يختفي، والصوت يُسمع أولًا، ثم يمشي الوقت ----------
+  const PREP = { act: 'act', scene: 'scene', snd: 'snd', rev: 'snd', qari: 'snd' };
+  let lookT = 0;
+  const cq = () => (G && G.cur ? G.cells[G.cur.i].q : null);
+  function begin() {
+    const q = cq(), p = q && PREP[q.t]; G.cur.prep = p || ''; G.cur.heard = false; G.cur.look = false; G.cur.ord = []; clearTimeout(lookT);
+    if (!p) { clock(true); return; }
+    clock(false); save(); renderQ();
+    if (p === 'scene') setTimeout(() => { if (cq() === q && G.cur.prep === 'scene' && !G.cur.look) look(); }, K.reduced() ? 0 : 320);
+    if (p === 'snd' && KD.on()) setTimeout(() => { if (cq() === q && G.cur.prep === 'snd') hear(); }, 420);
+  }
+  function go() { if (!G.cur) return; clearTimeout(lookT); G.cur.prep = ''; G.cur.look = false; save(); renderQ(); clock(true); }
+  function look() {
+    const q = cq(), s = q.s; G.cur.look = true; renderQ();
+    Promise.all($$('.scn img', card).map((i) => i.decode().catch(() => {}))).then(() => { if (cq() !== q || !G.cur.look) return; const b = $('.scn-t', card); if (b) b.classList.add('run'); lookT = setTimeout(() => { if (cq() === q && G.cur && G.cur.look) { FX.play('sheet', 0.6); go(); } }, s.sec * 1000); });
+  }
+  function hear(fwd) {
+    const q = cq(), C = G.cur; if (!q) return;
+    if (!KD.on()) { SND.toggle(); ps(); }                         // ضغط زر التشغيل وهو مكتوم: يبي يسمع
+    KD.play(q, (err) => { if (err) toast('الصوت ما اشتغل… جرّبوا مرة ثانية أو غيّروا السؤال'); if (G && G.cur === C && !C.heard) { C.heard = !err; if (C.prep === 'snd' && G.phase === 'q') go(); else renderQ(); } }, fwd);
+    const b = $(`.q-play[data-a="${fwd ? 'fwd' : 'play'}"]`, card); if (b) b.classList.add('on');
+  }
+
 
   // =========================================================
   // رقعة السؤال
@@ -245,19 +283,19 @@
   function renderQ(fresh, from) {
     const C = G.cur; if (!C) return;
     const cell = G.cells[C.i], cat = G.cats[cell.c], q = cell.q, st = G.phase, tm = G.teams[who()], done = st === 'done';
-    const showO = q && (C.opts || C.seen || done), res = C.res;
+    const wait = !done && (C.prep === 'act' || C.prep === 'scene'), open = done || C.seen, showO = q && q.o && !wait && (C.opts || open), res = C.res;
     const color = done ? (res.t != null ? G.teams[res.t].c : 'var(--dry)') : tm.c;
-    card.style.setProperty('--ink', color); card.className = 'qcard ' + st + (done ? (res.t != null ? ' won' : ' none') : '');
+    card.style.setProperty('--ink', color); card.className = 'qcard ' + st + (q && q.t ? ` k-${q.t}` : '') + (wait ? ' wait' : '') + (done ? (res.t != null ? ' won' : ' none') : '');
     card.innerHTML = `
       <header class="q-top"><span class="q-cat">${K.icon(cat.id)}<b>${esc(cat.name)}</b></span><span class="q-val">${num(done ? cell.v * (C.dbl && !res.steal ? 2 : 1) : worth())}${NUQ(cell.v)}${C.dbl && st !== 'steal' && !(done && res.steal) ? '<em>دبل</em>' : ''}</span></header>
       ${done ? '' : `<div class="q-clock"><button type="button" class="ck" data-a="pause" aria-label="وقّف الوقت أو كمّله"><b id="ckN"></b><small id="ckS"></small></button><div class="ink-line"><i id="ckI"></i></div></div>`}
       <p class="q-who" aria-live="assertive">${done ? esc(res.msg) : `<i class="pd">${DROP}</i>${esc(C.msg || (st === 'steal' ? say('steal', tm.n) : `الجواب عند ${tm.n}`))}`}</p>
-      <div class="q-body">${q ? `<p class="q-text ${q.q.length > 110 ? 'long' : ''}">${esc(q.q)}</p>` : `<p class="q-text host">اسألهم يا مقدّم… واحكم على جوابهم</p>`}
-      ${showO ? `<div class="q-opts">${q.o.map((o, k) => `<button type="button" class="opt ${C.wrong.includes(k) ? 'no' : ''} ${(done || C.seen) && k === q.k ? 'ok' : ''}" data-k="${k}" ${done || C.wrong.includes(k) ? 'disabled' : ''}><i>${'أبجدهـ'[k]}</i><span>${esc(o)}</span></button>`).join('')}</div>` : q && !done ? '<button type="button" class="btn q-showo" data-a="opts">اعرض الخيارات</button>' : ''}
-      ${q && !showO && (C.seen || done) ? `<p class="q-ans">${esc(q.a)}</p>` : ''}${done && q && q.cite ? `<p class="q-cite">${esc(q.cite)}</p>` : ''}</div>
+      <div class="q-body">${q ? `${q.t === 'seq' ? '' : KD.media(q, C, open)}<p class="q-text ${q.q.length > 110 ? 'long' : ''} ${q.t || q.y ? 'sub' : ''}">${esc(wait && q.t === 'scene' ? (C.look ? 'ركّزوا… بيختفي بعد شوي' : 'مشهد فيه رسوم، شوفوه زين ثم يختفي') : q.q)}</p>${q.t === 'seq' ? KD.media(q, C, open) : ''}` : `<p class="q-text host">اسألهم يا مقدّم… واحكم على جوابهم</p>`}
+      ${showO ? `<div class="q-opts ${q.oy ? 'ayat' : ''}">${q.o.map((o, k) => `<button type="button" class="opt ${C.wrong.includes(k) ? 'no' : ''} ${(done || C.seen) && k === q.k ? 'ok' : ''}" data-k="${k}" ${done || C.wrong.includes(k) ? 'disabled' : ''}><i>${'أبجدهـ'[k]}</i><span>${esc(o)}</span></button>`).join('')}</div>` : q && q.o && !wait && !done ? '<button type="button" class="btn q-showo" data-a="opts">اعرض الخيارات</button>' : ''}
+      ${q && !showO && open && q.t !== 'seq' ? `<p class="q-ans">${esc(q.a)}</p>` : ''}${done && q && q.cite ? `<p class="q-cite">${esc(q.cite)}</p>` : ''}</div>
       ${done ? `<div class="q-foot one">${res.t != null ? `<strong class="gain">${plus(res.p)}</strong>` : ''}<button type="button" class="btn btn-primary btn-big" data-a="next">تمام، نكمّل</button><button type="button" class="btn btn-sm" data-a="undo">تراجع</button></div>` : `
       <div class="q-helps" role="group" aria-label="وسائل وقت السؤال">${st === 'q' ? ['two', 'sec'].map((h) => { const on = C[h], has = tm.help[h]; return `<button type="button" class="help sm ${on ? 'armed' : ''} ${has || on ? '' : 'gone'}" data-h="${h}" ${has && !on && !C.seen ? '' : 'disabled'}><svg class="hi" viewBox="0 0 48 48" aria-hidden="true">${HELP[h].d}</svg><b>${HELP[h].t}</b><small>${on ? 'شغّالة' : has ? 'استعملوها' : 'راحت'}</small></button>`; }).join('') : ''}</div>
-      <div class="q-foot"><button type="button" class="btn ok" data-a="yes"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>صح</button><button type="button" class="btn bad" data-a="no"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>غلط</button>
+      <div class="q-foot"><button type="button" class="btn ok" data-a="yes" ${wait ? 'disabled' : ''}><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>صح</button><button type="button" class="btn bad" data-a="no" ${wait ? 'disabled' : ''}><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>غلط</button>
       ${q ? `<button type="button" class="btn btn-sm" data-a="seen" ${C.seen ? 'disabled' : ''}>اكشف الجواب</button><button type="button" class="btn btn-sm" data-a="swap">غيّر السؤال</button>` : ''}<button type="button" class="btn btn-sm" data-a="undo">تراجع</button></div>`}`;
     if (fresh) {
       wrap.hidden = false; document.documentElement.classList.add('q-open');
@@ -268,6 +306,7 @@
       }
       const f = $('.q-text', card); if (f) { f.tabIndex = -1; f.focus({ preventScroll: true }); }
     }
+    if (KD.playing()) { const b = $('.q-play', card); if (b) b.classList.add('on'); }
     paintClock();
   }
 
@@ -290,7 +329,7 @@
   function paintClock() {
     const n = $('#ckN', card); if (!n) return; const L = limit(), C = G.cur;
     if (!L) { n.textContent = '∞'; $('#ckS', card).textContent = 'بلا وقت'; $('#ckI', card).style.transform = 'none'; return; }
-    n.textContent = ar(Math.ceil(C.left)); $('#ckS', card).textContent = running ? 'اضغط للإيقاف' : 'كمّل الوقت';
+    n.textContent = ar(Math.ceil(C.left)); $('#ckS', card).textContent = running ? 'اضغط للإيقاف' : C.prep ? 'واقف' : 'كمّل الوقت';
     $('#ckI', card).style.transform = `scaleX(${(C.left / L).toFixed(4)})`; card.classList.toggle('hot', running && C.left <= 5); card.classList.toggle('held', !running);
   }
 
@@ -298,7 +337,7 @@
   let click = null;   // موضع آخر ضغطة: منها تنتشر بقعة الحبر
   function finishQ(t, steal, msg) {
     const C = G.cur, cell = G.cells[C.i], p = t != null ? cell.v * (C.dbl && !steal ? 2 : 1) : 0;
-    clearInterval(tick); running = false;
+    clearInterval(tick); running = false; KD.stop(); clearTimeout(lookT);
     if (t != null) { G.teams[t].score += p; G.teams[t].cells++; if (steal) G.teams[t].steals++; }
     C.res = { t, p, steal, msg }; G.phase = 'done'; save(); renderQ();
     if (t != null) inkCard(G.teams[t].c); else { FX.play('blot', 0.6, 0.8); }
@@ -318,7 +357,7 @@
     if (ok) {
       const st = G.phase === 'steal', t = who(); finishQ(t, st, say(st ? 'stole' : 'right', G.teams[t].n)); return;
     }
-    if (k != null) C.wrong.push(k);
+    if (k != null && k >= 0) C.wrong.push(k); C.ord = [];
     FX.play('blot', 0.9);
     if (click) K.splash(click.x, click.y, G.teams[who()].c, 9, 0.5);
     if (!K.reduced()) card.animate([{ transform: 'none' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }], { duration: 260 });
@@ -392,17 +431,27 @@
     G.teams.forEach((x, i) => { const e = $(`.well[data-i="${i}"] strong`), a = shown[i] == null ? x.score : shown[i]; shown[i] = x.score; if (!e || a === x.score || K.reduced()) return; const t0 = performance.now(), st = (t) => { if (!e.isConnected) return; const k = Math.min(1, (t - t0) / 600); e.textContent = num(a + (x.score - a) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); const w = e.closest('.well'), l = $('.liq', w), h = w.style.getPropertyValue('--h'); w.style.setProperty('--h', Math.max(4, a / Math.max(2400, ...G.teams.map((z) => z.score)) * 100) + '%'); void l.offsetWidth; w.style.setProperty('--h', h); });
   }
 
+  // ضغط مطوّل يكشف كلمة التمثيل ما دام الإصبع عليها
+  card.addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-peek]'); if (b) b.classList.add('peek'); });
+  ['pointerup', 'pointercancel', 'blur'].forEach((k) => addEventListener(k, () => $$('.peek').forEach((b) => b.classList.remove('peek'))));
+  card.addEventListener('contextmenu', (e) => { if (e.target.closest('[data-peek]')) e.preventDefault(); });
   card.addEventListener('pointerdown', (e) => { click = { x: e.clientX, y: e.clientY }; });
   card.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled) return; const a = b.dataset.a;
+    if (b.dataset.s != null) { const o = G.cur.ord = G.cur.ord || [], v = +b.dataset.s, n = o.indexOf(v); if (n >= 0) o.splice(n, 1); else o.push(v); FX.play('drop2', 0.5, 1 + o.length * 0.06); save(); renderQ(); return; }
     if (b.dataset.k != null) { const k = +b.dataset.k; judge(k === G.cells[G.cur.i].q.k, k); return; }
     if (b.dataset.h) { useHelp(b.dataset.h); return; }
     if (a === 'yes') judge(true);
     else if (a === 'no') judge(false);
+    else if (a === 'play' || a === 'fwd') hear(a === 'fwd');
+    else if (a === 'look') look();
+    else if (a === 'go') go();
+    else if (a === 'ord') judge(G.cur.ord.every((v, k) => v === k));
+    else if (a === 'pause' && G.cur.prep) { if (G.cur.prep === 'snd') go(); }
     else if (a === 'pause') { FX.play('drop2', 0.4, 1.2); clock(!running); save(); }
     else if (a === 'opts') { snap(); G.cur.opts = true; save(); renderQ(); }
-    else if (a === 'seen') { snap(); G.cur.seen = true; clock(false); save(); renderQ(); }
-    else if (a === 'swap') { const c = G.cells[G.cur.i], q = drawQ(c); if (!q) { toast('ما بقي سؤال ثاني بهذا المستوى'); return; } snap(); c.q = q; G.cur.wrong = []; G.cur.seen = false; G.cur.left = limit(); save(); renderQ(); clock(true); }
+    else if (a === 'seen') { snap(); clearTimeout(lookT); G.cur.prep = ''; G.cur.look = false; G.cur.seen = true; clock(false); save(); renderQ(); }
+    else if (a === 'swap') { const c = G.cells[G.cur.i], q = drawQ(c); if (!q) { toast('ما بقي سؤال ثاني بهذا المستوى'); return; } snap(); KD.stop(); c.q = q; G.cur.wrong = []; G.cur.seen = false; G.cur.left = limit(); save(); renderQ(); if (G.phase === 'q') begin(); else { G.cur.prep = ''; clock(true); } }
     else if (a === 'next') nextTurn();
     else if (a === 'undo') undo();
   });
@@ -410,14 +459,14 @@
     if (e.target.matches('input,textarea') || !$('#confirm').hidden || !$('#scoreModal').hidden) return;
     if (!G || wrap.hidden) return;
     if (e.key === 'Enter' && G.phase === 'done' && !e.target.closest('button')) { e.preventDefault(); nextTurn(); }
-    if (e.key === ' ' && G.phase !== 'done' && !e.target.closest('button')) { e.preventDefault(); clock(!running); }
+    if (e.key === ' ' && G.phase !== 'done' && !G.cur.prep && !e.target.closest('button')) { e.preventDefault(); clock(!running); }
   });
 
   // ---------- التراجع والتعديل ----------
   function undo() {
     if (!HIST.length) { toast('ما فيه شي نتراجع عنه!'); return; }
     skipAll(); $$('.big-seal,.ghost').forEach((x) => x.remove()); clearInterval(tick); running = false;
-    G = JSON.parse(HIST.pop()); shown = {}; save(); show('board'); renderBoard();
+    KD.stop(); clearTimeout(lookT); G = JSON.parse(HIST.pop()); if (G.cur) G.cur.look = false; shown = {}; save(); show('board'); renderBoard();
     if (G.cur) { renderQ(wrap.hidden); clock(false); } else { wrap.hidden = true; document.documentElement.classList.remove('q-open'); }
     toast('رجّعنا الحركة… ولا كأن شي صار');
   }
@@ -468,7 +517,7 @@
   $('#resumeBtn').addEventListener('click', async () => {
     await K.ready();
     G = store.get(KG, null); if (!G) return renderSetup(); HIST = store.get(KU, []) || []; shown = {}; turnKey = ''; show('board'); renderBoard(true);
-    if (BK && BK.need && G.src === 'bank') BK.need(G.cats.map((c) => c.id));
+    if (G.src === 'bank') { KD.need(G.cats.map((c) => c.id)); if (BK && BK.need) BK.need(G.cats.map((c) => c.id)); } if (G.cur) G.cur.look = false;
     if (G.cur) { renderQ(true); clock(false); }   // السؤال يرجع والوقت واقف حتى يكمّله المقدّم
   });
   $('#discardBtn').addEventListener('click', async () => { if (await ask('نشيل اللعبة المحفوظة؟', 'اللعبة الحالية بتروح عليكم', 'إيه، شيلها', 'لا، هوّنت')) { store.del(KG); store.del(KU); renderSetup(); } });
@@ -477,7 +526,7 @@
   const themes = () => $$('.theme-dot').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setTheme === document.documentElement.dataset.theme)));
   $$('.theme-dot').forEach((b) => b.addEventListener('click', () => { const t = b.dataset.setTheme; document.documentElement.dataset.theme = t; try { localStorage.setItem(KT, t); if (t !== 'hibr') localStorage.setItem('athar-theme', t); } catch { /* تجاهل */ } themes(); }));
   const sb = $('#soundBtn'), ps = () => sb.setAttribute('aria-pressed', String(!!(SND && SND.on)));
-  sb.addEventListener('click', () => { if (SND) { SND.toggle(); toast(SND.on ? 'رجّعنا الصوت' : 'سكّرنا الصوت… على راحتكم'); } ps(); });
+  sb.addEventListener('click', () => { if (SND) { SND.toggle(); if (!SND.on) KD.stop(); toast(SND.on ? 'رجّعنا الصوت' : 'سكّرنا الصوت… على راحتكم'); } ps(); });
   function hero() { const h = $('#heroWord'); if (h) K.write(h, 'حِبْر', { color: 'var(--word)', ms: 1500 }); }
   themes(); ps(); renderSetup(); hero();
   window.__HIBR = { get G() { return G; }, get H() { return HIST; }, set left(v) { if (G && G.cur) { G.cur.left = v; endAt = performance.now() + v * 1000; } } };

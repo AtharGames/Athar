@@ -213,6 +213,9 @@ window.HibrInk = (() => {
   };
   const MAP = { a01: 'mushaf', a02: 'lens', a03: 'scroll', a04: 'lamp', a05: 'scale', a06: 'palm', a07: 'ark', a08: 'flag', a09: 'dome', a10: 'books', a11: 'dad', a12: 'quote', a13: 'dallah', a14: 'globe', a15: 'glass', a16: 'flask', a17: 'bulb', a18: 'key', a19: 'bird', a20: 'leaf',
     anbiya: 'ark', seerah: 'palm', khulafa: 'flag', fiqh: 'scale', salah: 'mihrab', maarik: 'swords', duwal: 'dome', aimmah: 'books', ibntaymiyyah: 'pen', sumait: 'dune', asma: 'lamp', gharib: 'lens', qail: 'quote' };
-  const icon = (id) => `<svg class="cat-ico" viewBox="0 0 48 48" aria-hidden="true">${I[MAP[id] || 'pen']}</svg>`;
+  // شعار الفئة: صورة ملوّنة من img/cats (تُرسم بـ tools/icons.py)، وما ليس له صورة يأخذ أيقونة خطية
+  const PIC = { anbiya: 'a07', seerah: 'a06', fiqh: 'a05', aimmah: 'a10', gharib: 'a02', qail: 'a12' };
+  const NOPIC = /^(u\d+|a2[1-9])$/;
+  const icon = (id) => (NOPIC.test(id) ? `<svg class="cat-ico" viewBox="0 0 48 48" aria-hidden="true">${I[MAP[id] || 'pen']}</svg>` : `<img class="cat-ico" src="img/cats/${PIC[id] || id}.webp" alt="" width="96" height="96" decoding="async">`);
   return { write, still, blob, splash, confetti, seal, icon, ready, reduced, QUILL, strokesOf };
 })();

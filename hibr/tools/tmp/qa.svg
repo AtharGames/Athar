@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="flag-icons-qa" viewBox="0 0 640 480"><defs><pattern id="hx" width="24.615384615384617" height="24.615384615384617" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="24.615384615384617" height="24.615384615384617" fill="#cfc8bb"/><rect width="12.307692307692308" height="24.615384615384617" fill="#a79f90"/></pattern></defs>
+  <path fill="url(#hx)" d="M0 0h640v480H0z"/>
+  <path fill="#fff" d="M0 0v480h158.4l97.8-26.7-97.8-26.6 97.7-26.7-97.7-26.7 97.7-26.6-97.7-26.7 97.8-26.7-97.8-26.6 97.7-26.7-97.7-26.7 97.7-26.6-97.7-26.7 97.8-26.7-97.8-26.6L256.1 80l-97.7-26.7 97.8-26.6L158.3 0z"/>
+</svg>
