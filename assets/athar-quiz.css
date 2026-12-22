@@ -15,7 +15,7 @@
   cursor:pointer; box-shadow:0 3px 0 var(--line);
   transition:transform .12s ease, background .2s, color .2s, box-shadow .12s;
 }
-.aq-chip small{display:block; font-weight:500; font-size:.72rem; opacity:.8;}
+.aq-chip small{display:block; font-weight:500; font-size:.76rem;}
 .aq-chip:active{transform:translateY(2px); box-shadow:0 1px 0 var(--line);}
 .aq-chip[aria-pressed="true"]{background:var(--accent); color:var(--on-accent); border-color:transparent;}
 .aq-chip:disabled{opacity:.4; cursor:not-allowed;}
@@ -110,3 +110,4 @@ html.aq-open{overflow:hidden;}
 .aq-bank-head .aq-label{margin:0 0 5px; font-weight:700; color:var(--text);}
 .aq-mini{background:none; border:0; color:var(--accent); font:inherit; font-size:.82rem; font-weight:700; cursor:pointer; padding:4px 2px; text-decoration:underline; text-underline-offset:3px;}
 .aq-acc{margin-top:6px; font-size:.84rem; color:var(--text-2);}
+

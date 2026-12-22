@@ -1305,3 +1305,7 @@ body.play main{padding:10px 12px 22px;}
 .has-demo .dm-board{min-height:min(290px,36vh);} .has-demo .dm-end{flex-direction:row; justify-content:center; flex-wrap:wrap; margin-top:12px;}
 .has-demo .roles{margin-top:8px;} .has-demo .full-how{margin-top:4px;} .has-demo .roles .av{font-size:1.1em;}
 .stage-main:has(.has-demo) .stage-foot{position:sticky; bottom:8px; z-index:5; padding:8px 12px; border-radius:18px; background:color-mix(in srgb, var(--solid) 88%, transparent); backdrop-filter:blur(6px);}
+
+/* الرسوم المتحركة بدل الإيموجي (assets/athar-art) */
+.mcell .aart{width:1.9em; height:1.9em;} .od-e .aart,.rx-emo .aart{width:1.55em; height:1.55em;} .oc-e .aart{width:1.5em; height:1.5em;}
+.dm-opt .aart,.dm-ord .aart{width:1.6em; height:1.6em;} .mode-card .mc-ico .aart{width:1.8em; height:1.8em;} .fx-emo{font-size:4rem;}

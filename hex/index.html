@@ -20,6 +20,8 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;700&family=Baloo+Bhaijaan+2:wght@800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/athar.css">
 <link rel="stylesheet" href="../assets/athar-quiz.css">
+<link rel="stylesheet" href="../assets/athar-feel.css">
+<link rel="stylesheet" href="../assets/athar-explain.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="motion.css">
 <script src="../assets/athar-analytics.js" defer></script>
@@ -81,7 +83,7 @@
         <button class="btn btn-ghost btn-sm" id="resumeDrop">ابدأوا من جديد</button>
       </div>
 
-      <div class="panel" data-step="1">
+      <div class="panel" data-step="1" data-fold="حروف مع… مين؟">
         <h2><span class="step">١</span> عنوان البرنامج</h2>
         <label class="name-field">
           <span class="nf-pre">حروف مع</span>
@@ -95,7 +97,7 @@
         <div class="teams-set" id="teamsSet"></div>
       </div>
 
-      <div class="panel" data-step="3">
+      <div class="panel" data-step="3" data-fold="الجولات، ووقت الإجابة، ومين يختار">
         <h2><span class="step">٣</span> المباراة</h2>
         <span class="lbl">الفوز بـ</span>
         <div class="chips c3" id="roundsChips" role="group" aria-label="عدد الجولات">
@@ -123,7 +125,7 @@
         <p class="hint" id="quizHint">من البنوك: سؤال جوابه يبدأ بحرف الخلية، يظهر لك على الشاشة مع الإجابة.</p>
       </div>
 
-      <div class="panel" data-step="5">
+      <div class="panel" data-step="5" data-fold="كل مشارك يضغط من جواله">
         <h2><span class="step">٥</span> الجرس <small class="opt">اختياري</small></h2>
         <div class="chips c2" id="bellChips" role="group" aria-label="الجرس">
           <button class="chip" data-bell="off" aria-pressed="true">بدون جرس<small>المقدّم يحكم من يرفع يده أول</small></button>
@@ -267,6 +269,7 @@
 <canvas class="fx" id="fx" aria-hidden="true"></canvas>
 
 <script src="../assets/athar-sound.js" defer></script>
+<script src="../assets/athar-feel.js" data-pal="card" data-pat="img/pattern.svg" data-motion="own" defer></script>
 <script src="../bank/data.js" defer></script>
 <script src="../diwan/data.js" defer></script>
 <script src="../assets/account-config.js" defer></script>
@@ -280,5 +283,7 @@
 <script src="bell.js" defer></script>
 <script src="abjad.js" defer></script>
 <script src="app.js" defer></script>
+<script src="../assets/athar-explain.js" defer></script>
+<script src="explain.js" defer></script>
 </body>
 </html>

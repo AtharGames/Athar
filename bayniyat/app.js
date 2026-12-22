@@ -235,7 +235,7 @@
   }
   $('#copyBtn').addEventListener('click', async (e) => {
     if (!cur) return;
-    try { await navigator.clipboard.writeText(plain(cur)); toast('انسخ الشرح… تم'); M.pop(e.currentTarget); snd('tongue', 0, 0.2); }
+    try { await navigator.clipboard.writeText(plain(cur)); toast('انتسخ الشرح ✓'); M.pop(e.currentTarget); snd('tongue', 0, 0.2); }
     catch { toast('ما قدرنا ننسخ من هذا المتصفح'); M.shake(e.currentTarget); }
   });
 

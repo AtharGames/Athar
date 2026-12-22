@@ -22,6 +22,8 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/athar.css">
 <link rel="stylesheet" href="../assets/athar-quiz.css">
+<link rel="stylesheet" href="../assets/athar-feel.css">
+<link rel="stylesheet" href="../assets/athar-explain.css">
 <link rel="stylesheet" href="style.css">
 <!-- إحصائيات الزيارات (Google Analytics) -->
 <script src="../assets/athar-analytics.js" defer></script>
@@ -63,6 +65,7 @@
   </a>
 
   <div class="top-tools">
+    <button class="icon-btn" id="undoBtn" aria-label="تراجع عن آخر حركة" title="تراجع" hidden><svg class="undo-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <button class="icon-btn lights-btn" id="lightsBtn" aria-pressed="true" aria-label="أنوار المسرح" title="أنوار المسرح">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path class="ray" d="M8.5 10L4 21h16l-4.5-11z"/><path class="lamp" d="M7 3.5h10l-1.6 6.5H8.6z"/><path class="stand" d="M12 1.5v2"/><path class="slash" d="M3.5 3.5l17 17"/></svg>
     </button>
@@ -103,6 +106,12 @@
         <p class="lead">مسابقة أسئلة شفهية يقدّمها <strong data-bind="host"></strong>. سمِّ المسابقة، سجّل الفرق، وافتح الاستوديو.</p>
       </div>
 
+      <div class="card resume" id="resumeCard" hidden>
+        <div><strong>عندكم مسابقة ما كملت</strong><p class="muted" id="resumeText"></p></div>
+        <button class="btn btn-primary" id="resumeBtn">نكمّلها</button>
+        <button class="btn btn-ghost" id="discardBtn">احذفها</button>
+      </div>
+
       <div class="card">
         <div class="card-head"><h2>هوية المسابقة</h2><span class="muted">تنحفظ على هذا الجهاز</span></div>
         <label class="field">
@@ -122,6 +131,16 @@
       </div>
 
       <div class="card">
+        <div class="card-head"><h2>طريقة اللعب</h2><span class="muted">تنحفظ على هذا الجهاز</span></div>
+        <div class="ways" id="ways" role="group" aria-label="طريقة اللعب">
+          <button type="button" class="way" data-way="classic" aria-pressed="true"><b>الأصلية</b><small>سؤال لكل فريق بالدور، والخزينة مرة كل جولتين</small></button>
+          <button type="button" class="way" data-way="call" aria-pressed="false"><b>لا تقفل الخط <em>جديدة</em></b><small>كل دور مكالمة: بعد كل جواب صح تقفلون وتحفظون، أو تكملون بمبلغ أعلى</small></button>
+        </div>
+        <span class="field-label">كم جولة؟</span>
+        <div class="counts c3" id="rounds" role="group" aria-label="عدد الجولات"></div>
+      </div>
+
+      <div class="card">
         <div class="card-head"><h2>الأسئلة</h2><span class="muted">تنحفظ على هذا الجهاز</span></div>
         <div id="quizSetup"></div>
       </div>
@@ -134,7 +153,8 @@
           <li><strong>الإجابة الخاطئة:</strong> تضيع كل النقاط غير المحفوظة ويرجع الفريق لأول السُلّم.</li>
           <li><strong>الخزينة:</strong> تحفظ نقاط الفريق من الضياع، ومتاحة مرة كل جولتين، وثمنها الرجوع لأول السُلّم.</li>
           <li><strong>وسائل المساعدة:</strong> حذف إجابتين، تغيير السؤال، تصويت الجمهور. كل واحدة مرة لكل فريق.</li>
-          <li>المسابقة ٢٠ جولة، والفائز صاحب أعلى رصيد.</li>
+          <li>المسابقة الأصلية ٢٠ جولة، والفائز صاحب أعلى رصيد.</li>
+          <li><strong>لا تقفل الخط (جديدة):</strong> الفريق يبقى على الخط حتى يقفل أو يغلط. الغلط يطيّر رصيد المكالمة فقط، والمحفوظ يبقى. وباقي الفرق تراهن: يجاوبون أو لا؟ والتوقع الصحيح بـ٥٠.</li>
         </ul>
       </details>
 
@@ -147,80 +167,88 @@
   <section class="screen" id="screen-game">
     <div class="game">
 
-      <!-- طاولة المقدّم -->
+      <!-- شريط المقدّم -->
       <div class="hostbar">
         <span class="mic" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
         </span>
-        <div class="host-text">
-          <strong>طاولة المقدّم: <span data-bind="host"></span></strong>
-          <p id="hostSpeech"></p>
-        </div>
-        <div class="round-pill">الجولة <b id="roundNow">١</b> / <span id="roundMax">٢٠</span></div>
+        <p id="hostSpeech"></p>
+        <div class="round-pill">الجولة <b id="roundNow">١</b> من <span id="roundMax">٢٠</span></div>
       </div>
 
       <!-- طاولات الفرق -->
       <div class="desks" id="desks"></div>
-      <p class="hint">اضغط طاولة أي فريق لتحويل الدور له مباشرة.</p>
 
-      <div class="panels">
-        <!-- التقييم -->
-        <div class="panel panel-main">
-          <div class="value-row">
-            <span>قيمة السؤال الحالي</span>
-            <div class="stepper">
-              <button class="step-btn" id="minusBtn" aria-label="نقّص ٥٠ نقطة">−</button>
-              <output id="qPoints">١٠٠</output>
-              <button class="step-btn" id="plusBtn" aria-label="زوّد ٥٠ نقطة">+</button>
-            </div>
-          </div>
-
-          <div class="ladder" id="ladder" aria-label="سُلّم النقاط الخاص بالفريق"></div>
-          <p class="muted ladder-note">سُلّم الزيادة مستقل لكل فريق.</p>
-
-          <!-- سؤال ديوان على الشاشة (يظهر إذا كان مصدر الأسئلة ديوان) -->
+      <div class="studio">
+        <div class="stage-main">
+          <!-- السؤال على الشاشة -->
           <div class="tq" id="tq" hidden>
-            <p class="tq-head"><span class="tq-cat" id="tqCat"></span><button class="aq-link" id="tqSwap" type="button">بدّل السؤال</button></p>
+            <p class="tq-head"><span class="tq-worth">بـ<b id="qPoints">١٠٠</b> نقطة</span><span class="tq-cat" id="tqCat"></span></p>
             <h3 class="tq-text" id="tqText"></h3>
             <div class="aq-opts" id="tqOpts"></div>
             <small class="aq-cite" id="tqCite"></small>
           </div>
-
-          <h2 class="eval-title">تقييم إجابة <span id="activeName"></span></h2>
-          <div class="eval">
-            <button class="btn btn-correct" id="correctBtn">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              إجابة صحيحة
-              <small>إضافة النقاط</small>
-            </button>
-            <button class="btn btn-wrong" id="wrongBtn">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke-width="3" stroke-linecap="round"/></svg>
-              إجابة خاطئة
-              <small>تصفير غير المحفوظ</small>
-            </button>
+          <!-- السؤال شفهي -->
+          <div class="oral" id="oral" hidden>
+            <p class="tq-head"><span class="tq-worth">بـ<b id="qPoints2">١٠٠</b> نقطة</span></p>
+            <h3 class="tq-text"><span data-bind="host"></span> يسأل <span id="activeName"></span>…</h3>
           </div>
-        </div>
+          <div class="eval" id="eval">
+            <button class="btn btn-correct" id="correctBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>صح</button>
+            <button class="btn btn-wrong" id="wrongBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke-width="3" stroke-linecap="round"/></svg>غلط</button>
+          </div>
 
-        <!-- المساعدات والخزينة -->
-        <div class="panel panel-side">
-          <h3>وسائل المساعدة</h3>
-          <p class="muted">لكل فريق كل وسيلة مرة واحدة طوال المسابقة.</p>
-          <div class="lifelines">
-            <button class="life" data-life="fifty"><span>حذف إجابتين (٥٠:٥٠)</span><em></em></button>
-            <button class="life" data-life="change"><span>تغيير السؤال</span><em></em></button>
-            <button class="life" data-life="audience"><span>تصويت الجمهور</span><em></em></button>
+          <!-- رهان باقي الفرق (طريقة «لا تقفل الخط») -->
+          <div class="bets" id="bets" hidden></div>
+
+          <!-- وسائل المساعدة والخزينة -->
+          <div class="helps">
+            <button class="life" data-life="fifty"><i aria-hidden="true">٥٠</i><span>حذف إجابتين</span></button>
+            <button class="life" data-life="change"><i aria-hidden="true">⟳</i><span>تغيير السؤال</span></button>
+            <button class="life" data-life="audience"><i aria-hidden="true">✋</i><span>الجمهور</span></button>
+            <button class="life life-bank" id="bankBtn"><i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><span>الخزينة</span></button>
           </div>
           <div class="audience-note" id="audienceNote" hidden></div>
+        </div>
 
-          <button class="btn btn-bank" id="bankBtn">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke-width="2"/></svg>
-            حفظ النقاط بالخزينة
-          </button>
+        <!-- برج الإشارة: سُلّم الفريق -->
+        <aside class="tower" aria-label="سُلّم النقاط">
+          <div class="ladder" id="ladder"></div>
+        </aside>
+      </div>
+
+      <details class="card tools">
+        <summary>أدوات المقدّم</summary>
+        <div class="tools-in">
+          <div class="value-row">
+            <span>قيمة السؤال الحالي</span>
+            <div class="stepper">
+              <button class="step-btn" id="minusBtn" aria-label="نقّص ٥٠ نقطة">−</button>
+              <output id="qPoints3">١٠٠</output>
+              <button class="step-btn" id="plusBtn" aria-label="زوّد ٥٠ نقطة">+</button>
+            </div>
+          </div>
+          <button class="btn" id="tqSwap" type="button">بدّل السؤال</button>
+          <button class="btn" id="judgeBtn" type="button">أحكم صح أو غلط بنفسي</button>
+          <p class="muted">لتحويل الدور: اضغط طاولة الفريق وأكّد، والسؤال ينتقل معه.</p>
           <button class="btn btn-ghost" id="endBtn">إنهاء المسابقة الآن</button>
         </div>
-      </div>
+      </details>
     </div>
   </section>
+
+  <!-- مكالمة مستمرة: تقفلون ولا تكملون؟ -->
+  <div class="modal" id="callModal" hidden>
+    <div class="modal-card call-card" role="dialog" aria-modal="true" aria-labelledby="callTitle">
+      <p class="kicker" id="callKicker"></p>
+      <h3 id="callTitle"></h3>
+      <div class="call-sum"><b id="callSum"></b><small>في المكالمة</small></div>
+      <div class="call-acts">
+        <button class="btn call-go" id="callGo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l4 1 1 5-3 2a13 13 0 0 0 5 5l2-3 5 1 1 4q0 2-2 2A17 17 0 0 1 4 5q0-2 2-2z"/></svg><b>نكمّل</b><small id="callNext"></small></button>
+        <button class="btn call-end" id="callEnd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 14q10-9 20 0l-2 4-5-1v-3q-3-1-6 0v3l-5 1z"/></svg><b>نقفل ونحفظ</b><small id="callSafe"></small></button>
+      </div>
+    </div>
+  </div>
 
   <!-- ============ ٣) الفوز ============ -->
   <section class="screen" id="screen-victory">
@@ -281,6 +309,7 @@
 </div>
 
 <script src="../assets/athar-sound.js" defer></script>
+<script src="../assets/athar-feel.js" data-pal="phone" defer></script>
 <script src="../bank/data.js" defer></script>
 <script src="../diwan/data.js" defer></script>
 <script src="../assets/account-config.js" defer></script>
@@ -288,5 +317,7 @@
 <script src="../assets/athar-banks.js" defer></script>
 <script src="../assets/athar-quiz.js" defer></script>
 <script src="app.js" defer></script>
+<script src="../assets/athar-explain.js" defer></script>
+<script src="explain.js" defer></script>
 </body>
 </html>

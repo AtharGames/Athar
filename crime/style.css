@@ -13,7 +13,7 @@ body{
   color:var(--text);
   font-family:"Thmanyah Sans","IBM Plex Sans Arabic",system-ui,sans-serif;
   font-weight:500; font-size:16px; line-height:1.7;
-  display:flex; flex-direction:column; overflow-x:hidden;
+  display:flex; flex-direction:column; overflow-x:clip;
 }
 h1,h2,h3,h4,strong,b,legend{font-weight:700;}
 button,input,select,textarea{font:inherit; color:inherit;}
@@ -33,7 +33,7 @@ a{color:var(--accent);}
 [data-theme="noir"]{
   --bg:#0B0B0C;
   --bg-paint:
-    url("img/scratches.svg"),
+    url("../crime/img/scratches.svg"),
     radial-gradient(130% 95% at 50% 35%, rgba(255,255,255,.07), transparent 55%, rgba(0,0,0,.6) 100%),
     #0B0B0C;
   --text:#F2EFE8; --text-2:#B9B4A8;
@@ -49,7 +49,7 @@ a{color:var(--accent);}
 [data-theme="wall"]{
   --bg:#4A4B4D;
   --bg-paint:
-    url("img/concrete.svg"),
+    url("../crime/img/concrete.svg"),
     radial-gradient(60% 40% at 20% 15%, rgba(255,255,255,.10), transparent 70%),
     radial-gradient(50% 35% at 85% 60%, rgba(0,0,0,.22), transparent 70%),
     radial-gradient(120% 90% at 50% 40%, transparent 50%, rgba(0,0,0,.45) 100%),
@@ -700,3 +700,5 @@ select option{background:var(--solid); color:var(--text);}
   .tape-x .strip:nth-child(2){transform:rotate(7deg) translateY(4px);}
   .tape-x.bottom .strip:nth-child(3){transform:rotate(-2deg) translateY(34px);}
 }
+[data-theme="blue"] .mode b,[data-theme="blue"] .mode small{color:#fff;}
+[data-theme="blue"] .mode{background:#1A55C4;} [data-theme="blue"] .mode[aria-pressed="true"]{background:#0A2463;}

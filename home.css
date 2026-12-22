@@ -79,11 +79,11 @@ a.game-card:active{transform:translateY(-2px) scale(.99);}
 .art-tarabee i.a{background:#E8554E;}
 .art-tarabee i.b{background:#E59A1C;}
 .art-tarabee i.c{background:#1FA971;}
-a.game-card:hover .art-tarabee i{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
-a.game-card:hover .art-tarabee i:nth-child(3n){animation-delay:.06s;}
-a.game-card:hover .art-tarabee i:nth-child(3n+1){animation-delay:.12s;}
-a.game-card:hover .art-tarabee .cube.drop{animation:trDrop .6s cubic-bezier(.3,1.5,.5,1) both; animation-delay:var(--d);}
-a.game-card:hover .art-tarabee .cube.still{transform-box:fill-box; transform-origin:center; animation:trFlip .6s ease-in-out .5s both;}
+a.game-card:is(:hover,.seen) .art-tarabee i{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
+a.game-card:is(:hover,.seen) .art-tarabee i:nth-child(3n){animation-delay:.06s;}
+a.game-card:is(:hover,.seen) .art-tarabee i:nth-child(3n+1){animation-delay:.12s;}
+a.game-card:is(:hover,.seen) .art-tarabee .cube.drop{animation:trDrop .6s cubic-bezier(.3,1.5,.5,1) both; animation-delay:var(--d);}
+a.game-card:is(:hover,.seen) .art-tarabee .cube.still{transform-box:fill-box; transform-origin:center; animation:trFlip .6s ease-in-out .5s both;}
 @keyframes trDrop{from{transform:translateY(-46px); opacity:0;}}
 @keyframes trFlip{50%{transform:scaleX(0);}}
 @keyframes pop{0%{transform:scale(.6);} 100%{transform:none;}}
@@ -96,7 +96,7 @@ a.game-card:hover .art-tarabee .cube.still{transform-box:fill-box; transform-ori
 .art-diwan .f{fill:#E0BD6A;}
 .art-diwan .l{fill:none; stroke:#E0BD6A;}
 .art-diwan .c{fill:none; stroke:#0D5C46;}
-a.game-card:hover .art-diwan svg{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
+a.game-card:is(:hover,.seen) .art-diwan svg{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
 
 /* سهمك الصاعد: مؤشر ينزل ثم يصعد */
 /* سهمك الصاعد: رسم كرتوني بأعمدة وسهم سمين صاعد وعملات */
@@ -113,9 +113,9 @@ a.game-card:hover .art-diwan svg{animation:pop .5s cubic-bezier(.3,1.6,.5,1) bot
 .art-sahm .coins ellipse{fill:#F5B820; stroke:var(--ink); stroke-width:2;}
 .art-sahm .spark path{fill:#F5B820; stroke:var(--ink); stroke-width:1; transform-box:fill-box; transform-origin:center;}
 .art-sahm .bars g{transform-box:fill-box; transform-origin:50% 100%;}
-a.game-card:hover .art-sahm .bars g{animation:sahmBar .5s cubic-bezier(.3,1.7,.5,1) both; animation-delay:calc(var(--i) * 80ms);}
-a.game-card:hover .art-sahm .arrow{animation:sahmArrow .6s cubic-bezier(.3,1.7,.5,1) .25s both;}
-a.game-card:hover .art-sahm .spark path{animation:sahmTwinkle .8s ease-in-out .4s both;}
+a.game-card:is(:hover,.seen) .art-sahm .bars g{animation:sahmBar .5s cubic-bezier(.3,1.7,.5,1) both; animation-delay:calc(var(--i) * 80ms);}
+a.game-card:is(:hover,.seen) .art-sahm .arrow{animation:sahmArrow .6s cubic-bezier(.3,1.7,.5,1) .25s both;}
+a.game-card:is(:hover,.seen) .art-sahm .spark path{animation:sahmTwinkle .8s ease-in-out .4s both;}
 @keyframes sahmBar{from{transform:scaleY(.2);}}
 @keyframes sahmArrow{from{transform:translate(-8px,8px); opacity:.3;}}
 @keyframes sahmTwinkle{0%{transform:scale(0);} 60%{transform:scale(1.4);} 100%{transform:scale(1);}}
@@ -139,8 +139,8 @@ a.game-card:hover .art-sahm .spark path{animation:sahmTwinkle .8s ease-in-out .4
 .art-phone .ph-cord circle{fill:none; stroke:#C4B5FD; stroke-width:3;}
 .art-phone .ph-waves path{fill:none; stroke:#F5B820; stroke-width:5; stroke-linecap:round; opacity:0;}
 .art-phone .ph-handset{transform-origin:110px 64px;}
-a.game-card:hover .art-phone .ph-handset{animation:phRing .9s ease-in-out;}
-a.game-card:hover .art-phone .ph-waves path{animation:phWaves .9s ease-out;}
+a.game-card:is(:hover,.seen) .art-phone .ph-handset{animation:phRing .9s ease-in-out;}
+a.game-card:is(:hover,.seen) .art-phone .ph-waves path{animation:phWaves .9s ease-out;}
 @keyframes phRing{0%,100%{transform:none;} 10%,30%,50%,70%{transform:translateY(-7px) rotate(-5deg);} 20%,40%,60%,80%{transform:translateY(-7px) rotate(5deg);}}
 @keyframes phWaves{0%,100%{opacity:0;} 15%,75%{opacity:1;}}
 
@@ -158,7 +158,7 @@ a.game-card:hover .art-phone .ph-waves path{animation:phWaves .9s ease-out;}
 .art-snakes .head{transform-origin:146px 44px; animation:snkSway 3s ease-in-out infinite;}
 .art-snakes .strip text{font-family:inherit;}
 .art-snakes .stars path{fill:#F59E0B;}
-a.game-card:hover .art-snakes .strip{animation:snkReel 1s cubic-bezier(.2,.7,.25,1) both;}
+a.game-card:is(:hover,.seen) .art-snakes .strip{animation:snkReel 1s cubic-bezier(.2,.7,.25,1) both;}
 @keyframes snkSway{0%,100%{transform:rotate(-6deg);} 50%{transform:rotate(7deg);}}
 @keyframes snkReel{to{transform:translateY(-120px);}}
 @media (prefers-reduced-motion:reduce){.art-snakes .head,.art-snakes .strip{animation:none !important;}}
@@ -171,7 +171,7 @@ a.game-card:hover .art-snakes .strip{animation:snkReel 1s cubic-bezier(.2,.7,.25
 .art-crime .mk path{fill:#F2C230;}
 .art-crime .tape path{fill:#F2C230;}
 .art-crime .tape .ink{fill:none; stroke:#141414; stroke-width:4;}
-a.game-card:hover .art-crime .tape{animation:tapeShake .5s ease both;}
+a.game-card:is(:hover,.seen) .art-crime .tape{animation:tapeShake .5s ease both;}
 @keyframes tapeShake{30%{transform:translateY(2px) rotate(.6deg);} 60%{transform:translateY(-1px) rotate(-.4deg);}}
 
 /* جرس أثَر */
@@ -181,8 +181,8 @@ a.game-card:hover .art-crime .tape{animation:tapeShake .5s ease both;}
 .art-buzzer .cap{fill:#5CC2F5; transform-origin:80px 66px; transition:transform .15s ease;}
 .art-buzzer .shine{fill:none; stroke:#fff; stroke-width:4; stroke-linecap:round; opacity:.55;}
 .art-buzzer .waves path{fill:none; stroke:#BFE3FC; stroke-width:4; stroke-linecap:round; opacity:.7;}
-a.game-card:hover .art-buzzer .cap{transform:scaleY(.82);}
-a.game-card:hover .art-buzzer .waves{animation:buzzWave .6s ease infinite alternate;}
+a.game-card:is(:hover,.seen) .art-buzzer .cap{transform:scaleY(.82);}
+a.game-card:is(:hover,.seen) .art-buzzer .waves{animation:buzzWave .6s ease infinite alternate;}
 @keyframes buzzWave{to{opacity:.25;}}
 .art-fleet{background:linear-gradient(160deg,#062B4F,#0E7490);}
 .art-fleet svg{width:100%; height:100%;}
@@ -195,8 +195,8 @@ a.game-card:hover .art-buzzer .waves{animation:buzzWave .6s ease infinite altern
 .art-fleet .sweep{fill:#8FD0FA; opacity:.45; transform-origin:42px 46px;}
 .art-fleet .ship{fill:#fff;}
 .art-fleet .blip{fill:#F97316;}
-a.game-card:hover .art-fleet .sweep{animation:fleetSweep 1.6s linear infinite;}
-a.game-card:hover .art-fleet .grid .hit{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both; transform-box:fill-box; transform-origin:center;}
+a.game-card:is(:hover,.seen) .art-fleet .sweep{animation:fleetSweep 1.6s linear infinite;}
+a.game-card:is(:hover,.seen) .art-fleet .grid .hit{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both; transform-box:fill-box; transform-origin:center;}
 @keyframes fleetSweep{to{transform:rotate(360deg);}}
 .art-huroof{background:linear-gradient(160deg,#1547A8,#3B98EA);}
 .art-huroof svg{width:100%; height:100%;}
@@ -209,8 +209,8 @@ a.game-card:hover .art-fleet .grid .hit{animation:pop .5s cubic-bezier(.3,1.6,.5
 .art-huroof .pen{transition:transform .4s ease;}
 .art-huroof .lc{fill:#fff; stroke:#E5484D; stroke-width:2.5;}
 .art-huroof .lt{fill:#E5484D; font-size:17px; font-weight:700; font-family:inherit;}
-a.game-card:hover .art-huroof .pen{animation:huroofPen 1s ease-in-out infinite alternate;}
-a.game-card:hover .art-huroof .ink{animation:huroofInk 1.2s ease both;}
+a.game-card:is(:hover,.seen) .art-huroof .pen{animation:huroofPen 1s ease-in-out infinite alternate;}
+a.game-card:is(:hover,.seen) .art-huroof .ink{animation:huroofInk 1.2s ease both;}
 @keyframes huroofPen{to{transform:translate(-14px,-4px) rotate(-3deg);}}
 @keyframes huroofInk{from{stroke-dashoffset:90;}}
 
@@ -228,8 +228,8 @@ a.game-card:hover .art-huroof .ink{animation:huroofInk 1.2s ease both;}
 .art-maarek .pole{stroke:#0A2463; stroke-width:1.6; stroke-linecap:round;}
 .art-maarek .cloth{fill:#C8252C;}
 .art-maarek .flag{transform-origin:80px 41px;}
-a.game-card:hover .art-maarek .flag{animation:maarekPlant .6s cubic-bezier(.5,0,.6,1.4) both;}
-a.game-card:hover .art-maarek .cloth{transform-box:fill-box; transform-origin:0 50%; animation:maarekWave .8s ease-in-out .5s infinite alternate;}
+a.game-card:is(:hover,.seen) .art-maarek .flag{animation:maarekPlant .6s cubic-bezier(.5,0,.6,1.4) both;}
+a.game-card:is(:hover,.seen) .art-maarek .cloth{transform-box:fill-box; transform-origin:0 50%; animation:maarekWave .8s ease-in-out .5s infinite alternate;}
 @keyframes maarekPlant{from{transform:translateY(-24px); opacity:0;} to{transform:none; opacity:1;}}
 @keyframes maarekWave{to{transform:skewY(-8deg) scaleX(.92);}}
 
@@ -246,9 +246,9 @@ a.game-card:hover .art-maarek .cloth{transform-box:fill-box; transform-origin:0 
 .art-fazaa .lg-arr.a{fill:#FF8A5B; stroke:#A8482A;} .art-fazaa .lg-arr.b{fill:#3ED0DE; stroke:#167682;}
 .art-fazaa .lg-spark path{fill:#FFC94A; stroke:#B9781A; stroke-width:1.5; stroke-linejoin:round;}
 .art-fazaa .lg-spark .glow{fill:#FFC94A; opacity:.2;}
-a.game-card:hover .art-fazaa .lg-arrows{animation:fazaaVolley 1.5s cubic-bezier(.87,0,.13,1) infinite;}
-a.game-card:hover .art-fazaa .lg-bulbs circle{animation:fazaaChase 1s ease-in-out infinite; animation-delay:calc(var(--i) * .07s);}
-a.game-card:hover .art-fazaa .lg-spark path{animation:fazaaSpark 1.5s ease-in-out infinite;}
+a.game-card:is(:hover,.seen) .art-fazaa .lg-arrows{animation:fazaaVolley 1.5s cubic-bezier(.87,0,.13,1) infinite;}
+a.game-card:is(:hover,.seen) .art-fazaa .lg-bulbs circle{animation:fazaaChase 1s ease-in-out infinite; animation-delay:calc(var(--i) * .07s);}
+a.game-card:is(:hover,.seen) .art-fazaa .lg-spark path{animation:fazaaSpark 1.5s ease-in-out infinite;}
 @keyframes fazaaVolley{0%,10%{transform:rotate(0);} 50%,60%{transform:rotate(180deg);} 100%{transform:rotate(360deg);}}
 @keyframes fazaaChase{50%{opacity:.35;}}
 @keyframes fazaaSpark{0%,40%,100%{transform:scale(1);} 50%{transform:scale(1.5) rotate(45deg);}}
@@ -300,9 +300,9 @@ a.game-card:hover .art-fazaa .lg-spark path{animation:fazaaSpark 1.5s ease-in-ou
 .art-haraj .block{fill:#8A5226;}
 .art-haraj .gavel{transform-origin:150px 30px;}
 .art-haraj .flags path{transform-box:fill-box; transform-origin:50% 0;}
-a.game-card:hover .art-haraj .gavel{animation:harajGavel .9s cubic-bezier(.6,0,.4,1) infinite;}
-a.game-card:hover .art-haraj .sold{animation:harajSold .5s cubic-bezier(.2,1.4,.4,1) both;}
-a.game-card:hover .art-haraj .flags path{animation:harajFlag 1.6s ease-in-out infinite alternate;}
+a.game-card:is(:hover,.seen) .art-haraj .gavel{animation:harajGavel .9s cubic-bezier(.6,0,.4,1) infinite;}
+a.game-card:is(:hover,.seen) .art-haraj .sold{animation:harajSold .5s cubic-bezier(.2,1.4,.4,1) both;}
+a.game-card:is(:hover,.seen) .art-haraj .flags path{animation:harajFlag 1.6s ease-in-out infinite alternate;}
 @keyframes harajGavel{0%,100%{transform:rotate(-18deg);} 45%{transform:rotate(6deg);}}
 @keyframes harajSold{from{opacity:0; transform:translateY(-14px) rotate(-26deg) scale(1.5);} to{opacity:1; transform:rotate(-8deg);}}
 @keyframes harajFlag{from{transform:rotate(-8deg);} to{transform:rotate(8deg);}}
@@ -324,8 +324,8 @@ a.game-card:hover .art-haraj .flags path{animation:harajFlag 1.6s ease-in-out in
 .art-mines .tri{fill:#F5C542; stroke:#1A1206; stroke-width:2; stroke-linejoin:round;}
 .art-mines .det{transform-origin:150px 6px;}
 .art-mines .spark{transform-box:fill-box; transform-origin:center;}
-a.game-card:hover .art-mines .det{animation:minesSweep 1.4s ease-in-out infinite;}
-a.game-card:hover .art-mines .spark{animation:minesSpark .3s steps(2) infinite;}
+a.game-card:is(:hover,.seen) .art-mines .det{animation:minesSweep 1.4s ease-in-out infinite;}
+a.game-card:is(:hover,.seen) .art-mines .spark{animation:minesSpark .3s steps(2) infinite;}
 @keyframes minesSweep{0%,100%{transform:rotate(0);} 50%{transform:rotate(-14deg);}}
 @keyframes minesSpark{50%{transform:scale(.5); opacity:.6;}}
 
@@ -371,7 +371,7 @@ a.game-card:hover .art-mines .spark{animation:minesSpark .3s steps(2) infinite;}
 .art-bank .q{fill:none; stroke:#1E6FE0; stroke-width:3.4; stroke-linecap:round;}
 .art-bank .dot{fill:#1E6FE0;}
 .art-bank .tr{fill:#BFE3FC;}
-a.game-card:hover .art-bank svg{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
+a.game-card:is(:hover,.seen) .art-bank svg{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
 @media (max-width:560px){ .top-tools .acc-n{display:none;} .top-tools .acc-btn{padding:4px;} }
 
 /* حروف: أخضر وبرتقالي زاهيان وخلايا بيضاء بإطار يتبع الثيم (بنفسجي في الفاتح، نيلي في الكحلي، أزرق في أزرق أثَر) */
@@ -385,14 +385,14 @@ a.game-card:hover .art-bank svg{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both
 .art-hex .hc.g polygon{fill:var(--hx-g);} .art-hex .hc.o polygon{fill:var(--hx-o);}
 .art-hex .hc.g text,.art-hex .hc.o text{fill:#fff;}
 .art-hex .hc{transform-box:fill-box; transform-origin:center;}
-a.game-card:hover .art-hex .hc{animation:hexFlip .6s cubic-bezier(.16,1,.3,1) both; animation-delay:calc(var(--k) * 22ms);}
+a.game-card:is(:hover,.seen) .art-hex .hc{animation:hexFlip .6s cubic-bezier(.16,1,.3,1) both; animation-delay:calc(var(--k) * 22ms);}
 @keyframes hexFlip{0%{transform:none;} 45%{transform:scaleX(.05);} 80%{transform:scaleX(1.1);} 100%{transform:none;}}
-@media (prefers-reduced-motion: reduce){a.game-card:hover .art-hex .hc{animation:none;}}
+@media (prefers-reduced-motion: reduce){a.game-card:is(:hover,.seen) .art-hex .hc{animation:none;}}
 
 /* الأخوان بربروسا: نقش السفينتين من ملف الهوية وعنوان الفرشاة */
 .art-barbarossa{display:grid; place-items:end center; background:linear-gradient(180deg, rgba(20,32,28,0) 35%, rgba(20,32,28,.75)), url("barbarossa/img/ship.jpg") 50% 40%/cover;}
 .art-barbarossa img{width:62%; height:auto; margin-bottom:6%; filter:drop-shadow(0 1px 0 rgba(243,235,221,.7)) drop-shadow(0 -1px 0 rgba(243,235,221,.7)) drop-shadow(0 4px 8px rgba(0,0,0,.5)); transition:transform .5s cubic-bezier(.16,1,.3,1);}
-a.game-card:hover .art-barbarossa img{transform:scale(1.07) rotate(-1.5deg);}
+a.game-card:is(:hover,.seen) .art-barbarossa img{transform:scale(1.07) rotate(-1.5deg);}
 
 /* حَبْكَة */
 .art-habka{background:radial-gradient(120% 90% at 50% 0%,#3A2360,#1B1030);}
@@ -402,7 +402,7 @@ a.game-card:hover .art-barbarossa img{transform:scale(1.07) rotate(-1.5deg);}
 .art-habka .kn{fill:#F5B83D;}
 .art-habka .nd path{fill:#FBF3E4;}
 .art-habka .nd{transform-origin:124px 38px;}
-a.game-card:hover .art-habka .nd{animation:habkaNeedle 1.2s ease-in-out infinite;}
+a.game-card:is(:hover,.seen) .art-habka .nd{animation:habkaNeedle 1.2s ease-in-out infinite;}
 @keyframes habkaNeedle{50%{transform:rotate(-8deg) translateY(-2px);}}
 /* ---------- قَفْلة: القلم يقفل الضلع الرابع عند المرور ---------- */
 .art-qafla{background:linear-gradient(rgba(47,93,168,.16) 1.5px, transparent 1.5px) 0 0/100% 15px, linear-gradient(90deg, rgba(47,93,168,.16) 1.5px, transparent 1.5px) 0 0/15px 100%, #FBF6E9;}
@@ -414,10 +414,10 @@ a.game-card:hover .art-habka .nd{animation:habkaNeedle 1.2s ease-in-out infinite
 .art-qafla .qt{font-size:20px; font-weight:700; fill:#E8554E; paint-order:stroke; stroke:#FBF6E9; stroke-width:4px; opacity:0; transition:opacity .25s ease .6s;}
 .art-qafla .qp{fill:#F2B632; transform:translate(80px,50px); transition:transform .5s cubic-bezier(.3,.1,.2,1); animation:qaflaPen 2.6s ease-in-out infinite;}
 .art-qafla .qp .qe{fill:#F08A8A;}
-a.game-card:hover .art-qafla .q4{stroke-dashoffset:0;}
-a.game-card:hover .art-qafla .qs{opacity:.45;}
-a.game-card:hover .art-qafla .qt{opacity:1;}
-a.game-card:hover .art-qafla .qp{transform:translate(80px,20px); animation:none;}
+a.game-card:is(:hover,.seen) .art-qafla .q4{stroke-dashoffset:0;}
+a.game-card:is(:hover,.seen) .art-qafla .qs{opacity:.45;}
+a.game-card:is(:hover,.seen) .art-qafla .qt{opacity:1;}
+a.game-card:is(:hover,.seen) .art-qafla .qp{transform:translate(80px,20px); animation:none;}
 @keyframes qaflaPen{50%{transform:translate(80px,46px) rotate(-6deg);}}
 @media (prefers-reduced-motion: reduce){ .art-qafla .qp{animation:none;} }
 /* ---------- خفايا بكين: فانوس يتأرجح وعدسة تتبع الأثر ---------- */
@@ -433,7 +433,7 @@ a.game-card:hover .art-qafla .qp{transform:translate(80px,20px); animation:none;
 .art-beijing .ring{fill:rgba(191,231,245,.22); stroke:#FBEBD2; stroke-width:3;}
 .art-beijing .handle{stroke:#8A5226; stroke-width:5; stroke-linecap:round;}
 .art-beijing .lens{transition:transform .9s cubic-bezier(.65,0,.35,1);}
-a.game-card:hover .art-beijing .lens{transform:translateX(70px);}
+a.game-card:is(:hover,.seen) .art-beijing .lens{transform:translateX(70px);}
 @keyframes bjSway{0%,100%{transform:rotate(-5deg);} 50%{transform:rotate(5deg);}}
 @media (prefers-reduced-motion: reduce){ .art-beijing .lan{animation:none;} }
 
@@ -452,8 +452,8 @@ a.game-card:hover .art-beijing .lens{transform:translateX(70px);}
 @keyframes sakPin{50%{transform:translateY(-4px);}}
 @keyframes sakDraw{from{stroke-dashoffset:100;}}
 @keyframes sakSeal{from{transform:rotate(-30deg) scale(2.4); opacity:0;}}
-a.game-card:hover .art-sak .sa{animation:sakDraw .7s cubic-bezier(.16,1,.3,1) both;}
-a.game-card:hover .art-sak .seal{animation:sakSeal .26s cubic-bezier(.7,0,.84,0) .45s both;}
+a.game-card:is(:hover,.seen) .art-sak .sa{animation:sakDraw .7s cubic-bezier(.16,1,.3,1) both;}
+a.game-card:is(:hover,.seen) .art-sak .seal{animation:sakSeal .26s cubic-bezier(.7,0,.84,0) .45s both;}
 @media (prefers-reduced-motion: reduce){ .art-sak .pin{animation:none;} }
 
 /* بينيات أثَر: ساعة الفاصل بين تذكرتين */
@@ -464,6 +464,30 @@ a.game-card:hover .art-sak .seal{animation:sakSeal .26s cubic-bezier(.7,0,.84,0)
 .art-bayn .fc{fill:#163238; stroke:#C98200; stroke-width:1.6;}
 .art-bayn .sl{fill:#FF6B4A;}
 .art-bayn .hd{stroke:#FFF6E5; stroke-width:2.6; stroke-linecap:round; fill:#FFF6E5; transform-origin:60px 35px;}
-a.game-card:hover .art-bayn .hd{animation:baynSweep 1.2s cubic-bezier(.16,1,.3,1) both;}
-a.game-card:hover .art-bayn .tk{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both; transform-box:fill-box; transform-origin:center;}
+a.game-card:is(:hover,.seen) .art-bayn .hd{animation:baynSweep 1.2s cubic-bezier(.16,1,.3,1) both;}
+a.game-card:is(:hover,.seen) .art-bayn .tk{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both; transform-box:fill-box; transform-origin:center;}
 @keyframes baynSweep{to{transform:rotate(360deg);}}
+
+/* ---------- القفز بين الأقسام، والاختيار العشوائي ---------- */
+.jump{position:sticky; top:calc(env(safe-area-inset-top) + 74px); z-index:15; display:flex; justify-content:center; gap:8px; width:max-content; max-width:100%; margin:0 auto 30px; padding:7px; border-radius:20px; background:color-mix(in srgb, var(--solid) 88%, transparent); backdrop-filter:blur(10px); border:1px solid var(--line); box-shadow:0 10px 30px rgba(10,36,99,.14); overflow-x:auto; scrollbar-width:none;}
+.jump a,.jump button{flex:none; min-height:44px; display:inline-flex; align-items:center; padding:0 16px; border-radius:14px; font-weight:700; font-size:.98rem; text-decoration:none; color:var(--text); background:none; border:0;}
+.jump a:hover{background:var(--cell);} .jump button{background:#F5B820; color:#2A1A00; box-shadow:0 4px 0 #B9830A; transition:transform .12s, box-shadow .12s;} .jump button:active{transform:translateY(4px); box-shadow:none;}
+@media (max-width:480px){.jump{gap:2px; padding:6px;} .jump a,.jump button{padding:0 11px; font-size:.9rem;}}
+.games-group,[id$="-h"]{scroll-margin-top:150px;}
+/* البطاقة ترتفع لمكانها أول ما تدخل الشاشة */
+.game-card.wait{opacity:0; transform:translateY(46px) scale(.94);}
+.game-card.in{animation:cardIn .62s var(--af-spring, cubic-bezier(.3,1.5,.5,1)) both; animation-delay:var(--dl,0ms);}
+@keyframes cardIn{from{opacity:0; transform:translateY(46px) scale(.94);}}
+.game-card.lit{outline:5px solid #F5B820; outline-offset:4px; transform:translateY(-6px) scale(1.02);}
+.game-card.won{animation:cardWon .7s var(--af-spring, cubic-bezier(.3,1.5,.5,1)) both;} @keyframes cardWon{0%{transform:scale(.9);} 55%{transform:scale(1.07) rotate(-1deg);}}
+@media (prefers-reduced-motion:reduce){.game-card.in,.game-card.won{animation:none;} .game-card.wait{opacity:1; transform:none;}}
+/* الجوال: بطاقتان في الصف، فتبان كل الألعاب بتمريرة قصيرة */
+@media (max-width:560px){
+  .games{grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;}
+  .game-card{border-radius:20px;}
+  .game-art{aspect-ratio:4/3;}
+  .game-body{padding:10px 12px 13px;}
+  .game-body h2{font-size:1.14rem; line-height:1.45;}
+  .game-body p{font-size:.88rem; line-height:1.6; margin:2px 0 0; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden;}
+  .game-body .tags,.game-body .play{display:none;}
+}

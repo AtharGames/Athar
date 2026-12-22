@@ -14,7 +14,7 @@
 
   // ---------- ثوابت ----------
   const COLORS = ['#E8554E', '#E59A1C', '#1FA971', '#8257E5', '#E0559B', '#0FA3B1', '#2F6FEB', '#7A9A12'];
-  const DEF_NAMES = ['الصقور', 'النخبة', 'الأبطال', 'الفرسان', 'النجوم', 'الشهب', 'العقبان', 'الرواد'];
+  const DEF_NAMES = ['النماء', 'الإخاء', 'العطاء', 'الفرسان', 'النجوم', 'الشهب', 'العقبان', 'الرواد'];
   const SIZES = [30, 36, 42, 48];
   const VALUES = [100, 125, 150, 175, 200];
   const BOMB = 300, MAGNET = 150, ADJ = 50;
@@ -77,7 +77,7 @@
   // =========================================================
   // الحالة
   // =========================================================
-  const cfg = Object.assign({ n: 4, names: DEF_NAMES.slice(), size: 30, extras: 1, radar: 1 }, store.get(CFG_KEY, {}) || {});
+  const cfg = Object.assign({ n: 4, names: DEF_NAMES.slice(), size: 30, extras: 1, radar: 1, base: 0 }, store.get(CFG_KEY, {}) || {});
   cfg.n = Math.min(8, Math.max(2, +cfg.n || 4));
   if (!SIZES.includes(+cfg.size)) cfg.size = 30;
   while (cfg.names.length < 8) cfg.names.push(DEF_NAMES[cfg.names.length]);
@@ -188,6 +188,7 @@
     chipSet($('#sizeChips'), SIZES.map((v) => ({ v, t: ar(v), s: v === 30 ? 'الأصلي' : v === 48 ? 'للفرق الكثيرة' : '' })), cfg.size, (v) => { cfg.size = +v; saveCfg(); renderSetup(); });
     const p = plan(cfg.size, cfg.extras), per = cfg.size / cfg.n;
     $('#sizeNote').innerHTML = `${ar(p.gain)} زيادة · ${ar(p.loss)} خصم · ${ar(p.bomb)} قنبلة${cfg.extras ? ` · ${ar(p.shield + p.magnet + p.double)} مفاجآت` : ''}. تقريبًا ${ar(Math.floor(per))} حفرات لكل فريق${per < 5 ? ' (ننصح بحقل أكبر لهالعدد)' : ''}.`;
+    bindToggle($('#baseChips'), 'base');
     bindToggle($('#extraChips'), 'extras');
     bindToggle($('#radarChips'), 'radar');
     $$('[data-extra]').forEach((el) => { el.hidden = !cfg.extras; });
@@ -200,7 +201,7 @@
     const qs = quiz ? quiz.get() : { src: 'none' };
     const teams = keepTeams && G ? G.teams.map((t) => ({ name: t.name, color: t.color })) : Array.from({ length: cfg.n }, (_, i) => ({ name: (cfg.names[i] || '').trim() || DEF_NAMES[i], color: COLORS[i] }));
     G = {
-      teams: teams.map((t) => ({ ...t, score: 0, shield: 0, double: false })),
+      teams: teams.map((t) => ({ ...t, score: cfg.base || 0, shield: 0, double: false })),
       tiles: buildTiles(cfg.size, cfg.extras), size: cfg.size, extras: cfg.extras, radar: cfg.radar,
       qsrc: qs.src, qset: qs, turn: 0, phase: qs.src === 'none' ? 'pick' : 'ask', over: false, moves: 0
     };
@@ -426,6 +427,7 @@
   }
   function blast(el) {
     const p = center(el), layer = $('#fxLayer');
+    if (window.AtharArt) { const x = document.createElement('span'); x.className = 'boom-art'; x.innerHTML = AtharArt.img('boom'); x.style.left = p.x + 'px'; x.style.top = p.y + 'px'; layer.append(x); setTimeout(() => x.remove(), 900); }
     ['blast', 'ring'].forEach((c) => { const d = document.createElement('span'); d.className = c; d.style.left = p.x + 'px'; d.style.top = p.y + 'px'; layer.append(d); setTimeout(() => d.remove(), 900); });
     document.body.classList.remove('quake'); void document.body.offsetWidth; document.body.classList.add('quake');
     setTimeout(() => document.body.classList.remove('quake'), 600);

@@ -246,7 +246,7 @@
         ${join}
         <div class="tacts">
           <button class="btn btn-small" data-act="edit" data-i="${i}">${F.ico('i-anchor')}${online ? 'ارسم بدلهم' : (t.fleet ? 'عدّل الأسطول' : 'ارسم الأسطول')}</button>
-          <button class="btn btn-small" data-act="rand" data-i="${i}">${F.ico('i-dice')}عشوائي</button>
+          <button class="btn btn-small" data-act="rand" data-i="${i}">${F.ico('i-mix')}عشوائي</button>
         </div>
       </article>`;
     }).join('');
@@ -260,7 +260,7 @@
     if (!b) return;
     const i = +b.dataset.i, t = team(i);
     if (b.dataset.act === 'copy') {
-      try { await navigator.clipboard.writeText(joinLink(codeOf(t))); toast('انسخ الرابط ✓'); } catch { toast(joinLink(codeOf(t))); }
+      try { await navigator.clipboard.writeText(joinLink(codeOf(t))); toast('انتسخ الرابط ✓'); } catch { toast(joinLink(codeOf(t))); }
     }
     if (b.dataset.act === 'rand') {
       t.fleet = F.random(); t.ready = true;

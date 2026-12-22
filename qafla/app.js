@@ -188,7 +188,7 @@
 
   // ---------- الإعداد ----------
   const COLORS = ['#E8554E', '#1FA971', '#E59A1C', '#8257E5', '#E0559B', '#0FA3B1'];
-  const NAMES = ['الصقور', 'النمور', 'الفهود', 'الأسود'];
+  const NAMES = ['النماء', 'الإخاء', 'العطاء', 'الوفاء'];
   const SIZES = [{ n: 4, t: '٤×٤', s: 'على السريع' }, { n: 6, t: '٦×٦', s: 'الأصلية' }, { n: 8, t: '٨×٨', s: 'لأهل النفَس الطويل' }];
   const SETUP_KEY = 'athar-qafla-setup', GAME_KEY = 'athar-qafla-game';
   const setup = Object.assign({ count: 2, names: [...NAMES], colors: COLORS.slice(0, 4), size: 6 }, store.get(SETUP_KEY) || {});

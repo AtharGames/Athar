@@ -7,11 +7,11 @@
     </g>
     <!-- درع -->
     <g transform="translate(100 14) rotate(6)">
-      <path d="M18 2l16 6v12c0 12-8 20-16 24C10 40 2 32 2 20V8z"/><path d="M18 10v26M9 20h18"/>
+      <path d="M18 2l16 6v12c0 12-8 20-16 24C10 40 2 32 2 20V8z"/><path d="M9 16l9 7 9-7M9 23l9 7 9-7"/>
     </g>
     <!-- خوذة -->
     <g transform="translate(186 26) rotate(-6)">
-      <path d="M4 32c0-16 8-26 20-26s20 10 20 26z"/><path d="M4 32h40M24 6v26M14 22h20"/><path d="M24 2v4"/>
+      <path d="M4 32c0-16 8-26 20-26s20 10 20 26z"/><path d="M4 32h40M10 24h28M24 24v8"/><path d="M24 2v4"/>
     </g>
     <!-- خيمة -->
     <g transform="translate(18 104) rotate(4)">

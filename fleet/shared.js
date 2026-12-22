@@ -65,7 +65,7 @@ window.Fleet = (() => {
     ];
   }
   const TEAM_COLORS = ['#E8554E', '#E59A1C', '#1FA971', '#8257E5', '#E0559B', '#0FA3B1'];
-  const TEAM_NAMES = ['أسرة الفرسان', 'أسرة الأمل', 'أسرة الصقور', 'أسرة النصر', 'أسرة الشموخ', 'أسرة الريادة'];
+  const TEAM_NAMES = ['أسرة النماء', 'أسرة الإخاء', 'أسرة العطاء', 'أسرة النصر', 'أسرة الشموخ', 'أسرة الريادة'];
 
   // =========================================================
   // أرقام ونصوص
@@ -274,7 +274,7 @@ window.Fleet = (() => {
     <symbol id="i-aim" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm0 2.3a5.7 5.7 0 1 0 0 11.4 5.7 5.7 0 0 0 0-11.4z"/><path d="M11 .8h2v6h-2zM11 17.2h2v6h-2zM.8 11h6v2h-6zM17.2 11h6v2h-6z"/><circle cx="12" cy="12" r="1.6"/></symbol>
     <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 1-7.4 5h2.3A6 6 0 1 0 12 6v3L7.5 5 12 1z"/></symbol>
     <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M14.6 3.4l6 6a2 2 0 0 1 0 2.8L13 19.8h7v2H8.4l-5-5a2 2 0 0 1 0-2.8L11.8 3.4a2 2 0 0 1 2.8 0zM6.2 13.2l-1.4 1.4 4.6 4.6.6.6h.2l2-2z"/></symbol>
-    <symbol id="i-dice" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm2 3.6a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm8 0a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm-4 3.8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm-4 3.8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm8 0a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z"/></symbol>
+    <symbol id="i-mix" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.9 0 3.200-1.400 4.300-3.200M13.200 10.200C14.300 8.400 15.600 7 17.500 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M9 2h6l1 2h4v2H4V4h4zM5.5 7.5h13l-1 12.6a2 2 0 0 1-2 1.9h-7a2 2 0 0 1-2-1.9z"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M9.5 15.2l-4-4L4 12.6l5.5 5.5L20.2 7.4 18.8 6z"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.4 5L12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4z"/></symbol>
@@ -409,8 +409,8 @@ window.Fleet = (() => {
         <div class="prog"><i></i></div>
         <span class="prog-t"></span>
         <div class="ed-acts">
-          <button type="button" class="btn btn-small" data-act="fill">${ico('i-dice')}كمّل الناقص عشوائيًا</button>
-          <button type="button" class="btn btn-small" data-act="rand">${ico('i-dice')}عشوائي بالكامل</button>
+          <button type="button" class="btn btn-small" data-act="fill">${ico('i-mix')}كمّل الناقص عشوائيًا</button>
+          <button type="button" class="btn btn-small" data-act="rand">${ico('i-mix')}عشوائي بالكامل</button>
           <button type="button" class="btn btn-small btn-ghost" data-act="clear">${ico('i-trash')}مسح الكل</button>
         </div>
       </div>`;

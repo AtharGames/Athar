@@ -21,6 +21,8 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;700&family=Lalezar&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/athar.css">
 <link rel="stylesheet" href="../assets/athar-quiz.css">
+<link rel="stylesheet" href="../assets/athar-feel.css">
+<link rel="stylesheet" href="../assets/athar-explain.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="motion.css">
 <script src="../assets/athar-analytics.js" defer></script>
@@ -100,6 +102,13 @@
       <div class="card">
         <div class="card-head"><h2>المعركة</h2><span class="muted">تُحفظ على الجهاز</span></div>
         <div class="field">
+          <span>متى تنطلق الضربات؟</span>
+          <div class="chips c2" id="modeChips" role="group" aria-label="متى تنطلق الضربات">
+            <button class="chip" data-v="now">على طول<small>الأصلية: كل ضربة في وقتها</small></button>
+            <button class="chip" data-v="volley">الطلقة الواحدة<small>جديدة: كلٌّ يجهّز أوامره، وتنطلق كلها مع بعض آخر الجولة</small></button>
+          </div>
+        </div>
+        <div class="field">
           <span>كم جولة؟</span>
           <div class="chips c4" id="roundChips" role="group" aria-label="عدد الجولات">
             <button class="chip" data-v="3">٣<small>على السريع</small></button>
@@ -132,6 +141,7 @@
           <li><b>مضاد قذائف</b> (٧ آلاف): يصد قذيفة مدفع واحدة. <b>تدريع الجنود</b> (٢٠ ألف): يصد كل القنابل اليدوية طوال المسابقة.</li>
           <li><b>تعطيل أسطول</b> (١٢ ألف): يمنع فريقًا من استخدام أسلحته جولة كاملة. <b>جاسوس</b> (١٨ ألف): يسحب ١٠ من جنودهم لجيشكم.</li>
           <li><b>كرت المضاعفة</b>: قذيفة المدفع تصير ١٦ وما تنصد، بشرط تفوزون بسؤال «أسرع جواب» ضد الفريق المستهدف. لو خسرتم راحت القذيفة.</li>
+          <li><b>الطلقة الواحدة</b> (جديدة): تجهّزون ضرباتكم في دوركم، وتنطلق ضربات كل الأساطيل مع بعض آخر الجولة. ما يفرق مين بدأ أول، واللي غرق تكون ضربته انطلقت معهم.</li>
           <li>الأسطول اللي يخلص جنوده يغرق ويطلع. وفيه زر <strong>تراجع</strong> لأي غلطة، وتعديل يدوي من بطاقة الأسطول.</li>
         </ul>
       </details>
@@ -251,6 +261,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="../assets/athar-sound.js" defer></script>
+<script src="../assets/athar-feel.js" data-pal="sea" data-pat="img/pattern.svg" data-motion="own" defer></script>
 <script src="../bank/data.js" defer></script>
 <script src="../diwan/data.js" defer></script>
 <script src="../assets/account-config.js" defer></script>
@@ -259,5 +270,7 @@
 <script src="../assets/athar-quiz.js" defer></script>
 <script src="motion.js" defer></script>
 <script src="app.js" defer></script>
+<script src="../assets/athar-explain.js" defer></script>
+<script src="explain.js" defer></script>
 </body>
 </html>

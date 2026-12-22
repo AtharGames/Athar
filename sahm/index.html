@@ -21,6 +21,8 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/athar.css">
 <link rel="stylesheet" href="../assets/athar-quiz.css">
+<link rel="stylesheet" href="../assets/athar-feel.css">
+<link rel="stylesheet" href="../assets/athar-explain.css">
 <link rel="stylesheet" href="style.css">
 <!-- إحصائيات الزيارات (Google Analytics) -->
 <script src="../assets/athar-analytics.js" defer></script>
@@ -106,17 +108,6 @@
 
       <div class="card">
         <div class="card-head"><h2>إعدادات السوق</h2><span class="muted">تنحفظ على هذا الجهاز</span></div>
-        <div class="grid2">
-          <label class="field">
-            <span>الرصيد الابتدائي لكل فريق (٥٠٠ إلى ٥٠٬٠٠٠)</span>
-            <input type="number" id="cashInput" min="500" max="50000" step="500" inputmode="numeric">
-          </label>
-          <label class="field">
-            <span>سعر السهم الابتدائي (٥٠ إلى ١٬٠٠٠)</span>
-            <input type="number" id="priceInput" min="50" max="1000" step="10" inputmode="numeric">
-          </label>
-        </div>
-
         <div class="field">
           <span>الأسئلة</span>
           <div id="quizSetup"></div>
@@ -130,6 +121,20 @@
           </div>
         </div>
 
+        <div class="field">
+          <span>عدد الجولات</span>
+          <div class="chips c4" id="roundChips" role="group" aria-label="عدد الجولات"></div>
+        </div>
+        <div class="grid2" data-fold-from="الرصيد وسعر السهم والأوقات والمفاجآت">
+          <label class="field">
+            <span>الرصيد الابتدائي لكل فريق (٥٠٠ إلى ٥٠٬٠٠٠)</span>
+            <input type="number" id="cashInput" min="500" max="50000" step="500" inputmode="numeric">
+          </label>
+          <label class="field">
+            <span>سعر السهم الابتدائي (٥٠ إلى ١٬٠٠٠)</span>
+            <input type="number" id="priceInput" min="50" max="1000" step="10" inputmode="numeric">
+          </label>
+        </div>
         <div class="field" data-needs-q>
           <span>مدة الإجابة عن السؤال</span>
           <div class="chips c5" id="answerChips" role="group" aria-label="مدة الإجابة"></div>
@@ -137,10 +142,6 @@
         <div class="field">
           <span>مدة البيع والشراء</span>
           <div class="chips c5" id="tradeChips" role="group" aria-label="مدة التداول"></div>
-        </div>
-        <div class="field">
-          <span>عدد الجولات</span>
-          <div class="chips c4" id="roundChips" role="group" aria-label="عدد الجولات"></div>
         </div>
         <div class="field">
           <span>المفاجآت العشوائية</span>
@@ -246,6 +247,7 @@
 </div>
 
 <script src="../assets/athar-sound.js" defer></script>
+<script src="../assets/athar-feel.js" data-pal="metal" defer></script>
 <script src="../bank/data.js" defer></script>
 <script src="../diwan/data.js" defer></script>
 <script src="../assets/account-config.js" defer></script>
@@ -253,5 +255,7 @@
 <script src="../assets/athar-banks.js" defer></script>
 <script src="../assets/athar-quiz.js" defer></script>
 <script src="app.js" defer></script>
+<script src="../assets/athar-explain.js" defer></script>
+<script src="explain.js" defer></script>
 </body>
 </html>

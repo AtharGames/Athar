@@ -29,8 +29,8 @@
   const THEMES = ['lantern', 'light', 'navy', 'blue'];
   const THEME_KEY = 'athar-beijing-theme', CFG_KEY = 'athar-beijing-cfg', SAVE_KEY = 'athar-beijing-save';
   const TEAM_THEMES = [
-    { name: 'طلحة', c: '#E8554E' }, { name: 'نخلة', c: '#1FA971' },
-    { name: 'سدرة', c: '#E59A1C' }, { name: 'طوبى', c: '#8257E5' }
+    { name: 'النماء', c: '#E8554E' }, { name: 'الإخاء', c: '#1FA971' },
+    { name: 'العطاء', c: '#E59A1C' }, { name: 'طوبى', c: '#8257E5' }
   ];
   const MIN_TEAMS = 2, MAX_TEAMS = 4;
 
