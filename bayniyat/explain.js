@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   AtharExplain.scene({
-    id: 'bayniyat', title: 'بينيات أثَر', at: '#hero p', who: ['الصقور', 'النمور'],
+    id: 'bayniyat', title: 'بينيات أثَر', at: '#hero .lead', who: ['الصقور', 'النمور'],
     sum: [['⟳', 'اختاروا فاصلًا'], ['▤', 'خطواته وأمثلته جاهزة'], ['▶', 'شغّلوه بين الجولات']],
     async run(s) {
       const c = ['#F97352', '#22A6A0', '#F2B53A'];

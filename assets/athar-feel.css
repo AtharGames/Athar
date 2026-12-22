@@ -59,3 +59,15 @@
 ::view-transition-old(root){animation:afPageOut .18s ease-in both;} ::view-transition-new(root){animation:afPageIn .45s cubic-bezier(.16,1,.3,1) both;}
 @keyframes afPageOut{to{opacity:0; transform:scale(.985);}} @keyframes afPageIn{from{opacity:0; transform:translateY(26px) scale(1.01);}}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none;}}
+
+/* ---------- الإعدادات المطوية ---------- */
+.af-more>summary{list-style:none; cursor:pointer; display:grid; grid-template-columns:1fr auto; align-items:center; gap:0 12px; min-height:48px; -webkit-tap-highlight-color:transparent;}
+.af-more>summary::-webkit-details-marker{display:none;}
+.af-more>summary>h2,.af-more>summary>b{margin:0; grid-column:1;} .af-more>summary>h2{font-size:1.15rem; line-height:1.5;} .af-more>summary>b{font-size:1.02rem;}
+.af-more>summary>small{grid-column:1; font-size:.86rem; line-height:1.5; opacity:.82;}
+.af-more>summary>.aq-chev{grid-area:1/2/3/3;} .af-more[open]>summary>.aq-chev{transform:rotate(180deg);}
+.af-more-b{padding-top:14px;} .af-more[open]>.af-more-b{animation:afMore .4s cubic-bezier(.16,1,.3,1) both;}
+.af-more.from{margin-top:14px; border-top:1px dashed var(--line); padding-top:10px;}
+@keyframes afMore{from{opacity:0; transform:translateY(-14px);}}
+@media (prefers-reduced-motion:reduce){.af-more[open]>.af-more-b{animation:none;}}
+html,body{overflow-x:clip;}

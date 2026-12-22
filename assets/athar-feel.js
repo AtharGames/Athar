@@ -166,7 +166,28 @@ window.AtharFeel = (() => {
       if (b.classList.contains('setup-actions') && !b.closest('#screen-setup')) return;
       const d = document.createElement('div'); d.className = 'af-dock'; b.replaceWith(d); d.append(b);
     });
-    foldThemes();
+    foldThemes(); foldCards();
+  }
+
+  // ---------- الإعدادات الثانوية مطوية، والقيم الأصلية جاهزة ----------
+  // data-fold على البطاقة: يبقى عنوانها ويُطوى ما تحته. data-fold-from على حقل: يُطوى هو وما بعده باسم «إعدادات أكثر»
+  function foldCards() {
+    document.querySelectorAll('[data-fold], [data-fold-from]').forEach((el) => {
+      const d = document.createElement('details'), s = document.createElement('summary'), b = document.createElement('div');
+      d.className = 'af-more'; b.className = 'af-more-b';
+      if (el.dataset.fold != null) {
+        const head = el.firstElementChild, h = head.matches('h2') ? head : head.querySelector('h2');
+        s.append(h); s.insertAdjacentHTML('beforeend', `<small>${el.dataset.fold}</small>`);
+        if (head !== h) head.remove();
+        b.append(...el.children); d.append(s, b); el.append(d);
+      } else {
+        s.innerHTML = `<b>إعدادات أكثر</b><small>${el.dataset.foldFrom}</small>`;
+        const rest = [el]; while (rest[rest.length - 1].nextElementSibling) rest.push(rest[rest.length - 1].nextElementSibling);
+        el.before(d); b.append(...rest); d.append(s, b); d.classList.add('from');
+      }
+      s.insertAdjacentHTML('beforeend', '<i class="aq-chev" aria-hidden="true"></i>');
+      s.addEventListener('click', () => cue(d.open ? 'close' : 'open'));
+    });
   }
 
   // ---------- مبدّل الألوان على الجوال: دائرة واحدة تفتح الباقي ----------
