@@ -1,0 +1,20 @@
+# أصوات خبصة
+
+تسجيلات حقيقية بلا موسيقى ولا آلات، منسوخة من موقع أثَر (assets/sounds). `win.mp3` هو صوت إعلان الفائز المعتمد في أثَر (winner-cheer.mp3)، والبقية CC0:
+
+| الملف | الأصل في المكتبة | المصدر |
+|---|---|---|
+| `card.mp3` | `card-flip` | [flipCard.wav](https://freesound.org/people/Splashdust/sounds/84322) by Splashdust |
+| `lid.mp3` | `cardboard-lid` | [Cardboard box (open close)](https://freesound.org/people/FirediesProductions/sounds/235807) by FirediesProductions |
+| `page.mp3` | `page-flip` | [Page Flip](https://freesound.org/people/qubodup/sounds/454707) by qubodup |
+| `slide.mp3` | `paper-slide` | [Sliding Envelope.wav](https://freesound.org/people/MTJohnson/sounds/444431) by MTJohnson |
+| `snip.mp3` | `scissors-snip` | [scissors cutting paper.wav](https://freesound.org/people/Kiyoshiakira/sounds/436769) by Kiyoshiakira |
+| `stamp.mp3` | `stamp-press` | [Stamp](https://freesound.org/people/kermite607/sounds/362624) by kermite607 |
+| `stick.mp3` | `sticker-press` | [Sticky Note.mp3](https://freesound.org/people/Keegan_Miner/sounds/474580) by Keegan_Miner |
+| `tap1.mp3` | `cardboard-tap-1` | [hit-tap-strike-cardboard-box-13-times.wav](https://freesound.org/people/newagesoup/sounds/364932) by newagesoup |
+| `tap2.mp3` | `cardboard-tap-2` | [hit-tap-strike-cardboard-box-13-times.wav](https://freesound.org/people/newagesoup/sounds/364932) by newagesoup |
+| `tape.mp3` | `tape-pull` | [Scotch Tape Chirp](https://freesound.org/people/zembacraftworks/sounds/428335) by zembacraftworks |
+| `thud.mp3` | `paper-stack-drop` | [Drop Stack of Paper-whoomp.wav](https://freesound.org/people/DAVESTALKER/sounds/416416) by DAVESTALKER |
+| `splash.mp3` | `water-spill` | [Water_Spill.wav](https://freesound.org/people/Galbenshire/sounds/464577) by Galbenshire |
+| `cup.mp3` | `cup-set-down` | [Cup set Down](https://freesound.org/people/aldenroth2/sounds/272022) by aldenroth2 |
+| `cloth.mp3` | `cloth-rustle` | [heavy cloth rustle.wav](https://freesound.org/people/jacobzeier/sounds/163164) by jacobzeier |

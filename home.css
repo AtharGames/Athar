@@ -431,6 +431,20 @@ a.game-card:is(:hover,.seen) .art-hibr .st{animation:hibrSeal .6s cubic-bezier(.
 @keyframes hibrSeal{0%{transform:scale(2.6) rotate(-26deg); opacity:0;} 45%{transform:scale(2.2) rotate(-22deg); opacity:1;} 82%{transform:scale(.92) rotate(-9deg);} 100%{transform:rotate(-9deg);}}
 @keyframes hibrQuill{50%{transform:rotate(7deg);}}
 @media (prefers-reduced-motion: reduce){ .art-hibr .ql,a.game-card:is(:hover,.seen) .art-hibr .st{animation:none;} }
+/* ---------- خبصة: كرة قولف تتدحرج إلى فم كرتونة على ضفة نهر ---------- */
+.art-khabsa{background:#86D160;}
+.art-khabsa svg{width:100%; height:100%; display:block;}
+.art-khabsa .st{fill:#79C654;} .art-khabsa .bk{fill:#4E9E3D;} .art-khabsa .rv{fill:#5DBBEA;} .art-khabsa .wv{fill:none; stroke:#D9F1FC; stroke-width:2; stroke-linecap:round;}
+.art-khabsa .hl{fill:#2B2118; stroke:#B4E88F; stroke-width:4;} .art-khabsa .pl,.art-khabsa .ey{fill:none; stroke:#2B2118; stroke-width:3; stroke-linecap:round;}
+.art-khabsa .fg{fill:#E8593F; stroke:#2B2118; stroke-width:2.4; stroke-linejoin:round; transform-origin:27px 16px; animation:khabsaFlag 1.6s ease-in-out infinite;}
+.art-khabsa .bd{fill:#D9A566;} .art-khabsa .fp{fill:#EBC48F;} .art-khabsa .bd,.art-khabsa .fp{stroke:#2B2118; stroke-width:2.6; stroke-linejoin:round;} .art-khabsa .tp{fill:#E8593F; opacity:.9;} .art-khabsa .mo{fill:#2B2118;}
+.art-khabsa .ba{fill:#FFF6E3; stroke:#2B2118; stroke-width:2.6;} .art-khabsa .bx{transform-origin:116px 50px;}
+a.game-card:is(:hover,.seen) .art-khabsa .ba{animation:khabsaBall 2.8s cubic-bezier(.3,.1,.4,1) infinite;}
+a.game-card:is(:hover,.seen) .art-khabsa .bx{animation:khabsaBox 2.8s ease-out infinite;}
+@keyframes khabsaFlag{50%{transform:skewY(7deg) scaleX(.9);}}
+@keyframes khabsaBall{0%,12%{transform:none; opacity:1;} 46%{transform:translate(29px,-10px) scale(.86); opacity:1;} 50%,92%{transform:translate(32px,-10px) scale(.7); opacity:0;} 93%{transform:none; opacity:0;} 100%{transform:none; opacity:1;}}
+@keyframes khabsaBox{0%,46%,72%,100%{transform:none;} 52%{transform:scale(1.07,.92);} 60%{transform:scale(.96,1.05);}}
+@media (prefers-reduced-motion: reduce){ .art-khabsa .fg,a.game-card:is(:hover,.seen) .art-khabsa :is(.ba,.bx){animation:none;} }
 /* ---------- خفايا بكين: فانوس يتأرجح وعدسة تتبع الأثر ---------- */
 .art-beijing{background:radial-gradient(circle at 50% 44%, #5A1A1C, #1B0F14 78%);}
 .art-beijing svg{width:100%; height:100%; display:block;}
