@@ -49,8 +49,8 @@
   const planOf = (s) => plan(s.seed + s.k);
 
   /* ---------- الشخصية ---------- */
-  const SPOT = [[-2.6, 2.4], [2.6, 2.4], [-2.6, -2.4], [2.6, -2.4], [0, 4.6], [0, -4.6], [-4.3, 0], [4.3, 0]];
-  const spawn = (s, id) => Core.shuffle(SPOT, Core.rng(s.seed + s.k + 'sp'))[Math.max(0, Core.actOf(s).indexOf(id)) % 8];
+  const SPOT = [[-2.6, 2.4], [2.6, 2.4], [-2.6, -2.4], [2.6, -2.4], [0, 4.6], [0, -4.6], [-4.3, 0], [4.3, 0], [-4.3, 4.6], [4.3, -4.6]];
+  const spawn = (s, id) => Core.shuffle(SPOT, Core.rng(s.seed + s.k + 'sp'))[Math.max(0, Core.actOf(s).indexOf(id)) % 10];
   const inside = (o, m) => { o.x = cl(o.x, -HX + m, HX - m); o.z = cl(o.z, -HZ + m, HZ - m); const sx = o.x < 0 ? -1 : 1, sz = o.z < 0 ? -1 : 1, q = o.x * sx + o.z * sz - (HX + HZ - CH - m / Q2); if (q > 0) { o.x -= sx * q / 2; o.z -= sz * q / 2; } };
   // h الضربات التي أخذها، inv محمي حتى، diz دايخ حتى، out نتيجته
   const body = (x, z, t, hits) => ({ x, z, vx: 0, vz: 0, kx: 0, kz: 0, fx: 0, fz: 1, t, h: (hits || []).slice(), inv: 0, diz: 0, bp: {}, out: null });
@@ -110,7 +110,7 @@
 .bn .say{font-size:clamp(20px,6vw,28px)}.bn .say.mini{font-size:17px}
 body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:38px}@keyframes bn{0%{transform:translateX(-50%) scale(1.3) rotate(5deg)}}</style>`;
   const SUIT = [['#E8593F', '#FFF6E3'], ['#F7C94B', '#FFF6E3'], ['#8F6BD1', '#FFF6E3'], ['#3FA64A', '#F7C94B'], ['#F28A3C', '#FFF6E3'], ['#E86FA0', '#FFF6E3'], ['#2F7FC4', '#F7C94B']];
-  const SEATS = [[-1.5, -11.3], [1.5, -11.3], [-4.4, -11.4], [4.4, -11.4], [0, -13.7], [-3, -13.8], [3, -13.8], [6, -13.6]]; // عوّامات من طار
+  const SEATS = [[-1.5, -11.3], [1.5, -11.3], [-4.4, -11.4], [4.4, -11.4], [0, -13.7], [-3, -13.8], [3, -13.8], [6, -13.6], [-6, -13.6], [0, -16]]; // عوّامات من طار
 
   /* view(host, K, { now(), actors(t, dt) → [{ id, me, name, av, x, z, vx, vz, h ضرباته, inv, diz, out:{o}|null, seat, off }], balls(t) → [{ i, x, z, r, c }], drops(t) → [{ x, z, r, k }], say(ev, a) }) */
   function view(host, K, o) {
@@ -189,7 +189,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
         if (!gone && h.n !== n) { if (h.tag) { S.scene.remove(h.tag); h.tag.material.map.dispose(); h.tag.material.dispose(); } h.tag = a.name || a.me ? add(tag(a.me ? 'أنت' : a.name, n, a.me)) : null; if (h.n > n) { h.sq = 1; } h.n = n; }
         h.sq = Math.max(0, h.sq - dt * 3);
         if (gone) {
-          if (h.u < 0) { h.u = h.age > 3000 ? 99 : 0; h.x0 = a.x; h.z0 = a.z; h.fl = float(); if (h.u < 1) o.say('fly', a); } h.u += dt; const s = SEATS[a.seat % 8], u = Math.min(1, h.u / FLY); h.st.visible = false;
+          if (h.u < 0) { h.u = h.age > 3000 ? 99 : 0; h.x0 = a.x; h.z0 = a.z; h.fl = float(); if (h.u < 1) o.say('fly', a); } h.u += dt; const s = SEATS[a.seat % 10], u = Math.min(1, h.u / FLY); h.st.visible = false;
           if (h.tag && h.tag.visible && !a.me) h.tag.visible = false; const bob = still ? 0 : Math.sin(qs * 2 + a.seat) * .1;
           if (u < 1) { g.position.set(h.x0 + (s[0] - h.x0) * u, Math.sin(u * Math.PI) * 6.2 + (1 - u) * .2, h.z0 + (s[1] - h.z0) * u); g.rotation.set(still ? 0 : -u * 12.4, 0, still ? 0 : u * 3); g.scale.setScalar(SC); g.anim('fall').mood('shock'); if (a.me && h.tag) h.tag.visible = false; }
           else { if (!h.wet) { h.wet = 1; if (h.u < 3) { S.puff(s[0], .3, s[1], ['#F2FDFF', '#A9EBE0', '#55CBD2'], 20, 6.4); ripple(s[0], s[1], 2.4); o.say('splash', Object.assign({}, a, { x: s[0], z: s[1] })); } } const v = Math.min(1, (h.u - FLY) / .35); h.fl.visible = true; h.fl.position.set(s[0], .12 + bob, s[1]); h.fl.scale.setScalar(.3 + v * .7); h.fl.rotation.set(Math.sin(qs * 1.5 + a.seat) * .06, qs * .2, 0); g.position.set(s[0], -.62 + bob + (h.u < 1.9 ? (1 - v) * -1.2 : 0), s[1]); g.rotation.set(0, Math.sin(qs * .7 + a.seat) * .3, 0); g.scale.setScalar(SC); g.anim(h.u < 4 ? 'idle' : 'wave').mood(h.u < 4 ? 'dizzy' : L.length > left && h.u % 6 < 3 ? 'happy' : 'idle'); if (h.tag) { h.tag.visible = !!a.me; h.tag.position.set(s[0], 2.5, s[1]); } }
