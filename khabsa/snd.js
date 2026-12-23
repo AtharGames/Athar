@@ -3,7 +3,7 @@ window.Snd = (() => {
   'use strict';
   const base = new URL('sounds/', document.currentScript.src).href, buf = {}, raw = {};
   let ctx = null, on = true; try { on = localStorage.getItem('khabsa-mute') !== '1'; } catch { /* تجاهل */ }
-  ['lid', 'tap1', 'tap2', 'tape', 'thud', 'stamp', 'slide', 'page', 'snip', 'card', 'stick', 'win', 'splash', 'cup', 'cloth', 'wings', 'sheep', 'hen'].forEach((n) => {
+  ['lid', 'tap1', 'tap2', 'tape', 'thud', 'stamp', 'slide', 'page', 'snip', 'card', 'stick', 'win', 'splash', 'cup', 'cloth', 'wings', 'sheep', 'hen', 'swing', 'clash', 'block', 'hit', 'arrow', 'stuck', 'wind'].forEach((n) => {
     fetch(base + n + '.mp3').then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => { raw[n] = b; if (ctx) dec(n); }).catch(() => {});
   });
   const dec = (n) => { if (raw[n] && !buf[n]) ctx.decodeAudioData(raw[n].slice(0), (b) => { buf[n] = b; }, () => {}); };
