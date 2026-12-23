@@ -219,10 +219,10 @@
   /* ---------- اللعب ---------- */
   const SAY = { stick: ['انلصقت!', 'صرت ملصق!', 'توصيلة مجانية!', 'سلّم على القطار!'], win: ['آخر واحد ناجي!', 'كفووو!', 'ياااسلام!'] };
   const plays = (c) => !!c.me && Core.actOf(c.s).includes(c.me);
-  let cur = null, pad = null, un = null, gen = 0;
+  let cur = null, pad = null, un = null, gen = 0, mis = null; const bots = {}; // mis: «ارجع شاغب» (mischief.js)
   const UI = {
     get cur() { return cur; }, waves,
-    stop() { gen++; if (cur) cur.stop(); cur = null; if (pad) pad.stop(); pad = null; if (un) un(); un = null; UI.sync = null; UI.me = null; UI.G = null; },
+    stop() { gen++; if (mis) mis.stop(); mis = null; if (cur) cur.stop(); cur = null; if (pad) pad.stop(); pad = null; if (un) un(); un = null; UI.sync = null; UI.me = null; UI.G = null; },
     html: (c) => `<div id="fld"><div class="field" style="background:#E3AF72"></div></div>${plays(c) ? '<div class="under tr"><span id="trh">اسحب واركض، والزر يدفع</span><b id="trw"></b></div>' : c.tv ? '' : '<p class="c">تفرّج عليهم، ودورك الجولة الجاية</p>'}`,
     play(c, el) { size(Core.actOf(c.s).length);
       const my = ++gen, G = round(c), mine = plays(c), box = el.querySelector('#fld'), Tr = Live.track(), now = () => c.now() - c.s.t0, ids = () => G.ids.filter((i) => c.p[i]), act = G.act;
@@ -261,10 +261,11 @@
             if (!B.out) { step(B, G, t, pad || { x: 0, y: 0 }, live(), ev); over(t); if (!B.out) send(c, c.me, B); }
             else if (!B.out.o) { const w = TW[B.out.n]; if (t < w.T + 2000) { const i = pad || { x: 0, y: 0 }, b = B.out; B.out = null; step(B, G, t, i, [], () => {}); B.out = b; } } // يهرب عبثًا قدّام القطار
             if (UI.btn) { UI.btn.show(!B.out); UI.btn.cool((B.cd - B.t) / 1000); } const a = L.find((q) => q.me); if (a) Object.assign(a, { x: B.x, z: B.z, vx: B.out && B.out.o ? 0 : B.vx, vz: B.out && B.out.o ? 0 : B.vz, h: B.h, out: B.out });
-            const k = TW.filter((q) => q.t0 <= t).length, x = `القطار ${Math.max(1, k)} من ${WN}`; if (x !== wn) { wn = x; const e = el.querySelector('#trw'); if (e) e.textContent = x; }
+            if (mis && mis.on && pad) { pad.stop(); pad = null; } const k = TW.filter((q) => q.t0 <= t).length, x = `القطار ${Math.max(1, k)} من ${WN}`; if (x !== wn) { wn = x; const e = el.querySelector('#trw'); if (e) e.textContent = x; }
           }
-          return L;
+          if (mis) mis.tick(t, L); return L;
         } });
+        mis = Mischief.play(c, { K, S: cur.S, F: cur.F, under: el.querySelector('.under'), y: .24, r: 1.35, seat: (i) => cur && cur.H[i] && cur.H[i].g.position, keep: (x, z) => [cl(x, -XB, XB), cl(z, -ZE, ZE)], push(i, x, z) { const b = i === c.me ? B : bots[i]; if (b) { b.kx += x * 5; b.kz += z * 5; if (cur) cur.bump(i); } }, pop: (...a) => cur && cur.pop(...a) });
         hint();
         if (B && !B.out) {
           const F = cur.F; pad = Live.pad(F);
@@ -281,7 +282,7 @@
     // الآلي: يتأخر كإنسان، يختار أخضر قريبًا فيه مكان، وإن امتلأ دفع أو غيّر. ويحكم القائد معه على من غاب
     bot(c, id, m, late) { size(Core.actOf(c.s).length);
       if (m.f) return; const t = c.now() - c.s.t0; if (t <= 0) return; const G = m.G || (m.G = round(c)), act = G.act, fin = (f) => { m.f = 1; c.put(id, 'f', f); };
-      if (!m.B) { m.B = from(c, id, G); m.sk = .78 + Math.random() * .17; m.pv = {}; } const B = m.B; ghosts(c, G, t);
+      if (!m.B) { m.B = from(c, id, G); m.sk = .78 + Math.random() * .17; m.pv = {}; } const B = bots[id] = m.B; ghosts(c, G, t);
       const w = TW.find((q) => t >= q.t0 && t < q.T), cp = w && G.caps(w.i), here = G.ids.filter((i) => i !== id && c.p[i] && !act(i).f), men = here.some((i) => !c.p[i].b && c.p[i].on), Q = (k) => queue(G.list(w.i, id, B), k), room = (k) => cp[k] - Q(k).filter((a) => a.id !== id).length;
       const aim = (k) => { m.k = k; m.to = [NX(k) * (3.3 + Math.random() * 1.2), NR(k) + (Math.random() - .5) * 1.8]; }, gr = () => Object.keys(cp).map(Number).sort((a, b) => Math.hypot(NX(a) * 3 - B.x, NR(a) - B.z) - Math.hypot(NX(b) * 3 - B.x, NR(b) - B.z));
       if (w && m.w !== w.i) { m.w = w.i; m.to = null; const lazy = Math.random() < .05 + .03 * w.i || (!men && here.length && Math.random() < .4); m.at = t + 380 + Math.random() * 650 + (lazy ? CD[w.i] * .5 : 0); m.next = 0; }
@@ -291,6 +292,7 @@
       const near = here.map((i) => { const q = act(i).m, s = q ? [q.x, q.y] : spawn(c.s, i); return { id: i, x: s[0], z: s[1], d: q && q.d, a: q && q.a, ox: q && q.ox, oy: q && q.oy }; });
       if (m.hitAt) { m.hitAt = 0; const v = near.filter((o) => Math.hypot(o.x - B.x, o.z - B.z) < 2.8 && Math.abs(o.x) > XW).sort((a, b) => !!c.p[a.id].b < !!c.p[b.id].b ? 1 : -1)[0]; if (v && Math.random() < (c.p[v.id].b ? .75 : .45)) push(B, [v]); }
       let inp = { x: 0, y: 0 }; if (m.to && w) { let [x, z] = m.to; if (!B.h && Math.abs(B.z - NR(m.k)) > .9) x = NX(m.k) * 1.2; if (B.h && B.h - 1 !== m.k) { x = 0; z = NR(B.h - 1); } const dx = x - B.x, dz = z - B.z, l = Math.hypot(dx, dz); if (l > .35) inp = { x: dx / l, y: dz / l, k: Math.min(m.sk, l / (SP * .2)) }; }
+      const dg = mis && !(w && w.T - t < 1000) && mis.dodge(id); if (dg) inp = { x: dg.x, y: dg.y, k: m.sk };
       step(B, G, t, inp, near, (e, a) => { if (e === 'lock' && !(act(id).s && act(id).s[a.i])) c.put(id, 's/' + a.i, { h: B.h, e: B.e }); if (e === 'shoved') m.next = t + 250; });
       const v = judge(B, G, id, t); if (v && v !== 'safe') return fin(v); if (B.judged === WN - 1 && t >= TW[WN - 1].T + JUDGE) return fin(crown(B, t)); if (t > TW[0].t0 && B.judged >= B.w && alone(c, G, id, m, t)) return fin(crown(B, t)); if (late) return fin(crown(B, t));
       send(c, id, B);
@@ -299,7 +301,7 @@
       const S = c.s.res, o = S.ord.split(',').filter((i) => c.p[i]), top = o[0], pos = o.indexOf(c.me), in_ = pos >= 0, h = Core.rng(c.s.k + 'v')(), pk = (a) => a[Math.floor(h * a.length)], f = (i) => (c.a && c.a[i] && c.a[i].f) || null, stood = (i) => !!(f(i) && f(i).o), any = stood(top);
       const t = in_ && pos === 0 ? (any ? pk(['القطار ما لحقك!', 'كفو يا معلّم!', 'أسرع من القطار!']) : 'كلكم انلصقتوا!') : in_ && !stood(c.me) ? pk(['توصيلة مجانية!', 'أفا! صرت ملصق', 'القطار يسلّم عليك']) : any ? `${c.nm(top)} ما انلصق!` : 'كلهم انلصقوا!';
       const lose = o.length > 2 ? o[o.length - 1] : null, say = (i) => (stood(i) ? (S.n[i] ? `نجا من ${waves(S.n[i])}` : 'آخر واحد ناجي') : S.n[i] ? `نجا من ${waves(S.n[i])} ثم انلصق` : 'انلصق بأول قطار');
-      return `<h1>${t}</h1><div class="res" style="--n:${o.length}">${o.map((i, n) => `<div class="line in1 ${i === c.me ? 'me' : ''}" style="animation-delay:${.25 + (o.length - 1 - n) * .28}s"><div class="${i === lose ? 'boxed' : n === 0 ? 'fly' : ''}">${Cast.svg(c.p[i].av, stood(i) || n === 0 ? 'happy' : S.ok[i] ? 'wink' : 'dizzy', i !== lose)}${i === lose ? '<i></i>' : ''}</div><span class="nm">${c.nm(i)}<small>${say(i)}</small></span>${S.done ? `<span class="pt">+${S.gain[i] || 0}</span>` : ''}</div>`).join('')}</div>`;
+      return `<h1>${t}</h1><div class="res" style="--n:${o.length}">${o.map((i, n) => `<div class="line in1 ${i === c.me ? 'me' : ''}" style="animation-delay:${.25 + (o.length - 1 - n) * .28}s"><div class="${i === lose ? 'boxed' : n === 0 ? 'fly' : ''}">${Cast.svg(c.p[i].av, stood(i) || n === 0 ? 'happy' : S.ok[i] ? 'wink' : 'dizzy', i !== lose)}${i === lose ? '<i></i>' : ''}</div><span class="nm">${c.nm(i)}<small>${say(i)}${Mischief.tag(c, i)}</small></span>${S.done ? `<span class="pt">+${S.gain[i] || 0}</span>` : ''}</div>`).join('')}</div>`;
     }
   };
   // من غاب (انقطع أو أخفى الصفحة): القائد يكتب حاله من آخر موضع له، حتى لا تتعطل الموجة التالية
@@ -336,7 +338,7 @@
   Core.reg({
     id: 'train', name: 'القطار جاي', time: 39000, ui: UI, demo, rank, STEPS,
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f && !x.f.o ? '×' : ''),
-    RULES: ['تخضرّ تجاويف في الصخر، ادخل واحدًا منها قبل يوصل القطار', 'كل تجويف أماكنه معدودة وهي للأسبق، والدوائر فوقه تبيّن الفاضي', 'زر «ادفع» يدفع غيرك وتطلّعه من مكانه', 'اللي يبقى على السكة ينلصق بالقطار ويطلع، والأول آخر من ينجو'],
+    RULES: ['تخضرّ تجاويف في الصخر، ادخل واحدًا منها قبل يوصل القطار', 'كل تجويف أماكنه معدودة وهي للأسبق، والدوائر فوقه تبيّن الفاضي', 'زر «ادفع» يدفع غيرك وتطلّعه من مكانه', 'اللي يبقى على السكة ينلصق بالقطار ويطلع، والأول آخر من ينجو', Mischief.RULE], mis: true,
     T: { TW, CD, WN, caps, seats, orders, queue, spawn, body, from, step, push, judge, round, crown, far, ZC, XW, SP, NX, NR } // للاختبار
   });
 })();
