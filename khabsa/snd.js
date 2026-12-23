@@ -1,4 +1,4 @@
-/* خبصة | الأصوات: مؤثرات كرتون وورق وماء فقط، بلا موسيقى ولا آلات. المصادر في sounds/MANIFEST.md */
+/* خبصة | الأصوات: مؤثرات كرتون وورق وماء وسيوف، بلا موسيقى ولا آلات. المصادر في sounds/MANIFEST.md */
 window.Snd = (() => {
   'use strict';
   const base = new URL('sounds/', document.currentScript.src).href, buf = {}, raw = {};

@@ -17,7 +17,7 @@
   const BOW = 18, SNIPE = 28, FAR = 11, FLY = 25, RANGE = 23, QUIV = 5, LOAD = 2100, NOCK = 520; // السهم: ضرره، وضرر البعيد، والسرعة والمدى والجعبة
   const STAM = 100, DRAIN = 20, REST = 34, TAKE = 24, BROKE = 1700; // الترس: طاقته وتنقص وهو مرفوع ومع كل صدّة
   const R0 = 19, R1 = 7, S0 = TIME - 30000, S1 = TIME - 8000, BURN = 6, TICK = 700; // العاصفة
-  const EASY = .72;                                            // ضرر الآلي أخف من ضرر اللاعب
+  const EASY = .56;                                            // ضرر الآلي أخف من ضرر اللاعب
   const WAT = 7000, HEAL = 40;                                 // قربة ماء كل 7 ثوانٍ ترجّع 40
   const time = () => TIME, still = matchMedia ? matchMedia('(prefers-reduced-motion: reduce)').matches : false;
   const ring = (t) => R0 + (R1 - R0) * cl((t - S0) / (S1 - S0), 0, 1);
