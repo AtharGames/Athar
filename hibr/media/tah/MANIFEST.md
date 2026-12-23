@@ -94,4 +94,18 @@
 | `palm` | https://openclipart.org/detail/190977 |
 | `earOnly` | https://openclipart.org/detail/204863 |
 | `bricks` | https://openclipart.org/detail/283943 |
-| `cityLight`، `days`، `din`، `flagsGrid`، `thinkQ`، `youth`، `doorWind`، `doorClose`، `eyeSwap`، `salah`، `me`، `chargerWalk`، `chairWalk`، `mud`، `crack`، `bellyAt`، `red`، `pie4`، `pie3`، `lentils`، `dallah`، `mile`، `birdHand`، `birdsTree`، `clapNo`، `handOne`، `handWater`، `handFire`، `windNo`، `twoBirds`، `camelFall`، `knives`، `knights`، `emptyBox`، `feet` | مشاهد مركّبة ورسم لأثَر |
+| `scorpion` | https://openclipart.org/detail/23566 |
+| `bag` | https://openclipart.org/detail/153679 |
+| `onion` | https://openclipart.org/detail/277245 |
+| `eagle` | https://openclipart.org/detail/305693 |
+| `lettuce` | https://openclipart.org/detail/263965 |
+| `feather` | https://openclipart.org/detail/19063 |
+| `anvil` | https://openclipart.org/detail/8389 |
+| `dough` | https://openclipart.org/detail/164929 |
+| `cry` | https://openclipart.org/detail/22396 |
+| `log` | https://openclipart.org/detail/248813 |
+| `anchor` | https://openclipart.org/detail/117847 |
+| `fist` | https://openclipart.org/detail/295894 |
+| `salt` | https://openclipart.org/detail/244723 |
+| `dog` | https://openclipart.org/detail/9235 |
+| `cityLight`، `days`، `din`، `flagsGrid`، `thinkQ`، `youth`، `doorWind`، `doorClose`، `eyeSwap`، `salah`، `me`، `chargerWalk`، `chairWalk`، `mud`، `crack`، `bellyAt`، `red`، `blue`، `hill`، `shine`، `whiteShark`، `blackDay`، `poem`، `cat7`، `twins`، `complain`، `catGone`، `mousePlay`، `pitFall`، `wood`، `bombPic`، `between`، `pie4`، `pie3`، `lentils`، `dallah`، `mile`، `birdHand`، `birdsTree`، `clapNo`، `handOne`، `handWater`، `handFire`، `windNo`، `twoBirds`، `camelFall`، `knives`، `knights`، `emptyBox`، `feet` | مشاهد مركّبة ورسم لأثَر |

@@ -238,6 +238,7 @@
     if (x) G.used.push(x.q);
     return x ? { q: x.q, o: x.opts, k: x.correct, a: x.answer, cite: x.cite || '' } : null;
   }
+  const optsOn = (cell) => G.opts && !(cell.l === 2 && cell.q && cell.q.t === 'mix');   // الصعب من «تحدي الصور» يبدأ بلا خيارات، ويكشفها زر «اعرض الخيارات»
   function openCell(i, el) {
     const cell = G.cells[i], t = T(), r = el ? el.getBoundingClientRect() : null, own = G.src === 'bank' && KD.info(G.cats[cell.c].id);
     if (own && !KD.loaded(own.id)) { KD.need([own.id]); toast('الأسئلة قاعدة توصل… جرّبوا بعد ثانية'); return; }
@@ -247,7 +248,7 @@
     if (!cell.q) cell.q = drawQ(cell);          // قبل اللقطة: السؤال يثبت على خانته حتى لو تراجع المقدّم
     snap();
     const dbl = !!G.arm; if (dbl) { t.help.dbl = 0; G.arm = false; }
-    G.cur = { i, team: G.turn, dbl, two: false, twoN: 0, sec: false, wrong: [], seen: false, opts: G.opts, left: G.time, res: null };
+    G.cur = { i, team: G.turn, dbl, two: false, twoN: 0, sec: false, wrong: [], seen: false, opts: optsOn(cell), left: G.time, res: null };
     G.phase = 'q'; save();
     FX.play('drop1', 0.9, 0.92 + Math.random() * 0.16);
     renderQ(true, r); begin();
@@ -454,7 +455,7 @@
     else if (a === 'pause') { FX.play('drop2', 0.4, 1.2); clock(!running); save(); }
     else if (a === 'opts') { snap(); G.cur.opts = true; save(); renderQ(); }
     else if (a === 'seen') { snap(); clearTimeout(lookT); G.cur.prep = ''; G.cur.look = false; G.cur.seen = true; clock(false); save(); renderQ(); }
-    else if (a === 'swap') { const c = G.cells[G.cur.i], q = drawQ(c); if (!q) { toast('ما بقي سؤال ثاني بهذا المستوى'); return; } snap(); KD.stop(); c.q = q; G.cur.wrong = []; G.cur.seen = false; G.cur.left = limit(); save(); renderQ(); if (G.phase === 'q') begin(); else { G.cur.prep = ''; clock(true); } }
+    else if (a === 'swap') { const c = G.cells[G.cur.i], q = drawQ(c); if (!q) { toast('ما بقي سؤال ثاني بهذا المستوى'); return; } snap(); KD.stop(); c.q = q; G.cur.wrong = []; G.cur.seen = false; if (G.opts) G.cur.opts = optsOn(c); G.cur.left = limit(); save(); renderQ(); if (G.phase === 'q') begin(); else { G.cur.prep = ''; clock(true); } }
     else if (a === 'next') nextTurn();
     else if (a === 'undo') undo();
   });

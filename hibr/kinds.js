@@ -97,7 +97,13 @@ window.HibrKinds = (() => {
     if (q.t === 'rebus') return `<div class="q-rebus">${q.m.split('+').map((x) => `<span>${IMG(`../assets/art/${x}.webp`)}</span>`).join('<b aria-hidden="true">+</b>')}</div>`;
     if (q.t === 'mix') {   // تحدي الصور: صور وحروف بينها «+»، وعند الجواب يظهر نطق كل قطعة
       const w = q.a.split(' ').length, n = w > 1 ? (w === 2 ? 'كلمتين' : w > 10 ? `${ar(w)} كلمة` : `${ar(w)} كلمات`) : `${ar(q.a.length)} حروف`;
-      return `<div class="q-mix n${q.m.length}">${q.m.map((z, i) => `${i && !q.ph ? '<b class="pl" aria-hidden="true">+</b>' : ''}<span class="${z[0] ? 'im' : 'lt'}" style="--i:${i};--n:${Math.max(1, z[1].replace('ـ', '').length)}">${z[0] ? IMG(`${z[0]}.webp`) : `<b>${esc(z[1])}</b>`}${open ? `<small>${esc(z[0] ? z[1] : z[2] || '')}</small>` : ''}</span>`).join('')}</div>${open ? '' : `<p class="mix-h"><span>${esc(q.h)}</span><span>${n}</span></p>`}`;
+      const K = q.m.map((z) => z[3] || {}), rule = [[K.some((k) => k.r), '⟲ المقلوبة تُقرأ بالعكس'], [K.some((k) => k.x), '✕ الحرف المشطوب يُحذف'], [K.some((k) => k.e), 'EN اسمها بالإنجليزي']].filter((r) => r[0]);
+      const tell = (z, k) => {   // نطق القطعة بعد الجواب: المحذوف مشطوب، والمقلوب بعد السهم
+        const t = z[0] ? z[1] : z[2] || '', w = !k.x ? esc(t) : `${esc(t.slice(0, k.s))}<s>${esc(k.x)}</s>${esc(t.slice(k.s + 1))}`;
+        return `${k.e ? `<i dir="ltr">${k.e}</i> ` : ''}${w}${k.r ? ` ← ${esc(k.v)}` : ''}`;
+      };
+      const pic = (z, k) => `<span class="pc ${k.r ? 'fl' : ''}">${z[0] ? IMG(`${z[0]}.webp`) : `<b>${esc(z[1])}</b>`}${k.r ? '<em class="bd">⟲</em>' : ''}${k.e ? '<em class="bd en">EN</em>' : ''}${k.x ? `<em class="cx">${esc(k.x === 'ه' ? 'هـ' : k.x)}</em>` : ''}</span>`;
+      return `<div class="q-mix n${q.m.length}">${q.m.map((z, i) => `${i && !q.ph ? '<b class="pl" aria-hidden="true">+</b>' : ''}<span class="${z[0] ? 'im' : 'lt'}${q.ph && !z[0] && z[1].length < 2 ? ' sg' : ''}" style="--i:${i};--n:${Math.max(1, z[1].replace('ـ', '').length)}">${pic(z, K[i])}${open ? `<small>${tell(z, K[i])}</small>` : ''}</span>`).join('')}</div>${open ? '' : `<p class="mix-h">${q.h ? `<span>${esc(q.h)}</span>` : ''}<span>${n}</span>${rule.map((r) => `<span class="ru">${r[1]}</span>`).join('')}</p>`}`;
     }
     if (q.t === 'let') return `<div class="q-let">${esc(q.l === 'ه' ? 'هـ' : q.l === 'ا' ? 'أ' : q.l)}</div>`;
     if (['snd', 'rev', 'qari'].includes(q.t)) return `<div class="q-aud">${playBtn('play', on() ? (C.heard ? 'اسمعوها مرة ثانية' : 'شغّل الصوت') : 'الصوت مكتوم… شغّله واسمعوا')}${open && q.t === 'rev' ? playBtn('fwd', 'اسمعوها صح') : ''}</div>`;

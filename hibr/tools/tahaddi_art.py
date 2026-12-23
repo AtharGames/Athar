@@ -95,7 +95,21 @@ jump|235899|s
 city|96361|t
 palm|190977|s
 earOnly|204863|s
-bricks|283943|t'''
+bricks|283943|t
+scorpion|23566|s
+bag|153679|s
+onion|277245|s
+eagle|305693|s
+lettuce|263965|s
+feather|19063|s
+anvil|8389|s
+dough|164929|s
+cry|22396|s
+log|248813|s
+anchor|117847|s
+fist|295894|s
+salt|244723|s
+dog|9235|s'''
 def get(u): return subprocess.run(['curl', '-s', '-L', '-m', '40', u], capture_output=True).stdout
 def sticker(a, S=360, pad=22):
     al = a[..., 3]; ys, xs = np.where(al > 90); a = a[ys.min():ys.max()+1, xs.min():xs.max()+1]; h, w = a.shape[:2]; k = (S-2*pad)/max(h, w)
@@ -157,6 +171,21 @@ C = {   # المشاهد المركّبة: (العرض، الارتفاع، ال
  'crack': (420, 420, lambda: im('bricks', 10, 60, 400)+sv('<path d="M196 62L228 122 190 168 246 214 204 262 238 300 214 352 226 356 262 296 230 262 276 212 222 166 254 122 228 62Z" fill="#1A0E07" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round"/><path d="M246 214L306 236 330 226M190 168L140 176 118 160" fill="none" stroke="#1A0E07" stroke-width="8" stroke-linecap="round"/>')),
  'bellyAt': (420, 420, lambda: im('belly', 0, 10, 400)+sv('<path d="M400 370H292M326 334L286 370 326 406" fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><path d="M400 370H292M326 334L286 370 326 406" fill="none" stroke="#E5322D" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>')),
  'red': (420, 420, lambda: sv('<path d="M210 40Q330 26 366 130 412 230 330 318 246 402 150 356 40 318 44 206 60 70 210 40Z" fill="#fff"/><path d="M210 62Q318 48 346 138 388 230 314 304 240 380 158 338 62 304 66 208 80 88 210 62Z" fill="#E01F26"/>')),
+ 'blue': (420, 420, lambda: sv('<path d="M210 40Q330 26 366 130 412 230 330 318 246 402 150 356 40 318 44 206 60 70 210 40Z" fill="#fff"/><path d="M210 62Q318 48 346 138 388 230 314 304 240 380 158 338 62 304 66 208 80 88 210 62Z" fill="#1E6FE0"/>')),
+ 'hill': (420, 420, lambda: sv('<path d="M14 330Q60 316 104 226 150 122 214 122 280 122 322 226 362 316 406 330 410 366 380 370H40Q10 366 14 330Z" fill="#fff" stroke="#fff" stroke-width="24" stroke-linejoin="round"/><path d="M14 330Q60 316 104 226 150 122 214 122 280 122 322 226 362 316 406 330 410 366 380 370H40Q10 366 14 330Z" fill="#7CC243" stroke="#2F6B1B" stroke-width="7" stroke-linejoin="round"/><path d="M118 236Q160 150 214 146 176 190 170 268 160 330 96 350 44 352 34 344 86 326 118 236Z" fill="#A4DB62"/><path d="M250 214l10-18 8 20M290 296l10-18 8 20M210 316l10-18 8 20M196 214l10-18 8 20" fill="none" stroke="#2F6B1B" stroke-width="6" stroke-linecap="round"/>')),
+ 'shine': (420, 420, lambda: sv(''.join(f'<path transform="translate({x} {y}) scale({k})" d="M0-100Q12-12 100 0 12 12 0 100-12 12-100 0-12-12 0-100Z" fill="#FFF3B0" stroke="#fff" stroke-width="{10/k:.0f}" paint-order="stroke"/>' for x, y, k in ((190, 220, 1.6), (340, 100, .75), (330, 330, .55), (70, 80, .5))))),
+ 'whiteShark': (420, 420, lambda: sv('<rect x="10" y="40" width="400" height="340" rx="34" fill="#fff" stroke="#C9D3D8" stroke-width="8"/>')+im('shark', 40, 40, 340)),
+ 'blackDay': (420, 420, lambda: sv('<rect x="30" y="50" width="360" height="350" rx="30" fill="#fff"/><rect x="44" y="64" width="332" height="322" rx="22" fill="#0B0B0D"/><rect x="44" y="64" width="332" height="78" rx="22" fill="#2B2B30"/><g stroke="#fff" stroke-width="16" stroke-linecap="round"><path d="M126 30V84M294 30V84"/></g>')+tx('يوم', 44, 150, 150, '#fff', 'width:332px;text-align:center')),
+ 'poem': (420, 420, lambda: im('scroll', 50, 0, 310)+sv(''.join(f'<path d="M{a} {y}H{b}" stroke="#4A3320" stroke-width="9" stroke-linecap="round"/>' for y in (116, 152, 188, 224) for a, b in ((138, 194), (214, 270))))+im('feather', 230, 190, 180)),
+ 'cat7': (420, 420, lambda: im('cat', 90, 100, 240)+''.join(im('heart', x, y, 104) for x, y in ((158, -6), (40, 40), (276, 40), (-6, 150), (322, 150), (24, 268), (292, 268)))),
+ 'twins': (420, 420, lambda: im('person', 0, 90, 230)+im('person', 190, 90, 230)),
+ 'complain': (420, 420, lambda: im('cry', 30, 150, 260)+im('bubble', 190, 0, 230)+tx('!!', 234, 26, 90, '#B8322A', 'width:140px;text-align:center')),
+ 'catGone': (420, 420, lambda: im('cat', 80, 10, 260)+ban(70, 60, 280)),
+ 'mousePlay': (420, 420, lambda: im('mouse', 0, 30, 300)+im('football', 230, 210, 180)),
+ 'pitFall': (420, 420, lambda: im('person', 110, 0, 210, 196)+sv('<ellipse cx="210" cy="300" rx="200" ry="82" fill="#fff"/><ellipse cx="210" cy="300" rx="188" ry="70" fill="#7A4A22"/><ellipse cx="210" cy="306" rx="150" ry="50" fill="#120A05"/>')+f'<div style="left:0;top:0;width:420px;height:306px;overflow:hidden">{im("person", 110, 60, 210, 196).replace("<img ", "<img class=q ")}</div>'),
+ 'wood': (420, 420, lambda: im('log', 30, 60, 300, -8)+im('log', 110, 130, 300, 6)+im('log', 20, 210, 320, -4)),
+ 'bombPic': (420, 420, lambda: f'<img src="data:image/svg+xml;base64,{base64.b64encode((ART/"bomb.svg").read_bytes()).decode()}" style="left:30px;top:30px;width:360px">'),
+ 'between': (420, 420, lambda: im('hammer', 120, -20, 190, 20)+im('person', 140, 130, 150)+im('anvil', 80, 240, 260)),
  'pie4': (420, 420, lambda: pie(4)), 'pie3': (420, 420, lambda: pie(3)), 'lentils': (420, 420, lentils), 'dallah': (420, 420, dallah),
  'mile': (420, 420, lambda: sv('<rect x="196" y="230" width="28" height="180" rx="8" fill="#8B949B" stroke="#fff" stroke-width="10" paint-order="stroke"/><rect x="24" y="60" width="372" height="200" rx="28" fill="#1569B8" stroke="#fff" stroke-width="16"/>')+tx('1 MILE', 24, 96, 88, '#fff', 'width:372px;text-align:center;direction:ltr')),
  'birdHand': (420, 420, lambda: im('palm', 60, 130, 290)+im('bird', 90, 0, 240)),
@@ -178,7 +207,7 @@ async def scenes():
     async with async_playwright() as p:
         px = os.environ.get('HTTPS_PROXY'); b = await p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox'], **({'proxy': {'server': px}} if px else {})); g = await b.new_page(viewport={'width': 520, 'height': 520}, ignore_https_errors=True)
         for n, (w, h, f) in C.items():
-            await g.set_content(f'<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@700&display=block" rel="stylesheet"><style>*{{margin:0}}body{{background:transparent;direction:rtl}}#b{{position:absolute;left:40px;top:40px;width:{w}px;height:{h}px;direction:rtl}}#b>*{{position:absolute}}b{{font-family:"IBM Plex Sans Arabic";font-weight:700;line-height:1.5;white-space:nowrap}}</style><div id="b">{f()}</div>', wait_until='networkidle'); await g.evaluate('document.fonts.ready')
+            await g.set_content(f'<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@700&display=block" rel="stylesheet"><style>*{{margin:0}}body{{background:transparent;direction:rtl}}#b{{position:absolute;left:40px;top:40px;width:{w}px;height:{h}px;direction:rtl}}#b>*,.q{{position:absolute}}b{{font-family:"IBM Plex Sans Arabic";font-weight:700;line-height:1.5;white-space:nowrap}}</style><div id="b">{f()}</div>', wait_until='networkidle'); await g.evaluate('document.fonts.ready')
             a = Image.open(io.BytesIO(await g.screenshot(omit_background=True))).convert('RGBA'); a = a.crop(a.getchannel('A').point(lambda v: 255 if v > 12 else 0).getbbox()); a.thumbnail((400, 400), Image.LANCZOS); a.save(OUT/f'{n}.webp', quality=86, method=6)
         await b.close()
 if __name__ == '__main__':
