@@ -68,6 +68,12 @@
         <p class="muted tiny">ما عجبك اللون؟ اضغطه</p>
       </div>
 
+      <div class="card hostf">
+        <div class="card-head"><h2>ملف المقدّم</h2></div>
+        <p>فيه أجوبة كل سؤال برقمه. افتحه على جوالك، ولا تعرضه على الشاشة.</p>
+        <a class="btn" href="host.pdf" download="ملف المقدم - صدى.pdf" id="hostBtn">حمّل ملف الأجوبة</a>
+      </div>
+
       <div class="card">
         <button class="switch" id="rareBtn" role="switch" aria-checked="false">
           <span><b>الصوت النادر</b><small>من يكشف أقل إجابة على اللوحة يمحو خطأً واحدًا عن فريقه</small></span><i aria-hidden="true"></i>
@@ -77,6 +83,7 @@
       <div class="card">
         <details class="rules"><summary><h2>القواعد كاملة</h2><i class="chev" aria-hidden="true"></i></summary>
           <ol class="steps">
+            <li><span><b>المقدّم:</b> يفتح ملف الأجوبة على رقم السؤال. الجواب الصحيح يضغط لوحه بالرقم نفسه، وغيره يضغط «غلط».</span></li>
             <li><span><b>المواجهة:</b> لاعب من كل فريق، والأسرع يجيب. إن ما قال الجواب الأول فللخصم فرصة، وصاحب الجواب الأعلى يختار: نلعب أو نمرّر.</span></li>
             <li><span><b>اللعب:</b> الفريق يجيب بالدور، ولكل لاعب ١٠ ثوانٍ. ثلاثة أحجار تنقل الفرصة للخصم.</span></li>
             <li><span><b>السرقة:</b> جواب واحد بعد تشاور ١٥ ثانية. إن أصاب أخذ نقاط الجولة، وإلا بقيت للفريق الأول.</span></li>
@@ -99,7 +106,7 @@
         <h2 class="q" id="q"></h2>
       </div>
       <div class="team" data-t="0" id="team0"></div>
-      <div class="peak" id="peak"><div class="rock" id="rock"></div><div class="rows" id="board" role="list" aria-label="ألواح الإجابات"></div></div>
+      <div class="peak" id="peak"><div class="rock" id="rock"></div><div class="rows" id="board" role="group" aria-label="ألواح الإجابات"></div></div>
       <div class="team" data-t="1" id="team1"></div>
       <div class="dock" id="dock">
         <p class="speech" id="speech" aria-live="polite"></p>
@@ -139,7 +146,6 @@
 <script src="scene.js" defer></script>
 <script src="sound.js" defer></script>
 <script src="core.js" defer></script>
-<script src="match.js" defer></script>
 <script src="questions.js" defer></script>
 <script src="answers.js" defer></script>
 <script src="app.js" defer></script>

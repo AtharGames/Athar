@@ -1,11 +1,12 @@
 /* =========================================================
    صدى | الوضع البسيط: جهاز واحد بلا غرف
-   المقدّم يكتب ما قاله اللاعب، واللعبة تطابقه. الإجابات المخفية لا تُكتب في الصفحة أبدًا قبل كشفها.
+   المقدّم معه ملف الأجوبة (host.pdf) برقم السؤال: الجواب الصحيح يضغط لوحه، وغيره «غلط».
+   الإجابات المخفية لا تُكتب في الصفحة أبدًا قبل كشفها.
    القواعد في core.js، والمطابقة في match.js، والحركة في scene.js. النتيجة تُحفظ قبل بدء الحركة.
    ========================================================= */
 (() => {
   'use strict';
-  const C = window.SadaCore, M = window.SadaMatch, X = window.SadaScene, Z = window.SadaSound, S = window.AtharSound, BANK = window.SADA_BANK;
+  const C = window.SadaCore, X = window.SadaScene, Z = window.SadaSound, S = window.AtharSound, BANK = window.SADA_BANK;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const ar = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -26,11 +27,9 @@
     faceB: ['فرصتكم يا {ف}… عطونا أعلى منه', '{ف}، الكلمة لكم'],
     choose: ['{ف} خذوا المواجهة! نلعب ولا نمرّر؟', 'كفو يا {ف}! القرار عندكم'],
     play: ['دور {ل}… السؤال عليك، ركّز', '{ل}، نادِ بجوابك', 'يله {ل}!'],
-    wait: ['«{ق}»… نسمع الجبل'],
     hit: ['كفو يا {ف}!', 'يا سلام عليكم يا {ف}!', 'ضربة معلّم يا {ف}!', 'ما شاء الله عليكم يا {ف}!', 'عداكم العيب يا {ف}!'],
     top: ['القمة! يا سلام عليكم يا {ف}!', 'أعلى جواب! ضربة معلّم يا {ف}!'],
     miss: ['أفا! ما رد الجبل', 'وييين! ما فيه صدى', 'راح الصوت ولا رجع'],
-    dup: ['هذا مكشوف من قبل… عطونا غيره'],
     steal: ['فرصتكم يا {ف}! تشاوروا، وجواب واحد بس', 'يا {ف}، النقاط قدامكم… تشاوروا'],
     stolen: ['سرقة عيني عينك! {ف} خذوا {ن} من {خ}', 'يا ساتر! {ف} شالوا {ن} من {خ}'],
     kept: ['راحت عليكم يا {خ}! النقاط لـ{ف}: {ن}', 'نجت! {ن} نقطة لـ{ف}'],
@@ -39,12 +38,12 @@
     again: ['ولا واحد أصاب… يطلع لاعب ثاني من كل فريق'],
     rare: ['الصوت النادر! راح حجر عن {ف}'],
     undo: ['رجّعنا الحركة… ولا كأن شي صار'],
-    late: ['خلص الوقت!'], near: ['«{ق}» قريبة من جواب منقوش… نحسبها؟']
+    late: ['خلص الوقت!']
   };
   const say = (k, v = {}) => { $('#speech').textContent = pick(SAY[k]).replace(/لـ\{ف\}/g, () => (/^ال/.test(v.ف) ? 'لل' + v.ف.slice(2) : 'لـ' + v.ف)).replace(/\{(.)\}/g, (_, c) => (v[c] != null ? v[c] : '')); };
 
   // ---------- الحالة ----------
-  let G = null, V = null, TL = null, near = null;
+  let G = null, V = null, TL = null;
   const Q = (id) => BANK.find((q) => q.id === id), q = () => Q(G.s.qs[G.s.round]), L = () => C.board(q(), G.s.round);
   const tn = (t) => G.s.teams[t].name, tc = (t) => G.s.teams[t].color;
   // ما لُعب من الأسئلة لا يعود قبل غيره، ولو في لعبة أخرى
@@ -91,7 +90,7 @@
   function resume() {
     const g = store.get(K.game); if (!g || !g.s) return; G = C.game(g.s, g.h || []); enter();
   }
-  function enter() { V = synced(); near = null; layoutKey = ''; if (G.s.phase === 'end') { victory(false); return; } show('game'); paint(true); }
+  function enter() { V = synced(); layoutKey = ''; if (G.s.phase === 'end') { victory(false); return; } show('game'); paint(true); }
 
   function show(id) {
     $$('.screen').forEach((s) => s.classList.toggle('active', s.id === 'screen-' + id)); document.body.dataset.view = id; scrollTo(0, 0);
@@ -111,13 +110,13 @@
     const n = L().length, key = [G.s.round, G.s.qs[G.s.round], n, wide()].join('|'); if (key === layoutKey) return; layoutKey = key;
     const rows = wide() ? ROWS[n] || [n] : Array(n).fill(1); let i = 0;
     $('#board').className = 'rows ' + (wide() ? 'w' : 'm') + ' n' + n;
-    $('#board').innerHTML = rows.map((c, r) => `<div class="row" style="--w:${wide() ? [46, 84, 100][rows.length === 2 ? r * 2 : r] : 66 + (34 * r) / Math.max(1, rows.length - 1)}%">${Array.from({ length: c }, () => { const k = i++; return `<div class="slab" role="listitem" data-i="${k}" style="--c:${chip(k + G.s.round * 7)};--tl:${((rnd(k, 5) - .5) * 1.6).toFixed(2)}deg;--tx:${Math.round(rnd(k, 3) * 400)}px ${Math.round(rnd(k, 4) * 400)}px"><div class="in"><div class="f hid"><b>${ar(k + 1)}</b></div><div class="f txt"></div></div></div>`; }).join('')}</div>`).join('');
+    $('#board').innerHTML = rows.map((c, r) => `<div class="row" style="--w:${wide() ? [46, 84, 100][rows.length === 2 ? r * 2 : r] : 66 + (34 * r) / Math.max(1, rows.length - 1)}%">${Array.from({ length: c }, () => { const k = i++; return `<div class="slab" role="button" data-i="${k}" style="--c:${chip(k + G.s.round * 7)};--tl:${((rnd(k, 5) - .5) * 1.6).toFixed(2)}deg;--tx:${Math.round(rnd(k, 3) * 400)}px ${Math.round(rnd(k, 4) * 400)}px"><div class="in"><div class="f hid"><b>${ar(k + 1)}</b></div><div class="f txt"></div></div></div>`; }).join('')}</div>`).join('');
   }
   // الكلمة لا تنكسر: يصغر الخط حتى يدخل الجواب في لوحه
   function fitText(e) { const box = e.parentElement; let z = parseFloat(getComputedStyle(e).fontSize); while (z > 11 && (e.scrollWidth > e.clientWidth + 1 || e.offsetHeight > box.clientHeight * .84)) { z *= .94; e.style.fontSize = z + 'px'; } }
   function drawBoard(still) {
     layBoard(); const l = L(), hidden = ['ready'].includes(V.s.phase);
-    $('#board').classList.toggle('still', !!still); $('#peak').classList.toggle('dim', hidden);
+    $('#board').classList.toggle('still', !!still); live(); $('#peak').classList.toggle('dim', hidden);
     $$('.slab').forEach((e) => {
       const i = +e.dataset.i, up = V.open.has(i), by = G.s.by[i], t = $('.txt', e);
       if (up && !t.firstChild) t.innerHTML = `<span>${esc(l[i].t)}</span><b>${ar(l[i].p)}</b>`, fitText(t.firstChild);
@@ -126,10 +125,14 @@
       e.setAttribute('aria-label', up ? `${ar(i + 1)}: ${l[i].t}، ${ar(l[i].p)}` : `لوح ${ar(i + 1)}، مخفي`);
     });
   }
+  // الألواح أزرار للمقدّم حين يُنتظر جواب
+  const waiting = (s) => ['faceA', 'faceB', 'play', 'steal'].includes(s.phase);
+  function live() { const on = waiting(G.s); $('#board').classList.toggle('live', on); $$('.slab').forEach((e) => { const k = on && !G.s.open.includes(+e.dataset.i); e.tabIndex = k ? 0 : -1; e.setAttribute('aria-disabled', String(!k)); }); }
+  const num = () => BANK.indexOf(q()) + 1; // رقم السؤال في ملف المقدّم
   function drawLintel() {
     const s = V.s, k = q(), hid = s.phase === 'ready';
     $('#rnd').textContent = C.isTie(s) ? 'سؤال الحسم' : `الجولة ${ORD[s.round]} · ${KIND[s.round]}`;
-    $('#asked').textContent = k.n ? `سألنا ${ar(k.n)} شخصًا` : '';
+    $('#asked').textContent = `سؤال ${ar(num())}${k.n ? ` · سألنا ${ar(k.n)} شخصًا` : ''}`;
     const m = C.mult(s); $('#bank').hidden = C.isTie(s) || hid; $('#bank').innerHTML = `<small>الرصيد</small> <b id="bankN">${ar(V.bank)}</b>${m > 1 ? `<i>×${ar(m)}</i>` : ''}`;
     $('#q').textContent = hid ? (C.isTie(s) ? 'تعادل! راس براس… سؤال واحد يحسمها' : `${ar(L().length)} إجابات منقوشة على الجبل`) : k.q; $('#lintel').classList.toggle('veil', hid);
   }
@@ -156,22 +159,19 @@
   // ---------- التحكم ----------
   let ctlKey = '';
   function drawDock(mute) {
-    const s = V.s, t = C.active(s), ph = s.phase, box = $('#ctl'), ans = ['faceA', 'faceB', 'play', 'steal'].includes(ph), key = near ? 'near' : ans ? 'ans' : ph;
+    const s = V.s, t = C.active(s), ph = s.phase, box = $('#ctl'), ans = waiting(s), key = ans ? 'ans' : ph;
     box.style.setProperty('--tc', t != null ? tc(t) : 'var(--gold)');
     if (key !== ctlKey || key === 'over' || key === 'face' || key === 'choose' || key === 'ready') {
       ctlKey = key;
       const p = (k) => esc(C.player(s, k));
       box.className = 'ctl k-' + key;
-      box.innerHTML = near ? '<button class="btn btn-gold" data-a="nearYes">إيه، نحسبها</button><button class="btn" data-a="nearNo">لا، غلط</button>'
-        : ans ? `<form class="ans" id="ansForm" autocomplete="off"><button type="button" class="tmr" id="tmr" aria-label="أوقف الوقت أو كمّله"><i class="t-sun"></i><i class="t-hill"></i><b id="tmrN"></b></button><input class="inp" id="said" maxlength="40" enterkeyhint="send" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="جواب اللاعب"><button class="btn btn-team" id="sendBtn">نادِ</button></form><button class="btn btn-miss" data-a="miss"></button>`
+      box.innerHTML = ans ? '<button class="tmr" id="tmr" aria-label="أوقف الوقت أو كمّله"><i class="t-sun"></i><i class="t-hill"></i><b id="tmrN"></b></button><p class="tip">صح؟ اضغط لوحه</p><button class="btn btn-miss" data-a="miss">غلط</button>'
         : ph === 'ready' ? `<button class="btn btn-gold btn-big" data-a="show">اعرض السؤال</button>`
         : ph === 'face' ? [0, 1].map((k) => `<button class="pad" data-buzz="${k}" style="--tc:${tc(k)}"><b>${p(k)}</b><small>${esc(tn(k))}</small></button>`).join('')
         : ph === 'choose' ? '<button class="btn btn-team btn-big" data-a="play">نلعب</button><button class="btn btn-big" data-a="pass">نمرّر</button>'
         : ph === 'over' ? `<button class="btn btn-gold btn-big" data-a="next">${nextLabel()}</button>` : '';
     }
-    if (ans && !near) {
-      const who = ph === 'steal' ? tn(t) : C.player(s, t);
-      $('#said').placeholder = ph === 'steal' ? `جواب ${who} الواحد` : `وش قال ${who}؟`; $('[data-a="miss"]').textContent = ph === 'steal' ? 'ما عرفوا' : 'ما جاوب';
+    if (ans) {
       if (!mute) startTimer(ph === 'steal' ? STEAL : ANSWER);
     } else stopTimer();
     $('#undoBtn').disabled = !G.canUndo; $('#swapBtn').hidden = !(['ready', 'face', 'faceA'].includes(G.s.phase) && !G.s.open.length && G.s.spare.some((id) => Q(id).answers.length >= C.COUNTS[Math.min(3, G.s.round)]));
@@ -185,7 +185,7 @@
 
   // ---------- المؤقت: شمس تغرب ----------
   let tm = { id: 0, end: 0, left: 0, total: 0, run: false, beep: 9 };
-  function startTimer(sec) { stopTimer(); tm = { id: 0, total: sec * 1000, left: sec * 1000, end: performance.now() + sec * 1000, run: true, beep: 9 }; loop(); if ($('#said') && $('#said').value) pauseTimer(true); }
+  function startTimer(sec) { stopTimer(); tm = { id: 0, total: sec * 1000, left: sec * 1000, end: performance.now() + sec * 1000, run: true, beep: 9 }; loop(); }
   function stopTimer() { cancelAnimationFrame(tm.id); clearTimeout(tm.id2); tm.run = false; }
   function pauseTimer(p) {
     const e = $('#tmr'); if (!e || tm.left <= 0) return; if (p && tm.run) { tm.left = Math.max(0, tm.end - performance.now()); stopTimer(); } else if (!p && !tm.run) { tm.end = performance.now() + tm.left; tm.run = true; loop(); } e.classList.toggle('paused', !tm.run);
@@ -207,13 +207,13 @@
   let cnt = 0, shown = true; // shown: لوحة التحكم تعرض الحالة الجديدة
   function count(el, a, b) { const id = ++cnt; if (!el) return; if (X.reduced() || a === b) { el.textContent = ar(b); return; } const t0 = performance.now(); const f = (n) => { if (!el.isConnected) return; const p = Math.min(1, (n - t0) / 600); el.textContent = ar(Math.round(a + (b - a) * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); return id; }
 
-  function stage(ev, said) {
+  function stage(ev) {
     const has = (t) => ev.find((e) => e.type === t), hit = has('hit'), miss = has('miss'), aw = has('award'), rest = has('rest'), rare = has('rare'), again = has('faceAgain');
     const tl = X.timeline(); TL = tl; let at = 0;
     shown = false; const flipDock = (ms) => tl.at(ms, () => { shown = true; V.s = G.s; drawTeams(); drawDock(); const b = $('#bankN'); if (!b) drawLintel(); });
     if (hit || miss) {
       const e = hit || miss, t = e.team, A = mouth(t), B = summit(), col = tc(t); stopTimer();
-      if (said) say('wait', { ق: said }); $('#ctl').classList.add('hush');
+      $('#ctl').classList.add('hush');
       tl.at(0, () => Z.play('call')); X.wave(tl, 0, 520, A, B, col, { die: !hit }); X.dust(tl, 510, B, { n: 10, w: 90, up: .5 }); tl.at(510, () => nudge($('#rock'), 3));
       if (hit) {
         const T = mid(slabEl(hit.rank)); tl.at(790, () => Z.play('echo')); X.echo(tl, 800, 300, B, T, X.css('--gold'));
@@ -230,7 +230,7 @@
       at += hit ? 260 : 150;
       if (miss && miss.strike === 3) at = 1660; // الحجر الثالث يصل قبل انتقال الفرصة
     }
-    flipDock(at); if (!again) tl.at(at + (hit || miss ? 420 : 0), () => { if (!near) speak(); });
+    flipDock(at); if (!again) tl.at(at + (hit || miss ? 420 : 0), () => speak());
     if (aw) {
       const a = V.scores.slice(), b = G.s.scores.slice(); at += 60;
       tl.at(at, () => { V.scores = b; [0, 1].forEach((t) => count($(`#team${t} .t-score`), a[t], b[t])); Z.play('claps', { vol: aw.how === 'steal' ? 1 : .7 }); });
@@ -241,32 +241,27 @@
     tl.at(at + 1, () => {}); tl.play(); if (tl.live) watch(tl); else settle();
   }
   // عند انتهاء الحركة أو تخطيها تطابق الشاشة الحالة المحفوظة
-  function settle() { V = synced(); drawBoard(); drawLintel(); drawTeams(); $('#ctl').classList.remove('hush'); if (!$('#ansForm')) { ctlKey = ''; drawDock(true); } }
+  function settle() { V = synced(); drawBoard(); drawLintel(); drawTeams(); $('#ctl').classList.remove('hush'); if (!$('#tmr')) { ctlKey = ''; drawDock(true); } }
   function watch(tl) { const f = () => { if (TL !== tl) return; if (tl.live) requestAnimationFrame(f); else settle(); }; requestAnimationFrame(f); }
   const flush = () => { if (TL && TL.live) { TL.finish(); settle(); return true; } return false; };
 
-  function act(a, said) {
+  function act(a) {
     flush(); const ev = G.do(a, q());
-    if (ev[0] && ev[0].type === 'dup') { say('dup'); nudge(slabEl(ev[0].rank), 6); Z.play('pebble'); if ($('#said')) { $('#said').value = ''; focusSaid(); pauseTimer(false); } return; }
-    if (!ev.length) return; save(); if (a.type === 'show') mark(); near = null;
+    if (!ev.length || ev[0].type === 'dup') return; save(); if (a.type === 'show') mark(); live();
     if (ev[0].type === 'end') { victory(true); return; }
     if (ev[0].type === 'round' || ev[0].type === 'swap') { V = synced(); layoutKey = ''; Z.play('chisel'); paint(true); rise(); return; }
     if (ev[0].type === 'question') { V = synced(); Z.play('chisel'); paint(true); return; }
-    if (ev[0].type === 'buzz') { Z.play('knock'); V = synced(); paint(true); focusSaid(); return; }
-    if (ev[0].type === 'choose') { V = synced(); paint(true); focusSaid(); return; }
-    stage(ev, said);
+    if (ev[0].type === 'buzz') { Z.play('knock'); V = synced(); paint(true); return; }
+    if (ev[0].type === 'choose') { V = synced(); paint(true); return; }
+    stage(ev);
   }
   const rise = () => { if (X.reduced()) return; $$('.slab').forEach((e, i) => e.animate([{ transform: 'translateY(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: i * 45, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' })); };
-  const focusSaid = () => { const e = $('#said'); if (e && !touch()) e.focus({ preventScroll: true }); };
 
-  // تُقارن بكل أجوبة السؤال لا باللوحة وحدها: جواب خارجها لا يفتح لوحًا يشبهه
-  // ما قاله اللاعب: مطابق، أو قريب (الحكم للمقدّم بلا كشف الجواب)، أو ليس على الجبل
-  function submit() {
-    const e = $('#said'), said = e.value.trim(); if (!said) { e.focus(); return; }
-    flush(); const r = M.match(said, C.ranked(q())), off = r.rank >= L().length; e.value = ''; if (touch()) e.blur();
-    if (r.kind === 'near' && !off && !G.s.open.includes(r.rank)) { near = { rank: r.rank, said }; stopTimer(); ctlKey = ''; drawDock(true); say('near', { ق: said }); return; }
-    act({ type: 'answer', rank: r.kind === 'none' || off ? -1 : r.rank }, said); focusSaid();
-  }
+  // الجواب الصحيح: لمسة على لوحه. لمستان على اللوح نفسه تُحسبان واحدة
+  function reveal(i) { if (!waiting(G.s) || i >= L().length || G.s.open.includes(i)) return; act({ type: 'answer', rank: i }); }
+  const wrong = () => { if (TL && TL.live && !shown) { flush(); return; } if (waiting(G.s)) act({ type: 'answer', rank: -1 }); };
+  $('#board').addEventListener('click', (e) => { const b = e.target.closest('.slab'); if (b) reveal(+b.dataset.i); });
+  $('#board').addEventListener('keydown', (e) => { const b = e.target.closest('.slab'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); reveal(+b.dataset.i); } });
 
   $('#ctl').addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-buzz]'); if (b && G.s.phase === 'face') { e.preventDefault(); act({ type: 'buzz', team: +b.dataset.buzz }); } });
   $('#ctl').addEventListener('click', (e) => {
@@ -277,22 +272,22 @@
     // لمسة أثناء الحركة تُكملها فقط، إن كان الزر لحالة لم تُعرض بعد أو لزر الجولة التالية
     if (TL && TL.live && (k === 'next' || !shown)) { flush(); return; }
     if (k === 'show') act({ type: 'show' }); if (k === 'next') act({ type: 'next' }); if (k === 'play' || k === 'pass') act({ type: 'choose', play: k === 'play' });
-    if (k === 'miss') act({ type: 'answer', rank: -1 }, ''); if (k === 'nearYes') { const n = near; near = null; ctlKey = ''; drawDock(true); act({ type: 'answer', rank: n.rank }, n.said); } if (k === 'nearNo') { const n = near; near = null; ctlKey = ''; drawDock(true); act({ type: 'answer', rank: -1 }, n.said); }
+    if (k === 'miss') wrong();
   });
-  $('#ctl').addEventListener('submit', (e) => { e.preventDefault(); submit(); });
-  $('#ctl').addEventListener('input', (e) => { if (e.target.id === 'said' && e.target.value) pauseTimer(true); });
   document.addEventListener('keydown', (e) => {
     if (document.body.dataset.view !== 'game' || !$('#modal').hidden || document.documentElement.classList.contains('xp-open')) return; const typing = /INPUT|TEXTAREA/.test(e.target.tagName);
     if (!typing && G.s.phase === 'face' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); act({ type: 'buzz', team: e.key === 'ArrowRight' ? 0 : 1 }); }
+    const n = '٠١٢٣٤٥٦٧٨٩'.includes(e.key) ? '٠١٢٣٤٥٦٧٨٩'.indexOf(e.key) : /^\d$/.test(e.key) ? +e.key : -1;
+    if (!typing && !e.repeat && !e.ctrlKey && !e.metaKey && n >= 0) { if (n) reveal(n - 1); else wrong(); }
     if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !typing) { e.preventDefault(); undo(); }
   });
 
   function undo() {
-    if (TL && TL.live) TL.finish(); near = null; if (!G.undo()) return; save();
+    if (TL && TL.live) TL.finish(); if (!G.undo()) return; save();
     if (document.body.dataset.view === 'victory') show('game'); V = synced(); layoutKey = ''; paint(true); say('undo'); setTimeout(() => { if ($('#speech').textContent === SAY.undo[0]) speak(); }, 1800);
   }
   $('#undoBtn').addEventListener('click', undo); $('#vUndo').addEventListener('click', undo);
-  $('#swapBtn').addEventListener('click', () => { const ok = G.s.spare.filter((id) => Q(id).answers.length >= C.COUNTS[Math.min(3, G.s.round)]); if (ok.length) { near = null; act({ type: 'swap', id: ok[0] }); } });
+  $('#swapBtn').addEventListener('click', () => { const ok = G.s.spare.filter((id) => Q(id).answers.length >= C.COUNTS[Math.min(3, G.s.round)]); if (ok.length) { act({ type: 'swap', id: ok[0] }); } });
   $('#homeBtn').addEventListener('click', async () => { if (TL && TL.live) { TL.finish(); settle(); } if (await ask('تبي تطلع من اللعبة يا معلم؟', 'اللعبة محفوظة، وترجع لها بزر «كمّل»', 'إيه، طلّعني', 'لا، هوّنت')) { renderSetup(); show('setup'); } });
 
   // ---------- النوافذ ----------

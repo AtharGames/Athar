@@ -14,7 +14,7 @@ def ok(c, name, extra=''):
     if not c: FAIL.append(f'{W} {name} {extra}'); print('✗', W, name, extra, flush=True)
 class Game:
     def __init__(s, b, w, h, real=False, **k):
-        s.c = b.new_context(viewport={'width': w, 'height': h}, has_touch=w < 900, **k); s.c.add_init_script("localStorage.setItem('athar-xp-sada','1')"); real or s.c.route('**/sada/answers.js', lambda r: r.fulfill(content_type='text/javascript', body=FIX)); s.q = s.c.new_page(); s.err = []
+        s.c = b.new_context(viewport={'width': w, 'height': h}, has_touch=w < 900, **k); s.c.add_init_script("localStorage.setItem('athar-xp-sada','1')"); s.c.add_init_script(path=str(pathlib.Path(__file__).resolve().parents[1] / 'match.js')); real or s.c.route('**/sada/answers.js', lambda r: r.fulfill(content_type='text/javascript', body=FIX)); s.q = s.c.new_page(); s.err = []
         s.q.on('pageerror', lambda e: s.err.append(str(e)[:200])); s.q.on('console', lambda m: s.err.append(m.text[:200]) if m.type == 'error' and 'ERR_' not in m.text and '404' not in m.text else None)
         s.q.on('response', lambda r: s.err.append(f'ناقص {r.url}') if r.status >= 400 and r.url.startswith(BASE()) and '/fonts/thm' not in r.url else None)
         s.q.goto(BASE() + 'sada/'); s.q.wait_for_timeout(500)
@@ -29,8 +29,10 @@ class Game:
     def idle(s): s.q.wait_for_function('!__sada.live', timeout=9000)
     def do(s, a): s.q.click(f'[data-a="{a}"]')
     def buzz(s, t): s.q.locator(f'[data-buzz="{t}"]').click()
+    def slab(s, i): s.q.click(f'.slab[data-i="{i}"]', force=True)
     def say(s, x, wait=True):
-        s.q.fill('#said', x); s.q.click('#sendBtn')
+        """المقدّم: الجواب الموجود في ملفه يضغط لوحه، وغيره «غلط»"""
+        r = s.q.evaluate("([x,L])=>SadaMatch.match(x,L)", [x, s.L()]); s.slab(r['rank']) if r['kind'] == 'hit' else s.do('miss')
         if wait: s.idle()
     def shot(s, n): s.q.screenshot(path=f'{SHOTS}/sada_{n}_{W}.png')
     def leak(s, where):
@@ -45,6 +47,7 @@ def rules(b, w, h):
     g = Game(b, w, h); g.start(); g.leak('قبل السؤال'); g.do('show'); g.leak('المواجهة'); g.shot('face')
     ok(g.q.inner_text('#q') == 'اذكر يومًا من أيام الأسبوع', 'السؤال')
     ok(not re.search('سألنا|تجريب|استبيان', g.q.inner_text('body')), 'بلا وسم، ولا يُدّعى عدد لم يُسأل')
+    g.slab(3); ok(not g.s['open'], 'اللوح لا ينكشف قبل الجرس'); ok('سؤال ١' in g.q.inner_text('#asked') and g.q.locator('input').count() - g.q.locator('#screen-setup input').count() == 0, 'رقم السؤال ظاهر، ولا خانة كتابة')
     # المواجهة: الأسرع لم يقل الأول، والخصم قال أعلى منه
     g.buzz(1); ok(g.s['phase'] == 'faceA' and ar(10) == g.q.inner_text('#tmrN'), 'عشر ثوانٍ للاعب'); g.say('السبت'); ok(g.s['phase'] == 'faceB', 'فرصة الخصم'); g.say('الجمعه'); ok(g.s['face']['win'] == 0, 'صاحب الأعلى يختار'); g.leak('الاختيار')
     # التمرير
@@ -78,15 +81,14 @@ def tie(b, w, h):
 def flow(b, w, h):
     # الحركة لا توقف المقدّم: ثلاث إجابات متتالية بلا انتظار
     g = Game(b, w, h); g.start(rare=True, phase='play', control=0, open=[0], by={'0': 0}, bank=22, face=dict(first=0, a=0, b=None, win=0)); t = time.time()
-    for x in ('الجمعة', 'رمضان', 'السبت'): g.say(x, False)
-    ok(time.time() - t < 1.6 and sorted(g.s['open']) == [0, 1, 2] and g.s['strikes'] == 1, 'إجابات متتالية أثناء الحركة', (round(time.time() - t, 2), g.s['open'])); g.idle(); ok(g.q.locator('.slab.up').count() == 3, 'الشاشة تطابق الحالة بعد التخطي')
+    g.slab(1); g.slab(1); g.do('miss'); g.do('miss'); g.slab(2)
+    ok(time.time() - t < 1.6 and sorted(g.s['open']) == [0, 1, 2] and g.s['strikes'] == 1, 'لمسات متتالية أثناء الحركة، واللمستان على لوح واحدة', (round(time.time() - t, 2), g.s['open'])); g.idle(); ok(g.q.locator('.slab.up').count() == 3, 'الشاشة تطابق الحالة بعد التخطي')
     # التشويق أقل من ثانية ونصف
-    ms = g.q.evaluate("""()=>new Promise(r=>{const e=document.querySelector('.slab[data-i="3"]'),t=performance.now();new MutationObserver(()=>{if(e.classList.contains('up'))r(performance.now()-t)}).observe(e,{attributes:true});document.querySelector('#said').value='الربوع';document.querySelector('#sendBtn').click()})"""); ok(ms < 1500, 'التشويق أقل من ١٫٥ ث', ms); g.idle()
+    ms = g.q.evaluate("""()=>new Promise(r=>{const e=document.querySelector('.slab[data-i="3"]'),t=performance.now();new MutationObserver(()=>{if(e.classList.contains('up'))r(performance.now()-t)}).observe(e,{attributes:true});e.click()})"""); ok(ms < 1500, 'التشويق أقل من ١٫٥ ث', ms); g.idle()
     # الصوت النادر
     ok(g.s['strikes'] == 1, 'حجر قبل الصوت النادر'); g.say('الاثنين'); ok(g.s['strikes'] == 0 and g.q.locator('#team0 .stones i.x').count() == 0, 'الصوت النادر يمحو حجرًا')
-    # قريب: الحكم للمقدّم، ولا يظهر الجواب
-    g.q.fill('#said', 'التلاتا'); g.q.click('#sendBtn'); g.q.wait_for_timeout(120)
-    ok(g.q.locator('[data-a="nearYes"]').count() == 1 and 'الثلاثاء' not in g.q.inner_text('body'), 'القريب يُسأل عنه المقدّم بلا كشف'); g.shot('near'); g.do('nearYes'); g.idle(); ok(5 in g.s['open'], 'المقدّم يقبل القريب')
+    # لوحة المفاتيح: رقم اللوح، و٠ للغلط
+    g.q.keyboard.press('6'); g.idle(); ok(5 in g.s['open'], 'الرقم من لوحة المفاتيح يكشف لوحه'); g.q.keyboard.press('0'); g.idle(); ok(g.s['strikes'] == 1, 'الصفر غلط'); g.q.keyboard.press('9'); ok(g.s['strikes'] == 1, 'رقم بلا لوح لا يفعل شيئًا'); g.q.click('#undoBtn')
     # تعديل النقاط ثم التراجع عنه
     g.q.click('#adjBtn'); g.q.click('[data-d="0,10"]'); g.q.click('[data-d="1,1"]'); g.shot('adjust'); g.q.click('[data-m="0"]'); g.q.wait_for_timeout(80); ok(g.s['scores'] == [10, 1] and g.q.inner_text('#team0 .t-score') == ar(10), 'تعديل النقاط'); g.q.click('#undoBtn'); ok(g.s['scores'] == [0, 0], 'التراجع عن التعديل')
     # الكتم
@@ -98,7 +100,7 @@ def flow(b, w, h):
 
 def timer(b, w, h):
     g = Game(b, w, h); g.start(phase='play', control=0, open=[0], by={'0': 0}, bank=22, face=dict(first=0, a=0, b=None, win=0))
-    g.q.fill('#said', 'ال'); g.q.wait_for_timeout(1300); ok(g.q.inner_text('#tmrN') in (ar(10), ar(9)), 'الوقت يقف حين يكتب المقدّم'); g.q.fill('#said', ''); g.q.click('#tmr'); g.q.wait_for_timeout(10400)
+    g.q.click('#tmr'); n = g.q.inner_text('#tmrN'); g.q.wait_for_timeout(1300); ok(g.q.inner_text('#tmrN') == n, 'لمسة توقف الوقت'); g.q.click('#tmr'); g.q.wait_for_timeout(10400)
     ok('zero' in g.q.get_attribute('#tmr', 'class') and g.s['strikes'] == 0 and 'pulse' in g.q.get_attribute('[data-a="miss"]', 'class'), 'انتهاء الوقت ينبّه ولا يحكم'); g.end('المؤقت')
 
 def looks(b, w, h):
@@ -109,7 +111,7 @@ def looks(b, w, h):
         bad = g.q.evaluate("[...document.querySelectorAll('.txt span')].filter(e=>e.scrollWidth>e.clientWidth+1||e.offsetHeight>e.parentElement.clientHeight).map(e=>e.textContent)"); ok(not bad, f'نص خارج اللوح {i}', bad)
         fs = g.q.evaluate("Math.min(...[...document.querySelectorAll('.txt span')].map(e=>parseFloat(getComputedStyle(e).fontSize)))"); ok(fs >= 14, f'خط الجواب صغير {i}', fs)
     g.shot('full'); ok(g.q.evaluate('document.documentElement.scrollWidth') <= w, 'تمرير أفقي')
-    small = g.q.evaluate("[...document.querySelectorAll('#dock button,.icon-btn')].filter(e=>e.offsetParent&&(e.offsetHeight<44||e.offsetWidth<40)).map(e=>e.id+e.textContent+e.offsetWidth+'x'+e.offsetHeight)"); ok(not small, 'أزرار أصغر من ٤٤', small)
+    small = g.q.evaluate("[...document.querySelectorAll('#dock button,.icon-btn')].filter(e=>e.offsetParent&&(e.offsetHeight<44||e.offsetWidth<40)).map(e=>e.id+e.textContent+e.offsetWidth+'x'+e.offsetHeight)"); ok(not small, 'أزرار أصغر من ٤٤', small); t = g.q.evaluate("Math.min(...[...document.querySelectorAll('.slab')].map(e=>e.offsetHeight))"); ok(t >= 36, 'لوح أصغر من الإصبع', t)
     cover = g.q.evaluate("(()=>{const d=document.querySelector('#dock').getBoundingClientRect();return [...document.querySelectorAll('.t-score,.slab')].filter(e=>{const r=e.getBoundingClientRect();return r.bottom>d.top+2&&r.left<d.right&&r.right>d.left}).length})()"); ok(not cover, 'لوحة التحكم تغطي اللعب', cover)
     ok(g.q.evaluate("document.querySelector('#dock').getBoundingClientRect().bottom<=innerHeight+1"), 'لوحة التحكم داخل الشاشة'); g.end('الشكل')
     g = Game(b, w, h, reduced_motion='reduce'); g.start(phase='play', control=0, open=[0], by={'0': 0}, bank=22, face=dict(first=0, a=0, b=None, win=0)); g.say('الجمعة'); ok(g.q.locator('.slab.up').count() == 2, 'تقليل الحركة: يعمل فورًا'); g.end('تقليل الحركة')
@@ -117,7 +119,7 @@ def looks(b, w, h):
 def bank(b, w, h):
     # البنك الفعلي: كل سؤال بكل جولاته، نصه داخل لوحه ومقروء، ثم لعبتان متتاليتان بلا سؤال مكرر
     g = Game(b, w, h, real=True); ok(not re.search('سألنا|تجريب|استبيان|تقدير', g.q.inner_text('body')), 'البداية بلا وسم'); g.q.click('#startBtn'); g.q.wait_for_selector('#screen-game.active')
-    first = g.s['qs']; g.do('show'); g.q.click('#homeBtn') if g.q.locator('#homeBtn').count() else None
+    a = g.q.request.get(BASE() + 'sada/host.pdf'); ok(a.ok and a.body()[:4] == b'%PDF', 'ملف المقدّم موجود'); first = g.s['qs']; g.do('show'); g.q.click('#homeBtn') if g.q.locator('#homeBtn').count() else None
     ok(g.q.evaluate("JSON.parse(localStorage['athar-sada-seen']||'[]')") == first[:1], 'السؤال الملعوب يُسجَّل'); g.q.reload(); g.q.wait_for_timeout(400)
     if not g.q.locator('#screen-game.active').count(): g.q.click('#resumeBtn')
     bad = []; small = []; ids = g.q.evaluate("SADA_BANK.map(x=>[x.id,x.answers.length])")

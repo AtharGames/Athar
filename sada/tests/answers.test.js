@@ -12,4 +12,6 @@ B.forEach((x) => {
     const m = M.match(w, C.ranked(x)); if (m.kind !== 'hit' || m.rank !== i) no(x.id, `«${w}» ← ${m.kind} ${m.rank == null ? '' : L[m.rank].t} (المقصود ${a.t})`);
   }));
 });
+// ملف المقدّم من البنك نفسه: إن تغيّرت الأجوبة يُعاد توليده
+{ const h = require('crypto').createHash('sha1').update(require('fs').readFileSync(__dirname + '/../answers.js')).digest('hex').slice(0, 12), f = __dirname + '/../host/bank.sha'; if (!require('fs').existsSync(f) || require('fs').readFileSync(f, 'utf8').trim() !== h) no('host.pdf', 'أقدم من answers.js: شغّل host/make.py'); }
 console.log(bad ? `\n${bad} مشكلة` : `\nسليم: ${B.length} سؤالًا، ${B.reduce((a, x) => a + x.answers.length, 0)} جوابًا، ${n} صيغة`); process.exit(bad ? 1 : 0);
