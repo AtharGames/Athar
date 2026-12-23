@@ -1499,7 +1499,7 @@
 },
 {
 "cat": "matam",
-"lv": "1",
+"lv": "2",
 "q": "شعار أي مطعم هذا؟",
 "m": "logos/matam20",
 "r": "logos/matam20f",
@@ -1588,20 +1588,6 @@
 "m": "logos/matam26",
 "r": "logos/matam26f",
 "o": [
-"هارد روك كافيه",
-"بلانيت هوليوود",
-"فرايديز",
-"تشيليز"
-],
-"s": "Dhard-rock-cafe-1"
-},
-{
-"cat": "matam",
-"lv": "2",
-"q": "شعار أي مطعم هذا؟",
-"m": "logos/matam27",
-"r": "logos/matam27f",
-"o": [
 "كارلز جونيور",
 "هارديز",
 "وينديز",
@@ -1613,8 +1599,8 @@
 "cat": "matam",
 "lv": "2",
 "q": "شعار أي مطعم هذا؟",
-"m": "logos/matam28",
-"r": "logos/matam28f",
+"m": "logos/matam27",
+"r": "logos/matam27f",
 "o": [
 "لونغ جون سيلفرز",
 "بوبايز",
@@ -1627,8 +1613,8 @@
 "cat": "matam",
 "lv": "2",
 "q": "شعار أي مطعم هذا؟",
-"m": "logos/matam29",
-"r": "logos/matam29f",
+"m": "logos/matam28",
+"r": "logos/matam28f",
 "o": [
 "باندا إكسبرس",
 "جوليبي",
@@ -1641,8 +1627,8 @@
 "cat": "matam",
 "lv": "2",
 "q": "شعار أي مطعم هذا؟",
-"m": "logos/matam30",
-"r": "logos/matam30f",
+"m": "logos/matam29",
+"r": "logos/matam29f",
 "o": [
 "جوليبي",
 "تشيك فيلا",
@@ -1655,8 +1641,8 @@
 "cat": "matam",
 "lv": "2",
 "q": "شعار أي مطعم هذا؟",
-"m": "logos/matam31",
-"r": "logos/matam31f",
+"m": "logos/matam30",
+"r": "logos/matam30f",
 "o": [
 "تشيك فيلا",
 "جوليبي",
@@ -3613,7 +3599,7 @@
 },
 {
 "cat": "logos",
-"lv": "2",
+"lv": "0",
 "q": "شعار أي شركة هذا؟",
 "m": "logos/logos36",
 "r": null,
@@ -3672,7 +3658,7 @@
 "lv": "2",
 "q": "شعار أي شركة هذا؟",
 "m": "logos/logos40",
-"r": null,
+"r": "logos/logos40f",
 "o": [
 "كابا",
 "أمبرو",

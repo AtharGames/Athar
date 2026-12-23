@@ -39,11 +39,11 @@ def clean(im):   # أبيض صلب حول الشعار يصير شفافًا، �
 def trim(im):
     bb = im.getchannel('A').point(lambda v: 255 if v > 14 else 0).getbbox(); return im.crop(bb) if bb else im
 def ops(im, s):
-    W, Hh = im.size
-    for t in s.split():
-        x0, x1, y0, y1 = [int(v) for v in re.findall(r'\d+', t)]; bx = (W * x0 // 100, Hh * y0 // 100, W * x1 // 100, Hh * y1 // 100)
+    W0, H0 = im.size
+    for t in s.split():   # c و e نسبةً إلى الشعار الأصلي، و b و E نسبةً إلى ما بقي بعد القص
+        W, Hh = im.size if t[0] in 'bE' else (W0, H0); x0, x1, y0, y1 = [int(v) for v in re.findall(r'\d+', t)]; bx = (W * x0 // 100, Hh * y0 // 100, W * x1 // 100, Hh * y1 // 100)
         if t[0] == 'c': im = trim(im.crop(bx))
-        elif t[0] == 'e': im.paste((0, 0, 0, 0), bx); im = trim(im)
+        elif t[0] in 'eE': im.paste((0, 0, 0, 0), bx); im = trim(im)
         else:   # تمويه الاسم مع بقاء اللون والشكل
             a = np.array(im).astype(np.float32); al = a[..., 3:] / 255; pm = np.dstack([a[..., :3] * al, a[..., 3]]); r = max(W, Hh) / 8
             q = np.array(Image.fromarray(np.clip(pm, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r))).astype(np.float32)

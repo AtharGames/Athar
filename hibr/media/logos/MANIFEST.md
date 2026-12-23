@@ -117,12 +117,11 @@
 | `matam23` | تشرشز تشكن | github.com/detain/svg-logos church-s-chicken |
 | `matam24` | أربيز | github.com/detain/svg-logos arbys-1 |
 | `matam25` | كويزنوز | github.com/detain/svg-logos quiznos |
-| `matam26` | هارد روك كافيه | github.com/detain/svg-logos hard-rock-cafe-1 |
-| `matam27` | كارلز جونيور | github.com/detain/svg-logos carl-s-jr-5 |
-| `matam28` | لونغ جون سيلفرز | github.com/detain/svg-logos long-john-silver-s-2 |
-| `matam29` | باندا إكسبرس | github.com/detain/svg-logos panda-express-logo-1 |
-| `matam30` | جوليبي | github.com/detain/svg-logos jollibee |
-| `matam31` | تشيك فيلا | github.com/detain/svg-logos chick-fil-a-logo |
+| `matam26` | كارلز جونيور | github.com/detain/svg-logos carl-s-jr-5 |
+| `matam27` | لونغ جون سيلفرز | github.com/detain/svg-logos long-john-silver-s-2 |
+| `matam28` | باندا إكسبرس | github.com/detain/svg-logos panda-express-logo-1 |
+| `matam29` | جوليبي | github.com/detain/svg-logos jollibee |
+| `matam30` | تشيك فيلا | github.com/detain/svg-logos chick-fil-a-logo |
 | `supermarket00` | المراعي | ksalogo.com رقم 267 |
 | `supermarket01` | نادك | ksalogo.com رقم 645 |
 | `supermarket02` | حليب السعودية | ksalogo.com رقم 433 |
