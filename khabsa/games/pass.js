@@ -9,7 +9,7 @@
   const TIME = 42000, END = 40000;            // آخر انفجار ممكن عند END
   const FIRST = 2900, GAP = 1900, BACK = 1200; // أول دلو، والفاصل بين الدلاء، ومنع الإرجاع الفوري
   const AX = 6.4, AZ = 8.5, POW = 3.2;         // نصف عرض الساحة وطولها، ودرجة تدويرها
-  const RW = 2.1, HS = 1.22, BODY = .55, TAG = 1.38;
+  const RW = 2.1; let HS = 1.22, BODY = .55, TAG = 1.38; const size = (n) => { const q = Core.room(n); HS = 1.22 * q; BODY = .55 * q; TAG = 1.38 * (q + .06); };   // الساحة تكبر مع العدد
   const RUN = 4.7, HOT = 1.12, SLOW = .5;      // السرعة، وزيادة الحامل، والبطء في الماء والصمغ
   const GLUE = '#FBE08A', BITS = ['#FBE08A', '#FFF6E3', '#F2E3B6', '#D9A566', '#F7C94B'];
   const cl = (v, a, b) => Math.max(a, Math.min(b, v)), r2 = (v) => Math.round(v * 100) / 100, pick = (a) => a[Math.random() * a.length | 0];
@@ -280,9 +280,9 @@ body.tv .ps-chip{font-size:40px}.ps-tv{position:absolute;z-index:4;bottom:14px;i
   const UI = {
     get cur() { return cur; }, stop() { if (cur) cur.stop(); },
     html: (c) => `<div id="fld"><div class="field"></div></div>${c.tv ? '' : `<div class="under"><div class="ps-n"></div><span>${plays(c) ? 'اسحب بإصبعك وامش' : 'تفرّج، ودورك الجولة الجاية'}</span></div>`}`,
-    play(c, el) { if (cur) cur.stop(); const R = cur = open(c, el.querySelector('#fld')); c.onTimeout(() => { if (cur === R) R.finish(true); }); },
+    play(c, el) { size(Core.actOf(c.s).length); if (cur) cur.stop(); const R = cur = open(c, el.querySelector('#fld')); c.onTimeout(() => { if (cur === R) R.finish(true); }); },
     update() { if (cur && cur.update) cur.update(); },
-    bot(c, id, mem, late) { const R = cur; if (!R || !R.sim) return; const m = R.sim(id, mem), st = R.st; if (late || ((st.out[id] || st.over) && R.settled())) { if (!m.f) { m.f = 1; c.put(id, 'f', result(st, id)); } return; } if (st.life[id] > 0) think(R, id, m); },
+    bot(c, id, mem, late) { size(Core.actOf(c.s).length); const R = cur; if (!R || !R.sim) return; const m = R.sim(id, mem), st = R.st; if (late || ((st.out[id] || st.over) && R.settled())) { if (!m.f) { m.f = 1; c.put(id, 'f', result(st, id)); } return; } if (st.life[id] > 0) think(R, id, m); },
     show(c) {
       const R = c.s.res, o = R.ord.split(',').filter((i) => c.p[i]), top = o[0], mine = c.me && R.ok[c.me] !== undefined, pos = o.indexOf(c.me), last = o.length > 2 ? o[o.length - 1] : null, h = Core.rng(c.s.k + 'v')(), pk = (a) => a[Math.floor(h * a.length)];
       const t = mine && pos === 0 ? pk(['ما لصق فيك شي!', 'أسرع يد في المرج!', 'نظيف للنهاية!']) : mine && c.me === last ? pk(['الصمغ يحبك!', 'أول لصقة في الجولة!']) : `${c.nm(top)} آخر الناجين`;
@@ -293,7 +293,7 @@ body.tv .ps-chip{font-size:40px}.ps-tv{position:absolute;z-index:4;bottom:14px;i
 
   /* ---------- الشرح: نفس الساحة ونفس الشخصيات، بحركة مكتوبة ---------- */
   const STEPS = ['اهرب من الدلو', 'معك؟ المس غيرك', 'لا ينفجر وهو معك'];
-  function demo(root, av, wait, av2 = '61') {
+  function demo(root, av, wait, av2 = '61') { size(2);
     if (cur) cur.stop(); style(); root.innerHTML = `<h1 id="dt">${STEPS[0]}</h1><div class="steps"><span class="on"></span><span></span><span></span></div><div id="fld" class="dm" style="position:relative;margin-top:12px">${FIELD}</div>`;
     const F = root.querySelector('.field'), chip = root.querySelector('.ps-chip'), rim = root.querySelector('.ps-rim'), hand = document.createElement('div'); hand.className = 'stick on'; hand.innerHTML = '<i></i>'; hand.style.left = '50%'; hand.style.top = '89%'; hand.style.scale = '.8'; F.append(hand); if (av2 === av) av2 = av[0] + (+av[1] + 3) % 8; const av3 = ((+av[0] + 3) % 8) + '' + ((+av[1] + 5) % 8);
     let V = null, live = true, t0 = 0, who = 'foe', step = 0, burst = false, seen = false;

@@ -508,7 +508,29 @@
   if (ACC) { ACC.mount($('#accountSlot')); ACC.onChange(() => renderHome()); }
 
   /* ---------- البدء ---------- */
-  if (history.state && history.state.screen) history.replaceState(null, '');
   applyHideOpts();
   renderHome();
+  // تحديث الصفحة وأنت في اختبار أو تصفّح أو نتيجة: ترجع لمكانك
+  const STAY = 'bank-stay';
+  function keep() { try { sessionStorage.setItem(STAY, JSON.stringify({ current, quiz, b: current === 'bank' ? { base: bank.base, review: bank.review, shown: bank.shown, q: searchInput.value, a: answersToggle.checked, y: scrollY } : null })); } catch { /* تجاهل */ } }
+  window.addEventListener('pagehide', keep);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); });
+  setInterval(() => { if (current === 'quiz') keep(); }, 1500);
+  function restore() {
+    const at = history.state && history.state.screen; let d = null; try { d = JSON.parse(sessionStorage.getItem(STAY)); } catch { /* تجاهل */ }
+    const good = (l) => Array.isArray(l) && l.length > 0 && l.every((i) => QUESTIONS[i]);
+    if (!at || !d || d.current !== at) return false;
+    if (at === 'bank' && d.b && good(d.b.base)) {
+      bank.base = d.b.base; bank.review = !!d.b.review; searchInput.value = d.b.q || ''; answersToggle.checked = !!d.b.a; $('#reshuffleBtn').hidden = bank.review || !state.random;
+      show('bank'); filterBank(); while (bank.shown < Math.min(d.b.shown, bank.list.length)) renderMore(); window.scrollTo(0, d.b.y || 0); return true;
+    }
+    if ((at === 'quiz' || at === 'result') && d.quiz && good(d.quiz.list)) {
+      quiz.list = d.quiz.list; quiz.results = d.quiz.results || []; quiz.i = Math.min(d.quiz.i || 0, quiz.list.length - 1);
+      if (at === 'quiz' && quiz.results[quiz.i] && quiz.i < quiz.list.length - 1) quiz.i++; // السؤال المُجاب لا يُعاد
+      if (at === 'result' || quiz.results[quiz.i]) finish(); else { show('quiz'); renderQuestion(); }
+      return true;
+    }
+    return false;
+  }
+  if (!restore() && history.state && history.state.screen) history.replaceState(null, '');
 })();

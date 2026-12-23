@@ -24,7 +24,8 @@ window.W3 = (() => {
     /* الأشكال: كلها ترجع Group مركزه وسط القطعة. w العرض(x) h الارتفاع(y) d العمق(z) */
     const box = (w, h, d, c, l = LW) => part(new T.BoxGeometry(w, h, d), l && new T.BoxGeometry(w + l * 2, h + l * 2, d + l * 2), c);
     const cyl = (r1, r2, h, c, n = 20, l = LW) => part(new T.CylinderGeometry(r1, r2, h, n), l && new T.CylinderGeometry(r1 + l, r2 + l, h + l * 2, n), c);
-    const ball = (r, c, l = LW) => part(new T.SphereGeometry(r, 20, 14), l && new T.SphereGeometry(r + l, 20, 14), c);
+    let SG = [20, 14]; const lod = (f) => { SG = [10, 7]; try { return f(); } finally { SG = [20, 14]; } }; // كرات أخف للعوالم الكبيرة
+    const ball = (r, c, l = LW) => part(new T.SphereGeometry(r, ...SG), l && new T.SphereGeometry(r + l, ...SG), c);
     const cone = (r, h, c, n = 20, l = LW) => part(new T.ConeGeometry(r, h, n), l && new T.ConeGeometry(r + l * 1.4, h + l * 3, n), c);
     const at = (o, x = 0, y = 0, z = 0, ry = 0) => { o.position.set(x, y, z); if (ry) o.rotation.y = ry; return o; };
     const group = (...a) => { const g = new T.Group(); a.forEach((x) => x && g.add(x)); return g; };
@@ -75,9 +76,10 @@ window.W3 = (() => {
     /* K.hat(رقم الغطاء, { w, d عرض الرأس وعمقه, drop طول تدلّي الشماغ, round رأس مستدير, c لون الشخصية }) والأصل أعلى الرأس */
     function hat(n, o) {
       const { w, d, drop = 1, round = false, c = Cast.COL[1] } = o, g = new T.Group(), k = Math.min(1, w / 1.1), hull = (geo, x, y, z) => { const m = new T.Mesh(geo, inkM); m.position.set(x, y, z); g.add(m); return m; };
-      if (n === 1) { const q = c === Cast.COL[1] ? '#3E7FB8' : C.red, dm = ball(1, q, .06); dm.scale.set(w * .53, .4 * k, d * .56); g.add(at(dm, 0, .02, -.02)); const v = cyl(1, 1, .09, new T.Color(q).multiplyScalar(.66).getStyle(), 20, .05); v.scale.set(w * .46, 1, d * .5); v.rotation.x = .16; g.add(at(v, 0, .0, d * .5)); g.add(at(ball(.07, INK, 0), 0, .43 * k, 0)); }
+      if (n === 5) { const q = '#2F4A8A', b0 = cyl(1, .92, .26, q, 20, .06), t = cyl(1.22, 1.04, .2, q, 20, .06); b0.scale.set(w * .5, 1, d * .54); t.scale.set(w * .5, 1, d * .54); g.add(at(b0, 0, .08, 0), at(t, 0, .3, -.02)); const v = cyl(1, 1, .08, INK, 20, .02); v.scale.set(w * .42, 1, d * .42); v.rotation.x = .2; g.add(at(v, 0, .0, d * .46)); const bd = ball(.13, C.yel, .045); bd.scale.z = .5; g.add(at(bd, 0, .2, d * .6)); }
+      else if (n === 1) { const q = c === Cast.COL[1] ? '#3E7FB8' : C.red, dm = ball(1, q, .06); dm.scale.set(w * .53, .4 * k, d * .56); g.add(at(dm, 0, .02, -.02)); const v = cyl(1, 1, .09, new T.Color(q).multiplyScalar(.66).getStyle(), 20, .05); v.scale.set(w * .46, 1, d * .5); v.rotation.x = .16; g.add(at(v, 0, .0, d * .5)); g.add(at(ball(.07, INK, 0), 0, .43 * k, 0)); }
       else if (n === 2) { const q = cyl(.93, 1, .26, '#FFFDF6', 20, .06); q.scale.set(w * .46, 1, d * .5); g.add(at(q, 0, .12, 0)); const t = ball(1, '#FFFDF6', .05); t.scale.set(w * .43, .12, d * .46); g.add(at(t, 0, .25, 0)); const z = cyl(1.03, 1.05, .07, '#D9B77A', 20, 0); z.scale.set(w * .46, 1, d * .5); g.add(at(z, 0, .13, 0)); }
-      else if (n > 2) {
+      else if (n > 2 && n < 5) {
         // سطح القماش: قبة فوق الرأس ثم انسدال على الجانبين والخلف، مفتوح عند الوجه. th الزاوية (0 = الأمام)
         const mz = n === 3, A = round ? w / 2 + .1 : w * .57 + .07, B = round ? d / 2 + .1 : d * .57 + .07, e = round ? 1 : .6, N = 32, op = round ? .78 : Math.min(.86, Math.atan2(A * .78, B)), pt = (th, k, l = 0, q = e) => [(A + l) * k * sg(Math.sin(th), q), (B + l) * k * sg(Math.cos(th), q)];
         const top = mz ? .5 : .46, rows = [[.02, top], [.34, top - .04], [.62, top - .13], [.86, top - .27], [1, .05], [1.03, -.05], [1.07, -drop * .55], [1.12, -drop]], ED = 5;
@@ -90,8 +92,9 @@ window.W3 = (() => {
       }
       return g;
     }
-    function hero(av = '00') {
-      const k = Cast.part(av, 0), c = Cast.COL[Cast.part(av, 1)], mk = Cast.part(av, 2), ht = Cast.part(av, 3), d = '#' + new T.Color(c).multiplyScalar(.62).getHexString(), b = new T.Group(); let fy = .95, fz = .62, fs = .95, H = null;
+    // o.hat غطاء بدل غطائه (5 قبعة شرطي)، o.stick عصا إسفنج بيده
+    function hero(av = '00', o = {}) {
+      const k = Cast.part(av, 0), c = Cast.COL[Cast.part(av, 1)], mk = Cast.part(av, 2), ht = o.hat === undefined ? Cast.part(av, 3) : o.hat, d = '#' + new T.Color(c).multiplyScalar(.62).getHexString(), b = new T.Group(); let fy = .95, fz = .62, fs = .95, H = null;
       const B = (w, h, z, y, q = c, r = .17) => b.add(at(rbox(w, h, z, q, r), 0, y)), flap = (w, z, x, y, r) => { const f = rbox(w, .09, z, d, .07); f.position.set(x, y, 0); f.rotation.z = r; b.add(f); };
       if (k === 0) { B(1.32, 1.22, 1.05, .98); if (!ht) [-1, 1].forEach((s) => flap(.66, 1, s * .84, 1.8, s * .9)); b.add(at(box(.24, .22, .02, C.tape, 0), 0, 1.46, .54)); fz = .54; fy = .9; H = [1.32, 1.05, 1.58, .78]; }
       else if (k === 1) { B(.98, 1.5, .84, 1.12); if (!ht) [-1, 1].forEach((s) => flap(.46, .76, s * .5, 2.02, s * 1.05)); b.add(at(box(1.0, .32, .86, d, 0), 0, .56)); fz = .44; fy = 1.27; fs = .8; H = [.98, .84, 1.86, .86]; }
@@ -103,15 +106,18 @@ window.W3 = (() => {
       else { B(1.5, .9, 1.02, .82); b.add(at(rbox(1.7, .3, 1.2, d, .1), 0, 1.36)); [-1, 1].forEach((s) => b.add(at(box(.2, .8, 1.06, C.red, 0), s * .58, .82))); b.add(at(box(.24, .32, 1.24, C.red, 0), 0, 1.36)); if (!ht) [-1, 1].forEach((s) => { const w = ball(.24, C.red, .06); w.scale.set(1.3, .75, .6); w.position.set(s * .28, 1.66, .1); w.rotation.z = s * .4; b.add(w); }); fz = .53; fy = .8; fs = .82; H = [1.62, 1.14, 1.5, .76]; }
       if (ht) b.add(at(hat(ht, { w: H[0], d: H[1], drop: H[3], round: !!H[4], c }), 0, H[2], 0));
       const body = bake(b), F = new T.Mesh(new T.PlaneGeometry(fs * 1.333, fs), new T.MeshBasicMaterial({ map: faceTex('idle', mk), transparent: true, depthWrite: false })); at(F, 0, fy, fz + .035);
-      const limb = (x, y, arm) => { const p = new T.Group(), q = new T.Group(), m = part(new T.CylinderGeometry(.085, .085, arm ? .42 : .36, 8), null, INK); m.position.y = arm ? -.21 : -.16; q.add(m); if (arm) q.add(at(ball(.13, c, .05), 0, -.46, 0)); else { const f = ball(.17, ht > 2 ? '#8A5A33' : C.red, .05); f.scale.set(1, .72, 1.35); q.add(at(f, 0, -.36, .07)); } p.add(bake(q)); p.position.set(x, y, 0); return p; };
+      const limb = (x, y, arm) => { const p = new T.Group(), q = new T.Group(), m = part(new T.CylinderGeometry(.085, .085, arm ? .42 : .36, 8), null, INK); m.position.y = arm ? -.21 : -.16; q.add(m); if (arm) q.add(at(ball(.13, c, .05), 0, -.46, 0)); else { const f = ball(.17, ht === 5 ? '#33406B' : ht > 2 ? '#8A5A33' : C.red, .05); f.scale.set(1, .72, 1.35); q.add(at(f, 0, -.36, .07)); } p.add(bake(q)); p.position.set(x, y, 0); return p; };
       const w = [.7, .53, .85, .67, .6, .62, .6, .8][k], L = limb(-.27, .48), R = limb(.27, .48), al = limb(-w, 1.05, 1), ar = limb(w, 1.05, 1), up = group(body, F, al, ar), g = group(up, L, R);
+      if (o.stick) { const q = new T.Group(); q.add(at(cyl(.1, .1, .34, INK, 8, .03), 0, 0, 0), at(cyl(.17, .15, .95, C.yel, 12, .06), 0, .6, 0), at(cyl(.175, .175, .1, C.red, 12, 0), 0, .42, 0), at(cyl(.175, .175, .1, C.red, 12, 0), 0, .8, 0)); const s = bake(q); s.position.set(0, -.46, .1); s.rotation.x = 1.25; ar.add(s); }
       let an = 'idle', t0 = 0, now = 0; const ph = Math.random() * 6;
       g.mood = (m) => { F.material.map = faceTex(m, mk); return g; };
       g.anim = (a) => { if (an !== a) { an = a; t0 = now; } return g; };
-      g.tick = (t) => { now = t; const q = Math.floor(t * 14) / 14, s = q * 11 + ph, e = t - t0; L.rotation.x = R.rotation.x = 0; al.rotation.set(0, 0, -.55); ar.rotation.set(0, 0, .55); up.position.y = 0; up.rotation.set(0, 0, 0); up.scale.set(1, 1, 1);
+      g.arm = ar; g.tick = (t) => { now = t; const q = Math.floor(t * 14) / 14, s = q * 11 + ph, e = t - t0; L.rotation.x = R.rotation.x = 0; al.rotation.set(0, 0, -.55); ar.rotation.set(0, 0, .55); up.position.y = 0; up.rotation.set(0, 0, 0); up.scale.set(1, 1, 1);
         if (still) return g;
         if (an === 'run') { L.rotation.x = Math.sin(s) * .9; R.rotation.x = -L.rotation.x; al.rotation.x = -Math.sin(s) * .8; ar.rotation.x = -al.rotation.x; up.position.y = Math.abs(Math.sin(s)) * .12; up.rotation.x = .1; }
         else if (an === 'cheer') { al.rotation.z = -2.5 - Math.sin(s) * .3; ar.rotation.z = 2.5 + Math.sin(s) * .3; up.position.y = Math.abs(Math.sin(s * .55)) * .45; L.position.y = R.position.y = .48 + up.position.y; }
+        else if (an === 'swing') { const u = Math.min(1, e / .3); ar.rotation.x = u < .35 ? -2.7 * (u / .35) : -2.7 + 3.1 * ((u - .35) / .65); up.rotation.y = .5 - u * .9; al.rotation.x = -.5; L.rotation.x = -.5; R.rotation.x = .5; if (e > .42) an = 'idle'; }
+        else if (an === 'ice') { al.rotation.set(-.6, 0, -1.9); ar.rotation.set(-1.4, 0, 1.2); L.rotation.x = -.6; R.rotation.x = .5; }
         else if (an === 'wave') { ar.rotation.z = 2.4 + Math.sin(s) * .4; }
         else if (an === 'fall') { up.rotation.z = Math.sin(s * 1.6) * .3; al.rotation.z = -2.2; ar.rotation.z = 2.2; L.rotation.x = Math.sin(s * 1.6); R.rotation.x = -L.rotation.x; }
         else { const u = Math.sin(q * 3 + ph) * .03; up.scale.set(1 - u, 1 + u, 1 - u); }
@@ -153,7 +159,7 @@ window.W3 = (() => {
         if (fn) fn(t, dt); if (shk > .01) { cam.position.x += (Math.random() - .5) * shk; cam.position.y += (Math.random() - .5) * shk; shk *= .88; } r.render(scene, cam); };
       size(); raf = requestAnimationFrame(step); return S;
     }
-    const K = { T, C, INK, still, mat, flat, part, box, cyl, ball, cone, at, group, bake, canvasTex, svgTex, decal, label, tree, stone, flower, tuft, crate, openBox, flag, hero, hat, rbox, faceTex, stage, shadow };
+    const K = { T, C, INK, still, mat, flat, part, box, cyl, ball, lod, cone, at, group, bake, canvasTex, svgTex, decal, label, tree, stone, flower, tuft, crate, openBox, flag, hero, hat, rbox, faceTex, stage, shadow };
     return K;
   }
   return { load, ok: glOK, C };

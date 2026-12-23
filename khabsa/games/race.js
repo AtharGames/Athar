@@ -1,6 +1,6 @@
 /* =========================================================
    خبصة | سباق العقبات
-   ممشى فوق نهر الحديقة في الرياض وقت الغروب. الشخصية تركض وحدها: السحب يمينًا ويسارًا يوجّهها، والنقرة قفزة.
+   ممشى فوق نهر الحديقة في الرياض وقت الغروب. اللاعب يحرّك شخصيته بالعصا لكل الجهات، وزر «اقفز» للحفر والبراميل.
    المضمار والعقبات دالة صافية من البذرة ووقت الجولة، فكل جهاز يرى المطرقة نفسها في المكان نفسه.
    كل جهاز يحكم على شخصيته، والقائد يحرك الآليين بالدوال نفسها. لا أحد يطلع: من ينضرب يتدحرج، ومن يطيح في النهر يرجع لآخر علم.
      m = { x, y المسافة, t, j وقت بداية القفزة, s الحال 0 ركض 1 تدحرج 2 سقوط, k بداية الحال, c آخر علم }
@@ -53,7 +53,7 @@
       if (B.s === 1 && b >= B.su) { B.s = 0; inp.tx = B.x; } const tum = B.s === 1, N = C.near(B.y);
       if (inp.j && b >= inp.j) { if (b - inp.j > 190) inp.j = 0; else if (!tum && !B.j) { B.j = Math.round(b); inp.j = 0; ev('jump'); } }
       const u = B.j ? (b - B.j) / JT : 1; B.h = u < 1 ? 4 * JH * u * (1 - u) : 0; if (B.j && u >= 1) { B.j = 0; ev('land'); }
-      const sp = tum ? 0 : V * (inp.sp || 1) * (inp.slow ? .3 : 1); B.vy += (sp - B.vy) * (1 - Math.exp(-dt * 9)); B.vx = tum ? 0 : cl((inp.tx - B.x) * 13, -LAT, LAT);
+      const pd = inp.pad, sp = tum ? 0 : pd ? cl(-pd.y * 1.3, -1, 1) * V * (pd.y < 0 ? 1.12 : .6) : V * (inp.sp || 1) * (inp.slow ? .3 : 1); B.vy += (sp - B.vy) * (1 - Math.exp(-dt * 9)); B.vx = tum ? 0 : pd ? B.vx + (pd.x * 7.4 - B.vx) * (1 - Math.exp(-dt * 14)) : cl((inp.tx - B.x) * 13, -LAT, LAT);
       let dx = B.vx * dt, slip = 0, y = B.y + (B.vy + B.ky) * dt; const f = Math.exp(-dt * 4.5); B.ky *= f; slip += B.kx * dt; B.kx *= f; const fly = B.h > .05;
       near.forEach((o) => { const ax = B.x - o.x, ay = B.y - o.y, d = Math.hypot(ax, ay); if (d < 1 && Math.abs((o.h || 0) - B.h) < 1) slip += (ax >= 0 ? 1 : -1) * (1 - d) * 3.2 * dt; });
       let over = null;
@@ -175,7 +175,7 @@
       let me = null;
       A.forEach((a) => { const h = H[a.id] || (H[a.id] = mk(a)), g = h.g, q = h.q; let x = a.x, y = a.y, hy = a.h || 0, vis = true; q.rotation.set(0, 0, 0);
         if (a.out && a.out.o) { const i = wins.indexOf(a), px = [0, -2.3, 2.3, -1.15, 1.15, 3, -2.6, 0, 2.3, -1.15][i % 10], py = L + 8.4 - Math.floor(i % 10 / 3) * 2.1; h.w = Math.min(1, (h.w || 0) + sdt / .8); if (h.w === sdt / .8) { S.puff(a.x, 2, Z(L), [C.yel, C.red, C.cream, '#6FB1E0'], a.me ? 26 : 12, 6); if (t - START - a.out.t < 1500) o.say('win', a); } x = h.x + (px - h.x) * h.w; y = h.y + (py - h.y) * h.w; if (h.w >= 1) { h.x = px; h.y = py; } g.anim(h.w < 1 ? 'run' : 'cheer').mood('happy'); h.ry += ((h.w < 1 ? Math.PI : 0) - h.ry) * Math.min(1, sdt * 8); hy = 0; }
-        else { h.x = x; h.y = y; const run = t >= START && a.s === 0 && (a.vy || 0) > 1, want = t < START - 900 ? 0 : Math.PI - cl((a.vx || 0) * .07, -.6, .6); h.ry += (want - h.ry) * Math.min(1, sdt * 9);
+        else { h.x = x; h.y = y; const run = t >= START && a.s === 0 && Math.hypot(a.vx || 0, a.vy || 0) > 1, back = (a.vy || 0) < -1, want = t < START - 900 ? 0 : back ? cl((a.vx || 0) * .15, -1.2, 1.2) : Math.PI - (Math.abs(a.vy || 0) < 1.2 && run ? Math.sign(a.vx) * 1.4 : cl((a.vx || 0) * .09, -.8, .8)); h.ry += (want - h.ry) * Math.min(1, sdt * 9);
           if (a.s === 1) { const u = cl((a.now - a.k) / TUM, 0, 1); q.rotation.x = u * TAU; hy = Math.sin(u * Math.PI) * 1.1; g.anim('fall').mood('dizzy'); }
           else if (a.s === 2) { const u = cl((a.now - a.k) / FALL, 0, 1); hy = u < .18 ? .25 : -(u - .18) * 9; vis = hy > -3; q.rotation.z = u * 1.2; g.anim('fall').mood('shock'); if (hy < -1.6 && h.sp !== a.k) { h.sp = a.k; S.puff(x, -1.5, Z(y), ['#E8F8FF', '#8AD3F0', '#4DB2E3'], 18, 6); const m = rings[rn++ % 5]; m.position.set(x, -1.8, Z(y)); m.userData.u = 0; } }
           else { g.anim(hy > .1 ? 'cheer' : run ? 'run' : a.off ? 'idle' : 'idle').mood(a.off ? 'sleep' : t < START ? 'sly' : 'happy'); if (hy > .1) q.rotation.x = -.18; }
@@ -196,22 +196,18 @@
   const plays = (c) => !!c.me && Core.actOf(c.s).includes(c.me);
   const prog = (a) => (a.out && a.out.o ? 1e6 - a.out.t : a.y), order = (A) => A.slice().sort((a, b) => prog(b) - prog(a) || (a.id < b.id ? -1 : 1));
   let cur = null, un = null, gen = 0;
-  // تحكم بإصبع واحد: السحب يزيح الشخصية بقدر حركة الإصبع، والنقرة أو السحبة للأعلى قفزة، والنزول بالإصبع تمهّل
+  // العصا تحرّك الشخصية لكل الجهات وتوقفها، وزر «اقفز» للإبهام الثاني (والمسافة على الحاسوب)
   function control(F, inp, now) {
-    let id = null, px = 0, sy = 0, t0 = 0, x0 = 0, mv = 0, up = 0, low = 0; const keys = {}, jump = () => { inp.j = now(); };
-    const dn = (e) => { if (id !== null || !e.isPrimary) return; id = e.pointerId; px = x0 = e.clientX; sy = low = e.clientY; t0 = performance.now(); mv = up = 0; try { F.setPointerCapture(id); } catch { /* تجاهل */ } };
-    const mo = (e) => { if (e.pointerId !== id) return; inp.tx = cl(inp.tx + (e.clientX - px) * 9.6 / F.clientWidth, -W, W); px = e.clientX; mv = Math.max(mv, Math.hypot(e.clientX - x0, e.clientY - sy)); low = Math.max(low, e.clientY); if (!up && low - e.clientY > 32) { up = 1; jump(); low = e.clientY; } else if (up && e.clientY - low > 14) { up = 0; low = e.clientY; } else if (up) low = Math.min(low, e.clientY); inp.slow = e.clientY - sy > 42 ? 1 : 0; };
-    const en = (e) => { if (e.pointerId !== id) return; id = null; inp.slow = 0; if (performance.now() - t0 < 230 && mv < 14) jump(); };
-    const kd = (e) => { if (e.target && /INPUT|BUTTON/.test(e.target.tagName) && e.code !== 'ArrowUp') return; const k = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowDown: 'd', KeyS: 'd' }[e.code]; if (k) { e.preventDefault(); keys[k] = 1; } else if (/^(Space|ArrowUp|KeyW)$/.test(e.code)) { e.preventDefault(); if (!e.repeat) jump(); } }, ku = (e) => { const k = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowDown: 'd', KeyS: 'd' }[e.code]; if (k) { keys[k] = 0; if (k === 'd') inp.slow = 0; } };
-    F.addEventListener('pointerdown', dn); F.addEventListener('pointermove', mo); F.addEventListener('pointerup', en); F.addEventListener('pointercancel', en); F.addEventListener('contextmenu', (e) => e.preventDefault()); addEventListener('keydown', kd); addEventListener('keyup', ku);
-    return { tick(dt) { const d = (keys.r ? 1 : 0) - (keys.l ? 1 : 0); if (d) inp.tx = cl(inp.tx + d * 8 * dt, -W, W); if (keys.d) inp.slow = 1; }, stop() { removeEventListener('keydown', kd); removeEventListener('keyup', ku); } };
+    const pad = Live.pad(F), jump = () => { inp.j = now(); }, btn = Live.btn(F, 'اقفز', 'jump', jump); inp.pad = pad;
+    const kd = (e) => { if (e.code !== 'Space' || e.repeat || (e.target && /INPUT|BUTTON/.test(e.target.tagName))) return; e.preventDefault(); jump(); };
+    addEventListener('keydown', kd); return { tick() {}, btn, stop() { removeEventListener('keydown', kd); pad.stop(); btn.stop(); inp.pad = null; } };
   }
   const HAND = '<svg viewBox="0 0 60 70"><path d="M22 34V11c0-7 11-7 11 0v19l17 5c5 2 7 6 6 11l-4 20H22L7 45c-3-6 4-10 8-6z" fill="#FFF6E3" stroke="#2B2118" stroke-width="4" stroke-linejoin="round"/></svg>';
 
   const UI = {
     get cur() { return cur; },
     stop() { gen++; if (cur) cur.stop(); cur = null; if (un) un.stop(); un = null; UI.sync = UI.me = UI.inp = null; },
-    html: (c) => `<div id="fld"><div class="field" style="background:#F7C99B"></div></div>${plays(c) ? '<div class="under rc"><span id="rch">اسحب يمين ويسار، وانقر تقفز</span><b id="rcw"></b></div>' : c.tv ? '' : '<p class="c">تفرّج عليهم، ودورك الجولة الجاية</p>'}`,
+    html: (c) => `<div id="fld"><div class="field" style="background:#F7C99B"></div></div>${plays(c) ? '<div class="under rc"><span id="rch">حرّكه بإصبعك، وزر للقفز</span><b id="rcw"></b></div>' : c.tv ? '' : '<p class="c">تفرّج عليهم، ودورك الجولة الجاية</p>'}`,
     play(c, el) {
       const my = ++gen, C = courseOf(c.s), mine = plays(c), box = el.querySelector('#fld'), Tr = Live.track(LAG), now = () => c.now() - c.s.t0, ids = () => Core.actOf(c.s).filter((i) => c.p[i]), act = (i) => (c.a && c.a[i]) || {};
       const sync = () => ids().forEach((i) => { if (i !== c.me) Tr.push(i, act(i).m); }); sync(); UI.sync = sync;
@@ -265,7 +261,7 @@
   };
 
   /* ---------- الشرح: لاعب حقيقي على مضمار قصير ---------- */
-  const STEPS = ['اسحب يمين ويسار', 'انقر عشان تقفز', 'الأول عند النهاية يفوز!'];
+  const STEPS = ['حرّكه بإصبعك', 'والزر يقفّزه', 'الأول عند النهاية يفوز!'];
   function demo(root, av, wait, av2) {
     UI.stop(); const my = ++gen; root.innerHTML = `<h1 id="dt">${STEPS[0]}</h1><div class="steps"><span class="on"></span><span></span><span></span></div><div id="fld" class="dm"><div class="field" style="background:#F7C99B"></div></div>`;
     const st = (i) => { const h = root.querySelector('#dt'); if (!h) return; h.textContent = STEPS[i]; root.querySelectorAll('.steps span').forEach((x, j) => x.classList.toggle('on', j <= i)); };
@@ -289,7 +285,7 @@
   Core.reg({
     id: 'race', name: 'سباق العقبات', time: TIME, ui: UI, demo, rank, STEPS,
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f && x.f.o ? '✓' : ''),
-    RULES: ['شخصيتك تركض وحدها، اسحب يمين ويسار توجّهها', 'النقرة أو السحبة لفوق قفزة، وانزل بإصبعك تتمهّل', 'المطارق والبراميل ترجّعك شوي، والنهر يرجّعك لآخر علم، وما أحد يطلع', 'الأول من يوصل النهاية أسرع، ومن ما وصل فبالمسافة'],
+    RULES: ['أنت اللي تحرّك شخصيتك: اسحب بإصبعك لأي جهة، وارفعه توقف', 'زر «اقفز» يعدّيك الحفر والبراميل', 'المطارق والبراميل ترجّعك شوي، والنهر يرجّعك لآخر علم، وما أحد يطلع', 'الأول من يوصل النهاية أسرع، ومن ما وصل فبالمسافة'],
     T: { course, courseOf, step, think, body, spawn, barrels, hamX, plkX, barA, cpY, short, L, V, START, W, DX, NS, S0, SL } // للاختبار
   });
 })();

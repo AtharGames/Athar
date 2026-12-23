@@ -14,7 +14,7 @@
   const G = {}, reg = (g) => { G[g.id] = g; }, game = (s) => G[s.g];
   const NORMAL = [5, 3, 2], NORMAL_MIN = 1;   // نقاط الجولة العادية
   const FINAL = [10, 6, 4], FINAL_MIN = 2;    // نقاط الجولة الأخيرة
-  const GAP = 5;                              // أقصى فرق بعد «لمّ الشمل»
+  const GAP = 5, LIFT = 3;                    // «لمّ الشمل»: من فرقه أكثر من GAP يُرفع قليلًا، وLIFT أقصى رفع
   const DUEL_MAX = 3;                         // أقصى محاولات الأخيرة بين اثنين
 
   // مولّد عشوائي ثابت من نص، حتى يتفق كل الأجهزة
@@ -35,6 +35,8 @@
     return a;
   }
 
+  // حجم الشخصية نسبةً إلى الساحة: كلما زاد العدد كبرت الساحات
+  const room = (n) => (n <= 3 ? 1 : n <= 5 ? .92 : n <= 7 ? .84 : .76);
   const ids = (p) => Object.keys(p || {}).sort((a, b) => (p[a].j - p[b].j) || (a < b ? -1 : 1));
   const online = (p) => ids(p).filter((k) => p[k].on);
   const actOf = (s) => (s.act ? s.act.split(',') : []);
@@ -45,9 +47,10 @@
   function rankPts(rk, everyone, table, min) {
     const out = {}; everyone.forEach((id) => { const p = rk.place[id]; out[id] = p === undefined || !rk.ok[id] || p >= table.length ? min : table[p]; }); return out;
   }
+  // «لمّ الشمل» خفيف: من ابتعد عن الأول بأكثر من GAP يأخذ نصف الزائد، و3 كحد أقصى، ولا يلحق من كان أمامه
   function squeeze(sc) {
-    const m = Math.max(...Object.values(sc)), o = {};
-    Object.keys(sc).forEach((k) => { o[k] = Math.max(sc[k], m - GAP); });
+    const l = Object.keys(sc).sort((a, b) => sc[b] - sc[a]), o = {}; if (!l.length) return o; const m = sc[l[0]];
+    l.forEach((k, i) => { const up = l.slice(0, i).reverse().find((x) => sc[x] > sc[k]), v = sc[k] + Math.min(LIFT, Math.floor(Math.max(0, m - sc[k] - GAP) / 2)); o[k] = up ? Math.max(sc[k], Math.min(v, o[up] - 1)) : v; });
     return o;
   }
   // رصيد كل الموجودين: القادم متأخرًا يبدأ بنقاط الأخير
@@ -59,14 +62,17 @@
   }
 
   function lobby(host, R, now, seed, gs) {
-    return { v: 1, ph: 'lobby', gs: gs || 'golf', g: (gs || 'golf').split(',')[0], gm: 1, r: 0, R, seed, t0: now, d: 0, host, at: now };
+    return { v: 1, ph: 'lobby', gs: gs || 'golf', g: names(gs || 'golf')[0], gm: 1, r: 0, R, seed, t0: now, d: 0, host, at: now };
   }
   // لعبة هذه الجولة من القائمة المختارة، بلا تكرار حتى تنتهي القائمة
   function gameAt(s) {
-    const l = s.gs.split(',').filter((g) => G[g]), n = l.length, i = s.r + (s.duel ? s.duel.i : 0), o = shuffle(l, rng(s.seed + 'gs' + s.gm + '-' + Math.floor(i / n)));
+    const l = names(s.gs).filter((g) => G[g]), n = l.length, i = s.r + (s.duel ? s.duel.i : 0), o = shuffle(l, rng(s.seed + 'gs' + s.gm + '-' + Math.floor(i / n)));
     if (s.gm === 1 && i < n) { o.splice(o.indexOf(l[0]), 1); o.unshift(l[0]); } // أول مباراة تبدأ بأول لعبة مختارة
     return o[i % n] || Object.keys(G)[0];
   }
+  // خيار لعبة من القائمة: 'golf.1kz' ← رقم بأساس 36 (صفر إن لم يُختر)
+  const opt = (s, g) => { const t = (s.gs || '').split(',').find((x) => x.split('.')[0] === g); return t && t.includes('.') ? parseInt(t.split('.')[1], 36) || 0 : 0; };
+  const names = (gs) => (gs || '').split(',').map((x) => x.split('.')[0]);
   const tag = (s) => s.gm * 100 + s.r;   // علامة «تخطيت شرح هذه الجولة»
   const timeOf = (g, n) => (typeof g.time === 'function' ? g.time(n) : g.time);
   const step = (s, patch, now) => Object.assign({}, s, patch, { v: s.v + 1, t0: now, at: now });
@@ -86,7 +92,7 @@
     if (s.duel) { const d = Object.keys(s.duel.need); on = d.filter((k) => on.includes(k)); if (on.length < 2) return step(s, { ph: 'wait', d: 0 }, now); }
     if (on.length < 2) return step(s, { ph: 'wait', d: 0 }, now);
     // رجع الثاني بعد أن فاتته لحظة «لمّ الشمل»: تبقى الأخيرة مواجهة
-    if (s.r === s.R - 1 && !s.duel && on.length === 2) { const sc = squeeze(seats(s, p)), q = Object.assign({}, s, { sc, duel: face(sc, on) }); return play(q, p, now); }
+    if (s.r === s.R - 1 && !s.duel && on.length === 2) { const sc = seats(s, p), q = Object.assign({}, s, { sc, duel: face(sc, on) }); return play(q, p, now); }
     return step(s, { ph: 'play', act: on.join(','), sc: seats(s, p), res: null, k: keyOf(s), d: timeOf(game(s), on.length) }, now);
   }
   // مواجهة أخيرة بين اثنين: المتقدم يكفيه فوز، والمتأخر يحتاج فوزين
@@ -157,5 +163,5 @@
     return step(s, { ph: 'lobby', d: 0, gm: s.gm + 1, r: 0, seed, sc: null, res: null, duel: null, win: null, act: null }, now);
   }
 
-  return { T, GAP, tag, gameAt, list: G, reg, game, rng, shuffle, ids, online, actOf, keyOf, rankPts, squeeze, seats, lobby, start, next, ready, finish, again };
+  return { T, GAP, LIFT, room, opt, names, tag, gameAt, list: G, reg, game, rng, shuffle, ids, online, actOf, keyOf, rankPts, squeeze, seats, lobby, start, next, ready, finish, again };
 });

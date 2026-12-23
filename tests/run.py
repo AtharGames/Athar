@@ -26,7 +26,7 @@ def static():
     for g in GAMES:
         s = (ROOT / g / 'index.html').read_text()
         if 'og:image"' not in s or not (ROOT / g / 'img' / 'share.jpg').exists(): bad.append(f'{g}: بلا صورة مشاركة (python3 tools/share-images.py {g})')
-        for need in () if g == 'khabsa' else ('athar-feel.js', 'athar-explain.js'):  # خبصة لها عالمها وشرحها الخاصان
+        for need in () if g == 'khabsa' else ('athar-feel.js', 'athar-explain.js') + (('athar-stay.js',) if 'id="resumeBtn"' in s else ()):  # خبصة لها عالمها وشرحها الخاصان
             if need not in s: bad.append(f'{g}: ناقص {need}')
         for f in [ROOT / g / 'index.html', ROOT / g / 'app.js']:
             for line in f.read_text().splitlines() if f.exists() else []:

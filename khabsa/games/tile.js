@@ -8,10 +8,11 @@
   'use strict';
   const COLS = 5, ROWS = 6, N = COLS * ROWS, U = 3, HALF = 1.4;       // خطوة البلاطة ونصف عرضها
   const EX = COLS * U / 2 - .45, EZ = ROWS * U / 2 - .45;             // حافة العوّامة
-  const SP = 9.2, R = 1.2, EDGE = .36, LATE = 90;                     // السرعة، مسافة التلامس، سماح الحافة، سماح اللحظة
+  const SP = 9.2, EDGE = .36, LATE = 90;                     // السرعة، مسافة التلامس، سماح الحافة، سماح اللحظة
   const START = 2100, CD = [5000, 4400, 3800, 3300, 2900, 2600, 2400, 2200], SAFE = [5, 5, 4, 4, 3, 3, 2, 2], HOLE = 1300, GAP = 420;
   const REACH = [8.5, 8.5, 9, 9, 9.8, 9.8, 10.6, 10.6];               // أبعد مشوار لأقرب بلاطة آمنة، حتى تبقى كل موجة ممكنة
   const WN = CD.length, HALFWAY = 4, TOP = 1.2;                       // عدد الموجات، نصفها، وارتفاع سطح البلاط عن الماء
+  let Q = 1, R = 1.2; const size = (n) => { Q = Core.room(n); R = 1.2 * Q; };   // الساحة تكبر مع العدد
   const TX = (k) => (k % COLS - (COLS - 1) / 2) * U, TZ = (k) => (Math.floor(k / COLS) - (ROWS - 1) / 2) * U;
   const r2 = (v) => Math.round(v * 100) / 100, pick = (a) => a[Math.random() * a.length | 0];
   const buzz = (n) => { if (navigator.vibrate) try { navigator.vibrate(n); } catch { /* تجاهل */ } };
@@ -152,7 +153,7 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
     // علامتي: حلقة وسهم وكلمة أنت
     const rg = (a, b, c, y) => { const m = new T.Mesh(new T.RingGeometry(a, b, 28), new T.MeshBasicMaterial({ color: c })); m.rotation.x = -Math.PI / 2; m.position.y = y; return m; }, mark = K.group(rg(.8, 1.02, '#fff', .06), rg(.7, 1.12, C.ink, .04)), arrow = K.cone(.3, .5, C.red, 4, .08); arrow.rotation.x = Math.PI; const you = K.label('أنت', { h: 1.05, bg: C.yel, top: true }); you.renderOrder = 12; mark.visible = arrow.visible = you.visible = false; S.add(mark, arrow, you);
 
-    const H = {}, SC = .92; let live = true, last = 0, chipK = '', leftK = '', dropped = -1, risen = -1, shaken = -1, sw = null, su = 9;
+    const H = {}, SC = .98 * Q; let live = true, last = 0, chipK = '', leftK = '', dropped = -1, risen = -1, shaken = -1, sw = null, su = 9;
     const at = (x, y, z) => S.toScreen(x, y, z);
     const pop = (x, z, html, cls = '', ms = 1500, y = 2.6) => { const e = document.createElement('div'); e.className = 'say ' + cls; const [l, t] = at(x, y, z), m = cls === 'mini' ? 9 : 24; e.style.left = Math.max(m, Math.min(100 - m, l)) + '%'; e.style.top = Math.max(20, Math.min(90, t)) + '%'; e.innerHTML = html; pops.append(e); setTimeout(() => e.remove(), ms); };
     const splash = (x, z, big) => { S.puff(x, .2, z, ['#E8F8FF', '#8AD3F0', '#4DB2E3'], big ? 18 : 3, big ? 6 : 3); ripple(x, z, big ? 2 : 1.5); };
@@ -222,8 +223,8 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
   const UI = {
     get cur() { return cur; }, plan: planOf, waves,
     stop() { gen++; if (cur) cur.stop(); cur = null; if (pad) pad.stop(); pad = null; if (un) un(); un = null; UI.sync = null; UI.me = null; },
-    html: (c) => `<div id="fld"><div class="field"></div></div>${plays(c) ? '<div class="under tl"><span id="tlh">اسحب واركض، ونقرة سريعة تندفع</span><b id="tlw"></b></div>' : c.tv ? '' : '<p class="c">تفرّج عليهم، ودورك الجولة الجاية</p>'}`,
-    play(c, el) {
+    html: (c) => `<div id="fld"><div class="field"></div></div>${plays(c) ? '<div class="under tl"><span id="tlh">اسحب واركض، والزر يدفع</span><b id="tlw"></b></div>' : c.tv ? '' : '<p class="c">تفرّج عليهم، ودورك الجولة الجاية</p>'}`,
+    play(c, el) { size(Core.actOf(c.s).length);
       const my = ++gen, P = planOf(c.s), mine = plays(c), box = el.querySelector('#fld'), Tr = Live.track(), now = () => c.now() - c.s.t0, ids = () => Core.actOf(c.s).filter((i) => c.p[i]), act = (i) => (c.a && c.a[i]) || {};
       const sync = () => ids().forEach((i) => { if (i !== c.me) Tr.push(i, act(i).m); }); sync(); UI.sync = sync;
       let B = null, sent = null, told = false; const mm = {};
@@ -254,17 +255,17 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
               if (B.out) finish(B.out);
               else if (t > 0 && Math.hypot(B.x - sent[0], B.z - sent[1]) > .04 && c.live(c.me, { x: r2(B.x), y: r2(B.z), t: Math.round(t), q: Math.round(B.q) })) sent = [B.x, B.z];
             }
-            const a = L.find((q) => q.me); if (a) { a.x = B.x; a.z = B.z; a.vx = B.out ? 0 : B.vx; a.vz = B.out ? 0 : B.vz; a.out = B.out; }
+            if (UI.btn) { UI.btn.show(!B.out); UI.btn.cool((B.cd - B.t) / 1100); } const a = L.find((q) => q.me); if (a) { a.x = B.x; a.z = B.z; a.vx = B.out ? 0 : B.vx; a.vz = B.out ? 0 : B.vz; a.out = B.out; }
             const w = P.W.filter((q) => q.t0 <= t).length, tx = `الموجة ${Math.max(1, w)} من ${WN}`; if (tx !== wn) { wn = tx; const e = el.querySelector('#tlw'); if (e) e.textContent = tx; }
           }
           return L;
         } });
         hint();
         if (B && !B.out) {
-          const F = cur.F; pad = Live.pad(F); let d = null; // نقرة سريعة = اندفاعة إلى الأمام، وسحبة خاطفة = اندفاعة إلى جهتها
+          const F = cur.F; pad = Live.pad(F); // العصا بإبهام، وزر «ادفع» بالثاني
           const go = (x, y) => { const l = Math.hypot(x, y); if (l > 12) { B.fx = x / l; B.fz = y / l; } if (push(B)) { cur.dust(B.x, B.z); Snd.play('cloth', .7, 1.5); } };
-          const dn = (e) => { if (e.isPrimary) d = [e.clientX, e.clientY, performance.now()]; }, up = (e) => { if (!d || !e.isPrimary) return; if (performance.now() - d[2] < 190) go(e.clientX - d[0], e.clientY - d[1]); d = null; }, ky = (e) => { if (e.code === 'Space' && !e.repeat && !(e.target && /INPUT|BUTTON/.test(e.target.tagName))) { e.preventDefault(); go(0, 0); } };
-          F.addEventListener('pointerdown', dn); F.addEventListener('pointerup', up); addEventListener('keydown', ky); un = () => removeEventListener('keydown', ky);
+          const ky = (e) => { if (e.code === 'Space' && !e.repeat && !(e.target && /INPUT|BUTTON/.test(e.target.tagName))) { e.preventDefault(); go(0, 0); } }; const btn = Live.btn(F, 'ادفع', 'push', () => go(0, 0)); UI.btn = btn;
+          addEventListener('keydown', ky); un = () => { UI.btn = null; removeEventListener('keydown', ky); };
           if (now() < START - 700) { const e = document.createElement('div'); e.className = 'intro'; e.innerHTML = '<b>البلاطة الآمنة</b><span>قف على الرمز المطلوب</span>'; F.append(e); setTimeout(() => e.remove(), START - now()); }
         }
       };
@@ -273,7 +274,7 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
     update() { if (UI.sync) UI.sync(); },
 
     // الآلي: يشوف الرمز، يتأخر كإنسان، يركض، وأحيانًا يغلط
-    bot(c, id, m, late) {
+    bot(c, id, m, late) { size(Core.actOf(c.s).length);
       if (m.f) return; const P = planOf(c.s), t = c.now() - c.s.t0, act = (i) => (c.a && c.a[i]) || {}, fin = (f) => { m.f = 1; c.put(id, 'f', f); }; if (t <= 0) return;
       if (!m.B) { const q = act(id).m, s = spawn(c.s, id); m.B = q ? body(q.x, q.y, q.t || 0, q.q) : body(s[0], s[1], 0); m.sent = [m.B.x, m.B.z]; m.sk = .8 + Math.random() * .16; m.pv = {}; }
       const B = m.B, w = P.W.find((q) => t >= q.t0 && t < q.drop), L = Core.actOf(c.s).filter((i) => c.p[i] && !act(i).f);
@@ -299,7 +300,7 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
 
   /* ---------- الشرح: موجة حقيقية قصيرة ---------- */
   const STEPS = ['شف الرمز المطلوب', 'اسحب واركض له', 'والباقي يطيح!'];
-  function demo(root, av, wait, av2) {
+  function demo(root, av, wait, av2) { size(2);
     UI.stop(); const my = ++gen; root.innerHTML = `<h1 id="dt">${STEPS[0]}</h1><div class="steps"><span class="on"></span><span></span><span></span></div><div id="fld" class="dm"><div class="field"></div></div>`;
     const st = (i) => { const h = root.querySelector('#dt'); if (!h) return; h.textContent = STEPS[i]; root.querySelectorAll('.steps span').forEach((x, j) => x.classList.toggle('on', j <= i)); };
     const base = plan('demo'), g = base.W[0].g.slice(), P0 = [22, 17], goal = 8; let w = base.W[0].want; const safe = [goal, 20, 24, 0, 27];
@@ -322,7 +323,7 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
   Core.reg({
     id: 'tile', name: 'البلاطة الآمنة', time: 43500, ui: UI, demo, rank, STEPS,
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f && !x.f.o ? '×' : ''),
-    RULES: ['يطلع رمز فوق، واركض لبلاطة عليها نفس الرمز قبل يخلص العد', 'البلاطات الباقية تطيح في النهر، واللي عليها يتبلل ويطلع', 'اصدم غيرك وادفه، والنقرة السريعة تعطيك اندفاعة', 'الأول من يصمد أكثر، وعند التساوي الأسرع وصولًا للبلاطة، ومن صمد 4 موجات يأخذ نقاط مركزه'],
+    RULES: ['يطلع رمز فوق، واركض لبلاطة عليها نفس الرمز قبل يخلص العد', 'البلاطات الباقية تطيح في النهر، واللي عليها يتبلل ويطلع', 'اصدم غيرك وادفه، وزر «ادفع» يعطيك اندفاعة', 'الأول من يصمد أكثر، وعند التساوي الأسرع وصولًا للبلاطة، ومن صمد 4 موجات يأخذ نقاط مركزه'],
     T: { plan, planOf, body, step, on, off, spawn, push, TX, TZ, SPOT, CD, WN, N, SP } // للاختبار
   });
 })();

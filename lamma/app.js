@@ -65,7 +65,7 @@
   // الشاشة الأولى
   // =========================================================
   function home(msg) {
-    off.forEach((f) => f && f()); off = []; clearTimeout(botT.t); code = null; pub = null; key = 'home'; joined = false; demo = false; sec = {}; dealt = {}; ss.set('lamma-room', null); if (!TV) ls.set('lamma-last', null); strip.hidden = true; $('#watch').hidden = true; $('#netDot').hidden = true; $('#roomChip').textContent = 'من ألعاب لَمّة أثَر';
+    off.forEach((f) => f && f()); off = []; clearTimeout(botT.t); code = null; pub = null; key = 'home'; joined = false; demo = false; sec = {}; dealt = {}; ss.set('lamma-room', null); ss.set('lamma-demo', null); if (!TV) ls.set('lamma-last', null); strip.hidden = true; $('#watch').hidden = true; $('#netDot').hidden = true; $('#roomChip').textContent = 'من ألعاب لَمّة أثَر';
     const pre = en(Q.get('r') || ''), inv = /^\d{5}$/.test(pre), g = homeG; skin(g);
     swap({
       html: `<section class="scene">${inv || LIST.length < 2 ? '' : `<div class="tabs4" role="group" aria-label="اختر اللعبة">${LIST.map((x) => `<button type="button" class="chip" data-g="${x.id}" aria-pressed="${x === g}">${x.n}</button>`).join('')}</div>`}${g.hero()}<p class="tagline">${g.tag}</p>
@@ -100,7 +100,7 @@
     const s = Object.assign({}, DEF, ls.get('lamma-set', {})); if (isDemo) s.R = 3;
     await N.set(c + '/pub/c', TS); await N.set(c + '/pub/host', me.id); await N.update(c + '/pub', { g: homeG.id, set: s, cw: ls.get('lamma-cw', '') || null, st: { ph: 'lobby', r: '0', k: 0 } });
     if (isDemo) await Promise.all(BOTS.map(([n, a], i) => N.set(`${c}/pub/p/bot${i}00000`, { n, av: a, j: Date.now() + 9 + i, on: true, b: true })));
-    await enterRoom(c, isDemo ? 'local' : 'online'); demo = isDemo; if (demo) bots();
+    await enterRoom(c, isDemo ? 'local' : 'online'); demo = isDemo; if (demo) { ss.set('lamma-demo', c); bots(); }
   }
   async function enterRoom(c, mode) {
     N = await Net.open(mode); me.id = N.uid; const v = await N.get(c + '/pub'); if (!v || !v.host) throw new Error('none');
@@ -334,10 +334,14 @@
 
   // رجوع تلقائي للغرفة بعد التحديث أو قفل التطبيق
   (async () => {
-    const r = en(Q.get('r') || ''), last = ss.get('lamma-room', null) || ((ls.get('lamma-last', null) || {}).c), ok = /^\d{5}$/.test(r);
+    const r = en(Q.get('r') || ''), last = ss.get('lamma-room', null) || ((ls.get('lamma-last', null) || {}).c), dm = ss.get('lamma-demo', null), ok = /^\d{5}$/.test(r);
     if (TV) { if (ok) { try { await enterRoom(r, 'online'); return; } catch (e) { fail(e); } } home('ما لقينا الغرفة'); return; }
+    if (window.LammaSolo.resume({ swap, home, me })) { key = 'solo'; skin(G.barra); return; }
+    if (ok && last === r) { // تحديث الصفحة لا يطرد من الغرفة ولا من التجربة
+      stage.innerHTML = '<section class="scene center" style="padding-top:20vh"><h2 class="big">نرجّعك لمكانك…</h2></section>';
+      try { const mode = dm === r ? 'local' : 'online', n = await Net.open(mode), p = await n.get(`${r}/pub/p/${n.uid}`); if (p && !p.left && !code) { me.name = me.name || p.n; await enterRoom(r, mode); if (dm === r) { demo = true; bots(); } return; } } catch (e) { fail(e); }
+    }
     home();
-    if (ok && last === r) { try { const n = await Net.open('online'), p = await n.get(`${r}/pub/p/${n.uid}`); if (p && !p.left && key === 'home') { me.name = me.name || p.n; await enterRoom(r, 'online'); } } catch (e) { fail(e); } }
   })();
   window.LammaApp = { get game() { return shownG; }, get X() { return X; }, get code() { return code; }, get net() { return N; }, get pub() { return pub; } };
 })();
