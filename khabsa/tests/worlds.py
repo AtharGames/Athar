@@ -1,18 +1,18 @@
-"""العوالم الكبيرة: python3 tests/worlds.py habsha|thalj [عدد المتصفحات] [عدد الآليين] [جولات]  الصور في /tmp/worlds
+"""العوالم الكبيرة: python3 tests/worlds.py habsha|thalj|habsha.1|thalj.1 [عدد المتصفحات] [عدد الآليين] [جولات]  الصور في /tmp/worlds
 متصفحات حقيقية يقودها طيار يفكر كالآلي عبر عصا الحركة نفسها، ثم نقارن حكم كل الأجهزة ونتائجها."""
 import asyncio,sys,os,json,time
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-G=sys.argv[1]; N=int(sys.argv[2]) if len(sys.argv)>2 else 3; BOTS=int(sys.argv[3]) if len(sys.argv)>3 else 3; RR=int(sys.argv[4]) if len(sys.argv)>4 else 2; OUT='/tmp/worlds'; os.makedirs(OUT,exist_ok=True)
+GS=sys.argv[1]; G=GS.split('.')[0]; N=int(sys.argv[2]) if len(sys.argv)>2 else 3; BOTS=int(sys.argv[3]) if len(sys.argv)>3 else 3; RR=int(sys.argv[4]) if len(sys.argv)>4 else 2; OUT='/tmp/worlds'; os.makedirs(OUT,exist_ok=True)
 PILOT='''(g)=>{ if(window.__p)clearInterval(window.__p); window.__st={}; const M={}; window.__p=setInterval(()=>{ const X=Realm.cur; if(!X||!X.V||!X.B||!X.pad)return; const R=Core.list[g].T.R,t=X.now(),m=M[X.s.k]=M[X.s.k]||{r:Math.random()}; const v=R.bot(X,X.me,m,X.B,t); if('k' in m&&g==='habsha')X.k=m.k; const c=Math.cos(X.V.cam.yaw),s=Math.sin(X.V.cam.yaw); X.pad.x=v?-v[0]*c+v[1]*s:0; X.pad.y=v?-v[0]*s-v[1]*c:0; const q=X.st; window.__st[X.s.k]=JSON.stringify(g==='habsha'?[q.cop,q.since,q.by,q.n,q.over]:[q.ice,q.fr,q.n,q.hit,q.over]); },80); }'''
-async def shot(p,n): await p.screenshot(path=f'{OUT}/{G}-{n}.png')
+async def shot(p,n): await p.screenshot(path=f'{OUT}/{GS}-{n}.png')
 async def main():
     async with async_playwright() as pw:
         b=await launch(pw); names=['محمد','سعد','خالد','فهد'][:N]; k,ps=await room(b,names)
         for x in ps: await x.p.set_viewport_size({'width':320,'height':520})
-        A=ps[0]; await A.p.click(f'[data-mode={G}]'); await until(k,lambda s:s['gs']==G and s['R']==3); await A.p.wait_for_timeout(500); await shot(A.p,'lobby'); ok(await ps[1].p.locator('text=نلعب «').count()>0 if N>1 else True,'البقية يشوفون اللعبة المختارة')
+        A=ps[0]; await A.p.click(f'[data-mode={G}]'); await until(k,lambda s:s['gs']==G and s['R']==3); await A.p.wait_for_timeout(300); await A.p.click(f"[data-place='{GS.split('.')[1] if '.' in GS else 0}']"); await until(k,lambda s:s['gs']==GS); await A.p.wait_for_timeout(500); await shot(A.p,'lobby'); ok(await ps[1].p.locator('text=نلعب «').count()>0 if N>1 else True,'البقية يشوفون اللعبة المختارة'); ok(await ps[1].p.locator('text=سكن جامعة الإمام').count()>0 if N>1 and GS.endswith('.1') else True,'والمكان المختار')
         for _ in range(BOTS): await A.p.click('#bot'); await asyncio.sleep(.4)
-        s=await begin(k,ps,G,RR); T=None
+        s=await begin(k,ps,GS,RR); T=None
         for x in ps: await x.p.evaluate(PILOT,G)
         for r in range(RR):
             s=await until(k,lambda s:s['ph']=='play' and s['r']==r,90); K=s['k']; n=len(s['act'].split(',')); t0=time.time(); print('الجولة',r+1,'لاعبين',n,'مدة',s['d']/1000,flush=True)
