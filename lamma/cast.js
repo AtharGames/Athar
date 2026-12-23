@@ -7,7 +7,6 @@ window.LammaCast = (() => {
   const INK = '#24140C';
   const COLORS = ['#E5533D', '#F08A2C', '#F2BC3A', '#3BAF6E', '#1FA3AE', '#4F86E8', '#9061DC', '#E2679B'];
   const COLOR_NAMES = ['أحمر', 'برتقالي', 'ذهبي', 'أخضر', 'فيروزي', 'أزرق', 'بنفسجي', 'وردي'];
-  const FACES = ['مبتسم', 'واثق', 'ماكر', 'نعسان', 'منصدم', 'زعلان', 'ضاحك'];
   const ln = (d, w = 3.6, c = INK) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   function face(e, x, y, k = 1) {
     const eye = (sx, r = 6.2, py = 0) => `<ellipse cx="${sx}" cy="0" rx="${r}" ry="${r * 1.12}" fill="#fff" stroke="${INK}" stroke-width="2.6"/><circle cx="${sx + 1}" cy="${1 + py}" r="${r * 0.46}" fill="${INK}"/>`;
@@ -38,5 +37,5 @@ window.LammaCast = (() => {
   const random = () => `${R(8)}${R(8)}${[0, 1, 2, 6][R(4)]}`;
   function fix(av, id = '') { if (ok(av)) return String(av); let h = 7; String(id).split('').forEach((x) => { h = (h * 31 + x.charCodeAt(0)) >>> 0; }); return `${h % 8}${(h >> 4) % 8}0`; }
   const svg = (av, mood) => { const a = fix(av); return `<svg class="cast" viewBox="0 0 100 100" aria-hidden="true">${CHARS[+a[0]].d(COLORS[+a[1]], mood == null ? +a[2] : mood)}</svg>`; };
-  return { CHARS, COLORS, COLOR_NAMES, FACES, svg, random, fix, ok, color: (av) => COLORS[+fix(av)[1]] };
+  return { CHARS, COLORS, COLOR_NAMES, svg, random, fix, ok, color: (av) => COLORS[+fix(av)[1]] };
 })();

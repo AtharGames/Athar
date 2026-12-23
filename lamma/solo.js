@@ -5,7 +5,7 @@
 window.LammaSolo = (() => {
   'use strict';
   const U = window.LUI, { $, $$, ar, esc, plus, ls, snd, av, toast, M, C, K, W, pick } = U, G = window.LammaGames.barra, A = G.parts;
-  let H = null, S = null, box = null, tm = 0;
+  let H = null, S = null, tm = 0;
   const AVS = ['000', '110', '230', '340', '450', '560', '670', '720', '030', '140'];
   const alive = () => !!S, go = (v) => H.swap(v);
   // تحديث الصفحة لا يطرد: نحفظ مكاننا في هذا التبويب فقط، ويُمسح عند الخروج

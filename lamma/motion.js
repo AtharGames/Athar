@@ -100,23 +100,6 @@ window.LMO = (() => {
     if (a) a.onfinish = () => a.cancel();
   }
 
-  // ---------- انتقال الخلية إلى بطاقة (FLIP): البطاقة تبدأ من مكان الخلية وحجمها ----------
-  function flyFrom(fromRect, el, { dur = 560 } = {}) {
-    if (reduced() || !fromRect || !el) return null;
-    const to = el.getBoundingClientRect();
-    if (!to.width) return null;
-    const sx = fromRect.width / to.width, sy = fromRect.height / to.height;
-    const dx = (fromRect.left + fromRect.width / 2) - (to.left + to.width / 2);
-    const dy = (fromRect.top + fromRect.height / 2) - (to.top + to.height / 2);
-    const a = anim(el, [
-      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, borderRadius: '40%', opacity: 0.4 },
-      { opacity: 1, offset: 0.2 },
-      { transform: 'none', borderRadius: getComputedStyle(el).borderRadius, opacity: 1 }
-    ], { duration: dur, easing: E.spring });
-    if (a) a.onfinish = () => a.cancel();
-    return a;
-  }
-
   // ---------- عدّ تصاعدي ----------
   function countUp(el, from, to, fmt = String, dur = 700) {
     if (!el) return;
@@ -291,5 +274,5 @@ window.LMO = (() => {
     addEventListener('pointerup', up); addEventListener('pointercancel', up);
   }, { passive: true });
 
-  return { reduced, E, D, GAP, gap, anim, land, word, row, leave, stagger, pop, shake, press, flyFrom, countUp, sparks, ring, banner, confetti, words, stitch, float, stamp, flip, springCurve };
+  return { reduced, E, D, GAP, gap, anim, land, word, row, leave, stagger, pop, shake, press, countUp, sparks, ring, banner, confetti, words, stitch, float, stamp, flip, springCurve };
 })();
