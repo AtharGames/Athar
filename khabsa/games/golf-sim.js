@@ -12,6 +12,8 @@
   const MAXV = 620, INTRO = 1800;
   const TURN = 12000;                 // مهلة الدور
   const maxFor = (n) => (n <= 3 ? 6 : n <= 5 ? 5 : n <= 8 ? 4 : 3); // ضربات كل لاعب، أقل كلما زاد العدد حتى لا تطول الحفرة
+  // كم يكبر الملعب مع العدد: الكرات تصغر نسبةً إليه والكاميرا تقترب منها، فتتسع الممرات للكل
+  const grow = (n) => (n <= 2 ? 1.15 : n <= 4 ? 1.3 : n <= 6 ? 1.45 : n <= 8 ? 1.55 : 1.65);
   const A0 = 135, K0 = .9;            // احتكاك العشب
   const DIR = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // أعلى، يمين، أسفل، يسار
   const COL = ['#E8593F', '#F7C94B', '#B497E0'];
@@ -75,7 +77,24 @@
     { n: 'واحة الأحساء', tip: 'العيون والنخيل، والجمل ما يستناك', th: 'ahsa', back: 'ahsa', tee: [180, 442], hole: [180, 58],
       river: [{ w: 38, p: [[-20, 318], [120, 308], [240, 320], [380, 310]] }, { w: 38, p: [[-20, 158], [120, 170], [240, 158], [380, 168]] }],
       bridge: [{ x: 92, y: 311, w: 52, h: 66 }, { x: 268, y: 160, w: 52, h: 66 }], mover: [{ x: 74, y: 238, w: 56, h: 34, to: [206, 0], per: 640, kind: 'camel' }],
-      tun: [{ c: 2, a: { x: 288, y: 382, d: 2 }, b: { x: 60, y: 96, d: 1 } }], round: [[180, 366, 13, 'palm'], [36, 262, 13, 'palm'], [324, 262, 13, 'palm'], [140, 108, 13, 'palm'], [226, 104, 13, 'palm'], [38, 392, 13, 'palm'], [326, 60, 13, 'palm']] }
+      tun: [{ c: 2, a: { x: 288, y: 382, d: 2 }, b: { x: 60, y: 96, d: 1 } }], round: [[180, 366, 13, 'palm'], [36, 262, 13, 'palm'], [324, 262, 13, 'palm'], [140, 108, 13, 'palm'], [226, 104, 13, 'palm'], [38, 392, 13, 'palm'], [326, 60, 13, 'palm']] },
+
+    /* ---- سكن أعضاء هيئة التدريس بجامعة الإمام (القطع من worlds/imam.js، وart رسم أرضه في world.js) ---- */
+    { n: 'سكن الجامعة الجديد', tip: 'لفّ الدوّار، وانتبه من السيارة', th: 'najd', back: 'flats', art: 'flats', tee: [180, 442], hole: [180, 48],
+      river: [{ w: 40, loop: true, p: [[180, 102], [190, 112], [180, 122], [170, 112]] }],
+      rect: [{ x: 82, y: 354, w: 84, h: 50, kind: 'flat', no: 68 }, { x: 278, y: 354, w: 84, h: 50, kind: 'flat', no: 65 }, { x: 82, y: 178, w: 84, h: 46, kind: 'flat', no: 74 }, { x: 278, y: 178, w: 84, h: 46, kind: 'flat', no: 73 }, { x: 92, y: 112, w: 76, h: 16, kind: 'bed' }, { x: 268, y: 112, w: 76, h: 16, kind: 'bed' }],
+      round: [[180, 236, 22, 'island'], [136, 398, 8, 'lamp'], [224, 398, 8, 'lamp']], mover: [{ x: 52, y: 292, w: 54, h: 28, to: [256, 0], per: 620, kind: 'car' }],
+      tun: [{ c: 0, a: { x: 316, y: 246, d: 2 }, b: { x: 44, y: 58, d: 1 } }] },
+    { n: 'فلل الجامعة', tip: 'اعبر ملعب السلة، وادخل من بوابة الفيلا', th: 'najd', back: 'villas', art: 'villas', tee: [180, 442], hole: [318, 112],
+      rect: [{ x: 80, y: 372, w: 92, h: 52, kind: 'villa' }, { x: 280, y: 372, w: 92, h: 52, kind: 'villa' }, { x: 82, y: 62, w: 92, h: 50, kind: 'villa' }, { x: 284, y: 44, w: 122, h: 44, kind: 'villa' }, { x: 214, y: 88, w: 10, h: 138, kind: 'yard' }, { x: 251, y: 157, w: 66, h: 10, kind: 'yard' }, { x: 340, y: 157, w: 22, h: 10, kind: 'yard' }],
+      round: [[84, 262, 7, 'hoop'], [276, 262, 7, 'hoop'], [148, 176, 12, 'bush'], [324, 212, 13, 'palm']], tree: [[36, 176, 14], [160, 40, 13]], mover: [{ x: 70, y: 322, w: 40, h: 20, to: [220, 0], per: 760, kind: 'cat' }],
+      tun: [{ c: 1, a: { x: 88, y: 160, d: 2 }, b: { x: 250, y: 118, d: 1 } }], sandy: [[180, 206, 20]] },
+    { n: 'سكن الجامعة القديم', tip: 'من تحت المظلة إلى الحديقة', th: 'ahsa', back: 'oldflats', art: 'garden', more: 1, tee: [74, 440], hole: [262, 74],
+      river: [{ w: 42, loop: true, p: [[150, 168], [162, 180], [150, 192], [138, 180]] }],
+      bridge: [{ x: 74, y: 334, w: 52, h: 92, roof: true, kind: 'shade' }],
+      rect: [{ x: 252, y: 398, w: 150, h: 48, kind: 'block' }, { x: 78, y: 62, w: 110, h: 42, kind: 'block' }, { x: 126, y: 334, w: 28, h: 52, kind: 'car', c: 3 }, { x: 25, y: 334, w: 26, h: 52, kind: 'car', c: 1 }, { x: 268, y: 130, w: 104, h: 16, kind: 'hedge' }, { x: 214, y: 96, w: 14, h: 84, kind: 'hedge' }, { x: 60, y: 214, w: 16, h: 62, kind: 'hedge' }],
+      round: [[322, 330, 13, 'palm'], [110, 236, 12, 'palm']], tree: [[216, 236, 15], [334, 196, 15], [160, 110, 13]], mound: [[262, 200, 30]],
+      tun: [{ c: 2, a: { x: 262, y: 296, d: 3 }, b: { x: 320, y: 48, d: 3 } }], stone: [[180, 306, 11]] }
   ];
   const PLAIN = 7; // أول سبعة ملاعب مرج، والبقية معالم
   // ملعب الشرح
@@ -92,8 +111,9 @@
   const seg = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l)), u = x - a[0] - dx * t, v = y - a[1] - dy * t; return u * u + v * v; };
   const TB = 27; // نصف ضلع كرتونة النفق
 
-  function build(def, seed) {
+  function build(def, seed, g = 1) {
     const L = Object.assign({ river: [], bridge: [], box: [], tun: [], fan: [], mound: [], stone: [], tree: [], board: [], mover: [], rect: [], round: [], sandy: [] }, def);
+    L.g = g; L.R = R / g; L.hr = HOLE / Math.sqrt(g);
     if (L.mix) { const o = Core.shuffle([0, 1, 2], Core.rng('mix' + seed)); L.tun = L.tun.map((t, i) => ({ c: i, a: t.a, b: def.tun[o[i]].b })); }
     L.curves = L.river.map((r) => ({ w: r.w, p: curve(r), loop: r.loop }));
     const M = new Uint8Array(W * H); // قناع الماء
@@ -119,7 +139,7 @@
 
   // خطوة واحدة. ev: ما حدث فيها (للصوت والحركة)
   function step(b, L, k) {
-    b.ev = null; if (b.in) return;
+    const R = L.R; b.ev = null; if (b.in) return;
     if (b.wet) { if (--b.wet === 0) { b.x = b.ox; b.y = b.oy; b.vx = b.vy = 0; b.rest = 99; b.ev = 'back'; } return; }
     if (b.tun) { if (--b.tun === 0) { const o = b.to, d = DIR[o.d]; b.x = o.x + d[0] * (o.z + R + 1); b.y = o.y + d[1] * (o.z + R + 1); b.vx = d[0] * o.v; b.vy = d[1] * o.v; b.to = null; b.ev = 'out'; } return; }
     let fx = 0, fy = 0;
@@ -135,18 +155,18 @@
     if (b.x < RAIL + R) { b.x = RAIL + R; if (b.vx < 0) { bang(b, -b.vx); b.vx *= -.74; } } else if (b.x > W - RAIL - R) { b.x = W - RAIL - R; if (b.vx > 0) { bang(b, b.vx); b.vx *= -.74; } }
     if (b.y < RAIL + R) { b.y = RAIL + R; if (b.vy < 0) { bang(b, -b.vy); b.vy *= -.74; } } else if (b.y > H - RAIL - R) { b.y = H - RAIL - R; if (b.vy > 0) { bang(b, b.vy); b.vy *= -.74; } }
     for (const s of L.solid) if (box(b, s, L, k)) return;
-    for (const c of L.stone) round(b, c, .95);
-    for (const c of L.tree) round(b, c, .6);
-    for (const c of L.round) round(b, c, .72);
-    if (Math.sqrt((L.hole[0] - b.x) * (L.hole[0] - b.x) + (L.hole[1] - b.y) * (L.hole[1] - b.y)) < HOLE && sp < 400) { b.in = k + 1; b.x = L.hole[0]; b.y = L.hole[1]; b.vx = b.vy = 0; b.ev = 'in'; return; }
+    for (const c of L.stone) round(b, c, .95, R);
+    for (const c of L.tree) round(b, c, .6, R);
+    for (const c of L.round) round(b, c, .72, R);
+    if (Math.sqrt((L.hole[0] - b.x) * (L.hole[0] - b.x) + (L.hole[1] - b.y) * (L.hole[1] - b.y)) < L.hr && sp < 400) { b.in = k + 1; b.x = L.hole[0]; b.y = L.hole[1]; b.vx = b.vy = 0; b.ev = 'in'; return; }
     if (L.water[(b.y | 0) * W + (b.x | 0)]) { b.wet = 84; b.vx = b.vy = 0; b.ev = 'wet'; return; }
     b.rest = sp < 9 ? b.rest + 1 : 0;
   }
   function bang(b, v) { if (v > 45) { b.ev = 'bump'; b.pow = v; } }
   function push(b, nx, ny, dep, e) { b.x += nx * dep; b.y += ny * dep; const v = b.vx * nx + b.vy * ny; if (v < 0) { bang(b, -v); b.vx -= (1 + e) * v * nx; b.vy -= (1 + e) * v * ny; } }
-  function round(b, c, e) { const dx = b.x - c[0], dy = b.y - c[1], q = c[2] + R, d2 = dx * dx + dy * dy; if (d2 >= q * q) return; const d = Math.sqrt(d2) || 1; push(b, dx / d, dy / d, q - d, e); }
+  function round(b, c, e, R) { const dx = b.x - c[0], dy = b.y - c[1], q = c[2] + R, d2 = dx * dx + dy * dy; if (d2 >= q * q) return; const d = Math.sqrt(d2) || 1; push(b, dx / d, dy / d, q - d, e); }
   function box(b, s, L, k) {
-    let x = b.x - s.x, y = b.y - s.y;
+    const R = L.R; let x = b.x - s.x, y = b.y - s.y;
     if (s.m) { const p = moverAt(s.m, k); x = b.x - p[0]; y = b.y - p[1]; }
     if (s.c !== undefined) { const t = x * s.c + y * s.s; y = -x * s.s + y * s.c; x = t; }
     if (Math.abs(x) >= s.u + R || Math.abs(y) >= s.v + R) return false;
@@ -199,7 +219,7 @@
   const vis = (b) => !b.off && !b.in && !b.wet && !b.tun;
   function engine(L, ids) { const E = { L, ids, k: 0, i: 0, ready: Math.round(INTRO / 1000 * HZ), last: null, balls: {}, n: {}, max: maxFor(ids.length) + (L.more || 0), ev: [] }; ids.forEach((id) => { E.balls[id] = Object.assign(ball(L.tee[0], L.tee[1]), { off: true }); E.n[id] = 0; }); return E; }
   function stepAll(E) {
-    const B = E.ids.map((id) => E.balls[id]), L = E.L; E.ev.length = 0;
+    const B = E.ids.map((id) => E.balls[id]), L = E.L, R = L.R; E.ev.length = 0;
     B.forEach((b, j) => { if (b.off) return; step(b, L, E.k); if (b.ev) E.ev.push([E.ids[j], b.ev, b.pow]); });
     // كرة تصدم كرة: تتبادلان السرعة وتتحرك المصدومة من مكانها
     for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) { const p = B[i], q = B[j]; if (!vis(p) || !vis(q)) continue; let dx = q.x - p.x, dy = q.y - p.y; const d2 = dx * dx + dy * dy; if (d2 >= 4 * R * R) continue; let d = Math.sqrt(d2); if (d < .001) { dx = 1; dy = 0; d = 1; } const nx = dx / d, ny = dy / d, o = (2 * R - d) / 2; p.x -= nx * o; p.y -= ny * o; q.x += nx * o; q.y += ny * o;
@@ -209,7 +229,7 @@
   const calm = (E) => E.ids.every((id) => { const b = E.balls[id]; return b.off || b.in || quiet(b); });
   const copy = (E) => { const o = Object.assign({}, E, { balls: {}, n: Object.assign({}, E.n), ev: [] }); E.ids.forEach((id) => { o.balls[id] = Object.assign({}, E.balls[id], { to: E.balls[id].to && Object.assign({}, E.balls[id].to) }); }); return o; };
   // مكان فاضي عند البداية
-  function place(E, id) { const b = E.balls[id]; if (!b.off) return; const [x, y] = E.L.tee, o = [[0, 0], [20, 0], [-20, 0], [0, -20], [20, -20], [-20, -20], [40, 0], [-40, 0], [40, -20], [-40, -20]]; const c = o.find(([u, v]) => E.ids.every((j) => j === id || !vis(E.balls[j]) || Math.hypot(E.balls[j].x - x - u, E.balls[j].y - y - v) > 2 * R + 1)) || [0, 0]; Object.assign(b, ball(x + c[0], y + c[1]), { off: false }); }
+  function place(E, id) { const b = E.balls[id]; if (!b.off) return; const R = E.L.R, [x, y] = E.L.tee, o = [[0, 0], [20, 0], [-20, 0], [0, -20], [20, -20], [-20, -20], [40, 0], [-40, 0], [40, -20], [-40, -20]]; const c = o.find(([u, v]) => E.ids.every((j) => j === id || !vis(E.balls[j]) || Math.hypot(E.balls[j].x - x - u, E.balls[j].y - y - v) > 2 * R + 1)) || [0, 0]; Object.assign(b, ball(x + c[0], y + c[1]), { off: false }); }
   // سجل الدور من حال المحرك
   function record(E, id, sh) { place(E, id); const o = { id, k: sh ? sh.k : E.k, a: sh ? sh.a : 0, b: sh ? sh.b : 0, h: 0 }; if (!sh) o.z = 1; E.ids.forEach((j, n) => { const b = E.balls[j], w = b.wet || b.tun ? [b.ox, b.oy] : [b.x, b.y]; o['x' + n] = b.off ? -1 : r2(w[0]); o['y' + n] = b.off ? -1 : r2(w[1]); if (b.in) o.h |= 1 << n; }); return o; }
   function apply(E, r) {
@@ -230,9 +250,9 @@
   function whose(E, ord, on) { const i = ord.indexOf(E.last), n = ord.length; for (let j = 1; j <= n; j++) { const id = ord[(i + j + n) % n]; if (!E.balls[id].in && E.n[id] < E.max && on(id)) return id; } return null; }
   const final = (E, id) => { const b = E.balls[id]; return { o: b.in ? 1 : 0, n: E.n[id], t: Math.min(99999, Math.round(E.k / HZ * 100)), d: b.off ? 999 : near(E.L, b) }; };
 
-  // أي ملعب لهذه الجولة: الجولة الأولى ملعب مرج مسطّح (وأول لعبة تبدأ بالأسهل)، ثم المعالم السعودية، ثم بقية الملاعب
-  function pick(s) { const r = Core.rng(s.seed + 'golf' + s.gm), all = [...HOLES.keys()], pl = Core.shuffle(all.slice(0, PLAIN), r), lm = Core.shuffle(all.slice(PLAIN), r), i = s.r + (s.duel ? s.duel.i : 0); const first = s.gm === 1 ? 0 : pl[0]; if (i === 0) return first; const o = lm.concat(pl.filter((x) => x !== first)); return o[(i - 1) % o.length]; }
-  const course = (s) => build(HOLES[pick(s)], s.seed + s.gm + s.r);
+  // أي ملعب لهذه الجولة: من الملاعب التي اختارها القائد، وإلا فالمعالم السعودية أولًا ثم بقية الملاعب
+  function pick(s) { const m = Core.opt(s, 'golf'), i = s.r + (s.duel ? s.duel.i : 0), r = Core.rng(s.seed + 'golf' + s.gm), all = [...HOLES.keys()], mine = all.filter((h) => Math.floor(m / 2 ** h) % 2), o = mine.length ? Core.shuffle(mine, r) : Core.shuffle(all.slice(PLAIN), r).concat(Core.shuffle(all.slice(0, PLAIN), r)); return o[i % o.length]; }
+  const course = (s) => build(HOLES[pick(s)], s.seed + s.gm + s.r, grow(Core.actOf(s).length));
 
   // ترتيب الجولة: من أدخلها بأقل ضربات، والتساوي يتقاسم المركز. ومن لم يُدخلها فالأقرب إلى الحفرة
   function rank(s, a) {
@@ -243,7 +263,7 @@
     ord.forEach((id, i) => { place[id] = i && cmp(ord[i - 1], id) === 0 ? place[ord[i - 1]] : i; });
     return { ord, place, ok: Object.fromEntries(act.map((id) => [id, v[id].o])), n: Object.fromEntries(act.map((id) => [id, v[id].n])) };
   }
-  return { id: 'golf', name: 'قولف خبصة', time: (n) => Math.min(880000, INTRO + 6000 + n * (maxFor(n) + 1) * (TURN + 7000)), W, H, R, RAIL, HOLE, HZ, MAXV, INTRO, TURN, TB, DIR, COL, HOLES, PLAIN, DEMO, maxFor, build, curve, moverAt, fanOn, ball, vis, quiet, hit, step, near, shot, run, think, pick, course, rank, field, engine, stepAll, calm, place, record, apply, advance, turns, whose, final, done: (x) => !!(x && x.f) };
+  return { id: 'golf', name: 'قولف خبصة', time: (n) => Math.min(880000, INTRO + 6000 + n * (maxFor(n) + 1) * (TURN + 7000)), W, H, R, RAIL, HOLE, HZ, MAXV, INTRO, TURN, TB, DIR, COL, HOLES, PLAIN, DEMO, grow, maxFor, build, curve, moverAt, fanOn, ball, vis, quiet, hit, step, near, shot, run, think, pick, course, rank, field, engine, stepAll, calm, place, record, apply, advance, turns, whose, final, done: (x) => !!(x && x.f) };
 });
 
 if (typeof window !== 'undefined' && window.Golf) Core.reg(Golf);

@@ -17,4 +17,11 @@
 | `thud.mp3` | `paper-stack-drop` | [Drop Stack of Paper-whoomp.wav](https://freesound.org/people/DAVESTALKER/sounds/416416) by DAVESTALKER |
 | `splash.mp3` | `water-spill` | [Water_Spill.wav](https://freesound.org/people/Galbenshire/sounds/464577) by Galbenshire |
 | `cup.mp3` | `cup-set-down` | [Cup set Down](https://freesound.org/people/aldenroth2/sounds/272022) by aldenroth2 |
+| `wings.mp3` | `wings-fly-away` | [pigeons_fly away_ wing flaps_CsG](https://freesound.org/people/csaszi/sounds/528250) by csaszi |
+| `sheep.mp3` | من ESC-50 (CC0) | [Sheep Herd](http://www.freesound.org/people/swiftoid/sounds/182508/) by swiftoid |
+| `hen.mp3` | من ESC-50 (CC0) | [hen and rooster](http://www.freesound.org/people/signorvaso/sounds/171281/) by signorvaso |
 | `cloth.mp3` | `cloth-rustle` | [heavy cloth rustle.wav](https://freesound.org/people/jacobzeier/sounds/163164) by jacobzeier |
+
+الصفير في «حبشة» يُولَّد داخل المتصفح (`Snd.whistle` في snd.js): صفير فم، بلا آلة ولا لحن.
+
+جمل المذيع في `voice/` مولّدة بـElevenLabs من حساب صاحب الموقع بصوت «راوي الغزوات» (نموذج eleven_v4): والآن منصة التتويج، المركز الثالث، المركز الثاني، والفائز بالمركز الأول هو، ألف مبروك للبطل، وصيغتا الجمع عند التعادل.

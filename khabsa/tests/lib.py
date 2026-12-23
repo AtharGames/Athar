@@ -34,7 +34,7 @@ async def room(b,names):
     return k,ps
 async def begin(k,ps,gs,R=3):
     """يحدد الألعاب والجولات ثم يبدأ ويتخطى الشرح"""
-    s=st(k); db(k+'/s','PATCH',{'gs':gs,'g':gs.split(',')[0],'R':R}); await asyncio.sleep(.5)
+    s=st(k); db(k+'/s','PATCH',{'gs':gs,'g':gs.split(',')[0].split('.')[0],'R':R}); await asyncio.sleep(.5)
     await ps[0].p.click('#st'); await until(k,lambda s:s['ph']=='demo')
     for p in ps:
         try: await p.p.click('#sk',timeout=6000)

@@ -9,7 +9,7 @@
   'use strict';
   const HX = 6.3, HZ = 7.5, CH = 2.3, Q2 = Math.SQRT1_2;       // نصف الملعب، وقصّة الزوايا
   const TIME = 40000, END = 38500, LIVES = 2;
-  const SP = 6.9, PR = .56, HIT = .4, GAP = 1.15;              // سرعة اللاعب، حجمه عند الحد، سماح اللمس، تباعد اللاعبين
+  const SP = 6.9; let Q = 1, PR = .56, HIT = .4, GAP = 1.15; const size = (n) => { Q = Core.room(n); PR = .56 * Q; HIT = .4 * Q; GAP = 1.15 * Q; };              // سرعة اللاعب، حجمه عند الحد، سماح اللمس، تباعد اللاعبين
   const SAFE = 2300, DIZ = 800, BACK = 1200;                   // حماية بعد الضربة، الدوخة، حماية الراجع من انقطاع
   const DROPS = [2600, 5200, 10500, 16000, 21500, 27000, 32000], WARN = 1500; // لحظة نزول كل كرة، وكم قبلها يظهر ظلها
   const V0 = 4.6, V1 = 8.6;                                    // سرعة الكرات أول الجولة وآخرها
@@ -167,7 +167,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
     }
     const rg = (a, b, c, y) => { const m = new T.Mesh(new T.RingGeometry(a, b, 28), new T.MeshBasicMaterial({ color: c })); m.rotation.x = -Math.PI / 2; m.position.y = y; return m; }, mark = K.group(rg(.8, 1.02, C.yel, .06), rg(.7, 1.12, C.ink, .04)); mark.visible = false; add(mark);
     const starsOf = () => { const g = new T.Group(); for (let i = 0; i < 3; i++) { const m = K.ball(.13, C.yel, .05), a = i * 2.094; m.position.set(Math.cos(a) * .7, 0, Math.sin(a) * .7); g.add(m); } const b = K.bake(g); b.visible = false; return add(b); };
-    const H = {}, SC = 1.02; let live = true, pan = 0, lk = '';
+    const H = {}, SC = 1.06 * Q; let live = true, pan = 0, lk = '';
     const pop = (x, z, html, cls = '', ms = 1500, y = 3) => { const e = document.createElement('div'); e.className = 'say ' + cls; const [l, t] = S.toScreen(x, y, z), m = cls === 'mini' ? 12 : 26; e.style.left = cl(l, m, 100 - m) + '%'; e.style.top = cl(t, 13, 90) + '%'; e.innerHTML = html; pops.append(e); setTimeout(() => e.remove(), ms); };
     const float = () => { const g = new T.Group(); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, m = K.part(new T.TorusGeometry(.95, .34, 9, 5, 6.283 / 8), new T.TorusGeometry(.95, .41, 9, 5, 6.283 / 8), i % 2 ? C.cream : C.red); m.rotation.set(Math.PI / 2, 0, a); g.add(m); } const b = K.bake(g); b.visible = false; return add(b); };
     const mk = (a) => { const g = K.hero(a.av); g.scale.setScalar(SC); add(g); return { g, tag: null, n: -1, st: starsOf(), fl: null, ry: 0, sq: 0, u: -1, age: a.out && !a.out.o ? a.age : 0 }; };
@@ -259,7 +259,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
     get cur() { return cur; }, get eng() { return eng; }, planOf,
     stop() { gen++; if (cur) cur.stop(); cur = null; if (eng) eng.stop(); eng = null; },
     html: (c) => `<div id="fld"><div class="field"></div></div>${plays(c) ? `<div class="under bn"><div class="bn-n" id="bnn" role="img"></div><span id="bnh">اسحب واهرب من الكرات</span></div>` : c.tv ? '' : '<p class="c">تفرّج عليهم، ودورك الجولة الجاية</p>'}`,
-    play(c, el) {
+    play(c, el) { size(Core.actOf(c.s).length);
       UI.stop(); const my = ++gen, R = eng = engine(c, el), P = R.P, box = el.querySelector('#fld'), av = tint(R.ids, c.p); let shells = -1, evi = 0, landed = -1, warned = -1, close = 0, closeAt = 0;
       const hud = () => { const e = el.querySelector('#bnn'), B = R.B; if (!e || !B) return; const n = B.out && !B.out.o ? 0 : lives(B); if (n === shells) return; const h = shells >= 0; shells = n; e.innerHTML = [0, 1].map((i) => shellSvg(i < n)).join(''); e.setAttribute('aria-label', n ? `باقي لك ${n}` : 'طلعت'); if (h) { e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); } const t = el.querySelector('#bnh'); if (t && h) t.textContent = n === 1 ? 'باقي لك قوقعة وحدة، انتبه!' : 'طرت للبحر! تفرّج من العوّامة'; };
       c.onTimeout(() => R.timeout()); UI.sync = R.sync; hud();
@@ -291,7 +291,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
       if (!W3.ok()) return dead(); W3.load().then(open).catch((e) => { console.warn('[khabsa] 3d', e && e.message); dead(); });
     },
     update() { if (eng) eng.sync(); },
-    bot(c, id, mem, late) {
+    bot(c, id, mem, late) { size(Core.actOf(c.s).length);
       const R = eng; if (!R || mem.f) return; const q = R.sim(id, mem), B = q.B, t = R.now(); if (B.out) { if (!R.act(id).f && !mem.f) { mem.f = 1; c.put(id, 'f', B.out); } return; }
       if (late || alone(c, id, mem, t)) { B.out = crown(B); mem.f = 1; c.put(id, 'f', B.out); return; }
       const men = R.here().some((i) => !c.p[i].b && c.p[i].on && !R.act(i).f); mem.bad = !men; // بعد خروج كل الناس يستعجل الآليون
@@ -308,7 +308,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
 
   /* ---------- الشرح: نفس الملعب بحركة مكتوبة ---------- */
   const STEPS = ['اسحب واهرب من الكرات', 'الضربة الأولى تدوّخك', 'والثانية تطيّرك للبحر!'];
-  function demo(root, av, wait, av2 = '61') {
+  function demo(root, av, wait, av2 = '61') { size(2);
     UI.stop(); const my = ++gen; root.innerHTML = `<h1 id="dt">${STEPS[0]}</h1><div class="steps"><span class="on"></span><span></span><span></span></div><div id="fld" class="dm"><div class="field"></div></div>`;
     const st = (i) => { const h = root.querySelector('#dt'); if (!h) return; h.textContent = STEPS[i]; root.querySelectorAll('.steps span').forEach((x, j) => x.classList.toggle('on', j <= i)); };
     if (av2[1] === av[1]) av2 = av2[0] + (+av2[1] + 3) % 8;
@@ -334,6 +334,6 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
     id: 'bounce', name: 'الكرات المرتدة', time: TIME, ui: UI, demo, rank, STEPS,
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f && !x.f.o ? '×' : x && x.f ? '' : LIVES - Object.keys((x && x.s) || {}).length || ''),
     RULES: ['اسحب بإصبعك واهرب من الكرات، وهي تزيد وتسرع كل شوي', 'معك قوقعتين. الضربة الأولى تاخذ وحدة وتدوّخك، والثانية تطيّرك للبحر', 'الظل على الرمل يعني كرة نازلة، فابعد عنه', 'آخر من يبقى يفوز. وإن خلص الوقت: الأول من بقيت قواقعه، ثم من تأخرت ضربته'],
-    T: { plan, planOf, body, step, think, crown, lives, inside, rank, SPOT, HX, HZ, CH, END, DROPS, HIT, SP, WARN }
+    T: { plan, planOf, body, step, think, crown, lives, inside, rank, SPOT, HX, HZ, CH, END, DROPS, get HIT() { return HIT; }, SP, WARN }
   });
 })();

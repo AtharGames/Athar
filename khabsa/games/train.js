@@ -1,7 +1,7 @@
 /* =========================================================
    خبصة | القطار جاي
    ممر صخري في العلا وسكة قديمة تمر تحت جبل الفيل. كل موجة تخضرّ تجاويف قليلة وكل تجويف له عدد أماكن.
-   الأماكن لمن دخل أولًا، والدفعة (نقرة) تطرد غيرك من التجويف. عند القفل يمر القطار ومن بقي على السكة ينلصق بمقدمته.
+   الأماكن لمن دخل أولًا، والدفعة (زر «ادفع») تطرد غيرك من التجويف. عند القفل يمر القطار ومن بقي على السكة ينلصق بمقدمته.
    كل جهاز يحكم على شخصيته، والقائد يحكم على الآليين وعلى من غاب:
      m  = { x, y, t, h التجويف+1, e وقت دخوله, q مجموع التأخر, d وقت آخر دفعة, a زاويتها, ox, oy مكانها }
      s/w = { h, e } حال اللاعب لحظة قفل الموجة w، يُكتب مرة واحدة
@@ -13,7 +13,8 @@
   const START = 2000, CD = [4500, 4000, 3500, 3000, 2600, 2200], PASS = 2600, WN = CD.length;
   const LATE = 110, JUDGE = 620, GHOST = 1300, SHUT = 650;            // سماح اللحظة، وقت الحكم، حكم القائد على الغائب، زمن ارتفاع الخشب
   const ZC = [-5.3, 0, 5.3], XC = 1.9, XW = 2.4, XB = 5, NZ = 1.3, ZE = 7.9; // مراكز الصفوف، حد الممر، خط الفتحة، قاع التجويف، نصف عرضه، نهاية الممر
-  const SP = 8.6, R = 1.18, REACH = 3.3, KICK = 18, STUN = 380;
+  const SP = 8.6, REACH = 3.3, KICK = 18, STUN = 380;
+  let Q = 1, R = 1.18; const size = (n) => { Q = Core.room(n); R = 1.18 * Q; };   // الساحة تكبر مع العدد
   const NX = (k) => (k % 2 ? 1 : -1), NR = (k) => ZC[k >> 1];
   const r2 = (v) => Math.round(v * 100) / 100, pick = (a) => a[Math.random() * a.length | 0], cl = (v, a, b) => Math.max(a, Math.min(b, v));
   const buzz = (n) => { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) try { navigator.vibrate(n); } catch { /* تجاهل */ } };
@@ -169,7 +170,7 @@
     const smoke = [...Array(16)].map(() => { const m = K.ball(.5, '#FFFFFF', .07); m.visible = false; m.u = 9; add(m); return m; }); let sn = 0, st = 0; const puff = (x, y, z, v = 0) => { const m = smoke[sn++ % 16]; m.u = 0; m.position.set(x, y, z); m.v = v; m.dx = (sn % 3 - 1) * .8; };
     const rg = (a, b, c, y) => { const m = new T.Mesh(new T.RingGeometry(a, b, 28), new T.MeshBasicMaterial({ color: c })); m.rotation.x = -Math.PI / 2; m.position.y = y; return m; }, mark = K.group(rg(.8, 1.02, '#fff', .08), rg(.7, 1.12, C.ink, .06)), arrow = K.cone(.3, .5, C.red, 4, .08); arrow.rotation.x = Math.PI; const you = K.label('أنت', { h: 1, bg: C.yel, top: true }); you.renderOrder = 12; S.add(mark, arrow, you);
 
-    const H = {}, SC = 1; let live = true, chipK = '', leftK = '', lastW = -1, told = {}, n0 = o.now(), pan = 0;
+    const H = {}, SC = 1.04 * Q; let live = true, chipK = '', leftK = '', lastW = -1, told = {}, n0 = o.now(), pan = 0;
     const pop = (x, z, html, cls = '', ms = 1500, y = 2.6) => { const e = document.createElement('div'); e.className = 'say ' + cls; const [l, t] = S.toScreen(x, y, z), m = cls === 'mini' ? 12 : 26; e.style.left = cl(l, m, 100 - m) + '%'; e.style.top = cl(t, 20, 88) + '%'; e.innerHTML = html; pops.append(e); setTimeout(() => e.remove(), ms); };
     const mk = (a, i) => { const g = K.hero(a.av); g.scale.setScalar(SC); add(g); const side = i % 2 ? 1 : -1, j = i >> 1; return { g, nm: a.me || !a.name ? null : add(K.label(a.name, { h: .88, top: true })), st: 0, ry: 0, sq: 0, seat: [side * (3.3 + (j % 2) * 1.75), 10.35 - (j >> 1) * 1.25] }; };
     const once = (k, f) => { if (!told[k]) { told[k] = 1; f(); } };
@@ -222,8 +223,8 @@
   const UI = {
     get cur() { return cur; }, waves,
     stop() { gen++; if (cur) cur.stop(); cur = null; if (pad) pad.stop(); pad = null; if (un) un(); un = null; UI.sync = null; UI.me = null; UI.G = null; },
-    html: (c) => `<div id="fld"><div class="field" style="background:#E3AF72"></div></div>${plays(c) ? '<div class="under tr"><span id="trh">اسحب واركض، والنقرة تدفع</span><b id="trw"></b></div>' : c.tv ? '' : '<p class="c">تفرّج عليهم، ودورك الجولة الجاية</p>'}`,
-    play(c, el) {
+    html: (c) => `<div id="fld"><div class="field" style="background:#E3AF72"></div></div>${plays(c) ? '<div class="under tr"><span id="trh">اسحب واركض، والزر يدفع</span><b id="trw"></b></div>' : c.tv ? '' : '<p class="c">تفرّج عليهم، ودورك الجولة الجاية</p>'}`,
+    play(c, el) { size(Core.actOf(c.s).length);
       const my = ++gen, G = round(c), mine = plays(c), box = el.querySelector('#fld'), Tr = Live.track(), now = () => c.now() - c.s.t0, ids = () => G.ids.filter((i) => c.p[i]), act = G.act;
       const sync = () => ids().forEach((i) => { if (i !== c.me) Tr.push(i, act(i).m); }); sync(); UI.sync = sync; UI.G = G;
       let B = null, told = false; const mm = {};
@@ -259,17 +260,17 @@
           if (B) {
             if (!B.out) { step(B, G, t, pad || { x: 0, y: 0 }, live(), ev); over(t); if (!B.out) send(c, c.me, B); }
             else if (!B.out.o) { const w = TW[B.out.n]; if (t < w.T + 2000) { const i = pad || { x: 0, y: 0 }, b = B.out; B.out = null; step(B, G, t, i, [], () => {}); B.out = b; } } // يهرب عبثًا قدّام القطار
-            const a = L.find((q) => q.me); if (a) Object.assign(a, { x: B.x, z: B.z, vx: B.out && B.out.o ? 0 : B.vx, vz: B.out && B.out.o ? 0 : B.vz, h: B.h, out: B.out });
+            if (UI.btn) { UI.btn.show(!B.out); UI.btn.cool((B.cd - B.t) / 1000); } const a = L.find((q) => q.me); if (a) Object.assign(a, { x: B.x, z: B.z, vx: B.out && B.out.o ? 0 : B.vx, vz: B.out && B.out.o ? 0 : B.vz, h: B.h, out: B.out });
             const k = TW.filter((q) => q.t0 <= t).length, x = `القطار ${Math.max(1, k)} من ${WN}`; if (x !== wn) { wn = x; const e = el.querySelector('#trw'); if (e) e.textContent = x; }
           }
           return L;
         } });
         hint();
         if (B && !B.out) {
-          const F = cur.F; pad = Live.pad(F); let d = null;
+          const F = cur.F; pad = Live.pad(F);
           const go = (x, y) => { const l = Math.hypot(x, y); if (l > 12) { B.fx = x / l; B.fz = y / l; } const nr = live(); if (push(B, nr)) { cur.dust(B.x, B.z); Snd.play('cloth', .8, 1.5); send(c, c.me, B); const b = nr.find((o) => { const px = o.x - B.x, pz = o.z - B.z, k = cl(px * B.fx + pz * B.fz, 0, REACH); return Math.hypot(px - B.fx * k, pz - B.fz * k) < 1.3; }); if (b) { cur.bump(b.id); Snd.play('tap2', .9); } } };
-          const dn = (e) => { if (e.isPrimary) d = [e.clientX, e.clientY, performance.now()]; }, up = (e) => { if (!d || !e.isPrimary) return; if (performance.now() - d[2] < 190) go(e.clientX - d[0], e.clientY - d[1]); d = null; }, ky = (e) => { if (e.code === 'Space' && !e.repeat && !(e.target && /INPUT|BUTTON/.test(e.target.tagName))) { e.preventDefault(); go(0, 0); } };
-          F.addEventListener('pointerdown', dn); F.addEventListener('pointerup', up); addEventListener('keydown', ky); un = () => removeEventListener('keydown', ky);
+          const ky = (e) => { if (e.code === 'Space' && !e.repeat && !(e.target && /INPUT|BUTTON/.test(e.target.tagName))) { e.preventDefault(); go(0, 0); } }; const btn = Live.btn(F, 'ادفع', 'push', () => go(0, 0)); UI.btn = btn;
+          addEventListener('keydown', ky); un = () => { UI.btn = null; removeEventListener('keydown', ky); };
         }
         if (now() < START - 700) { const e = document.createElement('div'); e.className = 'intro'; e.innerHTML = '<b>سكة العلا</b><span>ادخل تجويف أخضر قبل القطار</span>'; cur.F.append(e); setTimeout(() => e.remove(), START - now()); }
       };
@@ -278,7 +279,7 @@
     update() { if (UI.sync) UI.sync(); },
 
     // الآلي: يتأخر كإنسان، يختار أخضر قريبًا فيه مكان، وإن امتلأ دفع أو غيّر. ويحكم القائد معه على من غاب
-    bot(c, id, m, late) {
+    bot(c, id, m, late) { size(Core.actOf(c.s).length);
       if (m.f) return; const t = c.now() - c.s.t0; if (t <= 0) return; const G = m.G || (m.G = round(c)), act = G.act, fin = (f) => { m.f = 1; c.put(id, 'f', f); };
       if (!m.B) { m.B = from(c, id, G); m.sk = .78 + Math.random() * .17; m.pv = {}; } const B = m.B; ghosts(c, G, t);
       const w = TW.find((q) => t >= q.t0 && t < q.T), cp = w && G.caps(w.i), here = G.ids.filter((i) => i !== id && c.p[i] && !act(i).f), men = here.some((i) => !c.p[i].b && c.p[i].on), Q = (k) => queue(G.list(w.i, id, B), k), room = (k) => cp[k] - Q(k).filter((a) => a.id !== id).length;
@@ -311,7 +312,7 @@
 
   /* ---------- الشرح: قطار حقيقي قصير ---------- */
   const STEPS = ['اسحب واركض للأخضر', 'أماكنه قليلة، ادفع!', 'والباقي ينلصق!'];
-  function demo(root, av, wait, av2) {
+  function demo(root, av, wait, av2) { size(2);
     UI.stop(); const my = ++gen; root.innerHTML = `<h1 id="dt">${STEPS[0]}</h1><div class="steps"><span class="on"></span><span></span><span></span></div><div id="fld" class="dm"><div class="field" style="background:#E3AF72"></div></div>`;
     const st = (i) => { const h = root.querySelector('#dt'); if (!h) return; h.textContent = STEPS[i]; root.querySelectorAll('.steps span').forEach((x, j) => x.classList.toggle('on', j <= i)); };
     wait(2600, () => st(1)); wait(5300, () => st(2)); const V = { stop() { UI.stop(); } };
@@ -335,7 +336,7 @@
   Core.reg({
     id: 'train', name: 'القطار جاي', time: 39000, ui: UI, demo, rank, STEPS,
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f && !x.f.o ? '×' : ''),
-    RULES: ['تخضرّ تجاويف في الصخر، ادخل واحدًا منها قبل يوصل القطار', 'كل تجويف أماكنه معدودة وهي للأسبق، والدوائر فوقه تبيّن الفاضي', 'النقرة السريعة تدفع غيرك وتطلّعه من مكانه', 'اللي يبقى على السكة ينلصق بالقطار ويطلع، والأول آخر من ينجو'],
+    RULES: ['تخضرّ تجاويف في الصخر، ادخل واحدًا منها قبل يوصل القطار', 'كل تجويف أماكنه معدودة وهي للأسبق، والدوائر فوقه تبيّن الفاضي', 'زر «ادفع» يدفع غيرك وتطلّعه من مكانه', 'اللي يبقى على السكة ينلصق بالقطار ويطلع، والأول آخر من ينجو'],
     T: { TW, CD, WN, caps, seats, orders, queue, spawn, body, from, step, push, judge, round, crown, far, ZC, XW, SP, NX, NR } // للاختبار
   });
 })();
