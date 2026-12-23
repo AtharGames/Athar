@@ -164,7 +164,8 @@ body.tv .sa-n{font-size:24px}@keyframes sa{0%{transform:translateX(-50%) scale(1
       // من يمسك الكوب الآن
       hold(r) { const o = {}, w = {}; ids.forEach((i) => { if (!c.p[i]) return; const m = i === c.me && E.mine ? E.mine : E.bots[i] || act(i).m; if (!m || m.r !== r || !(m.c >= 0)) return; const b = w[m.c]; if (!b || m.t < b.t || (m.t === b.t && i < b.i)) w[m.c] = { i, t: m.t }; }); Object.keys(w).forEach((k) => { o[w[k].i] = +k; }); return o; },
       free(r) { const h = Object.values(E.hold(r)); return [...Array(N).keys()].filter((k) => !h.includes(k)); },
-      lock(i, r) { if (has(i, r * 10 + 2)) return; const h = E.hold(r)[i], m = i === c.me ? E.mine : E.bots[i]; if (h !== undefined && m && m.c === h) once(i, r * 10 + 2, { c: h, t: m.t }); else { const f = E.free(r); once(i, r * 10 + 2, { c: f.length ? pick(f) : 0, t: 90000 + ids.indexOf(i) }); } },
+      // عند القفل: من لم يمسك كوبًا يأخذ فاضيًا، وليس الذي ملّحه
+      lock(i, r) { if (has(i, r * 10 + 2)) return; const h = E.hold(r)[i], m = i === c.me ? E.mine : E.bots[i]; if (h !== undefined && m && m.c === h) once(i, r * 10 + 2, { c: h, t: m.t }); else { let f = E.free(r); const ok = f.filter((k) => !bag(i, r).some((x) => x.c === k)); if (ok.length) f = ok; once(i, r * 10 + 2, { c: f.length ? pick(f) : 0, t: 90000 + ids.indexOf(i) }); } },
       final(i) { const T = tally(c.s, c.a)[i]; return { o: 1, n: Math.min(9999, T.p), t: 0, d: T.z }; }, bots: {}, mine: null };
     return E;
   }
