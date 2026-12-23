@@ -66,6 +66,7 @@ sak/                            صَكّ (الخريطة والأسعار في a
 diwan/                          بنك أسئلة ديوان (data.js مولّد من ملفات الأسئلة الأصلية)
 bayniyat/                       بينيات أثَر (data.js الفواصل بحقولها، motion.js الحركة المأخوذة من «موشن خام»، img/pattern.svg النقش المائي، المؤثرات من athar-sound.js)
 bank/                           بنك أثر (data.js مولّد من «بنك أسئلتي»: المنقّح فقط، مرتب بالموضوع ثم المستوى ثم التقييم)
+assets/athar-stay.js            تحديث الصفحة يرجعك للعبتك: يضغط زر المتابعة #resumeBtn عنك إن كنت داخل اللعبة في التبويب نفسه (بعد app.js، واختباره python3 tests/stay.py)
 khabsa/                         خبصة (GAMES.md عقد كتابة اللعبة، core.js مراحل المباراة والنقاط، games/ لعبة في كل ملف، worlds/ العالمان الكبيران ومحرّكهما realm.js، world3d.js و land.js أدوات المشاهد ثلاثية الأبعاد، cast.js الشخصيات، net.js الاتصال وقواعده في khabsa/database.rules.json، tests/ اختباراتها، والأصوات CC0 في sounds/MANIFEST.md)
 sahm/                           مسابقة سهمك الصاعد (الأسئلة من ../diwan/data.js)
 crime/                          مسابقة مسرح جريمة (team.html صفحة الفريق بالجوال، net.js الاتصال: Firebase إذا وُجدت firebase-config.js وإلا ntfy.sh، الأسئلة من ../diwan/data.js)

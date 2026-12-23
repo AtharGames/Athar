@@ -7,6 +7,8 @@
   const q = new URLSearchParams(location.search);
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const store = { get(k) { try { return localStorage.getItem('khabsa-' + k); } catch { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem('khabsa-' + k) : localStorage.setItem('khabsa-' + k, v); } catch { /* تجاهل */ } } };
+  // مكاني في هذا التبويب: مفتاح الغرفة أو solo، حتى لا يخرجني تحديث الصفحة
+  const tab = { get(k) { try { return sessionStorage.getItem('khabsa-' + k); } catch { return null; } }, set(k, v) { try { v === null ? sessionStorage.removeItem('khabsa-' + k) : sessionStorage.setItem('khabsa-' + k, v); } catch { /* تجاهل */ } } };
   const rnd = (n) => { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map((x) => 'abcdefghijklmnopqrstuvwxyz0123456789'[x % 36]).join(''); };
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -44,6 +46,8 @@
   const ask = (t, sub, yes, no, fn) => sheet(`<h2>${t}</h2><p>${sub}</p><button class="btn red" data-yes>${yes}</button><button class="btn" data-no>${no}</button>`, (s, close) => { $('[data-yes]', s).onclick = () => { close(); fn(); }; });
   function paint(theme, html, anim = true) {
     wipe(); document.body.dataset.t = theme; document.body.classList.toggle('bigw', !!(theme === 'play' && A && A.s && A.s.ph === 'play' && Core.game(A.s).world)); app.innerHTML = html; app.className = '';
+    document.body.classList.toggle('lock', !!(A && A.s && A.s.ph !== 'lobby') || theme === 'play' || theme === 'end'); // من الشرح إلى النهاية
+    unzoom();
     if (anim) { void app.offsetWidth; app.className = 'in'; }
     const m = $('meta[name=theme-color]'); if (m) m.content = { last: '#17352B' }[theme] || '#86D160';
   }
@@ -92,7 +96,7 @@
 
   /* ---------- الرئيسية ---------- */
   function home() {
-    leaveQuiet(); key = 'home'; document.body.classList.remove('tv');
+    leaveQuiet(); tab.set('in', null); tab.set('solo', null); key = 'home'; document.body.classList.remove('tv');
     const seat = Net.ready ? store.get('seat') : null, up = document.documentElement.dataset.home;
     paint('home', `<div class="top"><button class="btn crm s" id="how">كيف نلعب؟</button>${up ? `<a class="lnk up" href="${up}">ألعاب أثَر</a>` : ''}${mute()}</div>
       <div class="sign" role="heading" aria-level="1">خبصة</div>
@@ -171,8 +175,9 @@
     store.set('seat', k); open(net, k, ME);
   }
   async function rejoin(k) {
-    try { const net = cloud(), s = await net.get(k + '/s'), p = await net.get(`${k}/p/${ME}`); if (!s || !p || s.at < Date.now() - OLD) throw oops('الغرفة انتهت'); await net.presence(`${k}/p/${ME}/on`); open(net, k, ME); }
-    catch (e) { store.set('seat', null); toast(e.say || 'ما قدرنا نرجعك'); home(); }
+    key = 'back'; let gone = false; paint('home', '<h1 class="push">نرجّعك لغرفتك…</h1><p class="c">ثواني بس</p><button class="btn crm push" id="nb">لا، ودّني للرئيسية</button>', false); $('#nb').onclick = () => { gone = true; home(); };
+    try { const net = cloud(), s = await net.get(k + '/s'), p = await net.get(`${k}/p/${ME}`); if (!s || !p || s.at < Date.now() - OLD) throw oops('الغرفة انتهت'); if (gone) return; await net.presence(`${k}/p/${ME}/on`); if (!gone) open(net, k, ME); }
+    catch (e) { if (gone) return; if (e.say) store.set('seat', null); toast(e.say || 'الاتصال ضعيف، ارجع من الزر بعد شوي'); home(); }
   }
   function solo(one, maps) {
     const net = Net.memory(), k = 'solo', s = Core.lobby(ME, one ? 3 : 5, Date.now(), rnd(10), withMaps(one ? [one] : games().map((g) => g.id), maps)), p = {};
@@ -181,6 +186,14 @@
     ['طرد', 'شريط', 'بكرة', 'كرتونة', 'ملصق'].slice(0, one && Core.list[one].world ? 5 : 3).forEach((n, i) => { p['bot0000' + i] = { n, av: '' + pool[i] + ((+prof.av[1] + 2 * i + 1) % 8) + (Math.random() * 8 | 0) + [3, 4, 2, 1, 0][i], j: 2 + i, on: true, b: true }; });
     net.set(k + '/s', Core.start(s, p, Date.now(), true)); net.set(k + '/p', p); open(net, k, ME);
   }
+  // اللعب الفردي: نحفظ الجولة في التبويب، ونوقف ساعتها وقت التحديث
+  function keepSolo() { if (A && A.k === 'solo' && A.s && A.net.dump) tab.set('solo', JSON.stringify({ at: Date.now(), t: A.net.dump().solo })); }
+  function backSolo() {
+    let d = null; try { d = JSON.parse(tab.get('solo')); } catch { /* تجاهل */ }
+    if (!d || !d.t || !d.t.s || !d.t.p || !d.t.p[ME] || !Core.list[d.t.s.g]) return false;
+    const gap = Date.now() - d.at; d.t.s.t0 += gap; d.t.s.at += gap; open(Net.memory({ solo: d.t }), 'solo', ME); return true;
+  }
+  addEventListener('pagehide', keepSolo); document.addEventListener('visibilitychange', () => { if (document.hidden) keepSolo(); }); setInterval(keepSolo, 2000);
   function open(net, k, me) {
     leaveQuiet();
     const R = A = { net, k, me, tv: !me, s: null, p: {}, a: null, w: null, hk: '', got: 0, off: 0, conn: true, subs: [], hs: [], busy: 0, bots: {}, seen: false };
@@ -206,6 +219,7 @@
       }
       render();
     })));
+    if (me) tab.set('in', k);
     key = ''; if ('wakeLock' in navigator) navigator.wakeLock.request('screen').catch(() => {});
     paint('home', '<h1 class="push">لحظة…</h1><div class="push"></div>');
   }
@@ -372,11 +386,24 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) loop(); });
 
   $('#world').innerHTML = World.back();
+  /* ---------- منع تكبير الصفحة أثناء اللعب ----------
+     إصبع على العصا وإصبع على الزر يحسبهما الجوال «قرصة» فيكبّر الصفحة. نمنعها من شرح الجولة إلى نهاية المباراة، وإن كبرت نرجّعها. */
+  const vv = window.visualViewport, big = () => !!vv && vv.scale > 1.02, locked = () => document.body.classList.contains('lock') && !big();
+  ['gesturestart', 'gesturechange'].forEach((n) => document.addEventListener(n, (e) => { if (locked()) e.preventDefault(); }, { passive: false }));
+  document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && locked() && e.cancelable) e.preventDefault(); }, { passive: false });
+  document.addEventListener('dblclick', (e) => { if (locked()) e.preventDefault(); });
+  let last = 0; document.addEventListener('touchend', (e) => { const t = Date.now(); if (t - last < 320 && document.body.classList.contains('bigw') && locked() && e.cancelable && !e.target.closest('button,a,input')) e.preventDefault(); last = t; }, { passive: false });
+  const meta = $('meta[name=viewport]'), view = meta.content; let fix = 0;
+  function unzoom() { document.documentElement.classList.toggle('zoomed', big()); if (!big() || fix) return; meta.content = view + ', maximum-scale=1'; fix = setTimeout(() => { meta.content = view; fix = 0; document.documentElement.classList.toggle('zoomed', big()); }, 400); }
+  if (vv) vv.addEventListener('resize', () => { document.documentElement.classList.toggle('zoomed', big()); if (document.body.classList.contains('lock')) { clearTimeout(unzoom.t); unzoom.t = setTimeout(unzoom, 350); } });
   /* ---------- البداية ---------- */
   const g = (q.get('g') || '').toLowerCase();
   if (/^[a-p]{4}$/.test(g) && Net.ready) {
     if (q.get('tv')) { document.body.classList.add('tv'); open(cloud(), g, null); }
     else if (store.get('seat') === g) rejoin(g);
     else who(g, 'join');
-  } else home();
+  } else {
+    const at = tab.get('in'); // كنت داخل قبل التحديث
+    if (at === 'solo') { if (!backSolo()) home(); } else if (at && Net.ready && store.get('seat') === at) rejoin(at); else home();
+  }
 })();

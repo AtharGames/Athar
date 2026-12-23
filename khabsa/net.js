@@ -48,8 +48,8 @@ window.Net = (() => {
     };
   }
 
-  function memory() {
-    let tree = {}; const subs = new Set();
+  function memory(from) {
+    let tree = from || {}; const subs = new Set();
     const ks = (p) => p.split('/').filter(Boolean);
     const clean = (v) => {
       if (v && typeof v === 'object') {
@@ -68,7 +68,7 @@ window.Net = (() => {
       return Promise.resolve();
     };
     return {
-      TS, cloud: false,
+      TS, cloud: false, dump: () => tree,
       get: (p) => Promise.resolve(at(p)), set: put, remove: (p) => put(p, null),
       watch(p, cb) { const w = { p, cb, j: undefined }; subs.add(w); setTimeout(() => { if (!subs.has(w)) return; const x = at(p); w.j = JSON.stringify(x); cb(x && JSON.parse(w.j)); }, 0); return () => subs.delete(w); },
       tx(p, fn) { const cur = at(p), r = fn(cur && JSON.parse(JSON.stringify(cur))); if (r === undefined) return Promise.resolve(false); return put(p, r).then(() => true); },

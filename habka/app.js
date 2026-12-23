@@ -208,7 +208,7 @@
     await N.update(`${c}/p/${me.id}`, { n: me.name || (old && old.n) || 'لاعب', j: (old && old.j) || N.TS, awn: false, av: me.av });
     N.presence(`${c}/p/${me.id}/on`, true, false);
     code = c; ss.set('habka-room', c); H = ss.get('habka-h-' + c, null); phaseKey = ''; lastX = 0;
-    try { history.replaceState(null, '', '?r=' + c); } catch { /* تجاهل */ }
+    try { history.replaceState(null, '', '?r=' + c + (N.local && /[?&]net=local/.test(location.search) ? '&net=local' : '')); } catch { /* تجاهل */ }
     if (unwatch) unwatch();
     unwatch = N.watch(c, onRoom);
     $('#netDot').hidden = false;
