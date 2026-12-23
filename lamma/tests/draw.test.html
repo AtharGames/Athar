@@ -1,0 +1,5 @@
+<!DOCTYPE html><meta charset="utf-8"><script src="../draw.js"></script><canvas id="c" width="800" height="800"></canvas>
+<script>
+/* اختبار التعبئة على اللوحة: دائرة بفجوة g بكسل، ونقيس التسرب والحافة البيضاء والزمن */
+window.T=(gap,w)=>{const c=document.querySelector('#c').getContext('2d',{willReadFrequently:true}),D=LammaDraw;D.clear(c);const R=1200,a0=(gap+w)/(R/5)/2,p=[];for(let i=0;i<=120;i++){const a=a0+(6.28318-2*a0)*i/120;p.push([2000+Math.cos(a)*R,2000+Math.sin(a)*R]);}D.op(c,{t:'p',c:'#16130F',z:w,o:0,s:0,y:0,p});const t=performance.now();D.op(c,{t:'f',c:'#E5402E',z:8,o:0,s:0,y:0,p:[[2000,2000]]});const ms=performance.now()-t,d=c.getImageData(0,0,800,800).data;let out=0,white=0;for(let y=0;y<800;y++)for(let x=0;x<800;x++){const i=(y*800+x)*4,r=Math.hypot(x-400,y-400),red=d[i]>200&&d[i+1]<90;if(red&&r>240+w)out++;if(r<240-w/2-1&&d[i+1]>200)white++;}return {gap,w,out,white,ms:Math.round(ms)}};
+</script>

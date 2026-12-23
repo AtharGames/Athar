@@ -144,7 +144,7 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
     const one = K.box(HALF * 2 - .1, .55, HALF * 2 - .1, C.kraft, .1), inst = (g, m, sh) => { const q = new T.InstancedMesh(g, m, N); q.frustumCulled = false; if (sh) q.castShadow = q.receiveShadow = true; add(q); return q; };
     const tb = inst(one.children[0].geometry, one.children[0].material, 1), tk = inst(one.children[1].geometry, one.children[1].material), pg = new T.PlaneGeometry(HALF * 2 - .42, HALF * 2 - .42); pg.rotateX(-Math.PI / 2);
     const td = tex.map((t) => inst(pg, new T.MeshToonMaterial({ map: t, gradientMap: grad }))); td.forEach((q) => { q.receiveShadow = true; });
-    const M = new T.Matrix4(), PP = new T.Vector3(), Q = new T.Quaternion(), E = new T.Euler(), V1 = new T.Vector3(), lag = [...Array(N)].map((_, k) => (k * 7 % 10) / 10 * .13), ZERO = new T.Matrix4().makeScale(0, 0, 0), shot = Array(N).fill(-1);
+    const M = new T.Matrix4(), PP = new T.Vector3(), QT = new T.Quaternion(), E = new T.Euler(), V1 = new T.Vector3(), lag = [...Array(N)].map((_, k) => (k * 7 % 10) / 10 * .13), ZERO = new T.Matrix4().makeScale(0, 0, 0), shot = Array(N).fill(-1);
     // حلقات الماء، وزورق كرتون وبطة
     const rings = [...Array(14)].map(() => { const m = new T.Mesh(new T.RingGeometry(.72, 1, 24), new T.MeshBasicMaterial({ color: '#F2FBFF', transparent: true, opacity: 0, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.userData.u = 9; add(m); return m; }); let rn = 0;
     const ripple = (x, z, s) => { const m = rings[rn++ % rings.length]; m.position.set(x, .06, z); m.userData.u = 0; m.userData.s = s; };
@@ -168,8 +168,8 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
         else if (w && w.drop - t < 750 && !w.safe.includes(k) && !still) { const v = 1 - (w.drop - t) / 750; rz = Math.sin(q12 * 60 + k) * .07 * v; y -= .1 * v; }
         const sy = hole || !c || t - c.back >= 190 || !c.safe.includes(k) ? G[k] : c.g[k];
         if (!sc) { tb.setMatrixAt(k, ZERO); tk.setMatrixAt(k, ZERO); continue; }
-        Q.setFromEuler(E.set(rx, 0, rz)); M.compose(PP.set(x, TOP - .28 + y, z), Q, V1.set(1, 1, 1)); tb.setMatrixAt(k, M); tk.setMatrixAt(k, M);
-        PP.set(0, .29, 0).applyQuaternion(Q); M.compose(PP.set(x + PP.x, TOP - .28 + y + PP.y, z + PP.z), Q, V1.set(ds || .01, 1, ds || .01)); td[sy].setMatrixAt(cnt[sy]++, M); }
+        QT.setFromEuler(E.set(rx, 0, rz)); M.compose(PP.set(x, TOP - .28 + y, z), QT, V1.set(1, 1, 1)); tb.setMatrixAt(k, M); tk.setMatrixAt(k, M);
+        PP.set(0, .29, 0).applyQuaternion(QT); M.compose(PP.set(x + PP.x, TOP - .28 + y + PP.y, z + PP.z), QT, V1.set(ds || .01, 1, ds || .01)); td[sy].setMatrixAt(cnt[sy]++, M); }
       tb.instanceMatrix.needsUpdate = tk.instanceMatrix.needsUpdate = true; td.forEach((q, i) => { q.count = cnt[i]; q.instanceMatrix.needsUpdate = true; });
       return { c, w, hole };
     }
@@ -217,12 +217,12 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
   /* ---------- اللعب ---------- */
   const SAY = { wet: ['بلللت!', 'راح يسبح!', 'حمّام بارد!', 'النهر حضنك!'], shoved: ['دفّوك! بلللت'], win: ['آخر واحد صامد!', 'كفووو!', 'ياااسلام!'] };
   const plays = (c) => !!c.me && Core.actOf(c.s).includes(c.me);
-  let cur = null, pad = null, un = null, gen = 0;
+  let cur = null, pad = null, un = null, gen = 0, mis = null; const bots = {}; // mis: «ارجع شاغب» (mischief.js)
   const waves = (n) => (n === 1 ? 'موجة وحدة' : n === 2 ? 'موجتين' : `${n} موجات`);
 
   const UI = {
     get cur() { return cur; }, plan: planOf, waves,
-    stop() { gen++; if (cur) cur.stop(); cur = null; if (pad) pad.stop(); pad = null; if (un) un(); un = null; UI.sync = null; UI.me = null; },
+    stop() { gen++; if (mis) mis.stop(); mis = null; if (cur) cur.stop(); cur = null; if (pad) pad.stop(); pad = null; if (un) un(); un = null; UI.sync = null; UI.me = null; },
     html: (c) => `<div id="fld"><div class="field"></div></div>${plays(c) ? '<div class="under tl"><span id="tlh">اسحب واركض، والزر يدفع</span><b id="tlw"></b></div>' : c.tv ? '' : '<p class="c">تفرّج عليهم، ودورك الجولة الجاية</p>'}`,
     play(c, el) { size(Core.actOf(c.s).length);
       const my = ++gen, P = planOf(c.s), mine = plays(c), box = el.querySelector('#fld'), Tr = Live.track(), now = () => c.now() - c.s.t0, ids = () => Core.actOf(c.s).filter((i) => c.p[i]), act = (i) => (c.a && c.a[i]) || {};
@@ -256,10 +256,11 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
               else if (t > 0 && Math.hypot(B.x - sent[0], B.z - sent[1]) > .04 && c.live(c.me, { x: r2(B.x), y: r2(B.z), t: Math.round(t), q: Math.round(B.q) })) sent = [B.x, B.z];
             }
             if (UI.btn) { UI.btn.show(!B.out); UI.btn.cool((B.cd - B.t) / 1100); } const a = L.find((q) => q.me); if (a) { a.x = B.x; a.z = B.z; a.vx = B.out ? 0 : B.vx; a.vz = B.out ? 0 : B.vz; a.out = B.out; }
-            const w = P.W.filter((q) => q.t0 <= t).length, tx = `الموجة ${Math.max(1, w)} من ${WN}`; if (tx !== wn) { wn = tx; const e = el.querySelector('#tlw'); if (e) e.textContent = tx; }
+            if (mis && mis.on && pad) { pad.stop(); pad = null; } const w = P.W.filter((q) => q.t0 <= t).length, tx = `الموجة ${Math.max(1, w)} من ${WN}`; if (tx !== wn) { wn = tx; const e = el.querySelector('#tlw'); if (e) e.textContent = tx; }
           }
-          return L;
+          if (mis) mis.tick(t, L); return L;
         } });
+        mis = Mischief.play(c, { K, S: cur.S, F: cur.F, under: el.querySelector('.under'), y: TOP, r: 1.45, seat: (i) => cur && cur.H[i] && cur.H[i].g.position, keep: (x, z) => [Math.max(-EX, Math.min(EX, x)), Math.max(-EZ, Math.min(EZ, z))], push(i, x, z) { const b = i === c.me ? B : bots[i]; if (b) { b.kx += x * 5; b.kz += z * 5; if (cur) cur.bump(i); } }, pop: (...a) => cur && cur.pop(...a) });
         hint();
         if (B && !B.out) {
           const F = cur.F; pad = Live.pad(F); // العصا بإبهام، وزر «ادفع» بالثاني
@@ -277,13 +278,14 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
     bot(c, id, m, late) { size(Core.actOf(c.s).length);
       if (m.f) return; const P = planOf(c.s), t = c.now() - c.s.t0, act = (i) => (c.a && c.a[i]) || {}, fin = (f) => { m.f = 1; c.put(id, 'f', f); }; if (t <= 0) return;
       if (!m.B) { const q = act(id).m, s = spawn(c.s, id); m.B = q ? body(q.x, q.y, q.t || 0, q.q) : body(s[0], s[1], 0); m.sent = [m.B.x, m.B.z]; m.sk = .8 + Math.random() * .16; m.pv = {}; }
-      const B = m.B, w = P.W.find((q) => t >= q.t0 && t < q.drop), L = Core.actOf(c.s).filter((i) => c.p[i] && !act(i).f);
+      const B = bots[id] = m.B, w = P.W.find((q) => t >= q.t0 && t < q.drop), L = Core.actOf(c.s).filter((i) => c.p[i] && !act(i).f);
       if (w && m.w !== w.i) { m.w = w.i; const men = L.some((i) => !c.p[i].b && c.p[i].on), bots = L.filter((i) => c.p[i].b), odd = Math.random(), bad = .03 + .022 * w.i, slow = .04 + .02 * w.i;
         const near = w.safe.slice().sort((a, b) => Math.hypot(TX(a) - B.x, TZ(a) - B.z) - Math.hypot(TX(b) - B.x, TZ(b) - B.z)); let k = near[Math.random() < .78 ? 0 : 1] === undefined ? near[0] : near[Math.random() < .78 ? 0 : 1];
         if (odd < bad || (!men && bots.length > 1 && bots[0] !== id)) k = pick([...Array(N).keys()].filter((q) => !w.safe.includes(q))); // إن طاح كل الناس لا يطوّل الآليون
         m.at = t + 380 + Math.random() * 520 + (odd > 1 - slow ? CD[w.i] * .55 : 0); m.to = [TX(k) + (Math.random() - .5) * 1.5, TZ(k) + (Math.random() - .5) * 1.5]; }
       const near = L.filter((i) => i !== id).map((i) => { const q = act(i).m, s = q ? [q.x, q.y] : spawn(c.s, i), v = m.pv[i] || (m.pv[i] = { x: s[0], z: s[1], t }), d = Math.max(.12, (t - v.t) / 1000), o = { id: i, x: s[0], z: s[1], vx: (s[0] - v.x) / d, vz: (s[1] - v.z) / d }; m.pv[i] = { x: s[0], z: s[1], t }; return o; });
       let inp = { x: 0, y: 0 }; if (m.to && t >= m.at) { const x = m.to[0] - B.x, z = m.to[1] - B.z, l = Math.hypot(x, z); if (l > .7) inp = { x: x / l, y: z / l, k: Math.min(m.sk, l / (SP * .2)) }; }
+      const dg = mis && !(w && w.drop - t < 700) && mis.dodge(id); if (dg) inp = { x: dg.x, y: dg.y, k: m.sk };
       step(B, P, t, inp, near);
       if (!B.out && alone(c, id, m, t)) B.out = crown(B, P, t); if (!B.out && late) B.out = crown(B, P, t);
       if (B.out) return fin(B.out);
@@ -294,7 +296,7 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
       const S = c.s.res, o = S.ord.split(',').filter((i) => c.p[i]), top = o[0], pos = o.indexOf(c.me), in_ = pos >= 0, h = Core.rng(c.s.k + 'v')(), pk = (a) => a[Math.floor(h * a.length)], f = (i) => (c.a && c.a[i] && c.a[i].f) || null, stood = (i) => (f(i) ? !!f(i).o : S.n[i] >= WN), any = stood(top);
       const t = in_ && pos === 0 ? (any ? pk(['ثابت مثل الجبل!', 'كفو يا معلّم!', 'أنت سيّد البلاط!']) : 'كلكم تبللتوا، وأنت آخرهم') : in_ && !stood(c.me) ? pk(['نشّف ثيابك وارجع', 'النهر يسلّم عليك', 'أفا! تبللت']) : any ? `${c.nm(top)} ما تبلل!` : 'كلهم تبللوا!';
       const lose = o.length > 2 ? o[o.length - 1] : null, say = (i) => (stood(i) ? (S.n[i] >= WN ? 'صمد للآخر' : 'آخر واحد صامد') : S.n[i] ? `صمد ${waves(S.n[i])}` : 'تبلل من أول موجة');
-      return `<h1>${t}</h1><div class="res" style="--n:${o.length}">${o.map((i, n) => `<div class="line in1 ${i === c.me ? 'me' : ''}" style="animation-delay:${.25 + (o.length - 1 - n) * .28}s"><div class="${i === lose ? 'boxed' : n === 0 ? 'fly' : ''}">${Cast.svg(c.p[i].av, stood(i) || n === 0 ? 'happy' : S.ok[i] ? 'wink' : 'dizzy', i !== lose)}${i === lose ? '<i></i>' : ''}</div><span class="nm">${c.nm(i)}<small>${say(i)}</small></span>${S.done ? `<span class="pt">+${S.gain[i] || 0}</span>` : ''}</div>`).join('')}</div>`;
+      return `<h1>${t}</h1><div class="res" style="--n:${o.length}">${o.map((i, n) => `<div class="line in1 ${i === c.me ? 'me' : ''}" style="animation-delay:${.25 + (o.length - 1 - n) * .28}s"><div class="${i === lose ? 'boxed' : n === 0 ? 'fly' : ''}">${Cast.svg(c.p[i].av, stood(i) || n === 0 ? 'happy' : S.ok[i] ? 'wink' : 'dizzy', i !== lose)}${i === lose ? '<i></i>' : ''}</div><span class="nm">${c.nm(i)}<small>${say(i)}${Mischief.tag(c, i)}</small></span>${S.done ? `<span class="pt">+${S.gain[i] || 0}</span>` : ''}</div>`).join('')}</div>`;
     }
   };
 
@@ -323,7 +325,7 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
   Core.reg({
     id: 'tile', name: 'البلاطة الآمنة', time: 43500, ui: UI, demo, rank, STEPS,
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f && !x.f.o ? '×' : ''),
-    RULES: ['يطلع رمز فوق، واركض لبلاطة عليها نفس الرمز قبل يخلص العد', 'البلاطات الباقية تطيح في النهر، واللي عليها يتبلل ويطلع', 'اصدم غيرك وادفه، وزر «ادفع» يعطيك اندفاعة', 'الأول من يصمد أكثر، وعند التساوي الأسرع وصولًا للبلاطة، ومن صمد 4 موجات يأخذ نقاط مركزه'],
+    RULES: ['يطلع رمز فوق، واركض لبلاطة عليها نفس الرمز قبل يخلص العد', 'البلاطات الباقية تطيح في النهر، واللي عليها يتبلل ويطلع', 'اصدم غيرك وادفه، وزر «ادفع» يعطيك اندفاعة', 'الأول من يصمد أكثر، وعند التساوي الأسرع وصولًا للبلاطة، ومن صمد 4 موجات يأخذ نقاط مركزه', Mischief.RULE], mis: true,
     T: { plan, planOf, body, step, on, off, spawn, push, TX, TZ, SPOT, CD, WN, N, SP } // للاختبار
   });
 })();
