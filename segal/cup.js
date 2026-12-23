@@ -147,7 +147,18 @@ window.FZ_CUP = (() => {
   // إعلان الفائز
   // =========================================================
   /* o: { units: بالترتيب، cup, av, members(id) } */
+  // التتويج المشترك (assets/athar-finale.js ومشهده finale.js): المواجهة بالمطابن مع العدّ والمذيع والمنصة. يرجع null إذا تعذّر فيعمل العرض القديم
+  function crown(o) {
+    const F2 = window.AtharFinale; if (!F2 || o.units.length < 2 || !(main(o, o.units[0]) > 0)) return null;
+    const svgs = (id, m) => String(o.av(id, m)).match(/<svg[\s\S]*?<\/svg>/g) || [];
+    let wonR, live = false; const won = new Promise((r) => { wonR = r; });
+    const list = o.units.map((x) => { const n = svgs(x.id, 0).length; return { name: x.n, color: x.c, place: place(o, x), text: `${num(main(o, x))} ${unitT(o, x)}`, art: n ? (m) => svgs(x.id, m)[0] : null, crew: Array.from({ length: Math.max(0, n - 1) }, (_, i) => (m) => svgs(x.id, m)[i + 1]) }; });
+    const done = F2.play({ list, team: !o.ind, onWin: wonR, again: '#cardBtn', cls: 'tactile' }).then((r) => { live = false; wonR(); return r; });
+    if (!F2.playing) return null; live = true;
+    return { skip: () => { if (live) F2.stop(); }, won, done };
+  }
   function finale(o) {
+    const top = crown(o); if (top) return top;
     const u = o.units.filter((x) => x.pts > 0), [a, b, c] = u;
     const root = document.createElement('div');
     root.className = 'cu-fin'; root.setAttribute('role', 'status');

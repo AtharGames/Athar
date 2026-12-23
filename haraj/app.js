@@ -1769,8 +1769,8 @@
     });
     G = null;
     show('screen-victory');
-    FX.gavel(); S.winner();
-    confetti(winners.map((r) => r.t.color));
+    const cheer = (r) => { if (r !== 'done') { FX.gavel(); S.winner(); } confetti(winners.map((w) => w.t.color)); };
+    if (window.AtharFinale) AtharFinale.play({ list: res.map((r) => ({ name: r.t.name, color: r.t.color, pts: r.w, text: `${num(r.w)} ريال` })), team: true, again: '#screen-victory .btn-primary' }).then(cheer); else cheer();
   }
 
   function confetti(colors) {

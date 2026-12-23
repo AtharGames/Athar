@@ -701,13 +701,17 @@
     $('#winScore').innerHTML = `${esc(teamName(0))} <b>${ar(G.wins[0])}</b> <span>—</span> <b>${ar(G.wins[1])}</b> ${esc(teamName(1))}`;
     const L = [...teamName(t).replace(/^ال/, '')][0] || 'ح';
     drawHive($('#winHive'), [L, 'ح', 'ر', 'و', 'ف', '★', '★'], Array(7).fill(cfg.teams[t].color).map((c, k) => (k === 0 ? 'var(--gold)' : c)));
+    const enter = (r) => {
     if (!M.reduced()) {
       $$('#winHive .hh-in').forEach((g, k) => M.anim(g, [{ transform: 'scale(0) rotate(60deg)' }, { transform: 'none' }], { duration: 700, delay: k === 0 ? 0 : 140 + M.gap(k), easing: M.E.spring, fill: 'backwards' }));
       M.word($('#winKicker'), 250); M.land($('#winName'), { delay: 380 }); M.word($('#winScore'), 600);
       M.stagger($$('.win-actions .btn'), M.land, { y: 30, scale: 0.85 });
     }
-    S.winner();
+    if (r !== 'done') S.winner();
     setTimeout(() => M.hexConfetti(el.fx, { colors: [cfg.teams[t].color, '#FFD166', '#fff', '#5CC2F5'] }), 200);
+    };
+    const wins = (n) => (n === 1 ? 'جولة وحدة' : n === 2 ? 'جولتين' : `${ar(n)} جولات`);
+    if (window.AtharFinale) AtharFinale.play({ list: [0, 1].map((i) => ({ name: teamName(i), color: cfg.teams[i].color, place: i === t ? 1 : 2, text: G.wins[i] ? wins(G.wins[i]) : '' })), team: true, again: '#againBtn' }).then(enter); else enter();
   }
 
   // ---------- تراجع، مسح، خلط ----------

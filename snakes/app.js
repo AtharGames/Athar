@@ -861,9 +861,9 @@
 
     show('screen-victory');
     if (nobody) { S.gust(); S.sigh(0.5); return; }
-    // انبثاق + هتاف جمهور + تصفيق
-    S.winner();
-    confetti(winners.map((t) => t.color));
+    const cheer = (r) => { if (r !== 'done') S.winner(); confetti(winners.map((t) => t.color)); }; // انبثاق + هتاف جمهور + تصفيق
+    if (!window.AtharFinale) { cheer(); return; }
+    AtharFinale.play({ list: sorted.map((t) => ({ name: t.name, color: t.color, place: winners.includes(t) ? 1 : t.rank || sorted.findIndex((o) => !o.rank && o.pos === t.pos) + 1, text: t.rank ? 'وصلوا النهاية' : `مربع ${num(t.pos)}` })), team: true, again: '#againBtn' }).then(cheer);
   }
 
   function confetti(colors) {

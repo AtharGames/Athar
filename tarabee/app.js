@@ -637,6 +637,7 @@
   }
 
   function endGame() {
+    const seen = game.over; // «ورّني النتيجة» بعد أول مرة تفتح النتيجة مباشرة
     game.over = true;
     el.board.classList.add('locked');
     el.skipBtn.disabled = el.undoBtn.disabled = true;
@@ -675,7 +676,7 @@
       row.bar.style.width = `${max ? (v / max) * 100 : 0}%`;
     });
 
-    const finish = () => {
+    const finish = (quiet) => {
       stopRoll();
       setShown(max);
       el.reveal.classList.remove('counting');
@@ -704,7 +705,7 @@
       el.reveal.scrollTop = 0;
 
       if (max > 0) {
-        Sound.winner();
+        if (quiet !== true) Sound.winner();
         confetti(winners.map((k) => game.teams[k].color));
       } else {
         Sound.release();
@@ -715,6 +716,14 @@
 
     let stopRoll = () => {};
     if (reducedMotion()) { finish(); return; }
+    if (max > 0 && window.AtharFinale && !el.reveal.hidden) {
+      const list = game.teams.map((t, k) => ({ name: t.name, color: t.color, pts: cs[k], text: cs[k] === 1 ? 'مربع واحد' : cs[k] === 2 ? 'مربعين' : `${num(cs[k])} ${cs[k] > 2 && cs[k] < 11 ? 'مربعات' : 'مربع'}` }));
+      if (seen) { finish(true); return; }
+      AtharFinale.play({ list, team: true, again: '#againBtn', mute: () => !Sound.on }).then((r) => { if (el.reveal.hidden) return; if (r === 'off') count(); else finish(r === 'done'); });
+      return;
+    }
+    count();
+    function count() {
 
     stopRoll = Sound.wind();
     const dur = clamp(max * 75, 1800, 4200);
@@ -728,6 +737,7 @@
       if (p < 1) requestAnimationFrame(frame); else finish();
     };
     requestAnimationFrame(frame);
+    }
   }
 
   // قصاصات ملوّنة

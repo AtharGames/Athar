@@ -5,7 +5,7 @@
 يحتاج: pip install playwright ومتصفح Chrome وNode. لقطات الأعطال في tests/shots/."""
 import asyncio, re, subprocess, sys, time
 from playwright.async_api import async_playwright
-import bot, rooms, segal
+import bot, finale, rooms, segal
 from common import BASE, GAMES, ROOT, SEEN, SHOTS, serve
 quick = '--quick' in sys.argv; only = [a for a in sys.argv[1:] if not a.startswith('-')]
 fails, notes = [], []
@@ -53,12 +53,14 @@ async def main():
     if not only:
         bad = static(); out(not bad, 'الملفات والبيانات والقواعد', ' | '.join(bad)); fails.extend(bad)
     async with async_playwright() as p:
-        b = await p.chromium.launch(channel='chrome', args=['--no-sandbox', '--no-proxy-server', '--mute-audio',
+        b = await p.chromium.launch(channel='chrome', args=['--no-sandbox', '--no-proxy-server', '--mute-audio', '--autoplay-policy=no-user-gesture-required',
             # لا اتصال خارجي: لا قاعدة بيانات حقيقية ولا تصحيح بالذكاء ولا إحصاءات زوار
             '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'])
         for g in only or [''] + GAMES:
             bad = [f'{w}: {x}' for w, h in ((390, 844), (1280, 800)) for x in await page(b, g, w, h)]
             out(not bad, f'فتح {g or "الرئيسية"}', ' | '.join(bad)); fails.extend(f'{g} {x}' for x in bad)
+        fg = [g for g in finale.GAMES if not only or g in only]
+        if fg and not quick: fails.extend(await finale.run(b, fg))
         if not quick:
             sem = asyncio.Semaphore(2)
             async def one(g, w, h):

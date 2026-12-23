@@ -778,8 +778,11 @@
     G.winner = i;
     G.phase = 'over';
     commit();
-    S.winner();
-    confetti(el.confetti, [G.teams[i].color], () => current === 'screen-victory');
+    const id = G.id, cheer = (r) => { if (!G || G.id !== id) return; if (r !== 'done') S.winner(); confetti(el.confetti, [G.teams[i].color], () => current === 'screen-victory'); };
+    if (!window.AtharFinale) { cheer(); return; }
+    // الترتيب نفسه في شاشة النتيجة: الفائز، ثم من عرف القاتل، ثم الأكثر تفاصيل
+    const val = (r) => (r.i === i ? 1e6 : 0) + (r.killer ? 100 : 0) + r.det;
+    AtharFinale.play({ list: G.reveal.res.map((r) => ({ name: tName(r.i), color: G.teams[r.i].color, pts: val(r), text: r.none ? 'ما صوّتوا' : `${num(r.det)} من ٤ تفاصيل` })), team: true, again: '#newGameBtn' }).then(cheer);
   }
 
   function renderVictory() {

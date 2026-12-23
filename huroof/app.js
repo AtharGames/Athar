@@ -392,7 +392,7 @@
     }
     if (ph === 'show' && prev === 'grade') { S.chirp(0.05); }
     if (ph === 'show' && isAuto(s)) startAutoNext(s);
-    if (ph === 'end' && prev && prev !== 'end') {
+    if (ph === 'end' && prev && prev !== 'end' && !crowning) {
       S.winner();
       setTimeout(() => confetti(el.confetti, { y: 0.3 }), 250);
     }
@@ -907,12 +907,26 @@
     await NET.update(code + '/s', { ph: 'pick', L: '' }).catch(() => toast('ما قدرنا ننتقل، جرّب مرة ثانية'));
   }
 
+  let crowning = false; // التتويج معروض على شاشة المقدّم
   async function finish(skipAsk) {
+    if (crowning) return;
     if (!skipAsk) {
       const ok = await confirmBox({ title: 'ننهي اللعبة ونعلن الفائز؟', text: 'تنحسب الجولات المعتمدة فقط.', yes: 'أعلن الفائز' });
       if (!ok) return;
     }
-    await NET.update(code + '/s', { ph: 'end' }).catch(() => toast('ما قدرنا ننهي، جرّب مرة ثانية'));
+    let sent = false;
+    const end = () => { if (sent) return Promise.resolve(); sent = true; return NET.update(code + '/s', { ph: 'end' }).catch(() => toast('ما قدرنا ننهي، جرّب مرة ثانية')); };
+    // الجوالات تنتقل للنتيجة النهائية لحظة ظهور الفائز على الشاشة، لا قبلها
+    const list = ranking(room);
+    if (window.AtharFinale && list.length > 1 && list.some((x) => x.rank === 1 && x.total > 0)) {
+      crowning = true;
+      const r = await AtharFinale.play({ list: list.map((x) => ({ name: x.name, color: colorOf(x.pid), place: x.rank, text: `${ar(x.total)} نقطة` })), again: '#againBtn', onWin: end });
+      if (r === 'off') crowning = false;
+      await end();
+      if (r !== 'off') { if (r === 'skip') S.winner(); setTimeout(() => { confetti(el.confetti, { y: 0.3 }); crowning = false; }, 250); }
+      return;
+    }
+    await end();
   }
 
   async function again() {

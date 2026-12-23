@@ -143,6 +143,7 @@
   }
 
   function home(msg) {
+    if (window.AtharFinale) AtharFinale.stop();
     code = null; R = null; phaseKey = 'home'; H = null; strip.hidden = true; $('#rxBar').hidden = true; ss.set('habka-room', null);
     $('#roomChip').textContent = 'احبكها وخلّهم يصدّقون'; $('#netDot').hidden = true;
     const pre = new URLSearchParams(location.search).get('r') || '';
@@ -239,6 +240,7 @@
 
   function enter(ph) {
     myVote = null; fast = false; lastTick = -1;
+    if (ph !== 'end' && window.AtharFinale) AtharFinale.stop(); // المشرف بدأ جلسة جديدة والتتويج مفتوح عند غيره
     $('#roomChip').textContent = ph === 'lobby' ? 'غرفة ' + code : `الجولة ${ar(shownRound())} من ${ar(R.s.R)}`;
     strip.hidden = ph === 'lobby' || ph === 'end'; moods = {};
     $('#rxBar').hidden = ph === 'end'; if (ph !== 'end') rxBar();
@@ -557,6 +559,7 @@
       <div class="row" style="width:100%;">${isHost() ? '<button class="btn" id="againBtn">جلسة جديدة بنفس اللاعبين</button>' : ''}<button class="btn ghost" id="leaveBtn">اخرج</button></div>
       ${isHost() ? '<p class="note">الجلسة الجديدة تكمّل بأسئلة ما طلعت لكم.</p>' : ''}
     </section>`, (s) => {
+      const enter = (r) => {
       M.word($('.win-name', s));
       $$('.pod', s).forEach((pod) => {
         const i = +pod.className.match(/p(\d)/)[1], delay = [0, 520, 260, 0][i];
@@ -564,7 +567,15 @@
         M.land($('.pl', pod), { delay: delay + 260, y: 40, scale: 0.3 });
       });
       board($('#board'), null, false);
-      setTimeout(() => { if (phaseKey.startsWith('end')) { M.confetti($('#confetti')); S.winner(); } }, 700);
+      setTimeout(() => { if (phaseKey.startsWith('end')) { M.confetti($('#confetti')); if (r !== 'done') S.winner(); } }, r === 'done' ? 100 : 700);
+      };
+      // التتويج مرة لكل جلسة: من يحدّث الصفحة بعده يرى النتيجة مباشرة
+      const mark = `${code}-${R.s.g || 0}-${R.s.r || 0}`, seen = ss.get('habka-fin', '') === mark;
+      if (window.AtharFinale && !seen && rank.length > 1 && top[0].pts > 0) {
+        ss.set('habka-fin', mark);
+        const place = (p) => 1 + rank.filter((x) => x.pts > p.pts).length;
+        AtharFinale.play({ list: rank.map((p) => ({ id: p.id, name: p.n, color: p.c, place: place(p), text: `${ar(p.pts)} ${p.pts > 2 && p.pts < 11 ? 'نقاط' : 'نقطة'}`, art: (m) => K.svg(p.av, m) })), me: me.id, seed: mark, again: '#leaveBtn', cls: 'ghost' }).then((r) => { if (s.isConnected && phaseKey.startsWith('end')) enter(r); });
+      } else enter();
       $('#leaveBtn').onclick = () => confirmBox('تطلع من الغرفة؟', leave);
       const ab = $('#againBtn');
       if (ab) ab.onclick = async () => { ab.disabled = true; await N.remove(code + '/sc'); await N.update(code + '/s', { ph: 'lobby', g: +R.s.r, q: null, cat: null, cc: null, ch: null }); };

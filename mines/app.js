@@ -482,8 +482,8 @@
     let place = 0, prev = null;
     $('#finalBoard').innerHTML = rank.map((r, k) => { if (r.t.score !== prev) { place = k + 1; prev = r.t.score; } return `<li class="${place === 1 ? 'first' : ''}" style="--tc:${r.t.color}; --i:${k}"><span class="rk">${ar(place)}</span><span class="nm">${esc(r.t.name)}</span><span class="sc">${sc(r.t.score)}</span></li>`; }).join('');
     show('screen-victory');
-    S.winner();
-    confetti(winners.map((w) => w.t.color).concat(['#F5C542', '#FF7A1A']));
+    const cheer = (r) => { if (r !== 'done') S.winner(); confetti(winners.map((w) => w.t.color).concat(['#F5C542', '#FF7A1A'])); };
+    if (window.AtharFinale) AtharFinale.play({ list: rank.map((r) => ({ name: r.t.name, color: r.t.color, pts: r.t.score, text: `${sc(r.t.score)} نقطة` })), team: true, again: '#againBtn' }).then(cheer); else cheer();
   }
 
   let confRaf = 0;

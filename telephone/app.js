@@ -581,9 +581,8 @@
     show('screen-victory');
     store.set(SAVE_KEY, ''); $('#undoBtn').hidden = true;
     if (top > 0) {
-      // انبثاق + هتاف جمهور + تصفيق
-      S.winner();
-      confetti(winners.map((t) => t.color));
+      const cheer = (r) => { if (r !== 'done') S.winner(); confetti(winners.map((t) => t.color)); }; // انبثاق + هتاف جمهور + تصفيق
+      if (window.AtharFinale) AtharFinale.play({ list: sorted.map((t) => ({ name: t.name, color: t.color, pts: t.score, text: `${num(t.score)} نقطة` })), team: true, again: '#screen-victory .btn-primary' }).then(cheer); else cheer();
     } else {
       S.gust(); S.sigh(0.5);
     }

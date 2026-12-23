@@ -1281,7 +1281,11 @@
       <td><i></i>${esc(r.t.name)}${r.t.alive ? '' : ' <small class="muted">(خرج)</small>'}</td><td>${ar(r.regions)}</td><td>${num(r.power)}</td><td>${num(r.money)}</td><td>${num(r.total)}</td></tr>`).join('');
     show('screen-end');
     store.del(KEY_SAVE);
-    setTimeout(() => { SFX.win(); confetti(winners.map((r) => r.t.color)); }, 350);
+    const cheer = (r) => setTimeout(() => { if (r !== 'done') SFX.win(); confetti(winners.map((w) => w.t.color)); }, r ? 0 : 350);
+    if (!window.AtharFinale) { cheer(); return; }
+    // من خرج من الميدان يُرتّب بعد الباقين، مثل جدول النقاط
+    const val = (r) => (winners.includes(r) ? 1e9 : 0) + (r.t.alive ? 1e7 : 0) + r.total;
+    AtharFinale.play({ list: rows.map((r) => ({ name: r.t.name, color: r.t.color, pts: val(r), text: r.t.alive ? `${num(r.total)} نقطة` : 'خرجوا من الميدان' })), team: true, again: '#againBtn' }).then(cheer);
   }
 
   // =========================================================

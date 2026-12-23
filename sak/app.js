@@ -652,12 +652,14 @@
       <div class="end-row"><button class="btn btn-primary btn-big" id="againBtn">نعيدها؟</button>
         <button class="btn" id="teamsBtn">نغيّر الفرق</button><button class="btn btn-ghost" id="mapBtn">ورّني الخريطة</button></div>`;
     show('screen-end');
+    let r = 'off';
+    if (!none && window.AtharFinale) r = await AtharFinale.play({ list: rows.map((x) => ({ name: x.t.name, color: x.t.color, pts: x.w, text: `${money(x.w)} ريال` })), team: true, again: '#againBtn' });
     M.word($('.win-name'));
     const lis = $$('.rank li');
     M.stagger(lis, M.row);
     lis.forEach((li, k) => setTimeout(() => M.countUp($('em', li), 0, +$('em', li).dataset.w, money, 900), M.gap(k) + 200));
     if (!none) {
-      S.winner();
+      if (r !== 'done') S.winner();
       M.hexConfetti($('#confetti'), { colors: winners.map((w) => w.t.color).concat(['#F5C542', '#FFE9A6', '#fff']), count: 160, dur: 2600 });
       const [x, y] = centerOf($('.win-name')); M.ring(x, y, winners[0].t.color, 260);
     } else SND.wrong();
