@@ -64,11 +64,38 @@
   // =========================================================
   // الشاشة الأولى
   // =========================================================
+  function reset(k) {
+    off.forEach((f) => f && f()); off = []; clearTimeout(botT.t); code = null; pub = null; key = k; joined = false; demo = false; sec = {}; dealt = {}; ss.set('lamma-room', null); ss.set('lamma-demo', null); if (!TV) ls.set('lamma-last', null); strip.hidden = true; $('#watch').hidden = true; $('#netDot').hidden = true;
+  }
+  // العنوان يتبع الشاشة: القائمة بلا شيء، واللعبة ?g=، والدعوة ?r=
+  function goto(o, push) {
+    ['g', 'r'].forEach((k) => (o[k] ? Q.set(k, o[k]) : Q.delete(k)));
+    try { const u = new URL(location.href); ['g', 'r'].forEach((k) => (o[k] ? u.searchParams.set(k, o[k]) : u.searchParams.delete(k))); history[push ? 'pushState' : 'replaceState'](null, '', u); } catch { /* تجاهل */ }
+  }
+
+  // قائمة لَمّة: الأربع في مكان واحد، وخانة الرمز لمن عنده غرفة
+  function menu(msg) {
+    reset('menu'); goto({}); if (window.AtharExplain) window.AtharExplain.close(); homeG = G.barra; $('#gameName').textContent = 'لَمّة'; $('#roomChip').textContent = 'أربع ألعاب برمز واحد'; document.title = 'لَمّة | أثَر للألعاب'; shownG = ''; paint(); document.body.classList.add('menu');
+    swap({
+      html: `<section class="scene"><div class="fireside"><div><h1>لَمّة</h1><p class="tagline">غرفة وحدة وأربع ألعاب، والنقاط تتجمّع لآخر الليلة.</p></div><div class="ring" aria-hidden="true">${[['100', 0], ['471', 6], ['532', 1], ['760', 2]].map(([a, m]) => `<span class="av">${C.svg(a, m)}</span>`).join('')}${G.barra.wait()}</div></div>
+        <nav class="lamma" aria-label="ألعاب لَمّة">${LIST.map((g) => `<a class="lg ${g.id}" href="?g=${g.id}" data-g="${g.id}"><span class="pic">${g.pic ? g.pic() : g.wait()}</span><span class="tx"><b>${g.n}</b><small>${g.s}</small><i>من ${ar(g.min)} إلى ${ar(g.max)}</i></span></a>`).join('')}</nav>
+        <p class="err" id="er" role="alert">${esc(msg || '')}</p>
+        <form class="row join" id="mj"><input class="field" id="mc" inputmode="numeric" maxlength="5" placeholder="عندك رمز غرفة؟" autocomplete="off" aria-label="رمز الغرفة"><button class="btn">ادخل</button></form></section>`,
+      on(sc) {
+        M.word($('h1', sc)); M.stagger($$('.lg,.join', sc), M.land, { y: 46, scale: 0.92 });
+        $$('.lg', sc).forEach((a) => { a.onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); snd('card'); openGame(a.dataset.g); }; });
+        $('#mj', sc).onsubmit = (e) => { e.preventDefault(); const c = en($('#mc', sc).value).trim(); if (!/^\d{5}$/.test(c)) { $('#er', sc).textContent = 'الرمز خمسة أرقام'; M.shake($('#er', sc)); return; } goto({ r: c }, true); home(); };
+      }
+    });
+  }
+  const over = (t) => (TV ? home(t) : menu(t));
+  function openGame(id) { homeG = G[id]; goto({ g: id }, true); home(); if (window.LammaExplain) window.LammaExplain(id, true); }
+
   function home(msg) {
-    off.forEach((f) => f && f()); off = []; clearTimeout(botT.t); code = null; pub = null; key = 'home'; joined = false; demo = false; sec = {}; dealt = {}; ss.set('lamma-room', null); ss.set('lamma-demo', null); if (!TV) ls.set('lamma-last', null); strip.hidden = true; $('#watch').hidden = true; $('#netDot').hidden = true; $('#roomChip').textContent = 'من ألعاب لَمّة أثَر';
+    reset('home'); document.body.classList.remove('menu'); $('#roomChip').textContent = 'من ألعاب لَمّة أثَر';
     const pre = en(Q.get('r') || ''), inv = /^\d{5}$/.test(pre), g = homeG; skin(g);
     swap({
-      html: `<section class="scene">${inv || LIST.length < 2 ? '' : `<div class="tabs4" role="group" aria-label="اختر اللعبة">${LIST.map((x) => `<button type="button" class="chip" data-g="${x.id}" aria-pressed="${x === g}">${x.n}</button>`).join('')}</div>`}${g.hero()}<p class="tagline">${g.tag}</p>
+      html: `<section class="scene">${TV ? '' : '<button type="button" class="btn small back" id="mnB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>كل ألعاب لَمّة</button>'}${g.hero()}<p class="tagline">${g.tag}</p>
         ${inv ? `<div class="card saw center" style="display:grid;gap:4px"><span class="muted">وصلتك دعوة لغرفة</span><b style="font-size:2rem;direction:ltr">${esc(pre)}</b></div>` : ''}
         <div class="card" style="display:grid;gap:14px"><div class="idrow"><button type="button" class="facebtn" id="fcB" aria-expanded="false" aria-controls="picker"><span id="fcA"></span>غيّرها</button><input class="field" id="nm" maxlength="16" placeholder="وش اسمك؟" value="${esc(me.name)}" autocomplete="off" enterkeyhint="done" aria-label="اسمك"></div><div id="pkW" hidden>${U.picker()}</div></div>
         <div class="row" ${inv ? 'hidden' : ''} style="flex-wrap:nowrap"><input class="field" id="cd" inputmode="numeric" maxlength="5" placeholder="رمز الغرفة" value="${esc(pre)}" style="text-align:center;flex:1 1 0;min-width:0" aria-label="رمز الغرفة"><button class="btn" id="joinB" style="flex:0 0 auto">ادخل</button></div>
@@ -77,7 +104,7 @@
         <p class="err" id="er" role="alert">${esc(msg || '')}</p>
         <div class="dock">${inv ? '<button class="btn main wide" id="goB">ادخل الغرفة</button><button class="btn link" id="newB">أو افتح غرفة جديدة</button>' : '<button class="btn main wide" id="goB">افتح غرفة</button>'}</div></section>`,
       on(sc) {
-        M.word($('h1', sc)); M.stagger($$('.card,.row', sc), M.land, { y: 40, scale: 0.9 }); $$('[data-g]', sc).forEach((b) => { b.onclick = () => { if (homeG.id === b.dataset.g) return; me.name = $('#nm').value.trim().slice(0, 16) || me.name; homeG = G[b.dataset.g]; home(); }; }); const fc = () => { $('#fcA', sc).innerHTML = av(me); }; fc(); U.bindPicker($('#picker', sc), me, () => { saveMe(); fc(); }); $('#fcB', sc).onclick = (e) => { const w = $('#pkW', sc); w.hidden = !w.hidden; e.currentTarget.setAttribute('aria-expanded', String(!w.hidden)); if (!w.hidden) M.land(w, { y: 20, scale: 0.94, dur: 420 }); };
+        M.word($('h1', sc)); M.stagger($$('.card,.row', sc), M.land, { y: 40, scale: 0.9 }); if ($('#mnB', sc)) $('#mnB', sc).onclick = () => { me.name = $('#nm').value.trim().slice(0, 16) || me.name; menu(); }; const fc = () => { $('#fcA', sc).innerHTML = av(me); }; fc(); U.bindPicker($('#picker', sc), me, () => { saveMe(); fc(); }); $('#fcB', sc).onclick = (e) => { const w = $('#pkW', sc); w.hidden = !w.hidden; e.currentTarget.setAttribute('aria-expanded', String(!w.hidden)); if (!w.hidden) M.land(w, { y: 20, scale: 0.94, dur: 420 }); };
         const err = (t) => { $('#er').textContent = t; M.shake($('#er')); }, name = () => { const v = $('#nm').value.trim().replace(/\s+/g, ' ').slice(0, 16); if (!v) { err('اكتب اسمك أول'); $('#nm').focus(); return false; } me.name = v; saveMe(); return true; };
         const run = async (f, t) => { if (busy) return; busy = true; try { await f(); } catch (e) { fail(e); err(t); } busy = false; };
         const create = () => name() && run(() => createRoom(false), 'ما قدرنا نفتح الغرفة. شيّك على النت وأعد');
@@ -93,7 +120,7 @@
   // الغرف
   // =========================================================
   const BOTS = [['سلطان الآلي', '100'], ['نورة الآلية', '471'], ['فهد الآلي', '532'], ['سارة الآلية', '760']];
-  let homeG = G[Q.get('g')] || G.barra;
+  let homeG = G[Q.get('g')] || G.barra; const askedG = () => !!G[Q.get('g')];
   async function createRoom(isDemo) {
     N = await Net.open(isDemo ? 'local' : 'online'); me.id = N.uid; let c;
     for (let i = 0; i < 8; i++) { c = String(10000 + K.rnd(90000)); if (!(await N.get(c + '/pub'))) break; }
@@ -112,19 +139,18 @@
     }
     code = c; key = ''; joined = false; sec = {}; dealt = {}; ss.set('lamma-room', c); if (!TV) ls.set('lamma-last', { c, t: Date.now(), m: mode });
     try { const u = new URL(location.href); u.searchParams.set('r', c); history.replaceState(null, '', u); } catch { /* تجاهل */ }
-    off.forEach((f) => f && f()); off = [N.offset((o) => { offset = o; }), N.status((o) => { const d = $('#netDot'); d.dataset.on = String(o); }), N.watch(c + '/pub', onPub, () => home('الغرفة انتهت'))];
+    off.forEach((f) => f && f()); off = [N.offset((o) => { offset = o; }), N.status((o) => { const d = $('#netDot'); d.dataset.on = String(o); }), N.watch(c + '/pub', onPub, () => over('الغرفة انتهت'))];
     if (!TV) off.push(N.presence(`${c}/pub/p/${me.id}`)); $('#netDot').hidden = false;
   }
   async function leave() {
     const c = code, others = live().filter((p) => p.id !== me.id && !p.b), h = isHost(), path = `${c}/pub/p/${me.id}`, n = N; off.forEach((f) => f && f()); off = [];
     try { await n.bye(path); if (demo || (h && !others.length && !here().some((p) => p.id !== me.id && !p.b))) await n.set(c, null); else { if (h && others.length) await n.set(c + '/pub/host', others[0].id); await n.update(path, { left: true, on: false, at: TS }); } } catch (e) { fail(e); }
-    clean(); home();
+    menu();
   }
-  const clean = () => { Q.delete('r'); try { const u = new URL(location.href); u.searchParams.delete('r'); history.replaceState(null, '', u); } catch { /* تجاهل */ } };
 
   function onPub(v) {
-    if (!code) return; if (!v || !v.host) { clean(); home('الغرفة انتهت'); return; }
-    if (!TV) { const p = v.p && v.p[me.id]; if (p && !p.left) joined = true; else if (joined) { clean(); home('طلعت من الغرفة'); return; } else return; }
+    if (!code) return; if (!v || !v.host) { over('الغرفة انتهت'); return; }
+    if (!TV) { const p = v.p && v.p[me.id]; if (p && !p.left) joined = true; else if (joined) { over('طلعت من الغرفة'); return; } else return; }
     pub = v; secrets(); render(); tick();
   }
 
@@ -325,7 +351,7 @@
   // ثيم كل لعبة هو الافتراضي (own)، ويتغير وحده مع تغيّر اللعبة في الغرفة
   let pickT = null; try { pickT = localStorage.getItem('athar-lamma-theme'); } catch { /* تجاهل */ } if (!['light', 'navy', 'blue'].includes(pickT)) pickT = 'own';
   function paint() { document.documentElement.dataset.theme = pickT === 'own' ? shownG || 'barra' : pickT; document.documentElement.dataset.game = shownG || 'barra'; $$('.theme-dot').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setTheme === pickT))); }
-  function skin(g) { if (shownG === g.id) return; shownG = g.id; $('#gameName').textContent = g.n; document.title = g.n + ' | أثَر للألعاب'; paint(); if (window.LammaExplain) window.LammaExplain(g.id, false); }
+  function skin(g) { document.body.classList.remove('menu'); if (shownG === g.id) return; shownG = g.id; $('#gameName').textContent = g.n; document.title = g.n + ' | أثَر للألعاب'; paint(); if (window.LammaExplain) window.LammaExplain(g.id, false); }
   $$('.theme-dot').forEach((b) => { b.onclick = () => { pickT = b.dataset.setTheme; paint(); try { localStorage.setItem('athar-lamma-theme', pickT); if (pickT !== 'own') localStorage.setItem('athar-theme', pickT); } catch { /* تجاهل */ } }; });
   const sb = $('#soundBtn'); sb.setAttribute('aria-pressed', String(S.on)); sb.onclick = () => { const o = S.toggle(); sb.setAttribute('aria-pressed', String(o)); toast(o ? 'رجّعنا الصوت' : 'سكّرنا الصوت… على راحتكم'); };
   $('.brand').addEventListener('click', (e) => { if (code && pub && !TV) { e.preventDefault(); U.ask('تبي تطلع من اللعبة يا معلم؟', leave, 'إيه، طلّعني'); } });
@@ -341,7 +367,13 @@
       stage.innerHTML = '<section class="scene center" style="padding-top:20vh"><h2 class="big">نرجّعك لمكانك…</h2></section>';
       try { const mode = dm === r ? 'local' : 'online', n = await Net.open(mode), p = await n.get(`${r}/pub/p/${n.uid}`); if (p && !p.left && !code) { me.name = me.name || p.n; await enterRoom(r, mode); if (dm === r) { demo = true; bots(); } return; } } catch (e) { fail(e); }
     }
-    home();
+    if (ok || askedG()) home(); else menu();
   })();
+  // زر الرجوع: من اللعبة للقائمة، ومن الغرفة أو الجوال الواحد يسأل قبل ما يطلع
+  addEventListener('popstate', () => {
+    const q = new URLSearchParams(location.search), g = q.get('g'), r = q.get('r');
+    if (code || key === 'solo') { const back = code ? { g: Q.get('g'), r: code } : { g: 'barra' }; goto(back, true); U.ask('تبي تطلع من اللعبة يا معلم؟', code ? leave : () => window.LammaSolo.quit(), 'إيه، طلّعني'); return; }
+    if (G[g] || r) { goto({ g: G[g] ? g : null, r }); homeG = G[g] || G.barra; home(); } else menu();
+  });
   window.LammaApp = { get game() { return shownG; }, get X() { return X; }, get code() { return code; }, get net() { return N; }, get pub() { return pub; } };
 })();

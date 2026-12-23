@@ -90,5 +90,5 @@ window.LammaSolo = (() => {
   }
   function podium() { here('podium'); const l = list(true), t = l.filter((p) => p.r === 1); go({ html: `<section class="scene center"><h2 class="big">${t.length > 1 ? 'راس براس!' : `${pick(['الفااائز ويستاهل', 'الفائز بلا منازع', 'هذي الهيبة!'])}<br><span style="color:var(--in)">${esc(t[0].n)}</span>`}</h2>${U.podium(l)}<div style="width:100%">${U.rankHTML(l.map((p) => Object.assign(p, { d: 0 })))}</div>${dock('<button class="btn main wide" id="ag">نعيدها؟</button><button class="btn link" id="bk">رجّعني</button>')}</section>`, on(sc) { U.crown(l, { key: 'solo-' + l.map((p) => p.n + p.s).join('-'), again: '#ag' }).then((r) => { if (!sc.isConnected) return; if (r !== 'done' && window.AtharSound) AtharSound.winner(); M.confetti($('#confetti')); }); $('#ag', sc).onclick = setup; $('#bk', sc).onclick = quit; } }); }
   function resume(h) { const v = U.ss.get(KEY, null), F = { pass, ask, talk, show, guess, end, podium }; if (!v || !v.S || !F[v.f]) return false; H = h; S = v.S; F[v.f](...v.a.map((x) => (x === null ? undefined : x))); return true; }
-  return { open, resume, get S() { return S; } };
+  return { open, resume, quit, get S() { return S; } };
 })();

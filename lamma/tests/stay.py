@@ -10,7 +10,7 @@ async def main():
             await q.wait_for_timeout(1500); s0 = await q.evaluate('JSON.stringify(LammaApp.X.secret&&LammaApp.X.rd.h?null:LammaApp.X.secret())'); await q.reload(wait_until='domcontentloaded'); await q.wait_for_timeout(2500); assert await q.evaluate("LammaApp.X.st.r") == '1' and await q.locator('#hold,#kt').count(), g; assert await q.evaluate('JSON.stringify(LammaApp.X.secret&&LammaApp.X.rd.h?null:LammaApp.X.secret())') == s0, 'تغيّر السر'
             if g != 'kamml': n = await q.evaluate("LammaApp.X.count('sn')"); await q.wait_for_timeout(3500); assert await q.evaluate("LammaApp.X.count('sn')") >= 4, 'الآليون وقفوا بعد التحديث'
             assert not er, er; print('✓ تحديث وسط', g); await c.close()
-        c = await b.new_context(viewport={'width': 390, 'height': 844}); q = await c.new_page(); er = []; q.on('pageerror', lambda e: er.append(str(e)[:200])); await q.add_init_script(SEEN); await q.goto('http://127.0.0.1:8123/lamma/', wait_until='domcontentloaded'); await q.wait_for_timeout(1200); await q.click('#soloB'); await q.click('#go')
+        c = await b.new_context(viewport={'width': 390, 'height': 844}); q = await c.new_page(); er = []; q.on('pageerror', lambda e: er.append(str(e)[:200])); await q.add_init_script(SEEN); await q.goto('http://127.0.0.1:8123/lamma/?g=barra', wait_until='domcontentloaded'); await q.wait_for_timeout(1200); await q.click('#soloB'); await q.click('#go')
         async def rl(): await q.reload(wait_until='domcontentloaded'); await q.wait_for_timeout(1500)
         for j in range(3):
             await q.wait_for_selector('#ok:has-text("أنا")'); await q.click('#ok')
