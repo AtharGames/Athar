@@ -156,7 +156,7 @@
   // العرض
   // =========================================================
   function render() {
-    const s = X.st, ph = s.ph, g = game(); skin(g);
+    const s = X.st, ph = s.ph, g = game(); skin(g); if (ph !== 'podium' && window.AtharFinale) AtharFinale.stop(); // المشرف كمّل الليلة والتتويج مفتوح عند غيره
     $('#roomChip').textContent = ph === 'lobby' ? (demo ? 'تجربة مع الآليين' : 'غرفة ' + ar(code)) : ph === 'podium' ? 'ترتيب الليلة' : `جولة ${ar(s.k)} من ${ar(X.rounds)}`;
     const k = ph + ':' + s.r + (X.rd && g.key ? g.key(X) : '') + (ph === 'lobby' ? ':' + g.id + isHost() : /^(end|talk|podium|krev|kshow)$/.test(ph) ? ':' + isHost() : '');
     strip.hidden = /^(lobby|podium|deal|kshow|krev)$/.test(ph) || (ph === 'draw' && !TV && innerHeight < 760) || !!(g.noStrip && X.rd && g.noStrip(X)); if (!strip.hidden) people(strip, inRound(), { done: ph === 'look' ? 'sn' : ph === 'vote' ? 'vd' : g.done ? (i) => g.done(X, i) : null, now: ph === 'word' || ph === 'draw' ? X.turn() : null }); else strip.innerHTML = '';
@@ -233,7 +233,7 @@
   function podium() {
     const l = night(), t = l.filter((p) => p.r === 1);
     return { html: `<section class="scene center"><h2 class="big">${!l.length || !l[0].s ? 'ولا نقطة!؟ نعيدها' : t.length > 1 ? 'راس براس!' : `${pick(['الفااائز ويستاهل', 'الفائز بلا منازع', 'هذي الهيبة!'])}<br><span style="color:var(--in)">${esc(t[0].n)}</span>`}</h2>${l.length && l[0].s ? U.podium(l) : ''}<div style="width:100%">${U.rankHTML(l, me.id)}</div><div class="dock" style="width:100%">${isHost() ? '<button class="btn main wide" id="bk">نكمّل الليلة</button>' : '<p class="muted">النقاط محفوظة، والمشرف يختار اللعبة الجاية</p>'}</div></section>`,
-      on(sc) { M.stagger($$('.pod>div', sc), M.land); if (l.length && l[0].s) { S.winner(); M.confetti($('#confetti')); } if (isHost()) $('#bk', sc).onclick = () => X.act.lobby(); }, patch() {} };
+      on(sc) { U.crown(l, { key: `${code}-${X.st.r}`, me: me.id, again: isHost() ? '#bk' : '.dock .muted' }).then((r) => { if (!sc.isConnected) return; M.stagger($$('.pod>div', sc), M.land); if (l.length && l[0].s) { if (r !== 'done') S.winner(); M.confetti($('#confetti')); } }); if (isHost()) $('#bk', sc).onclick = () => X.act.lobby(); }, patch() {} };
   }
 
   // =========================================================

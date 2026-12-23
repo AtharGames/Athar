@@ -133,7 +133,9 @@ async def night(b):
         x = res(g, r); [tot.__setitem__(u, tot.get(u, 0) + v) for u, v in x['d'].items()]; seen.append((x['cat'], x['w'])); 
         if await g.pg[0].locator('#eb').count(): await g.go('#eb')
         else: await g.go('#nb')
-        await g.until('podium'); await g.go('#bk'); await g.until('lobby'); await g.pg[0].wait_for_timeout(600)
+        await g.until('podium'); await g.pg[0].wait_for_timeout(900)
+        for q in g.pg: assert await q.locator('.fin').count(), 'التتويج ما فتح'; await q.evaluate('AtharFinale.stop()')
+        await g.pg[0].wait_for_timeout(400); await g.go('#bk'); await g.until('lobby'); await g.pg[0].wait_for_timeout(600)
     async def switch(k):
         await g.pg[0].click(f'.gm[data-g="{k}"]'); await g.pg[2].wait_for_function('(k)=>document.documentElement.dataset.theme===k', arg=k); await g.go('#stB')
     f = lambda r: [i for i, w in r.items() if w is None][0]; r = await g.look(); await g.ask(); await g.go('#vb'); a = f(r); await g.vote(lambda i: a if i != a else (a + 1) % 4); await g.until('guess', 60); await g.pg[a].wait_for_selector('#six .opt:not([disabled])'); await g.pg[a].locator('#six .opt').first.click(); await g.until('end'); await fin('1')
