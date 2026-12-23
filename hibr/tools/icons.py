@@ -1,11 +1,11 @@
 """شعارات فئات «حِبْر»: رسم أصلي بخط حبر ثخين فوق بقعة حبر ملوّنة، ومعه رسوم assets/art (‏CC0).
 python3 hibr/tools/icons.py   من جذر المستودع، والناتج hibr/img/cats/<id>.webp"""
-import asyncio, base64, pathlib, math, random
+import asyncio, base64, pathlib, math, random, sys
 from playwright.async_api import async_playwright
 R = pathlib.Path(__file__).resolve().parents[2]; ART = R/'assets/art'; OUT = R/'hibr/img/cats'; FLAG = R/'hibr/media/flags'
 INK = '#2B1B12'
 def A(n, x, y, w, h=None, rot=0, extra=''):
-    h = h or w; d = base64.b64encode((ART/f'{n}.webp').read_bytes()).decode()
+    p = ART/f'{n}.webp'; p = p if p.exists() else R/f'hibr/media/tah/{n}.webp'; h = h or w; d = base64.b64encode(p.read_bytes()).decode()
     return f'<image href="data:image/webp;base64,{d}" x="{x}" y="{y}" width="{w}" height="{h}" transform="rotate({rot} {x+w/2} {y+h/2})" {extra}/>'
 def F(c, x, y, w, rot=0):
     d = base64.b64encode((FLAG/f'{c}.webp').read_bytes()).decode(); h = w*.75
@@ -110,6 +110,7 @@ I = {
  'letters': (OR, tile('س', 74, 70, '#E5732A', 58, '#FFFBEF') + tile('أ', 74, 6, '#FFFBEF', 56) + tile('ح', 136, 70, '#FFFBEF', 56) + tile('ب', 12, 72, '#FFFBEF', 56) + tile('ق', 74, 134, '#FFFBEF', 56)),
  'word': (RD, hush('#F2EFE6', A('fire', 14, 30, 44) + A('football', 142, 36, 46))),
  'wordg': (G, hush('#2B3440', A('umbrella', 6, 26, 56) + A('scissors', 142, 34, 50))),
+ 'tahaddi': ('#0F6A22', A('poison', 100, 22, 96) + A('kiss', 6, 84, 92) + P('M96 74V110M78 92H114', w=20) + P('M96 74V110M78 92H114', w=10, x='stroke="#fff"')),
 }
 I.update({   # دواوين «ديوان»: لكل ديوان صورته
  'khulafa': (Y, ''.join(P(f'M{x-19} {y+4}Q{x-22} {y-22} {x} {y-24} {x+22} {y-22} {x+19} {y+4} {x} {y+10} {x-19} {y+4}Z', c) + P(f'M{x-16} {y-6}Q{x} {y-16} {x+16} {y-6}', w=4) for x, y, c in [(56, 78, '#FFFBEF'), (144, 78, '#1F7A4D'), (56, 142, '#B8322A'), (144, 142, '#1B5E9E')]) + star8(100, 106, 20, '#E9B949')),
@@ -125,6 +126,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox']); q = await b.new_page(viewport={'width': 260, 'height': 260})
         for i, (k, (c, s)) in enumerate(I.items()):
+            if len(sys.argv) > 1 and k not in sys.argv[1:]: continue
             await q.set_content(f'''<style>@font-face{{font-family:"Aref Ruqaa";src:url(data:font/woff2;base64,{font})}}body{{margin:0;background:transparent}}</style><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@700&display=swap" rel="stylesheet"><svg id="s" width="240" height="240" viewBox="0 0 200 200" direction="rtl">{blob(c, i+3)}{s}</svg>''')
             await q.evaluate('document.fonts.ready'); await q.wait_for_timeout(60)
             await q.locator('#s').screenshot(path='/tmp/i.png', omit_background=True)
