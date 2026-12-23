@@ -62,7 +62,7 @@ window.LammaGames = window.LammaGames || {};
   function dust(box) { if (M.reduced()) return; const w = $('.dust', box); if (!w) return; for (let i = 0; i < 9; i++) { const e = document.createElement('i'); e.style.left = 8 + i * 10 + '%'; w.append(e); const s = i < 4 ? -1 : 1; M.anim(e, [{ transform: 'scale(.3)', opacity: 0.75 }, { transform: `translate(${s * (20 + 9 * Math.abs(4 - i))}px,-${16 + (i % 3) * 14}px) scale(${1.4 + (i % 2) * 0.6})`, opacity: 0 }], { duration: 760, easing: M.E.out }).onfinish = () => e.remove(); } }
 
   LammaGames.barra = {
-    id: 'barra', n: 'برا السالفة', s: 'الكل يعرف الكلمة إلا واحد', min: 3, max: 10, theme: 'barra', tag: 'كلكم في السالفة إلا واحد. اسألوا بذكاء، ولا تفضحونها له.', hero, solo: true, wait: () => FIRE.replace('class="fire"', 'class="fire" style="position:static;width:100%"'), REVEAL: () => 10500, first: 'ask', talk: () => 30000, key: (X) => (X.st.ph === 'ask' ? ':' + X.qi : ''),
+    id: 'barra', n: 'برا السالفة', s: 'الكل يعرف الكلمة إلا واحد', min: 3, max: 10, theme: 'barra', tag: 'كلكم في السالفة إلا واحد. اسألوا بذكاء، ولا تفضحونها له.', hero, solo: true, pic: () => door('ajar'), wait: () => FIRE.replace('class="fire"', 'class="fire" style="position:static;width:100%"'), REVEAL: () => 10500, first: 'ask', talk: () => 30000, key: (X) => (X.st.ph === 'ask' ? ':' + X.qi : ''),
     steps: [['شوف سرّك', 'كلكم عندكم الكلمة إلا واحد'], ['اسأل وجاوب', '«فلان يسأل فلان» بالدور'], ['صوّت', 'مين اللي برا السالفة؟']],
     parts: { door, holdCard, bindHold, bindPeek, PEEK, duo, bindTips, TIP, reveal, six, LINE: T.line, FIRE },
     scenes: {

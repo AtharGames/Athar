@@ -78,6 +78,20 @@ b,strong,h1,h2,h3{font-weight:700;}
 .fire{position:absolute; inset-inline-end:8%; bottom:2px; width:32%;} .fire .fl{transform-origin:50% 100%; animation:flame .9s ease-in-out infinite;} .fire .fl:nth-child(2){animation-delay:-.4s; animation-duration:.74s;} .fire .fl:nth-child(3){animation-delay:-.2s; animation-duration:1.1s;}
 @keyframes flame{0%,100%{transform:scale(1,1) skewX(0);} 35%{transform:scale(.92,1.13) skewX(4deg);} 70%{transform:scale(1.06,.92) skewX(-4deg);}}
 
+/* ---------- قائمة لَمّة: أربع لوحات حول النار، كل لعبة بعالمها ---------- */
+.fireside{display:grid; grid-template-columns:1fr auto; align-items:end; gap:8px 14px;} .fireside h1{font-size:clamp(3.4rem,18vw,5rem); line-height:1.3; color:var(--in);} .fireside .tagline{text-align:start; margin:0; max-width:24ch;}
+.ring{position:relative; width:clamp(132px,38vw,176px); aspect-ratio:1/.86;} .ring .av{position:absolute; width:39%;} .ring .av:nth-child(1){right:12%; top:6%;} .ring .av:nth-child(2){left:12%; top:6%;} .ring .av:nth-child(3){right:-3%; bottom:2%;} .ring .av:nth-child(4){left:-3%; bottom:2%;} .ring .fire{position:absolute !important; width:44% !important; inset:auto 28% -3%;}
+.lamma{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:12px;}
+.lg{position:relative; display:grid; grid-template-columns:40% 1fr; min-height:108px; border-radius:18px; overflow:hidden; text-decoration:none; color:var(--k); background:var(--bk); box-shadow:0 5px 0 var(--dk),0 12px 22px rgba(0,0,0,.28); touch-action:manipulation; transition:transform .08s,box-shadow .08s;} .lg.is-down,.lg:active{transform:translateY(4px); box-shadow:0 1px 0 var(--dk);}
+.lg .pic{display:grid; place-items:end center; overflow:hidden; height:108px; min-width:0;} .lg .tx{display:grid; align-content:center; justify-items:start; gap:1px; padding:10px 4px 10px 14px; min-width:0;} .lg b{font-size:1.4rem; line-height:1.4;} .lg small{font-size:.94rem; line-height:1.5; opacity:.86; text-wrap:balance;} .lg i{font-style:normal; font-size:.82rem; font-weight:700; opacity:.8;}
+.lg.barra{--k:#FFF1DC; --dk:#0A0C14; --bk:radial-gradient(70% 90% at 82% 110%,rgba(255,122,41,.6),transparent),linear-gradient(#14213A,#2B1C1A); border:1px solid rgba(255,225,190,.2);} .lg.barra .door{width:84px; margin-bottom:-6px;}
+.lg.hirba{--k:#12382B; --dk:#B98D3F; --bk:linear-gradient(#FFF3D2,#FFE3A3);} .lg.hirba .cham{width:88%; margin-bottom:8px;}
+.lg.shakh{--k:#1D1B20; --dk:#A99B80; --bk:linear-gradient(#FBF7EF,#E7DDCB);} .lg.shakh .frame{width:112px !important; border-width:9px; place-self:center; box-shadow:inset 0 0 0 2px rgba(90,56,8,.6),0 3px 5px rgba(0,0,0,.28);}
+.lg.kamml{--k:#16130F; --dk:#16130F; --bk:radial-gradient(circle,#BFE8F7 34%,transparent 36%) 0 0/14px 14px,#FFF6DC; border:3px solid #16130F;} .lg.kamml .press{width:104px; margin-bottom:-14px;}
+[data-theme="barra"] .lg.kamml{border:0;}
+.join{flex-wrap:nowrap;} .join .field::placeholder{color:var(--text-2);} .join .field{flex:1 1 0; text-align:center;} .join .btn{flex:0 0 auto;} .back{align-self:flex-start; gap:6px;} .back svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round;}
+.menu #xpBtn{display:none;} .menu .err:empty{display:none;} .menu .scene{padding-bottom:max(18px,env(safe-area-inset-bottom));}
+
 /* ---------- الباب ---------- */
 .door{position:relative; aspect-ratio:300/400; perspective:900px;}
 .door>svg,.door .leaf svg{position:absolute; inset:0; width:100%; height:100%; overflow:visible;}
@@ -162,7 +176,6 @@ body.tv #stage{width:min(100%,1180px);} body.tv .big{font-size:clamp(2rem,4.4vw,
 .dock:empty{display:none;} body.tv .dock::before{display:none;} body.tv .muted{font-size:1.25rem;} body.tv .duo small{font-size:1.2rem;}
 
 /* اختيار اللعبة وتمييز صاحب الدور */
-.tabs4{display:flex; gap:8px; justify-content:center; flex-wrap:wrap;} .tabs4 .chip{min-height:44px;}
 .pl.turn .hd{box-shadow:0 0 0 4px var(--in); animation:beat1 1s ease-in-out infinite;} @keyframes beat1{50%{transform:scale(1.09);}}
 .topbar,.strip{flex:none;} body.tv .votes{grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); max-width:1000px;}
 .scene>*{flex-shrink:0;}
