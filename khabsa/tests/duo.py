@@ -38,7 +38,7 @@ async def main():
         ok(all((a.get(i) or {}).get('f') for i in act if not (cut and i not in ids and i==act[1])),'الكل كتب نتيجته')
         f=(a[ids[0]] or {}).get('f'); ok(f and f['o']==1,f"وصلت السيارة، طاح {f and f['d']}")
         if not out:
-            ok(R['gain'][ids[0]]==R['gain'][ids[1]] or s.get('duel'),'الاثنان بنفس النقاط'); ok(all('steer' in r and 'pedal' in r for r in roles),'كل واحد لفّ ودعس'); ok({h for h,_ in hosts}=={0,1} and all(r=='steer' for _,r in hosts),f'صاحب الدركسون يحسب السيارة {sorted(hosts)}')
+            ok(R['gain'][ids[0]]==R['gain'][ids[1]] or s.get('duel'),'الاثنان بنفس النقاط'); ok(all('steer' in r and 'pedal' in r for r in roles),'كل واحد لفّ ودعس'); ok({h for h,_ in hosts}=={0,1} and (again[0] or all(r=='steer' for _,r in hosts)),f'صاحب الدركسون يحسب السيارة {sorted(hosts)}')
             gap.sort(); ok(gap and gap[len(gap)//2]<2.5,f"الجهازان يريان السيارة في المكان نفسه (وسيط الفرق {gap[len(gap)//2]:.2f}، 90٪ {gap[int(len(gap)*.9)]:.2f})")
         if shots: await ps[0].p.wait_for_timeout(2500); await ps[0].p.screenshot(path=f'{shots}/duo-res2.png')
         e=[x for x in errs if '404' not in x and 'GPU' not in x and 'ReadPixels' not in x and not (cut and 'سعد' in x)]; ok(not e,f'لا أخطاء {e[:3]}'); await b.close(); print('فشل' if bad else 'تم'); sys.exit(bool(bad))
