@@ -23,9 +23,9 @@
 
   const MAX = 10;          // أكثر عدد في الغرفة
   let A = null;            // الغرفة الحالية
-  let fin = null, timers = [], key = '', timeoutFn = null, tick = -1;
+  let fin = null, pv = null, timers = [], key = '', timeoutFn = null, tick = -1;
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
-  const wipe = () => { if (fin) { fin.stop(); fin = null; } Object.values(Core.list).forEach((g) => g.ui && g.ui.stop && g.ui.stop()); timers.forEach(clearTimeout); timers = []; timeoutFn = null; tick = -1; };
+  const wipe = () => { if (pv) { pv.stop(); pv = null; } if (fin) { fin.stop(); fin = null; } Object.values(Core.list).forEach((g) => g.ui && g.ui.stop && g.ui.stop()); timers.forEach(clearTimeout); timers = []; timeoutFn = null; tick = -1; };
 
   /* ---------- أدوات الواجهة ---------- */
   const I = {
@@ -57,12 +57,10 @@
   const games = () => Object.values(Core.list).filter((g) => !g.world), worlds = () => Object.values(Core.list).filter((g) => g.world), listOf = (l) => l.map((g) => g.id).join(',');
   // ثلاثة أوضاع: الألعاب السريعة، وكل لعبة كبيرة لحالها
   const modeOf = (gs) => { const g = Core.list[Core.names(gs)[0]]; return g && g.world ? g.id : 'quick'; }, ROUNDS = { quick: [3, 5, 10], w: [2, 3, 5] };
-  const ART = {
-    quick: '<path d="M8 30h40v24H8z" fill="#D9A566"/><path d="M20 54V42a8 8 0 0 1 16 0v12z" fill="#4A3020"/><path d="M70 54V14l18 7-18 8" fill="#E8593F"/><circle cx="60" cy="48" r="7" fill="#fff"/>',
-    habsha: '<ellipse cx="48" cy="38" rx="27" ry="18" fill="#FFFBF0"/><path d="M36 54v5M60 54v5"/><ellipse cx="74" cy="32" rx="11" ry="12" fill="#4A3A30"/><circle cx="72" cy="31" r="2.6" fill="#fff" stroke="none"/><circle cx="79" cy="31" r="2.6" fill="#fff" stroke="none"/><path d="M61 20q13-12 27 0l4 3H60z" fill="#3E6FB8"/><path d="M8 58q3-22-2-30M16 58q0-18 4-26" stroke="#D9A93A" stroke-width="5"/>',
-    thalj: '<circle cx="34" cy="36" r="14" fill="#2F8FE0"/><path d="M27 33l4 4M31 33l-4 4M38 33l4 4M42 33l-4 4M30 44q4-3 8 0"/><path d="M14 14h40v44H14z" fill="#A9E6FF" fill-opacity=".55"/><path d="M20 24l8-6"/><circle cx="76" cy="40" r="14" fill="#4DB2E3"/><circle cx="72" cy="38" r="1.6"/><circle cx="80" cy="38" r="1.6"/><path d="M71 44q5 5 10 0M76 26q-6-8 0-16 6 8 0 16z" fill="#8AD3F0"/>',
-    wagha: '<path d="M4 58 30 28 14 60z" fill="#EFC987" stroke="none"/><circle cx="48" cy="35" r="19" fill="#8E5B35"/><circle cx="48" cy="35" r="12.5" fill="#E8593F"/><circle cx="48" cy="35" r="5" fill="#F7C94B"/><path d="M14 10 70 56M82 10 26 56" stroke="#2B2118" stroke-width="9"/><path d="M14 10 66 53M82 10 30 53" stroke="#DCE5EC" stroke-width="4"/><path d="M60 56l12-10M36 56 24 46" stroke="#2B2118" stroke-width="8"/><path d="M60 56l12-10M36 56 24 46" stroke="#EDBB45" stroke-width="3.500"/>' };
-  const modes = (m) => `<div class="modes" role="group" aria-label="نوع اللعب">${[['quick', 'ألعاب سريعة'], ...worlds().map((g) => [g.id, g.name])].map(([k, n]) => `<button data-mode="${k}" aria-pressed="${m === k}"><svg viewBox="0 0 96 66" aria-hidden="true">${ART[k]}</svg>${n}</button>`).join('')}</div>`;
+  // صورة كل لعبة من مشهدها نفسه (img/games)
+  const pic = (id) => `<img src="img/games/${id}.webp" alt="" width="400" height="250" loading="lazy" decoding="async" draggable="false">`, NEW = ['wagha'];
+  const card = (g, attr, on) => `<button class="gc" ${attr}="${g.id}"${on === undefined ? '' : ` aria-pressed="${on}"`}>${pic(g.id)}${NEW.includes(g.id) ? '<i>جديدة</i>' : ''}<b>${g.name}</b></button>`;
+  const modes = (m) => `<div class="modes" role="group" aria-label="نوع اللعب">${[['quick', 'سريعة'], ...worlds().map((g) => [g.id, g.name])].map(([k, n]) => `<button data-mode="${k}" aria-pressed="${m === k}">${k === 'quick' ? pic('race') : pic(k)}<span>${n}</span></button>`).join('')}</div>`;
   // ملاعب القولف: رقم يجمع المختار منها، وصفر = منوّع
   const bits = (m) => Golf.HOLES.map((_, i) => i).filter((i) => Math.floor(m / 2 ** i) % 2), withMaps = (l, m) => l.map((i) => ((i === 'golf' || Core.list[i].world) && m ? i + '.' + m.toString(36) : i)).join(',');
   const mapName = (m) => { const b = bits(m); return !b.length ? 'منوّع' : b.length === 1 ? Golf.HOLES[b[0]].n : `${b.length} ملاعب`; };
@@ -82,8 +80,8 @@
       $('[data-ok]', s).onclick = () => { close(); done(l.reduce((a, i) => a + 2 ** i, 0)); };
     });
   }
-  const howto = () => {
-    const gs = [...worlds(), ...games()]; let g = Core.list[key.split('|')[0] === 'L' && A && A.s.gs.split(',').length === 1 ? A.s.g : 'golf'];
+  const howto = (id) => {
+    const gs = [...worlds(), ...games()]; let g = Core.list[id] || Core.list[key.split('|')[0] === 'L' && A && A.s.gs.split(',').length === 1 ? A.s.g : 'golf'];
     sheet(`${gs.length > 1 ? `<div class="chips row1">${gs.map((x) => `<button data-g="${x.id}">${x.name}</button>`).join('')}</div>` : ''}<div id="hd" class="col"></div><details><summary>القواعد كاملة</summary><ul id="ru"></ul></details><div class="row"><button class="btn s grow" data-no>فهمت</button><button class="btn s crm" id="re">أعد الشرح</button></div>`, (s) => {
       const go = () => { const run = Symbol(), hd = $('#hd', s); s._r = run; if (g.ui.stop) g.ui.stop(); s.querySelectorAll('[data-g]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.g === g.id)); $('#ru', s).innerHTML = g.RULES.map((t) => `<li>${t}</li>`).join('') + PTS; g.demo(hd, '02', (ms, f) => setTimeout(() => { if (s._r === run && hd.isConnected) f(); }, ms), '61'); };
       go(); $('#re', s).onclick = go; s.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => { g = Core.list[b.dataset.g]; go(); }; });
@@ -93,7 +91,7 @@
   // اختيار الألعاب: many = أكثر من لعبة. sel معرّفات مختارة، done(القائمة)
   function pickGames(sel, many, done) {
     let l = sel.slice(); const all = games().map((g) => g.id);
-    sheet(`<h2>${many ? 'اختر الألعاب' : 'وش تلعب؟'}</h2><div class="chips all">${many ? '' : '<button data-g="">كل الألعاب</button>'}${games().map((g) => `<button data-g="${g.id}">${g.name}</button>`).join('')}</div>${many ? '<div class="row"><button class="btn s grow" data-ok>تم</button><button class="btn s crm" data-all>الكل</button></div>' : ''}`, (s, close) => {
+    sheet(`<h2>${many ? 'اختر الألعاب' : 'وش تلعب؟'}</h2>${many ? '' : '<button class="btn s allg" data-g="">كلها وتتبدّل كل جولة</button>'}<div class="gcs">${games().map((g) => card(g, 'data-g', false)).join('')}</div>${many ? '<div class="row"><button class="btn s grow" data-ok>تم</button><button class="btn s crm" data-all>الكل</button></div>' : ''}`, (s, close) => {
       const draw = () => s.querySelectorAll('[data-g]').forEach((b) => b.setAttribute('aria-pressed', many ? l.includes(b.dataset.g) : (l[0] || '') === b.dataset.g)); draw();
       s.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => { Snd.play('stick', .7); const i = b.dataset.g; if (!many) { close(); return done(i ? [i] : []); } l = l.includes(i) ? l.filter((y) => y !== i) : l.concat(i); draw(); }; });
       if (!many) return;
@@ -106,43 +104,61 @@
   function home() {
     leaveQuiet(); tab.set('in', null); tab.set('solo', null); key = 'home'; document.body.classList.remove('tv');
     const seat = Net.ready ? store.get('seat') : null, up = document.documentElement.dataset.home;
-    paint('home', `<div class="top"><button class="btn crm s" id="how">كيف نلعب؟</button>${up ? `<a class="lnk up" href="${up}">ألعاب أثَر</a>` : ''}${mute()}</div>
-      <div class="sign" role="heading" aria-level="1">خبصة</div>
-      ${World.hero()}
-      <p class="c lead">${Net.ready ? `${games().length} لعبة سريعة، وحبشة، وثلج مويه` : 'العب ضد لاعبين آليين'}</p>
-      <div class="col push">${seat ? `<button class="btn red" id="ret">ارجع لغرفة ${toAr(seat)}</button>` : ''}
-      ${Net.ready ? '' : '<button class="btn" id="solo">يلا نلعب</button><button class="lnk" id="mk" style="align-self:center">اللعب مع أصحابك بالجوالات: قريبًا</button>'}
-      ${!Net.ready ? '' : `<button class="btn" id="mk">سوّ غرفة</button>
-      <form class="row" id="jf" style="align-items:flex-end"><label class="grow">معك رمز؟<input id="cd" placeholder="4 أحرف" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="8"></label><button class="btn red s" style="min-height:54px">ادخل</button></form>
-      <button class="lnk" id="solo" style="align-self:center">جرّب لحالك أول</button>`}</div>`);
-    $('#how').onclick = howto;
+    const all = [...worlds().sort((a, b) => NEW.includes(b.id) - NEW.includes(a.id)), ...games()];
+    paint('home', `<div class="cover" aria-hidden="true"><img src="img/cover.webp" alt="" width="1500" height="982" fetchpriority="high" draggable="false"><svg viewBox="0 0 400 46" preserveAspectRatio="none"><path d="M-6 30Q60 4 140 20t130 2 136-6v40H-6z" fill="#86D160" stroke="#2B2118" stroke-width="4" vector-effect="non-scaling-stroke"/></svg></div>
+      <div class="top"><button class="btn crm s" id="how">كيف نلعب؟</button>${up ? `<a class="lnk up" href="${up}">ألعاب أثَر</a>` : ''}${mute()}</div>
+      <div class="sign" role="heading" aria-level="1">خبصة</div><div class="view"></div>
+      <div class="shelf-h"><h2>وش نلعب؟</h2><button class="lnk" id="allg">كل الألعاب (${all.length})</button></div>
+      <div class="shelf">${all.map((g) => card(g, 'data-card')).join('')}</div>
+      <div class="col">${seat ? `<button class="btn red" id="ret">ارجع لغرفة ${toAr(seat)}</button>` : ''}
+      ${Net.ready ? `<div class="row"><button class="btn grow" id="mk">سوّ غرفة</button><button class="btn crm" id="solo">لحالك</button></div>
+      <form class="row" id="jf"><input id="cd" class="grow" aria-label="رمز الغرفة" placeholder="معك رمز؟ 4 أحرف" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="8"><button class="btn red s" style="min-height:54px">ادخل</button></form>` : '<button class="btn" id="solo">يلا نلعب</button><button class="lnk" id="mk" style="align-self:center">اللعب مع أصحابك بالجوالات: قريبًا</button>'}</div>`);
+    $('#how').onclick = () => howto();
     const locked = () => sheet('<h2>الغرف ما انفتحت بعد</h2><p>نجهّزها لكم: كل واحد يدخل من جواله برمز. الحين العب ضد لاعبين آليين.</p><button class="btn" id="go">يلا نلعب</button><button class="lnk" data-no>بعدين</button>', (s, close) => { $('#go', s).onclick = () => { close(); who(null, 'solo'); }; });
+    app.querySelectorAll('[data-card]').forEach((x) => { x.onclick = () => { Snd.play('card'); gameSheet(x.dataset.card); }; }); $('#allg').onclick = () => { Snd.play('page', .8); catalog(all); };
     $('#mk').onclick = () => (Net.ready ? who(null, 'make') : locked());
     $('#solo').onclick = () => who(null, 'solo');
     if ($('#jf')) $('#jf').onsubmit = (e) => { e.preventDefault(); const k = toEn($('#cd').value); if (!k) return toast('الرمز 4 أحرف عربية، راجعه'); Net.ready ? who(k, 'join') : locked(); };
     if (seat) $('#ret').onclick = () => rejoin(seat);
   }
 
+  // كل الألعاب في لوحة واحدة، وكل لعبة تفتح بطاقتها
+  function catalog(all) { sheet(`<div class="shd"><h2>كل الألعاب</h2><button class="ic" data-no aria-label="إغلاق">${I.x}</button></div><div class="gcs tall">${all.map((g) => card(g, 'data-card')).join('')}</div>`, (s, close) => { s.querySelectorAll('[data-card]').forEach((x) => { x.onclick = () => { Snd.play('card'); close(); gameSheet(x.dataset.card); }; }); }); }
+  function gameSheet(id) {
+    const g = Core.list[id]; sheet(`<div class="gs-pic">${pic(id)}<button class="ic" data-no aria-label="إغلاق">${I.x}</button><h2>${g.name}</h2></div>
+      <ul class="gs-r">${g.RULES.slice(0, 3).map((t) => `<li>${t}</li>`).join('')}</ul><button class="lnk" data-demo style="align-self:flex-start">شف الشرح المتحرك</button>
+      <div class="row">${Net.ready ? '<button class="btn grow" data-room>سوّ غرفة</button>' : ''}<button class="btn ${Net.ready ? 'crm' : 'grow'}" data-solo>لحالك</button></div>`, (s, close) => { $('[data-demo]', s).onclick = () => { close(); howto(id); }; $('[data-solo]', s).onclick = () => { close(); who(null, 'solo', id); }; if (Net.ready) $('[data-room]', s).onclick = () => { close(); who(null, 'make', id); }; });
+  }
+
   /* ---------- الاسم والشخصية ---------- */
-  function who(code, mode) {
+  // معاينة مجسّمة للشخصية على قاعدة، تدور بالإصبع. تبقى الرسمة المسطّحة إن لم يدعمها الجوال
+  function preview(box) {
+    if (!W3.ok()) return; let S = null, h = null, was = '', spin = .35, by = 0, dn = null, pop = 0; const off = () => { live = false; if (S) S.stop(); S = null; }; let live = true;
+    W3.load().then((K) => { if (!live || !box.isConnected) return; const { T, C } = K; S = K.stage(box, { ground: false, clear: true, fov: 30, reach: 4 }); const hemi = S.scene.children.find((x) => x.isHemisphereLight); hemi.intensity = 1.5; S.sun.intensity = 2.5; S.sun.position.set(-7, 11, 9);
+      const b = new T.Group(); b.add(K.at(K.cyl(1.25, 1.36, .34, '#D9A66A', 30, .06), 0, -.17)); b.add(K.at(K.cyl(1.27, 1.27, .08, C.cream, 30, .02), 0, -.03)); S.add(K.dress(K.bake(b)));
+      box.classList.add('live'); const set = () => { if (was === prof.av) return; const first = !was; was = prof.av; if (h) S.scene.remove(h); h = K.hero(prof.av); S.add(h); h.mood('happy'); pop = first ? 0 : 1; if (!first) h.anim('cheer'); }; set();
+      S.loop((t, dt) => { set(); pop = Math.max(0, pop - dt * 1.6); if (pop === 0) h.anim(t % 7 < 1.6 ? 'wave' : 'idle'); h.tick(t); by += (spin - by) * Math.min(1, dt * 9); h.rotation.y = by + (dn || still ? 0 : Math.sin(t * .8) * .38); const k = 1 + Math.sin(pop * 9) * pop * .12; h.scale.set(2 - k, k, 2 - k); S.look([0, 2.1, 6.1], [0, 1.02, 0]); }); }).catch(() => {});
+    box.onpointerdown = (e) => { dn = [e.clientX, spin]; try { box.setPointerCapture(e.pointerId); } catch { /* تجاهل */ } }; box.onpointermove = (e) => { if (dn) spin = dn[1] + (e.clientX - dn[0]) * .02; }; box.onpointerup = box.onpointercancel = () => { dn = null; };
+    pv = { stop: off };
+  }
+  function who(code, mode, pre) {
     key = 'who';
     paint('home', `<div class="top"><button class="ic" id="bk" aria-label="رجوع">${I.back}</button>${code ? `<span class="tag">غرفة ${toAr(code)}</span>` : ''}${mute()}</div>
-      <h1>من أنت؟</h1><div class="hero" id="hr"></div>
-      <label>اسمك<input id="nm" maxlength="12" autocomplete="off" placeholder="12 حرفًا كحد أعلى" value="${esc(prof.n)}"></label>
-      ${mode === 'solo' ? '<div id="gm" class="col"></div>' : ''}
+      <div class="me"><div class="hero" id="hr"><div id="h2"></div></div><div class="col"><h1>من أنت؟</h1><label>اسمك<input id="nm" maxlength="12" autocomplete="off" placeholder="12 حرفًا كحد أعلى" value="${esc(prof.n)}"></label></div></div>
+      ${mode === 'solo' ? '<div id="gm" class="col"></div>' : pre ? `<div class="gbtn"><span>اللعبة</span><b>${Core.list[pre].name}</b></div>` : ''}
       <div class="tabs" role="tablist">${['الشكل', 'اللون', 'الوجه', 'الرأس'].map((t, i) => `<button role="tab" data-t="${i}">${t}</button>`).join('')}</div>
       <div id="pk"></div>
       <button class="btn push" id="ok">${{ make: 'سوّ الغرفة', join: 'ادخل', solo: 'نبدأ' }[mode]}</button>`);
-    let one = Core.list[q.get('only')] ? q.get('only') : '', gm = one && Core.list[one].world ? one : 'quick', maps = 0, at = +q.get('at') || 0; if (gm !== 'quick') one = '';
+    const only = pre || q.get('only'); let one = Core.list[only] ? only : '', gm = one && Core.list[one].world ? one : 'quick', maps = 0, at = +q.get('at') || 0; if (gm !== 'quick') one = '';
     const opts = () => { const b = $('#gm'); if (!b) return; b.innerHTML = `${modes(gm)}${gm === 'quick' ? optRow(one ? Core.list[one].name : `الكل (${games().length})`, (!one || one === 'golf') && mapName(maps)) : placeRow(gm, at)}`; b.querySelectorAll('[data-mode]').forEach((x) => { x.onclick = () => { gm = x.dataset.mode; Snd.play('tap2'); opts(); }; }); b.querySelectorAll('[data-place]').forEach((x) => { x.onclick = () => { at = +x.dataset.place; Snd.play('tap2'); opts(); }; }); if ($('#og')) $('#og').onclick = () => pickGames(one ? [one] : [], false, (l) => { one = l[0] || ''; opts(); }); if ($('#mp')) $('#mp').onclick = () => pickMaps(maps, (m) => { maps = m; if (m && !one) one = 'golf'; opts(); }); }; opts();
-    let tab = 0; const set = (i, v) => prof.av.slice(0, i) + v + prof.av.slice(i + 1), names = [Cast.COL.map((_, i) => `شكل ${i + 1}`), Cast.COL.map((_, i) => `لون ${i + 1}`), Cast.MARKS, Cast.HATS];
+    let tab = 0; const set = (i, v) => prof.av.slice(0, i) + v + prof.av.slice(i + 1), names = [Cast.NAMES, Cast.COL.map((_, i) => `لون ${i + 1}`), Cast.MARKS, Cast.HATS];
     const draw = () => {
-      $('#hr').innerHTML = Cast.svg(prof.av, 'happy');
+      $('#h2').innerHTML = Cast.svg(prof.av, 'happy');
       app.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-selected', +b.dataset.t === tab));
-      $('#pk').innerHTML = tab === 1 ? `<div class="sw">${Cast.COL.map((c, i) => `<button data-v="${i}" aria-label="${names[1][i]}" aria-pressed="${prof.av[1] === '' + i}" style="background:${c}"></button>`).join('')}</div>` : `<div class="pick p${tab}">${names[tab].map((n, i) => `<button data-v="${i}" aria-label="${n}" aria-pressed="${prof.av[tab] === '' + i}">${tab ? Cast.svg(set(tab, i), 'idle', false) : Cast.svg(set(0, i), prof.av[0] === '' + i ? 'wink' : 'idle')}${tab > 1 ? `<span>${n}</span>` : ''}</button>`).join('')}</div>`;
+      $('#pk').innerHTML = tab === 1 ? `<div class="sw">${Cast.COL.map((c, i) => `<button data-v="${i}" aria-label="${names[1][i]}" aria-pressed="${prof.av[1] === '' + i}" style="background:${c}"></button>`).join('')}</div>` : `<div class="pick p${tab}">${names[tab].map((n, i) => `<button data-v="${i}" aria-label="${n}" aria-pressed="${prof.av[tab] === '' + i}">${tab ? Cast.svg(set(tab, i), 'idle', false) : Cast.svg(set(0, i), prof.av[0] === '' + i ? 'wink' : 'idle')}<span>${n}</span></button>`).join('')}</div>`;
       app.querySelectorAll('[data-v]').forEach((b) => { b.onclick = () => { prof.av = set(tab, b.dataset.v); Snd.play(tab === 1 ? 'stick' : tab === 3 ? 'cloth' : 'card', .7); draw(); }; });
     };
-    draw();
+    draw(); preview($('#hr'));
     app.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => { tab = +b.dataset.t; Snd.play('tap2', .5); draw(); }; });
     $('#bk').onclick = home;
     $('#ok').onclick = async () => {
@@ -153,7 +169,7 @@
       if (mode === 'solo') return solo(gm === 'quick' ? one : gm, gm === 'quick' ? maps : at);
       const b = $('#ok'); b.disabled = true; b.textContent = 'لحظة…';
       const slow = setTimeout(() => toast('الاتصال بطيء، ننتظر…'), 6000);
-      try { mode === 'make' ? await make() : await join(code); } catch (e) { console.warn(e); toast(e.say || 'ما قدرنا نتصل. جرّب مرة ثانية'); if (b.isConnected) { b.disabled = false; b.textContent = 'جرّب ثانية'; } }
+      try { mode === 'make' ? await make(pre) : await join(code); } catch (e) { console.warn(e); toast(e.say || 'ما قدرنا نتصل. جرّب مرة ثانية'); if (b.isConnected) { b.disabled = false; b.textContent = 'جرّب ثانية'; } }
       clearTimeout(slow);
     };
   }
@@ -162,11 +178,11 @@
   let CL = null; const cloud = () => CL || (CL = Net.cloud());
   const oops = (t) => Object.assign(new Error(t), { say: t });
   const OLD = 7200000;
-  async function make() {
+  async function make(pre) {
     const net = cloud(); let k;
     for (let i = 0; i < 6; i++) { k = newKey(); const at = await net.get(k + '/s/at'); if (!at) break; if (at < Date.now() - OLD) { await net.remove(k); break; } k = null; }
     if (!k) throw oops('جرّب مرة ثانية');
-    const s = Core.lobby(ME, 5, 0, rnd(10), listOf(games())); s.t0 = s.at = net.TS;
+    const s = Core.lobby(ME, pre && Core.list[pre].world ? 3 : 5, 0, rnd(10), pre || listOf(games())); s.t0 = s.at = net.TS;
     await net.set(k + '/s', s); await sit(net, k, null);
   }
   async function join(k) {

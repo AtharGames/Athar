@@ -70,13 +70,13 @@ window.W3 = (() => {
     const rbox = (w, h, d, c, r = .16, l = LW) => part(soft(w, h, d, r), l && soft(w + l * 2, h + l * 2, d + l * 2, r + l), c);
 
     /* ---------- المشهد ----------
-       S = K.stage(host, { ground: true, theme, sky, fov })  theme من Land(K).themes
+       S = K.stage(host, { ground: true, theme, sky, fov, clear خلفية شفافة })  theme من Land(K).themes
        S.scene, S.cam, S.add(...), S.fit(points, dir) يضع الكاميرا لتحتوي النقاط، S.loop((t, dt) => …), S.toScreen(x,y,z) → [%,%],
        S.ground(e) موضع اللمسة على الأرض {x,z}، S.puff(x,y,z,ألوان,عدد,قوة) قصاصات، S.shake(قوة), S.stop() */
     function stage(host, o = {}) {
-      const r = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NoToneMapping;
+      const r = new T.WebGLRenderer({ antialias: true, alpha: !!o.clear, powerPreference: 'high-performance' }); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NoToneMapping;
       const el = r.domElement; el.className = 'gl'; host.append(el); let pr = Math.min(2, devicePixelRatio || 1);
-      const th = Object.assign({ sky: C.sky, ground: '#79C653', bounce: '#a8d68a', sun: '#fff3d6' }, o.theme), sky = o.sky || th.sky, scene = new T.Scene(); scene.background = new T.Color(sky); scene.fog = new T.Fog(sky, 60, 130);
+      const th = Object.assign({ sky: C.sky, ground: '#79C653', bounce: '#a8d68a', sun: '#fff3d6' }, o.theme), sky = o.sky || th.sky, scene = new T.Scene(); scene.background = o.clear ? null : new T.Color(sky); scene.fog = new T.Fog(sky, 60, 130);
       const cam = new T.PerspectiveCamera(o.fov || 38, 1, .5, 220);
       scene.add(new T.HemisphereLight('#ffffff', th.bounce, 1.7)); const sun = new T.DirectionalLight(th.sun, 2.1); sun.position.set(-11, 24, 9); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); const q = o.reach || 16; Object.assign(sun.shadow.camera, { left: -q, right: q, top: q, bottom: -q, near: 1, far: 70 }); sun.shadow.bias = -.0012; sun.shadow.normalBias = .03; scene.add(sun, sun.target);
       if (o.ground !== false) { const g = new T.Mesh(new T.PlaneGeometry(260, 260), mat(th.ground)); g.rotation.x = -Math.PI / 2; g.position.y = o.groundY === undefined ? 0 : o.groundY; g.receiveShadow = true; scene.add(g); }
