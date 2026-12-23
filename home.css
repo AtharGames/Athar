@@ -395,6 +395,12 @@ a.game-card:is(:hover,.seen) .art-hex .hc{animation:hexFlip .6s cubic-bezier(.16
 a.game-card:is(:hover,.seen) .art-barbarossa img{transform:scale(1.07) rotate(-1.5deg);}
 
 /* حَبْكَة */
+.art-lamma{background:radial-gradient(90% 60% at 50% 100%,rgba(255,122,41,.55),transparent),linear-gradient(#0B1526,#23181A);}
+.art-lamma svg{width:100%; height:100%;} .art-lamma .wl{fill:#170D0C;} .art-lamma .fr{fill:#BE8658; stroke:#24140C; stroke-width:1.6; stroke-linejoin:round;} .art-lamma .rm{fill:#D9651F;}
+.art-lamma .wd{fill:#96592E; stroke:#24140C; stroke-width:1.8;} .art-lamma .r{fill:#C4392F;} .art-lamma .y{fill:#E9B44C;} .art-lamma .g{fill:#2E8B62;} .art-lamma .c{fill:#FFF1DC;} .art-lamma .rg{fill:none; stroke:#E9B44C; stroke-width:1.5;}
+.art-lamma .f1{fill:#F0562B;} .art-lamma .f2{fill:#FFE08A;} .art-lamma .lg{stroke:#8A5430; stroke-width:4; stroke-linecap:round;} .art-lamma .lf{transform-origin:100px 60px; transform:scaleX(.62) skewY(4deg);}
+a.game-card:is(:hover,.seen) .art-lamma .lf{animation:lammaDoor 2.4s cubic-bezier(.7,0,.2,1) infinite;}
+@keyframes lammaDoor{0%,40%{transform:scaleX(.62) skewY(4deg);} 52%,86%{transform:none;}}
 .art-habka{background:radial-gradient(120% 90% at 50% 0%,#3A2360,#1B1030);}
 .art-habka svg{width:100%; height:100%;}
 .art-habka .t1{fill:none; stroke:#F5B83D; stroke-width:3.5; stroke-linecap:round;}
