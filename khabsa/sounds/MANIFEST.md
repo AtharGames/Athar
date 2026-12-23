@@ -23,3 +23,5 @@
 | `cloth.mp3` | `cloth-rustle` | [heavy cloth rustle.wav](https://freesound.org/people/jacobzeier/sounds/163164) by jacobzeier |
 
 الصفير في «حبشة» يُولَّد داخل المتصفح (`Snd.whistle` في snd.js): صفير فم، بلا آلة ولا لحن.
+
+جمل المذيع في `voice/` مولّدة بـElevenLabs من حساب صاحب الموقع بصوت «راوي الغزوات» (نموذج eleven_v4): والآن منصة التتويج، المركز الثالث، المركز الثاني، والفائز بالمركز الأول هو، ألف مبروك للبطل، وصيغتا الجمع عند التعادل.

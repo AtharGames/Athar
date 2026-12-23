@@ -21,9 +21,9 @@
 
   const MAX = 10;          // أكثر عدد في الغرفة
   let A = null;            // الغرفة الحالية
-  let timers = [], key = '', timeoutFn = null, tick = -1;
+  let fin = null, timers = [], key = '', timeoutFn = null, tick = -1;
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
-  const wipe = () => { Object.values(Core.list).forEach((g) => g.ui && g.ui.stop && g.ui.stop()); timers.forEach(clearTimeout); timers = []; timeoutFn = null; tick = -1; };
+  const wipe = () => { if (fin) { fin.stop(); fin = null; } Object.values(Core.list).forEach((g) => g.ui && g.ui.stop && g.ui.stop()); timers.forEach(clearTimeout); timers = []; timeoutFn = null; tick = -1; };
 
   /* ---------- أدوات الواجهة ---------- */
   const I = {
@@ -49,7 +49,7 @@
   }
 
   /* ---------- الشرح المتحرك: كل لعبة تأتي بشرحها (demo) وقواعدها (RULES) ---------- */
-  const PTS = '<li>النقاط كل جولة: 5 ثم 3 ثم 2، والبقية 1</li><li>قبل الأخيرة نلمّ الشمل، والأخيرة نقاطها مضاعفة</li>';
+  const PTS = `<li>النقاط كل جولة: 5 ثم 3 ثم 2، والبقية 1</li><li>قبل الأخيرة نلمّ الشمل: البعيد عن الأول يأخذ دفعة بسيطة، ${Core.LIFT} نقاط كحد أقصى</li><li>الأخيرة نقاطها مضاعفة: 10 ثم 6 ثم 4</li>`;
   const games = () => Object.values(Core.list).filter((g) => !g.world), worlds = () => Object.values(Core.list).filter((g) => g.world), listOf = (l) => l.map((g) => g.id).join(',');
   // ثلاثة أوضاع: الألعاب السريعة، وكل لعبة كبيرة لحالها
   const modeOf = (gs) => { const g = Core.list[Core.names(gs)[0]]; return g && g.world ? g.id : 'quick'; }, ROUNDS = { quick: [3, 5, 10], w: [2, 3, 5] };
@@ -295,7 +295,7 @@
     play() { const c = ctx(), g = Core.game(A.s); paint('play', `${bar()}${clock()}<div class="game">${g.ui.html(c)}</div>${dots()}`); A.c = c; Snd.play('slide'); g.ui.play(c, app); },
     show() { const c = ctx(), g = Core.game(A.s); paint('show', bar() + g.ui.show(c)); Snd.play(c.me && A.s.res.ok[c.me] ? 'stamp' : 'page'); if (g.ui.shown) g.ui.shown(c, app); },
     board() {
-      const sc = A.s.sc, gain = A.s.res.gain, old = {}; Object.keys(sc).forEach((i) => { old[i] = sc[i] - (gain[i] || 0); });
+      const sc = A.s.sc, gain = A.s.res.gain, old = {}; A.was = sc; Object.keys(sc).forEach((i) => { old[i] = sc[i] - (gain[i] || 0); });
       paint('home', `${bar()}<h1>الترتيب</h1><div class="rank" id="rk" style="--n:${order(old).length}">${rows(old, gain)}</div>`);
       Snd.play('page');
       later(Math.max(0, 1100 - (now() - A.s.t0)), () => { // كل صف ينزلق إلى مركزه الجديد
@@ -306,22 +306,22 @@
       });
     },
     last() {
-      const d = A.s.duel, w = d && Object.keys(d.need);
-      paint('last', `${bar()}<h1>لمّينا الشمل!</h1><p class="c" style="font-size:19px">${d ? (d.need[w[0]] === d.need[w[1]] ? 'متساويين. اللي يفوز بمحاولة يكسب اللعبة' : `${nm(w.find((i) => d.need[i] === 1))} يكفيه فوز واحد، و${nm(w.find((i) => d.need[i] === 2))} يحتاج فوزين`) : `ما أحد بعيد عن الأول بأكثر من ${Core.GAP}، والأخيرة للأول 10`}</p><div class="rank" style="--n:${order(A.s.sc).length}">${rows(A.s.sc)}</div>`);
-      Snd.play('tape'); later(500, () => Snd.play('snip'));
+      const d = A.s.duel, w = d && Object.keys(d.need), up = {}; Object.keys(A.s.sc).forEach((i) => { up[i] = A.was && A.was[i] !== undefined ? A.s.sc[i] - A.was[i] : 0; }); const any = Object.values(up).some((x) => x > 0);
+      paint('last', `${bar()}<h1>لمّينا الشمل!</h1><p class="c" style="font-size:19px">${d ? (d.need[w[0]] === d.need[w[1]] ? 'متساويين. اللي يفوز بمحاولة يكسب اللعبة' : `${nm(w.find((i) => d.need[i] === 1))} يكفيه فوز واحد، و${nm(w.find((i) => d.need[i] === 2))} يحتاج فوزين`) : `${any ? 'دفعة بسيطة للمتأخرين. ' : ''}الأخيرة نقاطها مضاعفة: 10 ثم 6 ثم 4`}</p><div class="rank" style="--n:${order(A.s.sc).length}">${rows(A.s.sc, up)}</div>`);
+      Snd.play('tape'); later(500, () => Snd.play('snip')); Snd.voices(['podium', 'third', 'second', 'first', 'bravo', 'firsts', 'bravos']);
     },
     wait() {
       paint('home', `${bar()}<h1>باقي لحالك؟</h1><p class="c">نكمل أول ما يرجع لاعب. الرمز:</p><div class="card"><div class="code" style="justify-content:center">${[...toAr(A.k)].map((c) => `<b>${c}</b>`).join('')}</div></div>${A.s.sc ? `<div class="rank" style="--n:${order(A.s.sc).length}">${rows(A.s.sc)}</div>` : ''}${A.tv ? '' : '<button class="btn push" id="fin">خلاص، علّن الفائز</button>'}`);
       if ($('#fin')) $('#fin').onclick = () => move((c) => Core.finish(c, A.p, 0));
     },
     end() {
-      const w = (A.s.win || '').split(',').filter((i) => A.p[i]), sc = A.s.sc || {}, me = w.includes(A.me);
-      paint('end', `<div class="top"><button class="ic" data-quit aria-label="اطلع">${I.x}</button><span class="tag">النهاية</span>${mute()}</div>
-        <h1>${me ? 'الفااائز أنت!' : w.length > 1 ? 'تعادل الأبطال!' : `الفااائز ${w.length ? nm(w[0]) : ''}`}</h1><div class="pod ${order(sc).length > 5 ? 'many' : ''}">${w.map((i) => `<div class="hop">${Cast.svg(A.p[i].av, 'happy')}</div>`).join('')}</div>
-        <div class="rank" style="--n:${order(sc).length}">${rows(sc, null, (i) => (w.includes(i) ? 'happy' : 'dizzy'))}</div>
-        <div class="col push">${isBoss() ? '<button class="btn red" id="ag">لعبة ثانية</button>' : A.tv ? '' : `<p class="c">${boss() ? `${nm(boss())} يقدر يبدأ لعبة ثانية` : ''}</p>`}</div>`);
-      Snd.play('win'); Snd.play('thud');
-      if (!still) { const c = document.createElement('div'); c.className = 'conf'; c.innerHTML = [...Array(46)].map((_, i) => `<i style="left:${(i * 37) % 100}%;background:${Cast.COL[i % 8]};--x:${(i % 7 - 3) * 22}px;--r:${(i % 5 - 2) * 260}deg;animation-duration:${2.4 + (i % 6) * .35}s;animation-delay:${(i % 11) * .12}s"></i>`).join(''); app.append(c); later(6500, () => c.remove()); }
+      const w = (A.s.win || '').split(',').filter((i) => A.p[i]), sc = A.s.sc || {}, g = (A.s.res && A.s.res.gain) || {}, me = w.includes(A.me);
+      // الترتيب النهائي: الفائز أولًا، ثم النقاط، ثم نقاط الجولة الأخيرة
+      const l = Object.keys(sc).filter((i) => A.p[i]).sort((a, b) => w.includes(b) - w.includes(a) || sc[b] - sc[a] || (g[b] || 0) - (g[a] || 0) || A.p[a].j - A.p[b].j), same = (a, b) => w.includes(a) && w.includes(b) || (!w.includes(a) && !w.includes(b) && sc[a] === sc[b] && (g[a] || 0) === (g[b] || 0)), place = {}; l.forEach((i, n) => { place[i] = n && same(l[n - 1], i) ? place[l[n - 1]] : n + 1; });
+      const title = me ? (w.length > 1 ? 'أنتم الأبطال!' : 'الفااائز أنت!') : w.length > 1 ? 'تعادل الأبطال!' : `الفااائز ${w.length ? nm(w[0]) : ''}`, list = l.map((i) => `<div class="fk ${i === A.me ? 'me' : ''} ${A.p[i].on ? '' : 'off'}"><span class="pos">${place[i]}</span><div>${Cast.svg(A.p[i].av, 'happy', false)}</div><span class="nm">${nm(i)}</span><b class="num">${sc[i]}</b></div>`).join('');
+      paint('end', `<div class="top"><button class="ic" data-quit aria-label="اطلع">${I.x}</button><button class="btn s crm" id="skf">تخطّ</button>${mute()}</div><div id="fin"></div><h1 class="fint">${title}</h1><div class="finp"><div class="fks">${list}</div>${isBoss() ? '<button class="btn red" id="ag">لعبة ثانية</button>' : A.tv ? '' : `<p class="c">${boss() ? `${nm(boss())} يقدر يبدأ لعبة ثانية` : ''}</p>`}</div>`, false);
+      const wide = innerWidth > innerHeight * 1.1; document.body.classList.toggle('wide', wide);
+      if (l.length) { fin = Finale.play($('#fin'), { list: l.map((i) => ({ id: i, n: A.p[i].n, av: A.p[i].av, pts: sc[i], place: place[i] })), u: Math.max(0, (now() - A.s.t0) / 1000), seed: A.s.seed + A.s.gm, me: A.me, wide, done: () => app.classList.add('fdone') }); $('#skf').onclick = () => fin && fin.skip(); } else app.classList.add('fdone');
       if ($('#ag')) $('#ag').onclick = async () => {
         const R = A; Core.ids(R.p).filter((i) => !R.p[i].on).forEach((i) => R.net.remove(`${R.k}/p/${i}`));
         if (!R.net.cloud) return move((c) => Core.start(Core.again(c, 0, rnd(10)), R.p, 0, false));
