@@ -2,7 +2,7 @@
    خبصة | بيئات السعودية ومعالمها، مجسّمة بنفس مظهر الكرتون (حد سميك وثلاث درجات ظل)
    const E = Land(K)   ثم   K.stage(host, { theme: E.themes.najd })   و   E.palm(3) …
    كل دالة ترجع Group قاعدته على الأرض (y=0) ومركزه (0,0) وواجهته نحو +z. ادمج الثابت بـK.bake.
-   رسوم أصلية مبسّطة، بلا أماكن عبادة ولا شعارات. الشخصية ارتفاعها نحو 2.
+   رسوم أصلية مبسّطة، بلا شعارات. الجوامع في worlds/imam.js فقط. الشخصية ارتفاعها نحو 2.
    ========================================================= */
 window.Land = (K) => {
   'use strict';
@@ -79,5 +79,18 @@ window.Land = (K) => {
   const barrel = (c = P.wood) => { const g = group(at(cyl(.4, .4, .95, c, 12), 0, .48)); [.24, .72].forEach((y) => put(g, cyl(.42, .42, .08, P.wood2, 12, .02), 0, y, 0)); return g; };
   const basket = (fill = P.date) => { const g = group(at(cyl(.62, .46, .5, P.clayL, 14), 0, .25)); [[0, .5, 0], [.24, .48, .1], [-.22, .48, -.06], [.02, .48, -.24], [-.04, .48, .24]].forEach(([x, y, z]) => put(g, ball(.17, fill, .035), x, y, z)); return g; };
 
-  return (K.land = { P, themes, tri, dot, extrude, crenels, wall, tower, door, clayHouse, masmak, pigeonTower, well, tent, dallah, camel, palm, acacia, juniper, shrub, dune, rock, elephant, cliff, peak, jeddahHouse, asirHouse, skyline, container, sambuk, lantern, barrel, basket });
+  /* لوحات الطريق الزرقاء، ووجهاها مكتوبان. رسم مبسّط بلا شعارات
+     exitSign({ name: [عربي, إنجليزي], y أسفل اللوحة, k المقاس }) على عمودين، وoverSign({ span, exit, name, en, road, km }) معلّقة فوق الطريق */
+  const BL = '#17408F', GR = '#1F7A4D', WH = '#FFFFFF', AF = (q) => `400 ${q}px Lalezar,Tahoma,sans-serif`, EF = (q) => `700 ${q}px Arial,Helvetica,sans-serif`;
+  const faces = (g, w, h, y, z, draw, px) => { const t = K.canvasTex(Math.round(w * px), Math.round(h * px), (x, W, H) => { x.textBaseline = 'middle'; draw(x, W, H, px); }), m = new T.MeshBasicMaterial({ map: t, transparent: true }); [0, Math.PI].forEach((a) => { const q = new T.Mesh(new T.PlaneGeometry(w, h), m); q.position.set(0, y, a ? -z : z); q.rotation.y = a; g.add(q); }); };
+  const frame = (x, a, b, w, h, u) => { x.strokeStyle = WH; x.lineWidth = u * .055; x.beginPath(); x.roundRect(a + u * .1, b + u * .1, w - u * .2, h - u * .2, u * .16); x.stroke(); }, word = (x, s, f, q, a, b, al, mx) => { x.fillStyle = WH; x.textAlign = al; do { x.font = f(q); q -= 2; } while (mx && x.measureText(s).width > mx); x.fillText(s, a, b); };
+  const arrow = (x, a, b, q, r) => { x.save(); x.translate(a, b); x.rotate(r); x.fillStyle = WH; x.beginPath(); [[0, -1], [.62, -.18], [.24, -.18], [.24, .9], [-.24, .9], [-.24, -.18], [-.62, -.18]].forEach(([u, v], i) => (i ? x.lineTo(u * q, v * q) : x.moveTo(u * q, v * q))); x.fill(); x.restore(); };
+  const exitSign = (o = {}) => { const g = new T.Group(), y = o.y || 2.5, [ar, en] = o.name; [-1.7, 1.7].forEach((x) => put(g, box(.24, y, .24, '#4A4F57', .05), x, y / 2, 0)); put(g, box(5.4, 2.2, .16, BL), 0, y + 1.1, 0); put(g, box(4.7, 1.1, .16, BL), .35, y + 2.72, 0);
+    // الوجه الخلفي يُقلب، فالخانة العلوية تُرسم في الوسط لكل وجه
+    faces(g, 5.4, 2.2, y + 1.1, .1, (x, W, H, u) => { frame(x, 0, 0, W, H, u); word(x, ar, AF, H * .5, W * .4, H * .36, 'center', W * .62); word(x, en, EF, H * .24, W * .4, H * .74, 'center', W * .62); arrow(x, W * .84, H * .5, H * .3, .62); }, 110);
+    [0, 1].forEach((b) => { const t = K.canvasTex(517, 121, (x, W, H) => { x.textBaseline = 'middle'; frame(x, 0, 0, W, H, 110); word(x, 'مخرج', AF, H * .78, W * .92, H * .53, 'right'); word(x, 'EXIT', EF, H * .5, W * .08, H * .54, 'left'); }), q = new T.Mesh(new T.PlaneGeometry(4.7, 1.1), new T.MeshBasicMaterial({ map: t, transparent: true })); q.position.set(.35, y + 2.72, b ? -.1 : .1); q.rotation.y = b * Math.PI; g.add(q); }); g.scale.setScalar(o.k || 1); return group(g); };
+  const overSign = (o) => { const g = new T.Group(), s = o.span || 7, y = 3.5; [-1, 1].forEach((k) => put(g, box(.34, 7.2, .34, '#6B7079', .06), k * s / 2, 3.6, 0)); [4.6, 6.9].forEach((h) => put(g, box(s, .22, .22, '#6B7079', .05), 0, h, -.26)); put(g, box(4.6, 3.7, .16, BL), 0, y + 1.85, 0); put(g, box(3.9, .95, .16, BL), 0, y + 4.22, 0);
+    faces(g, 3.9, .95, y + 4.22, .1, (x, W, H, u) => { frame(x, 0, 0, W, H, u); word(x, 'مخرج ' + o.exit[0], AF, H * .76, W * .93, H * .53, 'right'); word(x, 'EXIT ' + o.exit[1], EF, H * .44, W * .07, H * .54, 'left'); }, 110);
+    faces(g, 4.6, 3.7, y + 1.85, .1, (x, W, H, u) => { frame(x, 0, 0, W, H, u); const bw = W * .38, bh = H * .15, a = W / 2 - bw / 2, b = H * .07; x.fillStyle = WH; x.beginPath(); x.roundRect(a - 4, b - 4, bw + 8, bh + 8, 8); x.fill(); x.fillStyle = GR; x.fillRect(a, b, bw * .48, bh); x.fillRect(a + bw * .52, b, bw * .48, bh); word(x, o.road[0], EF, bh * .72, a + bw * .24, b + bh * .54, 'center'); word(x, o.road[1], AF, bh * .72, a + bw * .76, b + bh * .54, 'center'); word(x, o.name[0], AF, H * .2, W / 2, H * .34, 'center'); word(x, o.name[1], AF, H * .2, W / 2, H * .51, 'center'); word(x, o.en.join('  '), EF, H * .095, W / 2, H * .66, 'center', W * .86); x.fillStyle = WH; x.fillRect(W * .08, H * .745, W * .84, u * .045); arrow(x, W / 2, H * .87, H * .085, Math.PI); word(x, o.km + ' كم', AF, H * .12, W * .92, H * .875, 'right'); word(x, o.km + ' KM', EF, H * .085, W * .08, H * .875, 'left'); }, 110); g.scale.setScalar(o.k || 1); return group(g); };
+  return (K.land = { exitSign, overSign, P, themes, tri, dot, extrude, crenels, wall, tower, door, clayHouse, masmak, pigeonTower, well, tent, dallah, camel, palm, acacia, juniper, shrub, dune, rock, elephant, cliff, peak, jeddahHouse, asirHouse, skyline, container, sambuk, lantern, barrel, basket });
 };

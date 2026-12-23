@@ -14,7 +14,7 @@ window.Farm = (() => {
     const key = seed + n; if (memo[key]) return memo[key];
     const S = size(n), f = S / 50, r = Core.rng(seed + 'farm'), M = { S, solid: [], zone: [], prop: [], npc: [], at: {} }, C = (x, z, q, h) => M.solid.push({ x, z, r: q, h }), B = (x, z, w, d, h) => M.solid.push({ x, z, w, d, h }), put = (k, x, z, ry = 0, s = 1) => { M.prop.push({ k, x, z, ry, s }); const q = { hay: .85, crate: .8, barrel: .5, shrub: 0, dates: .55, melon: .45, rock: .8 }[k]; if (q) C(x, z, q * s, 1.2 * s); };
     // القمح: يخفيك إلا من قريب
-    M.zone.push({ k: 'wheat', x: -27 * f, z: -25 * f, w: 34 * f, d: 26 * f }, { k: 'wheat', x: 29 * f, z: 28 * f, w: 28 * f, d: 28 * f });
+    M.zone.push({ k: 'wheat', soft: 1, x: -27 * f, z: -25 * f, w: 34 * f, d: 26 * f }, { k: 'wheat', soft: 1, x: 29 * f, z: 28 * f, w: 28 * f, d: 28 * f });
     // المستودع: جدران ببابين وسقف يختفي إذا دخلته
     const bx = 26 * f, bz = 1; M.at.barn = [bx, bz]; [[bx, bz - 5, 15, .5], [bx - 5, bz + 5, 5, .5], [bx + 5, bz + 5, 5, .5], [bx + 7.4, bz, .5, 10.4]].forEach(([x, z, w, d]) => B(x, z, w, d, 4.4)); B(bx - 7.4, bz - 3.6, .5, 3.2, 4.4); B(bx - 7.4, bz + 3.6, .5, 3.2, 4.4); M.zone.push({ k: 'barn', x: bx, z: bz, w: 14.4, d: 9.6, roof: 1 });
     // البيوت المحمية
@@ -29,6 +29,9 @@ window.Farm = (() => {
     M.at.palm = []; for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) { const x = (-41 + i * 6.4) * f + r() * .8, z = (22 + j * 7) * f + r() * .8; if (Math.hypot(x - M.at.house[0], z - M.at.house[1]) > 8) { M.at.palm.push({ x, z, h: 3.6 + r() * 1.6 }); C(x, z, .35, 6); } }
     for (let i = 0; i < 9; i++) { const a = r() * 6.28, x = a > 3 ? S - 1.8 : -S + 1.8, z = (r() * 2 - 1) * (S - 4); if (M.solid.every((s) => Math.hypot(s.x - x, s.z - z) > (s.r || Math.max(s.w, s.d) / 2) + 2)) { M.at.palm.push({ x, z, h: 4 + r() }); C(x, z, .35, 6); } }
     const inW = (x, z, m = 1) => M.zone.some((q) => Math.abs(x - q.x) < q.w / 2 + m && Math.abs(z - q.z) < q.d / 2 + m), ok = (x, z, q) => Math.abs(x) < S - 2 && Math.abs(z) < S - 2 && M.solid.every((s) => (s.r ? Math.hypot(x - s.x, z - s.z) > s.r + q : Math.max(Math.abs(x - s.x) - s.w / 2, Math.abs(z - s.z) - s.d / 2) > q)), scat = (k, m, x, z, w, d, q = 1.7) => { for (let i = 0, g = 0; i < m && g < 60 * m; g++) { const a = x + (r() - .5) * w, b = z + (r() - .5) * d; if (!ok(a, b, q) || (k !== 'hay' && inW(a, b)) || Math.hypot(a - M.at.post[0], b - M.at.post[1] - 3.5) < 5) continue; put(k, a, b, r() * 6.28, .92 + r() * .2); i++; } };
+    // لوحتا مخرج الدلم: على طرف الطريق الغربي، ومعلّقة فوق الطريق الطالع إلى الأبراج
+    M.at.board = []; const free2 = (x, z, a, b) => ok(x - a, z - b, .7) && ok(x + a, z + b, .7) && !inW(x - a, z - b, .4) && !inW(x + a, z + b, .4), board = (k, x, z, ry, e) => { const a = Math.cos(ry) * e, b = Math.sin(ry) * e; if (!free2(x, z, a, b)) return false; M.at.board.push({ k, x, z, ry }); C(x - a, z - b, .25, 1); C(x + a, z + b, .25, 1); return true; };
+    for (const z of [10, 11, 9.2, 12.4, 14, 16]) if (board('exit', -S + 2.7, z, Math.PI / 2, 1.7)) break; for (let z = 12 * f; z > -16 * f; z -= .8) if (board('over', 6.6, z, 0, 2.8)) break; for (const x of [S * .62, S * .5, S * .72, S * .4, S * .3]) if (board('exit', x, S - 2.7, Math.PI, 1.7)) break;
     // داخل المستودع: تبن وصناديق وبراميل
     [[-5.4, -3.4, 'hay'], [-3.4, -3.5, 'hay'], [5.7, -3.4, 'crate'], [5.6, -1.4, 'crate'], [3.7, -3.6, 'barrel'], [5.8, 3.2, 'barrel'], [4.4, 3.4, 'hay']].forEach(([a, b, k]) => put(k, bx + a, bz + b, 0, 1));
     [[-2.1, -1.2], [2, -1.3], [-1.9, 1]].forEach(([a, b]) => put('dates', M.at.tent[0] + a, M.at.tent[1] + b)); [[-4, 0], [0, .4], [4.4, -.4]].forEach(([a, b], i) => put(i % 2 ? 'melon' : 'crate', -35 * f + a, 1 - 4.6 - 1.5 + b * .3)); [[-3, 1.6], [2.6, 1.6]].forEach(([a, b]) => put('melon', -35 * f + a, 5.6 + b));
@@ -37,10 +40,10 @@ window.Farm = (() => {
     // الحيوانات: مشيها دالة من الوقت، فكل الأجهزة تراها في المكان نفسه
     const herd = (k, m, q, P) => { for (let i = 0; i < m; i++) M.npc.push({ k, i: M.npc.length, q, P: P * (.85 + r() * .4), o: r() * P, s: Math.floor(r() * 1e6), c: {} }); }, p = M.at.pen, c = M.at.coop;
     herd('sheep', Math.round(9 * f), { x: p.x, z: p.z, w: p.w - 3, d: p.d - 3 }, 7000); herd('sheep', Math.round(4 * f), { x: 2, z: 26 * f, w: 22 * f, d: 9 * f }, 8000); herd('hen', Math.round(7 * f), { x: c.x, z: c.z, w: 8, d: 7 }, 4200); herd('hen', Math.round(4 * f), { x: -7 * f, z: 26 * f, w: 12 * f, d: 8 * f }, 4600); herd('camel', 3, { x: 14 * f, z: 44 * f, w: 22 * f, d: 6 * f }, 11000);
-    return (memo[key] = M);
+    M.env = window.Farm; return (memo[key] = M);
   }
   const index = (M) => Realm.index(M);
-  const SP = { sheep: 1.5, hen: 1.9, camel: 1.1 };
+  const SP = { sheep: 1.5, hen: 1.9, camel: 1.1, cat: 2.1, dove: 1.4 };
   function spot(M, a, j) { const k = a.c[j]; if (k) return k; const r = Core.rng(a.s + ':' + j); let x = 0, z = 0; for (let g = 0; g < 12; g++) { x = a.q.x + (r() - .5) * a.q.w; z = a.q.z + (r() - .5) * a.q.d; if (M.free(x, z, 1)) break; } return (a.c[j] = [x, z]); }
   // موضع الحيوان عند الوقت t: يمشي ثم يقف يأكل
   function beast(M, a, t) { const u = (t + a.o) / a.P, j = Math.floor(u), p = spot(M, a, j), q = spot(M, a, j + 1), d = Math.hypot(q[0] - p[0], q[1] - p[1]), T = Math.min(.8, d / SP[a.k] / (a.P / 1000)), k = Math.min(1, (u - j) / (T || 1)); return { x: p[0] + (q[0] - p[0]) * k, z: p[1] + (q[1] - p[1]) * k, a: Math.atan2(q[0] - p[0], q[1] - p[1]), v: k < 1 ? 1.4 : 0 }; }
@@ -68,5 +71,5 @@ window.Farm = (() => {
     O.fence = (l) => { const g = new T.Group(), n = Math.max(1, Math.round(l / 2)); for (let i = 0; i <= n; i++) put(g, box(.2, 1.35, .2, C.dark, .04), -l / 2 + i * l / n, .68, 0); [.5, 1.02].forEach((y) => put(g, box(l, .16, .1, C.kraft, .04), 0, y, 0)); return g; };
     return O;
   }
-  return { SKINS, size, map, beast, spot, zoneAt, kit };
+  return { NAME: 'مزرعة الدلم', SKINS, size, map, beast, spot, zoneAt, kit, index, VOICE: { sheep: 'sheep', hen: 'hen' }, SOFT: 'القمح يغطّيك', LOOK: 'المزرعة' };
 })();
