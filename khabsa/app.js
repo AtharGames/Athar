@@ -63,8 +63,13 @@
     thalj: '<circle cx="34" cy="36" r="14" fill="#2F8FE0"/><path d="M27 33l4 4M31 33l-4 4M38 33l4 4M42 33l-4 4M30 44q4-3 8 0"/><path d="M14 14h40v44H14z" fill="#A9E6FF" fill-opacity=".55"/><path d="M20 24l8-6"/><circle cx="76" cy="40" r="14" fill="#4DB2E3"/><circle cx="72" cy="38" r="1.6"/><circle cx="80" cy="38" r="1.6"/><path d="M71 44q5 5 10 0M76 26q-6-8 0-16 6 8 0 16z" fill="#8AD3F0"/>' };
   const modes = (m) => `<div class="modes" role="group" aria-label="نوع اللعب">${[['quick', 'ألعاب سريعة'], ...worlds().map((g) => [g.id, g.name])].map(([k, n]) => `<button data-mode="${k}" aria-pressed="${m === k}"><svg viewBox="0 0 96 66" aria-hidden="true">${ART[k]}</svg>${n}</button>`).join('')}</div>`;
   // ملاعب القولف: رقم يجمع المختار منها، وصفر = منوّع
-  const bits = (m) => Golf.HOLES.map((_, i) => i).filter((i) => Math.floor(m / 2 ** i) % 2), withMaps = (l, m) => l.map((i) => (i === 'golf' && m ? 'golf.' + m.toString(36) : i)).join(',');
+  const bits = (m) => Golf.HOLES.map((_, i) => i).filter((i) => Math.floor(m / 2 ** i) % 2), withMaps = (l, m) => l.map((i) => ((i === 'golf' || Core.list[i].world) && m ? i + '.' + m.toString(36) : i)).join(',');
   const mapName = (m) => { const b = bits(m); return !b.length ? 'منوّع' : b.length === 1 ? Golf.HOLES[b[0]].n : `${b.length} ملاعب`; };
+  // العالم الكبير له أكثر من مكان: رقم المكان داخل gs مثل «habsha.1»، وصفر = المكان الأول
+  const PLACE = { 'مزرعة الدلم': '<path d="M10 58V30l12-12 12 12v28z" fill="#EBC791"/><path d="M22 26v1M17 38h1M26 38h1"/><path d="M62 58V36" stroke="#8A5A33" stroke-width="5"/><path d="M62 34q-16-10-22 2 12-6 22-2 0-16 12-16 2 10-12 16 16-6 24 6-14-6-24-6z" fill="#4E9B47"/><path d="M4 58h88"/>',
+    'قرية رجال ألمع': '<path d="M14 58 20 14h26l6 44z" fill="#8A7765"/><path d="M17 44h34M19 30h30" stroke="#FFF3DC" stroke-width="4"/><path d="M29 20h8v6h-8z" fill="#E8593F" stroke-width="2.500"/><path d="M60 58 76 24l16 34z" fill="#7FA56E"/><path d="M4 58h88"/>',
+    'سكن جامعة الإمام': '<path d="M8 58V14h22v44z" fill="#E8C6A2"/><path d="M15 22v6M23 22v6M15 35v6M23 35v6"/><path d="M40 58V40h22v18z" fill="#E6CFA6"/><path d="M70 58V22h9v36z" fill="#FBF6EA"/><path d="M70 22q4.500-11 9 0z" fill="#3E9C93"/><path d="M79 58V46h12v12z" fill="#E6CFA6"/><path d="M4 58h88"/>' };
+  const placeRow = (id, v) => { const l = Core.list[id] && Core.list[id].places; return l ? `<div class="modes two" role="group" aria-label="المكان">${l.map((n, i) => `<button data-place="${i}" aria-pressed="${v === i}"><svg viewBox="0 0 96 66" aria-hidden="true">${PLACE[n] || ''}</svg>${n}</button>`).join('')}</div>` : ''; }, placeName = (s) => { const l = Core.game(s).places; return l ? l[Core.opt(s, s.g)] || l[0] : ''; };
   const optRow = (t, map) => `<div class="opts"><button class="gbtn" id="og"><span>الألعاب</span><b>${t}</b></button>${map ? `<button class="gbtn" id="mp"><span>اختر الملعب</span><b>${map}</b></button>` : ''}</div>`;
   function pickMaps(m, done) {
     let l = bits(m); const all = Golf.HOLES.map((h, i) => i).sort((a, b) => (Golf.HOLES[b].th ? 1 : 0) - (Golf.HOLES[a].th ? 1 : 0) || a - b);
@@ -125,8 +130,8 @@
       <div class="tabs" role="tablist">${['الشكل', 'اللون', 'الوجه', 'الرأس'].map((t, i) => `<button role="tab" data-t="${i}">${t}</button>`).join('')}</div>
       <div id="pk"></div>
       <button class="btn push" id="ok">${{ make: 'سوّ الغرفة', join: 'ادخل', solo: 'نبدأ' }[mode]}</button>`);
-    let one = Core.list[q.get('only')] ? q.get('only') : '', gm = one && Core.list[one].world ? one : 'quick', maps = 0; if (gm !== 'quick') one = '';
-    const opts = () => { const b = $('#gm'); if (!b) return; b.innerHTML = `${modes(gm)}${gm === 'quick' ? optRow(one ? Core.list[one].name : `الكل (${games().length})`, (!one || one === 'golf') && mapName(maps)) : ''}`; b.querySelectorAll('[data-mode]').forEach((x) => { x.onclick = () => { gm = x.dataset.mode; Snd.play('tap2'); opts(); }; }); if ($('#og')) $('#og').onclick = () => pickGames(one ? [one] : [], false, (l) => { one = l[0] || ''; opts(); }); if ($('#mp')) $('#mp').onclick = () => pickMaps(maps, (m) => { maps = m; if (m && !one) one = 'golf'; opts(); }); }; opts();
+    let one = Core.list[q.get('only')] ? q.get('only') : '', gm = one && Core.list[one].world ? one : 'quick', maps = 0, at = +q.get('at') || 0; if (gm !== 'quick') one = '';
+    const opts = () => { const b = $('#gm'); if (!b) return; b.innerHTML = `${modes(gm)}${gm === 'quick' ? optRow(one ? Core.list[one].name : `الكل (${games().length})`, (!one || one === 'golf') && mapName(maps)) : placeRow(gm, at)}`; b.querySelectorAll('[data-mode]').forEach((x) => { x.onclick = () => { gm = x.dataset.mode; Snd.play('tap2'); opts(); }; }); b.querySelectorAll('[data-place]').forEach((x) => { x.onclick = () => { at = +x.dataset.place; Snd.play('tap2'); opts(); }; }); if ($('#og')) $('#og').onclick = () => pickGames(one ? [one] : [], false, (l) => { one = l[0] || ''; opts(); }); if ($('#mp')) $('#mp').onclick = () => pickMaps(maps, (m) => { maps = m; if (m && !one) one = 'golf'; opts(); }); }; opts();
     let tab = 0; const set = (i, v) => prof.av.slice(0, i) + v + prof.av.slice(i + 1), names = [Cast.COL.map((_, i) => `شكل ${i + 1}`), Cast.COL.map((_, i) => `لون ${i + 1}`), Cast.MARKS, Cast.HATS];
     const draw = () => {
       $('#hr').innerHTML = Cast.svg(prof.av, 'happy');
@@ -142,7 +147,7 @@
       if (!n) { $('#nm').focus(); return toast('اكتب اسمك أول'); }
       if (Names.bad(n)) { $('#nm').focus(); return toast('اختر اسمًا غيره يا غالي'); }
       prof.n = n; store.set('name', n); store.set('av', prof.av);
-      if (mode === 'solo') return solo(gm === 'quick' ? one : gm, maps);
+      if (mode === 'solo') return solo(gm === 'quick' ? one : gm, gm === 'quick' ? maps : at);
       const b = $('#ok'); b.disabled = true; b.textContent = 'لحظة…';
       const slow = setTimeout(() => toast('الاتصال بطيء، ننتظر…'), 6000);
       try { mode === 'make' ? await make() : await join(code); } catch (e) { console.warn(e); toast(e.say || 'ما قدرنا نتصل. جرّب مرة ثانية'); if (b.isConnected) { b.disabled = false; b.textContent = 'جرّب ثانية'; } }
@@ -274,7 +279,7 @@
 
   const S = {
     lobby() {
-      const ids = Core.ids(A.p), b = isBoss(), url = `${location.origin}${location.pathname}?g=${A.k}`, n = Core.online(A.p).length, GL = Core.names(A.s.gs), opts2 = modeOf(A.s.gs) !== 'quick' ? '' : optRow(GL.length === games().length ? `الكل (${GL.length})` : GL.length === 1 ? Core.game(A.s).name : `${GL.length} من ${games().length}`, GL.includes('golf') && mapName(Core.opt(A.s, 'golf')));
+      const ids = Core.ids(A.p), b = isBoss(), url = `${location.origin}${location.pathname}?g=${A.k}`, n = Core.online(A.p).length, GL = Core.names(A.s.gs), opts2 = modeOf(A.s.gs) !== 'quick' ? placeRow(modeOf(A.s.gs), Core.opt(A.s, modeOf(A.s.gs))) : optRow(GL.length === games().length ? `الكل (${GL.length})` : GL.length === 1 ? Core.game(A.s).name : `${GL.length} من ${games().length}`, GL.includes('golf') && mapName(Core.opt(A.s, 'golf')));
       const Q = qrcode(0, 'M'); Q.addData(url); Q.make();
       paint('home', `<div class="top"><button class="ic" data-quit aria-label="اطلع">${I.x}</button><h2>${A.tv ? 'ادخلوا من جوالاتكم' : 'غرفة الانتظار'}</h2>${mute()}</div>
         <div class="ticket"><div class="col"><span>رمز الغرفة</span><div class="code" aria-label="${toAr(A.k)}">${[...toAr(A.k)].map((c) => `<b>${c}</b>`).join('')}</div></div><div class="qr">${Q.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}</div></div>
@@ -282,7 +287,7 @@
         ${b ? modes(modeOf(A.s.gs)) + opts2 : ''}
         <div class="seats">${[...Array(MAX)].map((_, i) => { const id = ids[i]; if (!id) return '<div class="seat no">فاضي</div>'; const t = b && id !== A.me; return `<${t ? 'button' : 'div'} class="seat ${A.p[id].on ? '' : 'off'}" ${t ? `data-kick="${id}" aria-label="أخرج ${esc(A.p[id].n)}"` : ''}>${id === boss() ? '<i>القائد</i>' : id === A.me ? '<i>أنت</i>' : A.p[id].b ? '<i>آلي</i>' : ''}${Cast.svg(A.p[id].av, A.p[id].on ? 'happy' : 'sleep')}<span class="nm">${nm(id)}</span></${t ? 'button' : 'div'}>`; }).join('')}</div>
         ${b ? `<div class="row"><div class="seg" role="group" aria-label="عدد الجولات">${(modeOf(A.s.gs) === 'quick' ? ROUNDS.quick : ROUNDS.w).map((r) => `<button data-r="${r}" aria-pressed="${A.s.R === r}" aria-label="${r} جولات">${r}</button>`).join('')}</div><span>جولات</span><button class="btn s crm grow" id="bot" ${ids.length >= MAX ? 'disabled' : ''}>+ لاعب آلي</button></div>
-          <button class="btn push" id="st" ${n < 2 ? 'disabled' : ''}>${n < 2 ? 'باقي لاعب واحد' : 'توكلنا على الله، نبدأ'}</button>` : `<p class="c push">${modeOf(A.s.gs) === 'quick' ? '' : `نلعب «${Core.game(A.s).name}». `}${boss() ? `ننتظر ${nm(boss())} يبدأ` : 'ننتظر القائد'}</p>`}`, key.split('|')[0] !== 'L');
+          <button class="btn push" id="st" ${n < 2 ? 'disabled' : ''}>${n < 2 ? 'باقي لاعب واحد' : 'توكلنا على الله، نبدأ'}</button>` : `<p class="c push">${modeOf(A.s.gs) === 'quick' ? '' : `نلعب «${Core.game(A.s).name}» في ${placeName(A.s)}. `}${boss() ? `ننتظر ${nm(boss())} يبدأ` : 'ننتظر القائد'}</p>`}`, key.split('|')[0] !== 'L');
       const copy = (t, m) => navigator.clipboard.writeText(t).then(() => toast(m)).catch(() => sheet(`<h2>انسخ الرابط</h2><input readonly dir="ltr" value="${esc(t)}"><button class="btn" data-no>تم</button>`, (s) => $('input', s).select()));
       if ($('#cp')) $('#cp').onclick = () => copy(url, 'نسخناه، أرسله لهم');
       if ($('#sh')) $('#sh').onclick = () => navigator.share({ title: 'خبصة', text: `تعال العب خبصة، الرمز ${toAr(A.k)}`, url }).catch(() => {});
@@ -291,6 +296,7 @@
       app.querySelectorAll('[data-r]').forEach((x) => { x.onclick = () => { Snd.play('tap2'); move((c) => bump(c, { R: +x.dataset.r })); }; });
       const setGs = (l, m, R) => A && A.s.ph === 'lobby' && move((c) => bump(c, { gs: withMaps(l, m), g: l[0], R: R || c.R })), mk = Core.opt(A.s, 'golf');
       app.querySelectorAll('[data-mode]').forEach((x) => { x.onclick = () => { const k = x.dataset.mode; if (k === modeOf(A.s.gs)) return; Snd.play('tap2'); k === 'quick' ? setGs(games().map((g) => g.id), 0, 5) : setGs([k], 0, 3); }; });
+      app.querySelectorAll('[data-place]').forEach((x) => { x.onclick = () => { const v = +x.dataset.place, m = modeOf(A.s.gs); if (v === Core.opt(A.s, m)) return; Snd.play('tap2'); setGs([m], v); }; });
       if ($('#og')) $('#og').onclick = () => pickGames(GL, true, (l) => setGs(l, mk));
       if ($('#mp')) $('#mp').onclick = () => pickMaps(mk, (m) => setGs(m ? ['golf', ...GL.filter((i) => i !== 'golf')] : GL, m));
       app.querySelectorAll('[data-kick]').forEach((x) => { x.onclick = () => { const id = x.dataset.kick, bt = A.p[id].b, go = async () => { if (!A) return; if (!bt) await A.net.set(`${A.k}/x/${id}`, true); A.net.remove(`${A.k}/p/${id}`); }; bt ? go() : ask(`نطلّع ${nm(id)}؟`, 'ما يقدر يرجع لهالغرفة من نفس الجهاز.', 'إيه، طلّعه', 'لا، خلّه', go); }; });
