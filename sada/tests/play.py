@@ -116,6 +116,18 @@ def looks(b, w, h):
     ok(g.q.evaluate("document.querySelector('#dock').getBoundingClientRect().bottom<=innerHeight+1"), 'لوحة التحكم داخل الشاشة'); g.end('الشكل')
     g = Game(b, w, h, reduced_motion='reduce'); g.start(phase='play', control=0, open=[0], by={'0': 0}, bank=22, face=dict(first=0, a=0, b=None, win=0)); g.say('الجمعة'); ok(g.q.locator('.slab.up').count() == 2, 'تقليل الحركة: يعمل فورًا'); g.end('تقليل الحركة')
 
+def host(b, w, h):
+    # ملف المقدّم: كل رقم يفتح سؤاله، وترتيب أجوبته هو ترتيب الألواح
+    c = b.new_context(viewport={'width': w, 'height': h}, has_touch=w < 900); q = c.new_page(); err = []; q.on('pageerror', lambda e: err.append(str(e))); q.goto(BASE() + 'sada/host/'); n = q.locator('.grid a').count(); ok(n == q.evaluate('SADA_BANK.length'), 'رقم لكل سؤال', n); q.screenshot(path=f'{SHOTS}/sada_host0_{w}.png')
+    q.locator('.grid a').nth(9).click(); q.wait_for_timeout(80); ok(q.inner_text('.n') == ar(10) and q.inner_text('h2') == q.evaluate('SADA_BANK[9].q'), 'الضغط على ١٠ يفتح السؤال ١٠'); q.wait_for_timeout(300); q.screenshot(path=f'{SHOTS}/sada_host_{w}.png')
+    q.click('nav a:last-child'); q.wait_for_timeout(80); ok(q.inner_text('.n') == ar(11), 'التالي'); q.go_back(); q.wait_for_timeout(80); ok(q.inner_text('.n') == ar(10), 'زر الرجوع'); q.click('.home'); q.wait_for_timeout(80); ok(q.locator('.grid').count() == 1, 'كل الأرقام')
+    q.fill('#find', '٤٦'); q.keyboard.press('Enter'); q.wait_for_timeout(80); ok(q.inner_text('.n') == ar(46), 'كتابة الرقم'); q.click('.home'); q.wait_for_timeout(80); q.fill('#find', 'الكشته'); ok(q.locator('.list a').count() >= 3, 'البحث بكلمة')
+    q.add_script_tag(url='../core.js'); bad = []
+    for i in range(1, n + 1):
+        q.evaluate('(i)=>{location.hash=i}', i); q.wait_for_function('(i)=>document.querySelector(".n")&&document.querySelector(".n").textContent===i', arg=ar(i))
+        if q.evaluate("(i)=>[...document.querySelectorAll('li:not(.cut):not(.off) b')].map(e=>e.textContent).join('|')!==SadaCore.board(SADA_BANK[i-1],0).map(a=>a.t).join('|')||document.documentElement.scrollWidth>innerWidth", i): bad.append(i)
+    ok(not bad, 'ترتيب الملف هو ترتيب الألواح', bad); ok(not err, 'ملف المقدّم بلا أخطاء', err); c.close()
+
 def bank(b, w, h):
     # البنك الفعلي: كل سؤال بكل جولاته، نصه داخل لوحه ومقروء، ثم لعبتان متتاليتان بلا سؤال مكرر
     g = Game(b, w, h, real=True); ok(not re.search('سألنا|تجريب|استبيان|تقدير', g.q.inner_text('body')), 'البداية بلا وسم'); g.q.click('#startBtn'); g.q.wait_for_selector('#screen-game.active')
@@ -137,7 +149,7 @@ with sync_playwright() as p:
     for W, H in ((390, 844), (390, 664), (1280, 800), (1920, 1080)):
         if len(sys.argv) > 1 and str(W) not in sys.argv[1:]: continue
         n = len(FAIL)
-        for f in (rules, tie, flow, timer, looks) + ((bank,) if (W, H) != (390, 664) else ()):
+        for f in (rules, tie, flow, timer, looks) + ((host, bank) if (W, H) != (390, 664) else ()):
             try: f(b, W, H)
             except Exception as e: FAIL.append(f'{W} {f.__name__} {e}'); print('✗', W, f.__name__, str(e)[:600], flush=True)
         print('✓' if len(FAIL) == n else '✗', f'{W}×{H}', flush=True)

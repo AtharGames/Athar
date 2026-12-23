@@ -27,5 +27,15 @@ with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome', args=['--no-sandbox']); q = b.new_page(); q.set_content(doc); q.evaluate('document.fonts.ready'); q.wait_for_timeout(400)
     bad = q.evaluate("[...document.querySelectorAll('section')].filter(s=>s.scrollHeight>s.clientHeight+1||[...s.querySelectorAll('ol')].some(o=>o.scrollHeight>o.clientHeight+1)).map(s=>s.id)"); assert not bad, f'صفحات ضاقت: {bad}'
     q.pdf(path=str(S / 'host.pdf'), prefer_css_page_size=True, print_background=True); b.close()
+# الروابط بعنوان الصفحة نفسها لا باسم: تفهمها عارضات الجوال أكثر
+from pypdf import PdfReader, PdfWriter
+from pypdf.generic import ArrayObject, DictionaryObject, NameObject, NullObject
+r = PdfReader(S / 'host.pdf'); D = {k: r.get_destination_page_number(v) for k, v in r.named_destinations.items()}; w = PdfWriter(clone_from=r); n = 0
+for g in w.pages:
+    for a in g.get('/Annots') or []:
+        a = a.get_object(); k = a.get('/Dest')
+        if isinstance(k, str): del a['/Dest']; a[NameObject('/A')] = DictionaryObject({NameObject('/S'): NameObject('/GoTo'), NameObject('/D'): ArrayObject([w.pages[D[str(k)]].indirect_reference, NameObject('/Fit')])}); n += 1
+assert n >= len(B) * 3 - 1, n
+w.write(S / 'host.pdf')
 print('host.pdf', len(B) + 1, 'صفحة', (S / 'host.pdf').stat().st_size)
 (S / 'host/bank.sha').write_text(hashlib.sha1((S / 'answers.js').read_bytes()).hexdigest()[:12] + '\n')
