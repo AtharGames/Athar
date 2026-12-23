@@ -24,3 +24,4 @@ body.drawing{position:fixed; inset:0; overflow:hidden; overscroll-behavior:none;
 .frame.mini{width:min(46vw,190px); border-width:10px;} .frame.sold .seal{font-size:1.15rem; border-width:3px; padding:0 9px 4px;} .frame.wall{width:min(100%,380px,46dvh); align-self:center;}
 .who1{display:inline-grid; grid-auto-flow:column; align-items:center; gap:8px; padding:2px 16px 2px 8px; border-radius:99px; background:var(--solid); border:3px solid var(--c); font-size:1.25rem;} .who1 .av{width:44px;}
 body.tv .easel{width:min(100%,calc(100dvh - 250px));} body.tv .frame.mini{width:260px;} body.tv.drawing{position:static;}
+body.tv .easel{width:min(100%,calc(100dvh - 330px));}

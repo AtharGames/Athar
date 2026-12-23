@@ -29,3 +29,4 @@ body.tv .bookx{width:min(60dvh,560px);} body.tv .mini{width:110px; height:110px;
 @media (max-width:359px){.tb,.cl{min-width:36px;}}
 #kv,#rv,#ka{grid-template-columns:minmax(0,1fr);} body.tv #kv{grid-template-columns:repeat(2,minmax(0,1fr));} .tools{grid-template-columns:minmax(0,1fr);} .trow.a .tb.wide{flex:2 0 88px; white-space:nowrap;} .trow.a .btn{flex:3 1 92px;} .pickx{min-width:0;}
 @media (max-width:389px){.tools{width:calc(100% + 24px); margin-inline:-12px;}}
+body.tv .bookx{width:min(46dvh,560px);}

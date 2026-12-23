@@ -164,3 +164,6 @@ body.tv #stage{width:min(100%,1180px);} body.tv .big{font-size:clamp(2rem,4.4vw,
 /* اختيار اللعبة وتمييز صاحب الدور */
 .tabs4{display:flex; gap:8px; justify-content:center; flex-wrap:wrap;} .tabs4 .chip{min-height:44px;}
 .pl.turn .hd{box-shadow:0 0 0 4px var(--in); animation:beat1 1s ease-in-out infinite;} @keyframes beat1{50%{transform:scale(1.09);}}
+.topbar,.strip{flex:none;} body.tv .votes{grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); max-width:1000px;}
+.scene>*{flex-shrink:0;}
+@media (max-height:700px){.perch{width:32%;} .scene{gap:11px;} .tg{padding-block:3px;}}
