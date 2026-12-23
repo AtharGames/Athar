@@ -49,8 +49,8 @@ window.LammaCommon = (T) => {
     guess: (X) => {
       const F = X.P(X.sec.f), mine = X.me != null && X.me === X.sec.f;
       return {
-        html: `<section class="scene center"><div style="width:110px">${av(F, 1)}</div><h2 class="big">${mine ? T.guessMine : T.guessOther(F)}</h2><p class="muted">${mine ? 'اضغط وحدة بس، ما فيه تراجع' : 'لا تلمّحون له!'}</p>${U.bar()}<div id="six" style="width:100%"></div></section>`,
-        on(sc) { M.word($('h2', sc)); this.patch(sc); },
+        html: `<section class="scene center">${T.guessTop ? T.voteTop(X) : `<div style="width:110px">${av(F, 1)}</div>`}<h2 class="big">${mine ? T.guessMine : T.guessOther(F)}</h2><p class="muted">${mine ? 'اضغط وحدة بس، ما فيه تراجع' : 'لا تلمّحون له!'}</p>${U.bar()}<div id="six" style="width:100%"></div></section>`,
+        on(sc) { M.word($('h2', sc)); if (T.guessTop) T.voteOn(sc, X); this.patch(sc); },
         patch(sc) {
           const o = X.opts(), b = $('#six', sc); if (!o || b.dataset.k) return; b.dataset.k = '1'; b.innerHTML = six(X.words, o, !mine); M.stagger($$('.opt', b), M.land, { y: 40, scale: 0.7 }); snd('deal', { vol: 0.6 });
           if (mine) b.onclick = (e) => { const x = e.target.closest('.opt'); if (!x || b.dataset.s) return; b.dataset.s = '1'; x.setAttribute('aria-pressed', 'true'); $$('.opt', b).forEach((y) => { y.disabled = true; }); snd('stamp'); X.act.guess(+x.dataset.g); };

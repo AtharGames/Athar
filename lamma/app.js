@@ -159,7 +159,7 @@
     const s = X.st, ph = s.ph, g = game(); skin(g);
     $('#roomChip').textContent = ph === 'lobby' ? (demo ? 'تجربة مع الآليين' : 'غرفة ' + ar(code)) : ph === 'podium' ? 'ترتيب الليلة' : `جولة ${ar(s.k)} من ${ar(X.rounds)}`;
     const k = ph + ':' + s.r + (X.rd && g.key ? g.key(X) : '') + (ph === 'lobby' ? ':' + g.id + isHost() : /^(end|talk|podium|krev|kshow)$/.test(ph) ? ':' + isHost() : '');
-    strip.hidden = /^(lobby|podium|deal|kshow|krev)$/.test(ph) || (ph === 'draw' && !TV && innerHeight < 760) || !!g.noStrip; if (!strip.hidden) people(strip, inRound(), { done: ph === 'look' ? 'sn' : ph === 'vote' ? 'vd' : g.done ? (i) => g.done(X, i) : null, now: ph === 'word' || ph === 'draw' ? X.turn() : null }); else strip.innerHTML = '';
+    strip.hidden = /^(lobby|podium|deal|kshow|krev)$/.test(ph) || (ph === 'draw' && !TV && innerHeight < 760) || !!(g.noStrip && X.rd && g.noStrip(X)); if (!strip.hidden) people(strip, inRound(), { done: ph === 'look' ? 'sn' : ph === 'vote' ? 'vd' : g.done ? (i) => g.done(X, i) : null, now: ph === 'word' || ph === 'draw' ? X.turn() : null }); else strip.innerHTML = '';
     lvNews(); $('#watch').hidden = TV || !X.rd || X.me != null || /^(lobby|podium)$/.test(ph);
     if (k === key) { if (cur && cur.patch && curSc) cur.patch(curSc); return; }
     const was = key.split(':')[0]; key = k; if (ph === 'look' && was !== 'look') M.banner(`<span class="mb-k">الجولة ${ar(s.k)}</span><b>${esc(X.cat)}</b>`, { hold: 500 });

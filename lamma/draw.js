@@ -62,7 +62,7 @@
     const x0 = Math.max(0, Math.min(S - 1, fx | 0)), y0 = Math.max(0, Math.min(S - 1, fy | 0)), im = c.getImageData(0, 0, S, S), d = im.data, s = (y0 * S + x0) * 4, R = d[s], Gg = d[s + 1], B = d[s + 2], N = S * S;
     const F = [1, 3, 5].map((i) => parseInt(col.slice(i, i + 2), 16)); if (Math.abs(F[0] - R) + Math.abs(F[1] - Gg) + Math.abs(F[2] - B) < 6) return false;
     const df = new Uint16Array(N), b = new Uint8Array(N); for (let i = 0, j = 0; i < N; i++, j += 4) { const v = Math.abs(d[j] - R) + Math.abs(d[j + 1] - Gg) + Math.abs(d[j + 2] - B); df[i] = v; if (v > 90) b[i] = 1; }
-    let r = 6, w = null, st = y0 * S + x0; for (; r >= 0; r -= 2) { w = dilate(b, r); if (!w[st]) break; } if (r < 0) { r = 0; w = b; if (w[st]) return false; }
+    let r = 9, w = null, st = y0 * S + x0; for (; r >= 0; r -= 3) { w = dilate(b, r); if (!w[st]) break; } if (r < 0) { r = 0; w = b; if (w[st]) return false; }
     const m = new Uint8Array(N), q = new Int32Array(N); let h = 0, t = 0; q[t++] = st; m[st] = 1;
     while (h < t) { const i = q[h++], x = i % S; if (x > 0 && !m[i - 1] && !w[i - 1]) { m[i - 1] = 1; q[t++] = i - 1; } if (x < S - 1 && !m[i + 1] && !w[i + 1]) { m[i + 1] = 1; q[t++] = i + 1; } if (i >= S && !m[i - S] && !w[i - S]) { m[i - S] = 1; q[t++] = i - S; } if (i < N - S && !m[i + S] && !w[i + S]) { m[i + S] = 1; q[t++] = i + S; } }
     // نرجع للحدود الأصلية: r خطوة داخل المسموح، ثم بكسلين تحت حافة الخط الناعمة
@@ -98,7 +98,7 @@
     function undo() { if (!ops.length) return; const o = ops.pop(); redo.push(o); bytes -= encOp(o).length + 1; const s = snaps[snaps.length - 1]; if (s && s.n === ops.length) { snaps.pop(); clear(c); c.drawImage(s.m, 0, 0); } else render(c, (opts.under || []).concat(ops)); if (opts.onChange) opts.onChange(); }
     function again() { if (!redo.length) return; const o = redo.pop(); snap(); op(c, o); ops.push(o); bytes += encOp(o).length + 1; if (opts.onChange) opts.onChange(); }
     host.addEventListener('pointerdown', start); host.addEventListener('pointermove', move); host.addEventListener('pointerup', end); host.addEventListener('pointercancel', end); host.addEventListener('contextmenu', (e) => e.preventDefault()); ['touchstart', 'touchmove'].forEach((x) => host.addEventListener(x, (e) => e.preventDefault(), { passive: false }));
-    return { base, top, c, t, get ops() { return ops; }, get redo() { return redo.length; }, get busy() { return !!cur; }, finish: () => end(), undo, again, wipe: () => { if (ops.length) add({ t: 'x', c: '#FFFFFF', z: 8, o: 0, s: 0, y: 0, p: [] }); }, load: (l) => { ops = l; snaps = []; redo = []; bytes = enc(l).length; render(c, (opts.under || []).concat(ops)); }, under: (l) => { opts.under = l; render(c, l.concat(ops)); snaps = []; }, enc: () => enc(ops) };
+    return { base, top, c, t, get ops() { return ops; }, get redo() { return redo.length; }, get busy() { return !!cur; }, finish: () => end(), undo, again, wipe: () => { if (ops.length) add({ t: 'x', c: '#FFFFFF', z: 8, o: 0, s: 0, y: 0, p: [] }); }, load: (l) => { ops = l; snaps = []; redo = []; bytes = enc(l).length; render(c, (opts.under || []).concat(ops)); }, under: (l) => { opts.under = l; render(c, l.concat(ops)); snaps = []; }, enc: () => enc(ops), free: () => { snaps.forEach((z) => { z.m.width = 0; }); snaps = []; } };
   }
 
   // ---------- إعادة الرسم خطًا خطًا ----------
@@ -113,6 +113,9 @@
   }
   const image = (ops, size = S) => { const m = mk(); render(m.getContext('2d', { willReadFrequently: true }), ops); if (size === S) return m; const n = document.createElement('canvas'); n.width = n.height = size; n.getContext('2d').drawImage(m, 0, 0, size, size); return n; };
 
-  const D = { S, U, encPts, decPts, encOp, decOp, enc, dec, slim, render, op, clear, flood, pad, play, image, mk };
+  // مصغّرة: تُرسم على لوحة واحدة مشتركة ثم تُصغّر، حتى لا تمتلئ ذاكرة الجوال بلوحات كبيرة
+  let shared = null; const thumb = (cv, ops) => { shared = shared || mk(); render(shared.getContext('2d', { willReadFrequently: true }), ops); const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(shared, 0, 0, cv.width, cv.height); };
+
+  const D = { thumb, S, U, encPts, decPts, encOp, decOp, enc, dec, slim, render, op, clear, flood, pad, play, image, mk };
   if (typeof module !== 'undefined' && module.exports) module.exports = D; else root.LammaDraw = D;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -28,3 +28,4 @@
 body.tv .tg b{font-size:1.9rem;} body.tv .tg small{font-size:1.1rem;} body.tv .perch{width:260px;}
 [data-theme="hirba"] .dock::before{background:linear-gradient(transparent,#0F7A58 46%);} [data-theme="hirba"] .dock .muted,[data-theme="hirba"] .dock .btn.link,[data-theme="hirba"] .dock .err{color:#FFFDF4;} [data-theme="hirba"] .peek{background:#FFFDF4;}
 [data-theme="hirba"] #rn:not(:empty){background:#FFFDF4; padding:4px 18px; border-radius:12px 5px 14px 6px; box-shadow:0 3px 0 rgba(18,56,43,.2);} [data-theme="hirba"] .scene>.btn.link{color:#FFFDF4;}
+@media (min-width:700px){[data-theme="hirba"] .dock::before{background:none;}}

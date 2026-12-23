@@ -36,7 +36,16 @@
       s.cap('صوّتوا… وينزل الختم!'); s.set(`<div class="frame" style="width:250px"><svg viewBox="0 0 250 200"><g opacity=".18"><path d="${P1}" stroke="#E5533D"/><path d="${P2}" stroke="#F08A2C"/></g><path d="${P3}" stroke="#4F86E8"/></svg><span class="seal" id="sl" style="visibility:hidden">مزيّفة</span></div>`); await s.w(1000); const e = s.el('#sl'); e.style.visibility = 'visible'; e.animate([{ transform: 'rotate(-14deg) scale(2.4)', opacity: 0 }, { transform: 'rotate(-8deg) scale(1)', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.7,0,.84,0)' }); await s.w(250); s.shake(); s.snd('stamp'); s.sparks('#sl', '#C4231C'); await s.w(1500);
     }
   };
-//MORE
+  const cat = '<svg viewBox="0 0 120 120" style="display:block;width:100%"><path d="M18 78h84v18H18z" fill="#E5402E" stroke="#16130F" stroke-width="4"/><circle cx="38" cy="98" r="10" fill="#16130F"/><circle cx="84" cy="98" r="10" fill="#16130F"/><path d="M40 78V50l-6-16 14 8h16l14-8-6 16v28z" fill="#F28C28" stroke="#16130F" stroke-width="4" stroke-linejoin="round"/><path d="M50 58v2M64 58v2M52 68q6 5 12 0" stroke="#16130F" stroke-width="4" stroke-linecap="round" fill="none"/></svg>';
+  D.kamml = {
+    id: 'lamma-kamml', title: 'كمّلها', go: 'فهمنا، يلا نكمّلها!', sum: [['١', 'اكتب عبارة'], ['٢', 'ارسم وخمّن بالدور'], ['٣', 'اقلبوا الصفحات واضحكوا']],
+    async run(s) {
+      const page = (h, id) => `<div class="pgx" id="${id}" style="position:relative;width:190px;height:200px;display:grid;place-items:center;padding:10px">${h}</div>`, bub = (t, id) => `<div class="bub" style="width:160px;min-height:110px;padding:12px"><p id="${id}" style="font-size:21px">${t}</p></div>`;
+      s.cap('واحد يكتب عبارة غريبة'); s.set(page(bub('', 'tx'), 'p1')); await s.w(400); const t = 'قطة تسوق شاحنة'; for (let k = 1; k <= t.length; k++) { s.text('#tx', t.slice(0, k)); if (k % 3 === 1) s.snd('pencil', { vol: 0.35, rate: 1.2 }); await s.w(60); } await s.w(800);
+      s.cap('الثاني يرسمها… والثالث يخمّن'); s.set(`<div style="display:flex;gap:14px;align-items:center">${page(cat, 'p2')}</div>`); await s.w(1500); s.set(page(bub('ثعلب يغسل كنبة؟', 'g2'), 'p3')); s.snd('page'); await s.w(1500);
+      s.cap('وفي النهاية نقلبها صفحة صفحة!'); s.set(`<div style="position:relative;width:200px;height:210px">${page(bub('ثعلب يغسل كنبة؟', 'g3'), 'b1').replace('position:relative', 'position:absolute;inset:0')}${page(cat, 'b2').replace('position:relative', 'position:absolute;inset:0')}</div>`); await s.w(700); s.snd('page'); s.el('#b2').animate([{ transform: 'perspective(900px) rotateY(0)' }, { transform: 'perspective(900px) rotateY(104deg)', opacity: 0.4 }], { duration: 620, fill: 'forwards', easing: 'cubic-bezier(.5,0,.3,1)' }); await s.w(500); s.sparks('#g3', '#D60B6B'); await s.w(1500);
+    }
+  };
   window.LammaExplain = (id, open) => { if (D[id]) AtharExplain.scene(Object.assign({}, base, D[id], { quiet: TV || !open })); };
   window.LammaExplain(window.LammaApp ? LammaApp.game : 'barra', true);
 })();

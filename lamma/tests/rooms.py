@@ -5,7 +5,7 @@
 import asyncio, json, re, os, pathlib, random, sys, urllib.request
 from playwright.async_api import async_playwright
 D = pathlib.Path(__file__).resolve().parent.parent; SH = os.environ.get('SHOTS', '/tmp'); BASE = 'http://127.0.0.1:8123/lamma/?fbemu=127.0.0.1:9000'
-NAMES = ['محمد', 'خالد', 'سعد', 'نورة', 'فهد', 'سارة', 'عمر', 'ليان', 'بدر', 'هند']
+NAMES = ['محمد', 'خالد', 'سعد', 'نورة', 'فهد', 'سارة', 'عمر', 'ليان', 'بدر', 'هند', 'ريم', 'زياد']
 op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 def own(m, p, v=None):
     r = urllib.request.Request(f'http://127.0.0.1:9000/{p}.json?ns=athar-lamma', method=m, data=None if v is None else json.dumps(v).encode(), headers={'Authorization': 'Bearer owner'}); return json.loads(op.open(r).read())

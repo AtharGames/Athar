@@ -15,7 +15,7 @@
     card: (s) => (s.role === 'in' ? `<div><small>ارسموا</small><b>${esc(s.t)}</b><small>لمّح بخطك… ولا توضّحها له</small></div>` : `<div><small>الفئة: ${esc(s.cat)}</small><b>أنت المزيّف</b><small>كمّل على خطوطهم كأنك تعرف</small></div>`),
     cover, voteQ: 'مين الرسّام المزيّف؟', guessMine: 'فرصتك الأخيرة: وش كنا نرسم؟', guessOther: (F) => `${esc(F.n)} يحاول يعرف وش رسمتوا…`, wordLead: 'اللوحة كانت', gone: (n) => `${n} طلع… وكان هو المزيّف!`,
     line: { gok: (F, p) => `${esc(F.n)} عرفها وهو مزيّف! ${plus(p.g)}`, gno: () => pick(['لا… مو هذي اللوحة', 'أفا! الجواب غلط']), esc: (F, p) => `${esc(F.n)} مرّت لوحته ${plus(p.e)}` },
-    voteTop: () => '<div class="frame mini"><canvas id="vc" width="800" height="800"></canvas></div>', voteOn: (sc, X) => D.render($('#vc', sc).getContext('2d'), all(X)), reveal,
+    guessTop: true, voteTop: () => '<div class="frame mini"><canvas id="vc" width="800" height="800"></canvas></div>', voteOn: (sc, X) => D.render($('#vc', sc).getContext('2d'), all(X)), reveal,
     endTop: () => '<div class="frame mini sold"><canvas id="ec" width="800" height="800"></canvas><span class="seal">مزيّفة</span></div>', endOn: (sc, X) => D.render($('#ec', sc).getContext('2d'), all(X))
   };
   const Z = window.LammaCommon(T);
@@ -54,7 +54,7 @@
             this.pad = pad; offL = X.net.watch(`${X.code}/live/${X.r}`, (v) => { liveP = v; paint(); });
             const paint = () => { if (!pad) return; const t = pad.t; if (mode === 'me') return; t.clearRect(0, 0, D.S, D.S); if (liveP && liveP.t === X.qi && liveP.p && X.go != null) D.op(t, toOp(liveP.p, col[X.turn()])); }; this.paint = paint; this.patch(sc);
           },
-          up() { body.classList.remove('drawing'); if (offL) offL(); },
+          up() { body.classList.remove('drawing'); if (offL) offL(); if (pad) pad.free(); },
           patch(sc) {
             if (!pad) return; const st = X.strokes(), done = X.qi >= X.turns, t = X.turn(), mine = !done && t === me; $('#lap', sc).textContent = ar(Math.min(2, 1 + Math.floor(X.qi / X.n))) + ' من ' + ar(2);
             if (st.length !== shown) { if (shown >= 0) snd('pencil', { vol: 0.4 }); shown = st.length; pad.load([]); pad.under(all(X)); }

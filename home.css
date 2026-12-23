@@ -401,6 +401,10 @@ a.game-card:is(:hover,.seen) .art-barbarossa img{transform:scale(1.07) rotate(-1
 .art-lamma .f1{fill:#F0562B;} .art-lamma .f2{fill:#FFE08A;} .art-lamma .lg{stroke:#8A5430; stroke-width:4; stroke-linecap:round;} .art-lamma .lf{transform-origin:100px 60px; transform:scaleX(.62) skewY(4deg);}
 a.game-card:is(:hover,.seen) .art-lamma .lf{animation:lammaDoor 2.4s cubic-bezier(.7,0,.2,1) infinite;}
 @keyframes lammaDoor{0%,40%{transform:scaleX(.62) skewY(4deg);} 52%,86%{transform:none;}}
+.art-hirba{background:linear-gradient(#FFF3D2,#FFE3A3);} .art-shakh{background:linear-gradient(#F6F1E7,#E7DDCB);} .art-kamml{background:radial-gradient(circle,#BFE8F7 34%,transparent 36%) 0 0/14px 14px,#FFF6DC;}
+.art-hirba svg,.art-shakh svg,.art-kamml svg{width:100%; height:100%;} .art-hirba .k{stroke:#2FA56A;} .art-hirba .k2{fill:#2FA56A;} .art-shakh .fr{transform-origin:80px 2px;} .art-shakh .s1,.art-shakh .s2{stroke-dasharray:150;}
+a.game-card:is(:hover,.seen) .art-hirba .k{animation:chamS 5s infinite;} a.game-card:is(:hover,.seen) .art-hirba .k2{animation:chamF 5s infinite;} a.game-card:is(:hover,.seen) .art-shakh .s1,a.game-card:is(:hover,.seen) .art-shakh .s2{animation:shDraw 3s ease-out infinite;} a.game-card:is(:hover,.seen) .art-shakh .st{animation:shSeal 3s ease-in infinite; transform-origin:116px 67px;} a.game-card:is(:hover,.seen) .art-kamml .pp{animation:kmFeed 3s cubic-bezier(.3,0,.2,1) infinite;}
+@keyframes chamS{0%,100%{stroke:#2FA56A;} 33%{stroke:#F2A52A;} 66%{stroke:#E4502E;}} @keyframes chamF{0%,100%{fill:#2FA56A;} 33%{fill:#F2A52A;} 66%{fill:#E4502E;}} @keyframes shDraw{0%{stroke-dashoffset:150;} 45%,100%{stroke-dashoffset:0;}} @keyframes shSeal{0%,50%{opacity:0; transform:scale(2);} 58%,100%{opacity:1; transform:none;}} @keyframes kmFeed{0%{transform:translateY(-44px);} 50%,100%{transform:none;}}
 .art-habka{background:radial-gradient(120% 90% at 50% 0%,#3A2360,#1B1030);}
 .art-habka svg{width:100%; height:100%;}
 .art-habka .t1{fill:none; stroke:#F5B83D; stroke-width:3.5; stroke-linecap:round;}

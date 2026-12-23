@@ -73,7 +73,77 @@ async def sdrop(b):
         if f == 1: await g.close(); continue
         order, _ = await draws(g, 4, checks=False, stop=2); q = g.pg[2]; u = q.url; await q.goto('about:blank'); await g.pg[0].wait_for_timeout(1500); await q.goto(u); await q.wait_for_selector('#pad', timeout=15000); await q.wait_for_timeout(1500); assert await q.evaluate(INK, '#pad .pb') > 20, 'اللوحة ما رجعت له'
         k = g.pg[1]; await k.click('.brand'); await k.click('#modalYes'); live = [x for x in g.pg if x is not k]; i0 = nd(g, 'qs')['i']; await draws(g, 4, checks=False, live=live); await g.until('vote', 60); assert 'safe' in json.dumps(nd(g, 'lv')); assert await g.pg[0].locator('.votes .opt').count() == 2; await g.vote(lambda i: f if i != f else [j for j in (0, 2, 3) if j != f][0], live); await g.until('guess', 60); await g.close(); return 'رجع المنقطع ولوحته كاملة، واللي طلع تخطّاه الدور وانشال من التصويت'
-T = {'smin': lambda b: shakh(b, 3, 'smin'), 'smax': lambda b: shakh(b, 8, 'smax'), 'sdrop': sdrop, 'hmin': lambda b: hirba(b, 3, 'hmin'), 'hmax': lambda b: hirba(b, 8, 'hmax'), 'hslow': hslow}
+async def kturn(g, live, k, lazy=()):
+    """خطوة كاملة: الكل يكتب أو يرسم أو يخمّن"""
+    for q in live:
+        if q.i in lazy: continue
+        if k % 2:
+            await q.wait_for_selector('#pad', timeout=20000)
+            for _ in range(40):
+                t = await q.inner_text('#kp')
+                if t != '…': break
+                await q.wait_for_timeout(100)
+            assert t == g.last[int(own('GET', f'lamma/{g.code}/pub/rd/{g.r}/h/{k}/{q.uid}'))], ('وصلته عبارة غلط', q.i, t); await stroke(q, (.2, .3 + .04 * q.i), (.8, .3), .05); await q.mouse.up(); await q.click('#ok')
+        else:
+            await q.wait_for_selector('#kt', timeout=20000); c = int(own('GET', f'lamma/{g.code}/pub/rd/{g.r}/h/{k}/{q.uid}')); v = f'{"عبارة" if k == 0 else "تخمين"} {NAMES[q.i]} {q.i} في {k}'
+            if k: await q.wait_for_selector('#gp canvas, #gp .cut', timeout=8000)
+            await q.fill('#kt', v); await q.click('#kf .main'); g.last[c] = v
+async def kshow(g, h, others, tag, snap=True):
+    await h.wait_for_selector('#go', timeout=60000)
+    # قبل العرض: لا يقدر لاعب يقرأ سلسلة، والمشرف يحذف لوحة
+    o = others[0]; r = await o.evaluate("async([c,r])=>{let n=0;for(let i=0;i<4;i++)try{await LammaApp.net.get(c+'/sec/'+r+'/k/'+i);n++}catch(e){}return n}", [g.code, g.r]); assert r == 0, 'لاعب قرأ القصص قبل العرض'
+    await h.click('#rb'); await h.wait_for_selector('.rvs .kick'); await h.wait_for_timeout(1200); gone = await h.locator('.rvs').nth(0).locator('.mini').nth(0).inner_text(); await h.locator('.rvs').nth(0).locator('.kick').nth(0).click(); await h.wait_for_timeout(500); await h.click('#go'); pages = 0; rd = own('GET', f'lamma/{g.code}/pub/rd/{g.r}')
+    for c in range(rd['n']):
+        for k in range(-1, rd['L']):
+            await h.wait_for_selector('#nx:not([disabled])', timeout=15000)
+            for _ in range(60):
+                a = own('GET', f'lamma/{g.code}/pub/ka/{g.r}')
+                if a == {'c': c, 'k': k}: break
+                await asyncio.sleep(.05)
+            assert a == {'c': c, 'k': k}, (a, c, k); await o.wait_for_function('([c,k])=>{const a=LammaApp.X.node("ka");return a&&a.c===c&&a.k===k}', arg=[c, k]); pages += 1
+            if c == 0 and k == 0: await o.wait_for_timeout(500); t = await o.inner_text('#bk'); assert gone.strip() not in t and 'ناقصة' in t, 'المحذوف ظهر'
+            if snap and c == 1 and k in (0, 1, 2): await o.wait_for_timeout(1300); await o.screenshot(path=f'{SH}/g_{tag}_show{k}.png')
+            await h.wait_for_timeout(120); await h.click('#nx')
+    await g.until('kvote'); return pages
+async def kvote(g, live):
+    for q in live: await q.wait_for_selector('.acc >> nth=3', timeout=20000); await q.wait_for_timeout(300); await q.locator('[data-m]:not([disabled])').first.click(); await q.locator('[data-a]').nth(1).click(); await q.click('#ok')
+    await g.until('end'); return res(g, g.r)
+async def kamml(b, n, tag):
+    g = Game(b, tag, 'kamml'); g.r = '1'; g.last = {}; await g.start(n, kd=90, kg=60); rd = nd(g, 'rd'); L = rd['L']; assert L == min(n, 8); H = [rd['h'][k] if isinstance(rd['h'], list) else rd['h'][str(k)] for k in range(L)]
+    for u in H[0]: assert len({H[k][u] for k in range(L)}) == L, 'لاعب رجع لسلسلة مرّ بها'
+    for k in range(L): await g.until('kw|kd|kg'); await kturn(g, g.pg, k)
+    pages = await kshow(g, g.pg[0], g.pg[1:], tag); x = await kvote(g, g.pg); assert x['x'] == 'km' and sum(x['d'].values()) >= 5, x; await g.pg[1].wait_for_timeout(2500); await shot(g, 1, 'end'); size = max(len(json.dumps(v)) for v in [own('GET', f'lamma/{g.code}/sec/1/k')])
+    await g.close(); return f'{n} لاعبًا، {n} سلاسل × {L} خطوات، {pages} صفحة انقلبت، ومحتوى الجولة كله {size // 1024} ك.ب'
+async def kgone(b):
+    """لاعب يطلع، ولاعب ما يسوي شي، والمشرف ينقطع وقت الرسم: السلاسل تكمل"""
+    g = Game(b, 'kgone', 'kamml'); g.r = '1'; g.last = {}; await g.start(5, kd=30, kg=15); await kturn(g, g.pg, 0); await g.until('kd'); k = g.pg[3]; await k.wait_for_selector('#pad'); await k.click('.brand'); await k.click('#modalYes'); h = g.pg[0]; await h.context.close(); live = [q for q in g.pg if q is not k and q is not h]; g.pg = live
+    for s in range(1, 5):
+        for _ in range(400):
+            if g.st().get('i') == str(s) or g.st()['ph'] == 'krev': break
+            await asyncio.sleep(.2)
+        for q in live:
+            if q.i == 4: continue  # الساكت
+            if s % 2: await q.wait_for_selector('#pad'); await q.wait_for_timeout(500); await stroke(q, (.2, .3), (.7, .6)); await q.mouse.up(); await q.click('#ok')
+            else: await q.wait_for_selector('#kt'); await q.fill('#kt', 'تخمين عادي'); await q.click('#kf .main')
+    await g.until('krev', 60); nh = own('GET', f'lamma/{g.code}/pub/host'); hq = [q for q in live if q.uid == nh][0]; await hq.wait_for_selector('#go'); d = own('GET', f'lamma/{g.code}/sec/1/k'); d = d if isinstance(d, list) else list(d.values()); assert all(len([1 for z in (c if isinstance(c, list) else c.values()) if z]) == 5 for c in d), 'سلسلة ناقصة'; await hq.click('#go'); await hq.wait_for_selector('#nx'); await g.close(); return 'خرج لاعب وانقطع المشرف وسكت ثالث: كل السلاسل اكتملت ٥ خطوات والعرض بدأ مع مشرف جديد'
+async def night(b):
+    """ليلة كاملة برمز واحد: الألعاب الأربع بالتتابع، والترتيب يتراكم، والكلمة لا تتكرر"""
+    g = Game(b, 'night', 'barra'); await g.start(4, R=3, kr=1, td=15, cats='an', lv='1', kd=90, kg=60); tot = {}; seen = []
+    async def fin(r):
+        x = res(g, r); [tot.__setitem__(u, tot.get(u, 0) + v) for u, v in x['d'].items()]; seen.append((x['cat'], x['w'])); 
+        if await g.pg[0].locator('#eb').count(): await g.go('#eb')
+        else: await g.go('#nb')
+        await g.until('podium'); await g.go('#bk'); await g.until('lobby'); await g.pg[0].wait_for_timeout(600)
+    async def switch(k):
+        await g.pg[0].click(f'.gm[data-g="{k}"]'); await g.pg[2].wait_for_function('(k)=>document.documentElement.dataset.theme===k', arg=k); await g.go('#stB')
+    f = lambda r: [i for i, w in r.items() if w is None][0]; r = await g.look(); await g.ask(); await g.go('#vb'); a = f(r); await g.vote(lambda i: a if i != a else (a + 1) % 4); await g.until('guess', 60); await g.pg[a].wait_for_selector('#six .opt:not([disabled])'); await g.pg[a].locator('#six .opt').first.click(); await g.until('end'); await fin('1')
+    await switch('hirba'); r = await g.look(); await words(g); await g.go('#vb'); await g.vote(lambda i: (i + 1) % 4); await g.until('end', 60); await fin('2')
+    await switch('shakh'); r = await g.look(); await draws(g, 4, checks=False); await g.vote(lambda i: (i + 1) % 4); await g.until('end', 60); await fin('3')
+    await switch('kamml'); g.r = '4'; g.last = {}
+    for k in range(4): await g.until('kw|kd|kg'); await kturn(g, g.pg, k)
+    await kshow(g, g.pg[0], g.pg[1:], 'night', False); await kvote(g, g.pg); await fin('4'); assert len(set(seen[:3])) == 3, 'كلمة تكررت'
+    t = await g.pg[1].evaluate('Object.fromEntries(LammaApp.X.ranking().map(p=>[p.id,p.s]))'); assert t == tot, (t, tot); await shot(g, 1, 'lobby'); await g.close(); return f'أربع ألعاب برمز واحد، والمجموع متطابق على الجوالات: {sorted(tot.values(), reverse=True)}'
+T = {'kmin': lambda b: kamml(b, 4, 'kmin'), 'kmax': lambda b: kamml(b, 12, 'kmax'), 'kgone': kgone, 'night': night, 'smin': lambda b: shakh(b, 3, 'smin'), 'smax': lambda b: shakh(b, 8, 'smax'), 'sdrop': sdrop, 'hmin': lambda b: hirba(b, 3, 'hmin'), 'hmax': lambda b: hirba(b, 8, 'hmax'), 'hslow': hslow}
 async def main():
     bad = 0
     async with async_playwright() as p:
