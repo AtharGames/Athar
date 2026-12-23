@@ -9,7 +9,7 @@ window.Finale = (() => {
   const NAME = { 1: 'المركز الأول', 2: 'المركز الثاني', 3: 'المركز الثالث' }, COL = { 1: '#F7C94B', 2: '#C7DAE6', 3: '#E39A5B' }, TOP = { 1: 3.2, 2: 2.25, 3: 1.4 };
   const LINE = { 3: ['دخل المنصة بكل ثقة!', 'برونزية تستاهلها!', 'حجز مكانه على المنصة!'], 2: ['كانت بينه وبين الأول شعرة!', 'فضّية، وكان قريب!', 'خوّف الأول لآخر لحظة!'] };
   const pts = (n) => (n === 1 ? 'نقطة' : n === 2 ? 'نقطتان' : `${n} ${n > 2 && n < 11 ? 'نقاط' : 'نقطة'}`);
-  const INTRO = 1.9, STEP = 3.3, HOLD = 3.4, AFTER = 3.4, LAND = .95;
+  const INTRO = 2.75, STEP = 3.3, HOLD = 3.6, AFTER = 3.6, LAND = .95;
 
   /* الخطة: من يصعد ومتى وأين */
   function plan(list, seed) {
@@ -29,10 +29,12 @@ window.Finale = (() => {
     const fx = (cls, html, ms, vars = '') => { const e = document.createElement('div'); e.className = 'fx ' + cls; e.style.cssText = vars; e.innerHTML = html; fxB.append(e); if (ms) setTimeout(() => e.remove(), ms); return e; };
     const cues = [], cue = (t, f) => cues.push({ t, f }), snd = (t, ...a) => cue(t, () => Snd.play(...a));
     const wipe = (c) => { fx('wipe', '<i></i><i></i><i></i><i></i><i></i>', 900, `--c:${c}`); Snd.play('slide', .8, 1.2); };
-    const band = (txt, c, cls, ms) => fx('band ' + cls, `<p>${`<span>${txt}</span><em></em>`.repeat(9)}</p>`, ms, `--c:${c}`);
+    const band = (txt, c, cls, ms, more = '') => fx('band ' + cls, `<p>${`<span>${txt}</span><em></em>`.repeat(9)}</p>`, ms, `--c:${c};${more}`);
 
-    /* النص والصوت */
-    cue(.12, () => { band('منصة التتويج', '#F7C94B', 'a', 1750); band('خبصة', '#E8593F', 'b', 1750); fx('title', '<b>التتويج</b>', 1700); Snd.play('tape', 1); }); snd(.42, 'stamp', 1); snd(1.1, 'page', .7);
+    /* النص والصوت. المذيع يعلن المركز، والاسم يظهر على الشاشة */
+    const many = P.win.length > 1, talk = (t, n) => cue(t, () => Snd.say(n)); if (Snd.voices) Snd.voices(['podium', 'third', 'second', many ? 'firsts' : 'first', many ? 'bravos' : 'bravo']);
+    talk(.3, 'podium'); P.g.filter((g) => g.k > 1).forEach((g) => talk(g.t - .12, g.k === 3 ? 'third' : 'second')); talk(P.F.sus + .12, many ? 'firsts' : 'first'); talk(P.F.t + 1.15, many ? 'bravos' : 'bravo');
+    cue(.12, () => { band('منصة التتويج', '#F7C94B', 'a', 2500, '--o:2.1s'); band('خبصة', '#E8593F', 'b', 2500, '--o:2.1s'); fx('title', '<b>التتويج</b>', 2450); Snd.play('tape', 1); }); snd(.42, 'stamp', 1); snd(1.1, 'page', .7);
     P.g.filter((g) => g.k > 1).forEach((g) => { const c = COL[g.k], T = g.t; cue(T - .28, () => wipe(c)); cue(T + .1, () => { band(NAME[g.k], c, 'a slim', 2700); fx('num', `<b>${g.k}</b>`, 1250, `--c:${c}`); }); snd(T + .15, 'thud', .8, .8);
       for (let i = 0; i < 5; i++) snd(T + .35 + i * .12, i % 2 ? 'tap2' : 'tap1', .5 + i * .08, 1 + i * .06);
       cue(T + LAND + .25, () => { Snd.play('thud', 1, 1.1); Snd.play('stamp', .8); Snd.play('win', .3, 1.18); fx('pcard', `<small>${NAME[g.k]}</small><b>${g.l.map((p) => esc(p.n)).join(' و')}</b><i>${pts(g.l[0].pts)}</i><p>${g.line}</p>`, 1950, `--c:${c};--f:${Math.min(1, 11 / g.l.map((p) => p.n).join(' و').length)}`); }); });
@@ -43,7 +45,7 @@ window.Finale = (() => {
       snd(G + 1.2, 'cloth', .8); snd(G + 1.55, 'cup', 1, .8); }
 
     const finish = () => { if (ended || !live) return; ended = true; fxB.innerHTML = ''; host.classList.add('done'); if (o.done) o.done(); };
-    const skip = () => { wait = 0; base = performance.now() - P.END * 1000; cues.length = 0; finish(); };
+    const skip = () => { wait = 0; base = performance.now() - P.END * 1000; cues.length = 0; Snd.hush(); finish(); };
     if (still || o.u > P.END - .5) skip();
     let last = now(); const beat = () => { if (!live) return; const u = now(); for (let i = 0; i < cues.length; i++) { const c = cues[i]; if (u >= c.t) { cues.splice(i--, 1); if (u - c.t < .7) c.f(); } } last = u; if (u >= P.END) finish(); }; const iv = setInterval(beat, 25); beat();
 
@@ -93,7 +95,7 @@ window.Finale = (() => {
         const c = camera(u); S.look(c.slice(0, 3), c.slice(3)); if (o.wide) S.cam.setViewOffset(w, h, w * .17 * pan, 0, w, h); 
       });
     }
-    return { skip, get plan() { return P; }, get S() { return S; }, stop() { live = false; clearInterval(iv); if (S) S.stop(); S = null; } };
+    return { skip, get plan() { return P; }, get S() { return S; }, stop() { live = false; clearInterval(iv); Snd.hush(); if (S) S.stop(); S = null; } };
   }
   return { play, plan, pts };
 })();

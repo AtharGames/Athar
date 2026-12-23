@@ -308,7 +308,7 @@
     last() {
       const d = A.s.duel, w = d && Object.keys(d.need), up = {}; Object.keys(A.s.sc).forEach((i) => { up[i] = A.was && A.was[i] !== undefined ? A.s.sc[i] - A.was[i] : 0; }); const any = Object.values(up).some((x) => x > 0);
       paint('last', `${bar()}<h1>لمّينا الشمل!</h1><p class="c" style="font-size:19px">${d ? (d.need[w[0]] === d.need[w[1]] ? 'متساويين. اللي يفوز بمحاولة يكسب اللعبة' : `${nm(w.find((i) => d.need[i] === 1))} يكفيه فوز واحد، و${nm(w.find((i) => d.need[i] === 2))} يحتاج فوزين`) : `${any ? 'دفعة بسيطة للمتأخرين. ' : ''}الأخيرة نقاطها مضاعفة: 10 ثم 6 ثم 4`}</p><div class="rank" style="--n:${order(A.s.sc).length}">${rows(A.s.sc, up)}</div>`);
-      Snd.play('tape'); later(500, () => Snd.play('snip'));
+      Snd.play('tape'); later(500, () => Snd.play('snip')); Snd.voices(['podium', 'third', 'second', 'first', 'bravo', 'firsts', 'bravos']);
     },
     wait() {
       paint('home', `${bar()}<h1>باقي لحالك؟</h1><p class="c">نكمل أول ما يرجع لاعب. الرمز:</p><div class="card"><div class="code" style="justify-content:center">${[...toAr(A.k)].map((c) => `<b>${c}</b>`).join('')}</div></div>${A.s.sc ? `<div class="rank" style="--n:${order(A.s.sc).length}">${rows(A.s.sc)}</div>` : ''}${A.tv ? '' : '<button class="btn push" id="fin">خلاص، علّن الفائز</button>'}`);
