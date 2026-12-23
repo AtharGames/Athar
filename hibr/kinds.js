@@ -18,7 +18,7 @@ window.HibrKinds = (() => {
     haramain: 'الحرمين', shiarat_sa: 'شعارات سعودية', matam: 'مطاعم السعودية', supermarket: 'سوبرماركت', hala: 'حلا وقهوة', majd: 'قناة المجد',
     nahw: 'نحو وإعراب', shir: 'عالم الشعر', man: 'سيرة ذاتية', tech: 'تكنولوجيا', apps: 'تطبيقات', logos: 'شعارات عالمية', otoor_ar: 'عطور عربية', otoor_w: 'عطور عالمية', cars: 'سيارات', tarteeb: 'ترتيب',
     awasem: 'عواصم', flags: 'أعلام', flagcolor: 'لون العلم', maps: 'خرائط',
-    mathal: 'لغز ومثل', rakkez: 'ركّز شوي', rebus: 'خمّن الصورة', sound: 'خمّن الصوت', zoom: 'زووم', rev: 'كلمات معكوسة',
+    mathal: 'لغز ومثل', rakkez: 'ركّز شوي', tahaddi: 'تحدي الصور', rebus: 'خمّن الصورة', sound: 'خمّن الصوت', zoom: 'زووم', rev: 'كلمات معكوسة',
     letters: 'حروف', word: 'ولا كلمة', wordg: 'ولا كلمة عامة'
   };
   const OK = (id) => id === 'rakkez' || !!D.n[id];
@@ -59,7 +59,7 @@ window.HibrKinds = (() => {
     let from = free.filter((i) => !(S[key] || []).includes(i)); if (!from.length) { S[key] = []; from = free; }
     const i = pick(from), x = L[i]; (S[key] = S[key] || []).push(i); used.push(`${id}:${l}:${i}`);
     try { localStorage.setItem(KS, JSON.stringify(S)); } catch { /* تجاهل */ }
-    const q = { q: x.q || '', t: x.t || '', m: x.m || '', r: x.r || '', y: x.y || '', oy: !!x.oy, l: x.l || '', cite: x.c || '', a: x.o[0], o: null, k: -1 };
+    const q = { q: x.q || '', t: x.t || '', m: x.m || '', r: x.r || '', y: x.y || '', oy: !!x.oy, ph: !!x.ph, h: x.h || '', l: x.l || '', cite: x.c || '', a: x.o[0], o: null, k: -1 };
     if (q.t === 'act') q.q = 'مثّلوها بلا كلام ولا صوت، وفريقكم يخمّن';
     else if (q.t === 'seq') { let p; do p = shuffle([0, 1, 2, 3]); while (p.every((v, k) => v === k)); q.p = p; q.it = x.o; q.a = x.o.join('، ثم '); }
     else if (q.t !== 'let') { q.o = shuffle(x.o); q.k = q.o.indexOf(x.o[0]); }
@@ -95,6 +95,10 @@ window.HibrKinds = (() => {
     if (q.t === 'img') return `<figure class="q-media">${IMG(`media/${open && q.r ? q.r : q.m}.webp`)}</figure>`;
     if (q.t === 'zoom') return `<figure class="q-media ${open ? '' : 'zm'}">${IMG(`media/zoom/${q.m}${open ? '' : '-z'}.webp`)}</figure>`;
     if (q.t === 'rebus') return `<div class="q-rebus">${q.m.split('+').map((x) => `<span>${IMG(`../assets/art/${x}.webp`)}</span>`).join('<b aria-hidden="true">+</b>')}</div>`;
+    if (q.t === 'mix') {   // تحدي الصور: صور وحروف بينها «+»، وعند الجواب يظهر نطق كل قطعة
+      const w = q.a.split(' ').length, n = w > 1 ? (w === 2 ? 'كلمتين' : w > 10 ? `${ar(w)} كلمة` : `${ar(w)} كلمات`) : `${ar(q.a.length)} حروف`;
+      return `<div class="q-mix n${q.m.length}">${q.m.map((z, i) => `${i && !q.ph ? '<b class="pl" aria-hidden="true">+</b>' : ''}<span class="${z[0] ? 'im' : 'lt'}" style="--i:${i};--n:${Math.max(1, z[1].replace('ـ', '').length)}">${z[0] ? IMG(`${z[0]}.webp`) : `<b>${esc(z[1])}</b>`}${open ? `<small>${esc(z[0] ? z[1] : z[2] || '')}</small>` : ''}</span>`).join('')}</div>${open ? '' : `<p class="mix-h"><span>${esc(q.h)}</span><span>${n}</span></p>`}`;
+    }
     if (q.t === 'let') return `<div class="q-let">${esc(q.l === 'ه' ? 'هـ' : q.l === 'ا' ? 'أ' : q.l)}</div>`;
     if (['snd', 'rev', 'qari'].includes(q.t)) return `<div class="q-aud">${playBtn('play', on() ? (C.heard ? 'اسمعوها مرة ثانية' : 'شغّل الصوت') : 'الصوت مكتوم… شغّله واسمعوا')}${open && q.t === 'rev' ? playBtn('fwd', 'اسمعوها صح') : ''}</div>`;
     if (q.t === 'scene') {

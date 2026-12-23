@@ -1,6 +1,7 @@
 /* يبني ملفات فئات «حِبْر» الخاصة من hibr/tools/src إلى hibr/cats
    node hibr/tools/build.js        (يحتاج: npm i quran-json flag-icons في أي مجلد، ومساره في NM)
    text.txt: المستوى|السؤال|الصحيح|خطأ|خطأ|خطأ|المصدر (كل سؤال طُوبق نصه مع مصدره)
+   tahaddi.txt: ألغاز «تحدي الصور»، ورسومها من tools/tahaddi_art.py
    logos.json و pics.json من tools/logos.py و tools/pics.py ، و gharib.* من «السراج في بيان غريب القرآن» */
 const fs = require('fs'), path = require('path');
 const S = path.join(__dirname, 'src'), H = path.join(__dirname, '..'), NM = process.env.NM || '/home/claude/src/node_modules';
@@ -25,6 +26,17 @@ for (const x of JSON.parse(fs.readFileSync(path.join(S, 'logos.json'), 'utf8')))
 for (const x of JSON.parse(fs.readFileSync(path.join(S, 'pics.json'), 'utf8'))) add(x.cat, x.lv, { t: 'img', q: x.q, m: x.m, o: x.o });
 for (const l of lines('rebus.txt')) { const p = l.split('|'); add('rebus', p[0], { t: 'rebus', q: 'اجمعوا الصورتين… وش الكلمة؟', m: p[1], o: p.slice(2, 6) }); }
 for (const l of lines('sound.txt')) { const p = l.split('|'); add('sound', p[0], { t: 'snd', q: 'وش هذا الصوت؟', m: p[1], o: p.slice(2, 6) }); }
+// ---------- تحدي الصور: القطع تُنطق فتصير الجواب، ونطقها يُطابق مع الجواب حرفًا حرفًا ----------
+{ const MD = path.join(H, 'media'), AD = path.join(H, '../assets/art'), sq = (t) => t.replace(/[\u064B-\u0652\u0640\s!؟]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ت').replace(/ى/g, 'ي').replace(/[ءئؤ]/g, '');
+  const LOOSE = new Set(['شباب وأثر', 'برمائي', 'درج كهربائي', 'مؤذن', 'عريكة', 'الكاميرون', 'شاورما', 'صلاح الدين', 'دولفين', 'سلطعون', 'شوكولاتة', 'سلاطين', 'الدار البيضاء', 'خميس مشيط', 'حفر الباطن', 'شاحن متنقل', 'جمل', 'البحرين', 'المدينة المنورة', 'قمر صناعي', 'البحر الأحمر', 'سمك القرش', 'البحر الميت', 'الربع الخالي', 'رأس المال', 'رأس الخيمة', 'مهد الذهب', 'جبل الفيل', 'جبل النور', 'لسان العصفور', 'كرسي متحرك', 'أم أربعة وأربعين', 'قطرة', 'ورق عنب']);   // فيها «ال» أو نطق قريب
+  for (const l of lines('tahaddi.txt')) {
+    const p = l.split('|'), ph = p[6].includes(' ~ '), m = p[6].split(/ [+~] /).map((z) => {
+      const [, a, b] = z.match(/^(?:([^«]+?)=)?(.+)$/), tx = b.match(/^«(.+)»$/); if (tx) return ['', tx[1], a || ''];
+      const f = b.startsWith('f:') ? ['media/flags/' + b.slice(2), MD + '/flags/' + b.slice(2)] : fs.existsSync(`${MD}/tah/${b}.webp`) ? ['media/tah/' + b, `${MD}/tah/${b}`] : ['../assets/art/' + b, `${AD}/${b}`];
+      if (!a || !fs.existsSync(f[1] + '.webp')) throw Error('صورة ناقصة: ' + z); return [f[0], a]; });
+    const say = sq(m.map((z) => (z[0] ? z[1] : z[2] || z[1])).join('')), word = sq(p[1]); if (!ph && say !== word && !LOOSE.has(p[1])) console.log('تركيب لا يطابق', p[1], say, word);
+    add('tahaddi', p[0], { t: 'mix', q: ph ? 'وش الجملة اللي تقولها الصور؟' : m.length > 1 ? 'ركّبوا الصور… وش يطلع لكم؟' : 'وش تقول الصورة؟', m, ph: ph ? 1 : undefined, h: p[5], o: p.slice(1, 5) });
+  } }
 lines('rev.txt').forEach((l, i) => { const p = l.split('|'); add('rev', p[0], { t: 'rev', q: 'الكلمة مقلوبة… وش أصلها؟', m: 'r' + String(i).padStart(2, '0'), o: [p[1], ...p.slice(3, 6)] }); });
 if (fs.existsSync(path.join(S, 'zoom.txt'))) for (const l of lines('zoom.txt')) { const p = l.split('|'); add('zoom', p[0], { t: 'zoom', q: 'قرّبنا الصورة كثير… وش هذا؟', m: p[1], o: p.slice(2, 6) }); }
 const FIX = { 'الإنفطار': 'الانفطار', 'الإنشقاق': 'الانشقاق', 'النبإ': 'النبأ', 'الانسان': 'الإنسان' }; Q.forEach((s) => { s.name = FIX[s.name] || s.name; });
