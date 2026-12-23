@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>صدى | أثَر للألعاب</title>
-<meta name="description" content="فريقان يخمّنان أكثر ما قاله الناس: نادوا بالجواب، والجبل يرد. من أثَر للألعاب.">
-<!-- قيد البناء بأسئلة تجريبية: لا تُفهرس ولا تُدرج في الرئيسية حتى تكتمل إجابات الناس -->
+<meta name="description" content="فريقان يخمّنان أشهر الأجوبة: نادوا بالجواب، والجبل يرد. من أثَر للألعاب.">
+<!-- قيد البناء: لا تُفهرس ولا تُدرج في الرئيسية قبل موافقة محمد -->
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#2A1633">
 <!-- الثيم المحفوظ قبل الرسم (ghorub ثيم اللعبة الافتراضي) -->
@@ -62,11 +62,6 @@
 
       <button class="btn btn-gold" id="resumeBtn" hidden>كمّل اللعبة اللي وقفنا عندها</button>
 
-      <div class="card trial" role="note">
-        <span class="tag">تجريبي</span>
-        <p>الأسئلة الحالية للتجربة فقط، وأرقامها ليست نتائج استبيان. الأسئلة الحقيقية تنزل بعد ما نجمع إجابات الناس.</p>
-      </div>
-
       <div class="card">
         <div class="card-head"><h2>مين بيلعب؟</h2><span class="muted" id="totalP"></span></div>
         <div class="sides" id="sides"></div>
@@ -100,7 +95,7 @@
   <section class="screen" id="screen-game">
     <div class="game">
       <div class="lintel" id="lintel">
-        <div class="l-top"><span class="rnd" id="rnd"></span><span class="tag" id="demoTag">تجريبي</span><span class="asked" id="asked"></span><span class="bank" id="bank" aria-live="off"></span></div>
+        <div class="l-top"><span class="rnd" id="rnd"></span><span class="asked" id="asked"></span><span class="bank" id="bank" aria-live="off"></span></div>
         <h2 class="q" id="q"></h2>
       </div>
       <div class="team" data-t="0" id="team0"></div>
@@ -145,7 +140,8 @@
 <script src="sound.js" defer></script>
 <script src="core.js" defer></script>
 <script src="match.js" defer></script>
-<script src="demo.js" defer></script>
+<script src="questions.js" defer></script>
+<script src="answers.js" defer></script>
 <script src="app.js" defer></script>
 <script src="../assets/athar-stay.js" defer></script>
 <script src="../assets/athar-explain.js" defer></script>

@@ -1,5 +1,5 @@
 /* اختبار القواعد والمطابقة: node sada/tests/core.test.js */
-const C = require('../core.js'), M = require('../match.js'), D = require('../demo.js'), A = require('assert');
+const C = require('../core.js'), M = require('../match.js'), D = require('./demo.js'), A = require('assert');
 const Q = (id) => D.find((q) => q.id === id), P = (n, x) => Array.from({ length: n }, (_, i) => x + (i + 1));
 const mk = (o = {}) => C.game(C.create({ teams: [{ name: 'أ', players: P(o.a || 3, 'أ') }, { name: 'ب', players: P(o.b || 2, 'ب') }], rare: o.rare, deal: { rounds: ['d-days', 'd-summer', 'd-bored', 'd-cut'], tie: 'd-tense', spare: ['d-ice', 'd-car', 'd-phone'] } }));
 const q = (g) => Q(g.s.qs[g.s.round]), go = (g, ...a) => { let e; for (const x of a) e = g.do(typeof x === 'number' ? { type: 'answer', rank: x } : x, q(g)); return e; };
@@ -27,6 +27,7 @@ T('التراجع يرجع خطوة بخطوة حتى البداية', () => { c
 T('تعديل النقاط لا ينزل تحت الصفر', () => { const g = mk(); g.do({ type: 'adjust', d: [-50, 30] }); A.deepEqual(g.s.scores, [0, 30]); });
 T('بدّل السؤال قبل الكشف فقط', () => { const g = mk(); go(g, show, { type: 'swap', id: 'd-car' }); A.equal(g.s.qs[0], 'd-car'); A.equal(g.s.phase, 'ready'); go(g, show, buzz(0), 1); const b = g.s.qs[0]; go(g, { type: 'swap', id: 'd-ice' }); A.equal(g.s.qs[0], b); });
 T('توزيع الأسئلة: كل جولة بعدد كافٍ وبلا تكرار', () => { for (let k = 0; k < 200; k++) { const d = C.deal(D); A.equal(new Set(d.rounds.concat(d.tie)).size, 5); d.rounds.forEach((id, r) => A.ok(Q(id).answers.length >= C.COUNTS[r])); } });
+T('توزيع البنك: الجديد قبل الملعوب، ومجال مختلف لكل جولة', () => { const B = require('../answers.js'), by = (id) => B.find((x) => x.id === id); for (let k = 0; k < 300; k++) { const seen = B.map((x) => x.id).sort(() => Math.random() - .5).slice(0, B.length - 12), d = C.deal(B, Math.random, seen), all = d.rounds.concat(d.tie); A.equal(new Set(all).size, 5); all.forEach((id) => A.ok(!seen.includes(id))); A.equal(d.spare.length, B.length - 5); const e = C.deal(B); A.equal(new Set(e.rounds.concat(e.tie).map((id) => by(id).area)).size, 5); } });
 T('ألف لعبة عشوائية تنتهي كلها بفائز', () => {
   for (let k = 0; k < 1000; k++) {
     const g = mk({ rare: k % 2, a: 2 + k % 5, b: 2 + (k >> 2) % 5 }); let i = 0;

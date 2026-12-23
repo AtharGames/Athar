@@ -17,20 +17,19 @@
   const other = (t) => 1 - t;
 
   const countFor = (r) => (r === TIE ? TIE_COUNT : COUNTS[r]);
-  // إجابات السؤال على اللوحة: الأعلى أولًا، وبعدد الجولة
-  const board = (q, r) => q.answers.map((a, i) => ({ ...a, i })).sort((a, b) => b.p - a.p || a.i - b.i).slice(0, countFor(r));
+  // إجابات السؤال: الأعلى أولًا. واللوحة منها بعدد الجولة
+  const ranked = (q) => q.answers.map((a, i) => ({ ...a, i })).sort((a, b) => b.p - a.p || a.i - b.i), board = (q, r) => ranked(q).slice(0, countFor(r));
 
-  // سؤال لكل جولة: يكفي عدد إجاباته للوحة، والأقرب للعدد أولًا، بلا تكرار
-  function deal(bank, rnd = Math.random) {
-    const free = bank.slice(), take = (n) => {
-      const ok = free.filter((q) => q.answers.length >= n), pool = ok.length ? ok : free.slice();
-      if (!pool.length) return null;
-      const near = Math.min(...pool.map((q) => Math.abs(q.answers.length - n)));
-      const best = pool.filter((q) => Math.abs(q.answers.length - n) === near), q = best[Math.floor(rnd() * best.length)];
-      free.splice(free.indexOf(q), 1); return q.id;
+  // سؤال لكل جولة: يكفي عدد إجاباته للوحة، والذي لم يُلعب من قبل أولًا، ومن مجال لم يمر في هذه اللعبة إن أمكن
+  function deal(bank, rnd = Math.random, seen = []) {
+    const old = new Set(seen), areas = new Set(), free = bank.slice(), prefer = (L, f) => { const x = L.filter(f); return x.length ? x : L; };
+    const take = (n) => {
+      if (!free.length) return null;
+      const L = prefer(prefer(prefer(free, (q) => q.answers.length >= n), (q) => !old.has(q.id)), (q) => !q.area || !areas.has(q.area)), q = L[Math.floor(rnd() * L.length)];
+      areas.add(q.area); free.splice(free.indexOf(q), 1); return q.id;
     };
-    const rounds = COUNTS.map(take), tie = take(TIE_COUNT);
-    return { rounds, tie, spare: free.map((q) => q.id) };
+    const rounds = COUNTS.map(take), tie = take(TIE_COUNT), spare = []; while (free.length) spare.push(take(COUNTS[0]));
+    return { rounds, tie, spare };
   }
 
   function create({ teams, rare = false, deal: d }) {
@@ -132,5 +131,5 @@
       undo() { if (!h.length) return false; s = h.pop(); return true; }
     };
   }
-  return { COUNTS, MULT, TIE, STRIKES, board, deal, create, act, game, player, active, mult, isTie, other };
+  return { COUNTS, MULT, TIE, STRIKES, ranked, board, deal, create, act, game, player, active, mult, isTie, other };
 });

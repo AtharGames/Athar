@@ -5,6 +5,7 @@ import pathlib, re, sys, time
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / 'tests'))
 from common import BASE, SHOTS, serve
 from playwright.sync_api import sync_playwright
+FIX = (pathlib.Path(__file__).resolve().parent / 'demo.js').read_text() + '\nwindow.SADA_BANK=window.SADA_DEMO;'  # بنك ثابت حتى تُفحص النقاط بالأرقام
 serve(); FAIL = []; N = [0]
 QS = ['d-days', 'd-summer', 'd-bored', 'd-cut', 'd-tense']
 AR = '٠١٢٣٤٥٦٧٨٩'; ar = lambda n: ''.join(AR[int(c)] for c in str(n))
@@ -12,8 +13,8 @@ def ok(c, name, extra=''):
     N[0] += 1
     if not c: FAIL.append(f'{W} {name} {extra}'); print('✗', W, name, extra, flush=True)
 class Game:
-    def __init__(s, b, w, h, **k):
-        s.c = b.new_context(viewport={'width': w, 'height': h}, has_touch=w < 900, **k); s.c.add_init_script("localStorage.setItem('athar-xp-sada','1')"); s.q = s.c.new_page(); s.err = []
+    def __init__(s, b, w, h, real=False, **k):
+        s.c = b.new_context(viewport={'width': w, 'height': h}, has_touch=w < 900, **k); s.c.add_init_script("localStorage.setItem('athar-xp-sada','1')"); real or s.c.route('**/sada/answers.js', lambda r: r.fulfill(content_type='text/javascript', body=FIX)); s.q = s.c.new_page(); s.err = []
         s.q.on('pageerror', lambda e: s.err.append(str(e)[:200])); s.q.on('console', lambda m: s.err.append(m.text[:200]) if m.type == 'error' and 'ERR_' not in m.text and '404' not in m.text else None)
         s.q.on('response', lambda r: s.err.append(f'ناقص {r.url}') if r.status >= 400 and r.url.startswith(BASE()) and '/fonts/thm' not in r.url else None)
         s.q.goto(BASE() + 'sada/'); s.q.wait_for_timeout(500)
@@ -24,7 +25,7 @@ class Game:
         s.q.evaluate("(o)=>{const g=JSON.parse(localStorage['athar-sada-game']);Object.assign(g.s,o);g.h=[];localStorage['athar-sada-game']=JSON.stringify(g)}", o); s.q.reload(); s.q.wait_for_timeout(450)
     @property
     def s(s): return s.q.evaluate('__sada.s')
-    def L(s): return s.q.evaluate("SadaCore.board(SADA_DEMO.find(x=>x.id===__sada.s.qs[__sada.s.round]),__sada.s.round)")
+    def L(s): return s.q.evaluate("SadaCore.board(SADA_BANK.find(x=>x.id===__sada.s.qs[__sada.s.round]),__sada.s.round)")
     def idle(s): s.q.wait_for_function('!__sada.live', timeout=9000)
     def do(s, a): s.q.click(f'[data-a="{a}"]')
     def buzz(s, t): s.q.locator(f'[data-buzz="{t}"]').click()
@@ -42,8 +43,8 @@ class Game:
 
 def rules(b, w, h):
     g = Game(b, w, h); g.start(); g.leak('قبل السؤال'); g.do('show'); g.leak('المواجهة'); g.shot('face')
-    ok(g.q.inner_text('#q') == 'اذكر يومًا من أيام الأسبوع' and g.q.is_visible('#demoTag'), 'السؤال ووسم تجريبي')
-    ok('سألنا' not in g.q.inner_text('body'), 'لا يُكتب «سألنا» لسؤال تجريبي')
+    ok(g.q.inner_text('#q') == 'اذكر يومًا من أيام الأسبوع', 'السؤال')
+    ok(not re.search('سألنا|تجريب|استبيان', g.q.inner_text('body')), 'بلا وسم، ولا يُدّعى عدد لم يُسأل')
     # المواجهة: الأسرع لم يقل الأول، والخصم قال أعلى منه
     g.buzz(1); ok(g.s['phase'] == 'faceA' and ar(10) == g.q.inner_text('#tmrN'), 'عشر ثوانٍ للاعب'); g.say('السبت'); ok(g.s['phase'] == 'faceB', 'فرصة الخصم'); g.say('الجمعه'); ok(g.s['face']['win'] == 0, 'صاحب الأعلى يختار'); g.leak('الاختيار')
     # التمرير
@@ -113,12 +114,28 @@ def looks(b, w, h):
     ok(g.q.evaluate("document.querySelector('#dock').getBoundingClientRect().bottom<=innerHeight+1"), 'لوحة التحكم داخل الشاشة'); g.end('الشكل')
     g = Game(b, w, h, reduced_motion='reduce'); g.start(phase='play', control=0, open=[0], by={'0': 0}, bank=22, face=dict(first=0, a=0, b=None, win=0)); g.say('الجمعة'); ok(g.q.locator('.slab.up').count() == 2, 'تقليل الحركة: يعمل فورًا'); g.end('تقليل الحركة')
 
+def bank(b, w, h):
+    # البنك الفعلي: كل سؤال بكل جولاته، نصه داخل لوحه ومقروء، ثم لعبتان متتاليتان بلا سؤال مكرر
+    g = Game(b, w, h, real=True); ok(not re.search('سألنا|تجريب|استبيان|تقدير', g.q.inner_text('body')), 'البداية بلا وسم'); g.q.click('#startBtn'); g.q.wait_for_selector('#screen-game.active')
+    first = g.s['qs']; g.do('show'); g.q.click('#homeBtn') if g.q.locator('#homeBtn').count() else None
+    ok(g.q.evaluate("JSON.parse(localStorage['athar-sada-seen']||'[]')") == first[:1], 'السؤال الملعوب يُسجَّل'); g.q.reload(); g.q.wait_for_timeout(400)
+    if not g.q.locator('#screen-game.active').count(): g.q.click('#resumeBtn')
+    bad = []; small = []; ids = g.q.evaluate("SADA_BANK.map(x=>[x.id,x.answers.length])")
+    for i, k in ids:
+        for r in range(4):
+            n = [7, 6, 5, 4][r]
+            if k < n or (r in (1, 2) and k >= 7): continue
+            g.q.evaluate("([i,r,n])=>{const g=JSON.parse(localStorage['athar-sada-game']);Object.assign(g.s,{phase:'play',control:0,strikes:0,round:r,qs:[i,i,i,i,i],open:[...Array(n).keys()].slice(0,n-1),by:{},bank:60,face:{first:0,a:0,b:null,win:0}});g.h=[];localStorage['athar-sada-game']=JSON.stringify(g)}", [i, r, n]); g.q.reload(); g.q.wait_for_selector('.slab.up'); g.q.wait_for_timeout(120)
+            x = g.q.evaluate("[...document.querySelectorAll('.txt span')].map(e=>[e.textContent,e.scrollWidth>e.clientWidth+1||e.offsetHeight>e.parentElement.clientHeight,parseFloat(getComputedStyle(e).fontSize)])"); bad += [f'{i}/{r + 1} {t}' for t, o, f in x if o]; small += [f'{i}/{r + 1} {t} {f}' for t, o, f in x if f < 14]
+            if g.q.evaluate("(()=>{const e=document.querySelector('#q');return e.scrollWidth>e.clientWidth+1})()"): bad.append(f'{i} السؤال')
+    ok(not bad, 'نص خارج لوحه في البنك', bad[:12]); ok(not small, 'خط صغير في البنك', small[:12]); g.end('البنك')
+
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome', args=['--no-sandbox', '--mute-audio', '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'])
     for W, H in ((390, 844), (390, 664), (1280, 800), (1920, 1080)):
         if len(sys.argv) > 1 and str(W) not in sys.argv[1:]: continue
         n = len(FAIL)
-        for f in (rules, tie, flow, timer, looks):
+        for f in (rules, tie, flow, timer, looks) + ((bank,) if (W, H) != (390, 664) else ()):
             try: f(b, W, H)
             except Exception as e: FAIL.append(f'{W} {f.__name__} {e}'); print('✗', W, f.__name__, str(e)[:600], flush=True)
         print('✓' if len(FAIL) == n else '✗', f'{W}×{H}', flush=True)

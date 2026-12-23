@@ -12,7 +12,7 @@
     id: 'sada', title: 'صدى', who: ['النماء', 'الإخاء'], col: ['#0FA3B1', '#E59A1C'],
     sum: [[ic('<path d="M5 9v6M9 6a9 9 0 0 1 0 12M14 3a14 14 0 0 1 0 18"/>'), 'نادوا بأشهر جواب'], [ic('<path d="M4 14l3-7 6-3 6 4 1 8-6 4-7-1z"/>'), 'ثلاثة أحجار تنقل الفرصة'], [ic('<path d="M3 20l6-12 4 6 3-4 5 10z"/>'), 'الأعلى بعد ٤ جولات يفوز']],
     async run(s) {
-      s.cap('أجوبة الناس منقوشة على الجبل'); s.set(AtharExplain.h.svg(board)); await s.w(700); s.say(0, 'الخميس!', 2); await s.w(700);
+      s.cap('أشهر الأجوبة منقوشة على الجبل'); s.set(AtharExplain.h.svg(board)); await s.w(700); s.say(0, 'الخميس!', 2); await s.w(700);
       s.cap('لقيناه؟ يرجع الصدى ويقلب اللوح'); s.hush(0); arcs(s, true, s.COL[0]); Z.play('call'); await s.w(620); Z.play('echo'); arcs(s, true, '#FFC65C', true); await s.w(280); flip(s, 'sa', 'الخميس', '٢٢'); Z.play('slab'); s.sparks('#sa', '#FFC65C'); s.pts(0, '\u2066+٢٢\u2069'); await s.w(1500);
       s.cap('ما لقيناه؟ يطيح حجر… وثلاثة تنقل الفرصة');
       for (let i = 0; i < 3; i++) { if (!i) s.say(0, 'رمضان؟', 1); arcs(s, true, s.COL[0]); await s.w(i ? 200 : 520); rock(s, 292, -i); if (!i) Z.play('stone'); else s.snd('tap2', { vol: .7, rate: .8 }); s.mood(0, i === 2 ? 3 : 4); await s.w(480); }

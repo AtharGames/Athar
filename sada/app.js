@@ -5,13 +5,13 @@
    ========================================================= */
 (() => {
   'use strict';
-  const C = window.SadaCore, M = window.SadaMatch, X = window.SadaScene, Z = window.SadaSound, S = window.AtharSound, BANK = window.SADA_DEMO;
+  const C = window.SadaCore, M = window.SadaMatch, X = window.SadaScene, Z = window.SadaSound, S = window.AtharSound, BANK = window.SADA_BANK;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const ar = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* تجاهل */ } }, del(k) { try { localStorage.removeItem(k); } catch { /* تجاهل */ } } };
-  const K = { cfg: 'athar-sada-cfg', game: 'athar-sada-game', theme: 'athar-sada-theme' };
+  const K = { cfg: 'athar-sada-cfg', game: 'athar-sada-game', seen: 'athar-sada-seen', theme: 'athar-sada-theme' };
   const COLORS = ['#0FA3B1', '#E59A1C', '#E8554E', '#1FA971', '#8257E5', '#E0559B'];
   const ANSWER = 10, STEAL = 15, MIN = 2, MAX = 6;
   const ORD = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة'], KIND = ['عادية', 'عادية', 'مضاعفة', 'ثلاثية'];
@@ -47,6 +47,8 @@
   let G = null, V = null, TL = null, near = null;
   const Q = (id) => BANK.find((q) => q.id === id), q = () => Q(G.s.qs[G.s.round]), L = () => C.board(q(), G.s.round);
   const tn = (t) => G.s.teams[t].name, tc = (t) => G.s.teams[t].color;
+  // ما لُعب من الأسئلة لا يعود قبل غيره، ولو في لعبة أخرى
+  const mark = () => { const id = G.s.qs[G.s.round]; store.set(K.seen, (store.get(K.seen) || []).filter((x) => x !== id).concat(id).slice(-Math.max(0, BANK.length - 12))); };
   const save = () => { if (G) store.set(K.game, { s: G.s, h: G.hist.slice(-30) }); };
   const synced = () => ({ s: G.s, open: new Set(['over', 'end'].includes(G.s.phase) ? L().map((_, i) => i) : G.s.open), strikes: G.s.strikes, scores: G.s.scores.slice(), bank: G.s.bank });
 
@@ -84,7 +86,7 @@
   function begin() {
     const teams = cfg.teams.map((t, i) => ({ name: t.name.trim() || ['النماء', 'الإخاء'][i], color: COLORS[t.color], players: Array.from({ length: t.n }, (_, k) => pname(i, k)) }));
     if (teams[0].name === teams[1].name) teams[1].name += ' ٢';
-    G = C.game(C.create({ teams, rare: cfg.rare, deal: C.deal(BANK) })); save(); enter();
+    G = C.game(C.create({ teams, rare: cfg.rare, deal: C.deal(BANK, Math.random, store.get(K.seen) || []) })); save(); enter();
   }
   function resume() {
     const g = store.get(K.game); if (!g || !g.s) return; G = C.game(g.s, g.h || []); enter();
@@ -127,7 +129,7 @@
   function drawLintel() {
     const s = V.s, k = q(), hid = s.phase === 'ready';
     $('#rnd').textContent = C.isTie(s) ? 'سؤال الحسم' : `الجولة ${ORD[s.round]} · ${KIND[s.round]}`;
-    $('#demoTag').hidden = !k.demo; $('#asked').textContent = k.demo ? '' : `سألنا ${ar(k.n)} شخصًا`;
+    $('#asked').textContent = k.n ? `سألنا ${ar(k.n)} شخصًا` : '';
     const m = C.mult(s); $('#bank').hidden = C.isTie(s) || hid; $('#bank').innerHTML = `<small>الرصيد</small> <b id="bankN">${ar(V.bank)}</b>${m > 1 ? `<i>×${ar(m)}</i>` : ''}`;
     $('#q').textContent = hid ? (C.isTie(s) ? 'تعادل! راس براس… سؤال واحد يحسمها' : `${ar(L().length)} إجابات منقوشة على الجبل`) : k.q; $('#lintel').classList.toggle('veil', hid);
   }
@@ -246,7 +248,7 @@
   function act(a, said) {
     flush(); const ev = G.do(a, q());
     if (ev[0] && ev[0].type === 'dup') { say('dup'); nudge(slabEl(ev[0].rank), 6); Z.play('pebble'); if ($('#said')) { $('#said').value = ''; focusSaid(); pauseTimer(false); } return; }
-    if (!ev.length) return; save(); near = null;
+    if (!ev.length) return; save(); if (a.type === 'show') mark(); near = null;
     if (ev[0].type === 'end') { victory(true); return; }
     if (ev[0].type === 'round' || ev[0].type === 'swap') { V = synced(); layoutKey = ''; Z.play('chisel'); paint(true); rise(); return; }
     if (ev[0].type === 'question') { V = synced(); Z.play('chisel'); paint(true); return; }
@@ -257,12 +259,13 @@
   const rise = () => { if (X.reduced()) return; $$('.slab').forEach((e, i) => e.animate([{ transform: 'translateY(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: i * 45, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' })); };
   const focusSaid = () => { const e = $('#said'); if (e && !touch()) e.focus({ preventScroll: true }); };
 
+  // تُقارن بكل أجوبة السؤال لا باللوحة وحدها: جواب خارجها لا يفتح لوحًا يشبهه
   // ما قاله اللاعب: مطابق، أو قريب (الحكم للمقدّم بلا كشف الجواب)، أو ليس على الجبل
   function submit() {
     const e = $('#said'), said = e.value.trim(); if (!said) { e.focus(); return; }
-    flush(); const r = M.match(said, L()); e.value = ''; if (touch()) e.blur();
-    if (r.kind === 'near' && !G.s.open.includes(r.rank)) { near = { rank: r.rank, said }; stopTimer(); ctlKey = ''; drawDock(true); say('near', { ق: said }); return; }
-    act({ type: 'answer', rank: r.kind === 'none' ? -1 : r.rank }, said); focusSaid();
+    flush(); const r = M.match(said, C.ranked(q())), off = r.rank >= L().length; e.value = ''; if (touch()) e.blur();
+    if (r.kind === 'near' && !off && !G.s.open.includes(r.rank)) { near = { rank: r.rank, said }; stopTimer(); ctlKey = ''; drawDock(true); say('near', { ق: said }); return; }
+    act({ type: 'answer', rank: r.kind === 'none' || off ? -1 : r.rank }, said); focusSaid();
   }
 
   $('#ctl').addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-buzz]'); if (b && G.s.phase === 'face') { e.preventDefault(); act({ type: 'buzz', team: +b.dataset.buzz }); } });
