@@ -16,6 +16,7 @@
   const FINAL = [10, 6, 4], FINAL_MIN = 2;    // نقاط الجولة الأخيرة
   const GAP = 5, LIFT = 3;                    // «لمّ الشمل»: من فرقه أكثر من GAP يُرفع قليلًا، وLIFT أقصى رفع
   const DUEL_MAX = 3;                         // أقصى محاولات الأخيرة بين اثنين
+  const MIS = { shot: 500, hit: 750, need: 3 }; // «ارجع شاغب»: خانات الرميات والإصابات في s، وكم إصابة بنقطة (mischief.js)
 
   // مولّد عشوائي ثابت من نص، حتى يتفق كل الأجهزة
   function rng(str) {
@@ -46,6 +47,12 @@
   // المركز إلى نقاط: من لم يكمل اللعبة أو لم يلعبها يأخذ نقطة المشاركة
   function rankPts(rk, everyone, table, min) {
     const out = {}; everyone.forEach((id) => { const p = rk.place[id]; out[id] = p === undefined || !rk.ok[id] || p >= table.length ? min : table[p]; }); return out;
+  }
+  // «ارجع شاغب»: كم رمية أصابت لكل لاعب، من سجل المصابين. الرمية تُحسب مرة ولو أصابت اثنين
+  function mischief(s, a) {
+    const l = actOf(s), seen = {}, o = {};
+    l.forEach((v) => { const x = (a && a[v] && a[v].s) || {}; Object.keys(x).forEach((k) => { const e = x[k]; if (+k < MIS.hit || !e || !l[e.j] || l[e.j] === v || seen[e.j + '-' + e.i]) return; seen[e.j + '-' + e.i] = 1; o[l[e.j]] = (o[l[e.j]] || 0) + 1; }); });
+    return o;
   }
   // «لمّ الشمل» خفيف: من ابتعد عن الأول بأكثر من GAP يأخذ نصف الزائد، و3 كحد أقصى، ولا يلحق من كان أمامه
   function squeeze(sc) {
@@ -123,6 +130,7 @@
       ids(p).forEach((k) => { gain[k] = !done ? 0 : (win.split(',').includes(k) ? FINAL[0] : FINAL_MIN); });
       duel = { i: duel.i, need };
     } else gain = last ? rankPts(rk, ids(p), FINAL, FINAL_MIN) : rankPts(rk, ids(p), NORMAL, NORMAL_MIN);
+    if (!duel && game(s).mis) { const h = mischief(s, a); Object.keys(h).forEach((k) => { const f = a[k] && a[k].f; if (h[k] >= MIS.need && f && !f.o && gain[k] !== undefined) gain[k] = Math.min(FINAL[0], gain[k] + 1); }); }
     const sc = {}; Object.keys(base).forEach((k) => { sc[k] = base[k] + (gain[k] || 0); });
     const st = step(s, { ph: 'show', d: T.show, sc, duel, res: { ord: rk.ord.join(','), n: rk.n, ok: rk.ok, gain, done } }, now);
     if (last && done) st.win = win || winners(sc, gain, p);
@@ -163,5 +171,5 @@
     return step(s, { ph: 'lobby', d: 0, gm: s.gm + 1, r: 0, seed, sc: null, res: null, duel: null, win: null, act: null }, now);
   }
 
-  return { T, GAP, LIFT, room, opt, names, tag, gameAt, list: G, reg, game, rng, shuffle, ids, online, actOf, keyOf, rankPts, squeeze, seats, lobby, start, next, ready, finish, again };
+  return { T, GAP, LIFT, MIS, mischief, room, opt, names, tag, gameAt, list: G, reg, game, rng, shuffle, ids, online, actOf, keyOf, rankPts, squeeze, seats, lobby, start, next, ready, finish, again };
 });
