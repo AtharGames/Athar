@@ -90,7 +90,8 @@ window.HibrKinds = (() => {
   const qr = (w) => { try { const z = window.qrcode(0, 'M'); z.addData(`${BASE}word.html#${code(w)}`); z.make(); return z.createSvgTag({ cellSize: 4, margin: 2, scalable: true, alt: 'رمز يفتح الكلمة على جوال الممثّل' }); } catch { return ''; } };
   const code = (w) => btoa(String.fromCharCode(...new TextEncoder().encode([...w].reverse().join('')))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   function media(q, C, open) {
-    if (q.y) return `<p class="aya">﴿${esc(q.y)}﴾</p>`;
+    if (q.y) return `<p class="aya">﴿${esc(q.y).replace('⟦', '<mark>').replace('⟧', '</mark>')}﴾</p>`;   // الكلمة المسؤول عنها مميّزة
+    if (q.t === 'logo') return `<figure class="q-media logo">${IMG(`media/${open && q.r ? q.r : q.m}.webp`)}</figure>`;
     if (q.t === 'img') return `<figure class="q-media">${IMG(`media/${open && q.r ? q.r : q.m}.webp`)}</figure>`;
     if (q.t === 'zoom') return `<figure class="q-media ${open ? '' : 'zm'}">${IMG(`media/zoom/${q.m}${open ? '' : '-z'}.webp`)}</figure>`;
     if (q.t === 'rebus') return `<div class="q-rebus">${q.m.split('+').map((x) => `<span>${IMG(`../assets/art/${x}.webp`)}</span>`).join('<b aria-hidden="true">+</b>')}</div>`;

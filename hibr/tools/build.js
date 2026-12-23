@@ -1,26 +1,28 @@
 /* يبني ملفات فئات «حِبْر» الخاصة من hibr/tools/src إلى hibr/cats
    node hibr/tools/build.js        (يحتاج: npm i quran-json flag-icons في أي مجلد، ومساره في NM)
-   صيغة الملفات النصية: المستوى|السؤال|الصحيح|خطأ|خطأ|خطأ */
+   text.txt: المستوى|السؤال|الصحيح|خطأ|خطأ|خطأ|المصدر (كل سؤال طُوبق نصه مع مصدره)
+   logos.json و pics.json من tools/logos.py و tools/pics.py ، و gharib.* من «السراج في بيان غريب القرآن» */
 const fs = require('fs'), path = require('path');
 const S = path.join(__dirname, 'src'), H = path.join(__dirname, '..'), NM = process.env.NM || '/home/claude/src/node_modules';
 const Q = JSON.parse(fs.readFileSync(NM + '/quran-json/dist/quran.json', 'utf8'));
 const ar = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
 let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
 const shuf = (l) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const lines = (f) => fs.readFileSync(path.join(S, f), 'utf8').split('\n').map((l) => l.trim()).filter(Boolean);
+const lines = (f) => fs.readFileSync(path.join(S, f), 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('# '));
 const C = {}; const add = (id, l, x) => { (C[id] = C[id] || [[], [], []])[+l].push(x); };
 
 // ---------- الفئات النصية والترتيب والتمثيل ----------
-for (const f of ['ksa.txt', 'gen.txt', 'gen2.txt', 'gen3.txt']) {
-  let id = null, kind = '';
-  for (const l of lines(f)) {
+{ let id = null, kind = '';
+  for (const l of [...lines('text.txt'), ...lines('act.txt')]) {
     if (/^[@#]/.test(l)) { kind = l[0]; id = l.slice(1).trim(); continue; }
-    const p = l.split('|');
-    if (kind === '@') add(id, p[0], { q: p[1], o: p.slice(2, 6) });
-    else if (id.startsWith('tarteeb')) add(id, p[0], { t: 'seq', q: p[1], o: p.slice(2, 6) });
+    const p = l.split('|'), o = p.slice(2, 6), c = p[6];
+    if (kind === '@') add(id, p[0], { q: p[1], o, c });
+    else if (id.startsWith('tarteeb')) add(id, p[0], { t: 'seq', q: p[1], o, c });
     else p.slice(1).forEach((w) => add(id, p[0], { t: 'act', o: [w] }));
-  }
-}
+  } }
+// ---------- الشعارات الحقيقية والصور ----------
+for (const x of JSON.parse(fs.readFileSync(path.join(S, 'logos.json'), 'utf8'))) add(x.cat, x.lv, { t: 'logo', q: x.q, m: x.m, r: x.r || undefined, o: x.o });
+for (const x of JSON.parse(fs.readFileSync(path.join(S, 'pics.json'), 'utf8'))) add(x.cat, x.lv, { t: 'img', q: x.q, m: x.m, o: x.o });
 for (const l of lines('rebus.txt')) { const p = l.split('|'); add('rebus', p[0], { t: 'rebus', q: 'اجمعوا الصورتين… وش الكلمة؟', m: p[1], o: p.slice(2, 6) }); }
 for (const l of lines('sound.txt')) { const p = l.split('|'); add('sound', p[0], { t: 'snd', q: 'وش هذا الصوت؟', m: p[1], o: p.slice(2, 6) }); }
 lines('rev.txt').forEach((l, i) => { const p = l.split('|'); add('rev', p[0], { t: 'rev', q: 'الكلمة مقلوبة… وش أصلها؟', m: 'r' + String(i).padStart(2, '0'), o: [p[1], ...p.slice(3, 6)] }); });
@@ -54,25 +56,22 @@ Object.entries(FC).forEach(([lv, s]) => s.split(',').forEach((e) => {
   add('flagcolor', lv, { t: 'img', q: `ما اللون المخفي في علم ${n.n}؟`, m: 'flagc/' + iso, r: 'flags/' + iso, o: [col, ...shuf(COL.filter((c) => c !== col && !(CLOSE[col] || []).includes(c))).slice(0, 3)] });
 }));
 
-// ---------- القرآن: النص كما هو من quran-json، والخيارات آيات حقيقية ----------
-const bare = (t) => t.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/[ٱأإآ]/g, 'ا').replace(/\s+/g, ' ').trim();
-const seen = {}; Q.forEach((s) => s.verses.forEach((v) => { const b = bare(v.text); seen[b] = (seen[b] || 0) + 1; }));
-const uniq = (v) => seen[bare(v.text)] === 1 && !SKIP.test(bare(v.text)), len = (v) => bare(v.text).length, NQ = (s) => SUR[s].name;
-const muq = (v) => len(v) < 9;
-const SKIP = /كواعب|مني يمنى/;   // لا يناسب عرضها سؤالًا للأصغر سنًا
-function quran(id, from, to, plan) {
-  const all = []; for (let s = from; s <= to; s++) all.push(s);
-  const nearS = (s, k) => shuf(all.filter((x) => x !== s && Math.abs(x - s) <= k)).slice(0, 3).map(NQ);
-  const used = new Set();
-  const which = (lv, list, n, lo, hi, k, max) => { let c = 0; for (const s of shuf(list.flatMap((s) => shuf(SUR[s].verses.filter((v) => !max || v.id <= max)).slice(0, 4).map((v) => [s, v])))) { const [x, v] = s; if (c >= n) break; if (!uniq(v) || len(v) < lo || len(v) > hi || used.has(x + ':' + v.id) || bare(v.text).includes(bare(NQ(x)))) continue; used.add(x + ':' + v.id); c++; add(id, lv, { q: 'من أي سورة هذه الآية؟', y: v.text, o: [NQ(x), ...nearS(x, k)], c: `سورة ${NQ(x)}، الآية ${ar(v.id)}` }); } };
-  const nxt = (lv, list, n, lo, hi) => { let c = 0; for (const [s, i] of shuf(list.flatMap((s) => SUR[s].verses.slice(0, -1).map((v, i) => [s, i])))) { if (c >= n) break; const v = SUR[s].verses[i], w = SUR[s].verses[i + 1]; if (!uniq(v) || !uniq(w) || muq(v) || len(v) > 90 || len(w) < lo || len(w) > hi || used.has('n' + s) && rnd() < 0.7) continue;
-    const O = shuf(list.flatMap((z) => SUR[z].verses.filter((x) => uniq(x) && x !== v && x !== w && Math.abs(len(x) - len(w)) <= 9 && bare(x.text).slice(-1) === bare(w.text).slice(-1)).map((x) => [z, x]))).sort((a, b) => (a[0] === s ? 0 : 1) - (b[0] === s ? 0 : 1)).slice(0, 3).map((x) => x[1].text); if (O.length < 3) continue; used.add('n' + s); c++; add(id, lv, { q: 'ما الآية التي بعدها؟', y: v.text, o: [w.text, ...O], oy: 1, c: `سورة ${NQ(s)}، الآيتان ${ar(v.id)} و${ar(w.id)}` }); } };
-  const count = (lv, list, n) => shuf(list).slice(0, n).forEach((s) => { const k = SUR[s].verses.length, d = shuf([-4, -3, -2, 2, 3, 4, 5, 6].filter((z) => k + z > 2)).slice(0, 3); add(id, lv, { q: `كم عدد آيات سورة ${NQ(s)}؟`, o: [k, ...d.map((z) => k + z)].map((z) => ar(z)), c: 'بالعدّ الكوفي، وهو عدّ مصحف المدينة' }); });
-  const order = (lv, list, n, dir) => shuf(list).slice(0, n).forEach((s) => add(id, lv, { q: dir > 0 ? `ما السورة التي بعد سورة ${NQ(s)} في المصحف؟` : `ما السورة التي قبل سورة ${NQ(s)} في المصحف؟`, o: [NQ(s + dir), ...shuf(all.filter((x) => x !== s && x !== s + dir && Math.abs(x - s) <= 5)).slice(0, 3).map(NQ)] }));
-  plan({ which, nxt, count, order, R: (a, b) => all.filter((s) => s >= a && s <= b) });
-}
-quran('amma', 78, 114, ({ which, nxt, count, order, R }) => { which(0, R(93, 114), 10, 10, 70, 6); order(0, R(99, 113), 5, 1); which(1, R(78, 92), 7, 14, 80, 5); nxt(1, R(87, 108), 8, 9, 60); order(1, R(82, 98), 3, -1); nxt(2, R(78, 86), 9, 9, 60); count(2, R(78, 98), 5); });
-quran('tabarak', 67, 77, ({ which, nxt, count, order, R }) => { which(0, R(67, 77), 10, 14, 95, 5, 4); order(0, R(67, 76), 5, 1); which(1, R(67, 77), 11, 18, 100, 5); order(1, R(68, 77), 4, -1); nxt(2, R(68, 77), 11, 12, 75); count(2, R(67, 77), 6); });
+// ---------- معاني جزء عمّ وتبارك: المعنى من «السراج في بيان غريب القرآن»، ونص الآية من quran-json ----------
+const bare = (t) => t.replace(/ى\u0670/g, 'ا').replace(/[\u0610-\u061A\u064B-\u065F\u06D6-\u06ED\u0640]/g, '').replace(/\u0670/g, 'ا').replace(/[ٱأإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ؤ|ئ|ء/g, '').replace(/اا/g, 'ا').trim();
+const sk = (t) => bare(t).replace(/[اوي]/g, '');   // هيكل الكلمة: الرسم العثماني يحذف الألف
+const GH = JSON.parse(fs.readFileSync(path.join(S, 'gharib.json'), 'utf8')), ONLY = { 454: 'أغطش', 356: 'أسرهم', 134: 'للشوى', 65: 'بالعراء', 305: 'التراقي', 148: 'مهطعين' };
+{ let id = '';
+  for (const l of lines('gharib.txt')) {
+    if (l[0] === '@') { id = l.slice(1); continue; }
+    const p = l.split('|'), g = GH[p[1]], v = SUR[g.s].verses.find((x) => x.id === g.a), W = v.text.split(' ');
+    const all = g.w.split(/\s+/), T = ONLY[p[1]] ? all.filter((w) => sk(w).includes(sk(ONLY[p[1]]).slice(-3))) : all; let i = -1;
+    for (let k = 0; k <= W.length - T.length && i < 0; k++) if (T.every((w, j) => sk(W[k + j]) === sk(w))) i = k;
+    if (i < 0) for (let k = 0; k <= W.length - T.length && i < 0; k++) if (T.every((w, j) => sk(W[k + j]).includes(sk(w)) || (sk(w).includes(sk(W[k + j])) && sk(W[k + j]).length > 2))) i = k;
+    if (i < 0) { console.log('لم أجد الكلمة', p[1], g.w, '|', v.text); continue; }
+    let A = Math.max(0, i - 9), Z = Math.min(W.length, i + T.length + 9); if (W.length <= 22) { A = 0; Z = W.length; }
+    const y = [...W.slice(A, i), '⟦' + W.slice(i, i + T.length).join(' ') + '⟧', ...W.slice(i + T.length, Z)].join(' ');
+    add(id, p[0], { q: `ما معنى «${T.join(' ').replace(/[،.:؛]/g, '')}»؟`, y: (A ? '… ' : '') + y + (Z < W.length ? ' …' : ''), o: p.slice(2, 6), c: `السراج في بيان غريب القرآن، ص ${ar(g.p)} · سورة ${SUR[g.s].name}: ${ar(g.a)}` });
+  } }
 
 // ---------- الكتابة ----------
 const meta = {}; let bad = 0;

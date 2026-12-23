@@ -131,7 +131,10 @@
   const SHORT = { a01: 'القرآن', a02: 'معاني القرآن', a03: 'أحاديث', a06: 'السيرة النبوية', a09: 'تاريخ إسلامي', a15: 'تاريخ عام', a11: 'لغة وأدب', a17: 'معلومات عامة', a18: 'ألغاز', a19: 'عالم الحيوان' };   // أسماء بنك أثر داخل حِبْر
   const bankCat = (id) => (Q ? Q.cats.find((c) => c.id === id) : null);
   const catInfo = (id) => { const own = KD.info(id); if (own) return own; const c = bankCat(id); return c && SHORT[id] ? { ...c, short: SHORT[id] } : c; };
-  const cntOf = (id, lv) => (KD.info(id) ? KD.count(id, lv) : BK && BK.count ? BK.count(id, lv) : per());
+  // فئات البنك الإسلامية أسئلتها أسهل من مستواها، فنرفعها درجة: السهل من (سهل ومتوسط)، والمتوسط من (متوسط وصعب)، والصعب من الصعب وحده
+  const RAISE = new Set(['a01', 'a02', 'a03', 'a04', 'a05', 'a06', 'a07', 'a08', 'a10']);
+  const UP = [[0, 1], [1, 2], [2]], isUp = (id) => RAISE.has(id), lvOf = (id, l) => (isUp(id) ? UP[l] : [l]);
+  const cntOf = (id, lv) => (KD.info(id) ? KD.count(id, lv) : BK && BK.count ? BK.count(id, [...new Set(lv.flatMap((l) => lvOf(id, l)))]) : per());
   // الفئة تظهر إذا كفت أسئلتها في كل مستوى
   const enough = (id) => [0, 1, 2].every((l) => cntOf(id, [l]) >= per());
   function groupList() {
@@ -231,7 +234,7 @@
   function drawQ(cell) {
     if (G.src !== 'bank' || !Q) return null;
     const id = G.cats[cell.c].id; if (KD.info(id)) return KD.draw(id, cell.l, G.used);
-    const x = Q.next({ cats: [id], levels: [cell.l] }, { filter: (r) => !G.used.includes(r[3]) });
+    const x = Q.next({ cats: [id], levels: lvOf(id, cell.l) }, { filter: (r) => !G.used.includes(r[3]) });
     if (x) G.used.push(x.q);
     return x ? { q: x.q, o: x.opts, k: x.correct, a: x.answer, cite: x.cite || '' } : null;
   }
