@@ -144,7 +144,7 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
     const one = K.box(HALF * 2 - .1, .55, HALF * 2 - .1, C.kraft, .1), inst = (g, m, sh) => { const q = new T.InstancedMesh(g, m, N); q.frustumCulled = false; if (sh) q.castShadow = q.receiveShadow = true; add(q); return q; };
     const tb = inst(one.children[0].geometry, one.children[0].material, 1), tk = inst(one.children[1].geometry, one.children[1].material), pg = new T.PlaneGeometry(HALF * 2 - .42, HALF * 2 - .42); pg.rotateX(-Math.PI / 2);
     const td = tex.map((t) => inst(pg, new T.MeshToonMaterial({ map: t, gradientMap: grad }))); td.forEach((q) => { q.receiveShadow = true; });
-    const M = new T.Matrix4(), PP = new T.Vector3(), Q = new T.Quaternion(), E = new T.Euler(), V1 = new T.Vector3(), lag = [...Array(N)].map((_, k) => (k * 7 % 10) / 10 * .13), ZERO = new T.Matrix4().makeScale(0, 0, 0), shot = Array(N).fill(-1);
+    const M = new T.Matrix4(), PP = new T.Vector3(), QT = new T.Quaternion(), E = new T.Euler(), V1 = new T.Vector3(), lag = [...Array(N)].map((_, k) => (k * 7 % 10) / 10 * .13), ZERO = new T.Matrix4().makeScale(0, 0, 0), shot = Array(N).fill(-1);
     // حلقات الماء، وزورق كرتون وبطة
     const rings = [...Array(14)].map(() => { const m = new T.Mesh(new T.RingGeometry(.72, 1, 24), new T.MeshBasicMaterial({ color: '#F2FBFF', transparent: true, opacity: 0, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.userData.u = 9; add(m); return m; }); let rn = 0;
     const ripple = (x, z, s) => { const m = rings[rn++ % rings.length]; m.position.set(x, .06, z); m.userData.u = 0; m.userData.s = s; };
@@ -168,8 +168,8 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
         else if (w && w.drop - t < 750 && !w.safe.includes(k) && !still) { const v = 1 - (w.drop - t) / 750; rz = Math.sin(q12 * 60 + k) * .07 * v; y -= .1 * v; }
         const sy = hole || !c || t - c.back >= 190 || !c.safe.includes(k) ? G[k] : c.g[k];
         if (!sc) { tb.setMatrixAt(k, ZERO); tk.setMatrixAt(k, ZERO); continue; }
-        Q.setFromEuler(E.set(rx, 0, rz)); M.compose(PP.set(x, TOP - .28 + y, z), Q, V1.set(1, 1, 1)); tb.setMatrixAt(k, M); tk.setMatrixAt(k, M);
-        PP.set(0, .29, 0).applyQuaternion(Q); M.compose(PP.set(x + PP.x, TOP - .28 + y + PP.y, z + PP.z), Q, V1.set(ds || .01, 1, ds || .01)); td[sy].setMatrixAt(cnt[sy]++, M); }
+        QT.setFromEuler(E.set(rx, 0, rz)); M.compose(PP.set(x, TOP - .28 + y, z), QT, V1.set(1, 1, 1)); tb.setMatrixAt(k, M); tk.setMatrixAt(k, M);
+        PP.set(0, .29, 0).applyQuaternion(QT); M.compose(PP.set(x + PP.x, TOP - .28 + y + PP.y, z + PP.z), QT, V1.set(ds || .01, 1, ds || .01)); td[sy].setMatrixAt(cnt[sy]++, M); }
       tb.instanceMatrix.needsUpdate = tk.instanceMatrix.needsUpdate = true; td.forEach((q, i) => { q.count = cnt[i]; q.instanceMatrix.needsUpdate = true; });
       return { c, w, hole };
     }
