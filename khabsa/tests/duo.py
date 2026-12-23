@@ -1,5 +1,5 @@
-"""دوس وأنا ألف: python3 tests/duo.py [عدد الآليين] [out]
-لاعبان حقيقيان في سيارة واحدة: أحدهما يلف والآخر يدعس من جهاز آخر، ثم التبديل والوصول. out: يقطع أحدهما في النص فيكمل صاحبه مع آلي"""
+"""دوس وأنا ألف: python3 tests/duo.py [عدد الآليين] [out|reload]
+لاعبان حقيقيان في سيارة واحدة: أحدهما يلف والآخر يدعس من جهاز آخر، ثم التبديل والوصول. out: يقطع أحدهما في النص فيكمل صاحبه مع آلي. reload: يحدّث صاحب الدركسون صفحته في النص"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 S="""(()=>{const u=Core.list.duo.ui,E=u.eng;if(!E||E.mine<0)return null;const k=E.cars[E.mine],S=k.S,C=E.C,t=E.now();if(!S)return null;const d=C.D.find(q=>S.y<q.top+1&&S.y>q.y0-12);
@@ -10,7 +10,7 @@ async def main():
     async with async_playwright() as pw:
         b=await launch(pw); k,ps=await room(b,['محمد','سعد'])
         for _ in range(nb): await ps[0].p.click('#bot'); await ps[0].p.wait_for_timeout(250)
-        s=await begin(k,ps,'duo',2); B=[None]*2; down=[False]*2; gap=[]; hosts=set(); roles=[set(),set()]; cut=False; pt=[]
+        s=await begin(k,ps,'duo',2); B=[None]*2; down=[False]*2; gap=[]; hosts=set(); roles=[set(),set()]; cut=False; pt=[]; again=[0]
         for p in ps: await p.p.wait_for_selector('#fld canvas',timeout=30000); f=await p.p.locator('#fld .field').bounding_box(); pt.append((f['x']+f['width']/2,f['y']+f['height']*.75))
         async def play(i):
             nonlocal cut
@@ -21,6 +21,8 @@ async def main():
                 if not q or st(k)['ph']!='play': return
                 B[i]=q; roles[i].add(q['r']); hosts.add((i,q['r'])) if q['host'] else None
                 if out and i==1 and q['t']>14000: cut=True; await ps[1].c.close(); return
+                if 'reload' in sys.argv and q['r']=='steer' and not again[0] and q['t']>14000:
+                    y0_=q['y']; again[0]=y0_; await m.up(); down[i]=False; await p.reload(); await p.wait_for_function("Core.list.duo&&Core.list.duo.ui.eng&&Core.list.duo.ui.cur",timeout=30000); q=await p.evaluate(S); ok(q and q['y']>y0_-3 and q['b']<=6,f"رجع بعد التحديث في مكانه: قبل {y0_:.0f} وبعد {q['y']:.0f}"); continue
                 if B[0] and B[1] and abs(B[0]['t']-B[1]['t'])<250 and q['t']>5000 and not cut: gap.append(abs(B[0]['y']-B[1]['y']))
                 want=q['t']>3300 and (q['r']=='steer' or not(q['left']<8 and q['v']>5.5) and q['v']<10.5)
                 if 31300<q['t']<33300: want=False

@@ -44,8 +44,8 @@ window.Mischief = (() => {
         o.push(a.id, ux, uz); if (a.me) { buzz([30, 20, 30]); S.shake(.22); o.pop(a.x, a.z, `${c.nm(p.id)} يشاغبك!`, 'mini red', 1300); } });
       S.puff(p.v.x, o.y + .3, p.v.y, p.k ? ['#D9A566', '#F2E3B6'] : ['#A9E0F8', '#fff', '#F7C94B'], p.hit ? 9 : 5, p.hit ? 4 : 2.4); Snd.play(p.k ? 'lid' : 'splash', p.hit ? .7 : .35, p.k ? 1.2 : 1.6);
     }
-    const throwAt = (id, a, wild) => { // التسديد أمام الهدف قليلًا
-      const v = Math.hypot(a.vx || 0, a.vz || 0), k = v > .5 ? Math.min(3.6, v * .72) / v : 0, e = wild ? 1.1 : 0, [x, z] = o.keep(a.x + (a.vx || 0) * k + (Math.random() - .5) * e, a.z + (a.vz || 0) * k + (Math.random() - .5) * e), n = Math.max(shots(id).length, used[id] || 0); if (n > 240) return; used[id] = n + 1;
+    const throwAt = (id, a, wild) => { // التسديد أمام الهدف حيث يصل بعد ثانية إن لم ينتبه للظل
+      const v = Math.hypot(a.vx || 0, a.vz || 0), k = v > .5 ? Math.min(4.6, v) / v : 0, e = wild ? 1.1 : 0, [x, z] = o.keep(a.x + (a.vx || 0) * k + (Math.random() - .5) * e, a.z + (a.vz || 0) * k + (Math.random() - .5) * e), n = Math.max(shots(id).length, used[id] || 0); if (n > 240) return; used[id] = n + 1;
       const w = { t: Math.round(now + FLY), x: r2(x), y: r2(z), j: idx(a.id) }; if (id === c.me) c.submit('s/' + (S0 + n), w); else c.put(id, 's/' + (S0 + n), w);
     };
     const wait = (id) => { const l = shots(id), z = l[l.length - 1]; return Math.max((sat[id] || 0) + SIT, z ? z.t - FLY + CD : 0) - now; };
@@ -79,8 +79,8 @@ window.Mischief = (() => {
         const w = (t - p.v.t) / 420; if (w >= 1) { p.end = true; drop(p.k, m); return; } m.position.set(p.v.x + w * .8, o.y + .3 + Math.sin(w * Math.PI) * .8, p.v.y + w * .5); m.scale.setScalar(1 - w * w * .9); });
       bots(); if (c.me) me();
     }
-    // هل فوق هذا الآلي ظل؟ نصفهم ينتبه ويبتعد
-    const dodge = (id) => { const a = L.find((q) => q.id === id); if (!a) return null; for (const p of Object.values(fly)) { if (p.end || p.down || now < p.t0 + 380) continue; const x = a.x - p.v.x, z = a.z - p.v.y, d = Math.hypot(x, z); if (d > R + .35) continue; if (p.roll[id] === undefined) p.roll[id] = Math.random() < .5; if (p.roll[id]) return d > .1 ? { x: x / d, y: z / d } : { x: 1, y: 0 }; } return null; };
+    // هل فوق هذا الآلي ظل؟ ثلثهم تقريبًا ينتبه ويبتعد
+    const dodge = (id) => { const a = L.find((q) => q.id === id); if (!a) return null; for (const p of Object.values(fly)) { if (p.end || p.down || now < p.t0 + 380) continue; const x = a.x - p.v.x, z = a.z - p.v.y, d = Math.hypot(x, z); if (d > R + .35) continue; if (p.roll[id] === undefined) p.roll[id] = Math.random() < .35; if (p.roll[id]) return d > .1 ? { x: x / d, y: z / d } : { x: 1, y: 0 }; } return null; };
     return { tick, dodge, get on() { return on; }, stop() { if (!live) return; live = false; F.removeEventListener('pointerdown', tap); removeEventListener('keydown', key); } };
   }
   return { play, tag, RULE };

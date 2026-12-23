@@ -16,7 +16,6 @@
   const START = 3600, SWAP = 31500, HOP = 1700, TIME = 65000, LOAD = 6, FINE = 3000;   // البداية، لحظة التبديل ومدته، الحمولة، جزاء القطعة
   const ACC = 9.6, DRAG = .74, BRK = 3.4, G = 11, W = 5.4, ROAD = 2.1, LAT = 7.2;      // دفع المحرك، المقاومة، التهدئة بلا دعس، الجاذبية، حدود الرمل، نصف عرض الدرب، سرعة اللف
   const cl = (v, a, b) => Math.max(a, Math.min(b, v)), r2 = (v) => Math.round(v * 100) / 100, pick = (a) => a[Math.random() * a.length | 0];
-  const CARGO = ['كراتين', 'لفّات زل', 'كراتين ومعها تيس'];
 
   /* ---------- المضمار ----------
      الطعس: طلعة تزيد حدّتها ثم راس حاد ثم نزلة. TOP مواضع الرؤوس */
@@ -30,7 +29,7 @@
     const slope = (q) => { for (const d of D) { if (q > d.y0 && q <= d.top) return d.a / d.up * 1.7 * Math.pow((q - d.y0) / d.up, .7); if (q > d.top && q < d.end) return -d.a / d.dn * 1.55 * Math.pow(1 - (q - d.top) / d.dn, .55); } return Math.cos(q * .31) * .031; }; // الراس حاد: الميل يتغيّر عنده فجأة، فالسرعة وحدها تقرر الطيران
     // عثرات على حافة الدرب: صخور وشجيرات، والممر دائمًا مفتوح
     for (let q = 24; q < L - 12; q += 18 + r() * 9) { const near = D.some((d) => Math.abs(d.top - q) < 5); if (near) continue; const s = r() < .5 ? -1 : 1, c = cx(q), x = cl(c + s * (1.45 + r() * 1.5), -W + .6, W - .6); O.push({ y: q, x, r: .5 + r() * .2, k: r() < .5 ? 0 : 1 }); }
-    return (memo[seed] = { D, O, L, cx, H, slope, cargo: Math.floor(r() * 3), goat: (t) => { const n = Math.floor(t / 3400), a = Core.rng(seed + 'g' + n)() * 2 - 1, b = Core.rng(seed + 'g' + (n + 1))() * 2 - 1, u = cl((t / 3400 - n - .7) / .3, 0, 1); return a + (b - a) * u; } });
+    return (memo[seed] = { D, O, L, cx, H, slope, cargo: Math.floor(r() * 3) /* 0 كراتين، 1 لفّات زل تطيح مع اللفّة القوية، 2 كراتين وفوقها تيس يميّل السيارة */, goat: (t) => { const n = Math.floor(t / 3400), a = Core.rng(seed + 'g' + n)() * 2 - 1, b = Core.rng(seed + 'g' + (n + 1))() * 2 - 1, u = cl((t / 3400 - n - .7) / .3, 0, 1); return a + (b - a) * u; } });
   }
   const courseOf = (s) => course(s.seed + s.k);
 
@@ -133,9 +132,9 @@
     for (let i = 0; i < 46; i++) { const s = i % 2 ? 1 : -1, y = rnd() * (R.L + 20), x = s * (8 + rnd() * 16); put(rnd() < .72 ? E.shrub(rnd() < .5 ? '#A8B05A' : '#8FA04E') : E.acacia(.9 + rnd() * .5), x, y, -.05, rnd() * 6); }
     // لوحة «دوس» عند أول الطلعة و«هدّ» قبل الراس، وعلم على الراس
     const board = (t, c) => { const g = K.group(K.at(K.box(.14, 1.7, .14, P.wood2, .04), 0, .85), K.at(K.box(1.9, 1, .14, c, .07), 0, 1.95)), d = K.decal(1.8, .92, (x, w, h) => { x.font = `400 ${h * .8}px Lalezar,Tahoma,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; x.fillStyle = '#2B2118'; x.fillText(t, w / 2, h * .53); }); d.position.set(0, 1.95, .1); g.add(d); return g; };
-    R.D.forEach((d) => { [[-1, d.y0 - 5, 'دوس!', '#8FDC6A'], [1, d.top - 9.5, 'هدّ!', '#F0A33C']].forEach(([s, y, t, c]) => put(board(t, c), R.cx(y) + s * (ROAD + 3.2), y)); [-1, 1].forEach((s) => put(K.group(K.at(K.cyl(.07, .08, 2.6, P.wood2, 8, .04), 0, 1.3), K.at(K.box(.95, .6, .06, C.red, .05), s * .48, 2.25)), R.cx(d.top) + s * (ROAD + .7), d.top)); });
+    R.D.forEach((d) => { [[-1, d.y0 - 5, 'دوس!', '#8FDC6A'], [1, d.top - 9.5, 'هدّ!', '#F0A33C']].forEach(([s, y, t, c]) => put(board(t, c), s * (W + 2.3), y)); [-1, 1].forEach((s) => put(K.group(K.at(K.cyl(.07, .08, 2.6, P.wood2, 8, .04), 0, 1.3), K.at(K.box(.95, .6, .06, C.red, .05), s * .48, 2.25)), R.cx(d.top) + s * (ROAD + .7), d.top)); });
     // الوصول: بيت شعر ودلال وجمال
-    put(K.group(...[-1, 1].map((s) => K.at(K.cyl(.12, .14, 4, P.wood2, 8, .05), s * 3.3, 2)), K.at(K.box(6.9, 1.1, .16, C.red, .07), 0, 3.6)), R.cx(R.L), R.L); { const d = K.decal(6, 1, (x, w, h) => { x.font = `400 ${h * .84}px Lalezar,Tahoma,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; x.fillStyle = '#FFF6E3'; x.fillText('وصّلوا بالسلامة', w / 2, h * .53); }); d.position.set(R.cx(R.L), R.H(R.L) + 3.6, -R.L + .12); add(d); }
+    const gate = add(new T.Group()); gate.position.set(R.cx(R.L), R.H(R.L), -R.L); gate.add(K.bake(K.group(...[-1, 1].map((s) => K.at(K.cyl(.12, .14, 4, P.wood2, 8, .05), s * 3.3, 2)), K.at(K.box(6.9, 1.1, .16, C.red, .07), 0, 3.6)))); { const d = K.decal(6, 1, (x, w, h) => { x.font = `400 ${h * .84}px Lalezar,Tahoma,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; x.fillStyle = '#FFF6E3'; x.fillText('وصّلوا بالسلامة', w / 2, h * .53); }); d.position.set(0, 3.6, .12); gate.add(d); }
     put(E.tent(7, 2.7, 4), -6.4, R.L + 25, -.1, .25); put(E.tent(5, 2.2, 3), 6.8, R.L + 28, -.1, -.3); [[-1.6, 22], [1.8, 24]].forEach(([x, y]) => put(E.dallah(1.1), x, R.L + y)); [[-11, 14, .5], [9.5, 15, 2.7], [13, 21, 2.2], [-13, -40, .8], [13, -90, 2.4]].forEach(([x, y, a]) => put(E.camel(), x, R.L + y, 0, a));
     [[-10, -7], [9, -8]].forEach(([x, y]) => put(E.tent(5, 2, 3), x, y, 0, x > 0 ? -.4 : .4));
     add(K.bake(fix));
@@ -156,7 +155,7 @@
     const pop = (x, y, z, html, cls = '', ms = 1500) => { const e = document.createElement('div'); e.className = 'say ' + cls; const [l, t] = S.toScreen(x, y, z), m = cls.includes('mini') ? 18 : 28; e.style.left = cl(l, m, 100 - m) + '%'; e.style.top = cl(t, 24, 82) + '%'; e.style.animationDuration = ms + 'ms'; e.innerHTML = html; pops.append(e); setTimeout(() => e.remove(), ms); };
     let live = true, chipK = '', loadK = -1, eye = null; const V1 = new T.Vector3(), V2 = new T.Vector3();
     S.loop((ts, dt) => {
-      if (!live) return; const t = o.now(), L0 = o.st(t, dt), qs = Math.floor(ts * 14) / 14; let lead = null;
+      if (!live) return; const t = o.now(), L0 = o.st(t, dt); let lead = null;
       L0.forEach((s, i) => { const q = cars[i], h = R.H(s.y), up = s.z - h, sl = R.slope(s.y), air = up > .12; q.v = s.v; if (!lead || s.y > lead.y) lead = Object.assign(lead || {}, s);
         q.root.position.set(s.x, s.z, -s.y); const yaw = cl(-s.u / Math.max(4, Math.abs(s.v)) * .8, -.5, .5); q.ry += (yaw - q.ry) * Math.min(1, dt * 10); const tx = air ? cl(s.w * .06, -.35, .35) : Math.atan(sl); q.tx += (tx - q.tx) * Math.min(1, dt * (air ? 4 : 14)); q.root.rotation.set(0, q.ry, 0); q.tilt.rotation.set(q.tx, 0, cl(s.u * .018, -.16, .16)); q.sq = Math.max(0, q.sq - dt * 3); q.tilt.position.y = still ? 0 : -Math.sin(q.sq * 9) * q.sq * .16 + (Math.abs(s.v) > 1 && !air ? Math.abs(Math.sin(ts * 15 + i)) * .03 : 0);
         q.m.wh.forEach((w, k) => { w.spin.rotation.x -= s.v * dt * 1.9; w.rotation.y = k < 2 ? cl(-s.i * .5, -.5, .5) : 0; w.position.y = .52 - (air ? .16 : 0); });
@@ -166,10 +165,10 @@
         if (q.goat) { const gx = R.goat(t) * .52; q.gx = (q.gx === undefined ? gx : q.gx + (gx - q.gx) * Math.min(1, dt * 6)); q.goat.position.set(q.gx, (s.b > 1 ? 1.58 : 1.05) + (air && !still ? .6 : 0), 1.1); q.goat.rotation.y = Math.sin(t / 700 + i) * .5; }
         if (air && !q.air) { q.air = 1; if (up > .2) o.say('air', { me: q.c.me }); } else if (!air && q.air) { q.air = 0; q.sq = 1; S.puff(s.x, s.z + .3, -s.y, ['#F9DDA6', '#EDB267', '#FFF1D0'], 9, 3.6); o.say('land', { me: q.c.me }); }
         q.dust += Math.abs(s.v) * dt * (s.g > .5 ? 1.2 : .6); if (q.dust > (cars.length > 3 ? 4 : 2.6) && !air) { q.dust = 0; S.puff(s.x + (Math.random() - .5) * 1.6, s.z + .2, -s.y + 2.4, ['#F9DDA6', '#F1C681'], 2, 1.7); }
-        if (q.l) { const k = cl(S.cam.position.distanceTo(q.root.position) / 17, .5, 1.5), w = q.l.userData.w || (q.l.userData.w = q.l.scale.clone()); q.l.scale.set(w.x * k, w.y * k, 1); q.l.position.set(s.x, s.z + 3.1 + k * .3, -s.y); } q.dot.style.left = 100 - cl(s.y / R.L, 0, 1) * 100 + '%'; });
+        if (q.l) { const e = S.cam.position.distanceTo(q.root.position), k = cl(e / 17, .5, 1.5); q.l.visible = e < 74; const w = q.l.userData.w || (q.l.userData.w = q.l.scale.clone()); q.l.scale.set(w.x * k, w.y * k, 1); q.l.position.set(s.x, s.z + 3.1 + k * .3, -s.y); } q.dot.style.left = 100 - cl(s.y / R.L, 0, 1) * 100 + '%'; });
       for (let i = bits.length - 1; i >= 0; i--) { const b = bits[i]; b.t -= dt; if (b.t <= 0) { S.scene.remove(b.g); bits.splice(i, 1); continue; } b.v[1] -= 15 * dt; const p = b.g.position; p.x += b.v[0] * dt; p.y += b.v[1] * dt; p.z += b.v[2] * dt; const gy = side(p.x, -p.z) + .28; if (p.y < gy) { p.y = gy; if (b.v[1] < -1) b.v[1] *= -.35; else b.v[1] = 0; b.v[0] *= .8; b.v[2] *= .8; b.r = [b.r[0] * .8, b.r[1] * .8]; } b.g.rotation.x += b.r[0] * dt; b.g.rotation.z += b.r[1] * dt; if (b.t < .4) b.g.scale.setScalar(Math.max(.01, b.t / .4)); }
       // الكاميرا خلف سيارتي، والشاشة الكبيرة تتبع المتقدم
-      const f = o.focus >= 0 ? L0[o.focus] : lead || L0[0]; if (f) { const wide = o.focus < 0 ? 1.35 : 1, gz = f.z * .45 + R.H(f.y) * .55, pre = t < START && !o.demo ? cl((START - t) / 1500, 0, 1) : 0, cy = f.y - 10.6 * wide + (f.end ? Math.min(2.2, (t - f.end) / 700) : 0); V1.set(f.x * .62 + pre * 5, Math.max(gz + 6.9 * wide, R.H(cy) + 4.6) - pre * 2.6, -cy - pre * 1.5); V2.set(f.x * .74, gz * .55 + R.H(f.y + 9) * .45 + 1.2, -(f.y + 6.5)); if (pre) V2.lerp(V1.clone().set(f.x, gz + 1.6, -f.y), pre); if (!eye) eye = { p: V1.clone(), l: V2.clone() }; const e = 1 - Math.exp(-dt * 7); if (eye.p.distanceTo(V1) > 25) { eye.p.copy(V1); eye.l.copy(V2); } eye.p.lerp(V1, e); eye.l.lerp(V2, e); eye.p.z = V1.z; eye.l.z = V2.z; S.cam.position.copy(eye.p); S.cam.lookAt(eye.l); S.cam.updateMatrixWorld(); far.position.set(f.x * .5, 0, -f.y - 96); S.sun.position.set(f.x - 11, f.z + 24, -f.y + 5); S.sun.target.position.set(f.x, f.z, -f.y - 4); S.sun.target.updateMatrixWorld(); }
+      const f = o.focus >= 0 ? L0[o.focus] : lead || L0[0]; if (f) { const wide = o.focus < 0 ? 1.35 : 1, gz = f.z * .45 + R.H(f.y) * .55, pre = t < START && !o.demo ? cl((START - t) / 1500, 0, 1) : 0, cy = f.y - 10.6 * wide + (f.end ? Math.min(2.2, (t - f.end) / 700) : 0); V1.set(f.x * .62 + pre * 5, Math.max(gz + 6.9 * wide, R.H(cy) + 4.6) - pre * 2.6, -cy - pre * 1.5); V2.set(f.x * .74, gz * .55 + R.H(f.y + 9) * .45 + 1.2, -(f.y + 6.5)); if (pre) V2.lerp(V1.clone().set(f.x, gz + 1.6, -f.y), pre); if (!eye) eye = { p: V1.clone(), l: V2.clone() }; const e = 1 - Math.exp(-dt * 7); if (eye.p.distanceTo(V1) > 25) { eye.p.copy(V1); eye.l.copy(V2); } eye.p.lerp(V1, e); eye.l.lerp(V2, e); eye.p.z = V1.z; eye.l.z = V2.z; S.cam.position.copy(eye.p); S.cam.lookAt(eye.l); S.cam.updateMatrixWorld(); far.position.set(f.x * .5, 0, -f.y - 96); gate.visible = R.L - f.y < 88; S.sun.position.set(f.x - 11, f.z + 24, -f.y + 5); S.sun.target.position.set(f.x, f.z, -f.y - 4); S.sun.target.updateMatrixWorld(); }
       const m = o.focus >= 0 ? L0[o.focus] : null; if (m && m.b !== loadK) { const first = loadK < 0; loadK = m.b; loadE.innerHTML = [...Array(LOAD)].map((_, i) => `<i class="${i < m.b ? '' : 'no'}"></i>`).join(''); loadE.setAttribute('aria-label', `باقي ${m.b} من ${LOAD}`); if (!first) { loadE.classList.remove('hit'); void loadE.offsetWidth; loadE.classList.add('hit'); } }
       const c = o.chip(t, m || lead); if (c[0] + c[1] !== chipK) { chipK = c[0] + c[1]; chip.hidden = !c[0]; chip.textContent = c[0]; chip.className = 'du-chip new ' + (c[1] || ''); }
     });
@@ -187,14 +186,14 @@
     E.mine = TT.findIndex((T) => T.ids.includes(c.me)); const role = (t) => { const T = TT[E.mine]; return !T ? '' : steerer(T, half(t)) === c.me ? 'steer' : 'pedal'; }; E.role = role;
     const start = (k) => X[ghostsFor(s) ? k + 1 : k], spawn = (k) => body(start(k), 0), wire = (B, q) => ({ c: 1, q, t: Math.round(B.t), x: r2(B.x), y: r2(B.y), v: r2(B.v), u: r2(B.u), g: r2(B.g), z: r2(B.z), w: r2(B.w), b: B.b, i: r2(B.i) });
     function tick(dt = 0) {
-      const t = now(), q = half(t); last = performance.now();
+      const t = now(), q = half(t), open = t < TIME && c.s.ph === 'play'; last = performance.now(); // بعد الوقت لا نكتب مواضع
       cars.forEach((k) => {
         const T = k.T, st = steerer(T, q), pd = pedal(T, q), e = fin(c.a, T); if (e && !k.end) { k.end = e; } const fresh = q === 1 && t < SWAP + 900, wr = st || pd, host = fresh ? null : on(st) ? st : on(pd) ? pd : c.boss() ? c.me : 'boss', mineH = host === c.me && !E.dead && !k.end;
-        if (k.last) { if (c.live(k.last.id, k.last.v)) k.last = null; } // آخر حال قبل تسليم الدركسون
+        if (k.last && open) { if (c.live(k.last.id, k.last.v)) k.last = null; } // آخر حال قبل تسليم الدركسون
         if (mineH) {
           if (!k.B) { const m = car(c.a, T); k.B = m ? body(0, m.t, m) : spawn(k.k); }
           const B = k.B, go = t >= START, i = st === c.me ? (E.pad ? E.pad.x : 0) : on(st) ? 0 : go ? thinkI(B, C, t, k.m[0]) : 0, pm = act(pd).m, g = pd === c.me ? E.g : on(pd) ? (pm && pm.c === 0 && pm.q === q ? pm.g : 0) : go ? thinkG(B, C, t, k.m[1]) : 0;
-          step(B, C, t, { i, g }, cars.filter((o) => o !== k && o.S && !o.end).map((o) => o.S), NIL); const n0 = performance.now(); if (n0 - k.sent > 135 && t > START - 300 && !B.end && c.live(wr, wire(B, q))) k.sent = n0;
+          step(B, C, t, { i, g }, cars.filter((o) => o !== k && o.S && !o.end).map((o) => o.S), NIL); const n0 = performance.now(); if (open && n0 - k.sent > 135 && t > START - 300 && !B.end && c.live(wr, wire(B, q))) k.sent = n0;
           if (B.end && !k.told) { k.told = 1; k.end = { t: Math.round(B.end), b: B.b }; T.ids.forEach((id) => { if (id) (id === c.me ? c.submit('s/9', k.end) : c.put(id, 's/9', k.end)); }); }
         } else if (k.B) { if (!k.end) k.last = { id: steerer(T, k.q) || pedal(T, k.q), v: wire(k.B, k.q) }; k.B = null; }
         k.q = q;
@@ -206,7 +205,7 @@
         k.S.q = q; k.S.hop = q ? cl((t - SWAP - 250) / 900, 0, 1) : 0;
       });
       // دعستي
-      if (E.mine >= 0 && role(t) === 'pedal' && !(q === 1 && t < SWAP + HOP - 250) && t > START - 400 && !cars[E.mine].end && (gSent !== E.g || gQ !== q)) { const g = E.g; if (c.live(c.me, { c: 0, q, t: Math.round(t), g })) { gSent = g; gQ = q; } }
+      if (open && E.mine >= 0 && role(t) === 'pedal' && !(q === 1 && t < SWAP + HOP - 250) && t > START - 400 && !cars[E.mine].end && (gSent !== E.g || gQ !== q)) { const g = E.g; if (c.live(c.me, { c: 0, q, t: Math.round(t), g })) { gSent = g; gQ = q; } }
       E.final(t);
     }
     let told = !!(c.me && act(c.me).f); const res = (k) => { const e = k.end, y = k.S ? k.S.y : 0, b = k.S && k.S.b !== undefined ? k.S.b : LOAD; return e ? { o: 1, n: 100, t: Math.min(99999, Math.round(cost(e))), d: LOAD - e.b } : { o: 0, n: Math.round(cl(y / C.L, 0, 1) * 100), t: 99999, d: LOAD - b }; };
@@ -251,7 +250,7 @@
     bot(c, id, m, late) { const E = eng; if (!E || m.f) return; const r = E.res(id); if (r && (r.end || late)) { m.f = 1; c.put(id, 'f', r.f); } },
     show(c) {
       const R = c.s.res, TT = teams(c.s, know(c.s, c.p)), of = (i) => TT.find((T) => T.ids.includes(i)), o = R.ord.split(',').filter((i) => c.p[i]), top = o[0], mine = c.me && of(c.me), first = of(top) === mine && mine, last = TT.length > 1 ? of(o[o.length - 1]) : null, h = Core.rng(c.s.k + 'v')(), pk = (a) => a[Math.floor(h * a.length)], gh = [...Array(ghostsFor(c.s))].map((_, i) => ghost(c.s, i));
-      const e1 = mine && fin(c.a, mine), beat = gh.filter((g) => g.end && (!e1 || cost({ t: g.end, b: g.b }) < cost(e1))).length, t = first ? (!e1 ? 'الوقت سبقكم!' : beat ? 'وصلتوا، بس سبقوكم' : pk(['ثنائي ما ينغلب!', 'أحسن موصّلين في النفود!', 'يد وحدة!'])) : mine && of(c.me) === last ? pk(['تفاهموا أول!', 'النفود يسلّم عليكم', 'من اللي قال دوس؟']) : `${of(top).ids.filter((i) => i && c.p[i]).map((i) => c.nm(i)).join(' و')} أول الواصلين!`;
+      const e1 = mine && fin(c.a, mine), beat = gh.filter((g) => g.end && (!e1 || cost({ t: g.end, b: g.b }) < cost(e1))).length, t = first ? (!e1 ? (c.s.duel ? 'أقرب واحد للوصول!' : 'الوقت سبقكم!') : beat ? 'وصلتوا، بس سبقوكم' : pk(['ثنائي ما ينغلب!', 'أحسن موصّلين في النفود!', 'يد وحدة!'])) : mine && of(c.me) === last ? pk(['تفاهموا أول!', 'النفود يسلّم عليكم', 'من اللي قال دوس؟']) : `${of(top).ids.filter((i) => i && c.p[i]).map((i) => c.nm(i)).join(' و')} أول الواصلين!`;
       const sub = (i) => { const T = of(i), e = T && fin(c.a, T), w = T && T.ids.find((j) => j && j !== i), m = T && car(c.a, T), d = LOAD - (e ? e.b : m ? m.b : LOAD), lost = d ? `، طاح ${d === 1 ? 'واحد' : d === 2 ? 'اثنين' : d}` : e ? '، كاملة' : ''; return `${w && c.p[w] ? `مع ${c.nm(w)}` : 'مع آلي'}: ${e ? `${((e.t - START) / 1000).toFixed(1)} ث${lost}` : 'ما لحقوا يوصلون'}`; };
       return `<h1>${t}</h1><div class="res" style="--n:${o.length}">${o.map((i, n) => { const L1 = of(i) === last; return `<div class="line in1 ${i === c.me ? 'me' : ''}" style="animation-delay:${.25 + (o.length - 1 - n) * .2}s;border-inline-start:9px solid ${COL[of(i).k % 5]}"><div class="${L1 ? 'boxed' : R.ord.startsWith(i) ? 'fly' : ''}">${Cast.svg(c.p[i].av, of(i) === of(top) ? 'happy' : L1 ? 'dizzy' : 'wink', !L1)}${L1 ? '<i></i>' : ''}</div><span class="nm">${c.nm(i)}<small>${sub(i)}</small></span>${R.done ? `<span class="pt">+${R.gain[i] || 0}</span>` : ''}</div>`; }).join('')}</div>`;
     }
