@@ -244,3 +244,5 @@ body.wide[data-t=end] .finp{position:fixed;inset-inline-start:max(20px,3vw);top:
 .fx.pcard b,.fx.champ b{white-space:nowrap}
 /* داخل الجولة: لا قرصة تكبير ولا نقر مزدوج. وإن كانت الصفحة مكبّرة تُترك لليد لترجعها */
 html:not(.zoomed) body.lock,html:not(.zoomed) body.lock *{touch-action:pan-y}html:not(.zoomed) body.bigw *,html:not(.zoomed) body[data-t=play] .field,html:not(.zoomed) body[data-t=play] .field *{touch-action:none}
+/* «ارجع شاغب»: شريط من خرج (mischief.js) */
+.under.mis{min-height:0;font-size:16px}.under.mis>*{background:var(--cream);color:var(--ink);border:2.5px solid var(--ink);padding:1px 10px 3px;font-weight:700;text-shadow:none;white-space:nowrap}.under.mis.go>span{background:var(--yel);animation:beat2 .7s steps(4) infinite}.under.mis b{display:flex;gap:6px;align-items:center;height:30px}.under.mis i{width:14px;height:14px;border:2.5px solid var(--ink);background:#fff}.under.mis i.on{background:#F0705A}.under.mis.off>*{visibility:hidden}

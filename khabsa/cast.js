@@ -43,6 +43,7 @@ window.Cast = (() => {
       happy: () => ck + S(`M${L - 7} ${y + 2}q7-11 14 0M${R - 7} ${y + 2}q7-11 14 0`) + `<path d="M${x - 12} ${y + 11}h24q-2 15-12 15t-12-15z" fill="${INK}"/><path d="M${x - 6} ${y + 22.5}q6-5 12 0-3 3-6 3t-6-3z" fill="#E8593F"/>`,
       shock: () => `<g fill="#fff" stroke="${INK}" stroke-width="4"><circle cx="${L}" cy="${y - 2}" r="10"/><circle cx="${R}" cy="${y - 2}" r="10"/></g><circle cx="${L}" cy="${y - 2}" r="3.500" fill="${INK}"/><circle cx="${R}" cy="${y - 2}" r="3.500" fill="${INK}"/><ellipse cx="${x}" cy="${y + 20}" rx="6.500" ry="8" fill="${INK}"/>`,
       dizzy: () => S(`M${L - 6} ${y - 6}l12 12M${L + 6} ${y - 6}l-12 12M${R - 6} ${y - 6}l12 12M${R + 6} ${y - 6}l-12 12`) + S(`M${x - 12} ${y + 19}q4-7 8 0t8 0 8 0`),
+      sour: () => S(`M${L - 8} ${y - 8}l13 8-13 8M${R + 8} ${y - 8}l-13 8 13 8`) + S(`M${x - 13} ${y + 20}q3.500-9 7-2t7 0 7-1 6 0`, 4.5) + `<path d="M${x - 5} ${y + 20}h10q1 11-5 11t-5-11z" fill="#E8593F" stroke="${INK}" stroke-width="3"/>`, // ملح في الحلق
       wink: () => ck + dot(L) + S(`M${R - 7} ${y}q7-5 14 0`) + S(`M${x - 9} ${y + 13}q11 8 18-3`, 4.5),
       think: () => dot(L + 3) + dot(R + 3) + S(`M${L - 6} ${y - 14}h13M${R - 6} ${y - 17}l14 3`) + S(`M${x - 5} ${y + 17}h11`),
       sleep: () => S(`M${L - 7} ${y}q7 6 14 0M${R - 7} ${y}q7 6 14 0`) + `<circle cx="${x}" cy="${y + 17}" r="4" fill="${INK}"/>`

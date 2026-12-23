@@ -196,11 +196,11 @@ body.tv .under.sl{font-size:22px}@keyframes sl{0%{transform:translateX(-50%) sca
   /* ---------- اللعب ---------- */
   const SAY = { fall: ['تدحرجت!', 'صرت كرة ثلج!', 'برررد!', 'الثلج حضنك!'], win: ['ملك الجبل!', 'كفووو!', 'ياااسلام!'], hit: ['بووم!', 'خذها!', 'طِر!'] };
   const plays = (c) => !!c.me && Core.actOf(c.s).includes(c.me), secs = (n) => (n === 1 ? 'ثانية' : n === 2 ? 'ثانيتين' : n >= 3 && n <= 10 ? `${n} ثوانٍ` : `${n} ثانية`);
-  let cur = null, pad = null, un = null, gen = 0, bots = {}, botK = '';
+  let cur = null, pad = null, un = null, gen = 0, bots = {}, botK = '', mis = null; // mis: «ارجع شاغب» (mischief.js)
 
   const UI = {
     get cur() { return cur; }, get bots() { return bots; },
-    stop() { gen++; if (cur) cur.stop(); cur = null; if (pad) pad.stop(); pad = null; if (un) un(); un = null; UI.me = null; },
+    stop() { gen++; if (mis) mis.stop(); mis = null; if (cur) cur.stop(); cur = null; if (pad) pad.stop(); pad = null; if (un) un(); un = null; UI.me = null; },
     html: (c) => `<div id="fld"><div class="field"></div></div>${plays(c) ? '<div class="under sl"><span id="slh">اسحب تزلق، والزر ينطح</span><b id="slb">نطحة<i></i></b></div>' : c.tv ? '' : '<p class="c">تفرّج عليهم، ودورك الجولة الجاية</p>'}`,
     // حالة أي لاعب الآن: من جسمه المحلي إن كنت أحركه، وإلا من آخر رسالة
     state(c, id, t) { const l = id === c.me ? UI.me : c.boss() && bots[id] && botK === c.s.k ? bots[id] : null, m = l ? wire(l) : (c.a && c.a[id] && c.a[id].m) || null; if (l) { m.x = l.x; m.y = l.z; } if (!m) { const s = spawn(c.s, id); return { x: s[0], z: s[1], vx: 0, vz: 0, m: null }; } return Object.assign(pred(m, t), { m, dash: l ? l.dash : 0 }); },
@@ -241,8 +241,9 @@ body.tv .under.sl{font-size:22px}@keyframes sl{0%{transform:translateX(-50%) sca
             if (UI.btn) { UI.btn.show(!B.out); UI.btn.cool((B.cd - B.t) / DCD); } const a = L.find((q) => q.me); if (a) { a.x = B.x; a.z = B.z; a.vx = B.out ? 0 : B.vx; a.vz = B.out ? 0 : B.vz; a.go = Math.hypot(inp.x, inp.y) > .12; a.dash = B.dash; a.ready = B.t >= B.cd; a.out = B.out; }
           }
           if (c.boss()) Object.keys(bots).forEach((i) => { const q = bots[i]; if (!q.out && !act(i).f && q.m) drive(c, i, q, I, t); });
-          return L;
+          if (mis) { mis.tick(t, L); if (mis.on && pad) { pad.stop(); pad = null; } } return L;
         } });
+        mis = Mischief.play(c, { K, S: cur.S, F: cur.F, under: el.querySelector('.under'), y: TOP + .04, r: 1.3, seat: (i) => { const h = cur && cur.H[i]; return h && (h.b && h.b.visible ? h.b.position : h.g.position); }, keep: (x, z) => { const d = Math.hypot(x, z), m = I.safe(now()) + .2; return d > m ? [x / d * m, z / d * m] : [x, z]; }, push(i, x, z) { const b = i === c.me ? B : bots[i]; if (b && !b.out) { b.vx += x * 1.5; b.vz += z * 1.5; cap(b, 13); if (cur) cur.bump(i, .7); } }, pop: (x, z, h, k, ms) => cur && cur.pop(x, TOP + 2, z, h, k, ms) });
         hint();
         if (B && !B.out) {
           const F = cur.F; pad = Live.pad(F); // العصا بإبهام، وزر «انطح» بالثاني
@@ -266,14 +267,14 @@ body.tv .under.sl{font-size:22px}@keyframes sl{0%{transform:translateX(-50%) sca
       const S = c.s.res, o = S.ord.split(',').filter((i) => c.p[i]), top = o[0], pos = o.indexOf(c.me), in_ = pos >= 0, h = Core.rng(c.s.k + 'v')(), pk = (a) => a[Math.floor(h * a.length)], f = (i) => (c.a && c.a[i] && c.a[i].f) || null, all = Core.actOf(c.s), stood = (i) => !!(f(i) && f(i).o);
       const t = in_ && pos === 0 ? pk(['ملك جبل اللوز!', 'كفو يا معلّم!', 'الجليد يعرفك!']) : in_ && pos === o.length - 1 ? pk(['تدفّى وارجع لنا', 'أفا! كرة ثلج', 'الثلج يسلّم عليك']) : `${c.nm(top)} ملك الجبل!`;
       const lose = o.length > 2 ? o[o.length - 1] : null, by = (i) => { const k = f(i) && !f(i).o && f(i).d, j = k ? all[k - 1] : null; return j && j !== i && c.p[j] ? `، دفّه ${c.nm(j)}` : ''; }, say = (i, n) => (stood(i) ? (n === 0 ? 'ما طاح!' : 'صمد للنهاية') : S.n[i] ? `صمد ${secs(S.n[i])}${by(i)}` : 'ما لحق يلعب');
-      return `<h1>${t}</h1><div class="res" style="--n:${o.length}">${o.map((i, n) => `<div class="line in1 ${i === c.me ? 'me' : ''}" style="animation-delay:${.25 + (o.length - 1 - n) * .28}s"><div class="${i === lose ? 'boxed' : n === 0 ? 'fly' : ''}">${Cast.svg(c.p[i].av, n === 0 ? 'happy' : S.ok[i] ? 'wink' : 'dizzy', i !== lose)}${i === lose ? '<i></i>' : ''}</div><span class="nm">${c.nm(i)}<small>${say(i, n)}</small></span>${S.done ? `<span class="pt">+${S.gain[i] || 0}</span>` : ''}</div>`).join('')}</div>`;
+      return `<h1>${t}</h1><div class="res" style="--n:${o.length}">${o.map((i, n) => `<div class="line in1 ${i === c.me ? 'me' : ''}" style="animation-delay:${.25 + (o.length - 1 - n) * .28}s"><div class="${i === lose ? 'boxed' : n === 0 ? 'fly' : ''}">${Cast.svg(c.p[i].av, n === 0 ? 'happy' : S.ok[i] ? 'wink' : 'dizzy', i !== lose)}${i === lose ? '<i></i>' : ''}</div><span class="nm">${c.nm(i)}<small>${say(i, n)}${Mischief.tag(c, i)}</small></span>${S.done ? `<span class="pt">+${S.gain[i] || 0}</span>` : ''}</div>`).join('')}</div>`;
     }
   };
   // خطوة للآلي: يرى غيره كما يراهم اللاعب، ويفكر ثم ينزلق
   function drive(c, id, B, I, t) {
     if (B.out) return; const all = Core.actOf(c.s), me = all.indexOf(id), near = all.filter((i) => i !== id && c.p[i] && !(c.a && c.a[i] && c.a[i].f) && !(i === c.me && UI.me && UI.me.out)).map((i) => { const q = UI.state(c, i, t); return { id: i, j: all.indexOf(i), x: q.x, z: q.z, vx: q.vx, vz: q.vz, m: q.m }; });
     near.forEach((o) => take(B, me, o.id, o.j, o.m, t)); const men = near.some((o) => !c.p[o.id].b); if (!men && !B.m.wild) { B.m.wild = 1; B.m.shy *= .45; B.m.bad += .12; B.m.dash += .3; } // خرج كل الناس: ينتهون بسرعة
-    step(B, I, t, t < START ? { x: 0, y: 0 } : think(B, I, t, near, B.m), near);
+    const dg = mis && Math.hypot(B.x, B.z) < I.safe(t + 900) - 1.2 && mis.dodge(id); step(B, I, t, t < START ? { x: 0, y: 0 } : dg || think(B, I, t, near, B.m), near);
   }
 
   /* ---------- الشرح ---------- */
@@ -303,7 +304,7 @@ body.tv .under.sl{font-size:22px}@keyframes sl{0%{transform:translateX(-50%) sca
   Core.reg({
     id: 'slide', name: 'زحلقة الثلج', time: TIME, ui: UI, demo, rank, STEPS,
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f && !x.f.o ? '×' : ''),
-    RULES: ['اسحب بإصبعك وازلق على الجليد، والوقوف عليه صعب!', 'زر «انطح» يرميك على غيرك، ويتجدد بعد لحظة', 'أطراف الجليد تتشقق ثم تتكسر، فاقرب من النص', 'من يطيح يصير كرة ثلج ويطلع، والأول آخر من يصمد. وإن بقي أكثر من واحد فالأقرب للنص، ونصف اللاعبين يأخذون نقاط مراكزهم'],
+    RULES: ['اسحب بإصبعك وازلق على الجليد، والوقوف عليه صعب!', 'زر «انطح» يرميك على غيرك، ويتجدد بعد لحظة', 'أطراف الجليد تتشقق ثم تتكسر، فاقرب من النص', 'من يطيح يصير كرة ثلج ويطلع، والأول آخر من يصمد. وإن بقي أكثر من واحد فالأقرب للنص، ونصف اللاعبين يأخذون نقاط مراكزهم', Mischief.RULE], mis: true,
     T: { ice, iceOf, body, step, take, pred, wire, spawn, think, mind, slideOn, crown, until: (s, x, z) => iceOf(s).until(x, z), RAD, DROP, START, TIME, get D() { return D; } } // للاختبار
   });
 })();
