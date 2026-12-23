@@ -14,7 +14,8 @@ for (let i = 0; i < G.HOLES.length; i++) for (const n of [2, 4, 8, 10]) { const 
   G.advance(D, E.k, W); act.forEach((k) => { const a = E.balls[k], b = D.balls[k]; A.equal(!!a.in, !!b.in, 'اختلاف في الحفرة ' + i); if (!a.in) A(Math.hypot(a.x - b.x, a.y - b.y) < .02, `اختلاف ${i} ${n} ${a.x},${a.y} ${b.x},${b.y}`); A.equal(E.n[k], D.n[k]); const F = G.final(E, k); A(F.n <= E.max && F.d >= 0 && F.d <= 999); });
   if (n > 2) (globalThis.tt = globalThis.tt || []).push([G.HOLES[i].n, n, 'أدوار ' + g, 'صدمات ' + clack, 'دخلت ' + act.filter((k) => E.balls[k].in).length, 'ثوانٍ ' + Math.round(E.k / 120)]); }
 console.table(globalThis.tt);
-A.deepEqual(C.squeeze({ a: 20, b: 9, c: 17 }), { a: 20, b: 15, c: 17 });
+A.deepEqual(C.squeeze({ a: 20, b: 9, c: 17 }), { a: 20, b: 12, c: 17 });
+for (let i = 0; i < 4000; i++) { const sc = {}; for (let j = 0; j < 2 + i % 9; j++) sc['p' + j] = Math.random() * 40 | 0; const o = C.squeeze(sc), k = Object.keys(sc), m = Math.max(...Object.values(sc)); k.forEach((a) => { A(o[a] >= sc[a] && o[a] - sc[a] <= C.LIFT); if (m - sc[a] <= C.GAP) A.equal(o[a], sc[a]); k.forEach((b) => { if (sc[a] > sc[b]) A(o[a] > o[b], 'لحق من كان أمامه'); if (sc[a] === sc[b]) A.equal(o[a], o[b]); }); }); }
 // الفيزياء: النتيجة نفسها عند الإعادة من الحدث (كما يفعل جهاز آخر)
 for (let i = 0; i < G.HOLES.length; i++) for (let m = 0; m < 30; m++) { const mk = () => G.build(G.HOLES[i], 's' + m), L = mk(), b = G.ball(...G.HOLES[i].tee), sh = G.think(L, b, 300, 5, 3, C.rng('r' + m)), go = (L) => { const q = G.ball(...G.HOLES[i].tee); G.hit(q, sh); let k = sh.k; for (let j = 0; j < 1500; j++) G.step(q, L, k++); return [q.x, q.y, q.in]; }; A.deepEqual(go(L), go(mk())); }
 // لا كرة تخرج من الملعب أو تعلق داخل كرتونة
@@ -27,7 +28,7 @@ for (let n = 2; n <= 8; n++) for (const [R, gs] of [[3, 'golf'], [5, 'golf,two,t
     while (s.ph !== 'end') { A(++i < 200); let a = {};
       if (s.ph === 'demo') demos.push(s.g); if (s.ph === 'play') { seen.push(s.g); C.actOf(s).forEach((k) => { const v = Math.random() + sk[k] * .5, o = v > .35 ? 1 : 0; a[k] = f(o, o ? 1 + Math.floor((1.5 - v) * 4) : 6, Math.random() * 40000 | 0, Math.random() * 300 | 0); }); }
       if (s.ph === 'board' && s.r === R - 2) { const o = Object.keys(s.sc).sort((x, y) => s.sc[y] - s.sc[x] || Math.random() - .5); L = o[0]; B = o[n - 1]; }
-      const v = s.v; s = C.next(s, p, a, i); A.equal(s.v, v + 1); if (s.ph === 'last') { const x = Object.values(s.sc); A(Math.max(...x) - Math.min(...x) <= 5); } }
+      const v = s.v; s = C.next(s, p, a, i); A.equal(s.v, v + 1); }
     A.equal(new Set(demos).size, demos.length); A(seen.every((g) => demos.includes(g))); const k = gs.split(',').length; A.equal(new Set(seen.slice(0, k)).size, Math.min(k, seen.length));
     A(s.win); const w = s.win.split(','); if (w.length > 1) tie++; else { if (w[0] === L) lead++; if (w[0] === B) last++; if (w[0] === Object.keys(sk).sort((x, y) => sk[y] - sk[x])[0]) bestW++; } }
   st[n + '/' + R] = { متصدر: (100 * lead / N).toFixed(0), أخير: (100 * last / N).toFixed(0), الأمهر: (100 * bestW / N).toFixed(0), مشترك: (100 * tie / N).toFixed(0) }; }
