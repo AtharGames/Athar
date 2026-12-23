@@ -1,6 +1,6 @@
 /* أثَر | التتويج: الغلاف والأزرار. المشهد نفسه يُرسم في athar-finale.js */
 html.fin-on{overflow:hidden;}
-.fin{position:fixed; inset:0; z-index:9000; background:#0c0a18; overflow:hidden; touch-action:manipulation; animation:fin-in .18s ease both; -webkit-user-select:none; user-select:none;}
+.fin{position:fixed; inset:0; z-index:100000; background:#0c0a18; overflow:hidden; touch-action:manipulation; animation:fin-in .18s ease both; -webkit-user-select:none; user-select:none;}
 .fin.bye{opacity:0; transition:opacity .24s ease; pointer-events:none;}
 .fin canvas{position:absolute; inset:0; width:100%; height:100%; display:block;}
 .fin-live{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); margin:0;}

@@ -75,7 +75,8 @@ async def huroof(b,w,h):
         if await a.locator('#confirmYes').is_visible(): await a.click('#confirmYes'); await a.wait_for_timeout(1200)
         ph=await a.get_attribute('#room','data-ph'); out.append((L[:60],ph)); 
         if r==0: await snap(a,f'huroof_{w}_show')
-        if await a.locator('#nextBtn').is_visible(): await a.locator('#nextBtn').click(); await a.wait_for_timeout(1000)
+        if r==2 and await a.locator('#finishBtn').is_visible(): await a.locator('#finishBtn').click(); await a.wait_for_timeout(400); await a.click('#confirmYes')  # ننهي بعد ثلاث جولات ونعلن الفائز
+        elif await a.locator('#nextBtn').is_visible(): await a.locator('#nextBtn').click(); await a.wait_for_timeout(1000)
     await a.wait_for_timeout(1500); early=await ps[1].evaluate("document.body.innerText"); await crown(a,er); er+=(['الجوال كشف الفائز قبل الشاشة'] if 'الترتيب النهائي' in early else [])
     await a.wait_for_timeout(1200); er+=([] if 'الترتيب النهائي' in await ps[1].evaluate("document.body.innerText") else ['الجوال ما وصلته النتيجة بعد التتويج']); await snap(a,f'huroof_{w}_end'); await ov(a,'host',w,bad); await ov(ps[1],'ph',390,bad)
     return dict(bad=er+[f'تمرير أفقي {x}' for x in bad]+([] if len(out)==3 else ['الجولات ما اكتملت']))
