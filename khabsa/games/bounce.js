@@ -220,7 +220,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
   const secs = (t) => { const n = Math.max(1, Math.round(t / 1000)); return n === 1 ? 'ثانية' : n === 2 ? 'ثانيتين' : n < 11 ? n + ' ثواني' : n + ' ثانية'; };
   const many = (n) => (!n ? '' : n === 1 ? 'كرة وحدة' : n === 2 ? 'كرتين' : n + ' كرات');
   const HAND = '<svg viewBox="0 0 60 70"><path d="M22 34V11c0-7 11-7 11 0v19l17 5c5 2 7 6 6 11l-4 20H22L7 45c-3-6 4-10 8-6z" fill="#FFF6E3" stroke="#2B2118" stroke-width="4" stroke-linejoin="round"/></svg>';
-  let cur = null, eng = null, gen = 0;
+  let cur = null, eng = null, gen = 0, mis = null; // mis: «ارجع شاغب» (mischief.js)
   // كرات اللحظة t للرسم، والظلال القادمة
   const FALL = 720, ballsAt = (P, t) => { const l = []; P.B.forEach((b) => { if (t < b.at - FALL) return; const q = P.at(b.i, t); q.i = b.i; q.r = b.r; if (t < b.at) { const k = (b.at - t) / FALL; q.y = k * (2 - k) * 15; } l.push(q); }); return l; };
   const dropsAt = (P, t) => P.B.filter((b) => t >= b.at - WARN && t < b.at).map((b) => Object.assign(P.at(b.i, b.at), { r: b.r, k: 1 - (b.at - t) / WARN }));
@@ -257,7 +257,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
 
   const UI = {
     get cur() { return cur; }, get eng() { return eng; }, planOf,
-    stop() { gen++; if (cur) cur.stop(); cur = null; if (eng) eng.stop(); eng = null; },
+    stop() { gen++; if (mis) mis.stop(); mis = null; if (cur) cur.stop(); cur = null; if (eng) eng.stop(); eng = null; },
     html: (c) => `<div id="fld"><div class="field"></div></div>${plays(c) ? `<div class="under bn"><div class="bn-n" id="bnn" role="img"></div><span id="bnh">اسحب واهرب من الكرات</span></div>` : c.tv ? '' : '<p class="c">تفرّج عليهم، ودورك الجولة الجاية</p>'}`,
     play(c, el) { size(Core.actOf(c.s).length);
       UI.stop(); const my = ++gen, R = eng = engine(c, el), P = R.P, box = el.querySelector('#fld'), av = tint(R.ids, c.p); let shells = -1, evi = 0, landed = -1, warned = -1, close = 0, closeAt = 0;
@@ -282,9 +282,11 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
             const B = R.B, edge = (x, z) => list.reduce((m, b) => Math.min(m, Math.hypot(b.x - x, b.z - z) - b.r - HIT), 9);
             if (B && !B.out) { const g = edge(B.x, B.z); if (g < .34 && t > B.inv) close = t; else if (close && g > .9) { if (t > B.inv && t - close < 900 && t > closeAt) { closeAt = t + 4500; cur.pop(B.x, B.z, pick(SAY.near), 'mini', 1100); Snd.play('cloth', .45, 1.5); } close = 0; } }
             hud();
-            return R.here().map((i) => { const me = i === c.me, q = me ? B : c.boss() && R.sims[i] ? R.sims[i].B : null, f = q ? q.out : R.act(i).f || null, h = q ? q.h : R.hitsOf(i), w = R.where(i), v = R.seen[i] || {}, lt = h.length ? h[h.length - 1] : -1e5, lag = q ? 0 : 200;
+            const L = R.here().map((i) => { const me = i === c.me, q = me ? B : c.boss() && R.sims[i] ? R.sims[i].B : null, f = q ? q.out : R.act(i).f || null, h = q ? q.h : R.hitsOf(i), w = R.where(i), v = R.seen[i] || {}, lt = h.length ? h[h.length - 1] : -1e5, lag = q ? 0 : 200;
               return { id: i, me, name: c.p[i].n, av: av[i], x: w.x, z: w.z, vx: v.vx, vz: v.vz, h: f && !f.o ? LIVES : h.length, inv: t < lt + SAFE + lag || (q && t < q.inv), diz: t < lt + DIZ + lag, out: f, age: f ? t - f.t : 0, seat: R.ids.indexOf(i), off: !c.p[i].on, near: edge(w.x, w.z) < .8 }; });
+            if (mis) { mis.tick(t, L); if (mis.on && R.pad) { R.pad.stop(); R.pad = null; } } return L;
           } });
+        mis = Mischief.play(c, { K, S: cur.S, F: cur.F, under: el.querySelector('.under'), y: .02, r: 1.3, seat: (i) => cur && cur.H[i] && cur.H[i].g.position, keep: (x, z) => { const q = { x, z }; inside(q, PR); return [q.x, q.z]; }, push(i, x, z) { const b = i === c.me ? R.B : R.sims[i] && R.sims[i].B; if (b) { b.kx += x * 4.4; b.kz += z * 4.4; if (cur) cur.bump(i); } }, pop: (...a) => cur && cur.pop(...a) });
         if (R.B && !R.B.out) { R.pad = Live.pad(cur.F); }
         if (R.now() < 1500) { const e = document.createElement('div'); e.className = 'intro'; e.innerHTML = '<b>البحر الأحمر</b><span>لا تلمسك الكرات!</span>'; cur.F.append(e); setTimeout(() => e.remove(), 2300 - R.now()); }
       };
@@ -295,14 +297,14 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
       const R = eng; if (!R || mem.f) return; const q = R.sim(id, mem), B = q.B, t = R.now(); if (B.out) { if (!R.act(id).f && !mem.f) { mem.f = 1; c.put(id, 'f', B.out); } return; }
       if (late || alone(c, id, mem, t)) { B.out = crown(B); mem.f = 1; c.put(id, 'f', B.out); return; }
       const men = R.here().some((i) => !c.p[i].b && c.p[i].on && !R.act(i).f); mem.bad = !men; // بعد خروج كل الناس يستعجل الآليون
-      if (t > 500) q.inp = think(B, R.P, t, mem, R.here().filter((i) => i !== id && !R.act(i).f).map(R.where));
+      const dg = mis && mis.dodge(id); if (dg) q.inp = { x: dg.x, y: dg.y, k: .9 }; else if (t > 500) q.inp = think(B, R.P, t, mem, R.here().filter((i) => i !== id && !R.act(i).f).map(R.where));
     },
 
     show(c) {
       const S = c.s.res, o = S.ord.split(',').filter((i) => c.p[i]), top = o[0], pos = o.indexOf(c.me), h = Core.rng(c.s.k + 'v')(), pk = (a) => a[Math.floor(h * a.length)], f = (i) => (c.a && c.a[i] && c.a[i].f) || null, stood = (i) => !!(f(i) && f(i).o);
       const t = pos === 0 ? (stood(top) ? pk(['ما قدرت عليك الكرات!', 'أسرع رجول بالشاطئ!', 'ثابت مثل الشعاب!']) : 'آخر من طار، وأول الترتيب') : pos > 0 && !stood(c.me) ? pk(['نشّف ثيابك وارجع', 'البحر يسلّم عليك', 'أفا! طيّرتك الكرة']) : stood(top) ? `${c.nm(top)} ما طار!` : 'كلهم بالبحر!';
       const lose = o.length > 2 ? o[o.length - 1] : null, say = (i) => { const x = f(i); return !x ? 'طلع من الجولة' : x.o ? (x.n >= LIVES ? 'ما لمسته ولا كرة' : 'صمد بقوقعة وحدة') : x.t ? `طار بعد ${secs(x.t)}` : 'ما لعب'; };
-      return `<h1>${t}</h1><div class="res" style="--n:${o.length}">${o.map((i, n) => `<div class="line in1 ${i === c.me ? 'me' : ''}" style="animation-delay:${.25 + (o.length - 1 - n) * .28}s"><div class="${i === lose ? 'boxed' : n === 0 ? 'fly' : ''}">${Cast.svg(c.p[i].av, stood(i) || n === 0 ? 'happy' : S.ok[i] ? 'wink' : 'dizzy', i !== lose)}${i === lose ? '<i></i>' : ''}</div><span class="nm">${c.nm(i)}<small>${say(i)}</small></span>${S.done ? `<span class="pt">+${S.gain[i] || 0}</span>` : ''}</div>`).join('')}</div>`;
+      return `<h1>${t}</h1><div class="res" style="--n:${o.length}">${o.map((i, n) => `<div class="line in1 ${i === c.me ? 'me' : ''}" style="animation-delay:${.25 + (o.length - 1 - n) * .28}s"><div class="${i === lose ? 'boxed' : n === 0 ? 'fly' : ''}">${Cast.svg(c.p[i].av, stood(i) || n === 0 ? 'happy' : S.ok[i] ? 'wink' : 'dizzy', i !== lose)}${i === lose ? '<i></i>' : ''}</div><span class="nm">${c.nm(i)}<small>${say(i)}${Mischief.tag(c, i)}</small></span>${S.done ? `<span class="pt">+${S.gain[i] || 0}</span>` : ''}</div>`).join('')}</div>`;
     }
   };
 
@@ -333,7 +335,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
   Core.reg({
     id: 'bounce', name: 'الكرات المرتدة', time: TIME, ui: UI, demo, rank, STEPS,
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f && !x.f.o ? '×' : x && x.f ? '' : LIVES - Object.keys((x && x.s) || {}).length || ''),
-    RULES: ['اسحب بإصبعك واهرب من الكرات، وهي تزيد وتسرع كل شوي', 'معك قوقعتين. الضربة الأولى تاخذ وحدة وتدوّخك، والثانية تطيّرك للبحر', 'الظل على الرمل يعني كرة نازلة، فابعد عنه', 'آخر من يبقى يفوز. وإن خلص الوقت: الأول من بقيت قواقعه، ثم من تأخرت ضربته'],
+    RULES: ['اسحب بإصبعك واهرب من الكرات، وهي تزيد وتسرع كل شوي', 'معك قوقعتين. الضربة الأولى تاخذ وحدة وتدوّخك، والثانية تطيّرك للبحر', 'الظل على الرمل يعني كرة نازلة، فابعد عنه', 'آخر من يبقى يفوز. وإن خلص الوقت: الأول من بقيت قواقعه، ثم من تأخرت ضربته', Mischief.RULE], mis: true,
     T: { plan, planOf, body, step, think, crown, lives, inside, rank, SPOT, HX, HZ, CH, END, DROPS, get HIT() { return HIT; }, SP, WARN }
   });
 })();
