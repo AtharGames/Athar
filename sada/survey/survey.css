@@ -1,0 +1,26 @@
+/* صدى | الاستبيان: صفحة خفيفة، وكل جواب يبني لوحًا من الجبل */
+@font-face{font-family:"Reem Kufi"; src:url("../fonts/reem-kufi-700.woff2") format("woff2"); font-weight:700; font-display:swap;}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%; overflow-x:clip;} html{-webkit-text-size-adjust:100%;}
+body{min-height:100dvh; display:flex; flex-direction:column; color:#FFF1DC; font:500 17px/1.7 "Thmanyah Sans","IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif; background:#4A2040 url("valley.webp") center bottom/cover fixed no-repeat;}
+[hidden]{display:none !important;}
+main{flex:1; width:100%; max-width:480px; margin:0 auto; padding:max(14px,env(safe-area-inset-top)) 16px 8px; display:flex; flex-direction:column;}
+section{display:none; margin-top:14px; padding:20px 18px; text-align:center; background:rgba(43,19,43,.92); border:2px solid rgba(255,214,160,.26); border-radius:22px; box-shadow:0 14px 34px rgba(20,6,24,.45);} section.on{display:block; animation:in .35s cubic-bezier(.16,1,.3,1);} @keyframes in{from{opacity:0; transform:translateY(14px);}}
+h1{font:700 4.2rem/1.2 "Reem Kufi",sans-serif;} .big{font-size:1.4rem; font-weight:700; line-height:1.5;}
+.note{margin-top:12px; font-size:1rem; color:#F1CDAE;}
+/* الجبل: عشرة ألواح ترتفع من القاعدة إلى القمة */
+.hill{display:grid; justify-items:center; gap:5px; padding-top:6px;} .hill div{display:flex; gap:6px; justify-content:center;}
+.hill i{width:clamp(46px,15vw,70px); height:clamp(18px,3.4dvh,28px); border-radius:4px; background:#874A3C; box-shadow:0 3px 0 #4A2230; transition:background .3s;} .hill i.now{background:#A2604C; box-shadow:0 3px 0 #4A2230,0 0 0 3px #FFC65C;} .hill i.on{background:#F3D3A2; box-shadow:0 3px 0 #A8683F;} .hill i.up{animation:flip .5s cubic-bezier(.34,1.5,.64,1);} .hill i.no{background:#5d3a45;}
+@media (min-aspect-ratio:1/1){body{background-image:url("valley-w.webp"); background-position:center 70%;}}
+@keyframes flip{0%{transform:rotateX(180deg) scale(.8);} 60%{transform:rotateX(0) scale(1.12);}}
+form{display:grid; gap:12px;} .count{color:#F1CDAE; font-weight:700; font-size:1rem; line-height:1.4;}
+.q{font-size:1.55rem; font-weight:700; line-height:1.55; text-wrap:balance; min-height:2.6em; display:grid; place-content:center;}
+input{width:100%; min-height:58px; padding:8px 16px; font:inherit; font-size:1.2rem; font-weight:700; text-align:center; color:#3A1719; background:#FFF1DC; border:3px solid #FFC65C; border-radius:16px;} input::placeholder{color:#8a6a5c; font-weight:500;} input:focus{outline:3px solid rgba(255,198,92,.45); outline-offset:2px;}
+.err{color:#FFD36B; font-weight:700; font-size:1rem; line-height:1.4; min-height:1.4em; margin:-4px 0;}
+.go{display:flex; align-items:center; justify-content:center; width:100%; min-height:58px; margin-top:16px; padding:8px 18px; font:inherit; font-size:1.2rem; font-weight:700; color:#3A1609; text-decoration:none; background:#FFB545; border:0; border-radius:18px; box-shadow:0 5px 0 #a8621c; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent;} .go:active{transform:translateY(4px); box-shadow:0 1px 0 #a8621c;} form .go{margin-top:0;}
+.skip{min-height:46px; width:100%; margin-top:6px; font:inherit; font-size:1rem; font-weight:700; color:#F1CDAE; background:none; border:0; text-decoration:underline; text-underline-offset:4px; cursor:pointer;} :focus-visible{outline:3px solid #FFC65C; outline-offset:2px;}
+footer{padding:8px 16px max(12px,env(safe-area-inset-bottom)); text-align:center; font-size:.95rem; font-weight:700; text-shadow:0 1px 8px #2B1B47; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;} .trial{padding:0 12px; border-radius:6px; background:#FFD23F; color:#2A1800; text-shadow:none;}
+/* لوحة المفاتيح مفتوحة: السؤال والخانة أولًا */
+@media (max-height:560px){.hill{display:none;} section{margin-top:4px; padding:12px 14px;} form{gap:7px;} .q{font-size:1.3rem; min-height:0;} input,.go{min-height:50px;} footer{display:none;}}
+@media (min-width:900px) and (min-height:760px){main{max-width:560px; justify-content:center;} body{font-size:19px;}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important; transition:none !important;}}

@@ -15,7 +15,8 @@
     .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toLowerCase()
     .replace(/[^\u0621-\u064Aa-z0-9]+/g, ' ').replace(/(.)\1{2,}/g, '$1').trim();
   // «ال» وما يسبقها: البيت، والبيت، بالبيت، للبيت
-  const strip = (w) => { const m = /^(?:[وبفك]?ال|لل)(.{2,})$/.exec(w); return m ? m[1] : w; };
+  const KEEP = new Set('العب العاب البس المس الحق القط الزم الهي الف الم الله الوان البوم الماس الماني'.split(' ')); // ألفها ولامها من أصل الكلمة
+  const strip = (w) => { if (KEEP.has(w)) return w; const m = /^(?:[وبفك]?ال|لل)(.{2,})$/.exec(w); return m ? m[1] : w; };
   const tokens = (x) => { const all = base(x).split(' ').filter(Boolean), k = all.filter((w) => !DROP.has(w)); return (k.length ? k : all).map(strip); };
 
   // مسافة التحرير مع تبديل حرفين متجاورين

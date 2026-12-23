@@ -1,0 +1,60 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "sada": {
+      "open": {
+        ".read": true,
+        ".write": "auth != null && auth.uid === 'ADMIN_UID'",
+        ".validate": "newData.isBoolean()"
+      },
+      "off": {
+        ".read": true,
+        ".write": "auth != null && auth.uid === 'ADMIN_UID'",
+        "$q": { ".validate": "$q.matches(/^q[0-9][0-9]$/) && newData.isBoolean()" }
+      },
+      "n": {
+        ".read": true,
+        "$q": {
+          ".write": "auth != null && $q.matches(/^q[0-9][0-9]$/) && !root.child('sada/a').child($q).child(auth.uid).exists() && newData.parent().parent().child('a').child($q).child(auth.uid).exists()",
+          ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+        }
+      },
+      "a": {
+        ".read": "auth != null && auth.uid === 'ADMIN_UID'",
+        "$q": {
+          "$u": {
+            ".write": "auth != null && auth.uid === $u && !data.exists() && newData.exists() && root.child('sada/open').val() === true",
+            ".validate": "$q.matches(/^q[0-9][0-9]$/) && root.child('sada/off').child($q).val() !== true && newData.hasChildren(['t', 's', 'at']) && newData.parent().parent().parent().child('p').child($u).child(newData.child('s').val()).val() === $q && newData.parent().parent().parent().child('n').child($q).val() === (root.child('sada/n').child($q).exists() ? root.child('sada/n').child($q).val() : 0) + 1",
+            "t": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 40 && !newData.val().matches(/[0-9٠-٩]{5}/) && !newData.val().matches(/[<>@]/) && !newData.val().matches(/http|www/i)" },
+            "s": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]$/)" },
+            "at": { ".validate": "newData.val() === now" },
+            "$x": { ".validate": false }
+          }
+        }
+      },
+      "p": {
+        "$u": {
+          "$s": {
+            ".write": "auth != null && auth.uid === $u && !data.exists() && newData.exists()",
+            ".validate": "$s.matches(/^[0-9]$/) && newData.isString() && newData.val().matches(/^q[0-9][0-9]$/) && !root.child('sada/a').child(newData.val()).child($u).exists() && newData.parent().parent().parent().child('a').child(newData.val()).child($u).child('s').val() === $s"
+          }
+        }
+      },
+      "r": {
+        ".read": "auth != null && auth.uid === 'ADMIN_UID'",
+        ".write": "auth != null && auth.uid === 'ADMIN_UID'"
+      },
+      "bank": {
+        ".read": "auth != null && auth.uid === 'ADMIN_UID'",
+        "$q": {
+          ".write": "auth != null && auth.uid === 'ADMIN_UID'",
+          ".validate": "$q.matches(/^q[0-9][0-9]$/) && newData.hasChildren(['q', 'n', 'a', 'at']) && newData.child('n').isNumber() && newData.child('n').val() >= 50 && newData.child('n').val() <= root.child('sada/n').child($q).val()",
+          "a": { "$i": {
+            ".validate": "newData.hasChildren(['t', 'p', 'c']) && newData.child('p').isNumber() && newData.child('p').val() >= 1 && newData.child('p').val() <= 100 && newData.child('c').isNumber() && newData.child('c').val() >= 2 && newData.child('c').val() <= newData.parent().parent().child('n').val()"
+          } }
+        }
+      }
+    }
+  }
+}

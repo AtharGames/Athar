@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<title>صدى | أول جواب يجي في بالك</title>
+<meta name="description" content="١٠ أسئلة سريعة، كلمة أو كلمتين لكل سؤال، بدون اسم ولا رقم. أجوبتكم تصير لعبة.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="أثَر للألعاب">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:url" content="https://athar-games.com/sada/survey/">
+<meta property="og:title" content="وش أول جواب يجي في بالك؟">
+<meta property="og:description" content="١٠ أسئلة سريعة، بدون اسم ولا رقم. أجوبتكم تصير لعبة «صدى».">
+<meta property="og:image" content="https://athar-games.com/sada/survey/share.jpg?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2B1B47">
+<link rel="stylesheet" href="survey.css">
+</head>
+<body>
+<main>
+  <div class="hill" id="hill" role="img" aria-label="التقدم"></div>
+
+  <section id="s-load" class="on"><p class="big">لحظة…</p></section>
+
+  <section id="s-intro">
+    <h1>صدى</h1>
+    <p class="big">نبي أول جواب يجي في بالك!</p>
+    <p>١٠ أسئلة سريعة، كلمة أو كلمتين لكل سؤال. وأجوبتكم تصير لعبة.</p>
+    <button class="go" id="start">يلا نبدأ</button>
+    <p class="note">بدون اسم ولا رقم ولا تسجيل. ولا تكتب أسماء أشخاص.</p>
+  </section>
+
+  <section id="s-q">
+    <form id="form" autocomplete="off">
+      <p class="count" id="count"></p>
+      <label class="q" id="q" for="t"></label>
+      <input id="t" maxlength="40" enterkeyhint="next" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="أول شيء يجي في بالك">
+      <p class="err" id="err" role="alert"></p>
+      <button class="go" id="next">التالي</button>
+      <button type="button" class="skip" id="skip">ما يجي في بالي شي</button>
+    </form>
+  </section>
+
+  <section id="s-done">
+    <p class="big">كفو! وصل صوتك</p>
+    <p id="doneText">جوابك بيطلع مع أجوبة الناس في لعبة «صدى».</p>
+    <p class="note" id="pend" role="status"></p>
+    <a class="go" id="wa" target="_blank" rel="noopener">أرسلها لمن حولك بالواتساب</a>
+    <button type="button" class="skip" id="copy">انسخ الرابط</button>
+  </section>
+
+  <section id="s-msg"><p class="big" id="msgT"></p><p id="msgP"></p><button class="go" id="again" hidden>جرّب مرة ثانية</button></section>
+</main>
+<footer><span>من أثَر للألعاب</span><span class="trial" id="trial" hidden>تجريبي: على هذا الجهاز فقط</span></footer>
+<script src="../firebase-config.js"></script>
+<script src="../questions.js"></script>
+<script src="../net.js"></script>
+<script src="pick.js"></script>
+<script src="survey.js"></script>
+</body>
+</html>

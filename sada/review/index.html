@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="ghorub">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>صدى | مراجعة الإجابات</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2A1633">
+<script>(function(){var t=null;try{t=localStorage.getItem('athar-sada-theme');}catch(e){}if(['ghorub','light','navy','blue'].indexOf(t)<0)t='ghorub';document.documentElement.setAttribute('data-theme',t);})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/athar.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="review.css">
+</head>
+<body data-view="review">
+<div class="scene" id="scene" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="brand" href="../" aria-label="الرجوع إلى صدى">
+    <img class="logo logo-main" src="../../assets/athar-mark.png" alt="" width="52" height="60"><img class="logo logo-rev" src="../../assets/athar-mark-reversed.png" alt="" width="52" height="60">
+    <span class="brand-text"><strong>مراجعة صدى</strong><small id="who"></small></span>
+  </a>
+  <div class="top-tools"><button class="btn" id="outBtn" hidden>خروج</button></div>
+</header>
+<main id="app" aria-live="polite"></main>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="modal" id="modal" hidden><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h3 id="mTitle"></h3><div id="mBody"></div><div class="modal-actions" id="mActs"></div></div></div>
+<script src="../firebase-config.js"></script>
+<script src="../questions.js"></script>
+<script src="../scene-data.js"></script>
+<script src="../scene.js"></script>
+<script src="../match.js"></script>
+<script src="../group.js"></script>
+<script src="../net.js"></script>
+<script src="sample.js"></script>
+<script src="review.js"></script>
+</body>
+</html>
