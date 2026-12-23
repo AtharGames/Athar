@@ -125,13 +125,16 @@
     ['السعودية', ['a13', 'haramain', 'shiarat_sa', 'matam', 'supermarket', 'hala', 'majd']],
     ['عام', ['a17', 'man', 'a09', 'a15', 'a11', 'nahw', 'shir', 'a12', 'tech', 'apps', 'logos', 'cars', 'otoor_ar', 'otoor_w', 'a19', 'a16', 'a20', 'tarteeb']],
     ['دول', ['awasem', 'flags', 'flagcolor', 'maps', 'a14']],
-    ['ركّزوا وخمّنوا', ['a18', 'mathal', 'rakkez', 'rebus', 'sound', 'zoom', 'rev']],
+    ['ركّزوا وخمّنوا', ['tahaddi', 'a18', 'mathal', 'rakkez', 'rebus', 'sound', 'zoom', 'rev']],
     ['حروف وتمثيل', ['letters', 'word', 'wordg']]
   ];
   const SHORT = { a01: 'القرآن', a02: 'معاني القرآن', a03: 'أحاديث', a06: 'السيرة النبوية', a09: 'تاريخ إسلامي', a15: 'تاريخ عام', a11: 'لغة وأدب', a17: 'معلومات عامة', a18: 'ألغاز', a19: 'عالم الحيوان' };   // أسماء بنك أثر داخل حِبْر
   const bankCat = (id) => (Q ? Q.cats.find((c) => c.id === id) : null);
   const catInfo = (id) => { const own = KD.info(id); if (own) return own; const c = bankCat(id); return c && SHORT[id] ? { ...c, short: SHORT[id] } : c; };
-  const cntOf = (id, lv) => (KD.info(id) ? KD.count(id, lv) : BK && BK.count ? BK.count(id, lv) : per());
+  // فئات البنك الإسلامية أسئلتها أسهل من مستواها، فنرفعها درجة: السهل من (سهل ومتوسط)، والمتوسط من (متوسط وصعب)، والصعب من الصعب وحده
+  const RAISE = new Set(['a01', 'a02', 'a03', 'a04', 'a05', 'a06', 'a07', 'a08', 'a10']);
+  const UP = [[0, 1], [1, 2], [2]], isUp = (id) => RAISE.has(id), lvOf = (id, l) => (isUp(id) ? UP[l] : [l]);
+  const cntOf = (id, lv) => (KD.info(id) ? KD.count(id, lv) : BK && BK.count ? BK.count(id, [...new Set(lv.flatMap((l) => lvOf(id, l)))]) : per());
   // الفئة تظهر إذا كفت أسئلتها في كل مستوى
   const enough = (id) => [0, 1, 2].every((l) => cntOf(id, [l]) >= per());
   function groupList() {
@@ -231,10 +234,11 @@
   function drawQ(cell) {
     if (G.src !== 'bank' || !Q) return null;
     const id = G.cats[cell.c].id; if (KD.info(id)) return KD.draw(id, cell.l, G.used);
-    const x = Q.next({ cats: [id], levels: [cell.l] }, { filter: (r) => !G.used.includes(r[3]) });
+    const x = Q.next({ cats: [id], levels: lvOf(id, cell.l) }, { filter: (r) => !G.used.includes(r[3]) });
     if (x) G.used.push(x.q);
     return x ? { q: x.q, o: x.opts, k: x.correct, a: x.answer, cite: x.cite || '' } : null;
   }
+  const optsOn = (cell) => G.opts && !(cell.l === 2 && cell.q && cell.q.t === 'mix');   // الصعب من «تحدي الصور» يبدأ بلا خيارات، ويكشفها زر «اعرض الخيارات»
   function openCell(i, el) {
     const cell = G.cells[i], t = T(), r = el ? el.getBoundingClientRect() : null, own = G.src === 'bank' && KD.info(G.cats[cell.c].id);
     if (own && !KD.loaded(own.id)) { KD.need([own.id]); toast('الأسئلة قاعدة توصل… جرّبوا بعد ثانية'); return; }
@@ -244,7 +248,7 @@
     if (!cell.q) cell.q = drawQ(cell);          // قبل اللقطة: السؤال يثبت على خانته حتى لو تراجع المقدّم
     snap();
     const dbl = !!G.arm; if (dbl) { t.help.dbl = 0; G.arm = false; }
-    G.cur = { i, team: G.turn, dbl, two: false, twoN: 0, sec: false, wrong: [], seen: false, opts: G.opts, left: G.time, res: null };
+    G.cur = { i, team: G.turn, dbl, two: false, twoN: 0, sec: false, wrong: [], seen: false, opts: optsOn(cell), left: G.time, res: null };
     G.phase = 'q'; save();
     FX.play('drop1', 0.9, 0.92 + Math.random() * 0.16);
     renderQ(true, r); begin();
@@ -283,15 +287,15 @@
   function renderQ(fresh, from) {
     const C = G.cur; if (!C) return;
     const cell = G.cells[C.i], cat = G.cats[cell.c], q = cell.q, st = G.phase, tm = G.teams[who()], done = st === 'done';
-    const wait = !done && (C.prep === 'act' || C.prep === 'scene'), open = done || C.seen, showO = q && q.o && !wait && (C.opts || open), res = C.res;
+    const wait = !done && (C.prep === 'act' || C.prep === 'scene'), open = done || C.seen, showO = q && q.o && !wait && (C.opts || open) && !(open && q.t === 'mix'), res = C.res;
     const color = done ? (res.t != null ? G.teams[res.t].c : 'var(--dry)') : tm.c;
-    card.style.setProperty('--ink', color); card.className = 'qcard ' + st + (q && q.t ? ` k-${q.t}` : '') + (wait ? ' wait' : '') + (done ? (res.t != null ? ' won' : ' none') : '');
+    card.style.setProperty('--ink', color); card.className = 'qcard ' + st + (q && q.t ? ` k-${q.t}${q.ph ? ' ph' : ''}${open ? ' lit' : ''}${fresh ? ' new' : ''}` : '') + (wait ? ' wait' : '') + (done ? (res.t != null ? ' won' : ' none') : '');
     card.innerHTML = `
       <header class="q-top"><span class="q-cat">${K.icon(cat.id)}<b>${esc(cat.name)}</b></span><span class="q-val">${num(done ? cell.v * (C.dbl && !res.steal ? 2 : 1) : worth())}${NUQ(cell.v)}${C.dbl && st !== 'steal' && !(done && res.steal) ? '<em>دبل</em>' : ''}</span></header>
       ${done ? '' : `<div class="q-clock"><button type="button" class="ck" data-a="pause" aria-label="وقّف الوقت أو كمّله"><b id="ckN"></b><small id="ckS"></small></button><div class="ink-line"><i id="ckI"></i></div></div>`}
       <p class="q-who" aria-live="assertive">${done ? esc(res.msg) : `<i class="pd">${DROP}</i>${esc(C.msg || (st === 'steal' ? say('steal', tm.n) : `الجواب عند ${tm.n}`))}`}</p>
       <div class="q-body">${q ? `${q.t === 'seq' ? '' : KD.media(q, C, open)}<p class="q-text ${q.q.length > 110 ? 'long' : ''} ${q.t || q.y ? 'sub' : ''}">${esc(wait && q.t === 'scene' ? (C.look ? 'ركّزوا… بيختفي بعد شوي' : 'مشهد فيه رسوم، شوفوه زين ثم يختفي') : q.q)}</p>${q.t === 'seq' ? KD.media(q, C, open) : ''}` : `<p class="q-text host">اسألهم يا مقدّم… واحكم على جوابهم</p>`}
-      ${showO ? `<div class="q-opts ${q.oy ? 'ayat' : ''}">${q.o.map((o, k) => `<button type="button" class="opt ${C.wrong.includes(k) ? 'no' : ''} ${(done || C.seen) && k === q.k ? 'ok' : ''}" data-k="${k}" ${done || C.wrong.includes(k) ? 'disabled' : ''}><i>${'أبجدهـ'[k]}</i><span>${esc(o)}</span></button>`).join('')}</div>` : q && q.o && !wait && !done ? '<button type="button" class="btn q-showo" data-a="opts">اعرض الخيارات</button>' : ''}
+      ${showO ? `<div class="q-opts ${q.oy ? 'ayat' : ''}">${q.o.map((o, k) => `<button type="button" class="opt ${C.wrong.includes(k) ? 'no' : ''} ${(done || C.seen) && k === q.k ? 'ok' : ''}" data-k="${k}" ${done || C.wrong.includes(k) ? 'disabled' : ''}><i>${'أبجدهـ'[k]}</i><span>${esc(o)}</span></button>`).join('')}</div>` : q && q.o && !wait && !open ? '<button type="button" class="btn q-showo" data-a="opts">اعرض الخيارات</button>' : ''}
       ${q && !showO && open && q.t !== 'seq' ? `<p class="q-ans">${esc(q.a)}</p>` : ''}${done && q && q.cite ? `<p class="q-cite">${esc(q.cite)}</p>` : ''}</div>
       ${done ? `<div class="q-foot one">${res.t != null ? `<strong class="gain">${plus(res.p)}</strong>` : ''}<button type="button" class="btn btn-primary btn-big" data-a="next">تمام، نكمّل</button><button type="button" class="btn btn-sm" data-a="undo">تراجع</button></div>` : `
       <div class="q-helps" role="group" aria-label="وسائل وقت السؤال">${st === 'q' ? ['two', 'sec'].map((h) => { const on = C[h], has = tm.help[h]; return `<button type="button" class="help sm ${on ? 'armed' : ''} ${has || on ? '' : 'gone'}" data-h="${h}" ${has && !on && !C.seen ? '' : 'disabled'}><svg class="hi" viewBox="0 0 48 48" aria-hidden="true">${HELP[h].d}</svg><b>${HELP[h].t}</b><small>${on ? 'شغّالة' : has ? 'استعملوها' : 'راحت'}</small></button>`; }).join('') : ''}</div>
@@ -451,7 +455,7 @@
     else if (a === 'pause') { FX.play('drop2', 0.4, 1.2); clock(!running); save(); }
     else if (a === 'opts') { snap(); G.cur.opts = true; save(); renderQ(); }
     else if (a === 'seen') { snap(); clearTimeout(lookT); G.cur.prep = ''; G.cur.look = false; G.cur.seen = true; clock(false); save(); renderQ(); }
-    else if (a === 'swap') { const c = G.cells[G.cur.i], q = drawQ(c); if (!q) { toast('ما بقي سؤال ثاني بهذا المستوى'); return; } snap(); KD.stop(); c.q = q; G.cur.wrong = []; G.cur.seen = false; G.cur.left = limit(); save(); renderQ(); if (G.phase === 'q') begin(); else { G.cur.prep = ''; clock(true); } }
+    else if (a === 'swap') { const c = G.cells[G.cur.i], q = drawQ(c); if (!q) { toast('ما بقي سؤال ثاني بهذا المستوى'); return; } snap(); KD.stop(); c.q = q; G.cur.wrong = []; G.cur.seen = false; if (G.opts) G.cur.opts = optsOn(c); G.cur.left = limit(); save(); renderQ(); if (G.phase === 'q') begin(); else { G.cur.prep = ''; clock(true); } }
     else if (a === 'next') nextTurn();
     else if (a === 'undo') undo();
   });
