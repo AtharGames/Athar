@@ -903,8 +903,8 @@
 
     G = null; cur = null; tr = null;
     show('screen-victory');
-    S.winner();
-    confetti(winners.map((t) => t.color));
+    const cheer = (r) => { if (r !== 'done') S.winner(); confetti(winners.map((t) => t.color)); };
+    if (window.AtharFinale) AtharFinale.play({ list: sorted.map((t) => ({ name: t.name, color: t.color, pts: t.cash, text: num(t.cash) })), team: true, again: '#screen-victory .btn-primary' }).then(cheer); else cheer();
   }
 
   function confetti(colors) {

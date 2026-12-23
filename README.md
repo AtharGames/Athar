@@ -37,6 +37,8 @@ assets/athar-sound.js           الأصوات المشتركة (مؤثرات ب
 assets/athar-quiz.js, .css      الأسئلة المشتركة: ربط الألعاب ببنك أثر وديوان (من البنوك / من المقدّم / بدون)، اختيار الموضوعات والدواوين والمستوى، ونافذة سؤال جاهزة
 assets/athar-feel.js, .css      الإحساس المشترك: صوت لكل ضغطة بلوحة أصوات حسب مادة اللعبة (data-pal)، وستارة الانتقال، ودخول العناصر بالنابض، وزر البدء اللاصق، وطي الإعدادات (data-fold)، وإبقاء الشاشة مضاءة أثناء اللعب
 assets/athar-explain.js, .css   محرّك الشرح المتحرك (٧ إلى ٩ ثوانٍ، ثلاث لقطات، «اضغط في أي مكان للتخطي»). مشهد كل لعبة في <اللعبة>/explain.js، ويفتح أول مرة فقط على الجهاز
+assets/athar-finale.js, .css    التتويج المشترك: الثالث ثم الثاني، ثم عدّ تنازلي بصوت المذيع، ثم الفائز، وتبقى منصة أعلى ثلاثة. مشهد كل لعبة في <اللعبة>/finale.js (الأسلوب والدوال موضّحة أول الملف)، والجوالات في ألعاب الغرف ما تكشف الفائز قبل الشاشة. خبصة لها منصتها الخاصة في khabsa/finale.js
+assets/sounds/voice/            جمل المذيع: ٣ ٢ ١، و«أول مرة، ثاني مرة، ثالث مرة» للحراج (ElevenLabs، صوت «راوي الغزوات»، نموذج eleven_v4)، وبقية جمله في khabsa/sounds/voice/
 assets/athar-art.js, .css, art/  رسوم كرتونية متحركة بدل الإيموجي (المصادر في art/MANIFEST.md)
 assets/sounds/ui/               تسجيلات CC0 للمس والانتقال (المصادر في MANIFEST.md)
 bank/meta.js, bank/parts/       بنك أثر مقسّم للألعاب: الفهرس مع عيّنة تفتح بها اللعبة فورًا، ثم ملف لكل موضوع يُحمَّل في الخلفية عند اختياره. يولّدهما bank/tools/split.js من bank/data.js (الكامل، لصفحة البنك)، فشغّله بعد أي تغيير في البيانات
@@ -49,7 +51,7 @@ assets/sounds/                  مقاطع صوتية مسجّلة (إعلان �
 assets/*.png                    شعارات أثَر (الأساسي والمعكوس)
 assets/fonts/                   ملفات خط ثمانية (لا تُرفع بسبب الترخيص)
 tools/share-images.py           صورة المشاركة لكل لعبة (<اللعبة>/img/share.jpg) ووسوم معاينة الرابط
-tests/                          الاختبار الآلي: python3 tests/run.py (أو --quick). يعمل تلقائيًا في GitHub مع كل رفع
+tests/                          الاختبار الآلي: python3 tests/run.py (أو --quick). وtests/finale.py للتتويج وحده. يعمل تلقائيًا في GitHub مع كل رفع
 tarabee/                        لعبة ترابيع
 telephone/                      مسابقة من سيربح التيلفون
 beijing/                        خفايا بكين (img/pattern.svg النقش المائي، weird.js فئة «غرائب حَبْكَة»: مئة سؤال غريب بتمويهاته)
@@ -88,6 +90,7 @@ database.rules.json, firebase.json   قواعد Firebase Realtime Database لم�
 
 ## إضافة لعبة جديدة
 قبل الدمج في main: `python3 tools/share-images.py <المجلد>` ثم `python3 tests/run.py`.
+لعبة فيها فائز: أضف `athar-finale` مع ملف `finale.js` بمشهد من عالمها، ونادِ `AtharFinale.play` بعد عرض شاشة النتيجة، ثم `python3 tests/finale.py <المجلد>`.
 أضف في كل لعبة جديدة `athar-feel` (بـ`data-pal` و`data-pat`) و`athar-explain` مع ملف `explain.js`، والبنوك أول قسم في الصفحة الرئيسية، وديوان آخر بنك فيها.
 أنشئ مجلدًا باسم اللعبة فيه `index.html` و`style.css` و`app.js`، واربط `../assets/athar.css` قبل ملف التنسيق، ثم أضف بطاقتها في `index.html` الرئيسي في قسمها: «ألعاب المقدّم» (شاشة واحدة) أو «ألعاب المقدّم والمشاركين» (جوال لكل مشارك أو فريق، وقبل بطاقة «قريبًا»). قسم «بنوك الأسئلة والفواصل» (ديوان ثم بنك أثر ثم بينيات أثَر) يبقى أول الصفحة.
 لعبة فيها أسئلة: حمّل قبل `athar-quiz.js` بالترتيب: `../bank/meta.js` و`../diwan/data.js` و`../assets/account-config.js` و`../assets/athar-account.js` و`../assets/athar-banks.js`.

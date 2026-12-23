@@ -86,6 +86,13 @@ window.LUI = (() => {
   const rude = (t) => K.norm(t).replace(/(.)\1{2,}/g, '$1').split(/\s+/).some((w) => { const x = w.replace(/^(وال|بال|يال|ال|يا|و)(?=..)/, ''); return RUDE.includes(w) || RUDE.includes(x) || RUDE.some((r) => r.length >= 4 && x.startsWith(r)); });
 
   // أزرار نهاية الجولة: للمشرف فقط
+  // التتويج المشترك (assets/athar-finale.js ومشهده finale.js): مرة لكل ترتيب، فمن يحدّث الصفحة بعده يرى النتيجة مباشرة
+  function crown(list, o) {
+    const F = window.AtharFinale, k = 'lamma-fin'; if (!F || list.length < 2 || !(list[0].s > 0) || ss.get(k, '') === o.key) return Promise.resolve('off'); ss.set(k, o.key);
+    const pts = (n) => `${ar(n)} ${n > 2 && n < 11 ? 'نقاط' : 'نقطة'}`;
+    return F.play({ game: 'lamma', list: list.map((p) => ({ id: p.id, name: p.n, color: C.color(p.av), place: p.r, text: pts(p.s), art: (m) => C.svg(p.av, m) })), me: o.me, seed: o.key, again: o.again, cls: 'link' });
+  }
+
   const endDock = (X, last) => `<div class="dock" style="width:100%">${X.host ? `<button class="btn main wide" id="nb">${last ? 'ورّنا النتيجة' : 'جولة ثانية'}</button>${last ? '' : '<button class="btn link" id="eb">نختم اللعبة</button>'}` : X.tv ? '' : '<p class="muted" style="text-align:center">المشرف يبدأ الجاية</p>'}</div>`;
   function bindEnd(sc, X, last) { if (!X.host) return; $('#nb', sc).onclick = (e) => { e.currentTarget.disabled = true; if (last) X.act.podium(); else X.act.next(); }; const e = $('#eb', sc); if (e) e.onclick = () => X.act.podium(); }
 
@@ -93,5 +100,5 @@ window.LUI = (() => {
   const customWords = (s) => { const seen = new Set(); return String(s || '').split(/[\n،,]+/).map((x) => x.trim().replace(/\s+/g, ' ').slice(0, 24)).filter((x) => x && !seen.has(x) && seen.add(x)).slice(0, 40).map((t) => ({ t, l: 0, g: 0 })); };
   const catName = (id) => (id === 'cu' ? 'فئتكم الخاصة' : (W.cat(id) || { n: 'منوّعات' }).n);
 
-  return { $, $$, ar, en, esc, plus, pick, sleep, hash, ls, ss, snd, av, toast, ask, bar, setBar, hold, picker, bindPicker, tallyShow, rankHTML, rankShow, podium, wordsOf, customWords, catName, endDock, bindEnd, rude, M, C, K, W };
+  return { $, $$, ar, en, esc, plus, pick, sleep, hash, ls, ss, snd, av, toast, ask, bar, setBar, hold, picker, bindPicker, tallyShow, rankHTML, rankShow, podium, crown, wordsOf, customWords, catName, endDock, bindEnd, rude, M, C, K, W };
 })();

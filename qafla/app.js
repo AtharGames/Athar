@@ -555,7 +555,9 @@
     line.style.strokeDashoffset = reduced() ? '0' : '100';
     await show('victory');
     const won = max > 0 && tops.length === 1;
-    if (max > 0) S.winner(); else S.sigh();
+    let r = 'off'; const cnt = (n) => (n === 1 ? 'مربع واحد' : n === 2 ? 'مربعين' : `${ar(n)} ${n > 2 && n < 11 ? 'مربعات' : 'مربع'}`);
+    if (max > 0 && window.AtharFinale) r = await AtharFinale.play({ list: order.map((o) => ({ name: o.t.name, color: o.t.color, pts: o.n, text: cnt(o.n) })), team: true, again: '#againBtn' });
+    if (max <= 0) S.sigh(); else if (r !== 'done') S.winner();
     // اسم الفائز ينكتب من اليمين، ثم يُسطَّر تحته
     Snd.play('sign', { vol: 0.9 });
     const a = anim(wt, [{ clipPath: 'inset(-20% 0 -20% 100%)' }, { clipPath: 'inset(-20% 0 -20% 0)' }], { duration: 900, easing: 'cubic-bezier(.45,0,.4,1)', fill: 'backwards' });

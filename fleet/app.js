@@ -569,12 +569,14 @@
   // نهاية المسابقة
   $('#endBtn').onclick = async () => {
     if (!(await F.confirmBox({ title: 'ننهي المسابقة؟', text: 'بنعلن الفائز حسب النقاط. تقدر ترجع للمعركة بعدها.', yes: 'أعلن الفائز' }))) return;
-    G.phase = 'end';
-    addLog('sys', '🏁 انتهت المسابقة');
-    commit();
-    renderEnd();
-    show('screen-end');
-    sfx.win();
+    if (window.AtharFinale && AtharFinale.playing) return;
+    let gone = false;
+    const land = () => { if (gone) return; gone = true; G.phase = 'end'; addLog('sys', '🏁 انتهت المسابقة'); commit(); renderEnd(); show('screen-end'); };
+    const rk = ranking();
+    // ما أحد سجّل: لا تتويج
+    const r = window.AtharFinale && team(rk[0].i).score > 0 ? await AtharFinale.play({ list: rk.map(({ i, rank }) => ({ name: team(i).name, color: team(i).color, place: rank, text: `${num(team(i).score)} نقطة` })), team: true, onWin: land, again: '#newGame' }) : 'off';
+    land();
+    if (r !== 'done') sfx.win();
     setTimeout(() => F.confetti($('#confetti')), 250);
   };
   $('#toIntroBtn').onclick = () => { saveNow(); renderIntro(); show('screen-intro'); };

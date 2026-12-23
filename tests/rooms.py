@@ -5,6 +5,10 @@ from playwright.async_api import async_playwright
 def watch(pg,n,er):
     pg.on('pageerror',lambda e:er.append(n+' PAGEERR '+str(e)[:200]))
     pg.on('console',lambda m:er.append(n+' '+m.text[:160]) if m.type=='error' and '404' not in m.text and 'ERR_' not in m.text else None)
+async def crown(a, er, must=True):
+    # منصة التتويج مفتوحة: نتخطاها من زرها
+    if await a.locator('.fin .fin-skip').count(): await a.click('.fin .fin-skip'); await a.wait_for_timeout(500)
+    elif must: er.append('التتويج ما فتح')
 async def ov(p,n,w,bad):
     s=await p.evaluate('document.documentElement.scrollWidth')
     if s>w+1: bad.append((n,s))
@@ -71,8 +75,10 @@ async def huroof(b,w,h):
         if await a.locator('#confirmYes').is_visible(): await a.click('#confirmYes'); await a.wait_for_timeout(1200)
         ph=await a.get_attribute('#room','data-ph'); out.append((L[:60],ph)); 
         if r==0: await snap(a,f'huroof_{w}_show')
-        if await a.locator('#nextBtn').is_visible(): await a.locator('#nextBtn').click(); await a.wait_for_timeout(1000)
-    await a.wait_for_timeout(1800); await snap(a,f'huroof_{w}_end'); await ov(a,'host',w,bad); await ov(ps[1],'ph',390,bad)
+        if r==2 and await a.locator('#finishBtn').is_visible(): await a.locator('#finishBtn').click(); await a.wait_for_timeout(400); await a.click('#confirmYes')  # ننهي بعد ثلاث جولات ونعلن الفائز
+        elif await a.locator('#nextBtn').is_visible(): await a.locator('#nextBtn').click(); await a.wait_for_timeout(1000)
+    await a.wait_for_timeout(1500); early=await ps[1].evaluate("document.body.innerText"); await crown(a,er); er+=(['الجوال كشف الفائز قبل الشاشة'] if 'الترتيب النهائي' in early else [])
+    await a.wait_for_timeout(1200); er+=([] if 'الترتيب النهائي' in await ps[1].evaluate("document.body.innerText") else ['الجوال ما وصلته النتيجة بعد التتويج']); await snap(a,f'huroof_{w}_end'); await ov(a,'host',w,bad); await ov(ps[1],'ph',390,bad)
     return dict(bad=er+[f'تمرير أفقي {x}' for x in bad]+([] if len(out)==3 else ['الجولات ما اكتملت']))
 async def fleet(b,w,h):
     er=[];bad=[];c=await b.new_context(viewport={'width':w,'height':h}); await c.add_init_script(SEEN)
@@ -101,7 +107,7 @@ async def fleet(b,w,h):
         await q.wait_for_timeout(700)
         if r==1: await snap(q,f'fleet_{w}_phone')
     await a.bring_to_front(); await a.wait_for_timeout(600); await snap(a,f'fleet_{w}_battle'); sc=await a.inner_text('#scores')
-    await a.locator('#endBtn').click(); await a.wait_for_timeout(500); await a.click('#confirmYes'); await a.wait_for_timeout(1800); await snap(a,f'fleet_{w}_end'); await ov(a,'host',w,bad); await ov(ps[0],'ph',390,bad)
+    await a.locator('#endBtn').click(); await a.wait_for_timeout(500); await a.click('#confirmYes'); await a.wait_for_timeout(1500); await crown(a,er,False); await a.wait_for_timeout(900); er+=([] if await a.locator('#screen-end.active').count() else ['ما ظهرت شاشة النهاية']); await snap(a,f'fleet_{w}_end'); await ov(a,'host',w,bad); await ov(ps[0],'ph',390,bad)
     return dict(bad=er+[f'تمرير أفقي {x}' for x in bad]+([] if shots else ['ما انطلقت أي ضربة']))
 async def crime(b,w,h):
     er=[];bad=[];c=await b.new_context(viewport={'width':w,'height':h}); await c.add_init_script(SEEN)

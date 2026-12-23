@@ -840,10 +840,14 @@
     $('#againBtn').textContent = t && k.n ? `القضية الجاية: ${PUZZLES[cfg.puzzle - 1].t}` : 'نعيدها؟';
     store.del(SAVE_KEY);
     const colors = t ? [t.color, '#E9B44C', '#D1432F'] : null;
+    // فريق واحد يحل القضية: لا ثاني ولا ثالث، والبقية يشجّعون تحت
+    const list = t ? st.teams.map((x, i) => ({ name: x.name, color: x.color, place: i === w ? 1 : null, text: i === w ? 'كشفوا المجرم' : '' })) : null;
     st = null; clearOpts();
     show('screen-victory');
     skyLanterns(!!t);
-    if (t) { S.winner(); confetti(colors); } else S.sigh();
+    if (!t) { S.sigh(); return; }
+    const cheer = (r) => { if (r !== 'done') S.winner(); confetti(colors); };
+    if (window.AtharFinale) AtharFinale.play({ list, solo: true, team: true, again: '#againBtn' }).then(cheer); else cheer();
   }
   function skyLanterns(on) {
     el.sky.innerHTML = '';

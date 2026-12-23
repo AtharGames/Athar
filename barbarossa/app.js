@@ -761,6 +761,7 @@
     $('#winnerName').style.color = none || tie ? '' : w.color;
     $('#winnerText').textContent = none ? 'كل الأساطيل في القاع… نعيدها؟' : tie ? `كل فريق بـ${ar(top)} جندي… ما أحد غلب أحد! الحسم عند المقدّم` : say('winText', { t: w.name, n: ar(top) });
     $('#finalBoard').innerHTML = rank.map((r, k) => `<li style="--tc:${r.t.color}"><span class="rk">${ar(k + 1)}</span><strong>${esc(r.t.name)}</strong><span class="fm"><b>${ar(r.t.men)}</b> جندي</span><span class="fg"><i class="coin"></i>${num(r.t.gold)}</span></li>`).join('');
+    const enter = (r) => {
     // الدخول: السفينة تنزل بالنابض، الاسم بضربة فرشاة، ثم الترتيب صفًا صفًا
     M.land($('#winShip'), { y: 70, scale: 0.5 });
     M.word($('#victoryKicker'), { delay: 120 });
@@ -769,11 +770,14 @@
     M.stagger($$('#finalBoard li'), (el, o) => M.brush(el, { delay: 520 + o.delay }));
     $$('#finalBoard .fm b').forEach((b, k) => { const n = rank[k].t.men; b.textContent = ar(0); setTimeout(() => M.countUp(b, 0, n, ar, 700), 560 + M.gap(k)); });
     if (!none) {
-      S.winner();
+      if (r !== 'done') S.winner();
       const cols = winners.map((x) => x.t.color).concat(['#E8B84A', '#B3261A', '#F3EBDD']);
       setTimeout(() => M.confetti($('#confetti'), { colors: cols }), 250);
       setTimeout(() => M.confetti($('#confetti'), { colors: cols, count: 90 }), 1500);
     } else S.sigh();
+    };
+    if (none || !window.AtharFinale) { enter(); return; }
+    AtharFinale.play({ list: rank.map((x) => ({ name: x.t.name, color: x.t.color, pts: x.t.men, text: `${ar(x.t.men)} جندي` })), team: true, again: '#againBtn' }).then(enter);
   }
   $('#againBtn').addEventListener('click', () => { store.del(SAVE_KEY); newGame(); });
   $('#resetBtn').addEventListener('click', () => { store.del(SAVE_KEY); G = null; show('screen-setup'); renderSetup(); renderResume(); introIn(); });

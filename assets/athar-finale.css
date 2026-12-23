@@ -1,0 +1,25 @@
+/* أثَر | التتويج: الغلاف والأزرار. المشهد نفسه يُرسم في athar-finale.js */
+html.fin-on{overflow:hidden;}
+.fin{position:fixed; inset:0; z-index:100000; background:#0c0a18; overflow:hidden; touch-action:manipulation; animation:fin-in .18s ease both; -webkit-user-select:none; user-select:none;}
+.fin.bye{opacity:0; transition:opacity .24s ease; pointer-events:none;}
+.fin canvas{position:absolute; inset:0; width:100%; height:100%; display:block;}
+.fin-live{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); margin:0;}
+.fin-top{position:absolute; inset-inline:0; top:0; display:flex; justify-content:space-between; align-items:center; gap:10px; padding:calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left));}
+.fin button{font:700 16px/1.2 "Thmanyah Sans","IBM Plex Sans Arabic",system-ui,sans-serif; cursor:pointer; min-height:46px; border-radius:999px; -webkit-tap-highlight-color:transparent;}
+.fin button:focus-visible{outline:3px solid #fff; outline-offset:3px;}
+.fin-skip,.fin-snd{color:#fff; background:rgba(10,8,22,.55); border:2px solid rgba(255,255,255,.5); padding:0 20px;}
+.fin-snd{width:46px; padding:0 !important; display:flex; align-items:center; justify-content:center; gap:3px;}
+.fin-snd i{width:4px; height:16px; border-radius:3px; background:#fff; animation:fin-bar .8s ease-in-out infinite alternate;}
+.fin-snd i:nth-child(2){animation-delay:-.3s; height:22px;} .fin-snd i:nth-child(3){animation-delay:-.55s;}
+.fin-snd[aria-pressed="false"] i{animation:none; height:4px; opacity:.6;}
+.fin-end{position:absolute; inset-inline:0; bottom:0; display:flex; justify-content:center; gap:12px; padding:14px 16px calc(18px + env(safe-area-inset-bottom)); animation:fin-up .5s cubic-bezier(.16,1,.3,1) both;}
+.fin-end[hidden],.fin-skip[hidden]{display:none;}
+.fin-go{color:#1b140c; background:#F7C94B; border:0; box-shadow:0 5px 0 #A8741A; padding:0 26px; font-size:17px !important;}
+.fin-re{color:#fff; background:rgba(10,8,22,.6); border:2px solid rgba(255,255,255,.55); padding:0 20px;}
+.fin-go:active{transform:translateY(4px); box-shadow:0 1px 0 #A8741A;} .fin-re:active,.fin-skip:active{transform:scale(.96);}
+@media (min-width:900px) and (min-height:600px){.fin button{font-size:19px; min-height:54px;} .fin-go{font-size:21px !important; padding:0 36px;} .fin-snd{width:54px;}}
+.fin-again{margin-top:10px;}
+@keyframes fin-in{from{opacity:0;}}
+@keyframes fin-up{from{opacity:0; transform:translateY(40px);}}
+@keyframes fin-bar{to{height:8px;}}
+@media (prefers-reduced-motion:reduce){.fin,.fin-end,.fin-snd i{animation:none;}}

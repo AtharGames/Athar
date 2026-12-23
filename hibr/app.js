@@ -498,11 +498,13 @@
       <div class="w-btns"><button class="btn btn-primary btn-big" id="againBtn">نعيدها؟</button><button class="btn" id="teamsBtn">نغيّر الفرق</button></div></article>`;
     if (none) return;
     (async () => {
+      const r = window.AtharFinale ? await AtharFinale.play({ list: R.map((x) => ({ name: x.t.n, color: x.t.c, pts: x.t.score, text: `${num(x.t.score)} نقطة` })), team: true, again: '#againBtn', cls: 'btn' }) : 'off';
+      if (!box.isConnected || show_ !== 'victory') return;
       winW = [];
       for (const e of $$('.w-name', box)) { const w = K.write(e, e.dataset.n, { color: getComputedStyle(e).getPropertyValue('--ink').trim(), play: FX.quill, ms: 1500 }); anims.push(() => w.skip()); await w.done; }
       if (!box.isConnected || show_ !== 'victory') return;
-      const cols = W.map((x) => x.t.c).concat('#C79A3B', '#FFF1CC'); if (SND) SND.winner();
-      K.confetti(cols); const r = $('.w-names', box).getBoundingClientRect(); K.splash(r.left + r.width * 0.2, r.top + r.height / 2, W[0].t.c, 34, 1.2); K.splash(r.left + r.width * 0.8, r.top + r.height / 2, W[W.length - 1].t.c, 34, 1.2);
+      const cols = W.map((x) => x.t.c).concat('#C79A3B', '#FFF1CC'); if (SND && r !== 'done') SND.winner();
+      K.confetti(cols); const b = $('.w-names', box).getBoundingClientRect(); K.splash(b.left + b.width * 0.2, b.top + b.height / 2, W[0].t.c, 34, 1.2); K.splash(b.left + b.width * 0.8, b.top + b.height / 2, W[W.length - 1].t.c, 34, 1.2);
       const s = $('.w-seal', box); if (s && !tie) { s.hidden = false; if (!K.reduced()) s.animate([{ transform: 'scale(3) rotate(-24deg)', opacity: 0 }, { transform: 'scale(.94) rotate(-10deg)', opacity: 1, offset: 0.8 }, { transform: 'rotate(-10deg)', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.7,0,.9,.5)' }); setTimeout(() => FX.play('seal', 0.9), 240); }
       setTimeout(() => { if (show_ === 'victory') K.confetti(cols, 60); }, 900);
     })();

@@ -31,7 +31,7 @@ async def session(b, w, h, games=('number', 'odd', 'quick')):
             if await a.evaluate('document.documentElement.scrollWidth') > w + 1: bad.append('تمرير أفقي في النتائج')
             await a.click('#boardNext')
         elif act == 'screen-end':
-            await a.wait_for_selector('.cu-fin', state='detached', timeout=30000); await a.wait_for_timeout(1500); ended = True; break
+            await a.wait_for_selector('.fin.done', timeout=40000); early = [await q.evaluate('document.body.innerText') for q in ps]; bad += [] if all('منصة التتويج' in x or 'فزتوا' in x or 'انتهى السِّجال' in x or 'البطل' in x for x in early) else ['جوال ما وصلته نتيجة البطولة']; await a.click('.fin-go'); await a.wait_for_selector('.fin', state='detached', timeout=5000); await a.wait_for_timeout(1500); ended = True; break
         await a.wait_for_timeout(400)
     if not ended or boards != len(games): bad.append(f'البطولة ما اكتملت: {boards} نتائج')
     if not joker: bad.append('الجوكر ما ظهر')
