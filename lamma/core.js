@@ -66,6 +66,27 @@
   const usedOf = (res, cat) => vals(res).filter((r) => r && r.cat === cat).map((r) => r.w);
   function ranks(list) { let r = 0, last = null; return [...list].sort((a, b) => b.s - a.s || a.j - b.j).map((p, i) => { if (p.s !== last) { r = i + 1; last = p.s; } return Object.assign({}, p, { r }); }); }
 
-  const K = { SEED, seed, rnd, shuffle, mix, pool, laps, tally, options, score, totals, usedOf, ranks, PTS, vals };
+  // ---------- الكلمات: توحيد الكتابة، والجذر التقريبي لمنع المشتقات الواضحة ----------
+  const norm = (s) => String(s || '').replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ة/g, 'ه').replace(/[^\p{L}\p{N} ]+/gu, '').replace(/\s+/g, ' ').trim();
+  const PRE = /^(وال|بال|كال|فال|لل|ال)/, SUF = /(ات|ون|ين|ان|يه|ها|هم|نا|ه|ي)$/;
+  const stem = (w) => { let x = norm(w); const p = x.replace(PRE, ''); if (p.length >= 2) x = p; const q = x.replace(SUF, ''); return q.length >= 3 ? q : x; };
+  const skel = (w) => { let x = stem(w).replace(/[اوي]/g, ''); if (x.length > 3 && /^[متا]/.test(x)) x = x.slice(1); return x; }; // خباز ← خبز، مطبخ ← طبخ
+  function kin(a, b) {
+    const x = stem(a), y = stem(b); if (!x || !y) return false; if (x === y || norm(a) === norm(b)) return true;
+    const [s, l] = x.length < y.length ? [x, y] : [y, x]; if (s.length >= 3 && l.includes(s)) return true;
+    const p = skel(a), q = skel(b); return p.length >= 3 && p === q;
+  }
+  // تمنع كلمة تساوي السر أو تشتق منه أو من أي كلمة فيه
+  const near = (word, secret) => [secret].concat(norm(secret).split(' ')).filter((t) => norm(t).length >= 2).some((t) => kin(word, t));
+
+  // ---------- «كمّلها»: دوران السلاسل كلها معًا ----------
+  // كل خطوة إزاحة مختلفة، فلا يعود أحد إلى سلسلة مرّ بها، ولكل لاعب سلسلة واحدة في كل خطوة
+  function chains(n, max = 8) {
+    const L = Math.min(n, max); let best = null, bs = 99;
+    for (let t = 0; t < 40 && bs; t++) { const o = [0].concat(shuffle([...Array(n - 1).keys()].map((i) => i + 1)).slice(0, L - 1)), d = o.slice(1).map((x, i) => (x - o[i] + n) % n), rep = d.length - new Set(d).size; if (rep < bs) { bs = rep; best = o; } } // وتنويع من يسلّم لمن
+    return { L, h: best.map((o) => [...Array(n).keys()].map((p) => (p - o + n) % n)) };
+  }
+
+  const K = { norm, stem, near, kin, chains, SEED, seed, rnd, shuffle, mix, pool, laps, tally, options, score, totals, usedOf, ranks, PTS, vals };
   if (typeof module !== 'undefined' && module.exports) module.exports = K; else root.LammaCore = K;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -47,12 +47,39 @@ async function round(code, n, fakeWanted) {
   await no('لاعب يكتب نقاطًا', 'PUT', U[1], P + 'res/1', { cat: 'an', w: 1, t: 'x', x: 'gno', d: { [U[1]]: 9 } }); await yes('النتيجة', 'PUT', host, P + 'res/1', { g: 'barra', cat: 'an', w: 1, t: 'أسد', f: U[F], x: 'gno', d: { [U[0]]: 2 } }); await no('تعديل النتيجة', 'PUT', host, P + 'res/1', { cat: 'an', w: 1, t: 'x', x: 'gno' });
   return { U, F, host, P, S };
 }
+// الحرباء وشخبطة: من يبدأ، ومن له الدور
+async function turns(code, n, F0) {
+  const U = [...Array(n).keys()].map((i) => 'tp' + i), P = code + '/pub/', S = code + '/sec/1/', host = U[0], u = {}, i = {}; U.forEach((x, k) => { u[x] = k; i[k] = x; });
+  await yes('', 'PUT', host, P + 'c', TS); await yes('', 'PUT', host, P + 'host', host); for (const x of U) await yes('', 'PUT', x, P + 'p/' + x, { n: 'ل', j: 1, on: true, at: TS });
+  await yes('', 'PUT', host, P + 'rd/1', { n, u, i, g: 'hirba', cat: 'an', pool: '0,1,2' }); await yes('', 'PUT', host, P + 'qs/1', { i: 0, at: TS }); await yes('', 'PUT', host, P + 'st', { ph: 'look', r: '1', k: 1, ends: Date.now() + 45000 });
+  const f = U.map(() => K.seed()), s = U.map(() => K.seed()); f[0] = (f[0] - (K.mix(f, n) - F0) + K.SEED) % K.SEED; const go = (F0 + 1 + (s.reduce((a, b) => a + b, 0) % (n - 1))) % n;
+  await no('بداية قبل اكتمال التوزيع', 'PUT', U[go], P + 'go/1', go); for (let k = 0; k < n; k++) await yes('', 'PATCH', U[k], S, { ['f/' + k]: f[k], ['w/' + k]: 1, ['s/' + k]: s[k] });
+  for (const x of U) await no('قراءة رقم البداية', 'GET', x, S + 's'); await no('المشرف يعيّن البادئ', 'PUT', host, P + 'go/1', go === 0 ? 1 : go);
+  for (let k = 0; k < n; k++) if (k !== go) await no('يبدأ من ليس له' + (k === F0 ? ' (المزيف)' : ''), 'PUT', U[k], P + 'go/1', k); await yes('البادئ', 'PUT', U[go], P + 'go/1', go); T('المزيف لا يبدأ', go !== F0);
+  await no('كلمة قبل مرحلتها', 'PUT', U[go], P + 'hw/1/' + go, 'كلمة'); await yes('', 'PUT', host, P + 'st', { ph: 'word', r: '1', k: 1 }); const b = (go + 1) % n;
+  await no('كلمة قبل دوره', 'PUT', U[b], P + 'hw/1/' + b, 'كلمة'); await no('كلمتان', 'PUT', U[go], P + 'hw/1/' + go, 'كلمة ثانية'); await yes('كلمته', 'PATCH', U[go], code + '/pub', { ['hw/1/' + go]: 'كلمة', 'qs/1': { i: 1, at: TS } }); await no('تغيير كلمته', 'PUT', U[go], P + 'hw/1/' + go, 'غيرها'); await yes('الثاني', 'PUT', U[b], P + 'hw/1/' + b, 'ثانية');
+  await yes('', 'PUT', host, P + 'st', { ph: 'draw', r: '1', k: 1 }); await yes('', 'PUT', host, P + 'qs/1', { i: n + 1, at: TS }); const c = (go + n + 1) % n, t = n + 1;
+  await no('خط في غير دوره', 'PUT', U[(c + 1) % n], P + 'ds/1/' + t, '1abcd'); await no('خط في خانة غيره', 'PUT', U[c], P + 'ds/1/0', '1abcd'); await no('خط أطول من الحد', 'PUT', U[c], P + 'ds/1/' + t, 'a'.repeat(1500)); await no('صورة بدل النقاط', 'PUT', U[c], P + 'ds/1/' + t, 'data:image/png;base64,AA=='); await no('بث في غير دوره', 'PUT', U[(c + 1) % n], code + '/live/1', { t, p: '1abcd' }); await yes('بث الخط', 'PUT', U[c], code + '/live/1', { t, p: '1abcd' }); await yes('خطه', 'PUT', U[c], P + 'ds/1/' + t, '1abcdefgh'); await no('خط ثانٍ في نفس الدور', 'PUT', U[c], P + 'ds/1/' + t, '1zzzz');
+}
+// كمّلها: كل لاعب يرى خطوة واحدة فقط
+async function chain(code, n) {
+  const U = [...Array(n).keys()].map((i) => 'kp' + i), P = code + '/pub/', S = code + '/sec/1/k/', host = U[0], u = {}, i = {}; U.forEach((x, k) => { u[x] = k; i[k] = x; }); const { L, h } = K.chains(n), H = {}, nx = {}; h.forEach((r, k) => { H[k] = {}; r.forEach((c, p) => { H[k][U[p]] = String(c); }); nx[k] = String(k + 1); });
+  await yes('', 'PUT', host, P + 'c', TS); await yes('', 'PUT', host, P + 'host', host); for (const x of U) await yes('', 'PUT', x, P + 'p/' + x, { n: 'ل', j: 1, on: true, at: TS }); await yes('توزيع السلاسل', 'PUT', host, P + 'rd/1', { n, u, i, g: 'kamml', cat: '-', pool: '-', L, h: H, nx });
+  const stg = (ph, k) => yes('', 'PUT', host, P + 'st', { ph, r: '1', k: 1, i: String(k), ends: Date.now() + 60000 }); await stg('kw', 0);
+  for (let p = 0; p < n; p++) await yes('عبارته', 'PUT', U[p], S + `${p}/0`, { y: 't', v: 'قطة تسوق', u: U[p] }); await no('عبارة في سلسلة غيره', 'PUT', U[0], S + '1/0', { y: 't', v: 'x', u: U[0] });
+  for (let p = 0; p < n; p++) await no('يقرأ قبل الدور', 'GET', U[p], S + `${h[1][p]}/0`); await stg('kd', 1);
+  for (let p = 0; p < n; p++) { await yes('يقرأ الخطوة السابقة', 'GET', U[p], S + `${h[1][p]}/0`); await no('يقرأ سلسلة غيره', 'GET', U[p], S + `${(h[1][p] + 1) % n}/0`); await no('يقرأ السلسلة كاملة', 'GET', U[p], S + h[1][p]); }
+  await yes('رسمته', 'PUT', U[1], S + `${h[1][1]}/1`, { y: 'd', v: 'p', u: U[1] }); await no('يعيد رسمته', 'PUT', U[1], S + `${h[1][1]}/1`, { y: 'd', v: 'q', u: U[1] }); await no('رسمة أكبر من الحد', 'PUT', U[2], S + `${h[1][2]}/1`, { y: 'd', v: 'a'.repeat(50001), u: U[2] }); await no('لاعب يعبّي عن غيره', 'PUT', U[2], S + `${h[1][0]}/1`, { y: 'd', v: '', u: U[2], b: true }); await yes('المشرف يعبّي الغائب', 'PUT', host, S + `${h[1][2]}/1`, { y: 'd', v: '', u: U[2], b: true });
+  await no('كشف مبكر', 'PUT', host, P + 'op/1/k', true); await no('حذف وقت اللعب', 'PUT', host, S + '0/0', { y: 'x', u: U[0] }); await stg('krev', L - 1); await yes('المشرف يراجع', 'GET', host, S + '1'); await no('غيره يراجع', 'GET', U[1], S + '1'); await yes('المشرف يحذف', 'PUT', host, S + '1/0', { y: 'x', u: U[1] }); await no('غيره يحذف', 'PUT', U[1], S + '0/0', { y: 'x', u: U[0] });
+  await yes('العرض', 'PUT', host, P + 'op/1/k', true); await yes('الكل يشوف', 'GET', U[2], S + '1'); await yes('شاشة العرض تشوف', 'GET', 'screenx', S + '0'); await stg('kvote', L - 1); await yes('تصويت', 'PUT', U[1], P + 'kv/1/1', { m: '0_1', a: '2' }); await no('تصويت باسم غيره', 'PUT', U[1], P + 'kv/1/2', { m: '0_1', a: '2' });
+}
 (async () => {
   await fetch(`${H}.settings/rules.json?ns=${NS}`, { method: 'PUT', headers: { Authorization: 'Bearer owner' }, body: fs.readFileSync(path.join(__dirname, '../database.rules.json')) });
   let c = 10000; const RUN = Math.floor(Math.random() * 800) * 100; c += RUN;
   for (let f = 0; f < 3; f++) await round(String(++c), 3, f);
   for (const f of [0, 4, 9]) await round(String(++c), 10, f);
   for (let t = 0; t < 4; t++) await round(String(++c), 4 + t);
+  for (const [n, f] of [[3, 0], [3, 2], [5, 1], [8, 7], [8, 3]]) await turns(String(++c), n, f); for (const n of [4, 8, 12]) await chain(String(++c), n);
   // لاعب انقطع: السؤال عنه مرفوض قبل ٢٠ ثانية، وبعدها القاعدة لا تقبل إلا الحقيقة
   for (const isF of [true, false]) {
     const code = String(++c), U = ['aa', 'bb', 'cc', 'dd'], P = code + '/pub/', u = {}, i = {}; U.forEach((x, k) => { u[x] = k; i[k] = x; });

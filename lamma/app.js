@@ -11,11 +11,11 @@
   const U = window.LUI, { $, $$, ar, en, esc, sleep, ls, ss, snd, av, toast, M, C, K, W, hash, pick } = U, Net = window.LammaNet, TS = Net.TS, G = window.LammaGames;
   const S = window.AtharSound || { on: false, toggle: () => false, winner() {} };
   const stage = $('#stage'), strip = $('#strip'), Q = new URLSearchParams(location.search), TV = Q.get('tv') === '1';
-  const SOON = [{ n: 'الحرباء', s: 'كلمة وحدة تكفي تفضحك' }, { n: 'شخبطة', s: 'رسّام بينكم مزيّف' }, { n: 'كمّلها', s: 'عبارة تصير رسمة تصير كارثة' }];
-  const DEF = { R: 5, q: 1, tq: 0, tv: 45, lv: '12', cats: W.cats.map((c) => c.id).join(','), pts: { ...K.PTS } };
+  const LIST = ['barra', 'hirba', 'shakh', 'kamml'].map((k) => G[k]).filter(Boolean);
+  const DEF = { R: 5, q: 1, tq: 0, tv: 45, tw: 15, td: 45, ts: 15, kd: 60, kg: 25, kr: 1, lv: '12', cats: W.cats.map((c) => c.id).join(','), pts: { ...K.PTS, m: 3, a: 2 } };
   const CAP = 12, AWAY = 23000;
 
-  let N = null, code = null, pub = null, off = [], offset = 0, key = '', tok = 0, cur = null, curSc = null, busy = false, demo = false, sec = {}, joined = false, seen = {}, dealt = {}, botT = {}, showQR = false, lastLv = '';
+  let N = null, code = null, pub = null, off = [], offset = 0, key = '', tok = 0, cur = null, curSc = null, busy = false, demo = false, sec = {}, joined = false, dealt = {}, botT = {}, lastLv = '', shownG = '';
   const me = { id: null, name: ls.get('lamma-name', '') || '', av: ls.get('lamma-av', null) }; if (!C.ok(me.av)) me.av = C.random();
   const now = () => Date.now() + offset, saveMe = () => { ls.set('lamma-name', me.name); ls.set('lamma-av', me.av); };
   const fail = (e) => { console.warn('[lamma]', e && e.message); };
@@ -31,24 +31,27 @@
 
   const X = {
     get demo() { return demo; }, get host() { return isHost(); }, get tv() { return TV; }, get meId() { return me.id; }, get st() { return pub.st || { ph: 'lobby', r: '0', k: 0 }; },
-    get r() { return X.st.r; }, get rd() { return obj('rd', X.r); }, get n() { return X.rd ? X.rd.n : 0; }, get set() { return Object.assign({}, DEF, pub.set || {}); }, get sec() { return sec; },
+    get r() { return X.st.r; }, get rd() { return obj('rd', X.r); }, get n() { return X.rd ? X.rd.n : 0; }, get set() { const z = Object.assign({}, DEF, pub.set || {}); z.pts = Object.assign({}, DEF.pts, z.pts); return z; }, get rounds() { return game().chain ? X.set.kr : X.set.R; }, get sec() { return sec; },
     get me() { const u = X.rd && X.rd.u; return u && u[me.id] != null && !TV ? u[me.id] : null; }, get cat() { return U.catName(X.rd.cat); }, get words() { return U.wordsOf(X.rd.cat, pub.cw); },
     P: (i) => byId(X.rd.i[i]), byId, now, left: () => (X.st.ends || 0) - now(), flag: has, count: (k) => [...Array(X.n).keys()].filter((i) => has(k, i) && !has('lv', i)).length, gone: () => [...Array(X.n).keys()].filter((i) => has('lv', i)).length,
     secret: () => (sec.role ? { role: sec.role, t: sec.t, cat: X.cat } : null),
     get pairs() { return String(obj('ql', X.r) || '').split(',').filter(Boolean).map((x) => x.split('>').map(Number)); }, get qi() { const q = obj('qs', X.r); return q ? q.i : 0; }, get qat() { const q = obj('qs', X.r); return q ? q.at : now(); }, pair: () => X.pairs[X.qi] || X.pairs[0],
+    get go() { return obj('go', X.r); }, turn: (i = X.qi) => (X.go == null ? null : (X.go + i) % X.n), get turns() { return X.n * (game().laps || 1); }, said: (i) => { const o = obj('hw', X.r); return o ? o[i] : null; }, strokes: () => { const o = obj('ds', X.r) || {}, l = []; for (let t = 0; t < X.turns; t++) if (o[t]) l.push({ t, i: X.turn(t), p: o[t] }); return l; }, node: (k) => obj(k, X.r), get code() { return code; }, get net() { return N; },
     opts: () => { const o = obj('o', X.r); return o ? o.split(',').map(Number) : null; }, gu: () => obj('gu', X.r), get res() { return obj('res', X.r); }, get vo() { return obj('vo', X.r); },
     ranking(before) { const res = Object.assign({}, pub.res), R = X.res; if (before) delete res[X.r]; const t = K.totals(res); return K.ranks(everyone().filter((p) => !p.left || t[p.id]).map((p) => ({ id: p.id, n: p.n, av: p.av, j: p.j, gone: !!p.left, s: t[p.id] || 0, d: !before && R && R.d ? R.d[p.id] || 0 : 0 }))); },
     act: {
       seen: () => N.set(`${code}/pub/sn/${X.r}/${X.me}`, true).catch(fail), nextQ: () => N.set(`${code}/pub/qs/${X.r}`, { i: X.qi + 1, at: TS }).catch(fail),
       sendVote: (t) => N.update(code, { [`sec/${X.r}/v/${X.me}`]: t, [`pub/vd/${X.r}/${X.me}`]: true }), guess: (g) => N.set(`${code}/pub/gu/${X.r}`, g).catch(fail),
+      say: (w) => N.update(code + '/pub', { [`hw/${X.r}/${X.me}`]: w, [`qs/${X.r}`]: { i: X.qi + 1, at: TS } }), stroke: (p) => N.update(code + '/pub', { [`ds/${X.r}/${X.qi}`]: p, [`qs/${X.r}`]: { i: X.qi + 1, at: TS } }), live: (p) => N.set(`${code}/live/${X.r}`, p == null ? null : { t: X.qi, p }).catch(() => {}),
       vote: () => setSt('vote', X.set.tv * 1000 + 600), skip: () => setSt('out', 0),
       lap: () => { const p = X.pairs, l = K.laps(X.n, 1, p.length ? p[p.length - 1].join('>') : null), i = p.length; return N.update(code + '/pub', { [`ql/${X.r}`]: obj('ql', X.r) + ',' + l, [`qs/${X.r}`]: { i, at: TS }, st: st('ask') }).catch(fail); },
-      next: () => startRound([]).catch(fail), podium: () => setSt('podium'), lobby: () => setSt('lobby')
+      next: () => startRound([]).catch(oops), podium: () => setSt('podium'), lobby: () => setSt('lobby')
     }
   };
   const night = () => X.ranking().map((p) => Object.assign(p, { d: 0 })); // مجموع الليلة شاملًا آخر جولة
   const st = (ph, ms) => { const s = { ph, r: X.st.r, k: X.st.k }; if (ms != null) s.ends = now() + ms; return s; };
   const setSt = (ph, ms) => N.set(code + '/pub/st', st(ph, ms)).catch(fail);
+  const oops = (e) => { if (e.msg) toast(e.msg); else { fail(e); toast('ما قدرنا نبدأ، أعد المحاولة'); } };
   const game = () => G[(pub && pub.g) || 'barra'] || G.barra;
 
   // ---------- تبديل المشهد ----------
@@ -63,25 +66,25 @@
   // =========================================================
   function home(msg) {
     off.forEach((f) => f && f()); off = []; clearTimeout(botT.t); code = null; pub = null; key = 'home'; joined = false; demo = false; sec = {}; dealt = {}; ss.set('lamma-room', null); if (!TV) ls.set('lamma-last', null); strip.hidden = true; $('#watch').hidden = true; $('#netDot').hidden = true; $('#roomChip').textContent = 'من ألعاب لَمّة أثَر';
-    const pre = en(Q.get('r') || ''), inv = /^\d{5}$/.test(pre), g = G.barra;
+    const pre = en(Q.get('r') || ''), inv = /^\d{5}$/.test(pre), g = homeG; skin(g);
     swap({
-      html: `<section class="scene">${g.hero()}<p class="tagline">${g.tag}</p>
+      html: `<section class="scene">${inv || LIST.length < 2 ? '' : `<div class="tabs4" role="group" aria-label="اختر اللعبة">${LIST.map((x) => `<button type="button" class="chip" data-g="${x.id}" aria-pressed="${x === g}">${x.n}</button>`).join('')}</div>`}${g.hero()}<p class="tagline">${g.tag}</p>
         ${inv ? `<div class="card saw center" style="display:grid;gap:4px"><span class="muted">وصلتك دعوة لغرفة</span><b style="font-size:2rem;direction:ltr">${esc(pre)}</b></div>` : ''}
         <div class="card" style="display:grid;gap:14px"><div class="idrow"><button type="button" class="facebtn" id="fcB" aria-expanded="false" aria-controls="picker"><span id="fcA"></span>غيّرها</button><input class="field" id="nm" maxlength="16" placeholder="وش اسمك؟" value="${esc(me.name)}" autocomplete="off" enterkeyhint="done" aria-label="اسمك"></div><div id="pkW" hidden>${U.picker()}</div></div>
         <div class="row" ${inv ? 'hidden' : ''} style="flex-wrap:nowrap"><input class="field" id="cd" inputmode="numeric" maxlength="5" placeholder="رمز الغرفة" value="${esc(pre)}" style="text-align:center;flex:1 1 0;min-width:0" aria-label="رمز الغرفة"><button class="btn" id="joinB" style="flex:0 0 auto">ادخل</button></div>
-        <div class="row"><button class="btn" id="soloB">جوال واحد يدور بينكم</button><button class="btn" id="demoB">جرّبها لحالك</button></div>
+        <div class="row">${g.solo ? '<button class="btn" id="soloB">جوال واحد يدور بينكم</button>' : ''}<button class="btn" id="demoB">جرّبها لحالك</button></div>
         ${Net.online ? '' : '<p class="note">الغرف الحين تشتغل بين تبويبات هذا المتصفح فقط، لين نربط مشروع Firebase. الجوال الواحد والتجربة يشتغلون كاملين.</p>'}
         <p class="err" id="er" role="alert">${esc(msg || '')}</p>
         <div class="dock">${inv ? '<button class="btn main wide" id="goB">ادخل الغرفة</button><button class="btn link" id="newB">أو افتح غرفة جديدة</button>' : '<button class="btn main wide" id="goB">افتح غرفة</button>'}</div></section>`,
       on(sc) {
-        M.word($('h1', sc)); M.stagger($$('.card,.row', sc), M.land, { y: 40, scale: 0.9 }); const fc = () => { $('#fcA', sc).innerHTML = av(me); }; fc(); U.bindPicker($('#picker', sc), me, () => { saveMe(); fc(); }); $('#fcB', sc).onclick = (e) => { const w = $('#pkW', sc); w.hidden = !w.hidden; e.currentTarget.setAttribute('aria-expanded', String(!w.hidden)); if (!w.hidden) M.land(w, { y: 20, scale: 0.94, dur: 420 }); };
+        M.word($('h1', sc)); M.stagger($$('.card,.row', sc), M.land, { y: 40, scale: 0.9 }); $$('[data-g]', sc).forEach((b) => { b.onclick = () => { if (homeG.id === b.dataset.g) return; me.name = $('#nm').value.trim().slice(0, 16) || me.name; homeG = G[b.dataset.g]; home(); }; }); const fc = () => { $('#fcA', sc).innerHTML = av(me); }; fc(); U.bindPicker($('#picker', sc), me, () => { saveMe(); fc(); }); $('#fcB', sc).onclick = (e) => { const w = $('#pkW', sc); w.hidden = !w.hidden; e.currentTarget.setAttribute('aria-expanded', String(!w.hidden)); if (!w.hidden) M.land(w, { y: 20, scale: 0.94, dur: 420 }); };
         const err = (t) => { $('#er').textContent = t; M.shake($('#er')); }, name = () => { const v = $('#nm').value.trim().replace(/\s+/g, ' ').slice(0, 16); if (!v) { err('اكتب اسمك أول'); $('#nm').focus(); return false; } me.name = v; saveMe(); return true; };
         const run = async (f, t) => { if (busy) return; busy = true; try { await f(); } catch (e) { fail(e); err(t); } busy = false; };
         const create = () => name() && run(() => createRoom(false), 'ما قدرنا نفتح الغرفة. شيّك على النت وأعد');
         const join = () => { const c = en($('#cd').value).trim(); if (!/^\d{5}$/.test(c)) return err('الرمز خمسة أرقام'); if (name()) run(() => enterRoom(c, 'online'), 'ما لقينا غرفة بهذا الرمز'); };
         $('#goB').onclick = inv ? join : create; if (inv) $('#newB').onclick = create; $('#joinB').onclick = join; $('#cd').onkeydown = (e) => { if (e.key === 'Enter') join(); };
         $('#demoB').onclick = () => { if (!$('#nm').value.trim()) $('#nm').value = 'أنت'; name(); run(() => createRoom(true), 'ما قدرنا نبدأ التجربة'); };
-        $('#soloB').onclick = () => { key = 'solo'; window.LammaSolo.open({ swap, home, me }); };
+        if ($('#soloB')) $('#soloB').onclick = () => { key = 'solo'; window.LammaSolo.open({ swap, home, me }); };
       }
     });
   }
@@ -90,11 +93,12 @@
   // الغرف
   // =========================================================
   const BOTS = [['سلطان الآلي', '100'], ['نورة الآلية', '471'], ['فهد الآلي', '532'], ['سارة الآلية', '760']];
+  let homeG = G[Q.get('g')] || G.barra;
   async function createRoom(isDemo) {
     N = await Net.open(isDemo ? 'local' : 'online'); me.id = N.uid; let c;
     for (let i = 0; i < 8; i++) { c = String(10000 + K.rnd(90000)); if (!(await N.get(c + '/pub'))) break; }
     const s = Object.assign({}, DEF, ls.get('lamma-set', {})); if (isDemo) s.R = 3;
-    await N.set(c + '/pub/c', TS); await N.set(c + '/pub/host', me.id); await N.update(c + '/pub', { g: 'barra', set: s, cw: ls.get('lamma-cw', '') || null, st: { ph: 'lobby', r: '0', k: 0 } });
+    await N.set(c + '/pub/c', TS); await N.set(c + '/pub/host', me.id); await N.update(c + '/pub', { g: homeG.id, set: s, cw: ls.get('lamma-cw', '') || null, st: { ph: 'lobby', r: '0', k: 0 } });
     if (isDemo) await Promise.all(BOTS.map(([n, a], i) => N.set(`${c}/pub/p/bot${i}00000`, { n, av: a, j: Date.now() + 9 + i, on: true, b: true })));
     await enterRoom(c, isDemo ? 'local' : 'online'); demo = isDemo; if (demo) bots();
   }
@@ -106,7 +110,7 @@
       let n = me.name || (old && old.n) || 'لاعب'; if (others.some(([, p]) => p.n === n)) n = (n.slice(0, 13) + ' ' + ar(others.length + 1)).slice(0, 16);
       await N.set(`${c}/pub/p/${me.id}`, { n, av: old ? old.av : a, j: old ? old.j : now(), on: true, at: TS });
     }
-    code = c; key = ''; joined = false; sec = {}; dealt = {}; seen = {}; ss.set('lamma-room', c); if (!TV) ls.set('lamma-last', { c, t: Date.now(), m: mode });
+    code = c; key = ''; joined = false; sec = {}; dealt = {}; ss.set('lamma-room', c); if (!TV) ls.set('lamma-last', { c, t: Date.now(), m: mode });
     try { const u = new URL(location.href); u.searchParams.set('r', c); history.replaceState(null, '', u); } catch { /* تجاهل */ }
     off.forEach((f) => f && f()); off = [N.offset((o) => { offset = o; }), N.status((o) => { const d = $('#netDot'); d.dataset.on = String(o); }), N.watch(c + '/pub', onPub, () => home('الغرفة انتهت'))];
     if (!TV) off.push(N.presence(`${c}/pub/p/${me.id}`)); $('#netDot').hidden = false;
@@ -128,9 +132,9 @@
   // السر: كل جوال يرمي رقميه، والقاعدة تقرر من يقرأ
   // =========================================================
   async function secrets() {
-    const r = X.r, rd = X.rd; if (!rd) return; if (sec.r !== r) sec = { r };
+    const r = X.r, rd = X.rd; if (!rd || rd.h) return; if (sec.r !== r) sec = { r };
     const s = sec, i = X.me, base = `${code}/sec/${r}/`, vo = X.vo; if (vo) return;
-    if (i != null && !has('dd', i) && !dealt[r]) { dealt[r] = 1; N.update(code, { [`sec/${r}/f/${i}`]: K.seed(), [`sec/${r}/w/${i}`]: K.seed(), [`pub/dd/${r}/${i}`]: true }).catch((e) => { fail(e); setTimeout(() => { delete dealt[r]; }, 1200); }); }
+    if (i != null && !has('dd', i) && !dealt[r]) { dealt[r] = 1; N.update(code, { [`sec/${r}/f/${i}`]: K.seed(), [`sec/${r}/w/${i}`]: K.seed(), [`sec/${r}/s/${i}`]: K.seed(), [`pub/dd/${r}/${i}`]: true }).catch((e) => { fail(e); setTimeout(() => { delete dealt[r]; }, 1200); }); }
     if (i != null && !s.role && !s.b && [...Array(rd.n).keys()].every((k) => has('dd', k))) {
       s.b = 1; const pool = rd.pool.split(',').map(Number);
       try { const w = await N.get(base + 'w'); if (K.vals(w).length === rd.n) { s.wi = pool[K.mix(w, pool.length)]; s.t = (U.wordsOf(rd.cat, pub.cw)[s.wi] || {}).t; s.role = 'in'; } }
@@ -142,30 +146,37 @@
     if (s.f != null && s.one === s.f && s.role === 'in' && !X.opts() && !s.o) { s.o = 1; const ord = [...Array(rd.n).keys()].filter((k) => k !== s.f && !has('lv', k)).indexOf(i); setTimeout(() => { if (sec === s && !X.opts()) N.set(`${code}/pub/o/${r}`, K.options(U.wordsOf(rd.cat, pub.cw), s.wi, K.usedOf(pub.res, rd.cat)).join(',')).catch(() => {}); }, 60 + Math.max(0, ord) * 900); }
   }
 
+  // من يبدأ (الحرباء وشخبطة): كل جوال يطلب البداية لنفسه، والقاعدة تقبل واحدًا فقط وليس المزيف أبدًا
+  function claim() {
+    const g = game(), i = X.me; if (!g.starts || X.st.ph !== 'look' || i == null || X.go != null || !sec.role || X.vo) return; const late = now() > (X.st.ends || 0) || !!obj('lv', X.r), k = X.r + late;
+    if (sec.go === k) return; sec.go = k; const set = () => { if (X.go == null) N.set(`${code}/pub/go/${X.r}`, i).catch(() => {}); }; if (N.local) { if (N.mayStart(code, X.r, i, late)) set(); } else setTimeout(set, late ? i * 250 : 0);
+  }
+
   // =========================================================
   // العرض
   // =========================================================
   function render() {
-    const s = X.st, ph = s.ph, g = game(); $('#gameName').textContent = g.n;
-    $('#roomChip').textContent = ph === 'lobby' ? (demo ? 'تجربة مع الآليين' : 'غرفة ' + ar(code)) : ph === 'podium' ? 'ترتيب الليلة' : `جولة ${ar(s.k)} من ${ar(X.set.R)}`;
-    const k = ph + ':' + s.r + (ph === 'ask' ? ':' + X.qi : '') + (ph === 'lobby' ? ':' + isHost() : ph === 'end' || ph === 'talk' || ph === 'podium' ? ':' + isHost() : '');
-    strip.hidden = ph === 'lobby' || ph === 'podium' || ph === 'deal'; if (!strip.hidden) people(strip, inRound(), { done: ph === 'look' ? 'sn' : ph === 'vote' ? 'vd' : null }); else strip.innerHTML = '';
+    const s = X.st, ph = s.ph, g = game(); skin(g);
+    $('#roomChip').textContent = ph === 'lobby' ? (demo ? 'تجربة مع الآليين' : 'غرفة ' + ar(code)) : ph === 'podium' ? 'ترتيب الليلة' : `جولة ${ar(s.k)} من ${ar(X.rounds)}`;
+    const k = ph + ':' + s.r + (X.rd && g.key ? g.key(X) : '') + (ph === 'lobby' ? ':' + g.id + isHost() : /^(end|talk|podium|krev|kshow)$/.test(ph) ? ':' + isHost() : '');
+    strip.hidden = /^(lobby|podium|deal|kshow|krev)$/.test(ph) || (ph === 'draw' && !TV && innerHeight < 760) || !!g.noStrip; if (!strip.hidden) people(strip, inRound(), { done: ph === 'look' ? 'sn' : ph === 'vote' ? 'vd' : g.done ? (i) => g.done(X, i) : null, now: ph === 'word' || ph === 'draw' ? X.turn() : null }); else strip.innerHTML = '';
     lvNews(); $('#watch').hidden = TV || !X.rd || X.me != null || /^(lobby|podium)$/.test(ph);
     if (k === key) { if (cur && cur.patch && curSc) cur.patch(curSc); return; }
     const was = key.split(':')[0]; key = k; if (ph === 'look' && was !== 'look') M.banner(`<span class="mb-k">الجولة ${ar(s.k)}</span><b>${esc(X.cat)}</b>`, { hold: 500 });
-    if (ph === 'look' || ph === 'deal') atharAwake();
+    if (ph !== 'lobby') awake();
+    if (ph === 'lobby' && window.LammaExplain) window.LammaExplain(g.id, true); // أول مرة على هذا الجوال: الشرح ينفتح وحده، ويُتخطى بلمسة
     const v = ph === 'lobby' ? lobby() : ph === 'podium' ? podium() : ph === 'deal' ? dealing() : g.scenes[ph] && X.rd ? g.scenes[ph](X) : lobby(); swap(v);
   }
-  let wake = null; async function atharAwake() { try { if (!wake && navigator.wakeLock) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch { wake = null; } }
+  let wake = null; async function awake() { try { if (!wake && navigator.wakeLock) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch { wake = null; } }
   function lvNews() { const o = obj('lv', X.r) || {}, k = X.r + JSON.stringify(o); if (k === lastLv) return; const old = lastLv; lastLv = k; if (!old.startsWith(X.r)) return; Object.keys(o).forEach((i) => { if (o[i] === 'safe' && !old.includes(`"${i}"`) && !(Array.isArray(o) && old.includes('safe') && !old)) toast(`${X.P(i).n} طلع، وكان معنا في السالفة. كمّلوا`); }); }
   const inRound = () => (X.rd ? [...Array(X.n).keys()].map((i) => Object.assign(X.P(i), { i })) : here());
-  function people(box, list, { done = null, kick = false } = {}) {
+  function people(box, list, { done = null, kick = false, now: cur1 = null } = {}) {
     const ids = new Set();
     list.forEach((p, k) => {
       ids.add(p.id); let e = box.querySelector(`[data-id="${CSS.escape(p.id)}"]`);
       if (!e) { e = document.createElement('div'); e.className = 'pl'; e.dataset.id = p.id; e.innerHTML = '<span class="hd"></span><i class="ck">✓</i><span class="nm"></span>'; box.append(e); M.land(e, { delay: M.gap(k), y: 30, scale: 0.4, dur: 520 }); if (box !== strip && k) snd('stick', { vol: 0.4 }); }
       e.style.setProperty('--c', C.color(p.av)); if (e.dataset.av !== p.av) { e.dataset.av = p.av; $('.hd', e).innerHTML = av(p); } $('.nm', e).textContent = p.n; e.classList.toggle('me', p.id === me.id); e.classList.toggle('off', p.on === false && !p.left); e.classList.toggle('rest', !!p.left || (p.i != null && has('lv', p.i)));
-      e.classList.toggle('done', !!(done && p.i != null && has(done, p.i))); let c = $('.cr', e); if ((p.id === pub.host) !== !!c) { if (c) c.remove(); else { c = document.createElement('i'); c.className = 'cr'; c.style.fontStyle = 'normal'; c.textContent = 'مشرف'; e.append(c); } }
+      e.classList.toggle('done', !!(done && p.i != null && (typeof done === 'function' ? done(p.i) : has(done, p.i)))); e.classList.toggle('turn', cur1 != null && p.i === cur1); let c = $('.cr', e); if ((p.id === pub.host) !== !!c) { if (c) c.remove(); else { c = document.createElement('i'); c.className = 'cr'; c.style.fontStyle = 'normal'; c.textContent = 'مشرف'; e.append(c); } }
       if (kick && p.id !== me.id && !$('.kick', e)) { const b = document.createElement('button'); b.className = 'kick'; b.textContent = '✕'; b.setAttribute('aria-label', 'شيل ' + p.n); b.onclick = () => U.ask(`تشيل ${p.n} من الغرفة؟`, () => N.set(`${code}/pub/p/${p.id}`, null).catch(fail), 'شيله'); e.append(b); }
     });
     $$('.pl', box).forEach((e) => { if (!ids.has(e.dataset.id)) e.remove(); });
@@ -175,16 +186,26 @@
   const url = (tv) => location.origin + location.pathname + '?' + (Q.get('net') ? 'net=' + Q.get('net') + '&' : '') + (tv ? 'tv=1&' : '') + 'r=' + code;
   const qr = () => { try { const q = window.qrcode(0, 'M'); q.addData(url()); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true, alt: 'رمز QR لدخول الغرفة' }); } catch { return ''; } };
   const chips = (k, l, v) => `<div class="chips" data-k="${k}">${l.map(([x, t]) => `<button type="button" class="chip" data-v="${x}" aria-pressed="${String(v) === String(x)}">${t}</button>`).join('')}</div>`;
+  const secs = (l) => l.map((n) => [n, ar(n) + ' ث']), row = (t, c) => `<div class="set"><span>${t}</span>${c}</div>`;
+  function settings(g, s) {
+    const T = {
+      barra: [row('كل واحد يسأل كم مرة؟', chips('q', [[1, 'مرة'], [2, 'مرتين'], [3, ar(3) + ' مرات']], s.q)), row('وقت السؤال', chips('tq', [[0, 'براحتكم'], ...secs([30, 45, 60])], s.tq))],
+      hirba: [row('وقت الكلمة', chips('tw', secs([10, 15, 25]), s.tw)), row('وقت النقاش', chips('td', secs([30, 45, 90]), s.td))],
+      shakh: [row('وقت الخط', chips('ts', secs([10, 15, 25]), s.ts))],
+      kamml: [row('وقت الرسم', chips('kd', secs([45, 60, 90]), s.kd)), row('وقت التخمين', chips('kg', secs([20, 25, 40]), s.kg))]
+    }[g.id].join('');
+    const P = g.chain ? [['m', 'أطرف لحظة: لصاحبها'], ['a', 'أدق سلسلة: لصاحب العبارة']] : [['e', 'نجا من التصويت'], ['g', 'انكشف وخمّن الكلمة'], ['h', 'لمن صوّت عليه وأخطأ التخمين'], ['r', 'لبقية الفريق وقتها']];
+    return `${g.chain ? '' : `<details class="more"><summary>الفئات <small id="cS"></small></summary><div><div class="chips" data-k="cats">${W.cats.map((c) => `<button type="button" class="chip" data-v="${c.id}">${c.n}</button>`).join('')}<button type="button" class="chip" data-v="cu">فئتكم الخاصة</button></div><div class="set" id="cuB" hidden><span>كلمات فئتكم: كل كلمة في سطر</span><textarea class="field" id="cw" maxlength="1200" placeholder="بيت جدتي&#10;قهوة أبو فهد&#10;…">${esc(pub.cw || '')}</textarea><p class="muted" id="cwN"></p></div><div class="set"><span>المستوى</span><div class="chips" data-k="lv">${['سهل', 'متوسط', 'صعب'].map((t, i) => `<button type="button" class="chip" data-v="${i + 1}">${t}</button>`).join('')}</div></div></div></details>`}
+        <details class="more"><summary>الجولات والوقت <small id="tS"></small></summary><div>${row('كم جولة؟', g.chain ? chips('kr', [1, 2, 3].map((n) => [n, ar(n)]), s.kr) : chips('R', [3, 5, 8, 12].map((n) => [n, ar(n)]), s.R))}${T}${g.chain ? '' : row('وقت التصويت', chips('tv', secs([30, 45, 60]), s.tv))}</div></details>
+        <details class="more"><summary>النقاط <small id="pS"></small></summary><div>${P.map(([k, t]) => `<div class="stp"><span>${t}</span><div><button type="button" data-p="${k}" data-d="-1" aria-label="أقل">−</button><b data-pv="${k}"></b><button type="button" data-p="${k}" data-d="1" aria-label="أكثر">+</button></div></div>`).join('')}</div></details>`;
+  }
   function lobby() {
-    const h = isHost(), s = X.set;
-    if (TV) return { html: `<section class="scene center"><h1 class="big">${esc(game().n)}</h1><div class="card saw code"><b>${esc(code)}</b><div class="qr">${qr()}</div></div><p class="big">صوّر الرمز، أو ادخل athar-games.com/lamma</p><div class="players" id="pls"></div></section>`, on() {}, patch(sc) { people($('#pls', sc), here()); } };
+    const h = isHost(), s = X.set, g = game();
+    if (TV) return { html: `<section class="scene center"><h1 class="big">${esc(g.n)}</h1><div class="card saw code"><b>${esc(code)}</b><div class="qr">${qr()}</div></div><p class="big">صوّر الرمز، أو ادخل athar-games.com/lamma</p><div class="players" id="pls"></div></section>`, on() {}, patch(sc) { people($('#pls', sc), here()); } };
     return {
       html: `<section class="scene"><div class="card saw code"><b>${esc(code)}</b><div class="qr">${qr()}</div><div class="row"><button class="btn small" id="shB">شارك الرابط</button><button class="btn small" id="tvB">شاشة العرض</button><button class="btn small" id="lvB">اطلع</button></div></div>
         <div class="players" id="pls"></div><p class="muted center" id="need" style="text-align:center"></p>
-        ${h ? `<div class="set"><span>وش نلعب؟</span><div class="games4"><button type="button" class="gm" aria-pressed="true"><b>${G.barra.n}</b><small>${G.barra.s}</small></button>${SOON.map((g) => `<button type="button" class="gm" disabled><b>${g.n}</b><small>${g.s}<br>ترقبوها</small></button>`).join('')}</div></div>
-        <details class="more"><summary>الفئات <small id="cS"></small></summary><div><div class="chips" data-k="cats">${W.cats.map((c) => `<button type="button" class="chip" data-v="${c.id}">${c.n}</button>`).join('')}<button type="button" class="chip" data-v="cu">فئتكم الخاصة</button></div><div class="set" id="cuB" hidden><span>كلمات فئتكم: كل كلمة في سطر</span><textarea class="field" id="cw" maxlength="1200" placeholder="بيت جدتي&#10;قهوة أبو فهد&#10;…">${esc(pub.cw || '')}</textarea><p class="muted" id="cwN"></p></div><div class="set"><span>المستوى</span><div class="chips" data-k="lv">${['سهل', 'متوسط', 'صعب'].map((t, i) => `<button type="button" class="chip" data-v="${i + 1}">${t}</button>`).join('')}</div></div></div></details>
-        <details class="more"><summary>الجولات والوقت <small id="tS"></small></summary><div><div class="set"><span>كم جولة؟</span>${chips('R', [[3, ar(3)], [5, ar(5)], [8, ar(8)], [12, ar(12)]], s.R)}</div><div class="set"><span>كل واحد يسأل كم مرة؟</span>${chips('q', [[1, 'مرة'], [2, 'مرتين'], [3, ar(3) + ' مرات']], s.q)}</div><div class="set"><span>وقت السؤال</span>${chips('tq', [[0, 'براحتكم'], [30, ar(30) + ' ث'], [45, ar(45) + ' ث'], [60, ar(60) + ' ث']], s.tq)}</div><div class="set"><span>وقت التصويت</span>${chips('tv', [[30, ar(30) + ' ث'], [45, ar(45) + ' ث'], [60, ar(60) + ' ث']], s.tv)}</div></div></details>
-        <details class="more"><summary>النقاط <small id="pS"></small></summary><div>${[['e', 'نجا من التصويت'], ['g', 'انكشف وخمّن الكلمة'], ['h', 'لمن صوّت عليه وأخطأ التخمين'], ['r', 'لبقية الفريق وقتها']].map(([k, t]) => `<div class="stp"><span>${t}</span><div><button type="button" data-p="${k}" data-d="-1" aria-label="أقل">−</button><b data-pv="${k}"></b><button type="button" data-p="${k}" data-d="1" aria-label="أكثر">+</button></div></div>`).join('')}</div></details>` : '<div id="gx"></div>'}
+        ${h ? `<div class="set"><span>وش نلعب؟</span><div class="games4">${LIST.map((x) => `<button type="button" class="gm" data-g="${x.id}" aria-pressed="${x === g}"><b>${x.n}</b><small>${x.s}</small></button>`).join('')}</div></div>${settings(g, s)}` : `<div class="card saw center" style="display:grid;gap:2px"><span class="muted">بتلعبون</span><b class="big">${g.n}</b><span class="muted">${g.s}</span></div>`}
         <div id="nt"></div><div class="dock">${h ? '<button class="btn main wide" id="stB">نبدأ يا اخواان؟</button>' : '<p class="muted" style="text-align:center">المشرف يبدأ إذا اكتمل العدد</p>'}</div></section>`,
       on(sc) {
         M.land($('.code', sc)); const share = async (u, t) => { try { if (navigator.share && !/tv=1/.test(u)) await navigator.share({ title: game().n, text: t, url: u }); else { await navigator.clipboard.writeText(u); toast('انتسخ الرابط'); } } catch (e) { if (e && e.name !== 'AbortError') toast(u); } };
@@ -192,23 +213,23 @@
         $('#lvB', sc).onclick = () => U.ask('تبي تطلع من الغرفة يا معلم؟', leave, 'إيه، طلّعني'); if (!h) return;
         const save = (o) => { const n = Object.assign({}, X.set, o); ls.set('lamma-set', n); N.set(code + '/pub/set', n).catch(fail); };
         sc.addEventListener('click', (e) => {
-          const b = e.target.closest('.chip'), p = e.target.closest('[data-p]'), z = X.set;
+          const b = e.target.closest('.chip'), p = e.target.closest('[data-p]'), z = X.set, gb = e.target.closest('.gm'); if (gb) { if (gb.dataset.g !== game().id) { snd('card'); N.set(code + '/pub/g', gb.dataset.g).catch(fail); } return; }
           if (p) { const k = p.dataset.p, v = Math.max(0, Math.min(9, z.pts[k] + +p.dataset.d)); save({ pts: Object.assign({}, z.pts, { [k]: v }) }); return; } if (!b) return; const k = b.parentElement.dataset.k, v = b.dataset.v;
           if (k === 'cats') { const l = z.cats.split(',').filter(Boolean), n = l.includes(v) ? l.filter((x) => x !== v) : l.concat(v); if (n.length) save({ cats: n.join(',') }); else toast('خلّوا فئة وحدة على الأقل'); } else if (k === 'lv') { const n = (z.lv.includes(v) ? z.lv.replace(v, '') : z.lv + v).split('').sort().join(''); if (n) save({ lv: n }); } else save({ [k]: +v });
         });
-        $('#cw', sc).onchange = (e) => { ls.set('lamma-cw', e.target.value); N.set(code + '/pub/cw', e.target.value || null).catch(fail); };
-        $('#stB', sc).onclick = () => { const b = $('#stB', sc); b.disabled = true; startRound([], true).catch((e) => { if (e.msg) toast(e.msg); else { fail(e); toast('ما قدرنا نبدأ، أعد المحاولة'); } }).finally(() => { b.disabled = false; }); };
+        if ($('#cw', sc)) $('#cw', sc).onchange = (e) => { ls.set('lamma-cw', e.target.value); N.set(code + '/pub/cw', e.target.value || null).catch(fail); };
+        $('#stB', sc).onclick = () => { const b = $('#stB', sc); b.disabled = true; startRound([], true).catch(oops).finally(() => { b.disabled = false; }); };
       },
       patch(sc) {
         const l = here(), z = X.set, n = live().length; people($('#pls', sc), l, { kick: h }); $('#need', sc).textContent = n < game().min ? `ناقصكم ${ar(game().min - n)} على الأقل` : n > game().max ? `أنتم ${ar(n)}: يلعب ${ar(game().max)} كل جولة والباقي بالدور` : `أنتم ${ar(n)}، جاهزين!`;
         const has0 = K.vals(pub.res).some((r) => r.d), nt = $('#nt', sc); if (has0 && nt.dataset.k !== String(Object.keys(pub.res).length)) { nt.dataset.k = String(Object.keys(pub.res).length); nt.innerHTML = `<div class="set"><span>ترتيب الليلة</span>${U.rankHTML(night(), me.id)}</div>`; }
-        if (!h) return; const cs = z.cats.split(','); $$('[data-k="cats"] .chip', sc).forEach((b) => b.setAttribute('aria-pressed', String(cs.includes(b.dataset.v)))); $$('[data-k="lv"] .chip', sc).forEach((b) => b.setAttribute('aria-pressed', String(z.lv.includes(b.dataset.v)))); ['R', 'q', 'tq', 'tv'].forEach((k) => $$(`[data-k="${k}"] .chip`, sc).forEach((b) => b.setAttribute('aria-pressed', String(String(z[k]) === b.dataset.v))));
-        $$('[data-pv]', sc).forEach((b) => { b.textContent = ar(z.pts[b.dataset.pv]); }); $('#cuB', sc).hidden = !cs.includes('cu'); const cw = U.customWords(pub.cw).length; $('#cwN', sc).textContent = cw >= 8 ? `${ar(cw)} كلمة، تمام` : `معكم ${ar(cw)}، والمطلوب ${ar(8)} على الأقل`;
-        $('#cS', sc).textContent = cs.length === 8 && !cs.includes('cu') ? 'كلها' : `${ar(cs.length)} فئات`; $('#tS', sc).textContent = `${ar(z.R)} جولات`; $('#pS', sc).textContent = `${ar(z.pts.e)} / ${ar(z.pts.g)} / ${ar(z.pts.h)} / ${ar(z.pts.r)}`; $('#stB', sc).disabled = n < game().min;
+        if (!h) return; const cs = z.cats.split(','); $$('[data-k="cats"] .chip', sc).forEach((b) => b.setAttribute('aria-pressed', String(cs.includes(b.dataset.v)))); $$('[data-k="lv"] .chip', sc).forEach((b) => b.setAttribute('aria-pressed', String(z.lv.includes(b.dataset.v)))); ['R', 'q', 'tq', 'tv', 'tw', 'td', 'ts', 'kd', 'kg', 'kr'].forEach((k) => $$(`[data-k="${k}"] .chip`, sc).forEach((b) => b.setAttribute('aria-pressed', String(String(z[k]) === b.dataset.v))));
+        $$('[data-pv]', sc).forEach((b) => { b.textContent = ar(z.pts[b.dataset.pv]); }); if ($('#cuB', sc)) { $('#cuB', sc).hidden = !cs.includes('cu'); const cw = U.customWords(pub.cw).length; $('#cwN', sc).textContent = cw >= 8 ? `${ar(cw)} كلمة، تمام` : `معكم ${ar(cw)}، والمطلوب ${ar(8)} على الأقل`;
+        $('#cS', sc).textContent = cs.length === 8 && !cs.includes('cu') ? 'كلها' : `${ar(cs.length)} فئات`; } $('#tS', sc).textContent = X.rounds === 1 ? 'جولة وحدة' : X.rounds === 2 ? 'جولتين' : `${ar(X.rounds)} جولات`; $('#pS', sc).textContent = (g.chain ? ['m', 'a'] : ['e', 'g', 'h', 'r']).map((k) => ar(z.pts[k])).join(' / '); $('#stB', sc).disabled = n < game().min;
       }
     };
   }
-  const dealing = () => ({ html: `<section class="scene center" style="padding-top:12vh"><div style="width:130px">${G.barra.parts.FIRE.replace('class="fire"', 'class="fire" style="position:static;width:100%"')}</div><h2 class="big">نوزّع الأدوار…</h2></section>`, on(sc) { M.word($('h2', sc)); snd('flare', { vol: 0.7 }); } });
+  const dealing = () => ({ html: `<section class="scene center" style="padding-top:12vh"><div style="width:150px">${game().wait()}</div><h2 class="big">نوزّع الأدوار…</h2></section>`, on(sc) { M.word($('h2', sc)); snd('flare', { vol: 0.7 }); } });
   function podium() {
     const l = night(), t = l.filter((p) => p.r === 1);
     return { html: `<section class="scene center"><h2 class="big">${!l.length || !l[0].s ? 'ولا نقطة!؟ نعيدها' : t.length > 1 ? 'راس براس!' : `${pick(['الفااائز ويستاهل', 'الفائز بلا منازع', 'هذي الهيبة!'])}<br><span style="color:var(--in)">${esc(t[0].n)}</span>`}</h2>${l.length && l[0].s ? U.podium(l) : ''}<div style="width:100%">${U.rankHTML(l, me.id)}</div><div class="dock" style="width:100%">${isHost() ? '<button class="btn main wide" id="bk">نكمّل الليلة</button>' : '<p class="muted">النقاط محفوظة، والمشرف يختار اللعبة الجاية</p>'}</div></section>`,
@@ -220,14 +241,15 @@
   // =========================================================
   async function startRound(skip, fresh) {
     const g = game(), s = X.set, res = pub.res || {}, played = {}; Object.values(pub.rd || {}).forEach((r) => r && Object.keys(r.u || {}).forEach((u) => { played[u] = (played[u] || 0) + 1; }));
-    let l = live().filter((p) => !skip.includes(p.id)); if (l.length < g.min) { await setSt('lobby'); throw Object.assign(new Error('few'), { msg: 'صرتوا أقل من ثلاثة، ننتظر الباقين' }); }
+    let l = live().filter((p) => !skip.includes(p.id)); if (l.length < g.min) { await setSt('lobby'); throw Object.assign(new Error('few'), { msg: `صرتوا أقل من ${ar(g.min)}، ننتظر الباقين` }); }
     if (l.length > g.max) l = l.sort((a, b) => (played[a.id] || 0) - (played[b.id] || 0) || a.j - b.j).slice(0, g.max); l = K.shuffle(l);
+    const r = String(Math.max(0, ...Object.keys(pub.rd || {}).filter((k) => pub.rd[k]).map(Number)) + 1), u = {}, i = {}; l.forEach((p, k) => { u[p.id] = k; i[k] = p.id; });
+    const k = fresh || X.st.ph === 'podium' ? 1 : X.vo ? Math.max(1, X.st.k) : X.st.k + 1;
+    if (g.chain) return g.deal(X, { r, k, u, i, l });
     // الفئة: من المختارة وفيها كلمات ما لُعبت الليلة، وتختلف عن السابقة إن أمكن
     const prev = X.rd && X.rd.cat, cand = K.shuffle(s.cats.split(',')).map((c) => ({ c, p: K.pool(U.wordsOf(c, pub.cw), s.lv, K.usedOf(res, c)), n: U.wordsOf(c, pub.cw).length })).filter((x) => x.p.length >= 3 && x.n >= 8);
     const ch = cand.find((x) => x.c !== prev) || cand[0]; if (!ch) { await setSt('lobby'); throw Object.assign(new Error('words'), { msg: 'خلصت كلمات هالفئات! زيدوا فئة أو مستوى' }); }
-    const r = String(Math.max(0, ...Object.keys(pub.rd || {}).filter((k) => pub.rd[k]).map(Number)) + 1), u = {}, i = {}; l.forEach((p, k) => { u[p.id] = k; i[k] = p.id; });
-    const k = fresh || X.st.ph === 'podium' ? 1 : X.vo ? Math.max(1, X.st.k) : X.st.k + 1;
-    await N.update(code + '/pub', { [`rd/${r}`]: { n: l.length, g: g.id, cat: ch.c, pool: ch.p.join(','), u, i }, [`ql/${r}`]: K.laps(l.length, s.q), [`qs/${r}`]: { i: 0, at: TS }, st: { ph: 'deal', r, k, ends: now() + 9000 } });
+    await N.update(code + '/pub', { [`rd/${r}`]: { n: l.length, g: g.id, cat: ch.c, pool: ch.p.join(','), u, i }, [`ql/${r}`]: g.id === 'barra' ? K.laps(l.length, s.q) : null, [`qs/${r}`]: { i: 0, at: TS }, st: { ph: 'deal', r, k, ends: now() + 9000 } });
   }
   async function voidRound(why) {
     const r = X.r, cat = X.rd.cat, P = `${code}/pub/`; if (!X.vo) await N.set(`${P}vo/${r}`, why); const op = obj('op', r) || {};
@@ -244,10 +266,10 @@
   }
   const away = (p) => !p || p.left || (p.on === false && (p.at || 0) < now() - AWAY);
   async function step() {
-    const s = X.st, ph = s.ph, r = s.r, late = now() > (s.ends || 0); if (!X.rd || /^(lobby|end|podium)$/.test(ph)) return;
+    const s = X.st, ph = s.ph, r = s.r, late = now() > (s.ends || 0); if (!X.rd || /^(lobby|end|podium)$/.test(ph)) return; const g = game(); if (g.chain) return g.step(X, { late, setSt, st, away: (i) => away(pub.p[X.rd.i[i]]) });
     if (X.vo) return voidRound(X.vo); const all = [...Array(X.n).keys()], P = `${code}/pub/`;
     if (ph === 'deal') { if (all.every((i) => has('dd', i))) await setSt('look', 45000); else if (late || all.some((i) => !has('dd', i) && away(pub.p[X.rd.i[i]]))) await voidRound('deal'); return; }
-    if (/^(look|ask|talk|vote)$/.test(ph) && !(obj('op', r) || {}).f) {
+    if (/^(look|ask|word|draw|talk|vote)$/.test(ph) && !(obj('op', r) || {}).f) {
       for (const i of all) if (!has('lv', i) && away(pub.p[X.rd.i[i]])) {
         let a = null; if (N.local) { a = N.truth(code, r, i); await N.set(`${P}lv/${r}/${i}`, a); }
         else for (const t of ['safe', 'fake']) { try { await N.set(`${P}lv/${r}/${i}`, t); a = t; break; } catch { /* القاعدة رفضت هذا الجواب */ } }
@@ -255,18 +277,22 @@
       }
       if (X.n - X.gone() < game().min) return voidRound('few');
     }
-    if (ph === 'look' && (late || all.every((i) => has('sn', i) || has('lv', i)))) { await N.update(code + '/pub', { [`qs/${r}`]: { i: okQ(0), at: TS }, st: st('ask') }); return; }
-    if (ph === 'ask') { const i = X.qi, t = okQ(X.set.tq && now() > X.qat + X.set.tq * 1000 + 300 ? i + 1 : i); if (t >= X.pairs.length) await setSt('talk', 30000); else if (t !== i) await N.set(`${P}qs/${r}`, { i: t, at: TS }); return; }
+    if (ph === 'look' && (late || all.every((i) => has('sn', i) || has('lv', i)))) { if (g.starts && X.go == null) return; await N.update(code + '/pub', { [`qs/${r}`]: { i: g.starts ? okT(0) : okQ(0), at: TS }, st: st(g.first) }); return; }
+    if (ph === 'word' || ph === 'draw') { // الدور: ينتقل بإرسال صاحبه، أو بانتهاء وقته، أو بخروجه
+      const i = X.qi, t = okT(now() > X.qat + X.set[ph === 'word' ? 'tw' : 'ts'] * 1000 + 2200 ? i + 1 : i); if (t !== i) await N.set(`${P}qs/${r}`, { i: t, at: TS }); else if (t >= X.turns) await (g.talk ? setSt('talk', g.talk(X)) : X.act.vote()); return;
+    }
+    if (ph === 'ask') { const i = X.qi, t = okQ(X.set.tq && now() > X.qat + X.set.tq * 1000 + 300 ? i + 1 : i); if (t >= X.pairs.length) await setSt('talk', g.talk(X)); else if (t !== i) await N.set(`${P}qs/${r}`, { i: t, at: TS }); return; }
     if (ph === 'talk' && late) return X.act.vote();
-    if (ph === 'vote' && (late || all.every((i) => has('vd', i) || has('lv', i)))) { if (!(obj('op', r) || {}).f) await N.set(`${P}op/${r}/f`, true); await setSt('out', game().REVEAL); return; }
+    if (ph === 'vote' && (late || all.every((i) => has('vd', i) || has('lv', i)))) { if (!(obj('op', r) || {}).f) await N.set(`${P}op/${r}/f`, true); await setSt('out', g.REVEAL(X)); return; }
     if (ph === 'out' && late && sec.f != null) { if (sec.one === sec.f) await setSt('guess', 21000); else await finish('esc'); return; }
     if (ph === 'guess' && (late || X.gu() != null)) { if (X.gu() != null) await sleep(700); await finish(); }
   }
+  const okT = (i) => { while (i < X.turns && has('lv', X.turn(i))) i++; return i; };
   const okQ = (i) => { const p = X.pairs; while (i < p.length && (has('lv', p[i][0]) || has('lv', p[i][1]))) i++; return i; };
 
   let ticking = false, hostSince = 0;
   async function tick() {
-    if (cur && cur.tick && curSc && pub) cur.tick(curSc); if (!pub || !code || ticking || TV) return;
+    if (cur && cur.tick && curSc && pub) cur.tick(curSc); if (!pub || !code || TV) return; claim(); if (ticking) return;
     // المشرف انقطع أو طلع: أول لاعب متصل يستلم مكانه
     const h = pub.p && pub.p[pub.host]; if (!isHost() && (!h || h.left || h.on === false)) { hostSince = hostSince || Date.now(); const a = live().filter((p) => !p.b), i = a.findIndex((p) => p.id === me.id); if (i >= 0 && Date.now() - hostSince > (h && !h.left ? 5000 : 300) + i * 2500) { hostSince = Date.now(); N.set(code + '/pub/host', me.id).then(() => toast('المشرف طلع، وصرت أنت المشرف')).catch(fail); } return; } hostSince = 0;
     if (!isHost()) return; ticking = true; try { await step(); } catch (e) { fail(e); await sleep(500); } ticking = false;
@@ -280,7 +306,10 @@
     if (!demo || !code) return; const r = X.r, rd = X.rd, ph = X.st.ph, T = botT[r] = botT[r] || { t0: {}, f: {} }; const after = (k, ms, f) => { T.t0[k] = T.t0[k] || Date.now(); if (Date.now() - T.t0[k] > ms && !T.f[k]) { T.f[k] = 1; f(); } };
     if (rd && !X.vo) for (const i of Object.keys(rd.i).map(Number)) {
       const id = rd.i[i], p = pub.p[id]; if (!p || !p.b) continue; const B = N.as(id), h = hash(r + id), set = (k, v) => B.set(`${code}/pub/${k}/${r}/${i}`, v);
-      if (!has('dd', i)) after('d' + i, 100 + h % 400, () => B.update(code, { [`sec/${r}/f/${i}`]: K.seed(), [`sec/${r}/w/${i}`]: K.seed(), [`pub/dd/${r}/${i}`]: true }));
+      if (rd.h) { game().bot(X, { i, id, B, h, after, r }); continue; }
+      if (!has('dd', i)) after('d' + i, 100 + h % 400, () => B.update(code, { [`sec/${r}/f/${i}`]: K.seed(), [`sec/${r}/w/${i}`]: K.seed(), [`sec/${r}/s/${i}`]: K.seed(), [`pub/dd/${r}/${i}`]: true }));
+      if (ph === 'look' && game().starts && X.go == null && rd.n && N.mayStart(code, r, i, false) && [...Array(rd.n).keys()].every((k) => has('dd', k))) after('go' + i, 600, () => B.set(`${code}/pub/go/${r}`, i));
+      if (game().bot) game().bot(X, { i, id, B, h, after, r, base: `${code}/sec/${r}/` });
       if (ph === 'look' && !has('sn', i)) after('s' + i, 900 + h % 2200, () => set('sn', true));
       if (ph === 'ask' && X.pair() && X.pair()[0] === i && X.pair()[1] !== X.me) after('q' + X.qi, 3800, () => X.act.nextQ());
       if (ph === 'vote' && !has('vd', i)) after('v' + i, 2200 + h % 5000, () => { const c = [...Array(X.n).keys()].filter((k) => k !== i), hot = hash(r + 'x') % X.n; B.update(code, { [`sec/${r}/v/${i}`]: hot !== i && h % 5 < 3 ? hot : pick(c), [`pub/vd/${r}/${i}`]: true }); });
@@ -293,9 +322,11 @@
   // =========================================================
   // الثيم والصوت والبداية
   // =========================================================
-  function theme(t, save) { const own = !['light', 'navy', 'blue'].includes(t); document.documentElement.dataset.theme = own ? game0().theme : t; $$('.theme-dot').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setTheme === (own ? 'own' : t)))); if (save) try { localStorage.setItem('athar-lamma-theme', own ? 'own' : t); if (!own) localStorage.setItem('athar-theme', t); } catch { /* تجاهل */ } }
-  const game0 = () => (pub ? game() : G.barra);
-  $$('.theme-dot').forEach((b) => { b.onclick = () => theme(b.dataset.setTheme, true); }); let t0 = null; try { t0 = localStorage.getItem('athar-lamma-theme'); } catch { /* تجاهل */ } theme(t0);
+  // ثيم كل لعبة هو الافتراضي (own)، ويتغير وحده مع تغيّر اللعبة في الغرفة
+  let pickT = null; try { pickT = localStorage.getItem('athar-lamma-theme'); } catch { /* تجاهل */ } if (!['light', 'navy', 'blue'].includes(pickT)) pickT = 'own';
+  function paint() { document.documentElement.dataset.theme = pickT === 'own' ? shownG || 'barra' : pickT; document.documentElement.dataset.game = shownG || 'barra'; $$('.theme-dot').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setTheme === pickT))); }
+  function skin(g) { if (shownG === g.id) return; shownG = g.id; $('#gameName').textContent = g.n; document.title = g.n + ' | أثَر للألعاب'; paint(); if (window.LammaExplain) window.LammaExplain(g.id, false); }
+  $$('.theme-dot').forEach((b) => { b.onclick = () => { pickT = b.dataset.setTheme; paint(); try { localStorage.setItem('athar-lamma-theme', pickT); if (pickT !== 'own') localStorage.setItem('athar-theme', pickT); } catch { /* تجاهل */ } }; });
   const sb = $('#soundBtn'); sb.setAttribute('aria-pressed', String(S.on)); sb.onclick = () => { const o = S.toggle(); sb.setAttribute('aria-pressed', String(o)); toast(o ? 'رجّعنا الصوت' : 'سكّرنا الصوت… على راحتكم'); };
   $('.brand').addEventListener('click', (e) => { if (code && pub && !TV) { e.preventDefault(); U.ask('تبي تطلع من اللعبة يا معلم؟', leave, 'إيه، طلّعني'); } });
   if (TV) document.body.classList.add('tv');
@@ -308,5 +339,5 @@
     home();
     if (ok && last === r) { try { const n = await Net.open('online'), p = await n.get(`${r}/pub/p/${n.uid}`); if (p && !p.left && key === 'home') { me.name = me.name || p.n; await enterRoom(r, 'online'); } } catch (e) { fail(e); } }
   })();
-  window.LammaApp = { get X() { return X; }, get code() { return code; }, get net() { return N; }, get pub() { return pub; } };
+  window.LammaApp = { get game() { return shownG; }, get X() { return X; }, get code() { return code; }, get net() { return N; }, get pub() { return pub; } };
 })();

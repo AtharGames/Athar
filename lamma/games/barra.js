@@ -22,12 +22,14 @@ window.LammaGames = window.LammaGames || {};
 
   const hero = () => `<div class="gate">${door('ajar')}<div style="position:relative;padding-bottom:26%"><h1><span class="o">برا</span><span class="i">السالفة</span></h1>${FIRE}</div></div>`;
 
-  // ---------- البطاقة السرية: الحركة نفسها والألوان نفسها للجميع حتى ما يُعرف الدور من بعيد ----------
-  const secretHTML = (s) => (s.role === 'in' ? `<div><small>السالفة عن</small><b>${esc(s.t)}</b><small>لمّح… ولا تفضحها</small></div>` : `<div><small>الفئة: ${esc(s.cat)}</small><b>أنت برا السالفة</b><small>سايرهم… ولا تنكشف</small></div>`);
-  const holdCard = () => `<div class="hold" id="hold" role="button" tabindex="0" aria-label="اضغط مطوّلًا حتى تشوف بطاقتك">${door('0')}<div class="tip">اضغط مطوّلًا تشوف سرّك</div></div>`;
-  function bindHold(sc, get, onSeen) { const d = $('#hold .door', sc), rm = $('.room', d); return U.hold($('#hold', sc), { open: () => { const s = get(); rm.innerHTML = s ? secretHTML(s) : '<div><small>لحظة…</small></div>'; d.dataset.o = '1'; }, close: () => { d.dataset.o = '0'; rm.innerHTML = ''; }, onSeen: () => { if (get()) onSeen(); } }); }
-  function bindPeek(sc, get) { const b = $('#peek', sc); if (!b) return; let box = null; U.hold(b, { open: () => { const s = get(); if (!s || box) return; box = document.createElement('div'); box.className = 'peekbox'; box.innerHTML = `<div class="in">${secretHTML(s)}</div>`; document.body.append(box); }, close: () => { if (box) { box.remove(); box = null; } } }); }
-  const PEEK = '<button type="button" class="peek" id="peek">اضغط مطوّلًا: بطاقتي</button>';
+  // ---------- البطاقة السرية (الحركة والألوان نفسها للجميع حتى ما يُعرف الدور من بعيد) ----------
+  const T = {
+    card: (s) => (s.role === 'in' ? `<div><small>السالفة عن</small><b>${esc(s.t)}</b><small>لمّح… ولا تفضحها</small></div>` : `<div><small>الفئة: ${esc(s.cat)}</small><b>أنت برا السالفة</b><small>سايرهم… ولا تنكشف</small></div>`),
+    cover: (room) => door('0', room), voteQ: 'مين اللي برا السالفة؟', guessMine: 'فرصتك الأخيرة: وش السالفة؟', guessOther: (F) => `${esc(F.n)} يحاول يعرف السالفة…`, wordLead: 'السالفة كانت',
+    gone: (n) => `${n} طلع… وكان هو برا السالفة!`, reveal: (...a) => reveal(...a),
+    line: { gok: (F, p) => `${esc(F.n)} عرفها وهو برا! ${plus(p.g)}`, gno: () => pick(['وييين! ما عرفها', 'أفا! الجواب غلط']), esc: (F, p) => `${esc(F.n)} نجا من التصويت ${plus(p.e)}` }
+  };
+  const Z = window.LammaCommon(T), { holdCard, bindHold, bindPeek, PEEK, six } = Z;
 
   // ---------- الأسئلة ----------
   const arrow = '<svg viewBox="0 0 46 30" aria-hidden="true"><path d="M42 15H8M19 4L7 15l12 11" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -59,26 +61,12 @@ window.LammaGames = window.LammaGames || {};
   }
   function dust(box) { if (M.reduced()) return; const w = $('.dust', box); if (!w) return; for (let i = 0; i < 9; i++) { const e = document.createElement('i'); e.style.left = 8 + i * 10 + '%'; w.append(e); const s = i < 4 ? -1 : 1; M.anim(e, [{ transform: 'scale(.3)', opacity: 0.75 }, { transform: `translate(${s * (20 + 9 * Math.abs(4 - i))}px,-${16 + (i % 3) * 14}px) scale(${1.4 + (i % 2) * 0.6})`, opacity: 0 }], { duration: 760, easing: M.E.out }).onfinish = () => e.remove(); } }
 
-  // ---------- نهاية الجولة ----------
-  const LINE = { gok: (F, p) => `${esc(F.n)} عرفها وهو برا! ${plus(p.g)}`, gno: () => pick(['وييين! ما عرفها', 'أفا! الجواب غلط']), esc: (F, p) => `${esc(F.n)} نجا من التصويت ${plus(p.e)}` };
-  const six = (words, o, dis) => `<div class="six">${o.map((w, i) => `<button type="button" class="opt" data-g="${i}" ${dis ? 'disabled' : ''}><span>${esc(words[w].t)}</span></button>`).join('')}</div>`;
-
   LammaGames.barra = {
-    id: 'barra', n: 'برا السالفة', s: 'الكل يعرف الكلمة إلا واحد', min: 3, max: 10, theme: 'barra', tag: 'كلكم في السالفة إلا واحد. اسألوا بذكاء، ولا تفضحونها له.', hero, REVEAL: 10500,
+    id: 'barra', n: 'برا السالفة', s: 'الكل يعرف الكلمة إلا واحد', min: 3, max: 10, theme: 'barra', tag: 'كلكم في السالفة إلا واحد. اسألوا بذكاء، ولا تفضحونها له.', hero, solo: true, wait: () => FIRE.replace('class="fire"', 'class="fire" style="position:static;width:100%"'), REVEAL: () => 10500, first: 'ask', talk: () => 30000, key: (X) => (X.st.ph === 'ask' ? ':' + X.qi : ''),
     steps: [['شوف سرّك', 'كلكم عندكم الكلمة إلا واحد'], ['اسأل وجاوب', '«فلان يسأل فلان» بالدور'], ['صوّت', 'مين اللي برا السالفة؟']],
-    parts: { door, holdCard, bindHold, bindPeek, PEEK, duo, bindTips, TIP, reveal, six, LINE, secretHTML, FIRE },
+    parts: { door, holdCard, bindHold, bindPeek, PEEK, duo, bindTips, TIP, reveal, six, LINE: T.line, FIRE },
     scenes: {
-      look: (X) => ({
-        html: `<section class="scene center"><div><p class="muted">الفئة</p><h2 class="big">${esc(X.cat)}</h2></div>
-          ${X.me == null ? `<div style="width:min(62vw,280px)">${door('0')}</div><p class="big">الكل يشوف بطاقته…</p>` : `${holdCard()}<p class="muted">غطّ شاشتك بيدك، وارفع إصبعك تختفي</p>`}
-          <p class="muted" id="cnt"></p>${X.me == null ? '' : '<div class="dock" style="width:100%"><button class="btn main wide" id="okBtn" disabled>شوف بطاقتك أول</button></div>'}</section>`,
-        on(sc) {
-          M.land($('.door', sc), { y: 40, scale: 0.9 }); if (X.me == null) return; const ok = $('#okBtn', sc); let sent = false;
-          this.up = bindHold(sc, X.secret, () => { if (!sent) { ok.disabled = false; ok.textContent = 'شفتها، جاهز'; } }); ok.onclick = () => { sent = true; ok.disabled = true; ok.textContent = 'ننتظر الباقين…'; X.act.seen(); };
-          if (X.flag('sn', X.me)) { sent = true; ok.textContent = 'ننتظر الباقين…'; }
-        },
-        patch(sc) { $('#cnt', sc).textContent = `جاهزين ${ar(X.count('sn'))} من ${ar(X.n - X.gone())}`; }
-      }),
+      ...Z.scenes,
       ask: (X) => {
         const [a, b] = X.pair(), A = X.P(a), B = X.P(b), ask = X.me === a, ans = X.me === b, h = hash(X.r + ':' + X.qi), T = tips(X.rd.cat, B.n);
         const talk = X.demo && (A.b || (B.b && !ask)) ? `<div class="card hint">${A.b ? `<p>«${esc(T[h % T.length])}»</p>` : ''}${B.b && !ask ? `<span class="muted">${esc(B.n)}: ${pick(['إيه… على حسب', 'مو دايم صراحة', 'والله قريب مني الحين', 'أكيد، مين ما يعرفه', 'سؤالك غريب… بس إيه', 'مرة وحدة وتبت'])}</span>` : ''}</div>` : '';
@@ -93,51 +81,7 @@ window.LammaGames = window.LammaGames || {};
       talk: (X) => ({
         html: `<section class="scene center"><div style="width:min(44vw,190px)">${FIRE.replace('class="fire"', 'class="fire" style="position:static;width:100%"')}</div><h2 class="big">آخر كلام… مين شاكّين فيه؟</h2><p class="muted">التصويت يبدأ بعد شوي</p>${U.bar()}<div class="dock" style="width:100%">${X.host ? '<button class="btn main wide" id="vb">يلا نصوّت</button><button class="btn wide" id="mb">لفّة أسئلة زيادة</button>' : ''}${X.me == null ? '' : PEEK}</div></section>`,
         on(sc) { M.word($('h2', sc)); bindPeek(sc, X.secret); if (X.host) { $('#vb', sc).onclick = () => X.act.vote(); $('#mb', sc).onclick = () => X.act.lap(); } }, patch() {}, tick(sc) { U.setBar($('#bar', sc), X.left(), 30000); }
-      }),
-      vote: (X) => {
-        const can = X.me != null && !X.flag('lv', X.me), ids = [...Array(X.n).keys()].filter((i) => i !== X.me);
-        return {
-          html: `<section class="scene center"><h2 class="big">مين اللي برا السالفة؟</h2>${U.bar()}<div class="votes${ids.length === 9 || ids.length === 6 || ids.length === 5 ? ' n9' : ''}" style="width:100%">${ids.map((i) => `<button type="button" class="opt" data-i="${i}" ${can ? '' : 'disabled'} aria-pressed="false">${av(X.P(i))}<span>${esc(X.P(i).n)}</span></button>`).join('')}</div><p class="muted" id="cnt"></p>${can ? '<div class="dock" style="width:100%"><button class="btn main wide" id="vb" disabled>اختر واحد</button></div>' : ''}</section>`,
-          on(sc) {
-            M.word($('h2', sc)); M.stagger($$('.opt', sc), M.land, { y: 40, scale: 0.7 }); snd('deal', { vol: 0.6 }); if (!can) return; let sel = null; const b = $('#vb', sc);
-            const done = () => { b.disabled = true; b.textContent = 'صوتك وصل'; $$('.opt', sc).forEach((x) => { x.disabled = true; }); }; if (X.flag('vd', X.me)) return done();
-            $('.votes', sc).onclick = (e) => { const o = e.target.closest('.opt'); if (!o || o.disabled) return; sel = +o.dataset.i; $$('.opt', sc).forEach((x) => x.setAttribute('aria-pressed', String(x === o))); M.pop($('.av', o), 1.15); b.disabled = false; b.textContent = `هو ${X.P(sel).n}، ثبّت`; };
-            b.onclick = () => { if (sel == null) return; done(); snd('stamp', { vol: 0.7 }); X.act.sendVote(sel).catch(() => { b.disabled = false; b.textContent = 'ما وصل، أعد'; $$('.opt', sc).forEach((x) => { x.disabled = false; }); }); };
-          },
-          patch(sc) { $('#cnt', sc).textContent = `صوّتوا ${ar(X.count('vd'))} من ${ar(X.n - X.gone())}`; }, tick(sc) { U.setBar($('#bar', sc), X.left(), X.set.tv * 1000); }
-        };
-      },
-      out: (X) => {
-        let run = false;
-        return { html: `<section class="scene"><div class="show" id="show"></div>${X.host ? '<button class="btn link" id="sk">تخطّي</button>' : ''}</section>`,
-          on(sc) { if (X.host) $('#sk', sc).onclick = () => X.act.skip(); this.patch(sc); },
-          patch(sc) { if (run || X.sec.f == null) return; run = true; reveal($('#show', sc), { n: X.n, P: X.P, votes: X.sec.votes, f: X.sec.f, alive: () => sc.isConnected }); } };
-      },
-      guess: (X) => {
-        const F = X.P(X.sec.f), mine = X.me != null && X.me === X.sec.f;
-        return {
-          html: `<section class="scene center"><div style="width:110px">${av(F, 1)}</div><h2 class="big">${mine ? 'فرصتك الأخيرة: وش السالفة؟' : `${esc(F.n)} يحاول يعرف السالفة…`}</h2><p class="muted">${mine ? 'اضغط وحدة بس، ما فيه تراجع' : 'لا تلمّحون له!'}</p>${U.bar()}<div id="six" style="width:100%"></div></section>`,
-          on(sc) { M.word($('h2', sc)); this.patch(sc); },
-          patch(sc) {
-            const o = X.opts(), b = $('#six', sc); if (!o || b.dataset.k) return; b.dataset.k = '1'; b.innerHTML = six(X.words, o, !mine); M.stagger($$('.opt', b), M.land, { y: 40, scale: 0.7 }); snd('deal', { vol: 0.6 });
-            if (mine) b.onclick = (e) => { const x = e.target.closest('.opt'); if (!x || b.dataset.s) return; b.dataset.s = '1'; x.setAttribute('aria-pressed', 'true'); $$('.opt', b).forEach((y) => { y.disabled = true; }); snd('stamp'); X.act.guess(+x.dataset.g); };
-          }, tick(sc) { U.setBar($('#bar', sc), X.left() - 1000, 20000); }
-        };
-      },
-      end: (X) => {
-        const R = X.res, F = R ? X.byId(R.f) : null, bad = !R || R.x === 'void', p = X.set.pts, o = X.opts(), gi = X.gu();
-        const why = { fake: `${F ? esc(F.n) : 'اللاعب'} طلع… وكان هو برا السالفة!`, few: 'صرتوا أقل من ثلاثة', deal: 'ما اكتمل التوزيع', host: 'المشرف ألغى الجولة' }[X.vo] || 'الجولة انلغت';
-        const last = X.st.k >= X.set.R && !bad;
-        return {
-          html: `<section class="scene center">${bad ? `<h2 class="big">${why}</h2><p class="muted">بلا نقاط. نوزّع من جديد بكلمة ثانية</p>` : `<div><p class="muted">السالفة كانت</p><p class="word">${esc(R.t)}</p></div><h2 class="big">${LINE[R.x](F, p)}</h2>${R.x === 'gno' && o && gi != null ? `<p class="muted">اختار «${esc(X.words[o[gi]].t)}»</p>` : ''}${R.x === 'gno' ? `<p class="muted">${plus(p.h)} لمن صوّت عليه، و${plus(p.r)} لبقية الفريق</p>` : ''}`}
-            <div id="rk" style="width:100%"></div><div class="dock" style="width:100%">${X.host ? `<button class="btn main wide" id="nb">${last ? 'ورّنا النتيجة' : 'جولة ثانية'}</button>${last ? '' : '<button class="btn link" id="eb">نختم اللعبة</button>'}` : '<p class="muted">المشرف يبدأ الجاية</p>'}</div></section>`,
-          on(sc) {
-            if (!bad) { M.word($('.word', sc)); const w = $('.word', sc).getBoundingClientRect(); setTimeout(() => { if (sc.isConnected) M.sparks(w.left + w.width / 2, w.top + w.height / 2, ['#FF8A3D', '#E9B44C', '#fff'], 16, 120); }, 200); snd(R.x === 'gno' ? 'thud' : 'flare', { vol: 0.8 }); if (R.d && R.d[X.meId]) M.confetti($('#confetti'), { count: 70, dur: 2000 }); }
-            const a = X.ranking(), b = X.ranking(true); U.rankShow($('#rk', sc), b, a, X.meId);
-            if (X.host) { $('#nb', sc).onclick = () => (last ? X.act.podium() : X.act.next()); const e = $('#eb', sc); if (e) e.onclick = () => X.act.podium(); }
-          }, patch() {}
-        };
-      }
+      })
     }
   };
 })();

@@ -22,8 +22,10 @@
 <!-- الثيم قبل الرسم: كل لعبة تفتح على ثيمها الخاص (own) -->
 <script>
 (function(){
-  var t=null; try{ t=localStorage.getItem('athar-lamma-theme'); }catch(e){}
-  document.documentElement.setAttribute('data-theme',['light','navy','blue'].indexOf(t)<0?'barra':t);
+  // ?g= لعبة الرابط
+  var t=null, g=(location.search.match(/[?&]g=(barra|hirba|shakh|kamml)/)||[])[1]||'barra'; try{ t=localStorage.getItem('athar-lamma-theme'); }catch(e){}
+  document.documentElement.setAttribute('data-game',g);
+  document.documentElement.setAttribute('data-theme',['light','navy','blue'].indexOf(t)<0?g:t);
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,13 +35,24 @@
 <link rel="stylesheet" href="../assets/athar-feel.css">
 <link rel="stylesheet" href="../assets/athar-explain.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="games/hirba.css">
+<link rel="stylesheet" href="games/shakh.css">
 <script src="../assets/athar-analytics.js" defer></script>
 </head>
 <body>
 <!-- سماء المجلس وجداره -->
-<div class="scape" aria-hidden="true"><div class="stars"></div><div class="glow"></div>
+<div class="scape sc-barra" aria-hidden="true"><div class="stars"></div><div class="glow"></div>
   <div class="wall"></div>
 </div>
+
+<!-- غابة الحرباء -->
+<div class="scape sc-hirba" aria-hidden="true"><i class="sun"></i>
+  <svg class="h" viewBox="0 0 400 230" preserveAspectRatio="none"><path fill="#5BB87C" d="M0 90q50-60 110-30t120-20 170 30v160H0z"/></svg>
+  <svg class="h h2" viewBox="0 0 400 160" preserveAspectRatio="none"><path fill="#0F7A58" d="M0 60q70-50 140-14t140-20 120 24v110H0z"/></svg>
+</div>
+
+<!-- جدار المعرض -->
+<div class="scape sc-shakh" aria-hidden="true"><i class="sp"></i><i class="sp"></i><i class="fl"></i></div>
 
 <header class="topbar">
   <a class="brand" href="../" aria-label="أثَر للألعاب">
@@ -51,7 +64,7 @@
     <i class="netdot" id="netDot" role="img" aria-label="حالة الاتصال" data-on="false" hidden></i>
     <button class="icon-btn snd" id="soundBtn" aria-pressed="true" aria-label="المؤثرات الصوتية"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
     <div class="theme-switch" role="group" aria-label="ألوان الواجهة">
-      <button class="theme-dot" data-set-theme="own" aria-label="ثيم اللعبة: ليل المجلس" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="own" aria-label="ثيم اللعبة الخاص" aria-pressed="false"></button>
       <button class="theme-dot" data-set-theme="light" aria-label="الثيم الفاتح" aria-pressed="false"></button>
       <button class="theme-dot" data-set-theme="navy" aria-label="الثيم الكحلي" aria-pressed="false"></button>
       <button class="theme-dot" data-set-theme="blue" aria-label="ثيم أزرق أثَر" aria-pressed="false"></button>
@@ -74,8 +87,12 @@
 <script src="core.js" defer></script>
 <script src="cast.js" defer></script>
 <script src="motion.js" defer></script>
+<script src="draw.js" defer></script>
 <script src="ui.js" defer></script>
+<script src="games/common.js" defer></script>
 <script src="games/barra.js" defer></script>
+<script src="games/hirba.js" defer></script>
+<script src="games/shakh.js" defer></script>
 <script src="solo.js" defer></script>
 <script src="app.js" defer></script>
 <script src="../assets/athar-explain.js" defer></script>

@@ -10,12 +10,12 @@ op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 def own(m, p, v=None):
     r = urllib.request.Request(f'http://127.0.0.1:9000/{p}.json?ns=athar-lamma', method=m, data=None if v is None else json.dumps(v).encode(), headers={'Authorization': 'Bearer owner'}); return json.loads(op.open(r).read())
 class Game:
-    def __init__(s, b, tag): s.b, s.tag, s.er, s.pg, s.log = b, tag, [], [], []
+    def __init__(s, b, tag, g='barra'): s.g = g; s.b, s.tag, s.er, s.pg, s.log = b, tag, [], [], []
     async def player(s, i, code=None, w=390, h=844):
         c = await s.b.new_context(viewport={'width': w, 'height': h}, ignore_https_errors=True); q = await c.new_page()
-        await q.add_init_script("try{localStorage.setItem('athar-xp-lamma-barra','1')}catch(e){}")
+        await q.add_init_script("try{['barra','hirba','shakh','kamml'].forEach(g=>localStorage.setItem('athar-xp-lamma-'+g,'1'))}catch(e){}")
         q.on('pageerror', lambda e: s.er.append(f'{i}: {str(e)[:200]}')); q.uid = f'{s.tag}player{i}'; q.i = i
-        await q.goto(f'{BASE}&uid={q.uid}' + (f'&r={code}' if code else ''), wait_until='domcontentloaded'); await q.wait_for_selector('#nm'); await q.wait_for_timeout(500); await q.fill('#nm', NAMES[i]); await q.click('#goB'); await q.wait_for_selector('#pls', timeout=20000); return q
+        await q.goto(f'{BASE}&g={s.g}&uid={q.uid}' + (f'&r={code}' if code else ''), wait_until='domcontentloaded'); await q.wait_for_selector('#nm'); await q.wait_for_timeout(500); await q.fill('#nm', NAMES[i]); await q.click('#goB'); await q.wait_for_selector('#pls', timeout=20000); return q
     async def start(s, n, **kw):
         s.pg = [await s.player(0)]; s.code = await s.pg[0].evaluate('LammaApp.code')
         for i in range(1, n): s.pg.append(await s.player(i, s.code))
@@ -33,7 +33,7 @@ class Game:
         for q in s.pg if who is None else who:
             await q.wait_for_selector('#hold'); await q.wait_for_timeout(700); b = await q.locator('#hold').bounding_box(); await q.mouse.move(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); await q.mouse.down(); await q.wait_for_timeout(450)
             t = await q.locator('#hold .room').inner_text(); await q.mouse.up(); await q.wait_for_timeout(60); assert (await q.locator('#hold .room').inner_text()).strip() == '', 'السر باقٍ بعد رفع الإصبع'
-            roles[q.i] = None if 'برا السالفة' in t else t.split('\n')[1]; await q.click('#okBtn')
+            roles[q.i] = None if 'أنت ' in t else t.split('\n')[1]; await q.click('#okBtn')
         return roles
     def rd(s): r = s.st()['r']; x = own('GET', f'lamma/{s.code}/pub/rd/{r}'); return r, x
     async def ask(s, live=None):
