@@ -37,7 +37,7 @@ async def hslow(b):
     for _ in range(300):
         if g.st()['ph'] != 'word': break
         q = [x for x in g.pg if await x.locator('#wi:not([disabled])').count()]
-        if q and not typed and nd(g, 'qs')['i'] == 1: await q[0].fill('#wi', 'سلام'); typed = True
+        if q and not typed and nd(g, 'qs')['i'] == 1 and q[0].uid == nd(g, 'rd')['i'][(go + 1) % 3]: await q[0].fill('#wi', 'سلام'); typed = True
         await asyncio.sleep(.2)
     hw = json.dumps(nd(g, 'hw'), ensure_ascii=False); assert 'سلام' in hw and hw.count('"') in (2, 4), hw; assert g.st()['ph'] in ('talk', 'vote'); await shot(g, 0, 'talk'); await g.close(); return 'الساكت تخطّاه الدور، واللي كتب ونسي يرسل انحسبت كلمته'
 async def stroke(q, a, b, wig=.08):

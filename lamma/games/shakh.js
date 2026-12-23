@@ -15,8 +15,8 @@
     card: (s) => (s.role === 'in' ? `<div><small>ارسموا</small><b>${esc(s.t)}</b><small>لمّح بخطك… ولا توضّحها له</small></div>` : `<div><small>الفئة: ${esc(s.cat)}</small><b>أنت المزيّف</b><small>كمّل على خطوطهم كأنك تعرف</small></div>`),
     cover, voteQ: 'مين الرسّام المزيّف؟', guessMine: 'فرصتك الأخيرة: وش كنا نرسم؟', guessOther: (F) => `${esc(F.n)} يحاول يعرف وش رسمتوا…`, wordLead: 'اللوحة كانت', gone: (n) => `${n} طلع… وكان هو المزيّف!`,
     line: { gok: (F, p) => `${esc(F.n)} عرفها وهو مزيّف! ${plus(p.g)}`, gno: () => pick(['لا… مو هذي اللوحة', 'أفا! الجواب غلط']), esc: (F, p) => `${esc(F.n)} مرّت لوحته ${plus(p.e)}` },
-    guessTop: true, voteTop: () => '<div class="frame mini"><canvas id="vc" width="800" height="800"></canvas></div>', voteOn: (sc, X) => D.render($('#vc', sc).getContext('2d'), all(X)), reveal,
-    endTop: () => '<div class="frame mini sold"><canvas id="ec" width="800" height="800"></canvas><span class="seal">مزيّفة</span></div>', endOn: (sc, X) => D.render($('#ec', sc).getContext('2d'), all(X))
+    guessTop: true, voteTop: () => '<div class="frame fsm"><canvas id="vc" width="800" height="800"></canvas></div>', voteOn: (sc, X) => D.render($('#vc', sc).getContext('2d'), all(X)), reveal,
+    endTop: () => '<div class="frame fsm sold"><canvas id="ec" width="800" height="800"></canvas><span class="seal">مزيّفة</span></div>', endOn: (sc, X) => D.render($('#ec', sc).getContext('2d'), all(X))
   };
   const Z = window.LammaCommon(T);
 
