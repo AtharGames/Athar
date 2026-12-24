@@ -460,7 +460,7 @@
     const t = team(i);
     if (ok) {
       t.strikes++;
-      sfx.whistle();
+      sfx.right();
       addLog('quiz', `✓ إجابة صحيحة من ${t.name}: ضربة جديدة (${ar(t.strikes)})`);
       toast(`✓ ${t.name} كسبوا ضربة`, 'ok');
       // في الوضعين A و B نجهّز الفريق مهاجمًا مباشرة

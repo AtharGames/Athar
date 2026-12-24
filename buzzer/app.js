@@ -243,7 +243,7 @@
     if (!room) return;
     const s = room.s, q = queueOf(room), k = s.k || 0;
     if (!q.length) return;
-    S.sigh();
+    S.wrong();
     if (k + 1 < q.length) {
       NET.update(code, { 's/k': k + 1 }).catch(fail);
       return;

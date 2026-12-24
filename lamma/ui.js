@@ -29,7 +29,7 @@ window.LUI = (() => {
 
   const av = (p, mood) => `<span class="av">${C.svg(p.av, mood)}</span>`;
   let tt = 0;
-  function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; M.land(el, { y: 20, scale: 0.9, dur: 400 }); clearTimeout(tt); tt = setTimeout(() => { el.hidden = true; }, 3000); }
+  function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; M.land(el, { y: -24, scale: 0.9, dur: 400 }); clearTimeout(tt); tt = setTimeout(() => { el.hidden = true; }, 3000); }
   function ask(text, yes, ok = 'إيه', no = 'لا، هوّنت') {
     const m = $('#modal'); $('#modalText').textContent = text; $('#modalYes').textContent = ok; $('#modalNo').textContent = no; m.hidden = false; M.land($('.card', m), { y: 30, scale: 0.85 }); $('#modalNo').focus({ preventScroll: true });
     $('#modalYes').onclick = () => { m.hidden = true; yes(); }; $('#modalNo').onclick = () => { m.hidden = true; };

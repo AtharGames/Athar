@@ -93,8 +93,8 @@
       conquer: () => { play('flag', 0.85); play('applause', 0.6, 0.45); },
       coins: () => play('coins', 0.75),        // نقرتا لسان «تِك تِك»
       alarm: () => play('whistle', 0.55),
-      right: () => { S.chirp(0, 3200); S.drop(620, 0.05); },
-      wrong: () => S.sigh(),
+      right: () => S.right(),
+      wrong: () => S.wrong(),
       tick: () => S.tongue(0, 0.18),
       click: () => S.tongue(0, 0.22),
       turn: () => S.whoosh(true),

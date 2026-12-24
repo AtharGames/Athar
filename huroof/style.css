@@ -683,8 +683,8 @@ body.play .net{padding:.5rem;}
   background:var(--text); color:var(--bg); font-weight:700;
   padding:.5625rem 1.125rem; border-radius:62.4375rem; box-shadow:0 12px 30px rgba(0,0,0,.25);
 }
-.toast.in{animation:toastIn .3s ease both;}
-@keyframes toastIn{from{opacity:0; transform:translateY(14px);}}
+.toast.in{animation:toastIn .45s var(--af-spring,ease) both;}
+@keyframes toastIn{from{opacity:0; transform:translateY(-26px) scale(.9);}}
 .confetti{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:40;}
 
 /* ---------- التجاوب ---------- */

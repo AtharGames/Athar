@@ -637,7 +637,7 @@ select option{color:#111;}
 .toast.in{animation:toastIn .35s cubic-bezier(.2,1.3,.4,1);}
 .toast[data-kind="bad"]{background:var(--crimson); color:#fff;}
 .toast[data-kind="gold"]{background:var(--gold); color:var(--gold-ink);}
-@keyframes toastIn{from{opacity:0; transform:translate(-50%,14px);}}
+@keyframes toastIn{from{opacity:0; transform:translate(-50%,-26px) scale(.9);}}
 .confetti{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:70;}
 
 /* ---------- التجاوب ---------- */

@@ -388,7 +388,7 @@
     const card = $('.q-card', quizCard);
     card.classList.add('show');
     $$('.opt', card).forEach((o) => { o.disabled = true; if (+o.dataset.opt === picked && result === 'wrong') o.classList.add('wrong'); });
-    if (result === 'right') sound('chirp'); else if (result === 'wrong') sound('sigh'); else sound('drop', 440, 0, 0.2);
+    if (result === 'right') sound('right', 0, true); else if (result === 'wrong') sound('wrong', 0, true); else sound('drop', 440, 0, 0.2);
     updateScore();
     $('#progressBar').style.width = `${((quiz.i + 1) / quiz.list.length) * 100}%`;
     nextBtn.disabled = false; revealBtn.disabled = true; showOptsBtn.disabled = true;
@@ -419,7 +419,7 @@
     const b = e.target.closest('[data-grade]'); if (!b || current !== 'quiz') return;
     quiz.results[quiz.i] = b.dataset.grade;
     $$('[data-grade]', gradeRow).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    sound(b.dataset.grade === 'right' ? 'chirp' : 'sigh');
+    sound(b.dataset.grade === 'right' ? 'right' : 'wrong', 0, true);
     updateScore();
   });
   document.addEventListener('keydown', (e) => {

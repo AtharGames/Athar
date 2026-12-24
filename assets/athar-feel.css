@@ -80,3 +80,20 @@ html,body{overflow-x:clip;}
 /* مساحة لمس أوسع للأزرار الصغيرة بدون تغيير شكلها */
 .aq-mini,.cat-x,#catsReset,.pk-col,.tset .sw{position:relative;} .aq-mini::after,.cat-x::after,#catsReset::after,.pk-col::after,.tset .sw::after{content:""; position:absolute; inset:-.5rem -.375rem;}
 details.rules>summary,details.lists>summary,details.letters-card>summary{padding-block:.5625rem; margin-block:-.5625rem;}
+
+/* ---------- التنبيهات القصيرة: تنزل من فوق ----------
+   كانت أسفل الشاشة فتغطي أزرار الدور والسوق والنقاط على الجوال */
+body .toast{inset-block:calc(env(safe-area-inset-top) + .625rem) auto; z-index:130; width:max-content; max-width:min(92vw,34rem); pointer-events:none;}
+
+/* ---------- خروج النوافذ ----------
+   كانت تختفي فجأة؛ الحين تنكمش وتذوب بسرعة (١٧٠ ملي ثانية) وما تمنع الضغط على اللي تحتها.
+   الألعاب اللي لها حركتها الخاصة (data-motion="own") ما تتأثر. */
+@supports (transition-behavior:allow-discrete){
+  @media (prefers-reduced-motion:no-preference){
+    html:not(.af-own) :is(.modal,.aq-overlay){transition:display .17s allow-discrete;}
+    html:not(.af-own) :is(.modal,.aq-overlay) > *{transition:scale .17s ease-in, translate .17s ease-in;}
+    html:not(.af-own) :is(.modal,.aq-overlay)[hidden]{animation:afBye .17s ease-in both; pointer-events:none;}
+    html:not(.af-own) :is(.modal,.aq-overlay)[hidden] > *{scale:.94; translate:0 .75rem;}
+  }
+}
+@keyframes afBye{from{opacity:1;} to{opacity:0;}}

@@ -375,7 +375,7 @@
     if (!correct) {
       const lost = call.sum;
       t.score -= lost; t.ladderIndex = 0; t.currentQuestionPoints = LADDER[0];
-      S.tongue(0, 0.3); S.tongue(0.13, 0.3); S.sigh(0.3);
+      S.wrong();
       render(cur); ladderMoment('cut');
       afterMoment(() => info({ title: 'انقطع الخط!', text: (lost ? `طارت ${num(lost)} نقطة كانت في المكالمة، والمحفوظ باقي لـ${t.name}.` : `أول سؤال وانقطع… ما خسر ${t.name} شي.`) + extra, icon: 'bad', tone: 'bad' }, nextTurn));
       return;
@@ -383,7 +383,7 @@
     const gained = t.currentQuestionPoints;
     call.sum += gained; call.n++; t.score += gained;
     t.ladderIndex = Math.min(t.ladderIndex + 1, LADDER.length - 1); t.currentQuestionPoints = LADDER[t.ladderIndex];
-    S.drop(480, 0); S.drop(600, 0.09); S.drop(760, 0.18); S.chirp(0.32, 3100);
+    S.right();
     render(cur); ladderMoment('surge');
     afterMoment(() => {
       if (call.n >= MAX_CALL) { info({ title: 'مكالمة كاملة!', text: `${t.name} جاوبوا ${num(MAX_CALL)} أسئلة ورا بعض، وانحفظت ${num(call.sum)} نقطة.${extra}`, icon: 'ok', tone: 'ok' }, hangUp); return; }
@@ -443,7 +443,7 @@
       // تصعيد سُلّم هذا الفريق فقط
       t.ladderIndex = Math.min(t.ladderIndex + 1, LADDER.length - 1);
       t.currentQuestionPoints = LADDER[t.ladderIndex];
-      S.drop(480, 0); S.drop(600, 0.09); S.drop(760, 0.18); S.chirp(0.32, 3100);
+      S.right();
       render(cur);
       ladderMoment('surge');
       afterMoment(() => info({
@@ -456,7 +456,7 @@
       // تصفير سُلّم هذا الفريق فقط
       t.ladderIndex = 0;
       t.currentQuestionPoints = LADDER[0];
-      S.tongue(0, 0.3); S.tongue(0.13, 0.3); S.sigh(0.3);
+      S.wrong();
       render(cur);
       ladderMoment('cut');
       afterMoment(() => info({

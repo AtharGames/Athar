@@ -507,7 +507,7 @@
   function wrongAnswer() {
     if (!isFast()) return finishQuestion('wrong');
     cur.locked.push(cur.team);
-    S.sigh();
+    S.wrong();
     if (cur.locked.length >= G.teams.length) return finishQuestion('allwrong');
     cur.team = -1;
     renderQuestion();
@@ -528,10 +528,10 @@
       t.cash += reward;
       cur.result.reward = reward;
       cur.result.surprise = G.cfg.luck && Math.random() < SURPRISE_CHANCE ? rollSurprise(cur.team) : null;
-      S.chirp(0, 3000); S.drop(620, 0.3);
+      S.right();
       if (cur.result.surprise) S.gust(0.6);
     } else {
-      S.sigh();
+      S.wrong();
     }
     renderQuestion();
     renderBoard();

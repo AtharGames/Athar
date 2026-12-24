@@ -384,7 +384,7 @@
     Quiz.ask({
       settings: game.quiz, team: { name: t.name, color: t.color }, cover: true, cancel: true,
       rightText: 'يلا اختاروا مربعكم', wrongText: 'الدور ينتقل للي بعدكم',
-      sounds: { open: () => Sound.click(), right: () => { Sound.pop(0); Sound.pop(1); }, wrong: () => Sound.sigh() },
+      sounds: { open: () => Sound.click(), right: () => AtharSound.right(), wrong: () => AtharSound.wrong() },
       onDone: (r) => {
         if (r === 'right') toast(`يلا يا ${t.name}… اختاروا مربعكم`);
         else if (r === 'wrong' || r === 'timeout') skipTurn();

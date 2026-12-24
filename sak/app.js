@@ -181,7 +181,8 @@
     open: () => S.whoosh(true),
     close: () => S.whoosh(false),
     coin: () => { S.chirp(0, 3300); S.chirp(0.09, 3900); },
-    wrong: () => S.sigh(),
+    right: () => S.right(),
+    wrong: () => S.wrong(),
     stamp: () => { S.drop(150, 0, 0.42); S.drop(95, 0.03, 0.3); S.tongue(0.02, 0.3); },
     up: () => { S.whoosh(true); S.chirp(0.12, 3600); },
     down: () => { S.whoosh(false); S.drop(240, 0.1, 0.2); },
@@ -253,7 +254,7 @@
     const t = $('#toast');
     t.innerHTML = html; t.hidden = false;
     t.style.setProperty('--tc', color || 'var(--gold)');
-    M.land(t, { y: 30, scale: 0.8, dur: 520 });
+    M.land(t, { y: -30, scale: 0.8, dur: 520 });
     clearTimeout(toastT);
     toastT = setTimeout(async () => { await M.leave(t); t.hidden = true; }, 2300);
   }
@@ -406,7 +407,7 @@
     Q.ask({
       settings: G.qset, team: { name: t.name, color: t.color }, cancel: true,
       rightText: `${money(PRIZE)} ريال بالجيب… اشتروا ولا احفظوها؟`, wrongText: 'راحت العشرة آلاف… الجايات أكثر',
-      sounds: { right: SND.coin, wrong: SND.wrong, tick: () => S.tongue(0, 0.15), open: SND.open },
+      sounds: { right: SND.right, wrong: SND.wrong, tick: () => S.tongue(0, 0.15), open: SND.open },
       onDone: doneQ
     });
   }

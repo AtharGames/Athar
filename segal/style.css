@@ -661,8 +661,8 @@ button.mc-opt:disabled{cursor:default;}
 .hq-opt input[type=radio]{width:1.375rem; height:1.375rem; accent-color:var(--ok);}
 .hq-opt input[type=text]{flex:1; border-radius:.75rem; border:2px solid var(--line); background:var(--surface); padding:.5rem .75rem;}
 .toast{position:fixed; bottom:1.25rem; left:50%; transform:translateX(-50%); z-index:60; padding:.625rem 1.25rem; border-radius:62.4375rem; background:var(--text); color:var(--bg); font-weight:700; box-shadow:var(--shadow);}
-.toast.in{animation:toastIn .3s ease both;}
-@keyframes toastIn{from{transform:translate(-50%,20px); opacity:0;} to{transform:translate(-50%,0); opacity:1;}}
+.toast.in{animation:toastIn .45s var(--af-spring,ease) both;}
+@keyframes toastIn{from{transform:translate(-50%,-26px) scale(.9); opacity:0;} to{transform:translate(-50%,0); opacity:1;}}
 #quizBox{margin-top:4px;}
 .seg{flex-wrap:wrap;}
 @media (max-width:600px){

@@ -523,7 +523,7 @@
 
   function answerOk() {
     const tr = G.turn;
-    S.chirp(); S.chirp(0.12, 3500);
+    S.right();
     toast(fill(pick(SAY.ok), { t: tName(tr.t) }), G.teams[tr.t].color);
     grant();
   }
@@ -541,7 +541,7 @@
   }
 
   function answerBad() {
-    S.sigh();
+    S.wrong();
     toast(fill(pick(SAY.bad), { t: tName(G.turn.t) }));
     G.log.push({ k: 'miss', a: G.turn.t });
     nextTurn();
