@@ -20,7 +20,7 @@
   let soundOn = !reduced;
   try { if (localStorage.getItem('athar-sound') === '0') soundOn = false; } catch { /* تجاهل */ }
 
-  let ctx = null, master = null, noiseBuf = null, scheduled = false;
+  let ctx = null, scheduled = false;
 
   // الزمن المنقضي من الحركة بالثواني (نقرأه من حركة الشاشة نفسها إن أمكن)
   function elapsed() {
@@ -31,40 +31,18 @@
     return (performance.now() - t0) / 1000;
   }
 
-  function noise() {
-    if (!noiseBuf) {
-      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
-      const d = noiseBuf.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    }
-    const s = ctx.createBufferSource();
-    s.buffer = noiseBuf; s.loop = true;
-    return s;
-  }
-
-  // نفخة هواء مفلترة: التردد ينزلق من f0 إلى f1، والصوت يتحرك بين السماعتين من pan0 إلى pan1
-  function air(t, { dur, vol, f0, f1 = f0, q = 1, atk = 0.08, type = 'bandpass', pan0 = 0, pan1 = pan0 }) {
-    const s = noise(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    f.type = type; f.Q.value = q;
-    f.frequency.setValueAtTime(f0, t);
-    if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol, t + atk);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    s.connect(f); f.connect(g);
-    let out = g;
-    if (ctx.createStereoPanner) {
-      const p = ctx.createStereoPanner();
-      p.pan.setValueAtTime(pan0, t);
-      if (pan1 !== pan0) p.pan.linearRampToValueAtTime(pan1, t + dur);
-      out.connect(p); out = p;
-    }
-    out.connect(master);
-    s.start(t); s.stop(t + dur + 0.05);
-  }
-
-  // صوت الشاشة كله ملف واحد مركّب على توقيت الحركة (assets/splash/make-sound.py): ورق، وانبثاق الابتسامة، وسقوط النقاط، وكتابة الاسم، والخط
+  // صوت الشاشة كله ملف واحد من تسجيلات جاهزة، مركّب على توقيت الحركة (assets/splash/make-sound.py):
+  // ورق ينزلق، وانبثاق الابتسامة، وسقوط النقاط الثلاث، وكتابة الاسم، ثم الخط، ثم انتقال الشعار عند EXIT
+  const EXIT = 2.88;
   let track = null, playing = null;
+
+  function play(from) {
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = track; g.gain.value = 0.85;
+    src.connect(g); g.connect(ctx.destination);
+    src.start(0, from);
+    playing = g;
+  }
 
   // يبدأ من اللحظة التي وصلت إليها الحركة، حتى لو سمح المتصفح بالصوت متأخرًا
   function schedule() {
@@ -72,10 +50,7 @@
     const now = elapsed();
     if (now >= track.duration) return;
     scheduled = true;
-    const g = ctx.createGain(); playing = { src: ctx.createBufferSource(), g };
-    playing.src.buffer = track; playing.src.connect(g); g.connect(ctx.destination);
-    g.gain.value = 0.85;
-    playing.src.start(0, now);
+    play(now);
   }
 
   function initSound() {
@@ -84,12 +59,6 @@
       const C = window.AudioContext || window.webkitAudioContext;
       if (!C) return;
       ctx = new C();
-      // الهواء المفلتر خافت بطبعه فنرفعه، ومحدِّد يمنع أي تشويش
-      master = ctx.createGain(); master.gain.value = 4;
-      const limiter = ctx.createDynamicsCompressor();
-      limiter.threshold.value = -10; limiter.ratio.value = 12;
-      const out = ctx.createGain(); out.gain.value = 0.6;
-      master.connect(limiter); limiter.connect(out); out.connect(ctx.destination);
       ctx.addEventListener('statechange', schedule);
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
       fetch('assets/splash/splash.mp3').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
@@ -139,17 +108,26 @@
     if (ctx) setTimeout(() => { try { ctx.close(); } catch { /* تجاهل */ } }, 900);
   }
 
-  // تخطٍّ باللمس أو بأي مفتاح (اللمسة تسمح للمتصفح بالصوت فنُسمع سحبة الخروج)
-  function skip() {
+  // لمسة التخطي لا تنفذ إلى البطاقة التي خلف الشاشة
+  function guard() {
+    const stop = (e) => { e.preventDefault(); e.stopPropagation(); };
+    window.addEventListener('click', stop, true);
+    setTimeout(() => window.removeEventListener('click', stop, true), 450);
+  }
+
+  // تخطٍّ باللمس أو بأي مفتاح (اللمسة تسمح للمتصفح بالصوت فنُسمع صوت الانتقال)
+  function skip(e) {
     if (done || skipped) return;
+    const at = elapsed();
     skipped = true;
+    if (e && e.type === 'pointerdown') guard();
     leave();
     splash.classList.add('is-skipped');
-    if (playing) playing.g.gain.setTargetAtTime(0, ctx.currentTime, 0.04);
-    if (ctx && soundOn) {
-      const play = () => { try { air(ctx.currentTime + 0.01, { dur: 0.35, vol: 0.45, f0: 2200, f1: 300, q: 0.9, atk: 0.1 }); } catch { /* تجاهل */ } };
-      if (ctx.state === 'running') play();
-      else ctx.resume().then(play).catch(() => {});
+    // نقفز في الصوت أيضًا إلى صوت الانتقال، إلا إن كان قد بدأ
+    if (ctx && track && at < EXIT) {
+      if (playing) playing.gain.setTargetAtTime(0, ctx.currentTime, 0.04);
+      if (ctx.state === 'running') play(EXIT);
+      else ctx.resume().then(() => play(EXIT)).catch(() => {});
     }
     setTimeout(finish, 380);
   }

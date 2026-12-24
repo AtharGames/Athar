@@ -1,43 +1,34 @@
-"""صوت شاشة البداية (3.6 ثانية): python3 assets/splash/make-sound.py <مجلد أصوات خام>
-يركّب splash.mp3 على توقيت الحركة في assets/athar-splash.css: انزلاق الورق، انبثاق الابتسامة، سقوط النقاط الثلاث وارتطامها،
-كتابة الاسم، ثم الخط المضيء، ثم انتقال الشعار إلى الصفحة. المصادر والتراخيص في MANIFEST.md. يحتاج: pip install numpy scipy وffmpeg."""
-import subprocess, sys, pathlib, numpy as np
-from scipy.signal import butter, sosfilt, sosfiltfilt
-SR = 48000; LIB = pathlib.Path(sys.argv[1]); OUT = pathlib.Path(__file__).parent; N = int(SR * 3.6); M = np.zeros((N, 2)); rng = np.random.default_rng(8)
-def rd(f, a=0, b=None, rate=1.0):
-    x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', str(LIB / f'{f}.flac'), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).astype(float)
-    x = x[int(a * SR): int(b * SR) if b else None]
+"""صوت شاشة البداية (3.6 ثانية): python3 assets/splash/make-sound.py <مجلد SFX Kit> <مجلد أصوات خام>
+يركّب splash.mp3 من تسجيلات جاهزة فقط (لا صوت مولّد هنا) على توقيت الحركة في assets/athar-splash.css.
+المصادر والتراخيص في MANIFEST.md. يحتاج: pip install numpy scipy وffmpeg."""
+import json, subprocess, sys, pathlib, numpy as np
+from scipy.signal import butter, sosfilt
+SR = 48000; KIT, LIB = map(pathlib.Path, sys.argv[1:3]); OUT = pathlib.Path(__file__).parent; N = int(SR * 3.6); M = np.zeros((N, 2))
+K = {x['id']: x for x in json.loads((KIT / 'sounds.json').read_text())['sounds']}
+def rd(n, a=0, b=None, rate=1.0): # اسم من SFX Kit، أو «library/…» من مكتبة خام
+    f = LIB / f'{n}.flac' if '/' in n else KIT / K[n]['file']
+    x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', str(f), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).astype(float)[int(a * SR): int(b * SR) if b else None]
     return x if rate == 1 else np.interp(np.arange(0, len(x) - 1, rate), np.arange(len(x)), x)
-def flt(x, lo=None, hi=None):
-    if lo: x = sosfilt(butter(2, lo, 'high', fs=SR, output='sos'), x)
-    if hi: x = sosfilt(butter(2, hi, 'low', fs=SR, output='sos'), x)
-    return x
-def fade(x, a=.004, b=.03): n, m = int(a * SR), int(b * SR); x = x.copy(); x[:n] *= np.linspace(0, 1, n); x[-m:] *= np.linspace(1, 0, m); return x
-def put(x, t, db, pan=0.0, peak=True): # db: مستوى الذروة
-    x = x / (np.abs(x).max() + 1e-9) * 10 ** (db / 20); i = int(t * SR); x = x[:max(0, N - i)]; g = np.cos((pan + 1) * np.pi / 4), np.sin((pan + 1) * np.pi / 4)
-    for c in (0, 1): M[i:i + len(x), c] += x * g[c] * 1.414
-def bubble(f0, f1, d=.085): # فقاعة تنبثق: نغمة قصيرة جدًا تصعد وتنطفئ
-    t = np.arange(int(d * SR)) / SR; f = f0 + (f1 - f0) * (t / d) ** .6; return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.minimum(1, t / .002) * np.exp(-t / (d * .30))
-def fall(d=.21, f0=4600, f1=800): # هواء يهبط مع القطعة ويشتد قبل الارتطام
-    n = int(d * SR); w = rng.normal(size=n + 2048); y = np.zeros(n); H = 512; win = np.hanning(1024)
-    for i in range(0, n - 1, H // 2):
-        u = i / n; fc = f0 * (f1 / f0) ** u; s = np.fft.rfft(w[i:i + 1024] * win); fr = np.fft.rfftfreq(1024, 1 / SR); s *= np.exp(-(np.log2(np.maximum(fr, 20) / fc) / .55) ** 2); k = np.fft.irfft(s) * win; e = min(n, i + 1024); y[i:e] += k[:e - i]
-    return fade(y * np.linspace(.08, 1, n) ** 1.6, .02, .012)
-def land(t, pan, f, db): # ارتطام ورقة: نقرة ورق، وجسم، وفقاعة
-    put(flt(rd('library/sticker-press', .012, .16, 1.25), 180), t, db, pan); put(flt(rd('library/cardboard-tap-1', .008, .2, 2.4), 200), t, db - 5, pan); put(bubble(f, f * 1.75), t + .004, db - 5, pan)
-    put(flt(rd('library/sticker-press', .012, .12, 1.6), 300), t + .235, db - 13, pan) # ارتداد صغير
-# 0.00 الورق ينزلق من أعلى وأسفل
-put(fade(rd('library/paper-slide', .06, .5)), 0.0, -9, -.25); put(fade(rd('library/page-flip', .02, .5, .82)), .05, -13, .3); put(flt(rd('motion/whoosh-1', 0, .5), 250), 0.0, -15)
-# 0.10 الابتسامة تنبثق
-put(bubble(240, 760, .16), .13, -8); put(flt(rd('motion/swish-1'), 300), .08, -14)
-# 0.40 النقاط: يسار، يمين، ثم الوسط
-for t0, pan, f, db in ((.40, -.45, 430, -3.5), (.58, .45, 505, -3), (.76, 0, 350, -1.5)): put(fall(), t0 + .11, -16, pan); land(t0 + .325, pan, f, db)
-# 1.05 كتابة الاسم من اليمين إلى اليسار
-w = flt(rd('library/pen-signature', .30, .92), 260); put(fade(w, .03, .06), 1.12, -9, .15); put(fade(flt(rd('library/pencil-strokes', .02, .62), 700), .03, .05), 1.09, -13, -.1); put(flt(rd('motion/swish-2', 0, .5), 350), 1.12, -17, .3)
-# 1.60 الخط المضيء: جرّة قلم واحدة ثم بريق خافت
-put(fade(flt(rd('library/pen-underline', 1.17, 1.60, 1.0), 260), .02, .10), 1.59, -7); put(fade(flt(rd('motion/shimmer-1', .16, .85), 1800), .04, .25), 1.70, -16)
-# 2.82 الشعار ينتقل إلى الصفحة ثم يستقر
-put(flt(rd('motion/whoosh-2', 0, .62), 220), 2.84, -8); put(flt(rd('motion/swish-1'), 300), 3.02, -15); put(bubble(300, 620, .10), 3.40, -11); put(flt(rd('library/sticker-press', .012, .16), 180), 3.40, -10)
-M = np.stack([flt(M[:, c], 90, 13000) for c in (0, 1)], 1); M = np.tanh(M * 1.25) / np.tanh(1.25); M *= 10 ** (-1.5 / 20) / np.abs(M).max(); M[-int(.05 * SR):] *= np.linspace(1, 0, int(.05 * SR))[:, None]
+def put(n, t, db, pan=0.0, a=0, b=None, rate=1.0, at=None, lo=110): # t: لحظة نقطة التزامن (at) على الخط الزمني، وdb مستوى الذروة
+    x = sosfilt(butter(2, lo, 'high', fs=SR, output='sos'), rd(n, a, b, rate)); k, m = int(.004 * SR), int(min(.05, len(x) / SR / 3) * SR); x[:k] *= np.linspace(0, 1, k); x[-m:] *= np.linspace(1, 0, m)
+    at = (K[n]['sync']['at'] if '/' not in n else 0) / rate if at is None else at; i = int((t - at) * SR)
+    if i < 0: x = x[-i:]; i = 0
+    x = x / np.abs(x).max() * 10 ** (db / 20); x = x[:N - i]
+    for c, g in enumerate((np.cos((pan + 1) * np.pi / 4), np.sin((pan + 1) * np.pi / 4))): M[i:i + len(x), c] += x * g * 1.414
+# الورق ينزلق من أعلى وأسفل
+put('foley-paper-slide', 0, -13, -.3); put('library/paper-slide', 0, -15, .3, .06); put('props-page-turn', 0, -17, 0, 0, .40)
+# الابتسامة تنبثق
+put('swish-soft', .10, -14); put('pop-large-in', .15, -5); put('pop-large-bubble', .16, -9)
+# النقاط الثلاث: كل واحدة تهبط بهواء خفيف ثم ترتطم. يسار، يمين، ثم الوسط
+for hit, pan, sw, pop, rate, db in ((.725, -.45, 'whoosh-fast-soft', 'pop-medium-in', 1.0, -2), (.905, .45, 'swish-soft', 'pop-medium-in', 1.12, -2), (1.085, 0, 'whoosh-fast-soft', 'pop-large-in', 1.0, -1)):
+    put(sw, hit - .10, -15, pan); put(pop, hit, db, pan, rate=rate); put('impact-light-firm', hit, db - 2, pan, rate=rate); put('foley-card-touch', hit, db - 8, pan); put('impact-light-firm', hit + .235, db - 15, pan, rate=1.25)
+# الاسم يُكتب بقلم من اليمين إلى اليسار
+put('writing-marker-write', 1.10, -9, .2, .20, .74, at=0); put('library/pencil-strokes', 1.10, -15, -.2, .02, .56)
+# الخط: جرّة قلم واحدة
+put('writing-highlighter', 1.62, -12, .1); put('library/pen-underline', 1.64, -13, -.1, 1.17, 1.52, lo=260)
+# الشعار ينتقل إلى الصفحة ثم يستقر
+put('whoosh-medium-medium', 3.08, -9); put('pop-medium-in', 3.40, -8); put('foley-paper-touch', 3.40, -14)
+M = np.tanh(M * 1.2) / np.tanh(1.2); M *= 10 ** (-1.5 / 20) / np.abs(M).max(); M[-int(.05 * SR):] *= np.linspace(1, 0, int(.05 * SR))[:, None]
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-b:a', '96k', str(OUT / 'splash.mp3')], input=M.astype(np.float32).tobytes(), check=True)
-np.save('/tmp/splash.npy', M); print((OUT / 'splash.mp3').stat().st_size // 1024, 'KB')
+if len(sys.argv) > 3: np.save(sys.argv[3], M)
+print((OUT / 'splash.mp3').stat().st_size // 1024, 'KB')

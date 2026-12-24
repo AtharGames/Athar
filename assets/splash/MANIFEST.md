@@ -1,12 +1,15 @@
 # أصوات شاشة البداية
 
-`splash.mp3` ملف واحد (٣٫٦ ثانية) مركّب على توقيت الحركة. يعيد توليده `make-sound.py`. بلا موسيقى ولا آلات.
+`splash.mp3` ملف واحد (٣٫٦ ثانية) مركّب من تسجيلات جاهزة على توقيت الحركة، ويعيد تركيبه `make-sound.py`. لا صوت مولّد فيه، ولا موسيقى ولا آلات. كل المصادر CC0 (لا يلزم ذكرها، ونذكرها للتوثيق).
 
-| اللحظة | الصوت | المصدر |
-|---|---|---|
-| الورق ينزلق | ورق | [Sliding Envelope](https://freesound.org/people/MTJohnson/sounds/444431) by MTJohnson (CC0)، وقلب صفحة من مكتبة «موشن خام» (CC0) |
-| الابتسامة تنبثق | فقاعة | مولّدة حسابيًا، مع هواء خفيف من «موشن خام» |
-| سقوط النقاط الثلاث | هواء يهبط ثم ارتطام ورقة | هواء مولّد، و[Sticky Note](https://freesound.org/people/Keegan_Miner/sounds/474580) by Keegan_Miner (CC0)، و[cardboard box](https://freesound.org/people/newagesoup/sounds/364932) by newagesoup (CC0) |
-| ظهور الاسم | قلم يكتب | [PEN SIGNATURE](https://freesound.org/people/ListenTonyBoy/sounds/326961) by ListenTonyBoy (CC0)، و[Pencil writing](https://freesound.org/people/ani_music/sounds/632476) by ani_music (CC0) |
-| الخط المضيء | جرّة قلم وبريق خافت | [Underlining Stroke on Paper](https://freesound.org/people/zembacraftworks/sounds/428338) by zembacraftworks (CC0) |
-| انتقال الشعار | هواء ثم فقاعة صغيرة | «موشن خام»، وفقاعة مولّدة |
+- **SFX Kit** من Wyzowl: https://github.com/wyzowl/sfx-kit (الإصدار 1.0.0، CC0 1.0)
+- **مكتبة خام**: تسجيلات Freesound برخصة CC0 1.0
+
+| اللحظة | الأصوات |
+|---|---|
+| الورق ينزلق | `foley-paper-slide` و`props-page-turn` من SFX Kit، و[Sliding Envelope](https://freesound.org/people/MTJohnson/sounds/444431) by MTJohnson |
+| الابتسامة تنبثق | `pop-large-in` و`pop-large-bubble` و`swish-soft` |
+| سقوط النقاط | `whoosh-fast-soft` و`swish-soft` للهبوط، ثم `pop-medium-in` أو `pop-large-in` مع `impact-light-firm` و`foley-card-touch` للارتطام |
+| كتابة الاسم | `writing-marker-write`، و[Pencil writing on paper](https://freesound.org/people/ani_music/sounds/632476) by ani_music |
+| الخط | `writing-highlighter`، و[Underlining Stroke on Paper](https://freesound.org/people/zembacraftworks/sounds/428338) by zembacraftworks |
+| انتقال الشعار | `whoosh-medium-medium` ثم `pop-medium-in` و`foley-paper-touch` |
