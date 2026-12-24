@@ -112,7 +112,7 @@ body:has(.cover) #app{position:relative}.view{flex:1 1 0;min-height:clamp(96px,2
 .wv{animation:flow 2.4s steps(14) infinite}.wv.b{animation-duration:3.4s}.wv.c{animation-duration:2.9s}
 .wind{opacity:.12;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-dasharray:26 34}.wind.on{opacity:.95;animation:blow .55s steps(6) infinite}
 .flag{transform-box:fill-box;transform-origin:0 100%}.flag.hit{animation:shake .3s steps(4) 3}
-.hand{position:absolute;width:14%;transform:translate(-30%,-6%);pointer-events:none;transition:opacity .3s}.hand.up{animation:lift .5s steps(5) forwards}
+.hand{position:absolute;width:min(14%,96px);transform:translate(-30%,-6%);pointer-events:none;transition:opacity .3s}.hand.up{background:none;border:0;display:block;animation:lift .5s steps(5) forwards}
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}#app .chips.three{grid-template-columns:repeat(3,1fr)}.chips.three button{padding:2px 4px 4px;font-size:15px}#sheet .chips{display:flex;flex-wrap:wrap}.chips button{min-height:44px;padding:4px 12px 6px;background:rgba(255,246,227,.45);border:3px solid var(--ink)}.chips [aria-pressed=true]{background:var(--yel)}
 summary{min-height:44px;cursor:pointer}details ul{margin:0;padding-inline-start:22px}
 /* نتيجة الجولة */
@@ -314,3 +314,12 @@ body.full .under .ps-n span{background:var(--cream);border:2.5px solid var(--ink
 /* اللمس يصل للملعب من أي مكان تحت شريط الوقت، حتى فوق شريط اللاعبين */
 body.full:not(.demo) #app #fld>.field::before{content:"";position:fixed;inset:104px 0 0;z-index:0}
 body.full .under{pointer-events:none}body.full .under :is(button,a){pointer-events:auto}
+/* شاشة العرض: المشهد يملأ الشاشة، وصندوق اللعب يمينها أو يسارها والأسماء فوق المشهد */
+body.tv.full #app{max-width:none;padding:20px 32px;gap:14px 28px;height:100dvh}
+body.tv.full:not(.demo) #app>.game{height:100%;width:auto}
+body.tv.full:not(.demo) #app #fld{width:calc((100dvh - 40px)*.86);max-width:62vw;margin:0}
+body.tv.full .dots{display:grid;gap:18px 14px;padding:0}body.tv.full .dots>div{max-width:none;padding:8px 4px 0}body.tv.full .dots .cast{height:clamp(64px,11dvh,110px)}body.tv.full .dots .nm{font-size:20px;padding:2px 6px 5px}
+body.tv.full .dots b{top:-14px;inset-inline-start:-8px}body.tv.full .dots .ld::before{width:44px;height:28px;margin-left:-22px;top:-24px}
+body.tv.full .time b{font-size:54px;width:74px}body.tv.full .time .bar{height:26px}
+body.tv.full.demo #app{display:flex}body.tv.full.demo #hd{width:100%}body.tv.full.demo #hd h1{font-size:84px;-webkit-text-stroke-width:18px}body.tv.full.demo .steps{align-self:center;width:min(100%,640px)}
+

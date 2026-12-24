@@ -45,7 +45,7 @@
   }
   const ask = (t, sub, yes, no, fn) => sheet(`<h2>${t}</h2><p>${sub}</p><button class="btn red" data-yes>${yes}</button><button class="btn" data-no>${no}</button>`, (s, close) => { $('[data-yes]', s).onclick = () => { close(); fn(); }; });
   function paint(theme, html, anim = true) {
-    wipe(); document.body.dataset.t = theme; { const ph = theme === 'play' && A && A.s && A.s.ph, on = ph === 'play', w = !!ph && !!Core.game(A.s).world; document.body.classList.toggle('bigw', on && w); document.body.classList.toggle('full', !!ph && !(on && w) && !A.tv); document.body.classList.toggle('demo', ph === 'demo'); if (theme === 'play') W3.shot = null; }
+    wipe(); document.body.dataset.t = theme; { const ph = theme === 'play' && A && A.s && A.s.ph, on = ph === 'play', w = !!ph && !!Core.game(A.s).world; document.body.classList.toggle('bigw', on && w); document.body.classList.toggle('full', !!ph && !(on && w)); document.body.classList.toggle('demo', ph === 'demo'); if (theme === 'play') W3.shot = null; }
     { const o = $('#world .shot'), on = A && A.s && /^(show|board)$/.test(A.s.ph) && W3.shot; if (o) o.remove(); if (on) { on.className = 'shot'; $('#world').append(on); } document.body.classList.toggle('shotbg', !!on); } app.innerHTML = html; app.className = '';
     document.body.classList.toggle('lock', !!(A && A.s && A.s.ph !== 'lobby') || theme === 'play' || theme === 'end'); // من الشرح إلى النهاية
     unzoom();

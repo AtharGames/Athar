@@ -126,13 +126,14 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
     const grad = K.mat('#fff').gradientMap, add = (x) => { S.add(x); return x; }, BK = .85, FAR = -11.4, NEAR = 11;
     // النهر يجري عرضًا تحت العوّامة
     const wave = K.canvasTex(256, 256, (x) => { x.fillStyle = C.blue; x.fillRect(0, 0, 256, 256); x.fillStyle = '#62BFEA'; x.fillRect(0, 40, 256, 74); x.fillRect(0, 170, 256, 50); x.lineCap = 'round'; x.lineWidth = 7; [[20, 30, 60, '#E8F8FF'], [130, 72, 84, '#E8F8FF'], [44, 128, 46, C.foam], [176, 150, 52, C.foam], [84, 196, 72, '#E8F8FF'], [196, 236, 34, C.foam]].forEach(([a, b, l, c]) => { x.strokeStyle = c; x.beginPath(); x.moveTo(a, b); x.lineTo(a + l, b); x.stroke(); }); });
-    wave.wrapS = wave.wrapT = T.RepeatWrapping; wave.repeat.set(10, 3.4);
-    const sea = new T.Mesh(new T.PlaneGeometry(90, 26), K.wet(new T.MeshToonMaterial({ map: wave, gradientMap: grad }))); sea.rotation.x = -Math.PI / 2; sea.receiveShadow = true; add(sea);
+    wave.wrapS = wave.wrapT = T.RepeatWrapping; wave.repeat.set(24.4, 3.4);
+    const sea = new T.Mesh(new T.PlaneGeometry(220, 26), K.wet(new T.MeshToonMaterial({ map: wave, gradientMap: grad }))); sea.rotation.x = -Math.PI / 2; sea.receiveShadow = true; add(sea);
     // الضفتان وما عليهما
     const fix = new T.Group(), put = (x, a, y, z, ry) => { fix.add(K.at(x, a, y, z, ry)); return x; };
-    put(K.box(90, 2, 120, '#79C653', 0), 0, BK - 1, FAR - 60); put(K.box(90, 1.1, .3, '#8A6A3C'), 0, BK - .75, FAR + .02); put(K.box(90, .22, .5, C.leaf2), 0, BK - .04, FAR);
-    put(K.box(90, 2, 30, '#79C653', 0), 0, BK - 1, NEAR + 15); put(K.box(90, .22, .5, C.leaf2), 0, BK - .04, NEAR);
+    put(K.box(220, 2, 120, '#79C653', 0), 0, BK - 1, FAR - 60); put(K.box(220, 1.1, .3, '#8A6A3C'), 0, BK - .75, FAR + .02); put(K.box(220, .22, .5, C.leaf2), 0, BK - .04, FAR);
+    put(K.box(220, 2, 30, '#79C653', 0), 0, BK - 1, NEAR + 15); put(K.box(220, .22, .5, C.leaf2), 0, BK - .04, NEAR);
     [-1, 1].forEach((s) => { const b = K.openBox(6.5, 1.35, 1.9); put(b, s * 6.5, BK, -13.2); put(K.box(1.6, .5, .05, C.red), s * 6.5, BK + .72, -12.16); put(K.crate(2.4, 2, 2), s * 8.6, BK, -16.4, s * .2); put(K.crate(1.6, 1.3, 1.6), s * 8.5, BK + 2.05, -16.4, -s * .3); put(K.tree(1.4), s * 5.2, BK, -17.4); put(K.tree(1.8), s * 11.8, BK, -17.6); put(K.stone(.8), s * 9.9, 0, FAR + .75); put(K.stone(.6), s * 10.4, 0, 9.4); });
+    [[15.5, -15.6, 1.9], [20, -20, 2.4], [26, -16.5, 2.1], [32, -22, 2.6], [40, -18, 2.3], [16, 15, 2], [23, 17.5, 2.4]].forEach(([x, z, r], i) => [-1, 1].forEach((q) => put(K.tree(r), q * (x + (i % 2 ? q : 0)), BK, z))); [-1, 1].forEach((q) => { put(K.crate(2.4, 1.8, 2.2), q * 18, BK, -14.4, q * .4); put(K.stone(.9), q * 14.6, 0, FAR + 1.4); put(K.stone(.7), q * 20.4, 0, 8.6); }); // أطراف الشاشات العريضة
     put(K.crate(2.6, 1.5, 2), -1.2, BK, -17.8, .2); put(K.crate(2, 2.3, 2), 1.4, BK, -18.4, -.25); put(K.tree(1.8), .4, BK, -22); put(K.tree(2.2), -7, BK, -24); put(K.tree(2.2), 7.6, BK, -25);
     put(K.crate(2.2, 1.2, 1.6), -7.6, BK, NEAR + 1.5, .25); put(K.crate(1.8, 1, 1.5), 7.9, BK, NEAR + 1.5, -.3);
     const rr = Core.rng('meadow'); for (let i = 0; i < 26; i++) { const top = i < 14, x = (rr() - .5) * 26, z = top ? -15.2 - rr() * 5 : NEAR + .7 + rr() * 1.5; if (Math.abs(x) > 5.8 && !top) continue; put(i % 3 ? K.tuft() : K.flower([C.cream, C.yel, '#F49AB1'][i % 9 / 3 | 0]), x, BK, z); }
