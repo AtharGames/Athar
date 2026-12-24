@@ -35,10 +35,11 @@ CFG={
 'crime':dict(start='افتح مسرح الجريمة|ابدأ التحقيق|كمّل',avoid='إنهاء|طلّع|تكبير|بدّل',win='screen-victory|screen-reveal'),
 'barbarossa':dict(start='ارفعوا الأشرعة',avoid='إنهاء|✏|طلّع|تعديل|بدّل',win='screen-victory'),
 'beijing':dict(start='يلا نحقق',avoid='إنهاء|طلّع|بدّل',win='screen-victory'),
+'zarf':dict(start='يلا نفتح البريد',avoid='إنهاء|هوّنت|اضغط للتعديل|^team',win='screen-victory'),
 'hibr':dict(start='يلا نختار الفئات|كمّلوا لنا|افتحوا المحابر',avoid='خلّصنا|طلّعني|رجّعني|شيل|غيّر السؤال|اكشف|نقاط|لون|اضغط للإيقاف|كمّل الوقت|[٠-٩] فئ|well',win='screen-victory'),
 'sak':dict(start='يلا نفتح السوق',avoid='إنهاء|طلّع|بدّل|تعديل',win='screen-end'),
 }
-PRE={'hibr':['#modes [data-v="fast"]'],'snakes':['[data-src="none"]'],'mines':['[data-src="none"]'],'qafla':['[data-src="none"]'],'sahm':['#roundChips button:has-text("٥")'],'haraj':['#roundChips button:has-text("٤")','[data-src="none"]'],'sak':['[data-src="none"]'],'barbarossa':['[data-src="none"]'],'beijing':['[data-src="none"]']}
+PRE={'zarf':['#sizeChips [data-v="16"]'],'hibr':['#modes [data-v="fast"]'],'snakes':['[data-src="none"]'],'mines':['[data-src="none"]'],'qafla':['[data-src="none"]'],'sahm':['#roundChips button:has-text("٥")'],'haraj':['#roundChips button:has-text("٤")','[data-src="none"]'],'sak':['[data-src="none"]'],'barbarossa':['[data-src="none"]'],'beijing':['[data-src="none"]']}
 async def play(b,g,w,h,mx,steps,path=None,avoid=None,prefer=None,tag=''):
     cf=CFG.get(g,{}); avoid=avoid or cf.get('avoid'); started=0
     c=await b.new_context(viewport={'width':w,'height':h}); await c.add_init_script(SEEN); q=await c.new_page(); er=[]

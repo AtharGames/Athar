@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="0 0 260 260">
+  <!-- نقش مائي: طابع، ختم بريد، صندوق بريد، ميزان رسائل، طرد، ريشة فتح الظروف -->
+  <g fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(20 18) rotate(-8 26 30)"><path d="M4 4q4 4 8 0t8 0 8 0 8 0 8 0v8q-4 4 0 8t0 8 0 8 0 8 0 8q-4-4-8 0t-8 0-8 0-8 0-8 0v-8q4-4 0-8t0-8 0-8 0-8z"/><path d="M13 40l9-14 7 9 4-5 6 10z"/><circle cx="33" cy="18" r="4"/></g>
+    <g transform="translate(150 20)"><circle cx="30" cy="30" r="24"/><circle cx="30" cy="30" r="15"/><path d="M22 30h16M30 22v16M60 20q8-6 14 0t14 0M60 30q8-6 14 0t14 0M60 40q8-6 14 0t14 0"/></g>
+    <g transform="translate(28 122)"><path d="M8 58V24a18 18 0 0 1 36 0v34zM16 28h20M26 58v20M16 78h20"/><path d="M44 34h12v-12h10"/></g>
+    <g transform="translate(146 112)"><path d="M12 56h48M36 56V22M14 22h44M14 22l-8 18h16zM58 22l-8 18h16z"/><circle cx="36" cy="18" r="4"/></g>
+    <g transform="translate(86 196)"><path d="M4 14L32 2l28 12v30L32 56 4 44zM4 14l28 12 28-12M32 26v30M18 8l28 12"/></g>
+    <g transform="translate(182 198) rotate(24 24 24)"><path d="M24 0q10 20 0 44q-10-24 0-44zM24 44v14M18 58h12"/></g>
+    <g transform="translate(96 82)"><path d="M2 4h52v34H2zM2 4l26 20L54 4"/></g>
+  </g>
+</svg>
