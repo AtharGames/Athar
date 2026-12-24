@@ -232,6 +232,7 @@ main{flex:1; width:100%;}
 /* ---------- الخريطة ---------- */
 .map-wrap{border-radius:1.375rem; background:color-mix(in srgb, var(--surface) 70%, transparent); border:1px solid var(--line); padding:clamp(2px,1vw,.625rem); box-shadow:var(--shadow);}
 .map{display:block; width:100%; height:auto; max-height:min(76vh,47.5rem); margin:0 auto; overflow:visible; font-family:inherit; touch-action:manipulation;}
+@media (min-width:900px){.map{max-height:max(20rem, calc(100dvh - 14.75rem));}}
 .map-hint{text-align:center; margin-top:.375rem;}
 .map text{text-anchor:middle; font-weight:700; pointer-events:none; user-select:none;}
 .roads .rd{fill:none; stroke:var(--road); stroke-width:7; stroke-dasharray:2 15; stroke-linecap:round;}

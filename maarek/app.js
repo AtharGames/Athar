@@ -548,7 +548,7 @@
   function camApply() {
     const svg = $('#map'), f = $('#mapFrame'); if (!svg || !cam.w) return;
     svg.setAttribute('viewBox', `${cam.x.toFixed(1)} ${cam.y.toFixed(1)} ${cam.w.toFixed(1)} ${cam.h.toFixed(1)}`);
-    const px = (svg.clientWidth || MAP.w) / cam.w;               // كم بكسل لكل وحدة رسم
+    const px = Math.min((svg.clientWidth || MAP.w) / cam.w, (svg.clientHeight || 1e9) / cam.h);               // كم بكسل لكل وحدة رسم
     svg.style.setProperty('--ls', small.matches ? Math.max(1, 1 + (0.9 - px) * 1.66).toFixed(3) : 1);
     f.classList.toggle('far', small.matches && px < 0.52);
     f.classList.toggle('zoomed', cam.w < MAP.w - 2);

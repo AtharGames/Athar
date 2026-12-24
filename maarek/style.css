@@ -319,6 +319,8 @@ select option{color:#111;}
 .map-full svg{width:1.5rem; height:1.5rem; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round;}
 .map-full .z-out,.map-frame.zoomed .map-full .z-in{display:none;} .map-frame.zoomed .map-full .z-out{display:block;}
 .map{display:block; width:100%; height:auto; user-select:none; -webkit-user-select:none;}
+/* الخريطة وشريط التعليمات كاملان على الشاشة بلا نزول */
+@media (min-width:900px){.map{max-height:max(20rem, calc(100dvh - 17.25rem)); background:var(--sea);}}
 
 /* البحر والأرض */
 .m-sea{fill:var(--sea); transition:fill .4s;}
