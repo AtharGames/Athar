@@ -362,16 +362,11 @@ a.game-card:is(:hover,.seen) .art-mines .spark{animation:minesSpark .3s steps(2)
 .g-host .group-head{border-inline-start-color:#F5B820;}
 .g-phones .group-head{border-inline-start-color:#2FA862;}
 
-/* بنك أثر: بطاقات أسئلة متراكبة وأثر نقاط يصعد */
-.art-bank{background:linear-gradient(150deg,#0A2463 0%,#1547A8 55%,#1E6FE0 100%);}
-.art-bank svg{width:58%; height:auto; overflow:visible;}
-.art-bank .f2{fill:#5CC2F5; opacity:.45;}
-.art-bank .f1{fill:#8FD0FA; opacity:.7;}
-.art-bank .card{fill:#FFFFFF; stroke:#BFE3FC; stroke-width:2;}
-.art-bank .q{fill:none; stroke:#1E6FE0; stroke-width:3.4; stroke-linecap:round;}
-.art-bank .dot{fill:#1E6FE0;}
-.art-bank .tr{fill:#BFE3FC;}
-a.game-card:is(:hover,.seen) .art-bank svg{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
+/* بنك أثر: صندوق تخرج منه بطاقات الموضوعات (bank/img/card.svg) */
+.art-bank{position:relative; overflow:hidden; background:#0F4CC2;}
+.art-bank img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 72%;}
+@media (max-width:560px){ .game-card .art-bank img{object-position:50% 0;} } /* تنزل الرسمة قليلًا عن شارة العدد */
+a.game-card:is(:hover,.seen) .art-bank img{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
 @media (max-width:560px){ .top-tools .acc-n{display:none;} .top-tools .acc-btn{padding:4px;} }
 
 /* حروف: أخضر وبرتقالي زاهيان وخلايا بيضاء بإطار يتبع الثيم (بنفسجي في الفاتح، نيلي في الكحلي، أزرق في أزرق أثَر) */
@@ -493,14 +488,10 @@ a.game-card:is(:hover,.seen) .art-sak .sa{animation:sakDraw .7s cubic-bezier(.16
 a.game-card:is(:hover,.seen) .art-sak .seal{animation:sakSeal .26s cubic-bezier(.7,0,.84,0) .45s both;}
 @media (prefers-reduced-motion: reduce){ .art-sak .pin{animation:none;} }
 
-/* بينيات أثَر: ساعة الفاصل بين تذكرتين */
-.art-bayn{background:linear-gradient(150deg,#0F2529 0%,#163A40 100%);}
-.art-bayn svg{width:56%; height:auto; overflow:visible;}
-.art-bayn .tk{opacity:.9;} .art-bayn .t1{fill:#FF6B4A;} .art-bayn .t2{fill:#3DDC97;}
-.art-bayn .bd{fill:#FFB020;} .art-bayn .cr{fill:#C98200;}
-.art-bayn .fc{fill:#163238; stroke:#C98200; stroke-width:1.6;}
-.art-bayn .sl{fill:#FF6B4A;}
-.art-bayn .hd{stroke:#FFF6E5; stroke-width:2.6; stroke-linecap:round; fill:#FFF6E5; transform-origin:60px 35px;}
+/* بينيات أثَر: ساعة الفاصل بين تذكرتي الجولة الأولى والثانية */
+.art-bayn{position:relative; overflow:hidden; background:#164A50;}
+.art-bayn svg{position:absolute; inset:0; width:100%; height:100%;}
+.art-bayn .hd{transform-origin:80px 64px;}
 a.game-card:is(:hover,.seen) .art-bayn .hd{animation:baynSweep 1.2s cubic-bezier(.16,1,.3,1) both;}
 a.game-card:is(:hover,.seen) .art-bayn .tk{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both; transform-box:fill-box; transform-origin:center;}
 @keyframes baynSweep{to{transform:rotate(360deg);}}
