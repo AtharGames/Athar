@@ -113,3 +113,17 @@
 | `n70` | https://d2ojt5dbxhnc9v.cloudfront.net/yaser-alkhamis.mp3 |
 | `n71` | https://d2ojt5dbxhnc9v.cloudfront.net/abdulaziz-alwathlan.mp3 |
 | `n72` | https://d2ojt5dbxhnc9v.cloudfront.net/audio/faisal-alrashood.mp3 |
+| `n73` | https://cdn.mp3quran.net/audio/mishary-alafasy/r1/019.mp3 |
+| `n74` | https://cdn.mp3quran.net/audio/mishary-alafasy/r1/076.mp3 |
+| `n75` | https://cdn.mp3quran.net/audio/fares-abbad/r1/025.mp3 |
+| `n76` | https://cdn.mp3quran.net/audio/fares-abbad/r1/012.mp3 |
+| `n77` | https://cdn.mp3quran.net/audio/raad-kurdi/r1/019.mp3 |
+| `n78` | https://cdn.mp3quran.net/audio/raad-kurdi/r1/050.mp3 |
+| `n79` | https://cdn.mp3quran.net/audio/ahmad-nufais/r1/031.mp3 |
+| `n80` | https://cdn.mp3quran.net/audio/ahmad-nufais/r1/055.mp3 |
+| `n81` | https://cdn.mp3quran.net/audio/haitham-dukhain/r1/014.mp3 |
+| `n82` | https://cdn.mp3quran.net/audio/haitham-dukhain/r1/020.mp3 |
+| `n83` | https://cdn.mp3quran.net/audio/wadee-yamani/r1/017.mp3 |
+| `n84` | https://cdn.mp3quran.net/audio/wadee-yamani/r1/021.mp3 |
+| `n85` | https://cdn.mp3quran.net/audio/ahmad-shaheen/r1/002.mp3 |
+| `n86` | https://cdn.mp3quran.net/audio/ahmad-shaheen/r1/035.mp3 |
