@@ -45,7 +45,7 @@
   }
   const ask = (t, sub, yes, no, fn) => sheet(`<h2>${t}</h2><p>${sub}</p><button class="btn red" data-yes>${yes}</button><button class="btn" data-no>${no}</button>`, (s, close) => { $('[data-yes]', s).onclick = () => { close(); fn(); }; });
   function paint(theme, html, anim = true) {
-    wipe(); document.body.dataset.t = theme; { const ph = theme === 'play' && A && A.s && A.s.ph, on = ph === 'play', w = !!ph && !!Core.game(A.s).world; document.body.classList.toggle('bigw', on && w); document.body.classList.toggle('full', !!ph && !(on && w)); document.body.classList.toggle('demo', ph === 'demo'); if (theme === 'play') W3.shot = null; }
+    wipe(); document.body.dataset.t = theme; { const ph = theme === 'play' && A && A.s && A.s.ph, on = ph === 'play', w = !!ph && !!Core.game(A.s).world; document.body.classList.toggle('bigw', on && w); document.body.classList.toggle('full', !!ph && !(on && w)); document.body.classList.toggle('demo', ph === 'demo'); document.body.classList.toggle('vsw', on && w && !!live()); if (theme === 'play') W3.shot = null; }
     { const o = $('#world .shot'), on = A && A.s && /^(show|board)$/.test(A.s.ph) && W3.shot; if (o) o.remove(); if (on) { on.className = 'shot'; $('#world').append(on); } document.body.classList.toggle('shotbg', !!on); } app.innerHTML = html; app.className = '';
     document.body.classList.toggle('lock', !!(A && A.s && A.s.ph !== 'lobby') || theme === 'play' || theme === 'end'); // من الشرح إلى النهاية
     unzoom();
@@ -412,7 +412,7 @@
       Snd.play('tape'); later(500, () => Snd.play('snip')); Snd.voices(['podium', 'third', 'second', 'first', 'bravo', 'firsts', 'bravos']);
     },
     wait() {
-      paint('home', `${bar()}<h1>باقي لحالك؟</h1><p class="c">نكمل أول ما يرجع لاعب. الرمز:</p><div class="card"><div class="code" style="justify-content:center">${[...toAr(A.k)].map((c) => `<b>${c}</b>`).join('')}</div></div>${A.s.sc ? `<div class="rank" style="--n:${order(A.s.sc).length}">${rows(A.s.sc)}</div>` : ''}${A.tv ? '' : '<button class="btn push" id="fin">خلاص، علّن الفائز</button>'}`);
+      paint('home', `${bar()}<h1>${vsOn() ? 'فيه فريق غاب!' : 'باقي لحالك؟'}</h1><p class="c">${vsOn() ? 'نكمل أول ما يرجع واحد منه' : 'نكمل أول ما يرجع لاعب'}. الرمز:</p><div class="card"><div class="code" style="justify-content:center">${[...toAr(A.k)].map((c) => `<b>${c}</b>`).join('')}</div></div>${A.s.sc && vsOn() ? vsBig(A.s.sc) : A.s.sc ? `<div class="rank" style="--n:${order(A.s.sc).length}">${rows(A.s.sc)}</div>` : ''}${A.tv ? '' : '<button class="btn push" id="fin">خلاص، علّن الفائز</button>'}`);
       if ($('#fin')) $('#fin').onclick = () => move((c) => Core.finish(c, A.p, 0));
     },
     end() {
