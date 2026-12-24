@@ -619,7 +619,8 @@ window.Fleet = (() => {
       hit: () => boom(1),
       trap: () => { boom(1.5); S.gust(0.15); },
       sink: () => { boom(1.2); bubbles(0.5); },
-      wrong: () => S.sigh(),
+      right: () => S.right(),
+      wrong: () => S.wrong(),
       win: () => S.winner()
     };
   })();

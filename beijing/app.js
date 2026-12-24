@@ -616,7 +616,7 @@
       Quiz.ask({
         settings: q, team: { name: t.name, color: t.color }, cancel: false,
         rightText: right, wrongText: wrong,
-        sounds: { open: () => S.whoosh(true), right: () => { S.chirp(0, 3000); S.drop(620, 0.2); }, wrong: () => S.sigh() },
+        sounds: { open: () => S.whoosh(true), right: () => S.right(), wrong: () => S.wrong() },
         onDone: res
       });
     });

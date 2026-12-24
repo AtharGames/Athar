@@ -46,6 +46,29 @@ window.AtharFeel = (() => {
   const PAL = PALS[PAL_NAME] || PALS.card;
   const VOL = { tap: 0.5, go: 0.75, on: 0.6, off: 0.5, step: 0.45, open: 0.5, close: 0.45, back: 0.5, move: 0.55 };
 
+  // ---------- علوّ واحد لكل الألعاب ----------
+  // كانت الألعاب تتفاوت نحو ١٨ ديسيبل (جرس السوق ورنّة التيلفون يفزّعون، وطقّات الحروف ما تنسمع).
+  // كل ما يخرج للسماعة يمر هنا: ضاغط يرفع الخافت ويهدّي العالي، ثم محدّد يمنع التشويش.
+  (() => {
+    const N = window.AudioNode, D = window.AudioDestinationNode, L = window.AudioContext || window.webkitAudioContext;
+    if (!N || !D || !L) return;
+    const connect = N.prototype.connect, bus = new WeakMap();
+    const GAIN = Number(me && me.dataset.gain) || 1;
+    function busOf(c) {
+      let b = bus.get(c); if (b) return b;
+      const squash = c.createDynamicsCompressor(), trim = c.createGain(), limit = c.createDynamicsCompressor();
+      const set = (n, o) => Object.keys(o).forEach((k) => { n[k].value = o[k]; });
+      set(squash, { threshold: -30, knee: 12, ratio: 3, attack: 0.003, release: 0.16 }); set(limit, { threshold: -5, knee: 0, ratio: 20, attack: 0.001, release: 0.07 });
+      trim.gain.value = 0.8 * GAIN;
+      connect.call(squash, trim); connect.call(trim, limit); connect.call(limit, c.destination);
+      bus.set(c, (b = squash)); return b;
+    }
+    N.prototype.connect = function (to, ...a) {
+      if (to instanceof D && this.context instanceof L) { try { connect.call(this, busOf(this.context)); return to; } catch { /* نرجع للتوصيل العادي */ } }
+      return connect.call(this, to, ...a);
+    };
+  })();
+
   // ---------- المشغّل ----------
   let ctx = null; const raw = {}, buf = {}; let turn = 0, own = false;
   const names = [...new Set(Object.values(PAL).join(' ').split(' '))];
@@ -147,6 +170,7 @@ window.AtharFeel = (() => {
 
   // ---------- مراقبة الشاشات ----------
   const OWN_MOTION = !!(me && me.dataset.motion === 'own');
+  if (OWN_MOTION) document.documentElement.classList.add('af-own');
   let first = true, wake = null;
   const isSetup = (id) => /setup|intro|home|join|lobby/.test(id || '');
   async function awake(on) {

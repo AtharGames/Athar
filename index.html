@@ -106,14 +106,37 @@
     <a href="#banks-h">البنوك</a><a href="#host-h">ألعاب المقدّم</a><a href="#phones-h">بالجوالات</a><button type="button" id="luckyBtn">اختر لنا لعبة</button>
   </nav>
 
+  <!-- آخر ما لعبتوا على هذا الجهاز (تظهر بعد أول لعبة) -->
+  <section class="recent" id="recent" aria-label="لعبتوها مؤخرًا" hidden><h2>لعبتوها مؤخرًا</h2><div class="recent-row"></div></section>
+
   <section class="games-group g-banks" aria-labelledby="banks-h">
     <div class="group-head">
       <h2 id="banks-h">بنوك الأسئلة والفواصل</h2>
       <p>أسئلة جاهزة للمسابقات تسحب منها كل الألعاب، وفواصل تنشيطية بين الجولات.</p>
     </div>
     <div class="games">
+    <!-- بنك أثر: كل الأسئلة المنقّحة والمقيّمة (وفيها أسئلة ديوان بعد التنقيح) -->
+    <a class="game-card" href="bank/" data-n="٢١ موضوعًا">
+      <div class="game-art art-bank" aria-hidden="true">
+        <svg viewBox="0 0 120 64">
+          <rect class="f2" x="30" y="16" width="56" height="40" rx="8" transform="rotate(-8 58 36)"/>
+          <rect class="f1" x="36" y="12" width="56" height="40" rx="8" transform="rotate(5 64 32)"/>
+          <rect class="card" x="40" y="10" width="56" height="40" rx="8"/>
+          <path class="q" d="M60 24c0-4 3.5-6.5 8-6.5s8 2.6 8 6.3c0 5-8 5.2-8 10.4"/>
+          <circle class="dot" cx="68" cy="41" r="2.6"/>
+          <circle class="tr" cx="14" cy="50" r="3"/><circle class="tr" cx="22" cy="40" r="3.6"/><circle class="tr" cx="104" cy="22" r="3.2"/><circle class="tr" cx="112" cy="12" r="2.4"/>
+        </svg>
+      </div>
+      <div class="game-body">
+        <h2>بنك أثر</h2>
+        <p>آلاف الأسئلة المنقّحة والمقيّمة في ٢١ موضوعًا، الأهم أولًا، وأسئلة عشوائية ما تتكرر عليكم.</p>
+        <div class="tags"><span>بنك أسئلة</span><span>اختبار</span><span>بلا تكرار</span></div>
+        <span class="play">افتح البنك</span>
+      </div>
+    </a>
+
     <!-- بينيات أثَر: بنك الفواصل التنشيطية -->
-    <a class="game-card" href="bayniyat/">
+    <a class="game-card" href="bayniyat/" data-n="٨٨ فاصلًا">
       <div class="game-art art-bayn" aria-hidden="true">
         <svg viewBox="0 0 120 64">
           <rect class="tk t1" x="14" y="20" width="34" height="26" rx="6" transform="rotate(-10 31 33)"/>
@@ -133,28 +156,8 @@
       </div>
     </a>
 
-    <!-- بنك أثر: كل الأسئلة المنقّحة والمقيّمة (وفيها أسئلة ديوان بعد التنقيح) -->
-    <a class="game-card" href="bank/">
-      <div class="game-art art-bank" aria-hidden="true">
-        <svg viewBox="0 0 120 64">
-          <rect class="f2" x="30" y="16" width="56" height="40" rx="8" transform="rotate(-8 58 36)"/>
-          <rect class="f1" x="36" y="12" width="56" height="40" rx="8" transform="rotate(5 64 32)"/>
-          <rect class="card" x="40" y="10" width="56" height="40" rx="8"/>
-          <path class="q" d="M60 24c0-4 3.5-6.5 8-6.5s8 2.6 8 6.3c0 5-8 5.2-8 10.4"/>
-          <circle class="dot" cx="68" cy="41" r="2.6"/>
-          <circle class="tr" cx="14" cy="50" r="3"/><circle class="tr" cx="22" cy="40" r="3.6"/><circle class="tr" cx="104" cy="22" r="3.2"/><circle class="tr" cx="112" cy="12" r="2.4"/>
-        </svg>
-      </div>
-      <div class="game-body">
-        <h2>بنك أثر</h2>
-        <p>آلاف الأسئلة المنقّحة والمقيّمة في ١٨ موضوعًا، الأهم أولًا، وأسئلة عشوائية ما تتكرر عليكم.</p>
-        <div class="tags"><span>بنك أسئلة</span><span>اختبار</span><span>بلا تكرار</span></div>
-        <span class="play">افتح البنك</span>
-      </div>
-    </a>
-
     <!-- ديوان: بنك أسئلة مستقل بهويته -->
-    <a class="game-card" href="diwan/">
+    <a class="game-card" href="diwan/" data-n="١٣ ديوانًا">
       <div class="game-art art-diwan" aria-hidden="true">
         <svg viewBox="8 24 114 60">
           <path class="f" d="M60 80C46.67 70.67 30.67 67.33 12 70L12 30C30.67 27.33 46.67 30.67 60 40Z"/>
@@ -176,14 +179,39 @@
     </div>
   </section>
 
+  <!-- تصفية الألعاب بنوعها -->
+  <div class="kinds" id="kinds" role="group" aria-label="نوع اللعبة" hidden>
+    <span class="kinds-q">وش ودكم فيه؟</span>
+    <button type="button" data-k="" aria-pressed="true">الكل</button><button type="button" data-k="quiz" aria-pressed="false">أسئلة ومسابقات</button><button type="button" data-k="light" aria-pressed="false">خفيفة وسريعة</button><button type="button" data-k="money" aria-pressed="false">سوق وفلوس</button><button type="button" data-k="war" aria-pressed="false">معارك وتخطيط</button><button type="button" data-k="clue" aria-pressed="false">تحقيق وخداع</button>
+  </div>
+
   <section class="games-group g-host" aria-labelledby="host-h">
     <div class="group-head">
       <h2 id="host-h">ألعاب المقدّم</h2>
       <p>المقدّم يدير اللعبة على شاشة واحدة، والفرق حوله.</p>
     </div>
     <div class="games">
+    <!-- حِبْر -->
+    <a class="game-card" href="hibr/" data-k="quiz" data-n="٢–٤ فرق" data-new>
+      <div class="game-art art-hibr" aria-hidden="true">
+        <svg viewBox="0 0 160 90">
+          <g class="ps"><rect x="58" y="10" width="86" height="70" rx="4"/><rect class="gl" x="62" y="14" width="78" height="62" rx="2"/>
+            <rect class="cl" x="67" y="20" width="32" height="14" rx="3"/><rect class="cl" x="103" y="20" width="32" height="14" rx="3"/><rect class="cl" x="67" y="38" width="32" height="14" rx="3"/><rect class="cl on" x="103" y="38" width="32" height="14" rx="3"/><rect class="cl on" x="67" y="56" width="32" height="14" rx="3"/><rect class="cl" x="103" y="56" width="32" height="14" rx="3"/></g>
+          <g class="st"><path d="M106 24L110.500 29.500 117 26.500 119 33.500 126 34 124 40.800 130 44.500 125 49.500 129 55.500 122.500 58 123.500 65 116.500 64 114 70.500 108 66.500 103 71.500 99 65.800 92 68 91 61 84 60 87 53.500 81.500 49 87.500 45 84.500 38.500 91.500 37.500 92 30.500 98.800 32.200Z"/><circle cx="106" cy="48" r="16"/><path class="lt" d="M99 44Q96 56 105 57 115 56 113 42M105 45l3-3 3 3-3 3z"/></g>
+          <path class="gs" d="M20 50Q10 57 10 68V74Q10 82 18 82H46Q54 82 54 74V68Q54 57 44 50Z"/><path class="ik" d="M13 66Q23 62 32 66T51 66V74Q51 79 46 79H18Q13 79 13 74Z"/><path class="gs" d="M23 41H41V50H23Z"/><path class="lp" d="M20 36H44V42H20Z"/>
+          <g class="ql"><path d="M31 47L35 34 39 38Z"/><path class="ft" d="M36 36Q40 12 62 3 68 1 68 7 66 26 48 34 42 37 38 37Z"/><path class="vn" d="M37 36Q48 18 65 5"/></g>
+        </svg>
+      </div>
+      <div class="game-body">
+        <h2>حِبْر</h2>
+        <p>لوحة فئات على طاولة خطّاط: اختاروا الخانة، وجاوبوا قبل ما يجف الحبر، واختموا الفئة باسمكم… والغلط يفتح باب السرقة!</p>
+        <div class="tags"><span>فرق</span><span>فئات وأسئلة</span><span>من ٢ إلى ٤ فرق</span></div>
+        <span class="play">يلا نلعب</span>
+      </div>
+    </a>
+
     <!-- ترابيع -->
-    <a class="game-card" href="tarabee/">
+    <a class="game-card" href="tarabee/" data-k="quiz" data-n="٢–٦ فرق">
       <div class="game-art art-tarabee" aria-hidden="true">
         <i></i><i class="a"></i><i></i><i class="b"></i><i class="b"></i>
         <i class="a"></i><i class="a"></i><i class="a"></i><i></i><i class="b"></i>
@@ -199,7 +227,7 @@
     </a>
 
     <!-- من سيربح التيلفون -->
-    <a class="game-card" href="telephone/">
+    <a class="game-card" href="telephone/" data-k="quiz" data-n="٢–٦ فرق">
       <div class="game-art art-phone" aria-hidden="true">
         <svg class="phone" viewBox="0 0 220 180" aria-hidden="true">
           <ellipse class="ph-shadow" cx="112" cy="171" rx="82" ry="6"/>
@@ -223,148 +251,8 @@
       </div>
     </a>
 
-    <!-- السلم والثعبان -->
-    <a class="game-card" href="snakes/">
-      <div class="game-art art-snakes" aria-hidden="true">
-        <svg viewBox="0 0 160 90">
-          <g class="tiles"><rect class="tr" x="0" y="0" width="20" height="18"/><rect class="ty" x="20" y="0" width="20" height="18"/><rect class="tg" x="40" y="0" width="20" height="18"/><rect class="tb" x="60" y="0" width="20" height="18"/><rect class="tw" x="80" y="0" width="20" height="18"/><rect class="tr" x="100" y="0" width="20" height="18"/><rect class="ty" x="120" y="0" width="20" height="18"/><rect class="tg" x="140" y="0" width="20" height="18"/><rect class="tb" x="0" y="18" width="20" height="18"/><rect class="tw" x="20" y="18" width="20" height="18"/><rect class="tr" x="40" y="18" width="20" height="18"/><rect class="ty" x="60" y="18" width="20" height="18"/><rect class="tg" x="80" y="18" width="20" height="18"/><rect class="tb" x="100" y="18" width="20" height="18"/><rect class="tw" x="120" y="18" width="20" height="18"/><rect class="tr" x="140" y="18" width="20" height="18"/><rect class="ty" x="0" y="36" width="20" height="18"/><rect class="tg" x="20" y="36" width="20" height="18"/><rect class="tb" x="40" y="36" width="20" height="18"/><rect class="tw" x="60" y="36" width="20" height="18"/><rect class="tr" x="80" y="36" width="20" height="18"/><rect class="ty" x="100" y="36" width="20" height="18"/><rect class="tg" x="120" y="36" width="20" height="18"/><rect class="tb" x="140" y="36" width="20" height="18"/><rect class="tw" x="0" y="54" width="20" height="18"/><rect class="tr" x="20" y="54" width="20" height="18"/><rect class="ty" x="40" y="54" width="20" height="18"/><rect class="tg" x="60" y="54" width="20" height="18"/><rect class="tb" x="80" y="54" width="20" height="18"/><rect class="tw" x="100" y="54" width="20" height="18"/><rect class="tr" x="120" y="54" width="20" height="18"/><rect class="ty" x="140" y="54" width="20" height="18"/><rect class="tg" x="0" y="72" width="20" height="18"/><rect class="tb" x="20" y="72" width="20" height="18"/><rect class="tw" x="40" y="72" width="20" height="18"/><rect class="tr" x="60" y="72" width="20" height="18"/><rect class="ty" x="80" y="72" width="20" height="18"/><rect class="tg" x="100" y="72" width="20" height="18"/><rect class="tb" x="120" y="72" width="20" height="18"/><rect class="tw" x="140" y="72" width="20" height="18"/></g>
-          <rect class="veil" width="160" height="90"/>
-          <g transform="translate(27 4) scale(.5)">
-            <ellipse class="shadow" cx="112" cy="161" rx="86" ry="7"/>
-            <path class="rail" d="M84 158L98 16M126 158L140 16"/>
-            <path class="rail-hi" d="M84 158L98 16M126 158L140 16"/>
-            <path class="rung" d="M86 136h42M88 114h42M90 92h42M92 70h42M95 48h42M97 27h41"/>
-            <path class="body" d="M54 152C30 134 98 132 110 114S78 88 110 74S154 62 150 42"/>
-            <path class="spots" d="M54 152C30 134 98 132 110 114S78 88 110 74S154 62 150 42"/>
-            <g class="head">
-              <ellipse cx="153" cy="33" rx="14" ry="11" fill="#2FA862"/>
-              <circle cx="149" cy="28" r="4" fill="#fff"/><circle cx="158" cy="28" r="4" fill="#fff"/>
-              <circle cx="150" cy="28.5" r="2" fill="#0A2463"/><circle cx="159" cy="28.5" r="2" fill="#0A2463"/>
-            </g>
-            <g class="reel">
-              <rect x="10" y="98" width="52" height="56" rx="13" fill="#fff" stroke="#BCC8DD" stroke-width="2"/>
-              <clipPath id="cardReelClip"><rect x="15" y="106" width="42" height="40" rx="7"/></clipPath>
-              <rect x="15" y="106" width="42" height="40" rx="7" fill="#E9F0FA"/>
-              <g clip-path="url(#cardReelClip)">
-                <g class="strip" fill="#0A2463" font-size="30" font-weight="700" text-anchor="middle">
-                  <text x="36" y="137">٦</text><text x="36" y="177">٣</text><text x="36" y="217">١</text><text x="36" y="257">٤</text>
-                </g>
-              </g>
-              <path d="M10 126h6M62 126h-6" stroke="#E5484D" stroke-width="3" stroke-linecap="round"/>
-            </g>
-            <g class="stars"><path d="M172 12l2.6 5.4 6 .8-4.4 4 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9-4.4-4 6-.8z"/><path d="M196 40l1.8 3.7 4 .5-3 2.8.8 4-3.6-2-3.6 2 .8-4-3-2.8 4-.5z"/></g>
-          </g>
-        </svg>
-      </div>
-      <div class="game-body">
-        <h2>السلم والثعبان</h2>
-        <p>دوّروا الأرقام، اطلعوا السلالم، وانتبهوا من الثعابين… وأول من يوصل ١٠٠ هو البطل.</p>
-        <div class="tags"><span>فرق</span><span>أرقام دوّارة</span><span>من ٢ إلى ٤ فرق</span></div>
-        <span class="play">العب الآن</span>
-      </div>
-    </a>
-
-    <!-- سهمك الصاعد -->
-    <a class="game-card" href="sahm/">
-      <div class="game-art art-sahm" aria-hidden="true">
-        <svg viewBox="0 0 160 90">
-          <path class="grid" d="M14 74H146M14 54H146M14 34H146"/>
-          <!-- أعمدة كرتونية تصعد -->
-          <g class="bars">
-            <g style="--i:0"><rect class="b-red" x="22" y="56" width="16" height="22" rx="5"/><path class="shine" d="M27 61v12"/></g>
-            <g style="--i:1"><rect class="b-gold" x="44" y="46" width="16" height="32" rx="5"/><path class="shine" d="M49 51v22"/></g>
-            <g style="--i:2"><rect class="b-green" x="66" y="36" width="16" height="42" rx="5"/><path class="shine" d="M71 41v32"/></g>
-            <g style="--i:3"><rect class="b-green" x="88" y="26" width="16" height="52" rx="5"/><path class="shine" d="M93 31v42"/></g>
-          </g>
-          <!-- سهم سمين صاعد -->
-          <g class="arrow">
-            <path class="a-out" d="M18 50L44 40L62 46L96 20L118 14"/>
-            <path class="a-in" d="M18 50L44 40L62 46L96 20L118 14"/>
-            <path class="a-head" d="M110 4L134 10L118 30Z"/>
-          </g>
-          <!-- عملات ونجوم -->
-          <g class="coins"><ellipse cx="132" cy="70" rx="13" ry="5"/><ellipse cx="132" cy="64" rx="13" ry="5"/><ellipse cx="132" cy="58" rx="13" ry="5"/></g>
-          <g class="spark"><path d="M142 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M128 40l1.4 3.4 3.4 1.4-3.4 1.4-1.4 3.4-1.4-3.4-3.4-1.4 3.4-1.4z"/><path d="M98 6l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z"/></g>
-        </svg>
-      </div>
-      <div class="game-body">
-        <h2>سهمك الصاعد</h2>
-        <p>جاوب صح وادخل السوق: اشترِ أسهم المدن وبِعها، والأسعار تتغيّر كل جولة بين الحظ والمنطق.</p>
-        <div class="tags"><span>فرق</span><span>أسئلة وأسهم</span><span>من ٢ إلى ٦ فرق</span></div>
-        <span class="play">العب الآن</span>
-      </div>
-    </a>
-
-    <!-- معارك -->
-    <a class="game-card" href="maarek/">
-      <div class="game-art art-maarek" aria-hidden="true">
-        <svg viewBox="0 0 160 90">
-          <path class="sea" d="M0 0h160v90H0z"/>
-          <path class="land" d="M18 22c10-12 34-14 52-10s30-6 46-2 30 10 30 26-6 30-22 38-40 6-58 4-34 4-44-8-14-36-4-48z"/>
-          <path class="rg r1" d="M18 22c10-12 34-14 52-10l-6 22-26 10-22-6c-2-6-1-12 2-16z"/>
-          <path class="rg r2" d="M116 10c14 4 30 10 30 26l-24 8-12-14z"/>
-          <path class="rg r3" d="M146 36c0 16-6 30-22 38l-10-16 8-14z"/>
-          <path class="bd" d="M70 12l-6 22-26 10-22-6M116 10l-6 20 12 14 24-8M64 34l20 14 22-4 16-8M84 48l-4 30M122 44l-8 14 10 16M38 44l-6 32"/>
-          <path class="coast" d="M18 22c10-12 34-14 52-10s30-6 46-2 30 10 30 26-6 30-22 38-40 6-58 4-34 4-44-8-14-36-4-48z"/>
-          <g class="fort"><path d="M70 66V46h20v20zM68 46v-5h4v3h3v-3h4v3h3v-3h4v3h3v-3h4v5z"/><path class="door" d="M77 66v-7a3 3 0 0 1 6 0v7z"/></g>
-          <g class="flag"><path class="pole" d="M80 41V20"/><path class="cloth" d="M81 21c5-2 8 2 13 0s7-1 7-1v10s-2-1-7 1-8-2-13 0z"/></g>
-        </svg>
-      </div>
-      <div class="game-body">
-        <h2>معارك</h2>
-        <p>حملة على خريطة من ٢٠ أو ٣٠ إقليمًا بأسماء تكتبها بنفسك: عواصم وخزائن، كتائب ومدافع وأسوار، سوق يتغيّر كل أسبوع… وكل معركة تحسمها إجابات فريقك.</p>
-        <div class="tags"><span>من ٢ إلى ٦ فرق</span><span>استراتيجية وأسئلة</span><span>أسئلة من ديوان</span></div>
-        <span class="play">العب الآن</span>
-      </div>
-    </a>
-
-    <!-- على السَّوم -->
-    <a class="game-card" href="haraj/">
-      <div class="game-art art-haraj" aria-hidden="true">
-        <svg viewBox="0 0 160 90">
-          <path class="rope" d="M0 6Q80 26 160 6"/>
-          <g class="flags"><path class="f1" d="M10 8h10l-5 10z"/><path class="f2" d="M30 11h10l-5 10z"/><path class="f3" d="M50 13.5h10l-5 10z"/><path class="f4" d="M70 15h10l-5 10z"/><path class="f1" d="M90 15h10l-5 10z"/><path class="f2" d="M110 13.5h10l-5 10z"/><path class="f3" d="M130 11h10l-5 10z"/></g>
-          <path class="floor" d="M0 74H160V90H0z"/>
-          <path class="pline" d="M30 80H120"/>
-          <g class="car" transform="translate(14 32) scale(.46)">
-            <path class="body" d="M10 82Q8 64 22 60L52 56L70 28Q74 22 82 22L198 22Q208 22 212 30L224 56Q232 60 232 72L232 86Q232 92 224 92L16 92Q10 92 10 86Z"/>
-            <path class="glass" d="M60 56L75 30L116 30L116 56ZM122 30L160 30L160 56L122 56ZM166 30L202 30L214 56L166 56Z"/>
-            <circle class="wheel" cx="56" cy="92" r="19"/><circle class="rim" cx="56" cy="92" r="8"/>
-            <circle class="wheel" cx="188" cy="92" r="19"/><circle class="rim" cx="188" cy="92" r="8"/>
-          </g>
-          <g class="sold"><rect x="40" y="46" width="52" height="16" rx="4"/><text x="66" y="58" text-anchor="middle">تم البيع!</text></g>
-          <g class="gavel"><path class="stick" d="M128 52L150 30"/><rect class="head" x="116" y="50" width="24" height="11" rx="3" transform="rotate(-45 128 55)"/></g>
-          <rect class="block" x="112" y="70" width="26" height="6" rx="2"/>
-        </svg>
-      </div>
-      <div class="game-body">
-        <h2>على السَّوم</h2>
-        <p>حرّاج سيارات ثقافي: جاوب صح وادخل الحراج، سوّم على السيارات، واكشف حالتها بعد «تم البيع!»… والشريطي يزاحمكم.</p>
-        <div class="tags"><span>فرق</span><span>أسئلة ومزاد</span><span>من ٢ إلى ٦ فرق</span></div>
-        <span class="play">يلا نلعب</span>
-      </div>
-    </a>
-    <a class="game-card" href="mines/">
-      <div class="game-art art-mines" aria-hidden="true">
-        <svg viewBox="0 0 160 90">
-          <path class="dune" d="M0 70Q50 50 100 62T160 60V90H0Z"/>
-          <g class="tiles"><rect x="10" y="8" width="18" height="18" rx="4"/><rect x="32" y="8" width="18" height="18" rx="4" class="g"/><rect x="10" y="30" width="18" height="18" rx="4" class="r"/><rect x="32" y="30" width="18" height="18" rx="4"/></g>
-          <g class="mine"><path class="spk" d="M96 46V38M80 52l-6-5M112 52l6-5"/><path class="body" d="M76 64Q76 44 96 44T116 64Z"/><path class="fuse" d="M96 38Q99 30 106 29"/><circle class="spark" cx="108" cy="28" r="4"/></g>
-          <path class="sand" d="M66 66Q96 56 126 66Q96 72 66 66Z"/>
-          <g class="det"><path class="shaft" d="M150 6L118 66"/><ellipse class="coil" cx="114" cy="70" rx="15" ry="4"/></g>
-          <g class="sign"><path class="pole" d="M140 50V84"/><path class="tri" d="M140 36L152 56H128Z"/></g>
-        </svg>
-      </div>
-      <div class="game-body">
-        <h2>حقل الألغام</h2>
-        <p>احفروا المربعات المرقّمة: نقاط تزيد، خصم يوجع، وقنابل ترمونها على المنافسين… ومفاجآت درع ومغناطيس ومضاعف.</p>
-        <div class="tags"><span>فرق</span><span>حظ وتكتيك</span><span>من ٢ إلى ٨ فرق</span></div>
-        <span class="play">يلا نلعب</span>
-      </div>
-    </a>
-
     <!-- حروف -->
-    <a class="game-card" href="hex/">
+    <a class="game-card" href="hex/" data-k="quiz" data-n="فريقان">
       <div class="game-art art-hex" aria-hidden="true">
         <svg viewBox="0 0 160 90">
           <path class="ed g" d="M0 0H160L80 45z M0 90H160L80 45z"/>
@@ -404,20 +292,67 @@
       </div>
     </a>
 
-    <!-- الأخوان بربروسا -->
-    <a class="game-card" href="barbarossa/">
-      <div class="game-art art-barbarossa" aria-hidden="true">
-        <img src="barbarossa/img/title.png" alt="" loading="lazy">
+    <!-- السلم والثعبان -->
+    <a class="game-card" href="snakes/" data-k="light quiz" data-n="٢–٤ فرق">
+      <div class="game-art art-snakes" aria-hidden="true">
+        <svg viewBox="0 0 160 90">
+          <g class="tiles"><rect class="tr" x="0" y="0" width="20" height="18"/><rect class="ty" x="20" y="0" width="20" height="18"/><rect class="tg" x="40" y="0" width="20" height="18"/><rect class="tb" x="60" y="0" width="20" height="18"/><rect class="tw" x="80" y="0" width="20" height="18"/><rect class="tr" x="100" y="0" width="20" height="18"/><rect class="ty" x="120" y="0" width="20" height="18"/><rect class="tg" x="140" y="0" width="20" height="18"/><rect class="tb" x="0" y="18" width="20" height="18"/><rect class="tw" x="20" y="18" width="20" height="18"/><rect class="tr" x="40" y="18" width="20" height="18"/><rect class="ty" x="60" y="18" width="20" height="18"/><rect class="tg" x="80" y="18" width="20" height="18"/><rect class="tb" x="100" y="18" width="20" height="18"/><rect class="tw" x="120" y="18" width="20" height="18"/><rect class="tr" x="140" y="18" width="20" height="18"/><rect class="ty" x="0" y="36" width="20" height="18"/><rect class="tg" x="20" y="36" width="20" height="18"/><rect class="tb" x="40" y="36" width="20" height="18"/><rect class="tw" x="60" y="36" width="20" height="18"/><rect class="tr" x="80" y="36" width="20" height="18"/><rect class="ty" x="100" y="36" width="20" height="18"/><rect class="tg" x="120" y="36" width="20" height="18"/><rect class="tb" x="140" y="36" width="20" height="18"/><rect class="tw" x="0" y="54" width="20" height="18"/><rect class="tr" x="20" y="54" width="20" height="18"/><rect class="ty" x="40" y="54" width="20" height="18"/><rect class="tg" x="60" y="54" width="20" height="18"/><rect class="tb" x="80" y="54" width="20" height="18"/><rect class="tw" x="100" y="54" width="20" height="18"/><rect class="tr" x="120" y="54" width="20" height="18"/><rect class="ty" x="140" y="54" width="20" height="18"/><rect class="tg" x="0" y="72" width="20" height="18"/><rect class="tb" x="20" y="72" width="20" height="18"/><rect class="tw" x="40" y="72" width="20" height="18"/><rect class="tr" x="60" y="72" width="20" height="18"/><rect class="ty" x="80" y="72" width="20" height="18"/><rect class="tg" x="100" y="72" width="20" height="18"/><rect class="tb" x="120" y="72" width="20" height="18"/><rect class="tw" x="140" y="72" width="20" height="18"/></g>
+          <rect class="veil" width="160" height="90"/>
+          <g transform="translate(27 4) scale(.5)">
+            <ellipse class="shadow" cx="112" cy="161" rx="86" ry="7"/>
+            <path class="rail" d="M84 158L98 16M126 158L140 16"/>
+            <path class="rail-hi" d="M84 158L98 16M126 158L140 16"/>
+            <path class="rung" d="M86 136h42M88 114h42M90 92h42M92 70h42M95 48h42M97 27h41"/>
+            <path class="body" d="M54 152C30 134 98 132 110 114S78 88 110 74S154 62 150 42"/>
+            <path class="spots" d="M54 152C30 134 98 132 110 114S78 88 110 74S154 62 150 42"/>
+            <g class="head">
+              <ellipse cx="153" cy="33" rx="14" ry="11" fill="#2FA862"/>
+              <circle cx="149" cy="28" r="4" fill="#fff"/><circle cx="158" cy="28" r="4" fill="#fff"/>
+              <circle cx="150" cy="28.5" r="2" fill="#0A2463"/><circle cx="159" cy="28.5" r="2" fill="#0A2463"/>
+            </g>
+            <g class="reel">
+              <rect x="10" y="98" width="52" height="56" rx="13" fill="#fff" stroke="#BCC8DD" stroke-width="2"/>
+              <clipPath id="cardReelClip"><rect x="15" y="106" width="42" height="40" rx="7"/></clipPath>
+              <rect x="15" y="106" width="42" height="40" rx="7" fill="#E9F0FA"/>
+              <g clip-path="url(#cardReelClip)">
+                <g class="strip" fill="#0A2463" font-size="30" font-weight="700" text-anchor="middle">
+                  <text x="36" y="137">٦</text><text x="36" y="177">٣</text><text x="36" y="217">١</text><text x="36" y="257">٤</text>
+                </g>
+              </g>
+              <path d="M10 126h6M62 126h-6" stroke="#E5484D" stroke-width="3" stroke-linecap="round"/>
+            </g>
+            <g class="stars"><path d="M172 12l2.6 5.4 6 .8-4.4 4 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9-4.4-4 6-.8z"/><path d="M196 40l1.8 3.7 4 .5-3 2.8.8 4-3.6-2-3.6 2 .8-4-3-2.8 4-.5z"/></g>
+          </g>
+        </svg>
       </div>
       <div class="game-body">
-        <h2>الأخوان بربروسا</h2>
-        <p>لكل أسطول ٥٠ جنديًا وخزينة: جاوبوا واكسبوا النقود، واشتروا المدافع والقنابل والجواسيس، واقصفوا الباقين… وأكثر أسطول يحافظ على جنوده يفوز.</p>
-        <div class="tags"><span>فرق</span><span>أسئلة وتكتيك</span><span>من ٢ إلى ٦ فرق</span></div>
+        <h2>السلم والثعبان</h2>
+        <p>دوّروا الأرقام، اطلعوا السلالم، وانتبهوا من الثعابين… وأول من يوصل ١٠٠ هو البطل.</p>
+        <div class="tags"><span>فرق</span><span>أرقام دوّارة</span><span>من ٢ إلى ٤ فرق</span></div>
+        <span class="play">العب الآن</span>
+      </div>
+    </a>
+
+    <a class="game-card" href="mines/" data-k="light" data-n="٢–٨ فرق">
+      <div class="game-art art-mines" aria-hidden="true">
+        <svg viewBox="0 0 160 90">
+          <path class="dune" d="M0 70Q50 50 100 62T160 60V90H0Z"/>
+          <g class="tiles"><rect x="10" y="8" width="18" height="18" rx="4"/><rect x="32" y="8" width="18" height="18" rx="4" class="g"/><rect x="10" y="30" width="18" height="18" rx="4" class="r"/><rect x="32" y="30" width="18" height="18" rx="4"/></g>
+          <g class="mine"><path class="spk" d="M96 46V38M80 52l-6-5M112 52l6-5"/><path class="body" d="M76 64Q76 44 96 44T116 64Z"/><path class="fuse" d="M96 38Q99 30 106 29"/><circle class="spark" cx="108" cy="28" r="4"/></g>
+          <path class="sand" d="M66 66Q96 56 126 66Q96 72 66 66Z"/>
+          <g class="det"><path class="shaft" d="M150 6L118 66"/><ellipse class="coil" cx="114" cy="70" rx="15" ry="4"/></g>
+          <g class="sign"><path class="pole" d="M140 50V84"/><path class="tri" d="M140 36L152 56H128Z"/></g>
+        </svg>
+      </div>
+      <div class="game-body">
+        <h2>حقل الألغام</h2>
+        <p>احفروا المربعات المرقّمة: نقاط تزيد، خصم يوجع، وقنابل ترمونها على المنافسين… ومفاجآت درع ومغناطيس ومضاعف.</p>
+        <div class="tags"><span>فرق</span><span>حظ وتكتيك</span><span>من ٢ إلى ٨ فرق</span></div>
         <span class="play">يلا نلعب</span>
       </div>
     </a>
 
-    <a class="game-card" href="qafla/">
+    <a class="game-card" href="qafla/" data-k="light quiz" data-n="٢–٤ فرق">
       <div class="game-art art-qafla" aria-hidden="true">
         <svg viewBox="0 0 160 90">
           <g class="qd"><circle cx="50" cy="20" r="3"/><circle cx="80" cy="20" r="3"/><circle cx="110" cy="20" r="3"/><circle cx="50" cy="50" r="3"/><circle cx="80" cy="50" r="3"/><circle cx="110" cy="50" r="3"/><circle cx="50" cy="80" r="3"/><circle cx="80" cy="80" r="3"/><circle cx="110" cy="80" r="3"/></g>
@@ -436,8 +371,120 @@
       </div>
     </a>
 
+    <!-- سهمك الصاعد -->
+    <a class="game-card" href="sahm/" data-k="money" data-n="٢–٦ فرق">
+      <div class="game-art art-sahm" aria-hidden="true">
+        <svg viewBox="0 0 160 90">
+          <path class="grid" d="M14 74H146M14 54H146M14 34H146"/>
+          <!-- أعمدة كرتونية تصعد -->
+          <g class="bars">
+            <g style="--i:0"><rect class="b-red" x="22" y="56" width="16" height="22" rx="5"/><path class="shine" d="M27 61v12"/></g>
+            <g style="--i:1"><rect class="b-gold" x="44" y="46" width="16" height="32" rx="5"/><path class="shine" d="M49 51v22"/></g>
+            <g style="--i:2"><rect class="b-green" x="66" y="36" width="16" height="42" rx="5"/><path class="shine" d="M71 41v32"/></g>
+            <g style="--i:3"><rect class="b-green" x="88" y="26" width="16" height="52" rx="5"/><path class="shine" d="M93 31v42"/></g>
+          </g>
+          <!-- سهم سمين صاعد -->
+          <g class="arrow">
+            <path class="a-out" d="M18 50L44 40L62 46L96 20L118 14"/>
+            <path class="a-in" d="M18 50L44 40L62 46L96 20L118 14"/>
+            <path class="a-head" d="M110 4L134 10L118 30Z"/>
+          </g>
+          <!-- عملات ونجوم -->
+          <g class="coins"><ellipse cx="132" cy="70" rx="13" ry="5"/><ellipse cx="132" cy="64" rx="13" ry="5"/><ellipse cx="132" cy="58" rx="13" ry="5"/></g>
+          <g class="spark"><path d="M142 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M128 40l1.4 3.4 3.4 1.4-3.4 1.4-1.4 3.4-1.4-3.4-3.4-1.4 3.4-1.4z"/><path d="M98 6l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z"/></g>
+        </svg>
+      </div>
+      <div class="game-body">
+        <h2>سهمك الصاعد</h2>
+        <p>جاوب صح وادخل السوق: اشترِ أسهم المدن وبِعها، والأسعار تتغيّر كل جولة بين الحظ والمنطق.</p>
+        <div class="tags"><span>فرق</span><span>أسئلة وأسهم</span><span>من ٢ إلى ٦ فرق</span></div>
+        <span class="play">العب الآن</span>
+      </div>
+    </a>
+
+    <!-- على السَّوم -->
+    <a class="game-card" href="haraj/" data-k="money" data-n="٢–٦ فرق">
+      <div class="game-art art-haraj" aria-hidden="true">
+        <svg viewBox="0 0 160 90">
+          <path class="rope" d="M0 6Q80 26 160 6"/>
+          <g class="flags"><path class="f1" d="M10 8h10l-5 10z"/><path class="f2" d="M30 11h10l-5 10z"/><path class="f3" d="M50 13.5h10l-5 10z"/><path class="f4" d="M70 15h10l-5 10z"/><path class="f1" d="M90 15h10l-5 10z"/><path class="f2" d="M110 13.5h10l-5 10z"/><path class="f3" d="M130 11h10l-5 10z"/></g>
+          <path class="floor" d="M0 74H160V90H0z"/>
+          <path class="pline" d="M30 80H120"/>
+          <g class="car" transform="translate(14 32) scale(.46)">
+            <path class="body" d="M10 82Q8 64 22 60L52 56L70 28Q74 22 82 22L198 22Q208 22 212 30L224 56Q232 60 232 72L232 86Q232 92 224 92L16 92Q10 92 10 86Z"/>
+            <path class="glass" d="M60 56L75 30L116 30L116 56ZM122 30L160 30L160 56L122 56ZM166 30L202 30L214 56L166 56Z"/>
+            <circle class="wheel" cx="56" cy="92" r="19"/><circle class="rim" cx="56" cy="92" r="8"/>
+            <circle class="wheel" cx="188" cy="92" r="19"/><circle class="rim" cx="188" cy="92" r="8"/>
+          </g>
+          <g class="sold"><rect x="40" y="46" width="52" height="16" rx="4"/><text x="66" y="58" text-anchor="middle">تم البيع!</text></g>
+          <g class="gavel"><path class="stick" d="M128 52L150 30"/><rect class="head" x="116" y="50" width="24" height="11" rx="3" transform="rotate(-45 128 55)"/></g>
+          <rect class="block" x="112" y="70" width="26" height="6" rx="2"/>
+        </svg>
+      </div>
+      <div class="game-body">
+        <h2>على السَّوم</h2>
+        <p>حرّاج سيارات ثقافي: جاوب صح وادخل الحراج، سوّم على السيارات، واكشف حالتها بعد «تم البيع!»… والشريطي يزاحمكم.</p>
+        <div class="tags"><span>فرق</span><span>أسئلة ومزاد</span><span>من ٢ إلى ٦ فرق</span></div>
+        <span class="play">يلا نلعب</span>
+      </div>
+    </a>
+
+    <a class="game-card" href="sak/" data-k="money" data-n="٢–٦ مجموعات">
+      <div class="game-art art-sak" aria-hidden="true">
+        <svg viewBox="0 0 160 90">
+          <path class="sp s1" d="M18 70L36 40L66 44L58 76Z"/><path class="sp s2" d="M36 40L50 18L82 20L66 44Z"/>
+          <path class="sp s3" d="M66 44L82 20L114 25L102 50Z"/><path class="sp s4" d="M58 76L66 44L102 50L98 80Z"/>
+          <path class="sa" pathLength="100" d="M22 64L48 50L66 58L94 34L112 40L138 14"/><path class="sh" d="M127 13H139V25"/>
+          <g class="pin"><path d="M82 8c-9 0-16 7-16 15.500000000000002 0 12 16 24 16 24s16-12 16-24C98 15 91 8 82 8z"/><circle cx="82" cy="23.5" r="6"/></g>
+          <g class="seal"><circle cx="124" cy="62" r="15"/><text x="124" y="67" text-anchor="middle">صَكّ</text></g>
+        </svg>
+      </div>
+      <div class="game-body">
+        <h2>صَكّ</h2>
+        <p>السوق العقاري على خرائط الرياض (شمال وشرق وغرب وجنوب ووسط والرياض كاملة): جاوب صح واكسب ١٠ آلاف، اشترِ أرضك، والأسعار تطلع وتنزل كل جولة… والأغنى يفوز.</p>
+        <div class="tags"><span>فرق</span><span>أسئلة وعقار</span><span>من ٢ إلى ٦ فرق</span></div>
+        <span class="play">يلا نلعب</span>
+      </div>
+    </a>
+
+    <!-- معارك -->
+    <a class="game-card" href="maarek/" data-k="war" data-n="٢–٦ فرق">
+      <div class="game-art art-maarek" aria-hidden="true">
+        <svg viewBox="0 0 160 90">
+          <path class="sea" d="M0 0h160v90H0z"/>
+          <path class="land" d="M18 22c10-12 34-14 52-10s30-6 46-2 30 10 30 26-6 30-22 38-40 6-58 4-34 4-44-8-14-36-4-48z"/>
+          <path class="rg r1" d="M18 22c10-12 34-14 52-10l-6 22-26 10-22-6c-2-6-1-12 2-16z"/>
+          <path class="rg r2" d="M116 10c14 4 30 10 30 26l-24 8-12-14z"/>
+          <path class="rg r3" d="M146 36c0 16-6 30-22 38l-10-16 8-14z"/>
+          <path class="bd" d="M70 12l-6 22-26 10-22-6M116 10l-6 20 12 14 24-8M64 34l20 14 22-4 16-8M84 48l-4 30M122 44l-8 14 10 16M38 44l-6 32"/>
+          <path class="coast" d="M18 22c10-12 34-14 52-10s30-6 46-2 30 10 30 26-6 30-22 38-40 6-58 4-34 4-44-8-14-36-4-48z"/>
+          <g class="fort"><path d="M70 66V46h20v20zM68 46v-5h4v3h3v-3h4v3h3v-3h4v3h3v-3h4v5z"/><path class="door" d="M77 66v-7a3 3 0 0 1 6 0v7z"/></g>
+          <g class="flag"><path class="pole" d="M80 41V20"/><path class="cloth" d="M81 21c5-2 8 2 13 0s7-1 7-1v10s-2-1-7 1-8-2-13 0z"/></g>
+        </svg>
+      </div>
+      <div class="game-body">
+        <h2>معارك</h2>
+        <p>حملة على خريطة من ٢٠ أو ٣٠ إقليمًا بأسماء تكتبها بنفسك: عواصم وخزائن، كتائب ومدافع وأسوار، سوق يتغيّر كل أسبوع… وكل معركة تحسمها إجابات فريقك.</p>
+        <div class="tags"><span>من ٢ إلى ٦ فرق</span><span>استراتيجية وأسئلة</span><span>أسئلة من ديوان</span></div>
+        <span class="play">العب الآن</span>
+      </div>
+    </a>
+
+    <!-- الأخوان بربروسا -->
+    <a class="game-card" href="barbarossa/" data-k="war" data-n="٢–٦ فرق">
+      <div class="game-art art-barbarossa" aria-hidden="true">
+        <img src="barbarossa/img/title.png" alt="" loading="lazy">
+      </div>
+      <div class="game-body">
+        <h2>الأخوان بربروسا</h2>
+        <p>لكل أسطول ٥٠ جنديًا وخزينة: جاوبوا واكسبوا النقود، واشتروا المدافع والقنابل والجواسيس، واقصفوا الباقين… وأكثر أسطول يحافظ على جنوده يفوز.</p>
+        <div class="tags"><span>فرق</span><span>أسئلة وتكتيك</span><span>من ٢ إلى ٦ فرق</span></div>
+        <span class="play">يلا نلعب</span>
+      </div>
+    </a>
+
     <!-- خفايا بكين -->
-    <a class="game-card" href="beijing/">
+    <a class="game-card" href="beijing/" data-k="clue" data-n="٢–٤ فرق">
       <div class="game-art art-beijing" aria-hidden="true">
         <svg viewBox="0 0 160 90">
           <path class="eave" d="M22 16Q52 13 66 2H94Q108 13 138 16Q108 11 80 11Q52 11 22 16Z"/>
@@ -460,43 +507,6 @@
         <span class="play">يلا نلعب</span>
       </div>
     </a>
-
-    <a class="game-card" href="sak/">
-      <div class="game-art art-sak" aria-hidden="true">
-        <svg viewBox="0 0 160 90">
-          <path class="sp s1" d="M18 70L36 40L66 44L58 76Z"/><path class="sp s2" d="M36 40L50 18L82 20L66 44Z"/>
-          <path class="sp s3" d="M66 44L82 20L114 25L102 50Z"/><path class="sp s4" d="M58 76L66 44L102 50L98 80Z"/>
-          <path class="sa" pathLength="100" d="M22 64L48 50L66 58L94 34L112 40L138 14"/><path class="sh" d="M127 13H139V25"/>
-          <g class="pin"><path d="M82 8c-9 0-16 7-16 15.500000000000002 0 12 16 24 16 24s16-12 16-24C98 15 91 8 82 8z"/><circle cx="82" cy="23.5" r="6"/></g>
-          <g class="seal"><circle cx="124" cy="62" r="15"/><text x="124" y="67" text-anchor="middle">صَكّ</text></g>
-        </svg>
-      </div>
-      <div class="game-body">
-        <h2>صَكّ</h2>
-        <p>السوق العقاري على خرائط الرياض (شمال وشرق وغرب وجنوب ووسط والرياض كاملة): جاوب صح واكسب ١٠ آلاف، اشترِ أرضك، والأسعار تطلع وتنزل كل جولة… والأغنى يفوز.</p>
-        <div class="tags"><span>فرق</span><span>أسئلة وعقار</span><span>من ٢ إلى ٦ فرق</span></div>
-        <span class="play">يلا نلعب</span>
-      </div>
-    </a>
-
-    <!-- حِبْر -->
-    <a class="game-card" href="hibr/">
-      <div class="game-art art-hibr" aria-hidden="true">
-        <svg viewBox="0 0 160 90">
-          <g class="ps"><rect x="58" y="10" width="86" height="70" rx="4"/><rect class="gl" x="62" y="14" width="78" height="62" rx="2"/>
-            <rect class="cl" x="67" y="20" width="32" height="14" rx="3"/><rect class="cl" x="103" y="20" width="32" height="14" rx="3"/><rect class="cl" x="67" y="38" width="32" height="14" rx="3"/><rect class="cl on" x="103" y="38" width="32" height="14" rx="3"/><rect class="cl on" x="67" y="56" width="32" height="14" rx="3"/><rect class="cl" x="103" y="56" width="32" height="14" rx="3"/></g>
-          <g class="st"><path d="M106 24L110.500 29.500 117 26.500 119 33.500 126 34 124 40.800 130 44.500 125 49.500 129 55.500 122.500 58 123.500 65 116.500 64 114 70.500 108 66.500 103 71.500 99 65.800 92 68 91 61 84 60 87 53.500 81.500 49 87.500 45 84.500 38.500 91.500 37.500 92 30.500 98.800 32.200Z"/><circle cx="106" cy="48" r="16"/><path class="lt" d="M99 44Q96 56 105 57 115 56 113 42M105 45l3-3 3 3-3 3z"/></g>
-          <path class="gs" d="M20 50Q10 57 10 68V74Q10 82 18 82H46Q54 82 54 74V68Q54 57 44 50Z"/><path class="ik" d="M13 66Q23 62 32 66T51 66V74Q51 79 46 79H18Q13 79 13 74Z"/><path class="gs" d="M23 41H41V50H23Z"/><path class="lp" d="M20 36H44V42H20Z"/>
-          <g class="ql"><path d="M31 47L35 34 39 38Z"/><path class="ft" d="M36 36Q40 12 62 3 68 1 68 7 66 26 48 34 42 37 38 37Z"/><path class="vn" d="M37 36Q48 18 65 5"/></g>
-        </svg>
-      </div>
-      <div class="game-body">
-        <h2>حِبْر</h2>
-        <p>لوحة فئات على طاولة خطّاط: اختاروا الخانة، وجاوبوا قبل ما يجف الحبر، واختموا الفئة باسمكم… والغلط يفتح باب السرقة!</p>
-        <div class="tags"><span>فرق</span><span>فئات وأسئلة</span><span>من ٢ إلى ٤ فرق</span></div>
-        <span class="play">يلا نلعب</span>
-      </div>
-    </a>
     </div>
   </section>
 
@@ -506,26 +516,79 @@
       <p>المقدّم يدير، وكل مشارك أو فريق يلعب من جواله.</p>
     </div>
     <div class="games">
-    <!-- مسرح جريمة -->
-    <a class="game-card" href="crime/">
-      <div class="game-art art-crime" aria-hidden="true">
+    <!-- سِجَال -->
+    <a class="game-card" href="segal/" data-k="quiz light" data-n="فرق وأفراد">
+      <div class="game-art art-fazaa" aria-hidden="true">
+        <svg viewBox="0 0 160 90"><g transform="translate(80 45)"><path class="lg-rays" d="M0 0L57.3 -7.0L57.3 7.0ZM0 0L50.5 28.0L42.2 39.4ZM0 0L24.4 52.3L11.0 56.7ZM0 0L-11.0 56.7L-24.4 52.3ZM0 0L-42.2 39.4L-50.5 28.0ZM0 0L-57.3 7.0L-57.3 -7.0ZM0 0L-50.5 -28.0L-42.2 -39.4ZM0 0L-24.4 -52.3L-11.0 -56.7ZM0 0L11.0 -56.7L24.4 -52.3ZM0 0L42.2 -39.4L50.5 -28.0Z"/></g><g class="lg-badge"><circle class="lg-drop" cx="80" cy="47.9" r="35.9"/><circle class="lg-band" cx="80" cy="45" r="35.9"/><circle class="lg-plate" cx="80" cy="45" r="29.6"/><g class="lg-bulbs"><circle style="--i:0" cx="80.0" cy="12.0" r="1.9"/><circle style="--i:1" cx="94.3" cy="15.3" r="1.9"/><circle style="--i:2" cx="105.8" cy="24.4" r="1.9"/><circle style="--i:3" cx="112.2" cy="37.7" r="1.9"/><circle style="--i:4" cx="112.2" cy="52.3" r="1.9"/><circle style="--i:5" cx="105.8" cy="65.6" r="1.9"/><circle style="--i:6" cx="94.3" cy="74.7" r="1.9"/><circle style="--i:7" cx="80.0" cy="78.0" r="1.9"/><circle style="--i:8" cx="65.7" cy="74.7" r="1.9"/><circle style="--i:9" cx="54.2" cy="65.6" r="1.9"/><circle style="--i:10" cx="47.8" cy="52.3" r="1.9"/><circle style="--i:11" cx="47.8" cy="37.7" r="1.9"/><circle style="--i:12" cx="54.2" cy="24.4" r="1.9"/><circle style="--i:13" cx="65.7" cy="15.3" r="1.9"/></g><g transform="translate(80 45) scale(0.359)"><g class="lg-arrows"><path class="lg-arr a" d="M-48.4 -3.4L-48.4 -8.2L-47.8 -13.1L-46.7 -17.9L-45.1 -22.5L-43.0 -27.1L-40.4 -31.4L-37.4 -35.4L-33.9 -39.2L-30.1 -42.6L-26.0 -45.6L-21.5 -48.2L-16.7 -50.4L-11.8 -52.1L-6.6 -53.3L-1.4 -54.0L4.0 -54.2L9.3 -53.8L14.6 -52.9L19.9 -51.5L24.9 -49.5L29.8 -47.1L34.5 -44.1L43.1 -55.2L50.2 -20.4L14.8 -18.9L23.4 -29.9L20.5 -32.3L17.3 -34.4L14.0 -36.2L10.4 -37.7L6.7 -38.8L2.9 -39.6L-1.0 -40.0L-5.0 -40.0L-8.9 -39.6L-12.9 -38.8L-16.8 -37.6L-20.5 -36.1L-24.2 -34.2L-27.6 -31.9L-30.9 -29.2L-33.8 -26.3L-36.6 -23.0L-39.0 -19.5L-41.1 -15.7L-42.8 -11.7L-44.2 -7.5L-45.4 -3.2Z"/><path class="lg-arr b" transform="rotate(180)" d="M-48.4 -3.4L-48.4 -8.2L-47.8 -13.1L-46.7 -17.9L-45.1 -22.5L-43.0 -27.1L-40.4 -31.4L-37.4 -35.4L-33.9 -39.2L-30.1 -42.6L-26.0 -45.6L-21.5 -48.2L-16.7 -50.4L-11.8 -52.1L-6.6 -53.3L-1.4 -54.0L4.0 -54.2L9.3 -53.8L14.6 -52.9L19.9 -51.5L24.9 -49.5L29.8 -47.1L34.5 -44.1L43.1 -55.2L50.2 -20.4L14.8 -18.9L23.4 -29.9L20.5 -32.3L17.3 -34.4L14.0 -36.2L10.4 -37.7L6.7 -38.8L2.9 -39.6L-1.0 -40.0L-5.0 -40.0L-8.9 -39.6L-12.9 -38.8L-16.8 -37.6L-20.5 -36.1L-24.2 -34.2L-27.6 -31.9L-30.9 -29.2L-33.8 -26.3L-36.6 -23.0L-39.0 -19.5L-41.1 -15.7L-42.8 -11.7L-44.2 -7.5L-45.4 -3.2Z"/></g><g class="lg-spark"><circle class="glow" r="17"/><path d="M0-19L5-5 19 0 5 5 0 19-5 5-19 0-5-5Z"/></g></g></g></svg>
+      </div>
+      <div class="game-body">
+        <h2>سِجَال</h2>
+        <p>ساحة فقرات سريعة للفرق: كم السعر، سرعة البديهة، عين الصقر، تحدي الرسم، ثبّت الدبوس، الألغام وغيرها. كل واحد بجواله، وفي الفقرات الجماعية القائد يرسل.</p>
+        <div class="tags"><span>جوال لكل مشارك</span><span>١٣ فقرة</span><span>قائد لكل فريق</span></div>
+        <span class="play">افتح الساحة</span>
+      </div>
+    </a>
+
+    <!-- لَمّة: أربع ألعاب بغرفة واحدة، والقائمة داخلها -->
+    <a class="game-card" href="lamma/" data-k="clue light" data-n="٣–١٢ لاعبًا" data-new>
+      <div class="game-art art-four" aria-hidden="true">
+        <div class="art-lamma"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice">
+          <path class="wl" d="M0 90V74h10l5-7 5 7h16l5-7 5 7h68l5-7 5 7h16l5-7 5 7h10v16z"/>
+          <path class="fr" d="M48 90V18h5l4-8 4 8h9l4-8 4 8h9l4-8 4 8h9l4-8 4 8h5v72z"/><path class="rm" d="M60 90V42q0-20 20-20t20 20v48z"/>
+          <g class="lf"><path class="wd" d="M60 90V42q0-20 20-20t20 20v48z"/><path class="y" d="M62 44l3-4 3 4z"/><circle class="c" cx="65" cy="47" r="1.6"/><path class="r" d="M68 44l3-4 3 4z"/><circle class="y" cx="71" cy="47" r="1.6"/><path class="y" d="M74 44l3-4 3 4z"/><circle class="c" cx="77" cy="47" r="1.6"/><path class="r" d="M80 44l3-4 3 4z"/><circle class="y" cx="83" cy="47" r="1.6"/><path class="y" d="M86 44l3-4 3 4z"/><circle class="c" cx="89" cy="47" r="1.6"/><path class="r" d="M92 44l3-4 3 4z"/><circle class="y" cx="95" cy="47" r="1.6"/><path class="y" d="M62 60l3-4 3 4z"/><circle class="c" cx="65" cy="63" r="1.6"/><path class="g" d="M68 60l3-4 3 4z"/><circle class="y" cx="71" cy="63" r="1.6"/><path class="y" d="M74 60l3-4 3 4z"/><circle class="c" cx="77" cy="63" r="1.6"/><path class="g" d="M80 60l3-4 3 4z"/><circle class="y" cx="83" cy="63" r="1.6"/><path class="y" d="M86 60l3-4 3 4z"/><circle class="c" cx="89" cy="63" r="1.6"/><path class="g" d="M92 60l3-4 3 4z"/><circle class="y" cx="95" cy="63" r="1.6"/><path class="g" d="M62 76l3-4 3 4z"/><circle class="c" cx="65" cy="79" r="1.6"/><path class="r" d="M68 76l3-4 3 4z"/><circle class="g" cx="71" cy="79" r="1.6"/><path class="g" d="M74 76l3-4 3 4z"/><circle class="c" cx="77" cy="79" r="1.6"/><path class="r" d="M80 76l3-4 3 4z"/><circle class="g" cx="83" cy="79" r="1.6"/><path class="g" d="M86 76l3-4 3 4z"/><circle class="c" cx="89" cy="79" r="1.6"/><path class="r" d="M92 76l3-4 3 4z"/><circle class="g" cx="95" cy="79" r="1.6"/><circle class="rg" cx="64" cy="53" r="2.6"/></g>
+          <g class="fi"><path class="f1" d="M136 52c7 8 11 13 9 20-1 6-5 8-9 8s-8-2-9-8c-1-5 4-7 5-12 2 2 2 5 2 6 3-4 3-8 2-14z"/><path class="f2" d="M136 66c3 4 4 6 3 9-1 2-2 3-3 3s-3-1-3-3c0-3 2-4 3-9z"/></g><path class="lg" d="M125 81l22 5M147 81l-22 5"/>
+        </svg></div>
+        <div class="art-hirba"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice"><circle cx="140" cy="16" r="24" fill="#F7C948"/><path d="M-4 90V72q30-16 60-6t54-8 56 8v24z" fill="#5BB87C"/><path d="M0 70q50-7 82-2t82-3v8q-46 5-84 2T0 77z" fill="#8A5A33"/><g class="cm"><path class="k" d="M100 46q26-3 28 17t-18 22-15-13 9-10 7 7" fill="none" stroke-width="8" stroke-linecap="round"/><path class="k2" d="M34 46q-1-30 27-32 12-11 25-2 28 3 31 32 1 16-18 18H54q-18-2-20-16z"/><path d="M62 16q8-3 14 0 2 21 0 45H64q3-22-2-45z" fill="#fff" opacity=".28"/><path class="k2" d="M15 41q-1-16 17-20 16-7 20-2 6 15 3 35-10 10-26 8-13-1-14-21z"/><circle cx="36" cy="32" r="7" fill="#FFFDF4"/><circle cx="34" cy="32" r="3.2" fill="#0E2E22"/><path d="M18 43q11 6 24 1" fill="none" stroke="#0E2E22" stroke-width="2.6" stroke-linecap="round"/><path class="k" d="M54 58l-4 13M92 58l5 12" fill="none" stroke-width="8" stroke-linecap="round"/></g></svg></div>
+        <div class="art-shakh"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice"><path d="M30 0h30L88 90H2zM100 0h30l28 90H72z" fill="#FFF0C4" opacity=".7"/><path d="M80 2L52 16M80 2l28 14" stroke="#5C5560" stroke-width="1.6"/><g class="fr"><path d="M36 14h88v62H36z" fill="#D9A441"/><path d="M36 14h88l-8 8H44v46l-8 8z" fill="#F1CF7E"/><path d="M43 21h74v48H43z" fill="#fff"/><g fill="none" stroke-width="3.6" stroke-linecap="round"><path class="s1" d="M54 56c6-24 26-26 32-6s-20 18-16 4 24-20 36-6" stroke="#1FA3AE"/><path class="s2" d="M56 34c14 10 10 22 24 14s6-20 24-16" stroke="#F08A2C"/></g></g><g class="st"><path d="M96 58h40v18H96z" fill="#fff" fill-opacity=".86" stroke="#C4231C" stroke-width="2.6" rx="4" transform="rotate(-9 116 67)"/><text x="116" y="72" transform="rotate(-9 116 67)" text-anchor="middle" font-size="12" font-weight="700" fill="#C4231C" font-family="inherit">مزيّفة</text></g></svg></div>
+        <div class="art-kamml"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice"><g class="pp"><path d="M46 34h68v54H46z" fill="#fff" stroke="#16130F" stroke-width="2.6"/><path d="M51 39h27v20H51z" fill="#FFD400" stroke="#16130F" stroke-width="2"/><path d="M82 39h27v20H82z" fill="#9EDCF5" stroke="#16130F" stroke-width="2"/><path d="M51 63h27v20H51z" fill="#F7B5D3" stroke="#16130F" stroke-width="2"/><path d="M82 63h27v20H82z" fill="none" stroke="#16130F" stroke-width="2" stroke-dasharray="4 3"/><circle cx="64" cy="49" r="5.5" fill="#fff" stroke="#16130F" stroke-width="1.8"/><path d="M55 77q5-11 10-5t10-4" stroke="#16130F" stroke-width="2.2" fill="none"/><text x="95.5" y="79" text-anchor="middle" font-size="16" font-weight="7" fill="#D60B6B" font-family="inherit">؟</text></g><path d="M30 10h100v26H30z" fill="#D60B6B" stroke="#16130F" stroke-width="3"/><path d="M36 32h88v7H36z" fill="#16130F"/><circle cx="46" cy="21" r="7.5" fill="#FFD400" stroke="#16130F" stroke-width="2.4"/><circle cx="114" cy="21" r="7.5" fill="#18A7E0" stroke="#16130F" stroke-width="2.4"/><path d="M61 16h38M61 22h38M61 28h24" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></div>
+      </div>
+      <div class="game-body">
+        <h2>لَمّة</h2>
+        <p>أربع ألعاب برمز واحد: برا السالفة، الحرباء، شخبطة، وكمّلها.</p>
+        <div class="tags"><span>كل لاعب بجواله</span><span>كشف ورسم وتخمين</span><span>من ٣ إلى ١٢ لاعبًا</span></div>
+        <span class="play">يلا نلعب</span>
+      </div>
+    </a>
+
+    <!-- خبصة -->
+    <a class="game-card" href="khabsa/" data-k="light" data-n="٢–١٠ لاعبين" data-new>
+      <div class="game-art art-khabsa" aria-hidden="true">
         <svg viewBox="0 0 160 90">
-          <path class="body" d="M44 40a7 7 0 1 1 0 .1M51 45l34 6M55 43l13-14 15-5M57 49l-3 16 11 11M84 49l22-6 20 7M84 53l19 12 17 11"/>
-          <circle class="blood" cx="36" cy="52" r="5"/><circle class="blood" cx="45" cy="60" r="2"/>
-          <g class="mk"><path d="M22 76l4-11h5l4 11z"/><path d="M118 40l4-11h5l4 11z"/></g>
-          <g class="tape"><path d="M-10 18L170 6v13L-10 31z"/><path class="ink" d="M5 29.5l6-12M25 28l6-12M45 26.7l6-12M65 25.3l6-12M85 24l6-12M105 22.7l6-12M125 21.3l6-12M145 20l6-12"/></g>
+          <path class="st" d="M0 0h160v15H0zM0 30h160v15H0zM0 60h160v15H0z"/>
+          <path class="bk" d="M-4 62C30 48 52 74 84 64S132 44 164 56V79C132 67 116 78 84 87S30 71-4 85Z"/><path class="rv" d="M-4 66C30 52 52 78 84 68S132 48 164 60V75C132 63 116 74 84 83S30 67-4 81Z"/><path class="wv" d="M8 70l9-1M44 75l10 2M100 73l9-3M136 62l10 1"/>
+          <g class="fl"><circle class="hl" cx="27" cy="42" r="8"/><path class="pl" d="M27 42V9"/><path class="fg" d="M27 9L48 16 27 24Z"/></g>
+          <g class="bx"><path class="fp" d="M94 14L86 4 82 9 88 20ZM94 50L84 58 80 52 89 43Z"/><path class="bd" d="M92 14H140V50H92Z"/><path class="tp" d="M112 14H121V50H112Z"/><path class="mo" d="M92 18H98V46H92Z"/><path class="ey" d="M107 28v5M127 28v5M112 38q5 5 10 0"/></g>
+          <circle class="ba" cx="66" cy="42" r="6.500"/>
         </svg>
       </div>
       <div class="game-body">
-        <h2>مسرح جريمة</h2>
-        <p>مَن القاتل؟ ومَن المقتول؟ وبأي أداة ووين ومتى؟ أدلة تستبعد الاحتمالات، وأسئلة تجيب لكم أوراق خصومكم.</p>
-        <div class="tags"><span>فرق</span><span>تحقيق واستنتاج</span><span>جوال لكل فريق</span></div>
-        <span class="play">العب الآن</span>
+        <h2>خبصة</h2>
+        <p>١٧ لعبة سريعة من القولف إلى السباق، ومعها «حبشة»: الغميضة في مزرعة كبيرة، و«ثلج مويه». كل واحد بجواله، وتقدر تلعبها لحالك.</p>
+        <div class="tags"><span>١٧ لعبة</span><span>ثلاثية الأبعاد</span><span>من ٢ إلى ١٠ لاعبين</span></div>
+        <span class="play">يلا نلعب</span>
+      </div>
+    </a>
+
+    <!-- حَبْكَة -->
+    <a class="game-card" href="habka/" data-k="clue quiz" data-n="لاعبان فأكثر">
+      <div class="game-art art-habka" aria-hidden="true">
+        <svg viewBox="0 0 160 90">
+          <path class="t2" d="M10 66c26-20 38 16 60-6s-6-40 8-44 28 18 4 38 32 26 66 2"/>
+          <path class="t1" d="M6 54c28 16 44-22 66-6s2 32 18 26 4-36-14-28-6 32 26 22 28-26 38-38"/>
+          <circle class="kn" cx="80" cy="54" r="6"/>
+          <g class="nd"><path d="M122 36 150 8l4 4-28 28-7 3z"/></g>
+        </svg>
+      </div>
+      <div class="game-body">
+        <h2>حَبْكَة</h2>
+        <p>احبك إجابة مضللة تخدع بها أصحابك، ثم صِد الصحيحة من بين التمويهات. نقطتان لمن صادها، ونقطة عن كل من خدعته.</p>
+        <div class="tags"><span>كل لاعب بجواله</span><span>خداع ومعلومات</span><span>لاعبان فأكثر</span></div>
+        <span class="play">يلا نلعب</span>
       </div>
     </a>
 
     <!-- جرس أثَر -->
-    <a class="game-card" href="buzzer/">
+    <a class="game-card" href="buzzer/" data-k="quiz" data-n="أي عدد">
       <div class="game-art art-buzzer" aria-hidden="true">
         <svg viewBox="0 0 160 90">
           <ellipse class="base" cx="80" cy="70" rx="44" ry="10"/>
@@ -542,8 +605,27 @@
       </div>
     </a>
 
+    <!-- إنسان حيوان جماد -->
+    <a class="game-card" href="huroof/" data-k="light quiz" data-n="لكل مشارك جوال">
+      <div class="game-art art-huroof" aria-hidden="true">
+        <svg viewBox="0 0 160 90">
+          <g class="sheet"><rect x="22" y="12" width="116" height="68" rx="6"/>
+          <path class="rl" d="M22 34h116M22 50h116M22 66h116"/><path class="cl" d="M112 22v58M86 22v58M60 22v58"/><path class="mg" d="M124 12v68"/>
+          <path class="ink" d="M106 30c-4-4-8 2-12-1s-4-3-6 0M80 30c-4-4-8 2-12-1s-4-3-6 0M54 46c-4-4-8 2-12-1s-4-3-6 0"/></g>
+          <g class="pen"><path class="pb" d="M40 70l46-27 5 9-46 27z"/><path class="pt" d="M40 70l5 9-9 1z"/><path class="pe" d="M86 43l5-3 5 9-5 3z"/></g>
+          <circle class="lc" cx="132" cy="22" r="14"/><text class="lt" x="132" y="28" text-anchor="middle">ح</text>
+        </svg>
+      </div>
+      <div class="game-body">
+        <h2>إنسان حيوان جماد</h2>
+        <p>حرف واحد وخانات تعبّونها من جوالاتكم: إنسان، حيوان، جماد، بلاد… أول من يسلّم يوقف الكل، والذكاء الاصطناعي يصحّح، والمقدّم يعتمد أو تلعبون بدونه.</p>
+        <div class="tags"><span>جوال لكل مشارك</span><span>تصحيح بالذكاء الاصطناعي</span><span>بمقدّم أو بدونه</span></div>
+        <span class="play">افتح غرفة</span>
+      </div>
+    </a>
+
     <!-- الأسطول البحري -->
-    <a class="game-card" href="fleet/">
+    <a class="game-card" href="fleet/" data-k="war" data-n="فرق">
       <div class="game-art art-fleet" aria-hidden="true">
         <svg viewBox="0 0 160 90">
           <g class="grid">
@@ -567,93 +649,21 @@
       </div>
     </a>
 
-    <!-- إنسان حيوان جماد -->
-    <a class="game-card" href="huroof/">
-      <div class="game-art art-huroof" aria-hidden="true">
+    <!-- مسرح جريمة -->
+    <a class="game-card" href="crime/" data-k="clue" data-n="فرق">
+      <div class="game-art art-crime" aria-hidden="true">
         <svg viewBox="0 0 160 90">
-          <g class="sheet"><rect x="22" y="12" width="116" height="68" rx="6"/>
-          <path class="rl" d="M22 34h116M22 50h116M22 66h116"/><path class="cl" d="M112 22v58M86 22v58M60 22v58"/><path class="mg" d="M124 12v68"/>
-          <path class="ink" d="M106 30c-4-4-8 2-12-1s-4-3-6 0M80 30c-4-4-8 2-12-1s-4-3-6 0M54 46c-4-4-8 2-12-1s-4-3-6 0"/></g>
-          <g class="pen"><path class="pb" d="M40 70l46-27 5 9-46 27z"/><path class="pt" d="M40 70l5 9-9 1z"/><path class="pe" d="M86 43l5-3 5 9-5 3z"/></g>
-          <circle class="lc" cx="132" cy="22" r="14"/><text class="lt" x="132" y="28" text-anchor="middle">ح</text>
+          <path class="body" d="M44 40a7 7 0 1 1 0 .1M51 45l34 6M55 43l13-14 15-5M57 49l-3 16 11 11M84 49l22-6 20 7M84 53l19 12 17 11"/>
+          <circle class="blood" cx="36" cy="52" r="5"/><circle class="blood" cx="45" cy="60" r="2"/>
+          <g class="mk"><path d="M22 76l4-11h5l4 11z"/><path d="M118 40l4-11h5l4 11z"/></g>
+          <g class="tape"><path d="M-10 18L170 6v13L-10 31z"/><path class="ink" d="M5 29.5l6-12M25 28l6-12M45 26.7l6-12M65 25.3l6-12M85 24l6-12M105 22.7l6-12M125 21.3l6-12M145 20l6-12"/></g>
         </svg>
       </div>
       <div class="game-body">
-        <h2>إنسان حيوان جماد</h2>
-        <p>حرف واحد وخانات تعبّونها من جوالاتكم: إنسان، حيوان، جماد، بلاد… أول من يسلّم يوقف الكل، والذكاء الاصطناعي يصحّح، والمقدّم يعتمد أو تلعبون بدونه.</p>
-        <div class="tags"><span>جوال لكل مشارك</span><span>تصحيح بالذكاء الاصطناعي</span><span>بمقدّم أو بدونه</span></div>
-        <span class="play">افتح غرفة</span>
-      </div>
-    </a>
-
-    <!-- سِجَال -->
-    <a class="game-card" href="segal/">
-      <div class="game-art art-fazaa" aria-hidden="true">
-        <svg viewBox="0 0 160 90"><g transform="translate(80 45)"><path class="lg-rays" d="M0 0L57.3 -7.0L57.3 7.0ZM0 0L50.5 28.0L42.2 39.4ZM0 0L24.4 52.3L11.0 56.7ZM0 0L-11.0 56.7L-24.4 52.3ZM0 0L-42.2 39.4L-50.5 28.0ZM0 0L-57.3 7.0L-57.3 -7.0ZM0 0L-50.5 -28.0L-42.2 -39.4ZM0 0L-24.4 -52.3L-11.0 -56.7ZM0 0L11.0 -56.7L24.4 -52.3ZM0 0L42.2 -39.4L50.5 -28.0Z"/></g><g class="lg-badge"><circle class="lg-drop" cx="80" cy="47.9" r="35.9"/><circle class="lg-band" cx="80" cy="45" r="35.9"/><circle class="lg-plate" cx="80" cy="45" r="29.6"/><g class="lg-bulbs"><circle style="--i:0" cx="80.0" cy="12.0" r="1.9"/><circle style="--i:1" cx="94.3" cy="15.3" r="1.9"/><circle style="--i:2" cx="105.8" cy="24.4" r="1.9"/><circle style="--i:3" cx="112.2" cy="37.7" r="1.9"/><circle style="--i:4" cx="112.2" cy="52.3" r="1.9"/><circle style="--i:5" cx="105.8" cy="65.6" r="1.9"/><circle style="--i:6" cx="94.3" cy="74.7" r="1.9"/><circle style="--i:7" cx="80.0" cy="78.0" r="1.9"/><circle style="--i:8" cx="65.7" cy="74.7" r="1.9"/><circle style="--i:9" cx="54.2" cy="65.6" r="1.9"/><circle style="--i:10" cx="47.8" cy="52.3" r="1.9"/><circle style="--i:11" cx="47.8" cy="37.7" r="1.9"/><circle style="--i:12" cx="54.2" cy="24.4" r="1.9"/><circle style="--i:13" cx="65.7" cy="15.3" r="1.9"/></g><g transform="translate(80 45) scale(0.359)"><g class="lg-arrows"><path class="lg-arr a" d="M-48.4 -3.4L-48.4 -8.2L-47.8 -13.1L-46.7 -17.9L-45.1 -22.5L-43.0 -27.1L-40.4 -31.4L-37.4 -35.4L-33.9 -39.2L-30.1 -42.6L-26.0 -45.6L-21.5 -48.2L-16.7 -50.4L-11.8 -52.1L-6.6 -53.3L-1.4 -54.0L4.0 -54.2L9.3 -53.8L14.6 -52.9L19.9 -51.5L24.9 -49.5L29.8 -47.1L34.5 -44.1L43.1 -55.2L50.2 -20.4L14.8 -18.9L23.4 -29.9L20.5 -32.3L17.3 -34.4L14.0 -36.2L10.4 -37.7L6.7 -38.8L2.9 -39.6L-1.0 -40.0L-5.0 -40.0L-8.9 -39.6L-12.9 -38.8L-16.8 -37.6L-20.5 -36.1L-24.2 -34.2L-27.6 -31.9L-30.9 -29.2L-33.8 -26.3L-36.6 -23.0L-39.0 -19.5L-41.1 -15.7L-42.8 -11.7L-44.2 -7.5L-45.4 -3.2Z"/><path class="lg-arr b" transform="rotate(180)" d="M-48.4 -3.4L-48.4 -8.2L-47.8 -13.1L-46.7 -17.9L-45.1 -22.5L-43.0 -27.1L-40.4 -31.4L-37.4 -35.4L-33.9 -39.2L-30.1 -42.6L-26.0 -45.6L-21.5 -48.2L-16.7 -50.4L-11.8 -52.1L-6.6 -53.3L-1.4 -54.0L4.0 -54.2L9.3 -53.8L14.6 -52.9L19.9 -51.5L24.9 -49.5L29.8 -47.1L34.5 -44.1L43.1 -55.2L50.2 -20.4L14.8 -18.9L23.4 -29.9L20.5 -32.3L17.3 -34.4L14.0 -36.2L10.4 -37.7L6.7 -38.8L2.9 -39.6L-1.0 -40.0L-5.0 -40.0L-8.9 -39.6L-12.9 -38.8L-16.8 -37.6L-20.5 -36.1L-24.2 -34.2L-27.6 -31.9L-30.9 -29.2L-33.8 -26.3L-36.6 -23.0L-39.0 -19.5L-41.1 -15.7L-42.8 -11.7L-44.2 -7.5L-45.4 -3.2Z"/></g><g class="lg-spark"><circle class="glow" r="17"/><path d="M0-19L5-5 19 0 5 5 0 19-5 5-19 0-5-5Z"/></g></g></g></svg>
-      </div>
-      <div class="game-body">
-        <h2>سِجَال</h2>
-        <p>ساحة فقرات سريعة للفرق: كم السعر، سرعة البديهة، عين الصقر، تحدي الرسم، ثبّت الدبوس، الألغام وغيرها. كل واحد بجواله، وفي الفقرات الجماعية القائد يرسل.</p>
-        <div class="tags"><span>جوال لكل مشارك</span><span>١٣ فقرة</span><span>قائد لكل فريق</span></div>
-        <span class="play">افتح الساحة</span>
-      </div>
-    </a>
-
-    <!-- حَبْكَة -->
-    <a class="game-card" href="habka/">
-      <div class="game-art art-habka" aria-hidden="true">
-        <svg viewBox="0 0 160 90">
-          <path class="t2" d="M10 66c26-20 38 16 60-6s-6-40 8-44 28 18 4 38 32 26 66 2"/>
-          <path class="t1" d="M6 54c28 16 44-22 66-6s2 32 18 26 4-36-14-28-6 32 26 22 28-26 38-38"/>
-          <circle class="kn" cx="80" cy="54" r="6"/>
-          <g class="nd"><path d="M122 36 150 8l4 4-28 28-7 3z"/></g>
-        </svg>
-      </div>
-      <div class="game-body">
-        <h2>حَبْكَة</h2>
-        <p>احبك إجابة مضللة تخدع بها أصحابك، ثم صِد الصحيحة من بين التمويهات. نقطتان لمن صادها، ونقطة عن كل من خدعته.</p>
-        <div class="tags"><span>كل لاعب بجواله</span><span>خداع ومعلومات</span><span>لاعبان فأكثر</span></div>
-        <span class="play">يلا نلعب</span>
-      </div>
-    </a>
-
-    <!-- خبصة -->
-    <a class="game-card" href="khabsa/">
-      <div class="game-art art-khabsa" aria-hidden="true">
-        <svg viewBox="0 0 160 90">
-          <path class="st" d="M0 0h160v15H0zM0 30h160v15H0zM0 60h160v15H0z"/>
-          <path class="bk" d="M-4 62C30 48 52 74 84 64S132 44 164 56V79C132 67 116 78 84 87S30 71-4 85Z"/><path class="rv" d="M-4 66C30 52 52 78 84 68S132 48 164 60V75C132 63 116 74 84 83S30 67-4 81Z"/><path class="wv" d="M8 70l9-1M44 75l10 2M100 73l9-3M136 62l10 1"/>
-          <g class="fl"><circle class="hl" cx="27" cy="42" r="8"/><path class="pl" d="M27 42V9"/><path class="fg" d="M27 9L48 16 27 24Z"/></g>
-          <g class="bx"><path class="fp" d="M94 14L86 4 82 9 88 20ZM94 50L84 58 80 52 89 43Z"/><path class="bd" d="M92 14H140V50H92Z"/><path class="tp" d="M112 14H121V50H112Z"/><path class="mo" d="M92 18H98V46H92Z"/><path class="ey" d="M107 28v5M127 28v5M112 38q5 5 10 0"/></g>
-          <circle class="ba" cx="66" cy="42" r="6.500"/>
-        </svg>
-      </div>
-      <div class="game-body">
-        <h2>خبصة</h2>
-        <p>١٧ لعبة سريعة من القولف إلى السباق، ومعها «حبشة»: الغميضة في مزرعة كبيرة، و«ثلج مويه». كل واحد بجواله، وتقدر تلعبها لحالك.</p>
-        <div class="tags"><span>١٧ لعبة</span><span>ثلاثية الأبعاد</span><span>من ٢ إلى ١٠ لاعبين</span></div>
-        <span class="play">يلا نلعب</span>
-      </div>
-    </a>
-
-    <!-- لَمّة: أربع ألعاب بغرفة واحدة، والقائمة داخلها -->
-    <a class="game-card" href="lamma/">
-      <div class="game-art art-four" aria-hidden="true">
-        <div class="art-lamma"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice">
-          <path class="wl" d="M0 90V74h10l5-7 5 7h16l5-7 5 7h68l5-7 5 7h16l5-7 5 7h10v16z"/>
-          <path class="fr" d="M48 90V18h5l4-8 4 8h9l4-8 4 8h9l4-8 4 8h9l4-8 4 8h5v72z"/><path class="rm" d="M60 90V42q0-20 20-20t20 20v48z"/>
-          <g class="lf"><path class="wd" d="M60 90V42q0-20 20-20t20 20v48z"/><path class="y" d="M62 44l3-4 3 4z"/><circle class="c" cx="65" cy="47" r="1.6"/><path class="r" d="M68 44l3-4 3 4z"/><circle class="y" cx="71" cy="47" r="1.6"/><path class="y" d="M74 44l3-4 3 4z"/><circle class="c" cx="77" cy="47" r="1.6"/><path class="r" d="M80 44l3-4 3 4z"/><circle class="y" cx="83" cy="47" r="1.6"/><path class="y" d="M86 44l3-4 3 4z"/><circle class="c" cx="89" cy="47" r="1.6"/><path class="r" d="M92 44l3-4 3 4z"/><circle class="y" cx="95" cy="47" r="1.6"/><path class="y" d="M62 60l3-4 3 4z"/><circle class="c" cx="65" cy="63" r="1.6"/><path class="g" d="M68 60l3-4 3 4z"/><circle class="y" cx="71" cy="63" r="1.6"/><path class="y" d="M74 60l3-4 3 4z"/><circle class="c" cx="77" cy="63" r="1.6"/><path class="g" d="M80 60l3-4 3 4z"/><circle class="y" cx="83" cy="63" r="1.6"/><path class="y" d="M86 60l3-4 3 4z"/><circle class="c" cx="89" cy="63" r="1.6"/><path class="g" d="M92 60l3-4 3 4z"/><circle class="y" cx="95" cy="63" r="1.6"/><path class="g" d="M62 76l3-4 3 4z"/><circle class="c" cx="65" cy="79" r="1.6"/><path class="r" d="M68 76l3-4 3 4z"/><circle class="g" cx="71" cy="79" r="1.6"/><path class="g" d="M74 76l3-4 3 4z"/><circle class="c" cx="77" cy="79" r="1.6"/><path class="r" d="M80 76l3-4 3 4z"/><circle class="g" cx="83" cy="79" r="1.6"/><path class="g" d="M86 76l3-4 3 4z"/><circle class="c" cx="89" cy="79" r="1.6"/><path class="r" d="M92 76l3-4 3 4z"/><circle class="g" cx="95" cy="79" r="1.6"/><circle class="rg" cx="64" cy="53" r="2.6"/></g>
-          <g class="fi"><path class="f1" d="M136 52c7 8 11 13 9 20-1 6-5 8-9 8s-8-2-9-8c-1-5 4-7 5-12 2 2 2 5 2 6 3-4 3-8 2-14z"/><path class="f2" d="M136 66c3 4 4 6 3 9-1 2-2 3-3 3s-3-1-3-3c0-3 2-4 3-9z"/></g><path class="lg" d="M125 81l22 5M147 81l-22 5"/>
-        </svg></div>
-        <div class="art-hirba"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice"><circle cx="140" cy="16" r="24" fill="#F7C948"/><path d="M-4 90V72q30-16 60-6t54-8 56 8v24z" fill="#5BB87C"/><path d="M0 70q50-7 82-2t82-3v8q-46 5-84 2T0 77z" fill="#8A5A33"/><g class="cm"><path class="k" d="M100 46q26-3 28 17t-18 22-15-13 9-10 7 7" fill="none" stroke-width="8" stroke-linecap="round"/><path class="k2" d="M34 46q-1-30 27-32 12-11 25-2 28 3 31 32 1 16-18 18H54q-18-2-20-16z"/><path d="M62 16q8-3 14 0 2 21 0 45H64q3-22-2-45z" fill="#fff" opacity=".28"/><path class="k2" d="M15 41q-1-16 17-20 16-7 20-2 6 15 3 35-10 10-26 8-13-1-14-21z"/><circle cx="36" cy="32" r="7" fill="#FFFDF4"/><circle cx="34" cy="32" r="3.2" fill="#0E2E22"/><path d="M18 43q11 6 24 1" fill="none" stroke="#0E2E22" stroke-width="2.6" stroke-linecap="round"/><path class="k" d="M54 58l-4 13M92 58l5 12" fill="none" stroke-width="8" stroke-linecap="round"/></g></svg></div>
-        <div class="art-shakh"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice"><path d="M30 0h30L88 90H2zM100 0h30l28 90H72z" fill="#FFF0C4" opacity=".7"/><path d="M80 2L52 16M80 2l28 14" stroke="#5C5560" stroke-width="1.6"/><g class="fr"><path d="M36 14h88v62H36z" fill="#D9A441"/><path d="M36 14h88l-8 8H44v46l-8 8z" fill="#F1CF7E"/><path d="M43 21h74v48H43z" fill="#fff"/><g fill="none" stroke-width="3.6" stroke-linecap="round"><path class="s1" d="M54 56c6-24 26-26 32-6s-20 18-16 4 24-20 36-6" stroke="#1FA3AE"/><path class="s2" d="M56 34c14 10 10 22 24 14s6-20 24-16" stroke="#F08A2C"/></g></g><g class="st"><path d="M96 58h40v18H96z" fill="#fff" fill-opacity=".86" stroke="#C4231C" stroke-width="2.6" rx="4" transform="rotate(-9 116 67)"/><text x="116" y="72" transform="rotate(-9 116 67)" text-anchor="middle" font-size="12" font-weight="700" fill="#C4231C" font-family="inherit">مزيّفة</text></g></svg></div>
-        <div class="art-kamml"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice"><g class="pp"><path d="M46 34h68v54H46z" fill="#fff" stroke="#16130F" stroke-width="2.6"/><path d="M51 39h27v20H51z" fill="#FFD400" stroke="#16130F" stroke-width="2"/><path d="M82 39h27v20H82z" fill="#9EDCF5" stroke="#16130F" stroke-width="2"/><path d="M51 63h27v20H51z" fill="#F7B5D3" stroke="#16130F" stroke-width="2"/><path d="M82 63h27v20H82z" fill="none" stroke="#16130F" stroke-width="2" stroke-dasharray="4 3"/><circle cx="64" cy="49" r="5.5" fill="#fff" stroke="#16130F" stroke-width="1.8"/><path d="M55 77q5-11 10-5t10-4" stroke="#16130F" stroke-width="2.2" fill="none"/><text x="95.5" y="79" text-anchor="middle" font-size="16" font-weight="7" fill="#D60B6B" font-family="inherit">؟</text></g><path d="M30 10h100v26H30z" fill="#D60B6B" stroke="#16130F" stroke-width="3"/><path d="M36 32h88v7H36z" fill="#16130F"/><circle cx="46" cy="21" r="7.5" fill="#FFD400" stroke="#16130F" stroke-width="2.4"/><circle cx="114" cy="21" r="7.5" fill="#18A7E0" stroke="#16130F" stroke-width="2.4"/><path d="M61 16h38M61 22h38M61 28h24" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></div>
-      </div>
-      <div class="game-body">
-        <h2>لَمّة</h2>
-        <p>أربع ألعاب برمز واحد: برا السالفة، الحرباء، شخبطة، وكمّلها.</p>
-        <div class="tags"><span>كل لاعب بجواله</span><span>كشف ورسم وتخمين</span><span>من ٣ إلى ١٢ لاعبًا</span></div>
-        <span class="play">يلا نلعب</span>
+        <h2>مسرح جريمة</h2>
+        <p>مَن القاتل؟ ومَن المقتول؟ وبأي أداة ووين ومتى؟ أدلة تستبعد الاحتمالات، وأسئلة تجيب لكم أوراق خصومكم.</p>
+        <div class="tags"><span>فرق</span><span>تحقيق واستنتاج</span><span>جوال لكل فريق</span></div>
+        <span class="play">العب الآن</span>
       </div>
     </a>
 

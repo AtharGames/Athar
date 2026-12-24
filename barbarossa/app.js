@@ -391,7 +391,7 @@
       settings: G.qset, team: { name: t.name, color: t.color }, cancel: true,
       rightText: `${signed(REWARD)} للخزينة… افتحوا السوق`,
       wrongText: G.strict ? 'ما فيه نقود، ولا هجوم هالدور' : 'ما فيه نقود… بس سلاحكم معكم',
-      sounds: { right: () => S.chirp(0, 3200), wrong: () => S.sigh(), tick: () => S.tongue(0, 0.15), open: () => S.whoosh(true) },
+      sounds: { right: () => S.right(), wrong: () => S.wrong(), tick: () => S.tongue(0, 0.15), open: () => S.whoosh(true) },
       onDone(r) {
         if (r === 'cancel') return;
         snap(); openMarket(r === 'right');

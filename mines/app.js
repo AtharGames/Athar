@@ -456,7 +456,7 @@
     Q.ask({
       settings: G.qset, team: { name: t.name, color: t.color }, cancel: true,
       rightText: 'احفروا! اختاروا مربعكم', wrongText: 'الدور ينتقل للفريق اللي بعدكم',
-      sounds: { right: () => S.chirp(0, 3200), wrong: () => S.sigh(), tick: () => S.tongue(0, 0.15), open: () => S.whoosh(true) },
+      sounds: { right: () => S.right(), wrong: () => S.wrong(), tick: () => S.tongue(0, 0.15), open: () => S.whoosh(true) },
       onDone(r) {
         if (r === 'right') { snap(); G.phase = 'pick'; save(); renderGame(); }
         else if (r === 'wrong' || r === 'timeout') { snap(); nextTurn(); }
