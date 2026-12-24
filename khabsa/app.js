@@ -45,7 +45,8 @@
   }
   const ask = (t, sub, yes, no, fn) => sheet(`<h2>${t}</h2><p>${sub}</p><button class="btn red" data-yes>${yes}</button><button class="btn" data-no>${no}</button>`, (s, close) => { $('[data-yes]', s).onclick = () => { close(); fn(); }; });
   function paint(theme, html, anim = true) {
-    wipe(); document.body.dataset.t = theme; document.body.classList.toggle('bigw', !!(theme === 'play' && A && A.s && A.s.ph === 'play' && Core.game(A.s).world)); app.innerHTML = html; app.className = '';
+    wipe(); document.body.dataset.t = theme; { const on = !!(theme === 'play' && A && A.s && A.s.ph === 'play'), w = on && !!Core.game(A.s).world; document.body.classList.toggle('bigw', w); document.body.classList.toggle('full', on && !w && !A.tv); if (theme === 'play') W3.shot = null; }
+    { const o = $('#world .shot'), on = A && A.s && /^(show|board)$/.test(A.s.ph) && W3.shot; if (o) o.remove(); if (on) { on.className = 'shot'; $('#world').append(on); } document.body.classList.toggle('shotbg', !!on); } app.innerHTML = html; app.className = '';
     document.body.classList.toggle('lock', !!(A && A.s && A.s.ph !== 'lobby') || theme === 'play' || theme === 'end'); // من الشرح إلى النهاية
     unzoom();
     if (anim) { void app.offsetWidth; app.className = 'in'; }
@@ -332,7 +333,8 @@
       k.onclick = () => { wait(); A.net.set(`${A.k}/p/${A.me}/rd`, Core.tag(A.s)); };
     },
     play() { const c = ctx(), g = Core.game(A.s); paint('play', `${bar()}${clock()}<div class="game">${g.ui.html(c)}</div>${dots()}`); A.c = c; Snd.play('slide'); g.ui.play(c, app); },
-    show() { const c = ctx(), g = Core.game(A.s); paint('show', bar() + g.ui.show(c)); Snd.play(c.me && A.s.res.ok[c.me] ? 'stamp' : 'page'); if (g.ui.shown) g.ui.shown(c, app); },
+    show() { const c = ctx(), g = Core.game(A.s); paint('show', bar() + g.ui.show(c)); { // بطل الجولة على صندوقه فوق القائمة، إن بقي في الشاشة مكان
+        const r = A.s.res, o = r.ord.split(',').filter((i) => A.p[i]), mx = Math.max(...o.map((i) => r.gain[i] || 0)), w = o.filter((i) => r.ok[i] && r.gain[i] === mx).slice(0, 2), h = $('h1'); if (w.length && h && r.done) h.insertAdjacentHTML('afterend', `<div class="win" aria-hidden="true"><i class="ry"></i>${w.map((i) => `<div class="wn"><div class="wc">${Cast.svg(A.p[i].av, 'happy')}</div><b>+${mx}</b></div>`).join('')}</div>`); } Snd.play(c.me && A.s.res.ok[c.me] ? 'stamp' : 'page'); if (g.ui.shown) g.ui.shown(c, app); },
     board() {
       const sc = A.s.sc, gain = A.s.res.gain, old = {}; A.was = sc; Object.keys(sc).forEach((i) => { old[i] = sc[i] - (gain[i] || 0); });
       paint('home', `${bar()}<h1>الترتيب</h1><div class="rank" id="rk" style="--n:${order(old).length}">${rows(old, gain)}</div>`);

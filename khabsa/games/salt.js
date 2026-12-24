@@ -74,7 +74,7 @@ body.tv .sa-n{font-size:24px}@keyframes sa{0%{transform:translateX(-50%) scale(1
      تعرض ما يعطى لها فقط */
   function view(host, K, o) {
     host.innerHTML = `${CSS}<div class="field"><div class="layer"></div><div class="sa-top" role="status"><span>استعدوا</span><u></u></div><div class="sa-n" hidden></div><div class="pops"></div></div>`;
-    const F = host.querySelector('.field'), { T, C } = K, E = Land(K), P = E.P, still = K.still, n = o.ids.length, N = o.N, Q = Core.room(n), SC = .98 * Q, S = K.stage(F.querySelector('.layer'), { ground: false, theme: { sky: '#C99459', bounce: '#f0c890', sun: '#ffe9c2' }, fov: 34, reach: 13 }), top = F.querySelector('.sa-top'), pops = F.querySelector('.pops'), add = (x) => { S.add(x); return x; };
+    const F = host.querySelector('.field'), { T, C } = K, E = Land(K), P = E.P, still = K.still, n = o.ids.length, N = o.N, Q = Core.room(n), SC = .98 * Q, S = K.stage(F.querySelector('.layer'), { ground: false, dome: false, theme: { sky: '#C99459', bounce: '#f0c890', sun: '#ffe9c2' }, fov: 34, reach: 13 }), top = F.querySelector('.sa-top'), pops = F.querySelector('.pops'), add = (x) => { S.add(x); return x; };
     S.scene.fog.near = 60; S.scene.fog.far = 120;
     /* المجلس: أرض بسجاد سدو، وجدران طين بزخرفة جص وفتحات مثلثة وباب نجدي ووجار */
     const rug = K.canvasTex(1024, 1024, (x, w) => {

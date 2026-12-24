@@ -53,7 +53,7 @@ window.Finale = (() => {
 
     /* المشهد */
     function scene(K) {
-      const { T, C, at, box, cyl, ball, cone } = K; S = K.stage(gl, { theme: { sky: '#1B3345', ground: '#5FAE4A', bounce: '#a8d68a', sun: '#fff3d6' }, fov: 38, reach: 13 }); const hemi = S.scene.children.find((x) => x.isHemisphereLight), tan = Math.tan(19 * Math.PI / 180), add = (m) => S.add(m), night = new T.Color('#1B3345'), day = new T.Color('#8AD3F0'), sky = new T.Color(), put = (g, m, x, y, z) => { g.add(at(m, x, y, z)); return m; };
+      const { T, C, at, box, cyl, ball, cone } = K; S = K.stage(gl, { dome: false, theme: { sky: '#1B3345', ground: '#5FAE4A', bounce: '#a8d68a', sun: '#fff3d6' }, fov: 38, reach: 13 }); const hemi = S.scene.children.find((x) => x.isHemisphereLight), tan = Math.tan(19 * Math.PI / 180), add = (m) => S.add(m), night = new T.Color('#1B3345'), day = new T.Color('#8AD3F0'), sky = new T.Color(), put = (g, m, x, y, z) => { g.add(at(m, x, y, z)); return m; };
       // الساحة: دائرة ونهر وأشجار وكراتين وأعلام
       const deco = new T.Group(), rv = new T.Mesh(new T.PlaneGeometry(90, 5), K.flat(C.riv || '#4DB2E3')); rv.rotation.x = -Math.PI / 2; at(rv, 0, .03, -11); deco.add(rv); [-8.3, -13.7].forEach((z) => { const b = new T.Mesh(new T.PlaneGeometry(90, .4), K.flat(C.ink)); b.rotation.x = -Math.PI / 2; deco.add(at(b, 0, .025, z)); });
       [[9.4, '#D9A566', .02], [8.7, '#EBC791', .04]].forEach(([r, c, y]) => { const m = new T.Mesh(new T.CircleGeometry(r, 48), K.mat(c)); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; deco.add(at(m, 0, y, 0)); });

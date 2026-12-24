@@ -26,7 +26,7 @@
   /* ---------- الساحة ----------
      arena(host, K, M, { tents: [[زاوية, لون]…], fov }) → A فيها المشهد والمؤثرات. تُستعمل في اللعب والشرح وصورة الواجهة */
   function arena(host, K, M, o = {}) {
-    const { T, C } = K, E = Land(K), night = M.at.night, H = kitOf(K), FX = K.FX, S = K.stage(host, { fov: o.fov || 46, reach: 15, ground: false, theme: night ? { sky: '#1A2547', bounce: '#4A3B52', sun: '#AFC4FF' } : { sky: '#F3C892', bounce: '#E3A468', sun: '#FFE0B0' } }), add = (x) => { S.add(x); return x; }, R0 = W.R0;
+    const { T, C } = K, E = Land(K), night = M.at.night, H = kitOf(K), FX = K.FX, S = K.stage(host, { fov: o.fov || 46, reach: 15, dome: false, dust: false, ground: false, theme: night ? { sky: '#1A2547', bounce: '#4A3B52', sun: '#AFC4FF' } : { sky: '#F3C892', bounce: '#E3A468', sun: '#FFE0B0' } }), add = (x) => { S.add(x); return x; }, R0 = W.R0;
     const hemi = S.scene.children.find((x) => x.isHemisphereLight); hemi.color.set(night ? '#7F93D8' : '#DCE6FF'); hemi.intensity = night ? .95 : 1.45; S.sun.intensity = night ? 1.15 : 2.75; const sd = night ? [9, 16, -7] : [-15, 15, 9]; S.scene.fog.near = night ? 34 : 44; S.scene.fog.far = night ? 100 : 120; S.cam.far = 260;
     FX.rim.value.set(night ? '#9FB6FF' : '#FFE3B0'); FX.rk.value = night ? .55 : .5; FX.gr.value = 1; FX.fc.value.set('#FF8F35'); FX.fire.value.fill(0);
     const u = { t: { value: 0 }, R: { value: R0 }, k: { value: 0 } };

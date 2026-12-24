@@ -116,7 +116,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
   function view(host, K, o) {
     host.innerHTML = `${CSS}<div class="field bn"><div class="layer"></div><div class="bn-left" hidden></div><div class="pops"></div></div>`;
     const { T, C } = K, E = Land(K), F = host.querySelector('.field'), pops = F.querySelector('.pops'), leftE = F.querySelector('.bn-left'), still = K.still;
-    const S = K.stage(F.querySelector('.layer'), { theme: Object.assign({}, E.themes.redsea, { ground: '#2FA8C6', sky: '#8FDDEB', bounce: '#dff0dc' }), groundY: -.06, fov: 34, reach: 15 }), grad = K.mat('#fff').gradientMap, add = (x) => { S.add(x); return x; };
+    const S = K.stage(F.querySelector('.layer'), { theme: Object.assign({}, E.themes.redsea, { ground: '#2FA8C6', b: '#38B2CE', kind: 'sea', sky: '#8FDDEB', bounce: '#dff0dc' }), groundY: -.06, fov: 34, reach: 15 }), grad = K.mat('#fff').gradientMap, add = (x) => { S.add(x); return x; };
     S.scene.fog.near = 52; S.scene.fog.far = 100;
     // الجزيرة والماء الضحل في خامة واحدة: حلقات أفتح كلما قربنا من الرمل
     const W = 46, PX = 2048, U = PX / W, X = (v) => (v + W / 2) * U, Y = (v) => (v + 28) * U; // تغطي z من −28 إلى 18
