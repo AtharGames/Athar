@@ -3,7 +3,7 @@ import asyncio,sys,os,json,time
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 OUT='/tmp/train'; os.makedirs(OUT,exist_ok=True)
-URL='http://127.0.0.1:8124/khabsa/index.html?only=train'
+URL='http://127.0.0.1:8124/khabsa/index.html?lite=1&only=train'
 # طيار آلي باللمس الحقيقي: يركض لأقرب أخضر فيه مكان، وإن كان زائدًا دفع. stop: من أي موجة يقف على السكة
 PILOT='''(stop)=>{ if(window.__p)clearInterval(window.__p); let down=false,tp=0; const T=Core.list.train.T, ev=(f,t,x,y)=>f.dispatchEvent(new PointerEvent(t,{pointerId:7,isPrimary:true,clientX:x,clientY:y,bubbles:true}));
  window.__p=setInterval(()=>{ const U=Core.list.train.ui,B=U.me,G=U.G,f=document.querySelector('.field'); if(!B||!U.cur||B.out||!f){down=false;return;} const me=localStorage.getItem('khabsa-id'),t=B.t,w=G.W.find(q=>t>=q.t0+300&&t<q.T),r=f.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height*.7; let dx=0,dz=0;

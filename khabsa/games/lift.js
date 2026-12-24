@@ -29,6 +29,8 @@
     L.box.length = Math.min(L.box.length, COUNT[n]); L.box.forEach((b, i) => { b.x = r2(b.x); b.z = r2(b.z); b.a = (r() - .5) * .9; b.i = i; }); L.box.push({ x: 0, z: 0, a: .4, i: COUNT[n], gold: 1 });
     return L;
   }
+  // L.tm فريق كل لاعب في وضع الفرق: موقف خويي لا يُسرق منه، وأقدر أنزّل فيه
+  const ally = (L, a, b) => a === b || !!(L.tm && L.tm[a] === L.tm[b]);
   const out = (b, o) => (o.x - b.x) * b.ox + (o.z - b.z) * b.oz, side = (b, o) => (o.x - b.x) * b.oz - (o.z - b.z) * b.ox;
   const inBay = (b, o, m = 0) => out(b, o) > -ZONE - m && Math.abs(side(b, o)) < PADW / 2 + m * .5;
   const start = (L, id) => { const b = L.bay[id]; return { x: b.x - b.ox * .5, z: b.z - b.oz * .5, a: Math.atan2(-b.ox, -b.oz) }; };
@@ -40,8 +42,8 @@
     for (let i = 0; W && W[i]; i++) {
       const v = W[i], q = v.q | 0, k = v.b | 0, b = st.box[k], t = +v.t || 0; st.n = i + 1; if (st.sealed) continue; if (q === 9) { st.sealed = i + 1; continue; }
       if (!b || st.carry[v.id] === undefined || t > END || b.e !== (v.e | 0)) continue;
-      if (q === 0) { if (st.carry[v.id] >= 0 || b.s === 'c' || t < b.t || (b.s === 'b' && b.by === v.id)) continue; const from = b.s === 'b' ? b.by : null; if (from) { st.bay[from] = st.bay[from].filter((x) => x !== k); st.reach[from] = t; st.lost[from] = t; st.stole[v.id]++; } b.s = 'c'; b.by = v.id; st.carry[v.id] = k; st.ev.push({ i, q, id: v.id, from, b: k, t }); }
-      else if (q === 1) { if (st.carry[v.id] !== k) continue; st.carry[v.id] = -1; b.s = 'b'; b.by = v.id; st.bay[v.id].push(k); st.reach[v.id] = t; st.got[v.id]++; st.ev.push({ i, q, id: v.id, b: k, t }); }
+      if (q === 0) { if (st.carry[v.id] >= 0 || b.s === 'c' || t < b.t || (b.s === 'b' && ally(L, b.by, v.id))) continue; const from = b.s === 'b' ? b.by : null; if (from) { st.bay[from] = st.bay[from].filter((x) => x !== k); st.reach[from] = t; st.lost[from] = t; st.stole[v.id]++; } b.s = 'c'; b.by = v.id; st.carry[v.id] = k; st.ev.push({ i, q, id: v.id, from, b: k, t }); }
+      else if (q === 1) { if (st.carry[v.id] !== k) continue; const h = st.bay[v.to] ? v.to : v.id; st.carry[v.id] = -1; b.s = 'b'; b.by = h; st.bay[h].push(k); st.reach[h] = t; st.got[v.id]++; st.ev.push({ i, q, id: v.id, b: k, t }); }
       else if (q === 2 || q === 3) { if (st.carry[v.to] !== k) continue; st.carry[v.to] = -1; b.s = 'g'; b.by = null; b.x = cl(+v.x || 0, -HX, HX); b.z = cl(+v.y || 0, -L.HZ, L.HZ); b.t = t + 350; st.ev.push({ i, q, id: v.id, to: v.to, b: k, t }); }
       else continue; b.e++;
     }
@@ -60,7 +62,7 @@
       const e = 1 - Math.exp(-dt * (t < B.stun ? 3 : l > .12 ? GRIP : 5)); B.vx += (tx - B.vx) * e; B.vz += (tz - B.vz) * e;
       near.forEach((o) => { let x = B.x - o.x, z = B.z - o.z, d = Math.hypot(x, z); if (d >= RAD) return; if (d < .02) { x = .02; d = .02; } const nx = x / d, nz = z / d, p = (RAD - d) * Math.min(1, dt * 12); B.x += nx * p; B.z += nz * p; const v = (o.vx || 0) * nx + (o.vz || 0) * nz, mine = -(B.vx * nx + B.vz * nz); if (t < (B.bp[o.id] || 0)) return;
         if (v > 2.6) { B.bp[o.id] = t + 700; const s = Math.min(9, v * 1.25), hard = v > HARD && v > mine + .8 && t > B.im; B.vx += nx * s; B.vz += nz * s; if (hard) { B.stun = t + 550; B.im = t + 1700; B.knock = { by: o.id, t, nx, nz }; } if (cb) cb(o, hard, v); }
-        else if (mine > 2.6) { B.bp[o.id] = t + 500; B.vx += nx * mine * 1.1; B.vz += nz * mine * 1.1; if (cb) cb(o, false, 0); } });
+        else if (!o.m && mine > 2.6) { B.bp[o.id] = t + 500; B.vx += nx * mine * 1.1; B.vz += nz * mine * 1.1; if (cb) cb(o, false, 0); } });
       B.x += B.vx * dt; B.z += B.vz * dt; if (Math.abs(B.x) > HX) { B.x = cl(B.x, -HX, HX); B.vx *= -.2; } if (Math.abs(B.z) > L.HZ) { B.z = cl(B.z, -L.HZ, L.HZ); B.vz *= -.2; }
     }
   }
@@ -69,13 +71,13 @@
     if (t < GO || t > END) return null; const k = st.carry[id], me = { x: B.x, z: B.z };
     if (k >= 0) {
       const e = st.box[k].e; if (B.knock) { const q = B.knock; let x = B.x + q.nx * .4 + Math.sin(B.a) * 1.3, z = B.z + q.nz * .4 + Math.cos(B.a) * 1.3; for (const i in L.bay) { const b = L.bay[i], o = { x, z }, d = out(b, o) + ZONE + 1.1; if (d > 0 && Math.abs(side(b, o)) < PADW / 2 + .5) { x -= b.ox * d; z -= b.oz * d; } } return { q: 2, id: q.by, to: id, b: k, e, t, x: r2(cl(x, -HX + .3, HX - .3)), y: r2(cl(z, -L.HZ + .3, L.HZ - .3)) }; }
-      return inBay(L.bay[id], me) ? { q: 1, id, to: id, b: k, e, t } : null;
+      const h = Object.keys(L.bay).find((i) => ally(L, i, id) && inBay(L.bay[i], me)); return h ? { q: 1, id, to: h, b: k, e, t } : null;
     }
     B.knock = null; if (t < B.stun + 250) return null;
     const fx = B.x + Math.sin(B.a) * FORK, fz = B.z + Math.cos(B.a) * FORK; let best = null, bd = PICK;
     st.box.forEach((b, i) => { if (b.s !== 'g' || t < b.t) return; const d = Math.min(Math.hypot(b.x - fx, b.z - fz), Math.hypot(b.x - B.x, b.z - B.z)); if (d < bd) { bd = d; best = i; } });
     if (best !== null) return { q: 0, id, to: id, b: best, e: st.box[best].e, t };
-    for (const i in L.bay) { const l = st.bay[i]; if (i === id || !l || !l.length || t < st.lost[i] + 1300 || !inBay(L.bay[i], me, .1)) continue; const g = l.includes(L.gold) ? L.gold : l[l.length - 1]; return { q: 0, id, to: i, b: g, e: st.box[g].e, t }; }
+    for (const i in L.bay) { const l = st.bay[i]; if (ally(L, i, id) || !l || !l.length || t < st.lost[i] + 1300 || !inBay(L.bay[i], me, .1)) continue; const g = l.includes(L.gold) ? L.gold : l[l.length - 1]; return { q: 0, id, to: i, b: g, e: st.box[g].e, t }; }
     return null;
   }
 
@@ -84,13 +86,13 @@
     const R = m.rnd || Math.random; if (m.sk === undefined) { m.sk = .8 + R() * .15; m.go = 0; m.zz = t + 3500 + R() * 5000; }
     if (t < (m.nap || 0)) return { x: 0, y: 0 }; if (t > m.zz) { m.zz = t + 4000 + R() * 6000; m.nap = t + 250 + R() * 600; return { x: 0, y: 0 }; }
     const k = st.carry[id], go = (x, z) => { const w = Math.sin(t / 420 + m.sk * 40) * .22, dx = x - B.x, dz = z - B.z, l = Math.hypot(dx, dz) || 1; let ux = dx / l, uz = dz / l; for (const i in pos) { const o = pos[i]; if (i === id || (m.at === i && k < 0)) continue; const ox = B.x - o.x, oz = B.z - o.z, d = Math.hypot(ox, oz); if (d < 2.8 && d > .1 && -(ox * ux + oz * uz) > 0) { const s = (ox * uz - oz * ux) > 0 ? 1 : -1, f = (2.8 - d) * .5; ux += uz * s * f; uz -= ux * s * f; } } const q = Math.hypot(ux, uz) || 1; ux /= q; uz /= q; return { x: ux * Math.cos(w) - uz * Math.sin(w), y: ux * Math.sin(w) + uz * Math.cos(w), k: m.sk }; };
-    if (k >= 0) { m.re = 0; const b = L.bay[id]; if (m.had !== k) { m.had = k; m.nap = t + 80 + R() * 260; } return go(b.x, b.z); } m.had = -1;
+    if (k >= 0) { m.re = 0; const b = L.bay[Object.keys(L.bay).filter((i) => ally(L, i, id)).sort((x, y) => Math.hypot(L.bay[x].x - B.x, L.bay[x].z - B.z) - Math.hypot(L.bay[y].x - B.x, L.bay[y].z - B.z))[0]]; if (m.had !== k) { m.had = k; m.nap = t + 80 + R() * 260; } return go(b.x, b.z); } m.had = -1;
     const valid = m.tg >= 0 ? st.box[m.tg].s === 'g' && t >= st.box[m.tg].t - 400 : m.bay ? st.bay[m.bay].length > 0 : m.at ? st.carry[m.at] >= 0 : false;
     if (!valid || t > (m.re || 0)) {
       if (!valid && !m.pause) { m.pause = 1; m.nap = t + 120 + R() * 330; return { x: 0, y: 0 }; } m.pause = 0; m.re = t + 1600 + R() * 1500; m.tg = -1; m.bay = m.at = null; let bs = 99; const mx = Math.max(...Object.keys(L.bay).map((i) => score(L, st, i)));
       st.box.forEach((b, i) => { if (b.s !== 'g' || t < b.t - 700) return; const d = Math.hypot(b.x - B.x, b.z - B.z) * (.7 + R() * .6) - (i === L.gold ? 5 : 0); if (d < bs) { bs = d; m.tg = i; } });
-      for (const i in L.bay) { if (i === id || !st.bay[i].length) continue; const b = L.bay[i], d = Math.hypot(b.x - B.x, b.z - B.z) * (.7 + R() * .6) + 2.5 - (score(L, st, i) === mx ? 2.2 : 0) - (st.bay[i].includes(L.gold) ? 2.5 : 0); if (d < bs) { bs = d; m.tg = -1; m.bay = i; } }
-      for (const i in pos) { if (i === id || !(st.carry[i] >= 0) || R() > .35) continue; const d = Math.hypot(pos[i].x - B.x, pos[i].z - B.z) + 1; if (d < bs && d < 5) { bs = d; m.tg = -1; m.bay = null; m.at = i; m.re = t + 1300; } }
+      for (const i in L.bay) { if (ally(L, i, id) || !st.bay[i].length) continue; const b = L.bay[i], d = Math.hypot(b.x - B.x, b.z - B.z) * (.7 + R() * .6) + 2.5 - (score(L, st, i) === mx ? 2.2 : 0) - (st.bay[i].includes(L.gold) ? 2.5 : 0); if (d < bs) { bs = d; m.tg = -1; m.bay = i; } }
+      for (const i in pos) { if (ally(L, i, id) || !(st.carry[i] >= 0) || R() > .35) continue; const d = Math.hypot(pos[i].x - B.x, pos[i].z - B.z) + 1; if (d < bs && d < 5) { bs = d; m.tg = -1; m.bay = null; m.at = i; m.re = t + 1300; } }
     }
     if (m.tg >= 0) return go(st.box[m.tg].x, st.box[m.tg].z); if (m.bay) return go(L.bay[m.bay].x, L.bay[m.bay].z); if (m.at && pos[m.at]) return go(pos[m.at].x, pos[m.at].z); return { x: 0, y: 0 };
   }
@@ -123,11 +125,11 @@
       for (let i = 0; i < 60; i++) { x.fillStyle = i % 3 ? 'rgba(120,130,135,.35)' : 'rgba(255,255,255,.4)'; x.beginPath(); x.ellipse(X((r() - .5) * 20), Y(ZQ + r() * D), U * (.05 + r() * .12), U * .05, r() * 3, 0, 7); x.fill(); }
       x.strokeStyle = 'rgba(80,88,92,.28)'; x.lineWidth = U * .12; [[-3, 2, 2.6, .4], [2.6, -3.4, 3.2, 2.2], [1, 4.6, 2.2, 3.6]].forEach(([p, q, k, s]) => [0, .5].forEach((m) => { x.beginPath(); x.arc(X(p), Y(q), (k + m) * U, s, s + 1.3); x.stroke(); }));
       x.fillStyle = '#F2C230'; x.fillRect(0, 0, w, U * .5); x.fillStyle = C.ink; for (let i = -20; i < 20; i++) { x.beginPath(); x.moveTo(X(i), 0); x.lineTo(X(i + .5), 0); x.lineTo(X(i + .1), U * .5); x.lineTo(X(i - .4), U * .5); x.fill(); } });
-    const floor = new T.Mesh(new T.PlaneGeometry(W, D), new T.MeshToonMaterial({ map: tex, gradientMap: grad })); floor.rotation.x = -Math.PI / 2; floor.position.z = ZQ + D / 2; floor.receiveShadow = true; add(floor);
-    const wave = K.canvasTex(256, 256, (x) => { x.fillStyle = '#2C8FB8'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#37A0C8'; x.fillRect(0, 50, 256, 66); x.fillRect(0, 176, 256, 44); x.lineCap = 'round'; x.lineWidth = 7; [[20, 34, 50, '#DDF4FC'], [140, 80, 70, '#BFE9F6'], [50, 140, 44, '#DDF4FC'], [180, 160, 46, '#BFE9F6'], [90, 214, 60, '#DDF4FC']].forEach(([a, b, l, c]) => { x.strokeStyle = c; x.beginPath(); x.moveTo(a, b); x.lineTo(a + l, b); x.stroke(); }); }); wave.wrapS = wave.wrapT = T.RepeatWrapping; wave.repeat.set(10, 5);
-    const sea = new T.Mesh(new T.PlaneGeometry(80, 40), new T.MeshToonMaterial({ map: wave, gradientMap: grad })); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -.9, ZQ - 20); sea.receiveShadow = true; add(sea);
+    const floor = new T.Mesh(new T.PlaneGeometry(W, D), new T.MeshToonMaterial({ map: tex, gradientMap: grad })); floor.rotation.x = -Math.PI / 2; floor.position.z = ZQ + D / 2; floor.receiveShadow = true; add(floor); { const g = new T.Mesh(new T.PlaneGeometry(200, 120), K.groundM(E.themes.port)); g.rotation.x = -Math.PI / 2; g.position.set(0, -.03, ZQ + 60); g.receiveShadow = true; add(g); }
+    const wave = K.canvasTex(256, 256, (x) => { x.fillStyle = '#2C8FB8'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#37A0C8'; x.fillRect(0, 50, 256, 66); x.fillRect(0, 176, 256, 44); x.lineCap = 'round'; x.lineWidth = 7; [[20, 34, 50, '#DDF4FC'], [140, 80, 70, '#BFE9F6'], [50, 140, 44, '#DDF4FC'], [180, 160, 46, '#BFE9F6'], [90, 214, 60, '#DDF4FC']].forEach(([a, b, l, c]) => { x.strokeStyle = c; x.beginPath(); x.moveTo(a, b); x.lineTo(a + l, b); x.stroke(); }); }); wave.wrapS = wave.wrapT = T.RepeatWrapping; wave.repeat.set(25, 7.5);
+    const sea = new T.Mesh(new T.PlaneGeometry(200, 60), K.wet(new T.MeshToonMaterial({ map: wave, gradientMap: grad }))); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -.9, ZQ - 30); sea.receiveShadow = true; add(sea);
     const fix = new T.Group(), put = (x, a, y, z, ry) => { fix.add(K.at(x, a, y, z, ry)); return x; }, BOX = ['#B8503F', '#3E7FA6', '#C99A3A', '#4B8A78', '#8A6BA8'];
-    put(K.box(80, 1.6, .3, '#8A9398'), 0, -.82, ZQ - .12); for (let i = -4; i <= 4; i++) { put(K.cyl(.3, .22, .5, '#5F676B', 12, .06), i * 2.6 + .4, .25, ZQ + .75); put(K.cyl(.36, .36, .14, '#5F676B', 12, .06), i * 2.6 + .4, .52, ZQ + .75); }
+    put(K.box(200, 1.6, .3, '#8A9398'), 0, -.82, ZQ - .12); for (let i = -4; i <= 4; i++) { put(K.cyl(.3, .22, .5, '#5F676B', 12, .06), i * 2.6 + .4, .25, ZQ + .75); put(K.cyl(.36, .36, .14, '#5F676B', 12, .06), i * 2.6 + .4, .52, ZQ + .75); }
     // المواقف بلون صاحبها
     const col = {}; Object.keys(L.bay).forEach((id) => { const b = L.bay[id], c = col[id] = Cast.COL[+o.av[id][1]], d = PADD + ZONE - .35, m = (PADD - ZONE + .35) / 2, ax = Math.abs(b.ox) > .5; put(K.box(ax ? d : PADW, .07, ax ? PADW : d, c, .1), b.x + b.ox * m, .04, b.z + b.oz * m); put(K.box(ax ? .13 : PADW - .3, .02, ax ? PADW - .3 : .13, C.cream, 0), b.x + b.ox * .62, .1, b.z + b.oz * .62); [-1, 1].forEach((s) => put(K.box(ax ? 1.2 : .16, .02, ax ? .16 : 1.2, C.cream, 0), b.x - b.ox * .45 + (ax ? 0 : s * 1.3), .1, b.z - b.oz * .45 + (ax ? s * 1.3 : 0))); });
     // حاويات تملأ الفراغ بين المواقف
@@ -194,7 +196,7 @@
   function engine(c) {
     const ids = Core.actOf(c.s), L = layout(c.s.seed + c.s.k + 'lift', ids), mine = plays(c), Tr = Live.track(170), now = () => c.now() - c.s.t0, act = (i) => (c.a && c.a[i]) || {}, isOn = (i) => !!(c.p[i] && c.p[i].on), isBot = (i) => !!(c.p[i] && c.p[i].b);
     const open = (i) => { const m = act(i).m; return truck(m ? { x: m.x, z: m.y, a: m.a } : start(L, i), Math.max(0, now())); };
-    const sims = {}, seen = {}, fly = {}, off = {}; let B = mine ? open(c.me) : null, sent = B && [B.x, B.z, B.a], last = 0, live = true, pad = null, told = !!(mine && act(c.me).f), lw = 0, st = replay(L, ids, null), wait = -1, waitAt = 0, bump = null;
+    const sims = {}, seen = {}, fly = {}, off = {}; let B = mine ? open(c.me) : null, sent = B && [B.x, B.z, B.a], last = 0, live = true, pad = null, told = !!(mine && act(c.me).f), lw = 0, st = replay(L, ids, null), wait = -1, waitAt = 0, bump = null; L.tm = Core.vs(c.s) ? Object.fromEntries(ids.map((i) => [i, Core.side(c.s, i)])) : null;
     const calc = () => { if (c.w !== lw) { lw = c.w; st = replay(L, ids, c.w); } return st; };
     const where = (i) => { if (i === c.me && B) return B; if (sims[i] && c.boss()) return sims[i].B; const m = Tr.at(i); return m ? { x: m.x, z: m.y, a: m.a || 0 } : start(L, i); };
     /* كتابة في السجل: أول كاتب للرقم يفوز. من خسر الرقم يعيد الحساب من السجل الجديد في اللفة التالية */
@@ -214,9 +216,9 @@
     function tick(t) {
       const n = performance.now(), dt = Math.min(.5, (n - last) / 1000); last = n; if (!live) return; calc();
       const A = ids.filter((i) => c.p[i]).map((i) => { const w = where(i), s = seen[i] || (seen[i] = { id: i, x: w.x, z: w.z, vx: 0, vz: 0 }); if (i === c.me || (sims[i] && c.boss())) { s.vx = w.vx; s.vz = w.vz; } else if (dt > 0) { s.vx += ((w.x - s.x) / dt - s.vx) * .5; s.vz += ((w.z - s.z) / dt - s.vz) * .5; } s.x = w.x; s.z = w.z; s.a = w.a; return s; }), stop = t > END;
-      if (B) { drive(B, L, t, stop || !pad ? { x: 0, y: 0 } : pad, A.filter((a) => a.id !== c.me && isOn(a.id)), st.carry[c.me] >= 0, (o, hard) => bump && bump(c.me, o.id, hard));
+      if (B) { drive(B, L, t, stop || !pad ? { x: 0, y: 0 } : pad, Core.kin(c.s, c.me, A.filter((a) => a.id !== c.me && isOn(a.id))), st.carry[c.me] >= 0, (o, hard) => bump && bump(c.me, o.id, hard));
         if (t > 0 && Math.hypot(B.x - sent[0], B.z - sent[1]) + Math.abs(wrap(B.a - sent[2])) * .4 > .06 && c.live(c.me, { x: r2(B.x), y: r2(B.z), a: r2(B.a) })) sent = [B.x, B.z, B.a]; }
-      if (c.boss()) Object.keys(sims).forEach((i) => { const q = sims[i], b = q.B; if (n - q.seen > 1500) return; drive(b, L, t, stop ? { x: 0, y: 0 } : q.inp, A.filter((a) => a.id !== i && isOn(a.id)), st.carry[i] >= 0, (o, hard) => bump && o.id !== c.me && bump(i, o.id, hard)); if (n - (q.at || 0) > 160 && Math.hypot(b.x - q.sx, b.z - q.sz) > .08 && c.live(i, { x: r2(b.x), y: r2(b.z), a: r2(b.a) })) { q.at = n; q.sx = b.x; q.sz = b.z; } });
+      if (c.boss()) Object.keys(sims).forEach((i) => { const q = sims[i], b = q.B; if (n - q.seen > 1500) return; drive(b, L, t, stop ? { x: 0, y: 0 } : q.inp, Core.kin(c.s, i, A.filter((a) => a.id !== i && isOn(a.id))), st.carry[i] >= 0, (o, hard) => bump && o.id !== c.me && bump(i, o.id, hard)); if (n - (q.at || 0) > 160 && Math.hypot(b.x - q.sx, b.z - q.sz) > .08 && c.live(i, { x: r2(b.x), y: r2(b.z), a: r2(b.a) })) { q.at = n; q.sx = b.x; q.sz = b.z; } });
       judge(t); if (mine && !told && calc().sealed) finish();
     }
     const finish = () => { if (told || !mine) return; told = true; c.submit('f', result(L, calc(), c.me)); };
@@ -293,8 +295,9 @@
     return V;
   }
 
-  Core.reg({
+  Core.reg({ lead: true,
     id: 'lift', name: 'سائق الرافعة', time: TIME, ui: UI, demo, rank, STEPS,
+    vs: { tip: 'اسرق من مواقف الخصم بس، ونزّل كرتونتك في أي موقف لفريقك', unit: 'كرتونة', score: (s, a) => Core.sum(s, (i) => (a && a[i] && a[i].f ? a[i].f.n : eng && eng.L.bay[i] ? score(eng.L, eng.st, i) : 0)) },
     done: (x) => !!(x && x.f), badge: (x, i) => (x && x.f ? x.f.n : eng && eng.L.bay[i] ? score(eng.L, eng.st, i) : ''),
     RULES: ['سق رافعتك نحو كرتونة وتشيلها لحالها، وودّها لموقفك اللي بلونك', 'تقدر تسرق من موقف غيرك: ادخله وتطلع معك كرتونة', 'اصدم اللي شايل كرتونة بقوة وتطيح منه', 'بنص الوقت تنزل كرتونة ذهبية بثنتين. الأول أكثرهم كراتين، وعند التساوي من وصل عدده قبل'],
     T: { layout, replay, want, drive, think, truck, start, score, result, rank, inBay, END, GOLD, HX }

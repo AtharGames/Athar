@@ -90,8 +90,5 @@ window.World = (() => {
     for (let y = -400; y < 900; y += 90) s += `<path d="M-300 ${y}h1000v45H-300z" fill="#86D160"/>`;
     const r = Core.rng('back'); for (let i = 0; i < 40; i++) { const x = 10 + r() * 380, y = 20 + r() * 640; s += r() < .6 ? tuft(x, y) : flower(x, y, ['#FFF6E3', '#F7C94B', '#F49AB1'][i % 3]); }
     return s + river({ w: rv.w, p: [[-300, 640]].concat(rv.p, [[700, 700]]) }) + tree([14, 640, 26]) + tree([392, 664, 30]) + tree([20, 830, 24]) + stone([350, 836, 15]) + '</svg>'; };
-  // مشهد الرئيسية: الكرة تدخل كرتونة وتقفز من أختها عبر النهر
-  const hero = (ch) => `<svg class="scene" viewBox="0 0 360 230" aria-hidden="true">${river({ w: 58, p: Golf.curve({ p: [[-30, 128], [70, 112], [180, 130], [290, 112], [400, 126]] }) })}
-    ${mouth(84, 176, 1, '#E8593F', 0)}${mouth(268, 52, 3, '#E8593F', 0)}${tree([26, 62, 20])}${tree([334, 186, 18])}${stone([222, 196, 12])}${cup([64, 46])}${flag([64, 46])}<g class="hb"><circle r="10" fill="#fff" ${ol()}/><circle cx="-3" cy="-1" r="1.900" fill="${INK}"/><circle cx="4" cy="-1" r="1.900" fill="${INK}"/><path d="M-3 4q3 2.500 6 0" fill="none" ${ol(1.800)}/></g></svg>`;
-  return { course, floor, mini, back, hero, box, mouth, tree, river, stone, flag, cup, grass, INK };
+  return { course, floor, mini, back, box, mouth, tree, river, stone, flag, cup, grass, INK };
 })();

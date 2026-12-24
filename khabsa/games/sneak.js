@@ -130,7 +130,7 @@ body.tv .snk #fld{width:min(calc(100dvh - 46px),760px);height:calc(100dvh - 46px
     const pave = K.canvasTex(512, 512, (x) => { x.fillStyle = '#E9DABB'; x.fillRect(0, 0, 512, 512); const r = Core.rng('pave'); for (let j = 0; j < 8; j++) for (let i = -1; i < 5; i++) { x.fillStyle = ['#EFE3C8', '#E3D2AE', '#EADCBE', '#E6D6B6'][r() * 4 | 0]; x.fillRect(i * 128 + (j % 2) * 64 + 3, j * 64 + 3, 122, 58); } }); pave.wrapS = pave.wrapT = T.RepeatWrapping; pave.repeat.set(5, 5);
     const fl = new T.Mesh(new T.PlaneGeometry(42, 40), new T.MeshToonMaterial({ map: pave, gradientMap: K.mat('#fff').gradientMap })); fl.rotation.x = -Math.PI / 2; fl.position.set(0, .015, 5); fl.receiveShadow = true; S.add(fl);
     // البحر في آخر الحارة وسنبوك
-    const sea = new T.Mesh(new T.PlaneGeometry(200, 90), K.flat('#3FB3D6')); sea.rotation.x = -Math.PI / 2; sea.position.set(0, .03, HZ - 54); S.add(sea); for (let i = 0; i < 9; i++) put(box(3 + i % 3 * 1.6, .03, .22, '#BFE9FA', 0), (i * 7.3 % 40) - 20, .05, HZ - 12 - i * 3.2); put(box(60, .5, .7, '#CDBB95'), 0, .1, HZ - 9.2);
+    const sea = new T.Mesh(new T.PlaneGeometry(200, 90), K.wet(new T.MeshBasicMaterial({ color: '#3FB3D6' }))); sea.rotation.x = -Math.PI / 2; sea.position.set(0, .03, HZ - 54); S.add(sea); for (let i = 0; i < 9; i++) put(box(3 + i % 3 * 1.6, .03, .22, '#BFE9FA', 0), (i * 7.3 % 40) - 20, .05, HZ - 12 - i * 3.2); put(box(60, .5, .7, '#CDBB95'), 0, .1, HZ - 9.2);
     const boat = K.bake(E.sambuk(1.75)); boat.position.set(-7.4, -.1, HZ - 15); boat.rotation.y = .25; S.add(boat); const boat2 = K.bake(E.sambuk(1.2)); boat2.position.set(8.6, -.1, HZ - 22); boat2.rotation.y = Math.PI - .2; S.add(boat2);
     // البيوت
     const house = catHouse(K, E); house.position.set(0, 0, HZ); S.add(house);
@@ -273,7 +273,9 @@ body.tv .snk #fld{width:min(calc(100dvh - 46px),760px);height:calc(100dvh - 46px
     return api;
   }
 
-  Core.reg({ id: 'sneak', name: 'لا يشوفك', time: TIME, STEPS, plan, step, eater, rank, demo, ui: UI, START, GRACE, LOCK, BACK, seen,
+  // الفرق: لقمات الفريق كلها بالمئة، وكل انكشاف ينقص 5، ومن خلّص بدري يزيد فريقه
+  const VS = { tip: 'نجمع لقمات الفريق، وكل ما شافك القط نقصت من فريقك 5', unit: 'لقمة', score: (s, a) => Core.sum(s, (i) => { const x = (a && a[i]) || {}, f = x.f, m = x.m; return Math.max(0, (f ? f.n : m ? Math.min(999, m.p) : 0) / 10 - 5 * ((f ? f.d : m && m.c) || 0) + (f && f.o ? 25 * (1 - f.t / TIME) : 0)); }) };
+  Core.reg({ id: 'sneak', lead: true, vs: VS, name: 'لا يشوفك', time: TIME, STEPS, plan, step, eater, rank, demo, ui: UI, START, GRACE, LOCK, BACK, seen,
     RULES: ['اضغط مطوّلًا وكُل صحنك، وكل ما طوّلت أسرعت اللقمة', 'إذا صرّ الروشن فالقط بيطلّ، ارفع إصبعك وتجمّد. وأحيانًا يخدعك', 'إذا شافك وأنت تاكل تتجمّد ثانيتين ويزيد صحنك، ثم اضغط من جديد', 'أول من يخلّص صحنه يفوز، وإن خلص الوقت فالأكثر أكلًا'],
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f ? (x.f.o ? '100' : Math.floor(x.f.n / 10)) : x && x.m ? Math.floor(x.m.p / 10) : '') });
 })();

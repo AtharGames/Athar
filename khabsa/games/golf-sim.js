@@ -245,7 +245,10 @@
     let guard = 0; for (;;) { const r = W[E.i]; if (r && (E.k >= r.k || r.k <= T)) { const far = T - r.k > 240; apply(E, r); E.far = far; if (cb && !far) cb(r.id, r.z ? 'skip' : 'hit', Math.hypot(r.a, r.b)); continue; } if (E.k >= T || ++guard > 9000) break; stepAll(E); if (cb) E.ev.forEach((e) => { if (!E.far || e[1] === 'in') cb(e[0], e[1], e[2], e[3], E.far); }); }
     if (E.k >= T - 1) E.far = false;
   }
-  const turns = (s) => Core.shuffle(Core.actOf(s), Core.rng(s.seed + 'turn' + s.gm + '-' + s.r)); // ترتيب الأدوار
+  // ترتيب الأدوار. في وضع الفرق: ضربة لفريق وضربة للثاني
+  const turns = (s) => { const l = Core.shuffle(Core.actOf(s), Core.rng(s.seed + 'turn' + s.gm + '-' + s.r)); if (!Core.vs(s)) return l; const t0 = Core.side(s, l[0]), A = l.filter((i) => Core.side(s, i) === t0), B = l.filter((i) => Core.side(s, i) !== t0), o = []; for (let k = 0; k < Math.max(A.length, B.length); k++) { if (A[k]) o.push(A[k]); if (B[k]) o.push(B[k]); } return o; };
+  // الفرق: كل كرة دخلت بنقاط، وكل ما قلّت الضربات زادت. والقرب من الحفرة يكسر التعادل
+  const VS = { tip: 'الدور يتناوب بين الفريقين. قرّب كرة خويك، وأبعد كرة خصمك', unit: 'نقطة', show: (v) => v.map((x) => Math.floor(x / 10)), score: (s, a) => { const M = maxFor(Core.actOf(s).length); return Core.sum(s, (i) => { const f = a && a[i] && a[i].f; return !f ? 0 : f.o ? Math.max(1, M + 2 - f.n) * 10 : Math.max(0, 4 - f.d / 60); }); } };
   // من عليه الدور؟ null إذا انتهت الحفرة. on(id) هل هو متصل
   function whose(E, ord, on) { const i = ord.indexOf(E.last), n = ord.length; for (let j = 1; j <= n; j++) { const id = ord[(i + j + n) % n]; if (!E.balls[id].in && E.n[id] < E.max && on(id)) return id; } return null; }
   const final = (E, id) => { const b = E.balls[id]; return { o: b.in ? 1 : 0, n: E.n[id], t: Math.min(99999, Math.round(E.k / HZ * 100)), d: b.off ? 999 : near(E.L, b) }; };
@@ -263,7 +266,7 @@
     ord.forEach((id, i) => { place[id] = i && cmp(ord[i - 1], id) === 0 ? place[ord[i - 1]] : i; });
     return { ord, place, ok: Object.fromEntries(act.map((id) => [id, v[id].o])), n: Object.fromEntries(act.map((id) => [id, v[id].n])) };
   }
-  return { id: 'golf', name: 'قولف خبصة', time: (n) => Math.min(880000, INTRO + 6000 + n * (maxFor(n) + 1) * (TURN + 7000)), W, H, R, RAIL, HOLE, HZ, MAXV, INTRO, TURN, TB, DIR, COL, HOLES, PLAIN, DEMO, grow, maxFor, build, curve, moverAt, fanOn, ball, vis, quiet, hit, step, near, shot, run, think, pick, course, rank, field, engine, stepAll, calm, place, record, apply, advance, turns, whose, final, done: (x) => !!(x && x.f) };
+  return { id: 'golf', vs: VS, name: 'قولف خبصة', time: (n) => Math.min(880000, INTRO + 6000 + n * (maxFor(n) + 1) * (TURN + 7000)), W, H, R, RAIL, HOLE, HZ, MAXV, INTRO, TURN, TB, DIR, COL, HOLES, PLAIN, DEMO, grow, maxFor, build, curve, moverAt, fanOn, ball, vis, quiet, hit, step, near, shot, run, think, pick, course, rank, field, engine, stepAll, calm, place, record, apply, advance, turns, whose, final, done: (x) => !!(x && x.f) };
 });
 
 if (typeof window !== 'undefined' && window.Golf) Core.reg(Golf);

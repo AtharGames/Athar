@@ -3,7 +3,7 @@ python3 tests/sort.py [unit] [solo] [room] [tv]   والصور في /tmp/shots/s
 import asyncio,sys,os,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-SOLO='http://127.0.0.1:8124/khabsa/index.html?only=sort'; OUT='/tmp/shots'; os.makedirs(OUT,exist_ok=True)
+SOLO='http://127.0.0.1:8124/khabsa/index.html?lite=1&only=sort'; OUT='/tmp/shots'; os.makedirs(OUT,exist_ok=True)
 # لاعب داخل المتصفح يضغط الأزرار الفعلية: err نسبة الغلط، و_bad عدد غلطات متتالية مطلوبة
 AUTO='''(err)=>{window._err=err;window._bad=window._bad||0;if(window._a)return;window._a=setInterval(()=>{const G=Core.list.sort,u=G.ui.cur;if(!u||!u.B||u.B.out||window._stop)return;const t=u.now(),x=u.P.I[u.B.i];if(!x||t<u.B.u||G.prog(x,t)<.6)return;let d=x.d;if(window._bad>0){window._bad--;d=(d+1)%2;}else if(Math.random()<window._err)d=(d+1)%2;const b=document.querySelector(`.srt>.srp [data-d="${d}"]`);if(b)b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,isPrimary:true}))},40)}'''
 CUR='(()=>{const u=Core.list.sort.ui.cur;return u&&u.B?{t:u.now(),i:u.B.i,s:u.B.s,w:u.B.w,u:u.B.u,q:u.B.q,out:u.B.out,x:u.P.I[u.B.i]||null}:null})()'

@@ -22,6 +22,8 @@
 | `hen.mp3` | من ESC-50 (CC0) | [hen and rooster](http://www.freesound.org/people/signorvaso/sounds/171281/) by signorvaso |
 | `cloth.mp3` | `cloth-rustle` | [heavy cloth rustle.wav](https://freesound.org/people/jacobzeier/sounds/163164) by jacobzeier |
 
+أصوات «ساحة الوغى» (`swing` هواء السيف، `clash` سيف بترس، `block` سهم بترس، `hit` إصابة، `arrow` انطلاق السهم، `stuck` السهم يغرز، `wind` العاصفة) مولّدة حسابيًا بـ`make.py` في هذا المجلد: ضجيج مرشّح وترددات معدن، بلا تسجيل ولا آلة.
+
 الصفير في «حبشة» يُولَّد داخل المتصفح (`Snd.whistle` في snd.js): صفير فم، بلا آلة ولا لحن.
 
 جمل المذيع في `voice/` مولّدة بـElevenLabs من حساب صاحب الموقع بصوت «راوي الغزوات» (نموذج eleven_v4): والآن منصة التتويج، المركز الثالث، المركز الثاني، والفائز بالمركز الأول هو، ألف مبروك للبطل، وصيغتا الجمع عند التعادل.

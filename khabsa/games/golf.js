@@ -100,7 +100,7 @@
     }
     const api = {
       hit(dx, dy, pow) { if (turn !== o.me) return false; const b = E.balls[o.me], i = o.W().length, r = G.record(E, o.me, G.shot(b, dx, dy, pow, Math.max(E.k, o.tick()))); turn = null; mineAt = i; Snd.play('tap1', .5 + pow * .5, .9 + pow * .3); Snd.play('thud', pow * .35, 1.7); buzz(12); o.shoot(i, r); return true; },
-      ghost(v) { aim = v; }, say: pop, E, L, field: F, get turn() { return turn; }, get aiming() { return !!aim; },
+      ghost(v) { aim = v; }, pos: (a, b) => D.pos(a, b), say: pop, E, L, field: F, get turn() { return turn; }, get aiming() { return !!aim; },
       stop() { live = false; cancelAnimationFrame(raf); D.stop(); if (cur === api) cur = null; }
     };
     raf = requestAnimationFrame(frame); return api;
@@ -162,13 +162,14 @@
     const L = G.build(G.DEMO, 'd'), st = (i) => { if (!root.querySelector('#dt')) return; root.querySelector('#dt').textContent = G.STEPS[i]; root.querySelectorAll('.steps span').forEach((x, j) => x.classList.toggle('on', j <= i)); };
     L.tee = [180, 398]; const t0 = performance.now(), W = [{ id: 'x', k: 0, a: 0, b: 0, z: 1, h: 0, x0: 180, y0: 398, x1: 180, y1: 116 }], tk = () => Math.floor((performance.now() - t0) * G.HZ / 1000);
     if (cur) cur.stop();
-    const V = cur = view(root.querySelector('#fld'), L, { ids: ['d', 'x'], me: 'd', tick: tk, W: () => W, info: (id) => (id === 'd' ? { col: Cast.COL[+av[1]], name: '', av } : { col: Cast.COL[(+av2[1] === +av[1] ? +av2[1] + 3 : +av2[1]) % 8], name: '', av: av2 }), turn: () => (W.length < 2 ? 'd' : null), can: () => true, shoot: null });
-    const f = root.querySelector('.field'), hand = document.createElement('div'); hand.className = 'hand'; hand.innerHTML = '<svg viewBox="0 0 60 70"><path d="M22 34V11c0-7 11-7 11 0v19l17 5c5 2 7 6 6 11l-4 20H22L7 45c-3-6 4-10 8-6z" fill="#FFF6E3" stroke="#2B2118" stroke-width="4" stroke-linejoin="round"/></svg>'; f.append(hand);
-    const pull = (px, py) => { V.ghost({ dx: -px, dy: -py, pow: Math.hypot(px, py) / PULL, id: -1 }); hand.style.left = (180 + px) / 3.6 + '%'; hand.style.top = (402 + py * .3) / 4.8 + '%'; };
-    hand.style.left = '50%'; hand.style.top = '84%';
+    // المشهد المجسّم حين يجهز، والمسطّح لجوال لا يدعمه. ما فات من الشرح أثناء التحميل يُلحق
+    let V = null; const hand = document.createElement('div'); hand.className = 'hand'; hand.innerHTML = '<svg viewBox="0 0 60 70"><path d="M22 34V11c0-7 11-7 11 0v19l17 5c5 2 7 6 6 11l-4 20H22L7 45c-3-6 4-10 8-6z" fill="#FFF6E3" stroke="#2B2118" stroke-width="4" stroke-linejoin="round"/></svg>';
+    const open = (K) => { if (V || !root.isConnected || !root.querySelector('#dt')) return; const mk = (k) => view(root.querySelector('#fld'), L, { K: k, ids: ['d', 'x'], me: 'd', tick: tk, W: () => W, info: (id) => (id === 'd' ? { col: Cast.COL[+av[1]], name: '', av } : { col: Cast.COL[(+av2[1] === +av[1] ? +av2[1] + 3 : +av2[1]) % 8], name: '', av: av2 }), turn: () => (W.length < 2 ? 'd' : null), can: () => true, shoot: null });
+      try { V = cur = mk(K); } catch (e) { console.warn('[khabsa] 3d', e && e.message); V = cur = mk(null); } root.querySelector('.field').append(hand); };
+    const pull = (px, py) => { const [l, t] = V ? V.pos(180 + px, 402 + py * .3) : [50, 84]; if (V) V.ghost({ dx: -px, dy: -py, pow: Math.hypot(px, py) / PULL, id: -1 }); hand.style.left = l + '%'; hand.style.top = t + '%'; };
+    hand.style.left = '50%'; hand.style.top = '84%'; !LIGHT && W3.ok() ? W3.load().then(open, () => open(null)) : open(null);
     for (let i = 0; i <= 14; i++) wait(500 + i * 107, () => pull(0, 74 * i / 14));
-    wait(2700, () => { V.ghost(null); hand.classList.add('up'); W.push(G.record(V.E, 'd', G.shot(V.E.balls.d, 0, -1, .66, tk()))); Snd.play('tap1'); }); wait(3300, () => st(1)); wait(4700, () => st(2));
+    wait(2700, () => { if (!V) open(null); if (!V) return; V.ghost(null); hand.classList.add('up'); W.push(G.record(V.E, 'd', G.shot(V.E.balls.d, 0, -1, .66, tk()))); Snd.play('tap1'); }); wait(3300, () => st(1)); wait(4700, () => st(2));
     wait(6600, () => { hand.style.opacity = 0; });
-    return V;
   };
 })();

@@ -3,7 +3,7 @@ python3 tests/climb.py [unit] [solo] [room] [tv]   والصور في /tmp/climb-
 import asyncio,sys,os,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-SOLO='http://127.0.0.1:8124/khabsa/index.html?only=climb'
+SOLO='http://127.0.0.1:8124/khabsa/index.html?lite=1&only=climb'
 # لاعب آلي داخل المتصفح يضغط الأزرار الفعلية: r ضغطة في الثانية، e نسبة الخطأ
 AUTO='''([r,e])=>{const G=Core.list.climb;clearInterval(window._a);window._a=setInterval(()=>{const u=G.ui.cur;if(!u||!u.M)return;const t=u.time(),w=u.P.q[u.M.i],rv=u.P.rev.some(([a,b])=>t>=a&&t<b);let d=rv?(w+2)%4:w;if(Math.random()<e)d=(d+1)%4;const b=document.querySelector(`.climb>.cpad [data-d="${d}"]`);if(b)b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,isPrimary:true}))},1000/r)}'''
 CUR='(()=>{const u=Core.list.climb.ui.cur;return u&&u.M?{t:u.time(),c:u.M.c,i:u.M.i,h:u.h(),f:u.M.f,wet:u.M.wet}:null})()'

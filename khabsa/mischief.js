@@ -21,9 +21,9 @@ window.Mischief = (() => {
   function play(c, o) {
     const { K, S, F } = o, { T, C } = K, all = Core.actOf(c.s), idx = (i) => all.indexOf(i), act = (i) => (c.a && c.a[i]) || {}, R = o.r;
     const fly = {}, rest = {}, sat = {}, mind = {}, used = {}, got = {}; let L = [], now = 0, on = false, live = true, said = null, dots = -1;
-    const alive = () => L.filter((a) => !a.out && !a.off), isOut = (i) => { const f = act(i).f; return !!(f && !f.o); };
+    const alive = () => L.filter((a) => !a.out && !a.off), foes = (id) => alive().filter((a) => Core.foe(c.s, id, a.id)), few = Core.vs(c.s) ? 1 : 2, isOut = (i) => { const f = act(i).f; return !!(f && !f.o); };
     const shots = (i) => { const s = act(i).s || {}, r = []; for (let n = 0; s[S0 + n]; n++) r.push(s[S0 + n]); return r; };
-    const can = (i, a) => { const l = shots(i), z = l[l.length - 1]; return !(z && all[z.j] === a.id); }; // لا يُرمى اللاعب نفسه مرتين متتاليتين
+    const can = (i, a) => { const l = shots(i), z = l[l.length - 1]; return !(z && all[z.j] === a.id) || (few === 1 && foes(i).length < 2); }; // لا يُرمى اللاعب نفسه مرتين متتاليتين
 
     /* ---------- القطع: إسفنجة أو كرتونة، وظل يحذّر ---------- */
     const bag = [[], [], []], disc = (r0, r1, col, y, op) => { const m = new T.Mesh(r0 ? new T.RingGeometry(r0, r1, 30) : new T.CircleGeometry(r1, 30), new T.MeshBasicMaterial({ color: col, transparent: op < 1, opacity: op, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = y; m.renderOrder = 3 + y; return m; };
@@ -38,7 +38,7 @@ window.Mischief = (() => {
     }
     function land(p) { // وقعت: كل من أحركه وهو داخل الظل يُصاب
       p.hit = false; const l = Math.hypot(p.v.x - p.from[0], p.v.y - p.from[2]) || 1, ux = (p.v.x - p.from[0]) / l, uz = (p.v.y - p.from[2]) / l;
-      alive().forEach((a) => { if (Math.hypot(a.x - p.v.x, a.z - p.v.y) > R + .12) return; p.hit = true;
+      alive().forEach((a) => { if (Core.mate(c.s, p.id, a.id) || Math.hypot(a.x - p.v.x, a.z - p.v.y) > R + .12) return; p.hit = true;
         if (!(a.me || (c.boss() && c.p[a.id] && c.p[a.id].b)) || now - (rest[a.id] || -9e3) < REST) return; rest[a.id] = now;
         const s = act(a.id).s || {}; let n = got[a.id] || 0; while (s[H0 + n]) n++; got[a.id] = n + 1; if (n < 240) (a.me ? c.submit('s/' + (H0 + n), { t: Math.round(now), j: idx(p.id), i: p.n }) : c.put(a.id, 's/' + (H0 + n), { t: Math.round(now), j: idx(p.id), i: p.n }));
         o.push(a.id, ux, uz); if (a.me) { buzz([30, 20, 30]); S.shake(.22); o.pop(a.x, a.z, `${c.nm(p.id)} يشاغبك!`, 'mini red', 1300); } });
@@ -52,14 +52,14 @@ window.Mischief = (() => {
 
     /* ---------- أنا المشاغب: لمسة واحدة على لاعب ---------- */
     let mineAt = 0;
-    const tap = (e) => { if (!on || !live) return; if (e.preventDefault) e.preventDefault(); const l = alive(); if (l.length < 2 || wait(c.me) > 0 || performance.now() - mineAt < 600) return;
+    const tap = (e) => { if (!on || !live) return; if (e.preventDefault) e.preventDefault(); const l = foes(c.me); if (l.length < few || wait(c.me) > 0 || performance.now() - mineAt < 600) return;
       const b = F.getBoundingClientRect(), px = (e.clientX - b.left) / b.width * 100, py = (e.clientY - b.top) / b.height * 100, q = l.map((a) => { const [x, y] = S.toScreen(a.x, o.y + 1, a.z); return { a, d: Math.hypot((x - px) * b.width, (y - py) * b.height) }; }).sort((m, n) => m.d - n.d)[0];
       if (!can(c.me, q.a)) { o.pop(q.a.x, q.a.z, 'غيّر الهدف', 'mini', 900); Snd.play('tap1', .5, .7); return; } mineAt = performance.now(); throwAt(c.me, q.a); };
-    const key = (e) => { if (e.code !== 'Space' || e.repeat || !on || (e.target && /INPUT|BUTTON/.test(e.target.tagName))) return; e.preventDefault(); const l = alive().filter((a) => can(c.me, a)); if (l.length && wait(c.me) <= 0 && performance.now() - mineAt > 600) { mineAt = performance.now(); throwAt(c.me, pick(l)); } };
+    const key = (e) => { if (e.code !== 'Space' || e.repeat || !on || (e.target && /INPUT|BUTTON/.test(e.target.tagName))) return; e.preventDefault(); const l = foes(c.me).filter((a) => can(c.me, a)); if (l.length && wait(c.me) <= 0 && performance.now() - mineAt > 600) { mineAt = performance.now(); throwAt(c.me, pick(l)); } };
     F.addEventListener('pointerdown', tap); addEventListener('keydown', key);
     const rings = [];
     function me() {
-      const l = alive(), w = isOut(c.me) && l.length > 1 && now >= (sat[c.me] || 0) + SIT; if (w && !on) { on = true; const a = o.seat(c.me); o.pop(a ? a.x : 0, a ? a.z : 0, 'ارجع شاغب!', 'gold', 1700); Snd.play('stick', .8, 1.2); if (o.under) { o.under.hidden = false; o.under.className = 'under mis'; o.under.innerHTML = '<span></span><b role="img"><i></i><i></i><i></i></b>'; } }
+      const l = foes(c.me), w = isOut(c.me) && l.length >= few && now >= (sat[c.me] || 0) + SIT; if (w && !on) { on = true; const a = o.seat(c.me); o.pop(a ? a.x : 0, a ? a.z : 0, 'ارجع شاغب!', 'gold', 1700); Snd.play('stick', .8, 1.2); if (o.under) { o.under.hidden = false; o.under.className = 'under mis'; o.under.innerHTML = '<span></span><b role="img"><i></i><i></i><i></i></b>'; } }
       if (on && !w) { on = false; if (o.under) o.under.classList.add('off'); }
       const cd = on ? wait(c.me) : 1; rings.forEach((q) => { q.visible = false; });
       if (!on) return; if (cd <= 0) l.filter((a) => can(c.me, a)).forEach((a, i) => { const q = rings[i] || (rings[i] = S.add(K.group(disc(.92, 1.14, C.red, .1, 1), disc(.84, 1.22, C.ink, .09, 1)))); q.visible = true; q.position.set(a.x, o.y, a.z); q.scale.setScalar(K.still ? 1 : 1 + Math.sin(performance.now() / 130) * .1); });
@@ -69,7 +69,7 @@ window.Mischief = (() => {
     }
 
     /* ---------- الآلي المشاغب ---------- */
-    function bots() { if (!c.boss()) return; const l = alive(); if (l.length < 2) return; all.forEach((i) => { if (!c.p[i] || !c.p[i].b || !isOut(i)) return; const m = mind[i] || (mind[i] = { at: now + SIT + 400 + Math.random() * 2200 }); if (now < m.at || wait(i) > 0) return; m.at = now + CD + Math.random() * 2600; const q = l.filter((a) => can(i, a)); if (q.length) throwAt(i, pick(q), true); }); }
+    function bots() { if (!c.boss()) return; if (alive().length < 2) return; all.forEach((i) => { const l = foes(i); if (l.length < few) return; if (!c.p[i] || !c.p[i].b || !isOut(i)) return; const m = mind[i] || (mind[i] = { at: now + SIT + 400 + Math.random() * 2200 }); if (now < m.at || wait(i) > 0) return; m.at = now + CD + Math.random() * 2600; const q = l.filter((a) => can(i, a)); if (q.length) throwAt(i, pick(q), true); }); }
 
     function tick(t, list) {
       if (!live) return; now = t; L = list; all.forEach((i) => { if (isOut(i)) { if (sat[i] === undefined) sat[i] = t; shots(i).forEach((v, n) => { if (!fly[i + n]) launch(i, n, v); }); } });

@@ -83,7 +83,7 @@
       near.forEach((o) => { let dx = B.x - o.x, dz = B.z - o.z, d = Math.hypot(dx, dz); if (d >= R) return; if (d < .02) { dx = .02; d = .02; } const nx = dx / d, nz = dz / d, p = (R - d) * Math.min(1, dt * 9); B.x += nx * p; B.z += nz * p;
         const v = (o.vx || 0) * nx + (o.vz || 0) * nz, mine = -(B.vx * nx + B.vz * nz);
         if (v > 3 && b > (B.hit[o.id] || 0)) { B.hit[o.id] = b + 450; const s = Math.min(12, 2.5 + v * .52); B.kx += nx * s; B.kz += nz * s; if (hit) hit(o, 1); }
-        else if (mine > 5 && b > (B.hit['m' + o.id] || 0)) { B.hit['m' + o.id] = b + 450; if (hit) hit(o, 0); if (b < B.dash) B.dash = b; B.kx += nx * 2.5; B.kz += nz * 2.5; } });
+        else if (!o.m && mine > 5 && b > (B.hit['m' + o.id] || 0)) { B.hit['m' + o.id] = b + 450; if (hit) hit(o, 0); if (b < B.dash) B.dash = b; B.kx += nx * 2.5; B.kz += nz * 2.5; } });
       const f = Math.exp(-dt * 5.5); B.kx *= f; B.kz *= f;
       B.x = Math.max(-EX, Math.min(EX, B.x + (B.vx + B.kx) * dt)); B.z = Math.max(-EZ, Math.min(EZ, B.z + (B.vz + B.kz) * dt));
       score(a, b); check(a, b);
@@ -93,7 +93,7 @@
   const push = (B) => { if (B.out || B.t < B.cd) return false; B.dash = B.t + 190; B.cd = B.t + 1100; return true; };
   // صمد وبقي وحده: كل من سواه انتهى (أو غاب أكثر من 4 ثوانٍ)
   function alone(c, id, m, now) {
-    const l = Core.actOf(c.s).filter((i) => i !== id && c.p[i] && !(c.a && c.a[i] && c.a[i].f)), here = l.filter((i) => c.p[i].on);
+    const l = Core.actOf(c.s).filter((i) => Core.foe(c.s, i, id) && c.p[i] && !(c.a && c.a[i] && c.a[i].f)), here = l.filter((i) => c.p[i].on);
     if (here.length) { m.al = 0; return false; } if (!m.al) m.al = now + (l.length ? 4000 : 900); return now >= m.al;
   }
   const crown = (B, P, now) => ({ o: 1, n: P.W.filter((w) => w.drop <= now).length, t: Math.min(99999, Math.round(B.q)), d: 0 });
@@ -126,13 +126,14 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
     const grad = K.mat('#fff').gradientMap, add = (x) => { S.add(x); return x; }, BK = .85, FAR = -11.4, NEAR = 11;
     // النهر يجري عرضًا تحت العوّامة
     const wave = K.canvasTex(256, 256, (x) => { x.fillStyle = C.blue; x.fillRect(0, 0, 256, 256); x.fillStyle = '#62BFEA'; x.fillRect(0, 40, 256, 74); x.fillRect(0, 170, 256, 50); x.lineCap = 'round'; x.lineWidth = 7; [[20, 30, 60, '#E8F8FF'], [130, 72, 84, '#E8F8FF'], [44, 128, 46, C.foam], [176, 150, 52, C.foam], [84, 196, 72, '#E8F8FF'], [196, 236, 34, C.foam]].forEach(([a, b, l, c]) => { x.strokeStyle = c; x.beginPath(); x.moveTo(a, b); x.lineTo(a + l, b); x.stroke(); }); });
-    wave.wrapS = wave.wrapT = T.RepeatWrapping; wave.repeat.set(10, 3.4);
-    const sea = new T.Mesh(new T.PlaneGeometry(90, 26), new T.MeshToonMaterial({ map: wave, gradientMap: grad })); sea.rotation.x = -Math.PI / 2; sea.receiveShadow = true; add(sea);
+    wave.wrapS = wave.wrapT = T.RepeatWrapping; wave.repeat.set(24.4, 3.4);
+    const sea = new T.Mesh(new T.PlaneGeometry(220, 26), K.wet(new T.MeshToonMaterial({ map: wave, gradientMap: grad }))); sea.rotation.x = -Math.PI / 2; sea.receiveShadow = true; add(sea);
     // الضفتان وما عليهما
     const fix = new T.Group(), put = (x, a, y, z, ry) => { fix.add(K.at(x, a, y, z, ry)); return x; };
-    put(K.box(90, 2, 120, '#79C653', 0), 0, BK - 1, FAR - 60); put(K.box(90, 1.1, .3, '#8A6A3C'), 0, BK - .75, FAR + .02); put(K.box(90, .22, .5, C.leaf2), 0, BK - .04, FAR);
-    put(K.box(90, 2, 30, '#79C653', 0), 0, BK - 1, NEAR + 15); put(K.box(90, .22, .5, C.leaf2), 0, BK - .04, NEAR);
+    put(K.box(220, 2, 120, '#79C653', 0), 0, BK - 1, FAR - 60); put(K.box(220, 1.1, .3, '#8A6A3C'), 0, BK - .75, FAR + .02); put(K.box(220, .22, .5, C.leaf2), 0, BK - .04, FAR);
+    put(K.box(220, 2, 30, '#79C653', 0), 0, BK - 1, NEAR + 15); put(K.box(220, .22, .5, C.leaf2), 0, BK - .04, NEAR);
     [-1, 1].forEach((s) => { const b = K.openBox(6.5, 1.35, 1.9); put(b, s * 6.5, BK, -13.2); put(K.box(1.6, .5, .05, C.red), s * 6.5, BK + .72, -12.16); put(K.crate(2.4, 2, 2), s * 8.6, BK, -16.4, s * .2); put(K.crate(1.6, 1.3, 1.6), s * 8.5, BK + 2.05, -16.4, -s * .3); put(K.tree(1.4), s * 5.2, BK, -17.4); put(K.tree(1.8), s * 11.8, BK, -17.6); put(K.stone(.8), s * 9.9, 0, FAR + .75); put(K.stone(.6), s * 10.4, 0, 9.4); });
+    [[15.5, -15.6, 1.9], [20, -20, 2.4], [26, -16.5, 2.1], [32, -22, 2.6], [40, -18, 2.3], [16, 15, 2], [23, 17.5, 2.4]].forEach(([x, z, r], i) => [-1, 1].forEach((q) => put(K.tree(r), q * (x + (i % 2 ? q : 0)), BK, z))); [-1, 1].forEach((q) => { put(K.crate(2.4, 1.8, 2.2), q * 18, BK, -14.4, q * .4); put(K.stone(.9), q * 14.6, 0, FAR + 1.4); put(K.stone(.7), q * 20.4, 0, 8.6); }); // أطراف الشاشات العريضة
     put(K.crate(2.6, 1.5, 2), -1.2, BK, -17.8, .2); put(K.crate(2, 2.3, 2), 1.4, BK, -18.4, -.25); put(K.tree(1.8), .4, BK, -22); put(K.tree(2.2), -7, BK, -24); put(K.tree(2.2), 7.6, BK, -25);
     put(K.crate(2.2, 1.2, 1.6), -7.6, BK, NEAR + 1.5, .25); put(K.crate(1.8, 1, 1.5), 7.9, BK, NEAR + 1.5, -.3);
     const rr = Core.rng('meadow'); for (let i = 0; i < 26; i++) { const top = i < 14, x = (rr() - .5) * 26, z = top ? -15.2 - rr() * 5 : NEAR + .7 + rr() * 1.5; if (Math.abs(x) > 5.8 && !top) continue; put(i % 3 ? K.tuft() : K.flower([C.cream, C.yel, '#F49AB1'][i % 9 / 3 | 0]), x, BK, z); }
@@ -250,7 +251,7 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
             return { id: i, name: p.n, av: p.av, x, z, vx: s.vx, vz: s.vz, out: f || null, off: !p.on }; });
           if (B) {
             if (!B.out) {
-              step(B, P, t, pad || { x: 0, y: 0 }, L.filter((a) => !a.me && !a.out), (a, got) => { cur.bump(got ? c.me : a.id); Snd.play('tap2', got ? 1 : .6, got ? .8 : 1.1); if (got) { B.sh = t; buzz(25); Snd.play('thud', .5, 1.6); } });
+              step(B, P, t, pad || { x: 0, y: 0 }, Core.kin(c.s, c.me, L.filter((a) => !a.me && !a.out)), (a, got) => { cur.bump(got ? c.me : a.id); Snd.play('tap2', got ? 1 : .6, got ? .8 : 1.1); if (got) { B.sh = t; buzz(25); Snd.play('thud', .5, 1.6); } });
               if (!B.out && alone(c, c.me, mm, t)) B.out = crown(B, P, t);
               if (B.out) finish(B.out);
               else if (t > 0 && Math.hypot(B.x - sent[0], B.z - sent[1]) > .04 && c.live(c.me, { x: r2(B.x), y: r2(B.z), t: Math.round(t), q: Math.round(B.q) })) sent = [B.x, B.z];
@@ -286,7 +287,7 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
       const near = L.filter((i) => i !== id).map((i) => { const q = act(i).m, s = q ? [q.x, q.y] : spawn(c.s, i), v = m.pv[i] || (m.pv[i] = { x: s[0], z: s[1], t }), d = Math.max(.12, (t - v.t) / 1000), o = { id: i, x: s[0], z: s[1], vx: (s[0] - v.x) / d, vz: (s[1] - v.z) / d }; m.pv[i] = { x: s[0], z: s[1], t }; return o; });
       let inp = { x: 0, y: 0 }; if (m.to && t >= m.at) { const x = m.to[0] - B.x, z = m.to[1] - B.z, l = Math.hypot(x, z); if (l > .7) inp = { x: x / l, y: z / l, k: Math.min(m.sk, l / (SP * .2)) }; }
       const dg = mis && !(w && w.drop - t < 700) && mis.dodge(id); if (dg) inp = { x: dg.x, y: dg.y, k: m.sk };
-      step(B, P, t, inp, near);
+      step(B, P, t, inp, Core.kin(c.s, id, near));
       if (!B.out && alone(c, id, m, t)) B.out = crown(B, P, t); if (!B.out && late) B.out = crown(B, P, t);
       if (B.out) return fin(B.out);
       if (Math.hypot(B.x - m.sent[0], B.z - m.sent[1]) > .05 && c.live(id, { x: r2(B.x), y: r2(B.z), t: Math.round(t), q: Math.round(B.q) })) m.sent = [B.x, B.z];
@@ -324,6 +325,7 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
 
   Core.reg({
     id: 'tile', name: 'البلاطة الآمنة', time: 43500, ui: UI, demo, rank, STEPS,
+    vs: { tip: 'دفّ خصمك، وخويك ما تدفّه. الفريق اللي يبقى منه أكثر يفوز', unit: 'باقي', show: Core.left, score: (s, a, fin) => Core.stand(s, a, fin, 43500) },
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f && !x.f.o ? '×' : ''),
     RULES: ['يطلع رمز فوق، واركض لبلاطة عليها نفس الرمز قبل يخلص العد', 'البلاطات الباقية تطيح في النهر، واللي عليها يتبلل ويطلع', 'اصدم غيرك وادفه، وزر «ادفع» يعطيك اندفاعة', 'الأول من يصمد أكثر، وعند التساوي الأسرع وصولًا للبلاطة، ومن صمد 4 موجات يأخذ نقاط مركزه', Mischief.RULE], mis: true,
     T: { plan, planOf, body, step, on, off, spawn, push, TX, TZ, SPOT, CD, WN, N, SP } // للاختبار

@@ -3,11 +3,11 @@
 import asyncio,sys,os,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-SOLO='http://127.0.0.1:8124/khabsa/index.html?only=carve'; X='/tmp/shots/carve-'
+SOLO='http://127.0.0.1:8124/khabsa/index.html?lite=1&only=carve'; X='/tmp/shots/carve-'
 CUR='(()=>{const u=Core.list.carve.ui.cur;return u&&u.A?{n:u.now(),out:u.A.out.slice(),done:u.A.done,f:u.A.f,keep:u.P.keep,v:!!u.V,r0:u.R0===Infinity?0:u.R0,art:u.P.n}:null})()'
 real=lambda: [e for e in errs if 'GPU stall' not in e and 'GroupMarker' not in e]
 async def spot(p,i): # موضع الخانة على الشاشة
-    return await p.p.evaluate("(i)=>{const u=Core.list.carve.ui.cur,b=document.querySelector('#fld .field .gl').getBoundingClientRect(),q=u.V.scr(i%6,i/6|0);return [b.left+q[0]/100*b.width,b.top+q[1]/100*b.height]}",i)
+    return await p.p.evaluate("(i)=>{const u=Core.list.carve.ui.cur,b=document.querySelector('#fld .field').getBoundingClientRect(),q=u.V.scr(i%6,i/6|0);return [b.left+q[0]/100*b.width,b.top+q[1]/100*b.height]}",i)
 async def when(p,ms): await p.p.wait_for_function(f"(()=>{{const u=Core.list.carve.ui.cur;return u&&u.V&&u.now&&u.now()>{ms}}})()",timeout=60000)
 AUTO='''([wrong,gap])=>{const u=Core.list.carve.ui.cur,l=u.P.keep.map((k,i)=>k?-1:i).filter(i=>i>=0).slice(wrong);clearInterval(window._a);window._a=setInterval(()=>{const i=l.shift();if(i===undefined){clearInterval(window._a);const b=document.querySelector('#cvd');if(b)b.click();return}u.hit(i)},gap)}'''
 async def fits(p,t):

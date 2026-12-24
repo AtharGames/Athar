@@ -3,7 +3,7 @@ import asyncio,sys,os,json,time
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 OUT='/tmp/race'; os.makedirs(OUT,exist_ok=True)
-URL='http://127.0.0.1:8124/khabsa/index.html?only=race'
+URL='http://127.0.0.1:8124/khabsa/index.html?lite=1&only=race'
 # طيار آلي باللمس الحقيقي: يفكر بدالة اللعبة نفسها ثم يسحب وينقر
 PILOT='''()=>{ if(window.__p)clearInterval(window.__p); const T=Core.list.race.T, ev=(f,t,x,y)=>f.dispatchEvent(new PointerEvent(t,{pointerId:7,isPrimary:true,clientX:x,clientY:y,bubbles:true})); let down=false,cx=0;
  window.__p=setInterval(()=>{ const U=Core.list.race.ui,B=U.me,I=U.inp,f=document.querySelector('.field'); if(!B||!U.cur||B.out||!f||B.t<T.START||B.s||B.j){return;} const r=f.getBoundingClientRect(),y=r.top+r.height*.6,p=T.think(B,U.cur.C,B.t,{err:60}); if(!p)return;
