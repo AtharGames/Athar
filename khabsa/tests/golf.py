@@ -28,13 +28,14 @@ async def finish(k,ps,ids,limit=170):
         await asyncio.sleep(.25)
     raise Exception('ما انتهت الحفرة')
 async def four(b):
+    # خمس حفر من الخمس عشرة: فحص الصدمة يضع كرتين عند (300,400)، وفي بقية الحفر هناك مبنى، أو نهر يرجع الكرة لمكانها
     k,ps=await room(b,['محمد','سعد','فهد','ريان']); A,B,C,D=ps; ids={p.name:await p.id() for p in ps}; by={ids[p.name]:p for p in ps}
-    s=await begin(k,ps,'golf',4); z=await wait_turn(A); first=z['turn']; ok(all([(await wait_turn(p))['turn']==first for p in ps]),'الأجهزة الأربعة متفقة على صاحب الدور')
+    s=await begin(k,ps,'golf.ev4',4); z=await wait_turn(A); first=z['turn']; ok(all([(await wait_turn(p))['turn']==first for p in ps]),'الأجهزة الأربعة متفقة على صاحب الدور')
     other=[p for i,p in by.items() if i!=first][0]; r=await other.p.evaluate("(()=>{const r=document.querySelector('.field').getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()"); x,y=r[0]+r[2]/2,r[1]+r[3]*.55
     async def drag(p): await p.p.mouse.move(x,y); await p.p.mouse.down(); await p.p.mouse.move(x,y+80,steps=4); await p.p.mouse.up()
     await drag(other); await asyncio.sleep(1); ok(len(turns_(k))==0,'من ليس دوره لا يقدر يضرب'); await A.p.screenshot(path=OUT+'turn.png')
     await drag(by[first]); await asyncio.sleep(1); ok(len(turns_(k))==1,'صاحب الدور يضرب بالسحب'); seq=[first]
-    for _ in range(3): z=await wait_turn(A); seq.append(z['turn']); await shoot(by[z['turn']]); await asyncio.sleep(.8)
+    for _ in range(3): z=await wait_turn(A); seq.append(z['turn']); await wait_turn(by[z['turn']],z['turn']); await shoot(by[z['turn']]); await asyncio.sleep(.8) # يضرب حين يصل الدور إلى شاشته هو
     ok(sorted(seq)==sorted(ids.values()),'الدور مرّ على الأربعة بلا تكرار'); await wait_turn(A); await asyncio.sleep(.5); q=[await state(p) for p in ps]; ok(all(v['b']==q[0]['b'] for v in q),'مواضع الكرات متطابقة على الأجهزة'); await A.p.screenshot(path=OUT+'r1.png')
     # اصطدام: نضع كرتين متقاربتين عبر سجل الدور ونضرب واحدة على الثانية
     z=await wait_turn(A); me=z['turn']; idx=st(k)['act'].split(','); vic=[i for i in idx if i!=me and z['b'][i] not in('in',None)][0]; rec={'id':me,'k':z['k'],'a':0,'b':-380,'h':sum(1<<n for n,i in enumerate(idx) if z['b'][i]=='in')}

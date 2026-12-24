@@ -289,9 +289,9 @@
       onTimeout(f) { timeoutFn = f; }, later(ms, f) { later(Math.max(0, ms - (now() - R.s.t0)), f); } }; };
   // lead في تعريف اللعبة: الرقم الأعلى فوق الشخصية متصدّر، فيلبس تاجًا
   const dotList = () => { const g = Core.game(A.s), act = Core.actOf(A.s).filter((i) => A.p[i]), bg = {}; act.forEach((i) => { bg[i] = g.badge ? g.badge(A.a && A.a[i], i, A) : ''; }); const mx = g.lead ? Math.max(0, ...act.map((i) => +bg[i] || 0)) : 0, few = act.filter((i) => +bg[i] === mx).length * 2 <= act.length; return act.map((i) => { const x = A.a && A.a[i], ok = g.done(x), t = bg[i], ld = mx > 0 && few && +t === mx, on = g.ui.turn && A.s.ph === 'play' && g.ui.turn(A) === i; return `<div class="${A.p[i].on ? '' : 'off '}${ok ? 'ok' : ''}${ok && x.f && !x.f.o ? ' out' : ''}${on ? ' turn' : ''}${ld ? ' ld' : ''}">${Cast.svg(A.p[i].av, !A.p[i].on ? 'sleep' : ok ? (x && x.f && x.f.o ? 'happy' : 'dizzy') : 'idle', false)}<div class="nm">${i === A.me ? 'أنت' : nm(i)}</div>${t !== '' ? `<b>${t}</b>` : ''}</div>`; }).join(''); };
-  // شريط يعبر الشاشة في اللحظات الحاسمة: آخر 10 ثوانٍ، وحين يبقى اثنان
   // ستارة كراتين تنفتح عن المشهد وهو يُبنى، ومعها اسم اللعبة في بداية شرحها
   const curtain = (name) => { if (still || A.tv) return; const e = document.createElement('div'); e.className = 'curt'; e.innerHTML = '<i></i>'.repeat(5) + (name ? `<b>${name}</b>` : ''); document.body.append(e); setTimeout(() => e.remove(), name ? 1500 : 620); };
+  // شريط يعبر الشاشة في اللحظات الحاسمة: آخر 10 ثوانٍ، وحين يبقى اثنان
   const rib = (t, c = '') => { const e = document.createElement('div'); e.className = 'rib ' + c; e.setAttribute('role', 'status'); e.innerHTML = `<b>${t}</b>`; document.body.append(e); setTimeout(() => e.remove(), 1700); };
   const tense = (s, left) => { const g = Core.game(s), R = A; if (g.world || key !== 'play|' + s.v || R.got !== 3) return; if (R.rk !== s.k) { R.rk = s.k; R.r10 = left < 9000; R.r2 = false; }
     if (!R.r10 && left <= 10000 && left > 8000 && s.d >= 24000 && !Core.ready(s, R.p, R.a)) { R.r10 = true; rib('آخر 10 ثواني!', 'hot'); Snd.play('swing', .7, .8); Snd.play('thud', .5, .9); }
