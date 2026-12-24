@@ -29,7 +29,7 @@ if (window.AtharAccount) window.AtharAccount.mount(document.getElementById('acco
     const io = new IntersectionObserver((es) => {
       es.filter((e) => e.isIntersecting).forEach((e, k) => {
         const c = e.target; io.unobserve(c);
-        c.style.setProperty('--dl', k * 70 + 'ms'); c.classList.remove('wait'); c.classList.add('in', 'seen');
+        c.style.setProperty('--dl', k * 70 + 'ms'); c.classList.remove('wait'); c.classList.add('came', 'in', 'seen');
         setTimeout(() => c.classList.remove('in', 'seen'), 1700 + k * 70);
       });
     }, { rootMargin: '0px 0px -8% 0px' });
