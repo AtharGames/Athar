@@ -109,7 +109,8 @@ window.W3 = (() => {
        S = K.stage(host, { ground: true, theme, sky, fov, clear خلفية شفافة })  theme من Land(K).themes
        S.scene, S.cam, S.add(...), S.fit(points, dir) يضع الكاميرا لتحتوي النقاط، S.loop((t, dt) => …), S.toScreen(x,y,z) → [%,%],
        S.ground(e) موضع اللمسة على الأرض {x,z}، S.puff(x,y,z,ألوان,عدد,قوة) قصاصات، S.shake(قوة), S.stop() */
-    const LQ = { pr: 1.8, sh: true }; // ما استقر عليه الجوال الضعيف يبقى للجولات التالية، فلا يتقطع أول كل جولة
+    const LITE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]lite=1/.test(location.search); // للاختبار المحلي على جهاز بلا بطاقة رسوم: رسم أخف، والمنطق كما هو
+    const LQ = { pr: LITE ? .4 : 1.8, sh: !LITE }; // ما استقر عليه الجوال الضعيف يبقى للجولات التالية، فلا يتقطع أول كل جولة
     function stage(host, o = {}) {
       const r = new T.WebGLRenderer({ antialias: true, alpha: !!o.clear, powerPreference: 'high-performance' }); r.shadowMap.enabled = LQ.sh; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NoToneMapping;
       const el = r.domElement; el.className = 'gl'; host.append(el); let pr = Math.min(LQ.pr, devicePixelRatio || 1);

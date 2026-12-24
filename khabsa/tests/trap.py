@@ -3,14 +3,14 @@
 import asyncio,sys,os,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-SOLO='http://127.0.0.1:8124/khabsa/index.html?only=trap'; X='/tmp/shots/trap-'
+SOLO='http://127.0.0.1:8124/khabsa/index.html?lite=1&only=trap'; X='/tmp/shots/trap-'
 CUR='(()=>{const u=Core.list.trap.ui.cur;return u&&u.P&&u.time?{t:u.time(),c:u.A?u.A.c:null,r:u.A?u.A.r:null,best:u.A&&u.A.best,hits:u.A&&u.A.hits,path:u.A&&u.A.path.slice(),f:u.A&&u.A.f||null,ready:!!(u.A&&u.V&&u.ready()),v:!!u.V,trap:u.P.trap,open:[...u.open]}:null})()'
 # أأمن خانة (sk=1) أو مفاجأة (bad)، من حل اللوح نفسه
 AUTO='''([gap,bad])=>{const T=Core.list.trap.T;clearInterval(window._a);let b=bad;window._a=setInterval(()=>{const u=Core.list.trap.ui.cur;if(!u||!u.A||!u.V||!u.ready())return;const l=u.go();if(b>0){const q=l.find(m=>m[1]<T.ROWS&&u.P.trap[T.idx(m[0],m[1])]);if(q){b--;u.start(q);return}}
 const D=(c,r,s)=>{if(r===T.ROWS)return 0;const Q=[[c,r,0]],S=new Set([c+','+r]);while(Q.length){const [x,y,d]=Q.shift();if(y===T.ROWS)return d;for(const m of T.next(x,y)){const k=m.join();if(S.has(k)||(m[1]<T.ROWS&&u.P.trap[T.idx(m[0],m[1])]))continue;S.add(k);Q.push([m[0],m[1],d+1])}}return 99};
 const g=l.filter(m=>m[1]===T.ROWS||!u.P.trap[T.idx(m[0],m[1])]).sort((p,q)=>D(...p)-D(...q));if(g[0])u.start(g[0])},gap)}'''
 real=lambda: [e for e in errs if 'GPU stall' not in e and 'GroupMarker' not in e]
-async def spot(p,m): return await p.p.evaluate("(m)=>{const u=Core.list.trap.ui.cur,b=document.querySelector('#fld .field .gl').getBoundingClientRect(),q=u.V.scr(m[0],m[1]);return [b.left+q[0]/100*b.width,b.top+q[1]/100*b.height]}",m)
+async def spot(p,m): return await p.p.evaluate("(m)=>{const u=Core.list.trap.ui.cur,b=document.querySelector('#fld .field').getBoundingClientRect(),q=u.V.scr(m[0],m[1]);return [b.left+q[0]/100*b.width,b.top+q[1]/100*b.height]}",m)
 async def rdy(p): await p.p.wait_for_function(f'({CUR}||{{}}).ready',timeout=30000)
 async def fits(p,t):
     v=await p.p.evaluate("[document.documentElement.scrollHeight-innerHeight,document.documentElement.scrollWidth-innerWidth]"); ok(v[0]<=0 and v[1]<=0,f'{t}: لا تمرير {v}')

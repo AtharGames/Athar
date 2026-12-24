@@ -311,3 +311,6 @@ body.bigw .field:not(.wg) .layer::after{content:"";position:absolute;inset:0;poi
 .curt b{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;max-width:94vw;background:var(--yel);color:var(--ink);border:5px solid var(--ink);box-shadow:7px 8px 0 var(--ink);padding:2px 26px 12px;font:400 clamp(42px,13vw,92px)/1.2 Lalezar,Tahoma,sans-serif;text-align:center;animation:gnin .4s cubic-bezier(.2,1.5,.4,1) backwards,gnout .3s 1.12s cubic-bezier(.7,0,.84,0) forwards;transform:rotate(-3deg)}@keyframes gnin{0%{transform:scale(2.6) rotate(8deg);opacity:0}}@keyframes gnout{to{transform:translateY(-44dvh) scale(.12) rotate(-3deg);opacity:0}}
 body.full .under .ps-n span{background:var(--cream);border:2.5px solid var(--ink);padding:1px 10px 4px;text-shadow:none;color:var(--ink)}
 
+/* اللمس يصل للملعب من أي مكان تحت شريط الوقت، حتى فوق شريط اللاعبين */
+body.full:not(.demo) #app #fld>.field::before{content:"";position:fixed;inset:104px 0 0;z-index:0}
+body.full .under{pointer-events:none}body.full .under :is(button,a){pointer-events:auto}

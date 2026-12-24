@@ -2,7 +2,7 @@
 import asyncio,sys,os,json,time
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-G='build'; OUT='/tmp/shots'; os.makedirs(OUT,exist_ok=True); URL=f'http://127.0.0.1:8124/khabsa/index.html?only={G}'
+G='build'; OUT='/tmp/shots'; os.makedirs(OUT,exist_ok=True); URL=f'http://127.0.0.1:8124/khabsa/index.html?lite=1&only={G}'
 U=f'Core.list.{G}.ui'; READY=f'{U}.cur&&{U}.cur.st'; NOW=f"({U}.cur?{U}.cur.now():-1)"
 # طيار آلي باللمس: ينقر أو يسحب القطعة المطلوبة كل gap مث، ويغلط كل bad قطع
 PILOT='''([gap,bad])=>{ clearInterval(window.__p); const U=Core.list.build.ui; let i=0; window.__p=setInterval(()=>{ const V=U.cur,f=document.querySelector('.field'); if(!V||!f||!V.bits||V.stun)return; const w=V.want(); if(!w)return; i++;

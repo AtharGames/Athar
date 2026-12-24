@@ -2,7 +2,7 @@
 import asyncio,sys,os,json,time
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-G='tidy'; OUT='/tmp/shots'; os.makedirs(OUT,exist_ok=True); URL=f'http://127.0.0.1:8124/khabsa/index.html?only={G}'
+G='tidy'; OUT='/tmp/shots'; os.makedirs(OUT,exist_ok=True); URL=f'http://127.0.0.1:8124/khabsa/index.html?lite=1&only={G}'
 U=f'Core.list.{G}.ui'; READY=f'{U}.cur&&{U}.cur.st'; NOW=f"({U}.cur?{U}.cur.now():-1)"
 # طيار آلي باللمس: يسحب أثقل غرض نحو الأخف كل gap مث
 PILOT='''(gap)=>{ clearInterval(window.__p); const U=Core.list.tidy.ui; window.__p=setInterval(()=>{ const V=U.cur,f=document.querySelector('.field'); if(!V||!V.st||!f)return; const me=V.PL.findIndex(p=>p.x===0&&p.z===6),P=V.st.P[me],x=P&&P.items.filter(q=>q.v).slice(-1)[0]; if(!x)return;

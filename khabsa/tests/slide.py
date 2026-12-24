@@ -2,7 +2,7 @@
 import asyncio,sys,os,json,time
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-G='slide'; OUT='/tmp/shots'; os.makedirs(OUT,exist_ok=True); URL=f'http://127.0.0.1:8124/khabsa/index.html?only={G}'
+G='slide'; OUT='/tmp/shots'; os.makedirs(OUT,exist_ok=True); URL=f'http://127.0.0.1:8124/khabsa/index.html?lite=1&only={G}'
 U=f'Core.list.{G}.ui'; READY=f'{U}.cur&&{U}.me'
 EV="const ev=(t,x,y)=>f.dispatchEvent(new PointerEvent(t,{pointerId:7,isPrimary:true,clientX:x,clientY:y,bubbles:true}));"
 # طيار آلي باللمس: يطارد أقرب لاعب ويبتعد عن الحافة. mode: play يلعب، idle واقف، out ينتحر
