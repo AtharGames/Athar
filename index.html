@@ -43,6 +43,8 @@
   if(!seen){
     document.documentElement.classList.add('splash-on');
     ['hills-top','hills-bottom','smile','d1','d2','d3','name'].forEach(function(n){ var l=document.createElement('link'); l.rel='preload'; l.as='image'; l.href='assets/splash/'+n+'.webp'; document.head.appendChild(l); });
+    var a=document.createElement('link'); a.rel='preload'; a.as='fetch'; a.crossOrigin='anonymous'; a.href='assets/splash/splash.mp3';
+    try{ if(localStorage.getItem('athar-sound')!=='0') document.head.appendChild(a); }catch(e){}
   }
 })();
 </script>

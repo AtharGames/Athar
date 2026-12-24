@@ -1,7 +1,7 @@
 /* =========================================================
    شاشة البداية: الأصوات، بدء الانتقال، ثم إزالتها وإعادة التمرير
    (الحركة نفسها في assets/athar-splash.css)
-   الأصوات مؤثرات هواء مولّدة عبر Web Audio API، بلا موسيقى ولا آلات،
+   الأصوات في assets/splash/splash.mp3 (مصادرها في MANIFEST.md)، بلا موسيقى ولا آلات،
    وتحترم إعداد كتم الصوت المشترك (athar-sound) في localStorage.
    ========================================================= */
 (() => {
@@ -43,7 +43,7 @@
   }
 
   // نفخة هواء مفلترة: التردد ينزلق من f0 إلى f1، والصوت يتحرك بين السماعتين من pan0 إلى pan1
-  function air(t, { dur, vol, f0, f1 = f0, q = 1, atk = 0.08, type = 'bandpass', pan0 = 0, pan1 = pan0, flutter = 0 }) {
+  function air(t, { dur, vol, f0, f1 = f0, q = 1, atk = 0.08, type = 'bandpass', pan0 = 0, pan1 = pan0 }) {
     const s = noise(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     f.type = type; f.Q.value = q;
     f.frequency.setValueAtTime(f0, t);
@@ -53,14 +53,6 @@
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(f); f.connect(g);
     let out = g;
-    // رفرفة سريعة في الشدة تعطي إحساس اللمعان
-    if (flutter) {
-      const trem = ctx.createGain(), lfo = ctx.createOscillator(), depth = ctx.createGain();
-      trem.gain.value = 0.55; lfo.frequency.value = flutter; depth.gain.value = 0.45;
-      lfo.connect(depth); depth.connect(trem.gain);
-      g.connect(trem); out = trem;
-      lfo.start(t); lfo.stop(t + dur + 0.05);
-    }
     if (ctx.createStereoPanner) {
       const p = ctx.createStereoPanner();
       p.pan.setValueAtTime(pan0, t);
@@ -71,30 +63,19 @@
     s.start(t); s.stop(t + dur + 0.05);
   }
 
-  // إشارات الصوت على الخط الزمني (بالثواني من بداية الحركة)
-  const CUES = [
-    // حفيف الورق وهو ينزلق إلى مكانه
-    [0.00, () => ({ dur: 0.55, vol: 0.34, f0: 900, f1: 2400, q: 0.8, atk: 0.2 })],
-    // ثلاث نقرات ورق مع التقاط النقاط: يسار، يمين، ثم الوسط
-    [0.72, () => ({ dur: 0.13, vol: 0.5, f0: 1500, f1: 380, q: 1.2, atk: 0.008, pan0: -0.35 })],
-    [0.90, () => ({ dur: 0.13, vol: 0.5, f0: 1700, f1: 420, q: 1.2, atk: 0.008, pan0: 0.35 })],
-    [1.08, () => ({ dur: 0.16, vol: 0.6, f0: 1300, f1: 300, q: 1.1, atk: 0.008 })],
-    // هبّة هواء تعبر من اليمين إلى اليسار مع كشف الاسم
-    [1.10, () => ({ dur: 0.65, vol: 0.4, f0: 600, f1: 2800, q: 1.1, atk: 0.3, pan0: 0.7, pan1: -0.7 })],
-    // وشّة قصيرة مع تمدد الخط
-    [1.62, () => ({ dur: 0.4, vol: 0.16, f0: 3200, f1: 6400, q: 2, atk: 0.12 })],
-    // الانتقال: سحبة هواء مع انتقال الشعار إلى الصفحة
-    [2.82, () => ({ dur: 0.62, vol: 0.7, f0: 2400, f1: 320, q: 0.9, atk: 0.2 })],
-  ];
+  // صوت الشاشة كله ملف واحد مركّب على توقيت الحركة (assets/splash/make-sound.py): ورق، وانبثاق الابتسامة، وسقوط النقاط، وكتابة الاسم، والخط
+  let track = null, playing = null;
 
-  // جدولة الإشارات التي لم يفت وقتها بعد
+  // يبدأ من اللحظة التي وصلت إليها الحركة، حتى لو سمح المتصفح بالصوت متأخرًا
   function schedule() {
-    if (scheduled || done || skipped || !ctx || ctx.state !== 'running') return;
-    scheduled = true;
+    if (scheduled || done || skipped || !ctx || !track || ctx.state !== 'running') return;
     const now = elapsed();
-    CUES.forEach(([at, make]) => {
-      if (at + 0.05 >= now) air(ctx.currentTime + Math.max(0, at - now) + 0.02, make());
-    });
+    if (now >= track.duration) return;
+    scheduled = true;
+    const g = ctx.createGain(); playing = { src: ctx.createBufferSource(), g };
+    playing.src.buffer = track; playing.src.connect(g); g.connect(ctx.destination);
+    g.gain.value = 0.85;
+    playing.src.start(0, now);
   }
 
   function initSound() {
@@ -111,7 +92,8 @@
       master.connect(limiter); limiter.connect(out); out.connect(ctx.destination);
       ctx.addEventListener('statechange', schedule);
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-      schedule();
+      fetch('assets/splash/splash.mp3').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+        .then((b) => ctx.decodeAudioData(b)).then((b) => { track = b; schedule(); }).catch(() => {});
     } catch { ctx = null; }
   }
 
@@ -163,6 +145,7 @@
     skipped = true;
     leave();
     splash.classList.add('is-skipped');
+    if (playing) playing.g.gain.setTargetAtTime(0, ctx.currentTime, 0.04);
     if (ctx && soundOn) {
       const play = () => { try { air(ctx.currentTime + 0.01, { dur: 0.35, vol: 0.45, f0: 2200, f1: 300, q: 0.9, atk: 0.1 }); } catch { /* تجاهل */ } };
       if (ctx.state === 'running') play();
