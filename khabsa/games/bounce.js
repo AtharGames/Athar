@@ -72,7 +72,7 @@
   const crown = (B) => ({ o: 1, n: lives(B), t: B.h.length ? Math.min(99998, B.h[B.h.length - 1]) : 99999, d: B.h.length });
   // بقي وحده: كل من سواه خرج (أو غاب أكثر من 4 ثوانٍ)
   function alone(c, id, m, now) {
-    const l = Core.actOf(c.s).filter((i) => i !== id && c.p[i] && !(c.a && c.a[i] && c.a[i].f)), here = l.filter((i) => c.p[i].on);
+    const l = Core.actOf(c.s).filter((i) => Core.foe(c.s, i, id) && c.p[i] && !(c.a && c.a[i] && c.a[i].f)), here = l.filter((i) => c.p[i].on);
     if (here.length) { m.al = 0; return false; } if (!m.al) m.al = now + (l.length ? 4000 : 700); return now >= m.al;
   }
 
@@ -116,7 +116,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
   function view(host, K, o) {
     host.innerHTML = `${CSS}<div class="field bn"><div class="layer"></div><div class="bn-left" hidden></div><div class="pops"></div></div>`;
     const { T, C } = K, E = Land(K), F = host.querySelector('.field'), pops = F.querySelector('.pops'), leftE = F.querySelector('.bn-left'), still = K.still;
-    const S = K.stage(F.querySelector('.layer'), { theme: Object.assign({}, E.themes.redsea, { ground: '#2FA8C6', sky: '#8FDDEB', bounce: '#dff0dc' }), groundY: -.06, fov: 34, reach: 15 }), grad = K.mat('#fff').gradientMap, add = (x) => { S.add(x); return x; };
+    const S = K.stage(F.querySelector('.layer'), { theme: Object.assign({}, E.themes.redsea, { ground: '#2FA8C6', b: '#38B2CE', kind: 'sea', sky: '#8FDDEB', bounce: '#dff0dc' }), groundY: -.06, fov: 34, reach: 15 }), grad = K.mat('#fff').gradientMap, add = (x) => { S.add(x); return x; };
     S.scene.fog.near = 52; S.scene.fog.far = 100;
     // الجزيرة والماء الضحل في خامة واحدة: حلقات أفتح كلما قربنا من الرمل
     const W = 46, PX = 2048, U = PX / W, X = (v) => (v + W / 2) * U, Y = (v) => (v + 28) * U; // تغطي z من −28 إلى 18
@@ -168,7 +168,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
     const rg = (a, b, c, y) => { const m = new T.Mesh(new T.RingGeometry(a, b, 28), new T.MeshBasicMaterial({ color: c })); m.rotation.x = -Math.PI / 2; m.position.y = y; return m; }, mark = K.group(rg(.8, 1.02, C.yel, .06), rg(.7, 1.12, C.ink, .04)); mark.visible = false; add(mark);
     const starsOf = () => { const g = new T.Group(); for (let i = 0; i < 3; i++) { const m = K.ball(.13, C.yel, .05), a = i * 2.094; m.position.set(Math.cos(a) * .7, 0, Math.sin(a) * .7); g.add(m); } const b = K.bake(g); b.visible = false; return add(b); };
     const H = {}, SC = 1.06 * Q; let live = true, pan = 0, lk = '';
-    const pop = (x, z, html, cls = '', ms = 1500, y = 3) => { const e = document.createElement('div'); e.className = 'say ' + cls; const [l, t] = S.toScreen(x, y, z), m = cls === 'mini' ? 12 : 26; e.style.left = cl(l, m, 100 - m) + '%'; e.style.top = cl(t, 13, 90) + '%'; e.innerHTML = html; pops.append(e); setTimeout(() => e.remove(), ms); };
+    const pop = (x, z, html, cls = '', ms = 1500, y = 5.2) => { const e = document.createElement('div'); while (pops.children.length > 2) pops.firstChild.remove(); e.className = 'say ' + cls; const [l, t] = S.toScreen(x, y, z), m = cls === 'mini' ? 12 : 26; e.style.left = cl(l, m, 100 - m) + '%'; e.style.top = cl(t, 13, 90) + '%'; e.innerHTML = html; pops.append(e); setTimeout(() => e.remove(), ms); };
     const float = () => { const g = new T.Group(); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, m = K.part(new T.TorusGeometry(.95, .34, 9, 5, 6.283 / 8), new T.TorusGeometry(.95, .41, 9, 5, 6.283 / 8), i % 2 ? C.cream : C.red); m.rotation.set(Math.PI / 2, 0, a); g.add(m); } const b = K.bake(g); b.visible = false; return add(b); };
     const mk = (a) => { const g = K.hero(a.av); g.scale.setScalar(SC); add(g); return { g, tag: null, n: -1, st: starsOf(), fl: null, ry: 0, sq: 0, u: -1, age: a.out && !a.out.o ? a.age : 0 }; };
     const FLY = 1.15;
@@ -237,7 +237,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
       const n = performance.now(), dt = Math.min(.5, (n - last) / 1000); last = n; if (!live) return;
       const L = here().filter((i) => !act(i).f && !(sims[i] && sims[i].B.out)).map((i) => { const w = where(i), s = seen[i] || (seen[i] = { id: i, x: w.x, z: w.z, vx: 0, vz: 0 }); if (dt > 0) { s.vx += ((w.x - s.x) / dt - s.vx) * .5; s.vz += ((w.z - s.z) / dt - s.vz) * .5; } s.x = w.x; s.z = w.z; return s; });
       if (B && !B.out && !dead) {
-        const k = B.h.length; step(B, P, t, pad || { x: 0, y: 0 }, L.filter((a) => a.id !== c.me), cbs);
+        const k = B.h.length; step(B, P, t, pad || { x: 0, y: 0 }, Core.kin(c.s, c.me, L.filter((a) => a.id !== c.me)), cbs);
         if (B.h.length > k) c.submit('s/' + k, { t: B.h[k], x: r2(B.x), y: r2(B.z) });
         if (!B.out && alone(c, c.me, mm, t)) B.out = crown(B);
         if (B.out) finish(B.out); else if (t > 0 && Math.hypot(B.x - sent[0], B.z - sent[1]) > .05 && c.live(c.me, { x: r2(B.x), y: r2(B.z) })) sent = [B.x, B.z];
@@ -334,6 +334,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
 
   Core.reg({
     id: 'bounce', name: 'الكرات المرتدة', time: TIME, ui: UI, demo, rank, STEPS,
+    vs: { tip: 'اهربوا سوا، وخويك ما يزحمك. الفريق اللي يبقى منه أكثر يفوز', unit: 'باقي', show: Core.left, score: (s, a, fin) => Core.stand(s, a, fin, TIME) },
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f && !x.f.o ? '×' : x && x.f ? '' : LIVES - Object.keys((x && x.s) || {}).length || ''),
     RULES: ['اسحب بإصبعك واهرب من الكرات، وهي تزيد وتسرع كل شوي', 'معك قوقعتين. الضربة الأولى تاخذ وحدة وتدوّخك، والثانية تطيّرك للبحر', 'الظل على الرمل يعني كرة نازلة، فابعد عنه', 'آخر من يبقى يفوز. وإن خلص الوقت: الأول من بقيت قواقعه، ثم من تأخرت ضربته', Mischief.RULE], mis: true,
     T: { plan, planOf, body, step, think, crown, lives, inside, rank, SPOT, HX, HZ, CH, END, DROPS, get HIT() { return HIT; }, SP, WARN }

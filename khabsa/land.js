@@ -9,19 +9,19 @@ window.Land = (K) => {
   if (K.land) return K.land;
   const { T, C, box, cyl, ball, cone, at, group, part, flat, mat } = K;
   const P = { clay: '#D9A66A', clay2: '#C48F55', clayL: '#EBC791', plas: '#FFF3DC', wood: '#8A5A33', wood2: '#6B4326', hole: '#4A3020', sand: '#E9CB92', sand2: '#F1DAA8', rock: '#D98E52', rock2: '#C1743F', rockL: '#EBB07A', teal: '#3E9C93', sea: '#3FB3D6', leaf: '#4E9B47', leaf2: '#72B955', date: '#E08A2C', slate: '#7C7A78', slate2: '#5F5E60', snow: '#F7FBFF', red: C.red, night: '#24335A' };
-  // sky السماء، ground الأرض، bounce لون الانعكاس، sun لون الشمس، a/b خطّا العشب أو الرمل في الخامات المسطّحة
+  // sky الأفق، zen أعلى السماء، ground الأرض، kind نوعها (grass, sand, snow, stone)، bounce لون الانعكاس، sun لون الشمس، a/b خطّا العشب أو الرمل في الخامات المسطّحة
   const themes = {
-    meadow: { sky: '#BFE8F7', ground: '#79C653', bounce: '#a8d68a', sun: '#fff3d6', a: '#7CC957', b: '#86D160' },
-    najd: { sky: '#BFE4F2', ground: '#E4C48A', bounce: '#f0d6a0', sun: '#fff0cf', a: '#E8CA90', b: '#EFD5A0' },            // الرياض القديمة والدرعية والدلم
-    alula: { sky: '#FBE0BE', ground: '#E3AF72', bounce: '#f3c795', sun: '#ffe6bd', a: '#E7B57A', b: '#EEC28C' },          // العلا: صخور رملية وردية
-    jeddah: { sky: '#A9E2F4', ground: '#E9DABB', bounce: '#efe2c4', sun: '#fff4dc', a: '#EADCBE', b: '#F1E6CC' },         // جدة التاريخية
-    asir: { sky: '#D3E7F0', ground: '#6DAA58', bounce: '#a7cf93', sun: '#fff6e2', a: '#73B05D', b: '#7DBB66' },           // جبال عسير ورجال ألمع
-    ahsa: { sky: '#C4EAF3', ground: '#8CC25A', bounce: '#bfe08f', sun: '#fff2d0', a: '#93C961', b: '#9ED36B' },           // واحة الأحساء
-    rub: { sky: '#FCE0AC', ground: '#EBB062', bounce: '#f6cd8c', sun: '#ffe3ae', a: '#EDB56A', b: '#F3C17C' },            // الربع الخالي
-    redsea: { sky: '#A6E4F2', ground: '#F2DFB2', bounce: '#f4e7c4', sun: '#fff6de', a: '#F3E1B6', b: '#F8EAC8' },         // شواطئ البحر الأحمر
-    snow: { sky: '#CFE3F3', ground: '#F1F6FA', bounce: '#dbe8f3', sun: '#ffffff', a: '#EEF4F9', b: '#FAFCFE' },           // ثلج جبل اللوز بتبوك
-    port: { sky: '#BFE3EE', ground: '#B9BFC1', bounce: '#d2d8da', sun: '#fff5e0', a: '#BCC2C4', b: '#C6CCCE' },           // ميناء
-    riyadh: { sky: '#F7C99B', ground: '#8F9AA3', bounce: '#d9b9a0', sun: '#ffd9a8', a: '#949FA8', b: '#A0ABB3' }          // الرياض الحديثة وقت الغروب
+    meadow: { sky: '#BFE8F7', ground: '#79C653', bounce: '#a8d68a', sun: '#fff3d6', a: '#7CC957', b: '#86D160', zen: '#57B4E8', kind: 'grass' },
+    najd: { sky: '#BFE4F2', ground: '#E4C48A', bounce: '#f0d6a0', sun: '#fff0cf', a: '#E8CA90', b: '#EFD5A0', zen: '#58AEDF', kind: 'sand' },            // الرياض القديمة والدرعية والدلم
+    alula: { sky: '#FBE0BE', ground: '#E3AF72', bounce: '#f3c795', sun: '#ffe6bd', a: '#E7B57A', b: '#EEC28C', zen: '#7FBBDB', kind: 'sand' },          // العلا: صخور رملية وردية
+    jeddah: { sky: '#A9E2F4', ground: '#E9DABB', bounce: '#efe2c4', sun: '#fff4dc', a: '#EADCBE', b: '#F1E6CC', zen: '#3FA9DF', kind: 'sand' },         // جدة التاريخية
+    asir: { sky: '#D3E7F0', ground: '#6DAA58', bounce: '#a7cf93', sun: '#fff6e2', a: '#73B05D', b: '#7DBB66', zen: '#62A9D6', kind: 'grass' },           // جبال عسير ورجال ألمع
+    ahsa: { sky: '#C4EAF3', ground: '#8CC25A', bounce: '#bfe08f', sun: '#fff2d0', a: '#93C961', b: '#9ED36B', zen: '#4DB0E2', kind: 'grass' },           // واحة الأحساء
+    rub: { sky: '#FCE0AC', ground: '#EBB062', bounce: '#f6cd8c', sun: '#ffe3ae', a: '#EDB56A', b: '#F3C17C', zen: '#86BDD4', kind: 'sand' },            // الربع الخالي
+    redsea: { sky: '#A6E4F2', ground: '#F2DFB2', bounce: '#f4e7c4', sun: '#fff6de', a: '#F3E1B6', b: '#F8EAC8', zen: '#2FA6DA', kind: 'sand' },         // شواطئ البحر الأحمر
+    snow: { sky: '#CFE3F3', ground: '#F1F6FA', bounce: '#dbe8f3', sun: '#ffffff', a: '#EEF4F9', b: '#FAFCFE', zen: '#6FA3D3', kind: 'snow' },           // ثلج جبل اللوز بتبوك
+    port: { sky: '#BFE3EE', ground: '#B9BFC1', bounce: '#d2d8da', sun: '#fff5e0', a: '#BCC2C4', b: '#C6CCCE', zen: '#6BB0D2', kind: 'stone' },           // ميناء
+    riyadh: { sky: '#F7C99B', ground: '#8F9AA3', bounce: '#d9b9a0', sun: '#ffd9a8', a: '#949FA8', b: '#A0ABB3', zen: '#7F8CC6', kind: 'stone' }          // الرياض الحديثة وقت الغروب
   };
   const tri = (w, h, c = P.hole) => { const s = new T.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(0, h); const m = new T.Mesh(new T.ShapeGeometry(s), flat(c, { side: T.DoubleSide })); return group(m); };
   const dot = (r, c = P.hole) => group(new T.Mesh(new T.CircleGeometry(r, 10), flat(c, { side: T.DoubleSide })));

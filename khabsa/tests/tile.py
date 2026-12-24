@@ -3,7 +3,7 @@ import asyncio,sys,os,json,time
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 OUT='/tmp/tile'; os.makedirs(OUT,exist_ok=True)
-URL='http://127.0.0.1:8124/khabsa/index.html?only=tile'
+URL='http://127.0.0.1:8124/khabsa/index.html?lite=1&only=tile'
 # طيار آلي يلعب باللمس الحقيقي: يسحب العصا نحو أقرب بلاطة آمنة. skill: من أي موجة يبدأ يتجاهل
 PILOT='''(stopAt)=>{ if(window.__p)clearInterval(window.__p); let down=false; window.__log=[];
  const T=Core.list.tile.T, ev=(f,t,x,y)=>f.dispatchEvent(new PointerEvent(t,{pointerId:7,isPrimary:true,clientX:x,clientY:y,bubbles:true}));

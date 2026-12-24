@@ -1,7 +1,7 @@
 """أدوات الاختبار المشتركة. المحاكي على 9000 والخادم على 8124 (انظر GAMES.md)."""
 import asyncio, json, urllib.request, urllib.error
 from playwright.async_api import async_playwright
-Q='fbemu=127.0.0.1:9000&sdk=/sdk/'; BASE='http://127.0.0.1:8124/khabsa/index.html?'+Q
+Q='lite=1&fbemu=127.0.0.1:9000&sdk=/sdk/'; BASE='http://127.0.0.1:8124/khabsa/index.html?'+Q
 bad=[]; errs=[]
 def ok(c,t): print(('نجح  ' if c else 'فشل  ')+t, flush=True); (None if c else bad.append(t))
 op=urllib.request.build_opener(urllib.request.ProxyHandler({}))

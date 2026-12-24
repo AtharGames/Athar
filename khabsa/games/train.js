@@ -64,7 +64,7 @@
       let gx = 0, gz = 0; if (go) { const m = Math.min(1, l * 1.5) * SP * (inp.k || 1); gx = inp.x / l * m; gz = inp.y / l * m; B.fx = inp.x / l; B.fz = inp.y / l; }
       const e = 1 - Math.exp(-dt * (go ? 15 : 20)); B.vx += (gx - B.vx) * e; B.vz += (gz - B.vz) * e; if (b < B.dash) { B.vx = B.fx * SP * 1.9; B.vz = B.fz * SP * 1.9; }
       near.forEach((o) => {
-        if (o.d && o.d !== B.seen[o.id]) { B.seen[o.id] = o.d; if (b - o.d < 900 && b > B.imm) { // دفعة وصلتني؟ أقرب نقطة من مسارها
+        if (o.d && !o.m && o.d !== B.seen[o.id]) { B.seen[o.id] = o.d; if (b - o.d < 900 && b > B.imm) { // دفعة وصلتني؟ أقرب نقطة من مسارها
           const ax = Math.sin(o.a / 1000), az = Math.cos(o.a / 1000), px = B.x - o.ox, pz = B.z - o.oy, k = cl(px * ax + pz * az, 0, REACH); if (Math.hypot(px - ax * k, pz - az * k) < 1.3 && !(w && b > w.T)) { B.imm = b + 850; B.stun = b + STUN; const s = Math.sign(B.x); if (B.h) { B.kx = -s * KICK; B.kz = az * 3; } else { B.kx = ax * 12; B.kz = az * 12; } ev('shoved', o); } } }
         let dx = B.x - o.x, dz = B.z - o.z, d = Math.hypot(dx, dz); if (d >= R) return; if (d < .02) { dx = .02; d = .02; } const p = (R - d) * Math.min(1, dt * 8); B.x += dx / d * p; B.z += dz / d * p;
       });
@@ -80,7 +80,7 @@
   }
   function locks(B, G, a, b, ev) { G.W.forEach((w) => { if (w.i > B.w && w.T + LATE <= b) { B.w = w.i; if (B.h && !G.caps(w.i)[B.h - 1]) B.h = 0; B.q += B.h ? Math.max(0, B.e - w.t0) : CD[w.i] || 0; ev('lock', w); } }); }
   const push = (B, near) => { // دفعة: تصوّب وحدها على أقرب واحد أمامك
-    if (B.out || B.t < B.cd || B.t < B.stun) return false; let best = null, bd = 3.1; near.forEach((o) => { const x = o.x - B.x, z = o.z - B.z, d = Math.hypot(x, z) || .01, still = Math.hypot(B.vx, B.vz) < 2; if (d < bd && (still || (x * B.fx + z * B.fz) / d > .2)) { bd = d; best = [x / d, z / d]; } }); if (best) { B.fx = best[0]; B.fz = best[1]; }
+    if (B.out || B.t < B.cd || B.t < B.stun) return false; let best = null, bd = 3.1; near.forEach((o) => { if (o.m) return; const x = o.x - B.x, z = o.z - B.z, d = Math.hypot(x, z) || .01, still = Math.hypot(B.vx, B.vz) < 2; if (d < bd && (still || (x * B.fx + z * B.fz) / d > .2)) { bd = d; best = [x / d, z / d]; } }); if (best) { B.fx = best[0]; B.fz = best[1]; }
     B.dash = B.t + (best ? 60 + bd * 45 : 190); B.cd = B.t + 1000; B.d = Math.round(B.t); B.a = Math.round(Math.atan2(B.fx, B.fz) * 1000); B.ox = r2(B.x); B.oy = r2(B.z); return true;
   };
   const wire = (B) => { const m = { x: r2(B.x), y: r2(B.z), t: Math.round(B.t), h: B.h, e: B.e, q: Math.round(B.q) }; if (B.d) Object.assign(m, { d: B.d, a: B.a, ox: B.ox, oy: B.oy }); return m; };
@@ -94,7 +94,7 @@
     return { o: 0, n: w.i, t: Math.round(w.T), d: Math.min(9999, 100 + Math.round(far(cp, B.x, B.z) * 100)) };
   }
   const crown = (B, now) => ({ o: 1, n: TW.filter((w) => w.T + JUDGE <= now).length, t: Math.min(99999, Math.round(B.q)), d: 0 });
-  function alone(c, G, id, m, now) { const l = G.ids.filter((i) => i !== id && c.p[i] && !G.act(i).f), here = l.filter((i) => c.p[i].on); if (here.length) { m.al = 0; return false; } if (!m.al) m.al = now + (l.length ? 4000 : 500); return now >= m.al; }
+  function alone(c, G, id, m, now) { const l = G.ids.filter((i) => Core.foe(c.s, i, id) && c.p[i] && !G.act(i).f), here = l.filter((i) => c.p[i].on); if (here.length) { m.al = 0; return false; } if (!m.al) m.al = now + (l.length ? 4000 : 500); return now >= m.al; }
 
   /* ---------- الترتيب ---------- */
   function rank(s, a) {
@@ -240,7 +240,7 @@
       if (mine) c.onTimeout(() => { if (told) return; const t = now(); step(B, G, t, { x: 0, y: 0 }, [], ev); if (cur) { over(t); if (!told) finish(crown(B, t)); } else finish({ o: 0, n: 0, t: 0, d: 9999 }); });
       const dead = () => { const h = el.querySelector('#trh'); if (h) h.textContent = ''; if (my === gen && box.isConnected) box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default;background:#E3AF72"><h2 class="c">جوالك ما يدعم هالجولة، والجاية دورك</h2></div>'; if (mine && !told) c.later(TW[0].T + JUDGE, () => finish({ o: 0, n: 0, t: 0, d: 9999 })); };
       const S0 = {}, seen = {}; let L = [], wn = '';
-      const live = () => L.filter((a) => !a.me && !a.out);
+      const live = () => Core.kin(c.s, c.me, L.filter((a) => !a.me && !a.out));
       const open = (K) => {
         if (my !== gen || !box.isConnected) return;
         cur = view(box, K, { G, now, me: c.me, col: (i) => Cast.COL[+c.p[i].av[1] || 0], occ: (w) => G.list(w, c.me, B || {}), say(e, a) {
@@ -289,8 +289,8 @@
       if (w && t >= m.at && t > (m.next || 0)) { const g = gr(); if (!m.to || !cp[m.k]) aim(g.find((k) => room(k) > 0 && Math.random() < .85) ?? g[0]);
         else if (B.h && cp[B.h - 1] && Q(B.h - 1).findIndex((a) => a.id === id) >= cp[B.h - 1]) { const o = g.find((k) => room(k) > 0); if (o !== undefined && w.T - t > 900 && Math.random() < .7) aim(o); else m.hitAt = 1; m.next = t + 350 + Math.random() * 500; }
         else if (!B.h && room(m.k) <= 0) { const o = g.find((k) => room(k) > 0); if (o !== undefined && Math.random() < .6) aim(o); m.next = t + 300; } }
-      const near = here.map((i) => { const q = act(i).m, s = q ? [q.x, q.y] : spawn(c.s, i); return { id: i, x: s[0], z: s[1], d: q && q.d, a: q && q.a, ox: q && q.ox, oy: q && q.oy }; });
-      if (m.hitAt) { m.hitAt = 0; const v = near.filter((o) => Math.hypot(o.x - B.x, o.z - B.z) < 2.8 && Math.abs(o.x) > XW).sort((a, b) => !!c.p[a.id].b < !!c.p[b.id].b ? 1 : -1)[0]; if (v && Math.random() < (c.p[v.id].b ? .75 : .45)) push(B, [v]); }
+      const near = Core.kin(c.s, id, here.map((i) => { const q = act(i).m, s = q ? [q.x, q.y] : spawn(c.s, i); return { id: i, x: s[0], z: s[1], d: q && q.d, a: q && q.a, ox: q && q.ox, oy: q && q.oy }; }));
+      if (m.hitAt) { m.hitAt = 0; const v = near.filter((o) => Math.hypot(o.x - B.x, o.z - B.z) < 2.8 && Math.abs(o.x) > XW && !o.m).sort((a, b) => !!c.p[a.id].b < !!c.p[b.id].b ? 1 : -1)[0]; if (v && Math.random() < (c.p[v.id].b ? .75 : .45)) push(B, [v]); }
       let inp = { x: 0, y: 0 }; if (m.to && w) { let [x, z] = m.to; if (!B.h && Math.abs(B.z - NR(m.k)) > .9) x = NX(m.k) * 1.2; if (B.h && B.h - 1 !== m.k) { x = 0; z = NR(B.h - 1); } const dx = x - B.x, dz = z - B.z, l = Math.hypot(dx, dz); if (l > .35) inp = { x: dx / l, y: dz / l, k: Math.min(m.sk, l / (SP * .2)) }; }
       const dg = mis && !(w && w.T - t < 1000) && mis.dodge(id); if (dg) inp = { x: dg.x, y: dg.y, k: m.sk };
       step(B, G, t, inp, near, (e, a) => { if (e === 'lock' && !(act(id).s && act(id).s[a.i])) c.put(id, 's/' + a.i, { h: B.h, e: B.e }); if (e === 'shoved') m.next = t + 250; });
@@ -337,6 +337,7 @@
 
   Core.reg({
     id: 'train', name: 'القطار جاي', time: 39000, ui: UI, demo, rank, STEPS,
+    vs: { tip: 'خذوا التجاويف قبلهم، ودفّوا خصومكم برّا. خويك ما تدفّه. الفريق اللي يبقى منه أكثر يفوز', unit: 'باقي', show: Core.left, score: (s, a, fin) => Core.stand(s, a, fin, 39000) },
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f && !x.f.o ? '×' : ''),
     RULES: ['تخضرّ تجاويف في الصخر، ادخل واحدًا منها قبل يوصل القطار', 'كل تجويف أماكنه معدودة وهي للأسبق، والدوائر فوقه تبيّن الفاضي', 'زر «ادفع» يدفع غيرك وتطلّعه من مكانه', 'اللي يبقى على السكة ينلصق بالقطار ويطلع، والأول آخر من ينجو', Mischief.RULE], mis: true,
     T: { TW, CD, WN, caps, seats, orders, queue, spawn, body, from, step, push, judge, round, crown, far, ZC, XW, SP, NX, NR } // للاختبار

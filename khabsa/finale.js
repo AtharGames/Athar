@@ -12,8 +12,8 @@ window.Finale = (() => {
   const INTRO = 2.75, STEP = 3.3, HOLD = 3.6, AFTER = 3.6, LAND = .95;
 
   /* الخطة: من يصعد ومتى وأين */
-  function plan(list, seed) {
-    const r = Core.rng(seed + 'fin'), win = list.filter((p) => p.place === 1), rest = win.length > 2 ? [] : list.filter((p) => p.place > 1).slice(0, 3 - win.length), on = win.concat(rest), g = [], ways = Core.shuffle(['drop', 'ball', 'arc', 'box'], r); let t = INTRO;
+  function plan(list, seed, team) {
+    const r = Core.rng(seed + 'fin'), win = list.filter((p) => p.place === 1), rest = team || win.length > 2 ? [] : list.filter((p) => p.place > 1).slice(0, 3 - win.length), on = win.concat(rest), g = [], ways = Core.shuffle(['drop', 'ball', 'arc', 'box'], r); let t = INTRO;
     [3, 2].forEach((k) => { const l = rest.filter((p) => p.place === k); if (l.length) { g.push({ k, l, t, way: ways.pop(), line: LINE[k][r() * 3 | 0] }); t += STEP; } });
     const F = { k: 1, l: win, t: t + HOLD, sus: t }; g.push(F);
     // الأماكن: الثاني يمين الأول والثالث يساره (المشاهد يقرأ من اليمين)
@@ -23,7 +23,7 @@ window.Finale = (() => {
   }
 
   function play(host, o) {
-    const P = plan(o.list, o.seed || ''), still = matchMedia('(prefers-reduced-motion: reduce)').matches; let base = performance.now() - o.u * 1000, live = true, S = null, ended = false, frozen = null, wait = o.u < 2 ? performance.now() + 2600 : 0; // ننتظر تجهيز المشهد لحظة حتى لا تفوت البداية
+    const P = plan(o.list, o.seed || '', o.team), still = matchMedia('(prefers-reduced-motion: reduce)').matches; let base = performance.now() - o.u * 1000, live = true, S = null, ended = false, frozen = null, wait = o.u < 2 ? performance.now() + 2600 : 0; // ننتظر تجهيز المشهد لحظة حتى لا تفوت البداية
     const now = () => { if (wait) { if (performance.now() < wait) return 0; wait = 0; base = performance.now(); } return frozen === null ? (performance.now() - base) / 1000 : frozen; };
     host.innerHTML = '<div class="fin-gl"></div><div class="fin-fx"></div>'; const fxB = host.querySelector('.fin-fx'), gl = host.querySelector('.fin-gl');
     const fx = (cls, html, ms, vars = '') => { const e = document.createElement('div'); e.className = 'fx ' + cls; e.style.cssText = vars; e.innerHTML = html; fxB.append(e); if (ms) setTimeout(() => e.remove(), ms); return e; };
@@ -38,10 +38,10 @@ window.Finale = (() => {
     P.g.filter((g) => g.k > 1).forEach((g) => { const c = COL[g.k], T = g.t; cue(T - .28, () => wipe(c)); cue(T + .1, () => { band(NAME[g.k], c, 'a slim', 2700); fx('num', `<b>${g.k}</b>`, 1250, `--c:${c}`); }); snd(T + .15, 'thud', .8, .8);
       for (let i = 0; i < 5; i++) snd(T + .35 + i * .12, i % 2 ? 'tap2' : 'tap1', .5 + i * .08, 1 + i * .06);
       cue(T + LAND + .25, () => { Snd.play('thud', 1, 1.1); Snd.play('stamp', .8); Snd.play('win', .3, 1.18); fx('pcard', `<small>${NAME[g.k]}</small><b>${g.l.map((p) => esc(p.n)).join(' و')}</b><i>${pts(g.l[0].pts)}</i><p>${g.line}</p>`, 1950, `--c:${c};--f:${Math.min(1, 11 / g.l.map((p) => p.n).join(' و').length)}`); }); });
-    { const T = P.F.sus, G = P.F.t, left = P.win.concat(P.crowd), names = Core.shuffle((left.length > 2 ? left : o.list).map((p) => p.n), Core.rng(o.seed + 'reel')); cue(T - .28, () => wipe('#17352B')); cue(T, () => { fx('dark', '', (G - T) * 1000 + 60); fx('who', `<small>${P.win.length > 1 ? 'والأبطال' : 'والفااائز'}</small><div class="reel"><b></b></div>`, (G - T) * 1000 - 120); });
+    { const T = P.F.sus, G = P.F.t, left = P.win.concat(P.crowd), names = o.team ? o.team.names : Core.shuffle((left.length > 2 ? left : o.list).map((p) => p.n), Core.rng(o.seed + 'reel')); cue(T - .28, () => wipe('#17352B')); cue(T, () => { fx('dark', '', (G - T) * 1000 + 60); fx('who', `<small>${P.win.length > 1 ? 'والأبطال' : 'والفااائز'}</small><div class="reel"><b></b></div>`, (G - T) * 1000 - 120); });
       // شريط الأسماء: يسرع ثم يبطؤ، وطقّة لكل اسم
       let t = T + .5, i = 0; const at = []; while (t < G - .35) { const k = (t - T) / (G - T); at.push(t); t += k < .55 ? .085 : .085 + (k - .55) * .75; } at.forEach((q, j) => cue(q, () => { const b = fxB.querySelector('.reel'); if (b) b.innerHTML = `<b>${esc(names[i++ % names.length])}</b>`; Snd.play(j % 2 ? 'tap2' : 'tap1', .35 + j / at.length * .6, .9 + j / at.length * .5); }));
-      snd(G - .3, 'slide', 1, .7); cue(G, () => { fx('flash', '', 700); }); cue(G + .32, () => { Snd.play('thud', 1, .7); Snd.play('stamp', 1, .8); Snd.play('win', 1); if (navigator.vibrate) try { navigator.vibrate([80, 40, 160]); } catch { /* تجاهل */ } const me = P.win.some((p) => p.id === o.me); fx('champ', `<small>${me ? (P.win.length > 1 ? 'أنتم الأبطال!' : 'أنت البطل!') : P.win.length > 1 ? 'الأبطال!' : 'الفااائز!'}</small><b>${P.win.length > 3 ? `${P.win.length} أبطال` : P.win.map((p) => esc(p.n)).join(' و')}</b><i>${P.win.every((p) => p.pts === P.win[0].pts) ? pts(P.win[0].pts) : 'تعادل'}</i>`, 2700, `--f:${Math.min(1, 9 / Math.max(1, P.win.length > 3 ? 1 : P.win.map((p) => p.n).join(' و').length))}`); band('بطل خبصة', '#F7C94B', 'a slim quick', 1500); band('ألف مبروك', '#E8593F', 'b slim', 2600); });
+      snd(G - .3, 'slide', 1, .7); cue(G, () => { fx('flash', '', 700); }); cue(G + .32, () => { Snd.play('thud', 1, .7); Snd.play('stamp', 1, .8); Snd.play('win', 1); if (navigator.vibrate) try { navigator.vibrate([80, 40, 160]); } catch { /* تجاهل */ } const me = P.win.some((p) => p.id === o.me); fx('champ', `<small>${me ? (P.win.length > 1 ? 'أنتم الأبطال!' : 'أنت البطل!') : P.win.length > 1 ? 'الأبطال!' : 'الفااائز!'}</small><b>${o.team ? o.team.n : P.win.length > 3 ? `${P.win.length} أبطال` : P.win.map((p) => esc(p.n)).join(' و')}</b><i>${o.team ? o.team.s : P.win.every((p) => p.pts === P.win[0].pts) ? pts(P.win[0].pts) : 'تعادل'}</i>`, 2700, `--f:${o.team ? Math.min(1, 9 / o.team.n.length) : Math.min(1, 9 / Math.max(1, P.win.length > 3 ? 1 : P.win.map((p) => p.n).join(' و').length))}`); band('بطل خبصة', '#F7C94B', 'a slim quick', 1500); band('ألف مبروك', '#E8593F', 'b slim', 2600); });
       snd(G + 1.2, 'cloth', .8); snd(G + 1.55, 'cup', 1, .8); }
 
     const finish = () => { if (ended || !live) return; ended = true; fxB.innerHTML = ''; host.classList.add('done'); if (o.done) o.done(); };
@@ -53,7 +53,7 @@ window.Finale = (() => {
 
     /* المشهد */
     function scene(K) {
-      const { T, C, at, box, cyl, ball, cone } = K; S = K.stage(gl, { theme: { sky: '#1B3345', ground: '#5FAE4A', bounce: '#a8d68a', sun: '#fff3d6' }, fov: 38, reach: 13 }); const hemi = S.scene.children.find((x) => x.isHemisphereLight), tan = Math.tan(19 * Math.PI / 180), add = (m) => S.add(m), night = new T.Color('#1B3345'), day = new T.Color('#8AD3F0'), sky = new T.Color(), put = (g, m, x, y, z) => { g.add(at(m, x, y, z)); return m; };
+      const { T, C, at, box, cyl, ball, cone } = K; S = K.stage(gl, { dome: false, theme: { sky: '#1B3345', ground: '#5FAE4A', bounce: '#a8d68a', sun: '#fff3d6' }, fov: 38, reach: 13 }); const hemi = S.scene.children.find((x) => x.isHemisphereLight), tan = Math.tan(19 * Math.PI / 180), add = (m) => S.add(m), night = new T.Color('#1B3345'), day = new T.Color('#8AD3F0'), sky = new T.Color(), put = (g, m, x, y, z) => { g.add(at(m, x, y, z)); return m; };
       // الساحة: دائرة ونهر وأشجار وكراتين وأعلام
       const deco = new T.Group(), rv = new T.Mesh(new T.PlaneGeometry(90, 5), K.flat(C.riv || '#4DB2E3')); rv.rotation.x = -Math.PI / 2; at(rv, 0, .03, -11); deco.add(rv); [-8.3, -13.7].forEach((z) => { const b = new T.Mesh(new T.PlaneGeometry(90, .4), K.flat(C.ink)); b.rotation.x = -Math.PI / 2; deco.add(at(b, 0, .025, z)); });
       [[9.4, '#D9A566', .02], [8.7, '#EBC791', .04]].forEach(([r, c, y]) => { const m = new T.Mesh(new T.CircleGeometry(r, 48), K.mat(c)); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; deco.add(at(m, 0, y, 0)); });

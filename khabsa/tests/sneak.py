@@ -3,7 +3,7 @@ python3 tests/sneak.py [unit] [solo] [room] [tv]   والصور في /tmp/shots/
 import asyncio,sys,os,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-SOLO='http://127.0.0.1:8124/khabsa/index.html?only=sneak'; OUT='/tmp/shots'; os.makedirs(OUT,exist_ok=True)
+SOLO='http://127.0.0.1:8124/khabsa/index.html?lite=1&only=sneak'; OUT='/tmp/shots'; os.makedirs(OUT,exist_ok=True)
 # لاعب داخل المتصفح يضغط الزر الفعلي: يرفع قبل الطلّة بـ early مث (سالب = يتأخر وينكشف)
 AUTO='''(early)=>{window._e=early;if(window._a)return;let d=false;window._a=setInterval(()=>{const u=Core.list.sneak.ui.cur,b=document.querySelector('.snk>.skb');if(!u||!u.B||!b){d=false;return;}const t=u.now(),q=u.P.E.find(e=>!e.f&&t>=e.b-window._e&&t<e.c+260),w=!window._stop&&t>2450&&!q&&!u.B.out;if(w!==u.B.hold){if(w)b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,isPrimary:true,pointerId:5}));b.dispatchEvent(new PointerEvent(w?'pointerdown':'pointerup',{bubbles:true,isPrimary:true,pointerId:5}))}},30)}'''
 CUR='(()=>{const u=Core.list.sneak.ui.cur;return u&&u.B?{t:u.now(),p:u.B.p,u:u.B.u,c:u.B.c,h:u.B.hold,out:u.B.out}:null})()'

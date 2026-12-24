@@ -38,7 +38,8 @@
   const moves = (open, c, r) => next(c, r).filter(([a, b]) => b === ROWS || !open.has(idx(a, b)));
   // المكان الذي يرجع إليه: خانته السابقة قبل صفين (أو ثلاثة مع الزنبرك)
   const back = (P, path, k) => { const r = (k / COLS | 0) - (P.trap[k] === 1 ? 3 : 2); return r < 0 || path[r] < 0 ? [2, -1] : [path[r], r]; };
-  const opened = (a) => { const o = new Set(); Object.keys(a || {}).forEach((i) => { const s = a[i] && a[i].s; if (s) Object.values(s).forEach((e) => e && e.k >= 0 && o.add(e.k)); }); return o; };
+  // المكشوف: للكل، وفي وضع الفرق ما كشفه فريقي فقط (s الجولة، me أنا، ومن يتفرج يرى الكل)
+  const opened = (a, s, me) => { const o = new Set(), T = s && Core.vs(s) ? Core.side(s, me) : -1; Object.keys(a || {}).forEach((i) => { if (T >= 0 && Core.side(s, i) !== T) return; const h = a[i] && a[i].s; if (h) Object.values(h).forEach((e) => e && e.k >= 0 && o.add(e.k)); }); return o; };
   const enc = (A) => { let a = 0, b = 0; for (let i = 4; i >= 0; i--) a = a * 6 + A.path[i] + 1; for (let i = 8; i >= 5; i--) b = b * 6 + A.path[i] + 1; return { x: A.c, y: A.r, a, b, h: A.best, w: A.at }; };
   const dec = (m) => { const p = []; let a = m.a, b = m.b; for (let i = 0; i < 5; i++) { p.push(a % 6 - 1); a = Math.floor(a / 6); } for (let i = 0; i < 4; i++) { p.push(b % 6 - 1); b = Math.floor(b / 6); } return p; };
   const fresh = (x) => { const m = x && x.m, A = { c: 2, r: -1, path: Array(ROWS).fill(-1), best: 0, at: 0, hits: 0 }; if (m) { A.c = m.x; A.r = m.y; A.path = dec(m); A.best = m.h; A.at = m.w; } if (x && x.s) A.hits = Object.keys(x.s).length; return A; };
@@ -96,7 +97,10 @@ body.tv #fld.tp.dm{width:calc((100dvh - 260px)*.8);height:auto}`;
     for (let i = 0; i < 15; i++) { const s = i % 2 ? 1 : -1, z = 2 - i * 1.55; if (i % 5 === 2) put(E.rock(.5 + rr() * .3), s * (6.5 + rr() * 1.6), 0, z, i); else put(E.shrub(i % 3 ? '#B9AE5C' : '#A39A50'), s * (6.3 + rr() * 2), 0, z, i, .7 + rr() * .5); }
     // أوتاد وحبل على حافتي الممر
     for (let r = -1; r <= ROWS; r += 2) [-1, 1].forEach((s) => { put(K.cyl(.09, .11, .8, '#8A5A33', 8, .05), s * 5.35, .4, Z(r)); if (r < ROWS - 1) { const b = K.box(.07, .07, U * 2, '#C5402F', .035); put(b, s * 5.35, .62, Z(r + 1)); } });
+    // جلسة قدام الممر: مساند ودلة وفناجيل حول النار
+    [[-1.1, C.red], [1.1, '#8E2C25']].forEach(([x, c], i) => { const q = K.rbox(1.7, .62, .9, c, .2); put(q, 3.5 + x * .95, .31, 6.5, i ? -.25 : .2); const l = K.box(.2, .64, .92, C.yel, 0); put(l, 3.5 + x * .95, .31, 6.5, i ? -.25 : .2); }); put(E.dallah(.62), 2.1, 0, 5.3, -.6); put(E.basket(), 4.6, 0, 4.9, 0, .7); [[1.35, 5.75], [2.75, 5.0]].forEach(([x, z]) => put(K.cyl(.13, .1, .2, C.cream, 12, .04), x, .1, z)); put(E.rock(.6), -5.9, 0, 5.6, 1); put(E.shrub(), 5.9, 0, 7.4, 0, 1.1); put(E.shrub('#A39A50'), -1.2, 0, 8, 0, .9);
     S.add(K.bake(fx));
+    const camp = K.fire(.95); camp.position.set(-3.3, 0, 6.1); S.add(camp); [[-5.7, TENT + 1.6, 2.8], [5.7, TENT + 1.6, 2.8], [-6.2, 1.2, 2.4], [6.2, 1.2, 2.4]].forEach(([x, z, y]) => { const g = K.glow(2.6, '#FFC24A', .6); g.position.set(x, y, z); S.add(g); });
     // سجادة سدو قدام الخيمة، وحصير البداية
     const sadu = (w, d, x, z) => { const m = new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshToonMaterial({ gradientMap: K.mat('#fff').gradientMap, map: K.canvasTex(512, Math.round(512 * d / w), (q, a, b) => { q.fillStyle = '#C5402F'; q.fillRect(0, 0, a, b); q.strokeStyle = '#2B2118'; q.lineWidth = 12; q.strokeRect(6, 6, a - 12, b - 12); [[.24, '#FFF6E3'], [.76, '#FFF6E3']].forEach(([k, c]) => { for (let i = 0; i < 16; i++) { q.fillStyle = i % 2 ? '#2B2118' : c; q.beginPath(); q.moveTo(20 + i * 29.5, b * k + 14); q.lineTo(34.7 + i * 29.5, b * k - 14); q.lineTo(49.5 + i * 29.5, b * k + 14); q.fill(); } }); q.fillStyle = '#F7C94B'; for (let i = 0; i < 7; i++) { const x0 = 44 + i * 70; q.beginPath(); q.moveTo(x0, b / 2 - 20); q.lineTo(x0 + 24, b / 2); q.lineTo(x0, b / 2 + 20); q.lineTo(x0 - 24, b / 2); q.fill(); } }) })); m.rotation.x = -Math.PI / 2; m.position.set(x, .04, z); m.receiveShadow = true; S.add(m); };
     sadu(9.6, 3, 0, TENT + .2); sadu(9.6, 1.9, 0, Z(-1) + .1);
@@ -137,7 +141,7 @@ body.tv #fld.tp.dm{width:calc((100dvh - 260px)*.8);height:auto}`;
     S.fit([[-6.2, 0, 4], [6.2, 0, 4], [-6.6, 0, TENT - 4], [6.6, 0, TENT - 4], [0, 4.6, TENT - 5]], [0, .95, 1], .01); const VV = new T.Vector3(), LL = new T.Vector3();
 
     S.loop((t, dt) => {
-      if (!live) return; o.tick(); const mi = o.mine(), open = o.open(), q12 = Math.floor(t * 12) / 12;
+      if (!live) return; camp.tick(t); o.tick(); const mi = o.mine(), open = o.open(), q12 = Math.floor(t * 12) / 12;
       // الخانات
       const can = new Set(mi && mi.go ? mi.go.map(([c, r]) => (r === ROWS ? -1 : idx(c, r))) : []); let fi = 0;
       for (let k = 0; k < NN; k++) {
@@ -165,7 +169,7 @@ body.tv #fld.tp.dm{width:calc((100dvh - 260px)*.8);height:auto}`;
       mark.visible = !!meP && meP[3].r !== ROWS; if (meP) { mark.position.set(meP[0], (meP[3].r < 0 ? .06 : .4) + (mi && mi.go ? .1 : 0), meP[2]); mark.visible = mark.visible && meP[1] < .7; const n = mi && mi.n >= 0 ? mi.n : -1; bub.forEach((b, i) => { b.visible = i === n; if (b.visible) b.position.set(meP[0], meP[1] + 2.5, meP[2]); }); you.visible = n < 0 && meP[3].r < ROWS; you.position.set(meP[0], meP[1] + 2.2, meP[2]); }
       // الكاميرا: ورائي وتشوف الخيمة، ولمن خلص أو يتفرج الممر كله
       const H = S.home, tn = Math.tan(S.cam.fov * Math.PI / 360), follow = meP && (meP[3].r !== ROWS || meP[3].q.length); let p, l;
-      if (follow) { const z = Math.min(1.2, meP[3].at[2]); if (zf === null) { zf = z; xf = 0; } zf += (z - zf) * Math.min(1, dt * 3.2); xf += (meP[0] * .3 - xf) * Math.min(1, dt * 3); const D = Math.max(5.7 / (tn * S.cam.aspect), 12.5), a = .66; l = LL.set(xf, .4, zf - (S.cam.aspect < .9 ? 3.3 : 2.7)); p = VV.set(xf, l.y + Math.sin(a) * D, l.z + Math.cos(a) * D); } else { p = VV.copy(H.p); l = LL.copy(H.l); }
+      if (follow) { const z = Math.min(1.2, meP[3].at[2]); if (zf === null) { zf = z; xf = 0; } zf += (z - zf) * Math.min(1, dt * 3.2); const nr = S.cam.aspect < .9; xf += (meP[0] * (nr ? .42 : .3) - xf) * Math.min(1, dt * 3); const D = Math.max((nr ? 4.25 : 5.7) / (tn * S.cam.aspect), nr ? 11 : 12.5), a = .66; l = LL.set(xf, .4, zf - 2.7); p = VV.set(xf, l.y + Math.sin(a) * D, l.z + Math.cos(a) * D); } else { p = VV.copy(H.p); l = LL.copy(H.l); }
       const intro = o.intro ? o.intro() : 1; if (!cam) cam = { p: p.clone(), l: l.clone() }; const g = still || cam.n === undefined ? 1 : 1 - Math.exp(-dt * (follow ? 9 : 2.6)); cam.n = 1; cam.p.lerp(p, g); cam.l.lerp(l, g);
       if (intro < 1 && !still) { const e = 1 - Math.pow(1 - intro, 2.4); S.cam.position.set(9 * (1 - e) + cam.p.x * e, 6.5 * (1 - e) + cam.p.y * e, (TENT + 11) * (1 - e) + cam.p.z * e); S.cam.lookAt(cam.l.x * e, 2 * (1 - e) + cam.l.y * e, (TENT - 3) * (1 - e) + cam.l.z * e); } else { S.cam.position.copy(cam.p); S.cam.lookAt(cam.l); } S.cam.updateMatrixWorld();
       const sz = Math.round((follow ? cam.l.z - 2 : -9) / 2) * 2; S.sun.position.set(-11, 24, sz + 9); S.sun.target.position.set(0, 0, sz);
@@ -186,9 +190,9 @@ body.tv #fld.tp.dm{width:calc((100dvh - 260px)*.8);height:auto}`;
     if (cur) cur.stop();
     const box = el.querySelector('#fld'), F = box.querySelector('.field'), P = plan(c.s), mine = plays(c), key = c.s.k, t0 = c.s.t0, time = () => c.now() - t0 - INTRO, rec = (i) => (c.a && c.a[i]) || null, ids = Core.actOf(c.s).filter((i) => c.p[i]);
     const old = mine && rec(c.me), A = mine ? fresh(old) : null; if (old && old.f) A.f = old.f; if (A && A.f && A.f.o) { A.r = ROWS; }
-    let live = true, V = null, iv = 0, dirty = false, mv = null, busy = 0, want = null, lastN = -9, open = opened(c.a), ok3 = W3.ok(), told = new Set(open); const seen = {}, pops = popper(F);
+    let live = true, V = null, iv = 0, dirty = false, mv = null, busy = 0, want = null, lastN = -9, open = opened(c.a, c.s, c.me), ok3 = W3.ok(), told = new Set(open); const seen = {}, pops = popper(F);
     if (mine) F.insertAdjacentHTML('beforeend', '<div class="tpk" hidden><b></b><span></span></div>'); const hud = F.querySelector('.tpk');
-    const been = new Set(); if (A) A.path.forEach((x, r) => { if (x >= 0) been.add(idx(x, r)); });
+    const been = new Set(), pal = new Set(); if (A) A.path.forEach((x, r) => { if (x >= 0) been.add(idx(x, r)); });
     const send = () => { dirty = !c.live(c.me, enc(A)); }, fin = () => { if (A.f) return; A.f = result(A); c.submit('f', A.f); };
     const ready = () => mine && ok3 && !A.f && !mv && time() >= 0 && time() < TIME - INTRO && c.now() >= busy;
     const go = () => moves(open, A.c, A.r);
@@ -203,7 +207,7 @@ body.tv #fld.tp.dm{width:calc((100dvh - 260px)*.8);height:auto}`;
     function show(n) { if (!hud) return; const f = A.r < 0; if (n === lastN) return; lastN = n; if (n < 0) return; hud.hidden = false; const b = hud.firstChild; b.textContent = f ? '؟' : n; b.style.background = f ? '#FFF6E3' : heat(n); hud.lastChild.textContent = word(n, f); hud.classList.remove('new'); void hud.offsetWidth; hud.classList.add('new'); if (!f) beep(n); }
     function step() {
       if (!live || c.s.k !== key || c.s.ph !== 'play') return; const n = c.now();
-      opened(c.a).forEach((k) => open.add(k));
+      opened(c.a, c.s, c.me).forEach((k) => open.add(k)); if (mine && Core.vs(c.s)) { pal.clear(); ids.forEach((i) => { const m = Core.mate(c.s, i, c.me) && (rec(i) || {}).m; if (m) dec(m).forEach((x, r) => { if (x >= 0) pal.add(idx(x, r)); }); }); }
       if (V) open.forEach((k) => { if (!V.V[k]) V.reveal(k, told.has(k)); });
       if (mv && n >= mv.at && V) land(); if (dirty && time() < TIME - INTRO) send();
       if (want && ready() && go().some((m) => m[0] === want[0] && m[1] === want[1])) start(want);
@@ -223,7 +227,7 @@ body.tv #fld.tp.dm{width:calc((100dvh - 260px)*.8);height:auto}`;
     if (!ok3) F.insertAdjacentHTML('beforeend', '<h2 class="c" style="position:absolute;inset:0;display:grid;place-items:center;padding:24px;background:#EBB062">جوالك ما يدعم هالجولة، والجاية دورك</h2>');
     else W3.load().then((K) => { if (!live || !box.isConnected) return;
       V = api.V = scene(K, F.querySelector('.layer'), { P, me: mine ? c.me : null, tick: step, open: () => open, intro: () => (time() > 0 ? 1 : cap((c.now() - t0 - 700) / (INTRO - 900), 0, 1)), look: (i) => ({ off: !(c.p[i] && c.p[i].on) }), ev(k, p) { if (k === 'land') Snd.play('thud', p.me ? .8 : .2, p.me ? 1 : 1.3); },
-        mine: () => (mine ? { seen: (k) => (been.has(k) ? count(P, open, k % COLS, k / COLS | 0) : -1), go: ready() ? go() : null, n: ready() && A.r >= 0 ? count(P, open, A.c, A.r) : -1 } : null) });
+        mine: () => (mine ? { seen: (k) => (been.has(k) || pal.has(k) ? count(P, open, k % COLS, k / COLS | 0) : -1), go: ready() ? go() : null, n: ready() && A.r >= 0 ? count(P, open, A.c, A.r) : -1 } : null) });
       if (mine) V.put({ id: c.me, me: true, av: c.p[c.me].av }, A.c, A.r); step(); }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
     const left = -time() - 100; if (left > 700 && ok3) { const d = document.createElement('div'); d.className = 'intro'; d.innerHTML = `<b>الربع الخالي</b><span>${mine ? 'امش للخيمة، وانتبه من المفاجآت' : 'مين يوصل الخيمة أول؟'}</span>`; F.append(d); setTimeout(() => d.remove(), left); }
     if (mine) c.onTimeout(() => { if (A.f) return; if (mv && V && c.now() >= mv.at) land(); fin(); if (!A.f.o && ok3) pops([50, 35], 'خلص الوقت!', 'red', 2000); });
@@ -235,7 +239,7 @@ body.tv #fld.tp.dm{width:calc((100dvh - 260px)*.8);height:auto}`;
   // خطر كل خانة متاحة من الأرقام التي شافها
   function risk(P, open, been, m) { const k = idx(m[0], m[1]); if (m[1] === ROWS) return 0; let v = .33; for (const q of been) { const l = moves(open, q % COLS, q / COLS | 0).filter((z) => z[1] < ROWS && !been.has(idx(z[0], z[1]))); if (!l.some((z) => idx(z[0], z[1]) === k)) continue; const n = count(P, open, q % COLS, q / COLS | 0); if (!n) return 0; v = Math.max(v === .33 ? 0 : v, n / l.length); } return been.has(k) ? .5 : v; }
   function bot(c, id, m, late) {
-    if (m.f) return; const P = plan(c.s), n = c.now(), t = n - c.s.t0 - INTRO, x = c.a && c.a[id], open = opened(c.a);
+    if (m.f) return; const P = plan(c.s), n = c.now(), t = n - c.s.t0 - INTRO, x = c.a && c.a[id], open = opened(c.a, c.s, id);
     if (!m.A) { m.A = fresh(x); m.been = new Set(); m.A.path.forEach((q, r) => { if (q >= 0) m.been.add(idx(q, r)); }); m.sk = .5 + Math.random() * .42; m.gap = 850 + Math.random() * 750; m.at = Math.max(n, c.s.t0 + INTRO) + 400 + Math.random() * 900; }
     const A = m.A, fin = () => { m.f = 1; c.put(id, 'f', result(A)); }; if (late) return fin(); if (t < 0 || n < m.at) { if (m.dirty) m.dirty = !c.live(id, enc(A)); return; }
     const l = moves(open, A.c, A.r).filter((q) => q[1] === ROWS || q[1] > A.r || !m.been.has(idx(q[0], q[1]))), L = l.length ? l : moves(open, A.c, A.r), by = L.map((q) => ({ q, v: risk(P, open, m.been, q) + (q[1] > A.r ? 0 : .12) + Math.random() * .1 })).sort((a, b) => a.v - b.v), go = Math.random() < m.sk ? by[0].q : pick(L), k = idx(go[0], go[1]), r = arrive(P, A, go[0], go[1], Math.round(t - Math.random() * 190));
@@ -276,5 +280,7 @@ body.tv #fld.tp.dm{width:calc((100dvh - 260px)*.8);height:auto}`;
     RULES: ['انقر خانة مضيئة جنبك أو قدامك، وامش إلى الخيمة', 'رقم الكاشف: كم مفاجأة مخفية في الخانات المضيئة حولك', 'المفاجأة ترجّعك صفين أو ثلاثة، وتنكشف للكل', 'الأول من يوصل الخيمة، وإن خلص الوقت فالأبعد'],
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f && x.f.o ? '' : x && x.m ? x.m.h : ''),
     T: { COLS, ROWS, INTRO, TIME, plan, next, solvable, count, moves, back, opened, enc, dec, fresh, arrive, result, idx, risk, scene } };
-  Core.reg(G);
+  // الفرق: مجموع الصفوف، ومن وصل الخيمة بدري يزيد فريقه
+  G.vs = { tip: 'أرقام خويك تطلع لك، واللي يكشفه الخصوم مخفي عنك. نجمع صفوف الفريق', unit: 'صف', show: (v) => v.map((x) => Math.floor(x / 10)), score: (s, a) => Core.sum(s, (i) => { const x = (a && a[i]) || {}, f = x.f; return f ? f.n * 10 + (f.o ? 5 + 20 * (1 - f.t / TIME) : 0) : x.m ? Math.min(ROWS, x.m.h || 0) * 10 : 0; }) };
+  G.lead = true; Core.reg(G);
 })();

@@ -55,7 +55,7 @@
       near.forEach((o) => {
         let dx = B.x - o.x, dz = B.z - o.z, d = Math.hypot(dx, dz); if (d >= D) return; if (d < .02) { dx = .02; dz = 0; d = .02; }
         const nx = dx / d, nz = dz / d, p = (D - d) * Math.min(1, dt * 9); B.x += nx * p; B.z += nz * p;
-        const close = -((B.vx - o.vx) * nx + (B.vz - o.vz) * nz); if (close < .5 || b - (B.last[o.id] || -9e3) < 450) return;
+        const close = -((B.vx - o.vx) * nx + (B.vz - o.vz) * nz); if (o.m || close < .5 || b - (B.last[o.id] || -9e3) < 450) return;
         const J = Math.min(12, close * .74 + .9); B.last[o.id] = b; const into = -(B.vx * nx + B.vz * nz) > close * .5; // من الصادم؟
         B.vx += nx * J * (into ? .8 : 1.1); B.vz += nz * J * (into ? .82 : 1.12); const q = into ? 1.12 : .82; B.rep = { g: Math.round(b), j: o.j, p: r2(-nx * J * q), q: r2(-nz * J * q) }; cap(B, 13); if (into) B.dash = Math.min(B.dash, b); else B.by = { j: o.j, t: b };
         if (hit) hit(o, J, !into);
@@ -71,7 +71,7 @@
   const slideOn = (B, x, z) => { if (B.out || B.t < B.cd || B.t < START) return false; const l = Math.hypot(x, z) || 1; B.fx = x / l; B.fz = z / l; B.vx += B.fx * DASH; B.vz += B.fz * DASH; cap(B, 11.5); B.dash = B.t + 520; B.cd = B.t + DCD; return true; };
   const crown = (B, t) => ({ o: 1, n: Math.floor(Math.min(TIME, t) / 1000), t: Math.min(TIME, Math.round(t)), d: Math.min(9999, Math.round(Math.hypot(B.x, B.z) * 100)) });
   // بقي وحده: كل من سواه انتهى (أو غاب أكثر من 4 ثوانٍ)
-  function alone(c, id, m, now) { const l = Core.actOf(c.s).filter((i) => i !== id && c.p[i] && !(c.a && c.a[i] && c.a[i].f)), here = l.filter((i) => c.p[i].on); if (here.length) { m.al = 0; return false; } if (!m.al) m.al = now + (l.length ? 4000 : 700); return now >= m.al; }
+  function alone(c, id, m, now) { const l = Core.actOf(c.s).filter((i) => Core.foe(c.s, i, id) && c.p[i] && !(c.a && c.a[i] && c.a[i].f)), here = l.filter((i) => c.p[i].on); if (here.length) { m.al = 0; return false; } if (!m.al) m.al = now + (l.length ? 4000 : 700); return now >= m.al; }
 
   /* ---------- عقل الآلي: يطارد، يخاف من الحافة، ويغلط ---------- */
   function think(B, I, t, near, m) {
@@ -80,7 +80,7 @@
     m.at = t + 130 + Math.random() * 230; let x, z, k = 1;
     if (gap < m.shy) { x = -B.x; z = -B.z; x -= B.vx * .5; z -= B.vz * .5; if (Math.random() < m.bad) { x = B.vx; z = B.vz; } m.want = null; }
     else {
-      if (!m.want || t > m.wt || !near.some((o) => o.id === m.want)) { const l = near.slice().sort((a, b) => Math.hypot(a.x - B.x, a.z - B.z) - Math.hypot(b.x - B.x, b.z - B.z)); m.want = l.length ? (Math.random() < .7 ? l[0] : pick(l)).id : null; m.wt = t + 1500 + Math.random() * 2200; m.lz = Math.random() < .2 ? t + 500 + Math.random() * 700 : 0; }
+      if (!m.want || t > m.wt || !near.some((o) => o.id === m.want)) { const l = near.filter((o) => !o.m).sort((a, b) => Math.hypot(a.x - B.x, a.z - B.z) - Math.hypot(b.x - B.x, b.z - B.z)); m.want = l.length ? (Math.random() < .7 ? l[0] : pick(l)).id : null; m.wt = t + 1500 + Math.random() * 2200; m.lz = Math.random() < .2 ? t + 500 + Math.random() * 700 : 0; }
       const o = near.find((q) => q.id === m.want); if (!o || t < m.lz) { x = -B.x * .4; z = -B.z * .4; k = .5; } else { const q = Math.hypot(o.x - B.x, o.z - B.z), e = Math.min(.5, q / 9); x = o.x + o.vx * e - B.x; z = o.z + o.vz * e - B.z; const w = Math.max(0, .5 - gap / 5); x -= B.x * w; z -= B.z * w; k = m.sk; if (q < 4.2 && q > 1.6 && gap > 2.2 && t > START + 2600 && Math.random() < m.dash) slideOn(B, x, z); }
     }
     const l = Math.hypot(x, z) || 1, a = (Math.random() - .5) * m.wob; x /= l; z /= l; return (m.in = { x: (x * Math.cos(a) - z * Math.sin(a)) * k, y: (x * Math.sin(a) + z * Math.cos(a)) * k });
@@ -232,7 +232,7 @@ body.tv .under.sl{font-size:22px}@keyframes sl{0%{transform:translateX(-50%) sca
             const inp = pad || { x: 0, y: 0 };
             if (!B.out) {
               L.forEach((a) => { if (!a.me) take(B, J0, a.id, a.j, a.m, t, (id, J) => bang(id, J, 1)); });
-              step(B, I, t, inp, L.filter((a) => !a.me && !a.out), (a, J, got) => bang(a.id, J, got));
+              step(B, I, t, inp, Core.kin(c.s, c.me, L.filter((a) => !a.me && !a.out)), (a, J, got) => bang(a.id, J, got));
               if (!B.out && alone(c, c.me, mm, t)) B.out = crown(B, t);
               if (B.out) { c.live(c.me, wire(B)); finish(B.out); }
               else if (t > START - 200) { const w = wire(B); if (!sent || Math.abs(w.x - sent.x) + Math.abs(w.y - sent.y) > .05 || (w.u === 0) !== (sent.u === 0) || w.g !== sent.g) { if (Math.hypot(w.u, w.v) < .12) w.u = w.v = 0; if (c.live(c.me, w)) sent = w; } }
@@ -272,7 +272,7 @@ body.tv .under.sl{font-size:22px}@keyframes sl{0%{transform:translateX(-50%) sca
   };
   // خطوة للآلي: يرى غيره كما يراهم اللاعب، ويفكر ثم ينزلق
   function drive(c, id, B, I, t) {
-    if (B.out) return; const all = Core.actOf(c.s), me = all.indexOf(id), near = all.filter((i) => i !== id && c.p[i] && !(c.a && c.a[i] && c.a[i].f) && !(i === c.me && UI.me && UI.me.out)).map((i) => { const q = UI.state(c, i, t); return { id: i, j: all.indexOf(i), x: q.x, z: q.z, vx: q.vx, vz: q.vz, m: q.m }; });
+    if (B.out) return; const all = Core.actOf(c.s), me = all.indexOf(id), near = Core.kin(c.s, id, all.filter((i) => i !== id && c.p[i] && !(c.a && c.a[i] && c.a[i].f) && !(i === c.me && UI.me && UI.me.out)).map((i) => { const q = UI.state(c, i, t); return { id: i, j: all.indexOf(i), x: q.x, z: q.z, vx: q.vx, vz: q.vz, m: q.m }; }));
     near.forEach((o) => take(B, me, o.id, o.j, o.m, t)); const men = near.some((o) => !c.p[o.id].b); if (!men && !B.m.wild) { B.m.wild = 1; B.m.shy *= .45; B.m.bad += .12; B.m.dash += .3; } // خرج كل الناس: ينتهون بسرعة
     const dg = mis && Math.hypot(B.x, B.z) < I.safe(t + 900) - 1.2 && mis.dodge(id); step(B, I, t, t < START ? { x: 0, y: 0 } : dg || think(B, I, t, near, B.m), near);
   }
@@ -303,6 +303,7 @@ body.tv .under.sl{font-size:22px}@keyframes sl{0%{transform:translateX(-50%) sca
 
   Core.reg({
     id: 'slide', name: 'زحلقة الثلج', time: TIME, ui: UI, demo, rank, STEPS,
+    vs: { tip: 'زلّق خصومك برّا الجليد، وخويك ما تصدمه. الفريق اللي يبقى منه أكثر يفوز', unit: 'باقي', show: Core.left, score: (s, a, fin) => Core.stand(s, a, fin, TIME) },
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f && !x.f.o ? '×' : ''),
     RULES: ['اسحب بإصبعك وازلق على الجليد، والوقوف عليه صعب!', 'زر «انطح» يرميك على غيرك، ويتجدد بعد لحظة', 'أطراف الجليد تتشقق ثم تتكسر، فاقرب من النص', 'من يطيح يصير كرة ثلج ويطلع، والأول آخر من يصمد. وإن بقي أكثر من واحد فالأقرب للنص، ونصف اللاعبين يأخذون نقاط مراكزهم', Mischief.RULE], mis: true,
     T: { ice, iceOf, body, step, take, pred, wire, spawn, think, mind, slideOn, crown, until: (s, x, z) => iceOf(s).until(x, z), RAD, DROP, START, TIME, get D() { return D; } } // للاختبار

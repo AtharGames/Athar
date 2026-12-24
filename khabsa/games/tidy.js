@@ -152,7 +152,7 @@
   }
   /* هدف السحبة: الجار الأقرب لاتجاهها، أو من انتهت فوقه. كل القيم بالنسبة المئوية من الملعب */
   function target(V, me, from, to, asp) {
-    let b = -1, d = 1e9; V.PL.forEach((_, i) => { if (i === me) return; const [x, y] = V.xy(i), near = Math.hypot(x - to[0], (y - to[1]) * asp); let s; if (near < 9) s = near / 100; else { const [mx, my] = V.xy(me); const a = Math.atan2((y - my) * asp, x - mx), g = Math.atan2((to[1] - from[1]) * asp, to[0] - from[0]); s = 1 + Math.abs(Math.atan2(Math.sin(a - g), Math.cos(a - g))); } if (s < d) { d = s; b = i; } }); return d > 2.4 ? -1 : b;
+    let b = -1, d = 1e9; V.PL.forEach((_, i) => { if (i === me || (V.mate && V.mate(i))) return; const [x, y] = V.xy(i), near = Math.hypot(x - to[0], (y - to[1]) * asp); let s; if (near < 9) s = near / 100; else { const [mx, my] = V.xy(me); const a = Math.atan2((y - my) * asp, x - mx), g = Math.atan2((to[1] - from[1]) * asp, to[0] - from[0]); s = 1 + Math.abs(Math.atan2(Math.sin(a - g), Math.cos(a - g))); } if (s < d) { d = s; b = i; } }); return d > 2.4 ? -1 : b;
   }
 
   /* ---------- اللعب ---------- */
@@ -180,7 +180,7 @@
           if (ev === 'fold' && x) { Snd.play('thud', 1, .7); Snd.play('slide', .8, .7); cur.pop(i, mine ? 'السطح طاح بك!' : 'طاح السطح!', 'blue', 2200, 2); }
           if (ev === 'win' && x) { Snd.play(mine ? 'win' : 'stamp', mine ? 1 : .6); cur.pop(i, mine ? pick(SAY.win) : 'الأخف!', mine ? 'gold' : 'gold', 2200, 3.6); }
         } });
-        if (me >= 0) hands(cur, toss, now); const t = now(); if (t < START - 700) { const e = document.createElement('div'); e.className = 'intro'; e.innerHTML = '<b>رجال ألمع</b><span>ارمِ كراكيبك على جيرانك!</span>'; cur.F.append(e); setTimeout(() => e.remove(), START - t); }
+        cur.mate = (i) => Core.mate(c.s, ids[i], c.me); if (me >= 0) hands(cur, toss, now); const t = now(); if (t < START - 700) { const e = document.createElement('div'); e.className = 'intro'; e.innerHTML = '<b>رجال ألمع</b><span>ارمِ كراكيبك على جيرانك!</span>'; cur.F.append(e); setTimeout(() => e.remove(), START - t); }
       };
       // السحب: من الغرض نحو الجار. والنقر على سطح الجار يرمي عليه أعلى غرض
       function hands(V, throwIt, clock) {
@@ -189,10 +189,10 @@
         const down = (e) => { if (g || !e.isPrimary) return; const p = at(e), t = clock(); if (t > END) return; const x = grab(p); g = { id: e.pointerId, p, t: performance.now(), x }; if (!x) { if (t > START && V.st && !V.st.P[me].items.length) V.pop(me, 'سطحك نظيف!', 'mini', 900); return; } V.aim = { id: x.id, to: -1, v: x.v }; Snd.play('stick', .35, 1.5); try { F.setPointerCapture(e.pointerId); } catch { /* تجاهل */ } };
         const far = (p) => Math.hypot(p[0] - g.p[0], (p[1] - g.p[1]) * p[2]);
         const move = (e) => { if (!g || e.pointerId !== g.id || !g.x) return; const p = at(e); if (V.aim) V.aim.to = far(p) > 5 ? target(V, me, g.p, p, p[2]) : -1; };
-        const up = (e, no) => { if (!g || e.pointerId !== g.id) return; const p = at(e); let to = -1; if (g.x && !no) { if (far(p) > 5) to = target(V, me, g.p, p, p[2]); else { let d = 15; V.PL.forEach((_, i) => { if (i === me) return; const [x, y] = V.xy(i), q = Math.hypot(x - p[0], (y - p[1]) * p[2]); if (q < d) { d = q; to = i; } }); if (to < 0 && clock() > START) V.pop(me, 'اسحبه لجارك', 'mini', 900); } } const x = g.x; g = null; V.aim = null; if (to >= 0 && throwIt(x.id, to)) buzz(10); };
+        const up = (e, no) => { if (!g || e.pointerId !== g.id) return; const p = at(e); let to = -1; if (g.x && !no) { if (far(p) > 5) to = target(V, me, g.p, p, p[2]); else { let d = 15; V.PL.forEach((_, i) => { if (i === me || (V.mate && V.mate(i))) return; const [x, y] = V.xy(i), q = Math.hypot(x - p[0], (y - p[1]) * p[2]); if (q < d) { d = q; to = i; } }); if (to < 0 && clock() > START) V.pop(me, 'اسحبه لجارك', 'mini', 900); } } const x = g.x; g = null; V.aim = null; if (to >= 0 && throwIt(x.id, to)) buzz(10); };
         const cx = (e) => up(e, true); F.addEventListener('pointerdown', down); F.addEventListener('pointermove', move); F.addEventListener('pointerup', up); F.addEventListener('pointercancel', cx); F.addEventListener('contextmenu', (e) => e.preventDefault());
         // الأسهم والمسافة على الحاسوب: تختار الجار وترمي
-        let sel = V.PL.findIndex((_, i) => i !== me); const key = (e) => { if (e.target && /INPUT|BUTTON/.test(e.target.tagName)) return; const o = V.PL.map((p, i) => i).filter((i) => i !== me).sort((a, b) => V.PL[a].x - V.PL[b].x), k = o.indexOf(sel); if (e.code === 'ArrowLeft') sel = o[Math.max(0, k - 1)]; else if (e.code === 'ArrowRight') sel = o[Math.min(o.length - 1, k + 1)]; else if (e.code !== 'Space' || e.repeat) return; e.preventDefault(); const P = V.st && V.st.P[me], x = P && P.items[P.items.length - 1]; if (!x) return; if (e.code === 'Space') { V.aim = null; throwIt(x.id, sel); } else V.aim = { id: x.id, to: sel, v: x.v }; }; addEventListener('keydown', key); un = () => removeEventListener('keydown', key);
+        let sel = V.PL.findIndex((_, i) => i !== me && !(V.mate && V.mate(i))); const key = (e) => { if (e.target && /INPUT|BUTTON/.test(e.target.tagName)) return; const o = V.PL.map((p, i) => i).filter((i) => i !== me && !(V.mate && V.mate(i))).sort((a, b) => V.PL[a].x - V.PL[b].x), k = o.indexOf(sel); if (e.code === 'ArrowLeft') sel = o[Math.max(0, k - 1)]; else if (e.code === 'ArrowRight') sel = o[Math.min(o.length - 1, k + 1)]; else if (e.code !== 'Space' || e.repeat) return; e.preventDefault(); const P = V.st && V.st.P[me], x = P && P.items[P.items.length - 1]; if (!x) return; if (e.code === 'Space') { V.aim = null; throwIt(x.id, sel); } else V.aim = { id: x.id, to: sel, v: x.v }; }; addEventListener('keydown', key); un = () => removeEventListener('keydown', key);
       }
       if (!W3.ok()) return dead(); W3.load().then(open).catch((e) => { console.warn('[khabsa] 3d', e && e.message); dead(); });
     },
@@ -201,8 +201,8 @@
     bot(c, id, m, late) {
       if (m.f) return; const t = c.now() - c.s.t0, ids = Core.actOf(c.s), i = ids.indexOf(id), L = planOf(c.s); if (t > SHOW + 1400 || late) { m.f = 1; return c.put(id, 'f', card(c.s, c.a, id)); } if (t < START || t > END - 60) return;
       if (!m.at) { m.at = START + 300 + Math.random() * 900; m.sp = 640 + Math.random() * 620; } if (t < m.at) return; m.at = t + m.sp * (.6 + Math.random() * .9) + (Math.random() < .08 ? 1500 : 0) - (t > END - 5000 ? 150 : 0);
-      const st = sim(L, ids, c.a, t), P = st.P[i]; if (t < P.until || !P.items.length) return; const x = Math.random() < .55 ? P.items.slice().sort((a, b) => KIND[b.k].w - KIND[a.k].w)[0] : pick(P.items), O = ids.map((_, j) => j).filter((j) => j !== i), r = Math.random();
-      const to = r < .38 ? O.slice().sort((a, b) => st.P[a].score - st.P[b].score)[0] : r < .62 && P.by >= 0 && P.by !== i && t - P.hit < 5000 ? P.by : pick(O); const s = (c.a && c.a[id] && c.a[id].s) || {}; m.n = m.n || 0; while (s[m.n]) m.n++; if (m.n <= MAXT) c.put(id, 's/' + m.n++, { to, q: x.id, t: Math.round(t) });
+      const st = sim(L, ids, c.a, t), P = st.P[i]; if (t < P.until || !P.items.length) return; const x = Math.random() < .55 ? P.items.slice().sort((a, b) => KIND[b.k].w - KIND[a.k].w)[0] : pick(P.items), O = ids.map((_, j) => j).filter((j) => Core.foe(c.s, ids[j], id)), r = Math.random();
+      const to = r < .38 ? O.slice().sort((a, b) => st.P[a].score - st.P[b].score)[0] : r < .62 && P.by >= 0 && P.by !== i && O.includes(P.by) && t - P.hit < 5000 ? P.by : pick(O); const s = (c.a && c.a[id] && c.a[id].s) || {}; m.n = m.n || 0; while (s[m.n]) m.n++; if (m.n <= MAXT) c.put(id, 's/' + m.n++, { to, q: x.id, t: Math.round(t) });
     },
     show(c) {
       const S = c.s.res, ids = Core.actOf(c.s), { P } = sim(planOf(c.s), ids, c.a, Infinity), o = S.ord.split(',').filter((i) => c.p[i]), top = o[0], pos = o.indexOf(c.me), h = Core.rng(c.s.k + 'v')(), pk = (a) => a[Math.floor(h * a.length)];
@@ -234,6 +234,7 @@
 
   Core.reg({
     id: 'tidy', name: 'نظّف منصتك', time: TIME, ui: UI, demo, rank, STEPS,
+    vs: { tip: 'ارمِ على سطوح الخصوم بس. الفريق اللي سطوحه أخف يفوز', unit: 'فوق الخصم', score: (s, a, fin, t) => { const ids = Core.actOf(s), { P } = sim(planOf(s), ids, a, fin ? Infinity : t); return Core.sum(s, (i) => P[ids.indexOf(i)].score).reverse(); } },
     done: (x) => !!(x && x.f), badge: () => '',
     RULES: ['الكراكيب تطيح على كل السطوح بالتساوي', 'اسحب الغرض لجهة جارك فيطير عليه، أو انقر سطح الجار مباشرة', `إن زاد حملك عن ${LIM} انطمرت ثانيتين، ويروح نصف الكومة، وتُحسب عليك ${FINE} زيادة`, 'الأخف حملًا في النهاية هو الأول، وعند التساوي من كان حمله أخف طول الجولة، ونصف اللاعبين يأخذون نقاط مراكزهم'],
     T: { plan, planOf, sim, table, places, card, KIND, LIM, START, END, FLY, BURY, FINE, TIME } // للاختبار

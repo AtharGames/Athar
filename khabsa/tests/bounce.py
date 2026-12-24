@@ -2,7 +2,7 @@
 import asyncio,sys,os,json,time
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-G='bounce'; OUT='/tmp/'+G; os.makedirs(OUT,exist_ok=True); URL='http://127.0.0.1:8124/khabsa/index.html?only='+G
+G='bounce'; OUT='/tmp/'+G; os.makedirs(OUT,exist_ok=True); URL='http://127.0.0.1:8124/khabsa/index.html?lite=1&only='+G
 READY=f"Core.list.{G}.ui.cur&&Core.list.{G}.ui.eng"
 # طيار يلعب بلمس حقيقي على العصا، ويفكر كما يفكر الآلي. mode: 1 يراوغ، 0 واقف
 PILOT='''(mode)=>{ if(window.__p)clearInterval(window.__p); let down=false; const m={}; const T=Core.list.bounce.T,U=Core.list.bounce.ui,ev=(f,t,x,y)=>f.dispatchEvent(new PointerEvent(t,{pointerId:7,isPrimary:true,clientX:x,clientY:y,bubbles:true}));
