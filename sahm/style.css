@@ -217,7 +217,8 @@ input::placeholder{color:var(--text-2); opacity:.6; font-weight:500;}
   display:grid; place-items:center; background:var(--surface-2); color:var(--text);
 }
 .opt-t{min-width:0; overflow-wrap:anywhere;}
-.opt.right{background:var(--up); border-color:var(--up); color:#fff; opacity:1; animation:bump .6s cubic-bezier(.3,1.8,.5,1);}
+.opt.right{background:var(--up); border-color:var(--up); color:#fff; opacity:1; animation:optRight .6s cubic-bezier(.3,1.8,.5,1);}
+@keyframes optRight{0%{transform:scale(.97);} 42%{transform:scale(1.035);} 100%{transform:none;}}
 .opt.wrong{background:var(--down); border-color:var(--down); color:#fff; opacity:.85;}
 .opt.right .opt-l,.opt.wrong .opt-l{background:rgba(255,255,255,.25); color:#fff;}
 .q-tools{display:flex; justify-content:center; margin-top:.75rem;}

@@ -13,6 +13,8 @@
   const KEY = 'athar-fleet-host';
   const MODE_NAME = { A: 'المقدّم يدير كل شيء', B: 'الفرق ترسم والمقدّم يقصف', C: 'الفرق ترسم وتقصف' };
 
+  const li = (n) => (/^ال/.test(n) ? 'لل' + n.slice(2) : 'لـ' + n);   // لـ + الفريق = للفريق
+
   F.initChrome();
   $$('.u-ico').forEach((s) => { s.innerHTML = F.ico(s.dataset.ico); });
 
@@ -415,9 +417,9 @@
         <span class="spts">${num(t.score)}<small>نقطة</small></span>
         <span class="sstr">${F.ico('i-bolt')}${ar(t.strikes)}</span>
         <span class="sbtns">
-          ${qsrc() === 'diwan' ? `<button class="qbtn ask" data-ask="${i}" aria-label="سؤال من البنك لـ ${esc(t.name)}">سؤال</button>` : ''}
-          ${qsrc() === 'none' ? '' : `<button class="qbtn ok" data-q="1" data-i="${i}" aria-label="إجابة صحيحة لـ ${esc(t.name)}">${F.ico('i-check')}</button>
-          <button class="qbtn no" data-q="0" data-i="${i}" aria-label="إجابة خاطئة لـ ${esc(t.name)}">${F.ico('i-x')}</button>`}
+          ${qsrc() === 'diwan' ? `<button class="qbtn ask" data-ask="${i}" aria-label="سؤال من البنك ${li(esc(t.name))}">سؤال</button>` : ''}
+          ${qsrc() === 'none' ? '' : `<button class="qbtn ok" data-q="1" data-i="${i}" aria-label="إجابة صحيحة ${li(esc(t.name))}">${F.ico('i-check')}</button>
+          <button class="qbtn no" data-q="0" data-i="${i}" aria-label="إجابة خاطئة ${li(esc(t.name))}">${F.ico('i-x')}</button>`}
           <button class="qbtn more" data-adj-open="${i}" aria-label="تعديل ${esc(t.name)}">⋯</button>
         </span>
       </li>`;
@@ -504,9 +506,9 @@
       sfx.trap();
     } else {
       title = sunk ? `أغرقتم ${SHIPS[sunk].name}!` : `إصابة! ${sgn(res.pts)}`;
-      text = `${F.shotText(res)} · ${sunk ? sgn(res.pts) + ' · ' : ''}وضربة إضافية لـ ${att.name}`;
+      text = `${F.shotText(res)} · ${sunk ? sgn(res.pts) + ' · ' : ''}وضربة إضافية ${li(att.name)}`;
       addLog('hit', `🔥 ${att.name} ← ${tgt.name} (${where}): ${F.shotText(res)} = ${sgn(res.pts)} وضربة إضافية`);
-      if (sunk) { addLog('hit', `⚓ غرقت ${SHIPS[sunk].name} لـ ${tgt.name}`); sfx.sink(); } else sfx.hit();
+      if (sunk) { addLog('hit', `⚓ غرقت ${SHIPS[sunk].name} ${li(tgt.name)}`); sfx.sink(); } else sfx.hit();
     }
     G.ev = { id: ++G.evId, a: ai, t: ti, i, k: res.kind, p: res.pts, s: res.t, w: res.sw, r: res.tr, sk: sunk, m: mid };
     // نعرض الهدف المقصوف على الشاشة الكبيرة

@@ -46,19 +46,19 @@ html.xp-open{overflow:hidden;}
 .xp-sum li{display:grid; justify-items:center; gap:4px; padding:.625rem .375rem; border-radius:1rem; background:var(--surface); border:1.5px solid var(--line); text-align:center; font-weight:700; font-size:.92rem; line-height:1.4; opacity:.5; transition:opacity .3s;}
 .xp-sum li > i{font-style:normal; width:2.5rem; height:2.5rem; border-radius:.8125rem; background:var(--accent); color:var(--on-accent); display:grid; place-items:center; font-size:1.25rem; font-weight:700;}
 .xp-sum svg{width:1.5rem; height:1.5rem; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round;}
-.xp.fin .xp-sum li{opacity:1; animation:xpLand .62s var(--af-spring) both; animation-delay:calc(var(--i)*95ms);}
+.xp.xp-done .xp-sum li{opacity:1; animation:xpLand .62s var(--af-spring) both; animation-delay:calc(var(--i)*95ms);}
 @keyframes xpLand{from{transform:translateY(34px) scale(.7); opacity:0;}}
 .xp-end{display:grid; grid-template-columns:1fr auto; gap:.625rem; visibility:hidden;}
-.xp.fin .xp-end{visibility:visible;}
+.xp.xp-done .xp-end{visibility:visible;}
 .xp-go,.xp-re{min-height:3.5rem; border-radius:1.0625rem; border:0; font:inherit; font-weight:700; font-size:1.15rem; cursor:pointer;}
 .xp-go{background:var(--accent); color:var(--on-accent); box-shadow:0 5px 0 color-mix(in srgb,var(--accent) 55%,#000);}
-.xp.fin .xp-go{animation:xpBreath 1.8s ease-in-out .8s infinite;}
+.xp.xp-done .xp-go{animation:xpBreath 1.8s ease-in-out .8s infinite;}
 @keyframes xpBreath{50%{transform:scale(1.02);}}
 .xp-re{padding:0 1.125rem; background:var(--solid); color:var(--text); border:1.5px solid var(--line); box-shadow:0 4px 0 var(--line); font-size:1rem;}
 .xp-go:active,.xp-re:active{transform:translateY(4px); box-shadow:none;}
 .xp-hint{position:absolute; left:0; right:0; bottom:max(1.875rem,calc(env(safe-area-inset-bottom) + 1.125rem)); margin:0; text-align:center; font-weight:700; font-size:1.02rem; color:var(--text); animation:xpHint 1.6s ease-in-out infinite; pointer-events:none;}
 @keyframes xpHint{50%{opacity:.55;}}
-.xp.fin .xp-hint{display:none;} .xp.fin{cursor:default;}
+.xp.xp-done .xp-hint{display:none;} .xp.xp-done{cursor:default;}
 .xp.still .xp-stage,.xp.still .xp-cap,.xp.still .xp-bar{display:none;} .xp.still .xp-in{align-content:center; grid-template-rows:auto auto auto;} .xp.still .xp-sum{grid-template-columns:1fr;}
 
 /* زرا الفتح */

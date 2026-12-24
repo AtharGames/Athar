@@ -165,7 +165,7 @@
   const fmtK = (p) => (p === 0 ? 'مجانًا' : (p < 0 ? '−' : '') + ar(String(Math.abs(p) / 1000).replace('.', '٫')));
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
-  const say = (k, v = {}) => pick(TX[k]).replace(/\{(\w)\}/g, (_, x) => v[x] || '');
+  const say = (k, v = {}) => pick(TX[k]).replace(/\{(\w)\}/g, (_, x) => v[x] || '').replace(/لـال/g, 'لل');
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* تجاهل */ } },
@@ -358,7 +358,7 @@
         <span class="t-no">${ar(i + 1)}</span>
         <span class="t-main"><b>${esc(t.name)}</b><small>${deeds(i) ? `${ar(deeds(i))} ${deeds(i) > 2 && deeds(i) < 11 ? 'صكوك' : deeds(i) === 2 ? 'صكّين' : 'صك'} · الثروة ${money(ranks[i])}` : 'بدون أراضي'}</small></span>
         <span class="t-cash"><em data-cash="${i}">${money(shown[i] != null ? shown[i] : t.cash)}</em><small>ريال</small></span>
-        ${ranks[i] === best && best > 0 ? '<span class="t-top" aria-hidden="true">الأغنى</span>' : ''}
+        ${ranks[i] === best && best > 0 && ranks.some((r) => r < best) ? '<span class="t-top" aria-hidden="true">الأغنى</span>' : ''}
       </button>`).join('');
     G.teams.forEach((t, i) => {
       const el = $(`[data-cash="${i}"]`), from = shown[i] != null ? shown[i] : t.cash;

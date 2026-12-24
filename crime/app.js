@@ -4,6 +4,7 @@
    ========================================================= */
 (() => {
   'use strict';
+  const li = (n) => (/^ال/.test(n) ? 'لل' + n.slice(2) : 'لـ' + n);   // لـ + الفريق = للفريق
   const { $, $$, num, esc, COLORS, ICONS, CATS, CK, CATMAP, catOf, nameOf, store, rand, pick, shuffle, uid, fill, cardHTML, S, initChrome, toast, confetti } = window.Q;
   const NET = window.QadiyaNet;
   // بنك أسئلة ديوان: [الديوان، القسم، المستوى، النص، الخيارات، رقم الإجابة، العزو، الرقم]
@@ -445,7 +446,7 @@
     el.roundPill.innerHTML = free ? 'المشرف يوزّع الأوراق' : tr.step === 'end' ? 'خلصت فقرة الأسئلة' : `السؤال ${num(round())} من ${num(roundsTotal())} لكل فريق`;
     el.turnChip.style.setProperty('--c', t.color);
     el.turnChip.hidden = idle;
-    el.turnChip.innerHTML = tr.step === 'end' ? '<b>جاهزين للتصويت</b>' : `<span class="dot"></span>${free ? 'الورقة لـ' : 'الدور على: '}<b>${esc(t.name)}</b>`;
+    el.turnChip.innerHTML = tr.step === 'end' ? '<b>جاهزين للتصويت</b>' : `<span class="dot"></span>${free ? `الورقة <b>${esc(li(t.name))}</b>` : `الدور على: <b>${esc(t.name)}</b>`}`;
     el.board.innerHTML = boardHTML();
 
     // لوحة الدور
@@ -477,7 +478,7 @@
         <h3 class="tp-title">${hint ? `ما عند الخصوم جديد… ${esc(t.name)} خذوا تلميحًا من الملف` : `${esc(t.name)} خذوا ورقة من ${esc(tName(tr.from))}`}</h3>
         ${G.mode === 'phones'
           ? `<p class="muted">وصلت الورقة على جوال ${esc(t.name)}</p><button class="btn btn-ghost btn-sm" data-act="showCard">ما وصلت؟ اعرضها هنا</button>`
-          : `<button class="btn" data-act="showCard">اعرض الورقة لـ${esc(t.name)}</button>`}
+          : `<button class="btn" data-act="showCard">اعرض الورقة ${esc(li(t.name))}</button>`}
         <button class="btn btn-primary btn-big" data-act="next">${free ? 'تمام، نكمّل' : 'الدور اللي بعده'}</button>`;
     } else {
       P.innerHTML = `<div class="tp-done"><h3 class="tp-title">خلصت فقرة الأسئلة!</h3>
@@ -718,6 +719,8 @@
     });
 
     const V = el.verdict, A = el.revealActions;
+    // على الجوال الحكم وأزراره تحت بطاقات الفرق: ننزل لها بعد ما تنكشف
+    const toVerdict = () => { if (!V.offsetParent || A.getBoundingClientRect().bottom <= innerHeight) return; V.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
     V.hidden = false;
     V.className = 'verdict' + (anim ? ' anim' : '');
     V.style.animationDelay = anim ? `${0.25 * G.teams.length + 0.4}s` : '0s';
@@ -728,7 +731,7 @@
         <p class="muted">نعيد التصويت، أو ${isFree() ? 'نرجع نوزّع أوراق أكثر' : 'نلعب جولة أسئلة إضافية تجيب أوراق أكثر'}.</p>`;
       A.innerHTML = `<button class="btn btn-primary btn-big" data-act="revote">أعيدوا التصويت</button>
         <button class="btn" data-act="extra">${isFree() ? 'نوزّع أوراق أكثر ثم تصويت' : 'جولة أسئلة إضافية ثم تصويت'}</button>`;
-      if (anim) setTimeout(() => S.sigh(), 900 + 250 * G.teams.length);
+      if (anim) setTimeout(() => { S.wrong(); toVerdict(); }, 900 + 250 * G.teams.length);
     } else {
       V.innerHTML = `<h2>الحل الصحيح</h2>
         <div class="cards-grid sol">${CK.map((k) => cardHTML(G.items, solId(k), { cls: 'flip' })).join('')}</div>
@@ -736,7 +739,7 @@
       A.innerHTML = R.ties.length > 1
         ? '<button class="btn btn-primary btn-big" data-act="tie">سؤال الحسم</button>'
         : '<button class="btn btn-primary btn-big" data-act="win">ورّني الفائز</button>';
-      if (anim) setTimeout(() => { S.chirp(); S.chirp(0.15, 3400); }, 900 + 250 * G.teams.length);
+      if (anim) setTimeout(() => { S.right(); toVerdict(); }, 900 + 250 * G.teams.length);
     }
   }
 
@@ -892,7 +895,7 @@
     const t = G.teams[o.team];
     secret.style.setProperty('--c', t.color);
     $('#secretBadge').textContent = t.name;
-    $('#secretTitle').textContent = `سرّي لـ${t.name}`;
+    $('#secretTitle').textContent = `سرّي ${li(t.name)}`;
     $('#secretGateText').textContent = `باقي الفرق يبعّدون عن الشاشة… ${t.name} بس يقربون.`;
     $('#secretShow').textContent = `نحن ${t.name}، اعرض`;
     $('#secretGate').hidden = false; $('#secretBody').hidden = true;

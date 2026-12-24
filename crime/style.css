@@ -441,7 +441,7 @@ select option{background:var(--solid); color:var(--text);}
 .accuse li.wrong{border-color:var(--bad); background:color-mix(in srgb, var(--bad) 12%, var(--solid));}
 .accuse li.wrong b{text-decoration:line-through; text-decoration-color:var(--bad);}
 @keyframes pop{from{opacity:0; transform:scale(.85) translateY(20px);} to{opacity:1; transform:none;}}
-.verdict{margin:1.125rem auto 0; max-width:56.25rem; text-align:center; background:var(--surface); border:1px solid var(--line); border-radius:1.375rem; padding:1.125rem; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:.75rem;}
+.verdict{scroll-margin-top:4.5rem; margin:1.125rem auto 0; max-width:56.25rem; text-align:center; background:var(--surface); border:1px solid var(--line); border-radius:1.375rem; padding:1.125rem; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:.75rem;}
 .verdict.anim{animation:pop .7s cubic-bezier(.3,1.4,.5,1) both;}
 .verdict h2{font-size:clamp(1.3rem,3.6vw,1.8rem);}
 

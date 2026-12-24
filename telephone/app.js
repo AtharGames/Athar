@@ -23,13 +23,15 @@
       const C = window.AudioContext || window.webkitAudioContext;
       if (!ringCtx && C) ringCtx = new C();
       if (ringCtx && ringCtx.state === 'suspended') ringCtx.resume().catch(() => {});
-      const go = (b) => { const src = ringCtx.createBufferSource(); src.buffer = b; src.connect(ringCtx.destination); src.start(); };
+      const go = (b) => { const src = ringCtx.createBufferSource(); src.buffer = b; const g = ringCtx.createGain(); g.gain.value = 0.42; src.connect(g).connect(ringCtx.destination); src.start(); };
       if (ringCtx && ringBuf) return go(ringBuf);
       if (ringCtx && ringRaw) return ringCtx.decodeAudioData(ringRaw.slice(0), (b) => { ringBuf = b; go(b); }, () => {});
-      const a = new Audio(RING_URL); a.play().catch(() => {});
+      const a = new Audio(RING_URL); a.volume = 0.42; a.play().catch(() => {});
     } catch { /* تجاهل */ }
   }
 
+  // «لـ» مع الاسم: لـ + الفريق = للفريق
+  const li = (n) => (/^ال/.test(n) ? 'لل' + n.slice(2) : 'لـ' + n);
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch { /* تجاهل */ } }
@@ -348,7 +350,7 @@
   function selectTeam(i) {
     if (i < 0 || i >= teams.length || i === cur || answering) return;
     S.tongue(0, 0.25);
-    ask({ title: `نحوّل الدور لـ${teams[i].name}؟`, text: Q ? 'السؤال الحالي ينتقل لهم كما هو.' : 'يصير السؤال عليهم.', yes: 'إيه، حوّله' }, () => {
+    ask({ title: `نحوّل الدور ${li(teams[i].name)}؟`, text: Q ? 'السؤال الحالي ينتقل لهم كما هو.' : 'يصير السؤال عليهم.', yes: 'إيه، حوّله' }, () => {
       snap(); cur = i; call = { sum: 0, n: 0 }; bets = {};
       S.drop(440, 0.05, 0.16); render();
     });
@@ -377,7 +379,7 @@
       t.score -= lost; t.ladderIndex = 0; t.currentQuestionPoints = LADDER[0];
       S.wrong();
       render(cur); ladderMoment('cut');
-      afterMoment(() => info({ title: 'انقطع الخط!', text: (lost ? `طارت ${num(lost)} نقطة كانت في المكالمة، والمحفوظ باقي لـ${t.name}.` : `أول سؤال وانقطع… ما خسر ${t.name} شي.`) + extra, icon: 'bad', tone: 'bad' }, nextTurn));
+      afterMoment(() => info({ title: 'انقطع الخط!', text: (lost ? `طارت ${num(lost)} نقطة كانت في المكالمة، والمحفوظ باقي ${li(t.name)}.` : `أول سؤال وانقطع… ما خسر ${t.name} شي.`) + extra, icon: 'bad', tone: 'bad' }, nextTurn));
       return;
     }
     const gained = t.currentQuestionPoints;
@@ -448,7 +450,7 @@
       ladderMoment('surge');
       afterMoment(() => info({
         title: `كفو يا ${t.name}!`,
-        text: `+${num(gained)} لـ${t.name}، وصار رصيدهم ${num(t.score)}. سؤالهم الجاي بـ${num(t.currentQuestionPoints)}.`,
+        text: `+${num(gained)} ${li(t.name)}، وصار رصيدهم ${num(t.score)}. سؤالهم الجاي بـ${num(t.currentQuestionPoints)}.`,
         icon: 'ok', tone: 'ok'
       }, nextTurn));
     } else {
@@ -461,7 +463,7 @@
       ladderMoment('cut');
       afterMoment(() => info({
         title: 'أفا! انقطع الخط',
-        text: `راحت النقاط اللي ما انحفظت، وباقي لـ${t.name} ${num(t.score)}. يرجعون لأول السُلّم.`,
+        text: `راحت النقاط اللي ما انحفظت، وباقي ${li(t.name)} ${num(t.score)}. يرجعون لأول السُلّم.`,
         icon: 'bad', tone: 'bad'
       }, nextTurn));
     }
@@ -499,7 +501,7 @@
     } else if (type === 'change') {
       info({ title: 'تغيير السؤال', text: `طلب ${t.name} تغيير السؤال. يا ${host()}، ألقِ عليهم سؤالًا آخر.` });
     } else {
-      el.audienceNote.textContent = `تنبيه لـ${host()}: اطلب من الجمهور التصويت شفهيًا أو برفع الأيدي لمساعدة ${t.name}.`;
+      el.audienceNote.textContent = `تنبيه ${li(host())}: اطلب من الجمهور التصويت شفهيًا أو برفع الأيدي لمساعدة ${t.name}.`;
       el.audienceNote.hidden = false;
       info({ title: 'تصويت الجمهور', text: `الجمهور يساعد ${t.name}! استمع لتصويت الحضور لمعرفة الخيار المرجّح.` });
     }
@@ -511,6 +513,12 @@
     if (t.lastBankedRound !== 0 && round - t.lastBankedRound < BANK_GAP) {
       S.tongue(0, 0.28); S.tongue(0.09, 0.2);
       info({ title: 'الخزينة مقفلة مؤقتًا', text: `الخزينة مرة كل جولتين يا ${t.name}… الجولة الجاية تفتح لكم.`, icon: 'lock' });
+      return;
+    }
+    // ما فيه جديد ينحفظ: الحفظ هنا يرجّع السُلّم لأوله بلا فايدة
+    if (t.score === t.bankedScore) {
+      S.tongue(0, 0.28); S.tongue(0.09, 0.2);
+      info({ title: 'الخزينة ما تحتاج', text: t.score ? `رصيد ${t.name} كله محفوظ من قبل… كمّلوا واجمعوا أكثر.` : `ما عند ${t.name} نقاط تنحفظ للحين… جاوبوا أول.`, icon: 'lock' });
       return;
     }
     S.tongue(0, 0.2);
@@ -533,7 +541,7 @@
     render();
     info({
       title: 'تم الحفظ بالخزينة',
-      text: `${num(t.bankedScore)} نقطة بأمان لـ${t.name}، ما تطير لو غلطوا.`,
+      text: `${num(t.bankedScore)} نقطة بأمان ${li(t.name)}، ما تطير لو غلطوا.`,
       icon: 'lock'
     });
   }

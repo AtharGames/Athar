@@ -315,7 +315,7 @@ main{flex:1; padding:clamp(.75rem,2.6vw,1.625rem); display:flex; flex-direction:
 .mc-opt{
   display:flex; align-items:center; gap:.625rem; padding:.75rem .875rem; min-height:3.75rem; border-radius:1rem; text-align:right;
   background:var(--solid); border:2px solid var(--line); box-shadow:0 5px 0 var(--edge); font-weight:700; font-size:clamp(1rem,2.2vw,1.35rem);
-  transition:transform .12s, box-shadow .12s, background .2s, opacity .3s;
+  transition:transform .12s, box-shadow .12s, background .2s, color .2s, opacity .3s;
 }
 .mc-opt i{flex:none; width:2.125rem; height:2.125rem; border-radius:.625rem; display:grid; place-items:center; font-style:normal; background:var(--surface-2); font-size:.95rem;}
 .mc-opt span{flex:1;}
@@ -604,7 +604,7 @@ button.mc-opt:disabled{cursor:default;}
 .players-top ol{display:flex; flex-wrap:wrap; gap:.5rem; justify-content:center;}
 .players-top li{display:flex; gap:.375rem; align-items:center;}
 .players-top li b{color:var(--gold);}
-.board-actions{display:flex; gap:.625rem; justify-content:center; flex-wrap:wrap; margin-top:1.375rem;}
+.board-actions{position:sticky; bottom:.75rem; z-index:3; display:flex; gap:.625rem; justify-content:center; flex-wrap:wrap; margin-top:1.375rem;}
 .crown{font-size:clamp(4rem,10vw,6rem); animation:signIn .8s cubic-bezier(.2,1.4,.4,1) both;}
 .confetti{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:50;}
 @media (max-width:560px){ .prow{grid-template-columns:2.25rem 1fr auto;} .prow .bar{display:none;} }

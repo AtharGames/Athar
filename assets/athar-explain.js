@@ -101,14 +101,14 @@ window.AtharExplain = (() => {
 
   async function run() {
     dead = false; tms.forEach(clearTimeout); tms = [];
-    ui.classList.remove('fin'); ui.querySelector('.xp-board').innerHTML = '';
+    ui.classList.remove('xp-done'); ui.querySelector('.xp-board').innerHTML = '';
     ui.querySelectorAll('.xp-say,.xp-pts').forEach((e) => { e.className = e.className.split(' ')[0]; });
     ui.querySelectorAll('.xp-face').forEach((e, i) => { e.innerHTML = face(COL[i]); });
-    if (reduced()) { ui.classList.add('fin', 'still'); return; }
+    if (reduced()) { ui.classList.add('xp-done', 'still'); return; }
     try { await wait(520); await S.run(kit()); if (!dead) fin(); } catch (e) { if (e.message !== 'stop') { console.error('[athar-explain]', e); if (!dead) fin(); } }
   }
   function fin() {
-    ui.classList.add('fin'); ui.querySelector('.xp-hand').classList.remove('on');
+    ui.classList.add('xp-done'); ui.querySelector('.xp-hand').classList.remove('on');
     ui.querySelectorAll('.xp-bar i').forEach((b) => { b.className = 'done'; });
     const g = ui.querySelector('.xp-go'); if (g) g.focus({ preventScroll: true });
   }
@@ -120,13 +120,13 @@ window.AtharExplain = (() => {
     fit(); requestAnimationFrame(() => ui && ui.classList.add('in'));
     ui.addEventListener('click', (e) => {
       if (e.target.closest('.xp-re')) { run(); return; }
-      if (ui.classList.contains('fin') && !e.target.closest('.xp-go,.xp-skip')) return;
+      if (ui.classList.contains('xp-done') && !e.target.closest('.xp-go,.xp-skip')) return;
       close();
     });
     addEventListener('keydown', key, true); addEventListener('resize', fit);
     run();
   }
-  function key(e) { if (e.key === 'Escape' || ((e.key === 'Enter' || e.key === ' ') && !(ui && ui.classList.contains('fin')))) { e.preventDefault(); e.stopPropagation(); close(); } }
+  function key(e) { if (e.key === 'Escape' || ((e.key === 'Enter' || e.key === ' ') && !(ui && ui.classList.contains('xp-done')))) { e.preventDefault(); e.stopPropagation(); close(); } }
   function fit() {
     if (!ui) return; const st = ui.querySelector('.xp-stage'), z = Math.min(st.clientWidth / 360, st.clientHeight / 300, 3);
     ui.querySelector('.xp-box').style.transform = `scale(${z})`;

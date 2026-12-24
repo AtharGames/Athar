@@ -18,10 +18,10 @@
       const C = window.AudioContext || window.webkitAudioContext;
       if (!bellCtx && C) bellCtx = new C();
       if (bellCtx && bellCtx.state === 'suspended') bellCtx.resume().catch(() => {});
-      const go = (b) => { const src = bellCtx.createBufferSource(); src.buffer = b; src.connect(bellCtx.destination); src.start(); };
+      const go = (b) => { const src = bellCtx.createBufferSource(); src.buffer = b; const g = bellCtx.createGain(); g.gain.value = 0.38; src.connect(g).connect(bellCtx.destination); src.start(); };
       if (bellCtx && bellBuf) return go(bellBuf);
       if (bellCtx && bellRaw) return bellCtx.decodeAudioData(bellRaw.slice(0), (b) => { bellBuf = b; go(b); }, () => {});
-      const a = new Audio(BELL_URL); a.play().catch(() => {});
+      const a = new Audio(BELL_URL); a.volume = 0.38; a.play().catch(() => {});
     } catch { /* تجاهل */ }
   }
   const $ = (s, r = document) => r.querySelector(s);
