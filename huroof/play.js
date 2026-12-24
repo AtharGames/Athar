@@ -512,7 +512,7 @@
   // الربط
   // =========================================================
   initChrome();
-  NET.onStatus((on) => { online = on; el.netDot.dataset.on = String(on); });
+  NET.onStatus((on, idle) => { online = on; el.netDot.hidden = !!idle; el.netDot.dataset.on = String(on); });
   NET.offset((v) => { offset = v; });
 
   el.code.addEventListener('input', () => { el.code.value = toLatin(el.code.value).replace(/\D/g, '').slice(0, 5); });

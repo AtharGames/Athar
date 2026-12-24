@@ -68,11 +68,15 @@ window.AtharAccount = (() => {
     return ready;
   }
 
-  const ref = () => fb.D.ref(fb.db, `users/${user.uid}/used`);
+  // القراءة والحفظ لحظات: نفتح الاتصال لها ثم نقفله، فلا يحجز كل مسجّل مكانًا طول اللعب
+  let hush = 0;
+  const line = () => { clearTimeout(hush); fb.D.goOnline(fb.db); };
+  const done = () => { clearTimeout(hush); hush = setTimeout(() => fb.D.goOffline(fb.db), 2500); };
+  const ref = () => { line(); return fb.D.ref(fb.db, `users/${user.uid}/used`); };
   // الدمج: اتحاد ما في الحساب وما في الجهاز
   async function pull() {
     try {
-      const snap = await fb.D.get(ref());
+      const snap = await fb.D.get(ref()); done();
       const remote = snap.val() || {};
       Object.keys(remote).forEach((cat) => {
         const ids = String(remote[cat] || '').split(',').filter(Boolean).map((x) => (/^\d+$/.test(x) ? +x : x));
@@ -86,6 +90,7 @@ window.AtharAccount = (() => {
   }
   function queuePush(now) {
     if (!fb || !user) return;
+    line(); // نفتح الاتصال من الآن، فيلحق الحفظ لو أُغلقت الصفحة بسرعة
     clearTimeout(pushTimer);
     pushTimer = setTimeout(push, now ? 50 : 1500);
   }
@@ -93,7 +98,7 @@ window.AtharAccount = (() => {
     if (!fb || !user) return;
     const out = {};
     Object.keys(used).forEach((cat) => { if (used[cat] && used[cat].length) out[cat.replace(/[.#$/[\]]/g, '_')] = used[cat].join(','); });
-    try { await fb.D.set(ref(), out); } catch (e) { console.warn('athar-account push', e); }
+    try { await fb.D.set(ref(), out); done(); } catch (e) { console.warn('athar-account push', e); }
   }
   window.addEventListener('pagehide', () => { if (pushTimer) push(); });
 

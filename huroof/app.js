@@ -1017,7 +1017,8 @@
   bindSettings();
   renderSettings();
   heroLoop();
-  NET.onStatus((on) => {
+  NET.onStatus((on, idle) => {
+    el.netDot.hidden = !!idle; // قبل فتح الغرفة لا يوجد اتصال أصلًا
     el.netDot.dataset.on = String(on);
     el.netText.textContent = on ? (NET.local ? 'تجربة محلية' : 'مباشر') : 'غير متصل';
   });
@@ -1072,7 +1073,7 @@
     const c = store.get(HOST_KEY);
     if (!c) return;
     try {
-      const s = await NET.get(c + '/s');
+      const s = await NET.get(c + '/s', { quiet: true });
       if (s && !(typeof s.c === 'number' && Date.now() - s.c > STALE)) {
         el.resumeCode.textContent = c;
         el.resumeCard.hidden = false;

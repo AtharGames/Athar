@@ -5,7 +5,7 @@
    الواجهة:
      BuzzNet.get(path) / set(path, val) / update(path, obj) / remove(path)
      BuzzNet.watch(path, cb)        ← يرجّع دالة إيقاف
-     BuzzNet.onStatus(cb)           ← حالة الاتصال (true/false)
+     BuzzNet.onStatus(cb)           ← cb(متصل؟، idle: لا نحتاج الاتصال الآن)
      BuzzNet.presence(path, onVal, offVal)
      BuzzNet.TS                     ← وقت الخادم (يُستبدل عند الكتابة)
    كل المسارات نسبية إلى buzzer/
@@ -19,77 +19,10 @@ window.BuzzNet = (() => {
   const TS = Object.freeze({ '.sv': 'timestamp' });
 
   // =========================================================
-  // ١) Firebase Realtime Database (Modular SDK)
+  // ١) Firebase Realtime Database عبر طبقة الاتصال المشتركة (assets/athar-net.js):
+  //    اتصال عند الحاجة فقط، وفصل الخامل، ورسالة الازدحام
   // =========================================================
-  const SDK = 'https://www.gstatic.com/firebasejs/13.4.0/';
-  let fbReady = null;
-
-  function fb() {
-    if (!fbReady) {
-      fbReady = Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-database.js')])
-        .then(([A, D]) => {
-          const app = A.getApps().find((a) => a.name === 'athar-buzzer') || A.initializeApp(FB, 'athar-buzzer');
-          const db = D.getDatabase(app);
-          // محاكي Firebase للاختبار المحلي فقط
-          const emu = params.get('fbemu');
-          if (emu && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
-            const [h, p] = emu.split(':');
-            D.connectDatabaseEmulator(db, h, +p);
-          }
-          return { D, db };
-        })
-        .catch((e) => { fbReady = null; throw e; });
-    }
-    return fbReady;
-  }
-
-  const fbApi = {
-    async get(path) {
-      const { D, db } = await fb();
-      return (await D.get(D.ref(db, ROOT + path))).val();
-    },
-    async set(path, val) {
-      const { D, db } = await fb();
-      return D.set(D.ref(db, ROOT + path), val);
-    },
-    async update(path, obj) {
-      const { D, db } = await fb();
-      return D.update(D.ref(db, ROOT + path), obj);
-    },
-    async remove(path) {
-      const { D, db } = await fb();
-      return D.remove(D.ref(db, ROOT + path));
-    },
-    watch(path, cb) {
-      let off = null, closed = false, timer = 0;
-      const start = () => {
-        fb().then(({ D, db }) => {
-          if (closed) return;
-          off = D.onValue(D.ref(db, ROOT + path), (s) => cb(s.val()), (e) => console.warn('[buzzer] watch', e && e.message));
-        }).catch(() => { timer = setTimeout(start, 4000); }); // إعادة المحاولة إذا فشل تحميل المكتبة
-      };
-      start();
-      return () => { closed = true; clearTimeout(timer); if (off) off(); };
-    },
-    onStatus(cb) {
-      let off = null, closed = false, timer = 0;
-      const start = () => {
-        fb().then(({ D, db }) => {
-          if (closed) return;
-          off = D.onValue(D.ref(db, '.info/connected'), (s) => cb(!!s.val()));
-        }).catch(() => { cb(false); timer = setTimeout(start, 4000); });
-      };
-      start();
-      return () => { closed = true; clearTimeout(timer); if (off) off(); };
-    },
-    // الحضور: قيمة عند الاتصال وقيمة تُكتب تلقائيًا عند الانقطاع
-    async presence(path, onVal, offVal) {
-      const { D, db } = await fb();
-      const r = D.ref(db, ROOT + path);
-      await D.onDisconnect(r).set(offVal);
-      return D.set(r, onVal);
-    }
-  };
+  const fbApi = MODE === 'firebase' ? window.AtharNet.link({ app: 'athar-buzzer', conf: FB, root: ROOT, name: 'جرس أثَر' }) : null;
 
   // =========================================================
   // ٢) الوضع المحلي: شجرة بيانات في localStorage + BroadcastChannel

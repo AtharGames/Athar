@@ -143,9 +143,9 @@ window.HexBell = (() => {
     const c = store.get(KEY, null);
     if (!c || !NET || code) return !!code;
     try {
-      const s = await NET.get(c + '/s');
+      const s = await NET.get(c + '/s', { quiet: true });
       if (s && !(typeof s.c === 'number' && Date.now() - s.c > STALE)) { attach(c); return true; }
-    } catch { /* تجاهل */ }
+    } catch { return false; } // زحمة أو انقطاع: الغرفة تبقى محفوظة
     store.del(KEY);
     return false;
   }

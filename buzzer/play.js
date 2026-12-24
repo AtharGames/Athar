@@ -220,8 +220,8 @@
 
   // ---------- الربط ----------
   initChrome();
-  NET.onStatus((on) => {
-    online = on;
+  NET.onStatus((on, idle) => {
+    online = on; el.netDot.hidden = !!idle;
     el.netDot.dataset.on = String(on);
     // بعد رجوع الاتصال نرجّع علامة «متصل» (تُرفض تلقائيًا لو أُخرج من الغرفة)
     if (on && me) NET.presence(`${me.room}/p/${me.pid}/on`, true, false).catch(() => {});

@@ -468,7 +468,7 @@
 
   // ---------- البدء ----------
   F.initChrome();
-  Net.onStatus((on) => { $('#netDot').dataset.on = String(on); $('#netText').textContent = Net.local ? 'تجربة محلية' : on ? 'متصل' : 'غير متصل'; });
+  Net.onStatus((on, idle) => { $('#netDot').hidden = !!idle; $('#netDot').dataset.on = String(on); $('#netText').textContent = Net.local ? 'تجربة محلية' : on ? 'متصل' : 'غير متصل'; });
   Net.offset((v) => { offset = v; });
   window.addEventListener('storage', (e) => { if (e.key === F.THEME_KEY && e.newValue) document.documentElement.dataset.theme = e.newValue; });
   // رجوع تلقائي للغرفة نفسها
