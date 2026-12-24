@@ -98,7 +98,9 @@ body.tv .sa-n{font-size:24px}@keyframes sa{0%{transform:translateX(-50%) scale(1
     const span = n === 2 ? .62 : Math.min(2.1, .5 + n * .17), RX = TR + (n > 5 ? 1.25 : 1.7), RZ = TR + (n > 5 ? 2.6 : 1.9), arc = [0]; for (let i = 1; i <= 200; i++) { const a = i / 200 * span, b = (i - 1) / 200 * span; arc.push(arc[i - 1] + Math.hypot((Math.sin(a) - Math.sin(b)) * RX, (Math.cos(a) - Math.cos(b)) * RZ)); } // مسافات متساوية على القوس
     const seat = o.ids.map((_, i) => { const k = n === 1 ? 0 : 2 * i / (n - 1) - 1, d = Math.abs(k) * arc[200], j = arc.findIndex((v) => v >= d - 1e-6), a = Math.sign(k) * j / 200 * span; return { a, x: Math.sin(a) * RX, z: CZ - Math.cos(a) * RZ }; });
     seat.forEach((p, i) => { put(K.cyl(.86 * Q + .12, .95 * Q + .12, .3, i % 2 ? P.teal : C.yel, 18, .06), p.x, .15, p.z); });
-    add(K.bake(fix));
+    add(K.bake(fix)); [[-7.4, -5.6], [7.4, -5.6]].forEach(([x, z]) => { const g = add(K.glow(4.2, '#FFC24A', .6)); g.position.set(x, 2.8, z + .3); }); { const g = add(K.glow(5, '#FF9A3C', .35)); g.position.set(-4.1, 1.5, BW + 2); }
+    // بخار يتصاعد من البراد والأكواب
+    const steam = still ? [] : [...Array(9)].map((_, i) => { const m = add(K.glow(.7, '#FFF6E3', 0)); m.userData.i = i; return m; });
     // الصينية وما عليها: مجموعة واحدة تلف
     const tray = add(new T.Group()); { const g = K.group(K.at(K.cyl(TR, TR - .22, .22, '#E8B93F', 34), 0, .2), K.at(K.cyl(TR - .22, TR - .22, .03, '#F7D978', 34, 0), 0, .33)); for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, m = K.ball(.09, '#FFF1C2', .03); g.add(K.at(m, Math.cos(a) * (TR - .1), .34, Math.sin(a) * (TR - .1))); } tray.add(K.bake(g)); }
     if (N < 9) { const g = K.group(K.at(K.ball(.5, '#3F7FB5'), 0, .5), K.at(K.cyl(.3, .36, .16, '#3F7FB5', 16), 0, .98), K.at(K.ball(.1, C.cream, .04), 0, 1.13)), sp = K.cyl(.08, .14, .6, '#3F7FB5', 10, .05); sp.rotation.z = -.8; g.add(K.at(sp, .62, .66)); const h = K.part(new T.TorusGeometry(.32, .06, 8, 16, 3.6), new T.TorusGeometry(.32, .11, 8, 16, 3.6), '#2F5F8A'); h.position.set(-.5, .6, 0); h.rotation.z = 1.4; g.add(h); const b = K.bake(g); b.scale.setScalar(N < 6 ? .62 : .85); b.position.y = .32; tray.add(b); }
@@ -115,7 +117,7 @@ body.tv .sa-n{font-size:24px}@keyframes sa{0%{transform:translateX(-50%) scale(1
     const hint = add(K.group(new T.Mesh(new T.RingGeometry(.6, .8, 26), new T.MeshBasicMaterial({ color: C.yel })))); hint.children[0].rotation.x = -Math.PI / 2; hint.visible = false;
     S.loop((ts, dt) => {
       if (!live) return; const t = o.now(), s = o.st(t), q12 = Math.floor(ts * 12) / 12, e = 1 - Math.exp(-dt * 11), sipU = s.ph === 'sip' || s.ph === 'end' ? s.u : -1, res = sipU >= SHOW ? s.res : null;
-      tray.rotation.y = -s.rot; tray.position.set(0, 0, CZ);
+      tray.rotation.y = -s.rot; tray.position.set(0, 0, CZ); steam.forEach((m) => { const i = m.userData.i, u = (ts * .42 + i * .37) % 1, k = i < 3 ? null : cups[(i * 5) % cups.length], x = k ? k.x : 0, z = k ? k.z : CZ, y = k ? k.y + .9 : 1.35; m.position.set(x + Math.sin(u * 5 + i) * .16, y + u * 1.25, z); m.scale.setScalar(.45 + u * .95); m.material.opacity = Math.sin(u * 3.1416) * .22; });
       if (s.ph === 'pick' && s.turn && s.u < 2300 && spun !== s.r) { spun = s.r; o.say('turn', s); }
       if (s.ph === 'pick' && s.peek && peeked !== s.r) { peeked = s.r; o.say('peek', s.peek); }
       if (sipU > 480 && gulp !== s.r) { gulp = s.r; if (sipU < 1500) o.say('gulp', s); }
@@ -248,7 +250,7 @@ body.tv .sa-n{font-size:24px}@keyframes sa{0%{transform:translateX(-50%) scale(1
     return V;
   }
 
-  Core.reg({
+  Core.reg({ lead: true,
     id: 'salt', name: 'فيها ملح', time: TIME, ui: UI, demo, rank, STEPS, L,
     done: (x) => !!(x && x.f),
     badge: (x, i, A) => { if (!A || !A.c || !A.s || A.s.ph !== 'play' || !Core.actOf(A.s).includes(i)) return ''; const n = at(A.c.now() - A.s.t0), k = n.ph === 'end' ? RS : n.r + (n.ph === 'sip' && n.u >= SHOW ? 1 : 0); return k ? tally(A.s, A.a, k)[i].p : ''; },

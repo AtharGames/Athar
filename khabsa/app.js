@@ -45,7 +45,7 @@
   }
   const ask = (t, sub, yes, no, fn) => sheet(`<h2>${t}</h2><p>${sub}</p><button class="btn red" data-yes>${yes}</button><button class="btn" data-no>${no}</button>`, (s, close) => { $('[data-yes]', s).onclick = () => { close(); fn(); }; });
   function paint(theme, html, anim = true) {
-    wipe(); document.body.dataset.t = theme; { const on = !!(theme === 'play' && A && A.s && A.s.ph === 'play'), w = on && !!Core.game(A.s).world; document.body.classList.toggle('bigw', w); document.body.classList.toggle('full', on && !w && !A.tv); if (theme === 'play') W3.shot = null; }
+    wipe(); document.body.dataset.t = theme; { const ph = theme === 'play' && A && A.s && A.s.ph, on = ph === 'play', w = !!ph && !!Core.game(A.s).world; document.body.classList.toggle('bigw', on && w); document.body.classList.toggle('full', !!ph && !(on && w) && !A.tv); document.body.classList.toggle('demo', ph === 'demo'); if (theme === 'play') W3.shot = null; }
     { const o = $('#world .shot'), on = A && A.s && /^(show|board)$/.test(A.s.ph) && W3.shot; if (o) o.remove(); if (on) { on.className = 'shot'; $('#world').append(on); } document.body.classList.toggle('shotbg', !!on); } app.innerHTML = html; app.className = '';
     document.body.classList.toggle('lock', !!(A && A.s && A.s.ph !== 'lobby') || theme === 'play' || theme === 'end'); // من الشرح إلى النهاية
     unzoom();
@@ -287,7 +287,15 @@
       share: (i, v) => R.net.set(`${R.k}/w/${k}/${i}`, v).then(() => true, () => false),
       boss: () => !!R.me && R.conn && people()[0] === R.me,
       onTimeout(f) { timeoutFn = f; }, later(ms, f) { later(Math.max(0, ms - (now() - R.s.t0)), f); } }; };
-  const dotList = () => Core.actOf(A.s).filter((i) => A.p[i]).map((i) => { const g = Core.game(A.s), x = A.a && A.a[i], ok = g.done(x), t = g.badge ? g.badge(x, i, A) : '', on = g.ui.turn && A.s.ph === 'play' && g.ui.turn(A) === i; return `<div class="${A.p[i].on ? '' : 'off '}${ok ? 'ok' : ''}${ok && x.f && !x.f.o ? ' out' : ''}${on ? ' turn' : ''}">${Cast.svg(A.p[i].av, !A.p[i].on ? 'sleep' : ok ? (x && x.f && x.f.o ? 'happy' : 'dizzy') : 'idle', false)}<div class="nm">${i === A.me ? 'أنت' : nm(i)}</div>${t !== '' ? `<b>${t}</b>` : ''}</div>`; }).join('');
+  // lead في تعريف اللعبة: الرقم الأعلى فوق الشخصية متصدّر، فيلبس تاجًا
+  const dotList = () => { const g = Core.game(A.s), act = Core.actOf(A.s).filter((i) => A.p[i]), bg = {}; act.forEach((i) => { bg[i] = g.badge ? g.badge(A.a && A.a[i], i, A) : ''; }); const mx = g.lead ? Math.max(0, ...act.map((i) => +bg[i] || 0)) : 0, few = act.filter((i) => +bg[i] === mx).length * 2 <= act.length; return act.map((i) => { const x = A.a && A.a[i], ok = g.done(x), t = bg[i], ld = mx > 0 && few && +t === mx, on = g.ui.turn && A.s.ph === 'play' && g.ui.turn(A) === i; return `<div class="${A.p[i].on ? '' : 'off '}${ok ? 'ok' : ''}${ok && x.f && !x.f.o ? ' out' : ''}${on ? ' turn' : ''}${ld ? ' ld' : ''}">${Cast.svg(A.p[i].av, !A.p[i].on ? 'sleep' : ok ? (x && x.f && x.f.o ? 'happy' : 'dizzy') : 'idle', false)}<div class="nm">${i === A.me ? 'أنت' : nm(i)}</div>${t !== '' ? `<b>${t}</b>` : ''}</div>`; }).join(''); };
+  // شريط يعبر الشاشة في اللحظات الحاسمة: آخر 10 ثوانٍ، وحين يبقى اثنان
+  // ستارة كراتين تنفتح عن المشهد وهو يُبنى، ومعها اسم اللعبة في بداية شرحها
+  const curtain = (name) => { if (still || A.tv) return; const e = document.createElement('div'); e.className = 'curt'; e.innerHTML = '<i></i>'.repeat(5) + (name ? `<b>${name}</b>` : ''); document.body.append(e); setTimeout(() => e.remove(), name ? 1500 : 620); };
+  const rib = (t, c = '') => { const e = document.createElement('div'); e.className = 'rib ' + c; e.setAttribute('role', 'status'); e.innerHTML = `<b>${t}</b>`; document.body.append(e); setTimeout(() => e.remove(), 1700); };
+  const tense = (s, left) => { const g = Core.game(s), R = A; if (g.world || key !== 'play|' + s.v || R.got !== 3) return; if (R.rk !== s.k) { R.rk = s.k; R.r10 = left < 9000; R.r2 = false; }
+    if (!R.r10 && left <= 10000 && left > 8000 && s.d >= 24000 && !Core.ready(s, R.p, R.a)) { R.r10 = true; rib('آخر 10 ثواني!', 'hot'); Snd.play('swing', .7, .8); Snd.play('thud', .5, .9); }
+    if (g.mis && !R.r2) { const act = Core.actOf(s), up = act.filter((i) => R.p[i] && !g.done(R.a && R.a[i])); if (act.length > 2 && up.length === 2) { R.r2 = true; if (left > 4000) { rib(`${nm(up[0])} <i>ضد</i> ${nm(up[1])}`); Snd.play('swing', .7); Snd.play('stamp', .5); } } else if (up.length < 2) R.r2 = true; } };
   const dots = () => `<div class="dots" id="dots">${dotList()}</div>`;
 
   /* ---------- الشاشات ---------- */
@@ -326,13 +334,13 @@
     demo() {
       const g = Core.game(A.s), av = A.me ? A.p[A.me].av : A.p[Core.online(A.p)[0]].av, other = A.p[Core.online(A.p).find((i) => i !== A.me)] || { av: '61' }, c = ctx();
       paint('play', `<div class="top"><button class="ic" data-quit aria-label="اطلع">${I.x}</button><span class="tag">${g.name}</span>${mute()}</div><div id="hd" class="col"></div>${A.tv ? '' : '<button class="btn push" id="sk">تخطّ، فاهمها</button>'}`);
-      g.demo($('#hd'), av, c.later, other.av);
+      curtain(g.name); g.demo($('#hd'), av, c.later, other.av);
       const k = $('#sk'); if (!k) return;
       const wait = () => { k.disabled = true; k.textContent = 'ننتظر البقية…'; };
       if (A.p[A.me].rd === Core.tag(A.s)) wait();
       k.onclick = () => { wait(); A.net.set(`${A.k}/p/${A.me}/rd`, Core.tag(A.s)); };
     },
-    play() { const c = ctx(), g = Core.game(A.s); paint('play', `${bar()}${clock()}<div class="game">${g.ui.html(c)}</div>${dots()}`); A.c = c; Snd.play('slide'); g.ui.play(c, app); },
+    play() { const c = ctx(), g = Core.game(A.s); paint('play', `${bar()}${clock()}<div class="game">${g.ui.html(c)}</div>${dots()}`); A.c = c; Snd.play('slide'); if (now() - A.s.t0 < 2500) curtain(); g.ui.play(c, app); },
     show() { const c = ctx(), g = Core.game(A.s); paint('show', bar() + g.ui.show(c)); { // بطل الجولة على صندوقه فوق القائمة، إن بقي في الشاشة مكان
         const r = A.s.res, o = r.ord.split(',').filter((i) => A.p[i]), mx = Math.max(...o.map((i) => r.gain[i] || 0)), w = o.filter((i) => r.ok[i] && r.gain[i] === mx).slice(0, 2), h = $('h1'); if (w.length && h && r.done) h.insertAdjacentHTML('afterend', `<div class="win" aria-hidden="true"><i class="ry"></i>${w.map((i) => `<div class="wn"><div class="wc">${Cast.svg(A.p[i].av, 'happy')}</div><b>+${mx}</b></div>`).join('')}</div>`); } Snd.play(c.me && A.s.res.ok[c.me] ? 'stamp' : 'page'); if (g.ui.shown) g.ui.shown(c, app); },
     board() {
@@ -393,6 +401,7 @@
       $('.bar i').style.transform = `scaleX(${Math.max(0, Math.min(1, L / D))})`;
       $('.time').classList.toggle('hot', n <= 4 && !(cv && cv.calm));
       if (n !== tick) { if (n <= 4 && n > 0 && tick > 0 && !(cv && cv.calm)) Snd.play('tap2', .6, n === 1 ? 1.4 : 1); tick = n; }
+      if (!cv && s.ph === 'play') tense(s, leftMs);
       if (leftMs <= 0 && timeoutFn) { const f = timeoutFn; timeoutFn = null; f(); }
     }
     const gu = s.ph === 'play' && Core.game(s).ui; if (gu && gu.turn) { const d = $('#dots'), h = d && dotList(); if (d && d._h !== h) { d._h = h; d.innerHTML = h; } }

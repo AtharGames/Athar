@@ -113,7 +113,7 @@
     S.scene.fog.near = 34; S.scene.fog.far = 96; S.scene.fog.color.set('#F9CFA3'); S.scene.background.set('#F9CFA3');
     /* النهر والحديقة: مسطحات تمشي مع الكاميرا */
     const wave = K.canvasTex(256, 256, (x) => { x.fillStyle = '#3F9FCB'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#58B4DA'; x.fillRect(0, 30, 256, 90); x.fillRect(0, 170, 256, 40); x.lineCap = 'round'; x.lineWidth = 7; [[20, 40, 60, '#FFE3BE'], [140, 80, 70, '#D8F2FC'], [40, 140, 50, '#D8F2FC'], [170, 190, 56, '#FFE3BE'], [80, 226, 60, '#D8F2FC']].forEach(([a, b, l, c]) => { x.strokeStyle = c; x.beginPath(); x.moveTo(a, b); x.lineTo(a + l, b); x.stroke(); }); }); wave.wrapS = wave.wrapT = T.RepeatWrapping; wave.repeat.set(5, 26);
-    const sea = new T.Mesh(new T.PlaneGeometry(26, 140), new T.MeshBasicMaterial({ map: wave })); sea.rotation.x = -Math.PI / 2; sea.position.y = -1.9; add(sea);
+    const sea = new T.Mesh(new T.PlaneGeometry(26, 140), K.wet(new T.MeshBasicMaterial({ map: wave }))); sea.rotation.x = -Math.PI / 2; sea.position.y = -1.9; add(sea);
     const lawns = [-1, 1].map((s) => { const m = new T.Mesh(new T.PlaneGeometry(60, 160), K.mat('#8DBB62')); m.rotation.x = -Math.PI / 2; m.position.set(s * 40.5, -1.2, 0); add(m); return m; });
     /* الثابت: قطع بطول 20، كل قطعة تُدمج وحدها حتى تُرسم القريبة فقط */
     const Z = (y) => -y, gaps = Q.O.filter((q) => q.k === 'gap').sort((a, b) => a.y0 - b.y0), END = L + 16, deck = [], folds = []; { let a = -9; gaps.forEach((g) => { deck.push([a, g.y0]); a = g.y1; }); deck.push([a, END]); }

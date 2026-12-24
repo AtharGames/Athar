@@ -98,7 +98,7 @@ body.tv .climb .cgau{bottom:16px;width:22px;left:18px;top:22px}body.tv .cgau i{w
     // النهر والشلالان
     const wave = K.canvasTex(256, 256, (x) => { x.fillStyle = C.blue; x.fillRect(0, 0, 256, 256); x.fillStyle = '#6CC5EE'; x.fillRect(0, 40, 256, 60); x.fillRect(0, 168, 256, 50); x.lineCap = 'round'; x.lineWidth = 9; [[30, 60, 70, '#E8F8FF'], [128, 124, 80, '#E8F8FF'], [66, 196, 60, C.foam], [190, 90, 44, C.foam], [196, 230, 40, '#E8F8FF']].forEach(([a, b, l, c]) => { x.strokeStyle = c; x.beginPath(); x.moveTo(a, b); x.lineTo(a + l * .7, b); x.stroke(); }); });
     wave.wrapS = wave.wrapT = T.RepeatWrapping; const fall = wave.clone(); fall.needsUpdate = true; wave.repeat.set(16, 2.2); fall.center.set(.5, .5); fall.rotation = Math.PI / 2; fall.repeat.set(7, 1);
-    const river = plane(96, 9.4, new T.MeshBasicMaterial({ map: wave })); river.rotation.x = -Math.PI / 2; river.position.set(0, 0, 4.2); S.add(river);
+    const river = plane(96, 9.4, K.wet(new T.MeshBasicMaterial({ map: wave }))); river.rotation.x = -Math.PI / 2; river.position.set(0, 0, 4.2); S.add(river);
     put(K.box(96, 1.2, 14, '#79C653', 0), 0, -.42, 16); put(K.box(96, .3, .3, '#5E8F3A', 0), 0, .1, 8.95);
     const FX = Math.max(half + 2.7, 5), fallM = new T.MeshBasicMaterial({ map: fall });
     [-1, 1].forEach((s) => { const w = plane(2.6, len, fallM); w.rotation.x = hill.rotation.x; w.position.set(s * FX, (hz(ZT) + hz(0)) / 2 + .12, ZT / 2); S.add(w); const w2 = plane(2.6, 14, fallM); w2.rotation.x = -Math.PI / 2; w2.position.set(s * FX, YT + .03, ZT - 6.9); S.add(w2);
@@ -287,5 +287,5 @@ body.tv .climb .cgau{bottom:16px;width:22px;left:18px;top:22px}body.tv .cgau i{w
   const G = { id: 'climb', name: 'سلّم بالمقلوب', time: TIME, STEPS, N, D, plan, rank, demo, ui: UI,
     RULES: ['السلّم ينزل للنهر، وكل سهم صح يطلّعك درجة', 'السهم الغلط يزلقك درجتين، والنهر يبللك ويرجّعك من تحت', 'إذا انقلب السلّم أحمر اضغط عكس السهم', 'الأول من يوصل العلم، وإن خلص الوقت فالأعلى'],
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f ? x.f.n : x && x.m && cur && cur.time ? cap(Math.floor(x.m.c - D(cur.time())), 0, N) : '') };
-  Core.reg(G);
+  G.lead = true; Core.reg(G);
 })();

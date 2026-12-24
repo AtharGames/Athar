@@ -96,7 +96,10 @@ body.tv #fld.tp.dm{width:calc((100dvh - 260px)*.8);height:auto}`;
     for (let i = 0; i < 15; i++) { const s = i % 2 ? 1 : -1, z = 2 - i * 1.55; if (i % 5 === 2) put(E.rock(.5 + rr() * .3), s * (6.5 + rr() * 1.6), 0, z, i); else put(E.shrub(i % 3 ? '#B9AE5C' : '#A39A50'), s * (6.3 + rr() * 2), 0, z, i, .7 + rr() * .5); }
     // أوتاد وحبل على حافتي الممر
     for (let r = -1; r <= ROWS; r += 2) [-1, 1].forEach((s) => { put(K.cyl(.09, .11, .8, '#8A5A33', 8, .05), s * 5.35, .4, Z(r)); if (r < ROWS - 1) { const b = K.box(.07, .07, U * 2, '#C5402F', .035); put(b, s * 5.35, .62, Z(r + 1)); } });
+    // جلسة قدام الممر: مساند ودلة وفناجيل حول النار
+    [[-1.1, C.red], [1.1, '#8E2C25']].forEach(([x, c], i) => { const q = K.rbox(1.7, .62, .9, c, .2); put(q, 3.5 + x * .95, .31, 6.5, i ? -.25 : .2); const l = K.box(.2, .64, .92, C.yel, 0); put(l, 3.5 + x * .95, .31, 6.5, i ? -.25 : .2); }); put(E.dallah(.62), 2.1, 0, 5.3, -.6); put(E.basket(), 4.6, 0, 4.9, 0, .7); [[1.35, 5.75], [2.75, 5.0]].forEach(([x, z]) => put(K.cyl(.13, .1, .2, C.cream, 12, .04), x, .1, z)); put(E.rock(.6), -5.9, 0, 5.6, 1); put(E.shrub(), 5.9, 0, 7.4, 0, 1.1); put(E.shrub('#A39A50'), -1.2, 0, 8, 0, .9);
     S.add(K.bake(fx));
+    const camp = K.fire(.95); camp.position.set(-3.3, 0, 6.1); S.add(camp); [[-5.7, TENT + 1.6, 2.8], [5.7, TENT + 1.6, 2.8], [-6.2, 1.2, 2.4], [6.2, 1.2, 2.4]].forEach(([x, z, y]) => { const g = K.glow(2.6, '#FFC24A', .6); g.position.set(x, y, z); S.add(g); });
     // سجادة سدو قدام الخيمة، وحصير البداية
     const sadu = (w, d, x, z) => { const m = new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshToonMaterial({ gradientMap: K.mat('#fff').gradientMap, map: K.canvasTex(512, Math.round(512 * d / w), (q, a, b) => { q.fillStyle = '#C5402F'; q.fillRect(0, 0, a, b); q.strokeStyle = '#2B2118'; q.lineWidth = 12; q.strokeRect(6, 6, a - 12, b - 12); [[.24, '#FFF6E3'], [.76, '#FFF6E3']].forEach(([k, c]) => { for (let i = 0; i < 16; i++) { q.fillStyle = i % 2 ? '#2B2118' : c; q.beginPath(); q.moveTo(20 + i * 29.5, b * k + 14); q.lineTo(34.7 + i * 29.5, b * k - 14); q.lineTo(49.5 + i * 29.5, b * k + 14); q.fill(); } }); q.fillStyle = '#F7C94B'; for (let i = 0; i < 7; i++) { const x0 = 44 + i * 70; q.beginPath(); q.moveTo(x0, b / 2 - 20); q.lineTo(x0 + 24, b / 2); q.lineTo(x0, b / 2 + 20); q.lineTo(x0 - 24, b / 2); q.fill(); } }) })); m.rotation.x = -Math.PI / 2; m.position.set(x, .04, z); m.receiveShadow = true; S.add(m); };
     sadu(9.6, 3, 0, TENT + .2); sadu(9.6, 1.9, 0, Z(-1) + .1);
@@ -137,7 +140,7 @@ body.tv #fld.tp.dm{width:calc((100dvh - 260px)*.8);height:auto}`;
     S.fit([[-6.2, 0, 4], [6.2, 0, 4], [-6.6, 0, TENT - 4], [6.6, 0, TENT - 4], [0, 4.6, TENT - 5]], [0, .95, 1], .01); const VV = new T.Vector3(), LL = new T.Vector3();
 
     S.loop((t, dt) => {
-      if (!live) return; o.tick(); const mi = o.mine(), open = o.open(), q12 = Math.floor(t * 12) / 12;
+      if (!live) return; camp.tick(t); o.tick(); const mi = o.mine(), open = o.open(), q12 = Math.floor(t * 12) / 12;
       // الخانات
       const can = new Set(mi && mi.go ? mi.go.map(([c, r]) => (r === ROWS ? -1 : idx(c, r))) : []); let fi = 0;
       for (let k = 0; k < NN; k++) {
@@ -276,5 +279,5 @@ body.tv #fld.tp.dm{width:calc((100dvh - 260px)*.8);height:auto}`;
     RULES: ['انقر خانة مضيئة جنبك أو قدامك، وامش إلى الخيمة', 'رقم الكاشف: كم مفاجأة مخفية في الخانات المضيئة حولك', 'المفاجأة ترجّعك صفين أو ثلاثة، وتنكشف للكل', 'الأول من يوصل الخيمة، وإن خلص الوقت فالأبعد'],
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f && x.f.o ? '' : x && x.m ? x.m.h : ''),
     T: { COLS, ROWS, INTRO, TIME, plan, next, solvable, count, moves, back, opened, enc, dec, fresh, arrive, result, idx, risk, scene } };
-  Core.reg(G);
+  G.lead = true; Core.reg(G);
 })();

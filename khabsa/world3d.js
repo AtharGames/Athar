@@ -18,7 +18,7 @@ window.W3 = (() => {
     const grad = (() => { const n = 64, a = new Uint8Array(n), s = (p, q, x) => { x = Math.max(0, Math.min(1, (x - p) / (q - p))); return x * x * (3 - 2 * x); }; for (let i = 0; i < n; i++) { const x = i / (n - 1); a[i] = Math.round(255 * (.55 + .27 * s(.42, .5, x) + .18 * s(.7, .8, x))); } const t = new T.DataTexture(a, n, 1, T.RedFormat); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t; })();
     /* خامة البيئة (نسخة خفيفة من تقنيات الغزوات للجوال): حافة مضيئة جهة الشمس، وتعتيم بنفسجي دافئ أسفل الجدران حيث تلتقي بالأرض،
        وتبقيع خافت يكسر اللون المصمت. gnd: أرض برقع لونية وتموّج رمل وحصى. القيم المشتركة في ENV يضبطها stage */
-    const ENV = { gy: { value: 0 }, rim: { value: new T.Color('#FFF1CF') } };
+    const ENV = { gy: { value: 0 }, rim: { value: new T.Color('#FFF1CF') }, t: { value: 0 } };
     const HN = 'float eH(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float eN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(eH(i),eH(i+vec2(1,0)),f.x),mix(eH(i+vec2(0,1)),eH(i+vec2(1,1)),f.x),f.y);}';
     const env = (m, gnd = 0) => { const B = gnd && { value: new T.Color(gnd.b) }; m.onBeforeCompile = (s) => { Object.assign(s.uniforms, { uGy: ENV.gy, uRim: ENV.rim }); if (gnd) s.uniforms.uB = B;
         s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp,vWn;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{vec4 w0=vec4(position,1.);vec3 n0=objectNormal;\n#ifdef USE_INSTANCING\nw0=instanceMatrix*w0;n0=mat3(instanceMatrix)*n0;\n#endif\nvWp=(modelMatrix*w0).xyz;vWn=normalize(mat3(modelMatrix)*n0);}');
@@ -32,6 +32,9 @@ window.W3 = (() => {
           #endif
           float fr=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);fr*=fr*fr;outgoingLight+=uRim*fr*(.10+.90*smoothstep(-.2,.6,dot(normal,L0)))*.34*(.35+diffuseColor.rgb);}
           #include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'env' + (gnd ? gnd.kind : ''); return m; };
+    // ماء حيّ فوق رسمته: شبكة ضوء تتحرك وتموّج خفيف. K.wet(خامة)
+    const wet = (m) => { m.onBeforeCompile = (s) => { s.uniforms.uT = ENV.t; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.)).xyz;');
+        s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWp;uniform float uT;${HN}`).replace('#include <map_fragment>', '#include <map_fragment>\n{vec2 p=vWp.xz*.62;float a=eN(p+vec2(uT*.30,uT*.12)),b=eN(p*1.6-vec2(uT*.22,-uT*.26)),r=1.-abs(a-b)*2.4;diffuseColor.rgb*=.90+.18*a;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.88,.98,1.),smoothstep(.84,.95,r)*.34);}'); }; m.customProgramCacheKey = () => 'wet'; return m; };
     const mats = {}, mat = (c, o = {}) => { const k = c + JSON.stringify(o); return mats[k] || (mats[k] = env(new T.MeshToonMaterial(Object.assign({ color: c, gradientMap: grad }, o)))); };
     const grounds = {}, groundM = (th) => { const k = th.ground + th.b + th.kind; return grounds[k] || (grounds[k] = env(new T.MeshToonMaterial({ color: th.ground, gradientMap: grad }), { b: th.b || th.ground, kind: th.kind || 'grass' })); };
     /* السماء: قبة بتدرّج من لون الضباب عند الأفق إلى زرقة أعلى، وتوهّج جهة الشمس، وسحب كرتونية تمشي ببطء */
@@ -76,6 +79,12 @@ window.W3 = (() => {
       const t = canvasTex(w, px, (x) => { x.fillStyle = o.bg || C.cream; x.strokeStyle = INK; x.lineWidth = 7; x.fillRect(0, 0, w, px); x.strokeRect(3, 3, w - 6, px - 6); x.fillStyle = o.color || INK; x.font = f; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; x.fillText(text, w / 2, px * .52); });
       const s = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: !o.top })); s.scale.set(h * w / px, h, 1); s.renderOrder = o.top ? 9 : 0; return s; }
 
+    // توهّج ناعم حول فانوس أو نار: K.glow(القطر, اللون). يُضاف للمشهد مباشرة لا داخل bake
+    let glT = null; const glow = (d = 3, c = '#FFB347', op = .75) => { if (!glT) glT = canvasTex(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.25, 'rgba(255,255,255,.42)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }); const m = new T.SpriteMaterial({ map: glT, color: c, transparent: true, opacity: op, blending: 2, depthWrite: false }); m.userData.keep = true; const s = new T.Sprite(m); s.scale.setScalar(d); return s; };
+    // نار مخيم: حصى وحطب ولهب يتراقص. g.tick(t)
+    const fire = (s = 1) => { const b = new T.Group(); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, q = ball(.2, i % 2 ? C.stone : '#9AA7AD', .05); q.scale.y = .75; b.add(at(q, Math.cos(a) * .72, .12, Math.sin(a) * .72)); } [0, 1, 2].forEach((i) => { const l = cyl(.09, .11, 1.05, '#7A4B2A', 8, .05); l.rotation.set(1.25, i * 2.1, 0); b.add(at(l, 0, .22, 0)); l.rotation.set(1.25, i * 2.1, 0); });
+      const g = group(bake(b)), fl = [[.34, 1, C.red], [.25, .74, '#F59A2E'], [.15, .48, '#FFE48A']].map(([r, h, c], i) => { const m = new T.Mesh(new T.ConeGeometry(r, h, 9), flat(c)); m.geometry.translate(0, h / 2, 0); m.position.set(0, .2, i * .07); g.add(m); return m; }), gl = glow(4.4, '#FF9A3C', .55); gl.position.y = .7; g.add(gl); g.scale.setScalar(s); g.tick = (t) => { if (still) return; const q = Math.floor(t * 12) / 12; fl.forEach((m, i) => { m.scale.set(1 + .12 * Math.sin(q * 9 + i), 1 + .2 * Math.sin(q * 13 + i * 2), 1); m.rotation.z = .12 * Math.sin(q * 7 + i * 1.7); }); gl.material.opacity = .5 + .08 * Math.sin(q * 11); }; return g; };
+
     /* ---------- الطبيعة والكراتين ---------- */
     const tree = (r = 1) => { const g = group(at(cyl(.2 * r, .26 * r, .9 * r, C.dark, 10), 0, .45 * r)); [[0, 1.5, 0, .95, C.leaf], [.6, 1.15, .25, .66, C.leaf], [-.62, 1.2, .1, .7, C.leaf], [.05, 1.1, .6, .68, C.leaf], [-.12, 2.05, .1, .6, C.leaf2]].forEach(([x, y, z, q, c]) => g.add(at(ball(q * r, c), x * r, y * r, z * r))); return g; };
     const stone = (r = .6) => { const g = ball(r, C.stone); g.scale.y = .72; g.position.y = r * .42; return group(g); };
@@ -100,9 +109,10 @@ window.W3 = (() => {
        S = K.stage(host, { ground: true, theme, sky, fov, clear خلفية شفافة })  theme من Land(K).themes
        S.scene, S.cam, S.add(...), S.fit(points, dir) يضع الكاميرا لتحتوي النقاط، S.loop((t, dt) => …), S.toScreen(x,y,z) → [%,%],
        S.ground(e) موضع اللمسة على الأرض {x,z}، S.puff(x,y,z,ألوان,عدد,قوة) قصاصات، S.shake(قوة), S.stop() */
+    const LQ = { pr: 1.8, sh: true }; // ما استقر عليه الجوال الضعيف يبقى للجولات التالية، فلا يتقطع أول كل جولة
     function stage(host, o = {}) {
-      const r = new T.WebGLRenderer({ antialias: true, alpha: !!o.clear, powerPreference: 'high-performance' }); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NoToneMapping;
-      const el = r.domElement; el.className = 'gl'; host.append(el); let pr = Math.min(2, devicePixelRatio || 1);
+      const r = new T.WebGLRenderer({ antialias: true, alpha: !!o.clear, powerPreference: 'high-performance' }); r.shadowMap.enabled = LQ.sh; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NoToneMapping;
+      const el = r.domElement; el.className = 'gl'; host.append(el); let pr = Math.min(LQ.pr, devicePixelRatio || 1);
       const th = Object.assign({ sky: C.sky, ground: '#79C653', bounce: '#a8d68a', sun: '#fff3d6', b: '#86D160', zen: '#57B4E8', kind: 'grass' }, o.theme), sky = o.sky || th.sky, scene = new T.Scene(); scene.background = o.clear ? null : new T.Color(sky); scene.fog = new T.Fog(sky, 60, 130);
       const cam = new T.PerspectiveCamera(o.fov || 38, 1, .5, 220);
       ENV.gy.value = o.groundY || 0; scene.add(new T.HemisphereLight('#F1F7FF', th.bounce, 1.66)); const sun = new T.DirectionalLight(th.sun, 2.3); sun.position.set(-11, 24, 9);
@@ -111,7 +121,7 @@ window.W3 = (() => {
       let live = true, raf = 0, fn = null, last = 0, t = 0, slow = 0, n = 0, bits = [], shk = 0, fitA = null; const base = new T.Vector3(), look = new T.Vector3(), ray = new T.Raycaster(), pl = new T.Plane(new T.Vector3(0, 1, 0), 0), V = new T.Vector3();
       // ملء الشاشة: اللوحة أكبر من صندوق اللعب (.field)، فالكاميرا تُضبط على الصندوق ويمتد المشهد حوله تحت الأزرار
       const fel = host.closest('.field') || host; let off = null; const frame = () => { if (off) cam.setViewOffset(off.w, off.h, off.x, off.y, off.W, off.H); else { cam.clearViewOffset(); } };
-      const size = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; const a = host.getBoundingClientRect(), f = fel.getBoundingClientRect(); off = f.width > 9 && f.height > 9 && (a.width > f.width + 2 || a.height > f.height + 2) ? { w: f.width, h: f.height, x: a.left - f.left, y: a.top - f.top, W: a.width, H: a.height } : null; r.setPixelRatio(pr); r.setSize(w, h, false); cam.aspect = off ? off.w / off.h : w / h; cam.updateProjectionMatrix(); frame(); if (fitA) S.fit(...fitA); };
+      const size = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; const a = host.getBoundingClientRect(), f = fel.getBoundingClientRect(); off = f.width > 9 && f.height > 9 && (a.width > f.width + 2 || a.height > f.height + 2) ? { w: f.width, h: f.height, x: a.left - f.left, y: a.top - f.top, W: a.width, H: a.height } : null; r.setPixelRatio(pr); r.setSize(w, h, false); cam.aspect = off ? off.w / off.h : w / h; if (o.minA) cam.fov = 2 * Math.atan(Math.tan((o.fov || 38) * Math.PI / 360) * Math.max(1, o.minA / cam.aspect)) * 180 / Math.PI; cam.updateProjectionMatrix(); frame(); if (fitA) S.fit(...fitA); };
       const ro = new ResizeObserver(size); ro.observe(host); if (fel !== host) ro.observe(fel);
       const bitG = new T.BoxGeometry(.24, .32, .04);
       const S = { T, K, scene, cam, sun, el, renderer: r, add: (...a) => { a.forEach((x) => scene.add(x)); return a[0]; },
@@ -135,12 +145,12 @@ window.W3 = (() => {
         pf = pf.filter((q) => (q.t += dt * 2.1) < 1); for (let i = 0; i < DN; i++) { const q = pf[i], s = q ? q.k * Math.sin(Math.min(1, q.t * 1.5 + .12) * 3.1416 * .5) * (1 - q.t * q.t) : 0; dustM.setMatrixAt(i, Mx.compose(q ? W0.set(q.x, q.y + q.t * .45 * q.k, q.z) : W0.set(0, -99, 0), Q0, V.set(s, s * .8, s))); } dustM.instanceMatrix.needsUpdate = true; };
       const step = (ts) => { if (!live) return; raf = requestAnimationFrame(step); const raw = (ts - last) / 1000 || 0, dt = Math.min(.05, raw); last = ts; t += dt;
         // جوال ضعيف: نخفف الدقة ثم الظل
-        if (raw < .5 && ++n > 20) { slow = slow * .95 + raw * .05; if (n > 80 && slow > .03) { n = 0; slow = 0; if (pr > 1) { pr = Math.max(1, pr * .7); size(); } else if (r.shadowMap.enabled) { r.shadowMap.enabled = false; scene.traverse((m) => { if (m.material) m.material.needsUpdate = true; }); } } }
+        if (raw < .5 && ++n > 20) { slow = slow * .95 + raw * .05; if (n > 80 && slow > .03) { n = 0; slow = 0; if (pr > 1) { LQ.pr = pr = Math.max(1, pr * .7); size(); } else if (r.shadowMap.enabled) { LQ.sh = r.shadowMap.enabled = false; scene.traverse((m) => { if (m.material) m.material.needsUpdate = true; }); } } }
         bits = bits.filter((m) => { const u = m.userData; u.t -= dt; if (u.t <= 0) { scene.remove(m); return false; } u.v[1] -= 13 * dt; m.position.x += u.v[0] * dt; m.position.y = Math.max(.05, m.position.y + u.v[1] * dt); m.position.z += u.v[2] * dt; m.rotation.set(u.r + t * 6, u.r, t * 5); return true; });
-        if (dome) dome.material.uniforms.uT.value = still ? 0 : t; if (fn) fn(t, dt); dust(dt); if (shk > .01) { cam.position.x += (Math.random() - .5) * shk; cam.position.y += (Math.random() - .5) * shk; shk *= .88; } r.render(scene, cam); };
+        ENV.t.value = still ? 0 : Math.floor(t * 12) / 12; if (dome) dome.material.uniforms.uT.value = still ? 0 : t; if (fn) fn(t, dt); dust(dt); if (shk > .01) { cam.position.x += (Math.random() - .5) * shk; cam.position.y += (Math.random() - .5) * shk; shk *= .88; } r.render(scene, cam); };
       size(); raf = requestAnimationFrame(step); return S;
     }
-    const K = { T, C, INK, still, mat, env, groundM, flat, part, box, cyl, ball, lod, cone, at, group, bake, canvasTex, svgTex, decal, label, tree, stone, flower, tuft, crate, openBox, flag, rbox, faceTex, stage, shadow };
+    const K = { T, C, INK, still, mat, env, wet, groundM, glow, fire, flat, part, box, cyl, ball, lod, cone, at, group, bake, canvasTex, svgTex, decal, label, tree, stone, flower, tuft, crate, openBox, flag, rbox, faceTex, stage, shadow };
     return Object.assign(K, Heroes(K, { LW, inkM, shadow, faceTex }));
   }
   return { load, ok: glOK, C };

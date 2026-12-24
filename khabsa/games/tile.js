@@ -127,7 +127,7 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
     // النهر يجري عرضًا تحت العوّامة
     const wave = K.canvasTex(256, 256, (x) => { x.fillStyle = C.blue; x.fillRect(0, 0, 256, 256); x.fillStyle = '#62BFEA'; x.fillRect(0, 40, 256, 74); x.fillRect(0, 170, 256, 50); x.lineCap = 'round'; x.lineWidth = 7; [[20, 30, 60, '#E8F8FF'], [130, 72, 84, '#E8F8FF'], [44, 128, 46, C.foam], [176, 150, 52, C.foam], [84, 196, 72, '#E8F8FF'], [196, 236, 34, C.foam]].forEach(([a, b, l, c]) => { x.strokeStyle = c; x.beginPath(); x.moveTo(a, b); x.lineTo(a + l, b); x.stroke(); }); });
     wave.wrapS = wave.wrapT = T.RepeatWrapping; wave.repeat.set(10, 3.4);
-    const sea = new T.Mesh(new T.PlaneGeometry(90, 26), new T.MeshToonMaterial({ map: wave, gradientMap: grad })); sea.rotation.x = -Math.PI / 2; sea.receiveShadow = true; add(sea);
+    const sea = new T.Mesh(new T.PlaneGeometry(90, 26), K.wet(new T.MeshToonMaterial({ map: wave, gradientMap: grad }))); sea.rotation.x = -Math.PI / 2; sea.receiveShadow = true; add(sea);
     // الضفتان وما عليهما
     const fix = new T.Group(), put = (x, a, y, z, ry) => { fix.add(K.at(x, a, y, z, ry)); return x; };
     put(K.box(90, 2, 120, '#79C653', 0), 0, BK - 1, FAR - 60); put(K.box(90, 1.1, .3, '#8A6A3C'), 0, BK - .75, FAR + .02); put(K.box(90, .22, .5, C.leaf2), 0, BK - .04, FAR);

@@ -125,7 +125,7 @@
       x.fillStyle = '#F2C230'; x.fillRect(0, 0, w, U * .5); x.fillStyle = C.ink; for (let i = -20; i < 20; i++) { x.beginPath(); x.moveTo(X(i), 0); x.lineTo(X(i + .5), 0); x.lineTo(X(i + .1), U * .5); x.lineTo(X(i - .4), U * .5); x.fill(); } });
     const floor = new T.Mesh(new T.PlaneGeometry(W, D), new T.MeshToonMaterial({ map: tex, gradientMap: grad })); floor.rotation.x = -Math.PI / 2; floor.position.z = ZQ + D / 2; floor.receiveShadow = true; add(floor);
     const wave = K.canvasTex(256, 256, (x) => { x.fillStyle = '#2C8FB8'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#37A0C8'; x.fillRect(0, 50, 256, 66); x.fillRect(0, 176, 256, 44); x.lineCap = 'round'; x.lineWidth = 7; [[20, 34, 50, '#DDF4FC'], [140, 80, 70, '#BFE9F6'], [50, 140, 44, '#DDF4FC'], [180, 160, 46, '#BFE9F6'], [90, 214, 60, '#DDF4FC']].forEach(([a, b, l, c]) => { x.strokeStyle = c; x.beginPath(); x.moveTo(a, b); x.lineTo(a + l, b); x.stroke(); }); }); wave.wrapS = wave.wrapT = T.RepeatWrapping; wave.repeat.set(10, 5);
-    const sea = new T.Mesh(new T.PlaneGeometry(80, 40), new T.MeshToonMaterial({ map: wave, gradientMap: grad })); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -.9, ZQ - 20); sea.receiveShadow = true; add(sea);
+    const sea = new T.Mesh(new T.PlaneGeometry(80, 40), K.wet(new T.MeshToonMaterial({ map: wave, gradientMap: grad }))); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -.9, ZQ - 20); sea.receiveShadow = true; add(sea);
     const fix = new T.Group(), put = (x, a, y, z, ry) => { fix.add(K.at(x, a, y, z, ry)); return x; }, BOX = ['#B8503F', '#3E7FA6', '#C99A3A', '#4B8A78', '#8A6BA8'];
     put(K.box(80, 1.6, .3, '#8A9398'), 0, -.82, ZQ - .12); for (let i = -4; i <= 4; i++) { put(K.cyl(.3, .22, .5, '#5F676B', 12, .06), i * 2.6 + .4, .25, ZQ + .75); put(K.cyl(.36, .36, .14, '#5F676B', 12, .06), i * 2.6 + .4, .52, ZQ + .75); }
     // المواقف بلون صاحبها
@@ -293,7 +293,7 @@
     return V;
   }
 
-  Core.reg({
+  Core.reg({ lead: true,
     id: 'lift', name: 'سائق الرافعة', time: TIME, ui: UI, demo, rank, STEPS,
     done: (x) => !!(x && x.f), badge: (x, i) => (x && x.f ? x.f.n : eng && eng.L.bay[i] ? score(eng.L, eng.st, i) : ''),
     RULES: ['سق رافعتك نحو كرتونة وتشيلها لحالها، وودّها لموقفك اللي بلونك', 'تقدر تسرق من موقف غيرك: ادخله وتطلع معك كرتونة', 'اصدم اللي شايل كرتونة بقوة وتطيح منه', 'بنص الوقت تنزل كرتونة ذهبية بثنتين. الأول أكثرهم كراتين، وعند التساوي من وصل عدده قبل'],
