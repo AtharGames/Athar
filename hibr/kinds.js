@@ -14,7 +14,7 @@ window.HibrKinds = (() => {
   const rnd = (n) => Math.floor(Math.random() * n), pick = (a) => a[rnd(a.length)];
   const shuffle = (l) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const NAMES = {
-    islami: 'إسلامي', amma: 'جزء عمّ', tabarak: 'جزء تبارك', qari: 'من القارئ؟', tarteeb_i: 'ترتيب إسلامي', nasheed: 'أناشيد',
+    islami: 'إسلامي', amma: 'جزء عمّ', tabarak: 'جزء تبارك', qari: 'من القارئ؟', tarteeb_i: 'ترتيب إسلامي',
     haramain: 'الحرمين', shiarat_sa: 'شعارات سعودية', matam: 'مطاعم السعودية', supermarket: 'سوبرماركت', hala: 'حلا وقهوة', majd: 'قناة المجد',
     nahw: 'نحو وإعراب', shir: 'عالم الشعر', man: 'سيرة ذاتية', tech: 'تكنولوجيا', apps: 'تطبيقات', logos: 'شعارات عالمية', otoor_ar: 'عطور عربية', otoor_w: 'عطور عالمية', cars: 'سيارات', tarteeb: 'ترتيب',
     awasem: 'عواصم', flags: 'أعلام', flagcolor: 'لون العلم', maps: 'خرائط',

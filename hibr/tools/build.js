@@ -47,7 +47,7 @@ lines('rev.txt').forEach((l, i) => { const p = l.split('|'); add('rev', p[0], { 
 if (fs.existsSync(path.join(S, 'zoom.txt'))) for (const l of lines('zoom.txt')) { const p = l.split('|'); add('zoom', p[0], { t: 'zoom', q: 'قرّبنا الصورة كثير… وش هذا؟', m: p[1], o: p.slice(2, 6) }); }
 const FIX = { 'الإنفطار': 'الانفطار', 'الإنشقاق': 'الانشقاق', 'النبإ': 'النبأ', 'الانسان': 'الإنسان' }; Q.forEach((s) => { s.name = FIX[s.name] || s.name; });
 const SUR = Object.fromEntries(Q.map((s) => [s.id, s]));
-lines('qari.txt').forEach((l, i) => { const p = l.split('|'), s = +p[6].slice(0, 3), a = +p[6].slice(3); add('qari', p[0], { t: 'qari', q: 'من القارئ؟', m: 'q' + String(i).padStart(2, '0'), o: p.slice(2, 6), c: `سورة ${SUR[s].name}، الآية ${ar(a)}` }); });
+lines('qari.txt').forEach((l) => { const p = l.split('|'), [, s, a, b] = p[6].match(/^(\d+):(\d+)(?:-(\d+))?$/); if (!fs.existsSync(path.join(H, `media/qari/${p[1]}.mp3`))) throw Error('تلاوة ناقصة: ' + p[1]); add('qari', p[0], { t: 'qari', q: 'من القارئ؟', m: p[1], o: p.slice(2, 6), c: `سورة ${SUR[+s].name}، ${b ? `الآيات ${ar(a)}–${ar(b)}` : `الآية ${ar(a)}`}` }); });
 
 // ---------- حروف: من بنك «أسئلة الحروف» نفسه ----------
 global.window = {}; require(path.join(H, '../hex/abjad.js'));
