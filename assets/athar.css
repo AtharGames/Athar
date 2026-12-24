@@ -85,6 +85,13 @@
   --scrim:rgba(8,40,110,.66);
 }
 
+/* ---------- شاشة العرض (بروجكتر أو تلفزيون) ----------
+   مقاسات كل الألعاب بـrem، فتكبر الواجهة كلها مع الشاشة ويقرؤها آخر الصف.
+   عند ١٩٢٠×١٠٨٠ تصير نحو ٣٥٪ أكبر، والجوال واللابتوب ما يتغير فيهما شيء. */
+@media (min-width:1500px) and (min-height:760px){
+  html{font-size:clamp(16px, min(1.14vw, 2.02vh), 44px);}
+}
+
 /* تبديل الشعار حسب الثيم */
 .logo-rev{display:none;}
 [data-theme="navy"] .logo-main,[data-theme="blue"] .logo-main{display:none;}
@@ -92,11 +99,11 @@
 
 /* مبدّل الثيمات */
 .theme-switch{
-  display:flex; gap:6px; padding:5px;
-  background:var(--surface); border:1px solid var(--line); border-radius:999px;
+  display:flex; gap:.375rem; padding:5px;
+  background:var(--surface); border:1px solid var(--line); border-radius:62.4375rem;
 }
 .theme-dot{
-  width:30px; height:30px; border-radius:50%;
+  width:1.875rem; height:1.875rem; border-radius:50%;
   border:2px solid var(--line);
   transition:transform .2s cubic-bezier(.3,1.6,.5,1), box-shadow .2s ease;
 }

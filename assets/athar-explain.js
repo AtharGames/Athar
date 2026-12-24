@@ -128,7 +128,7 @@ window.AtharExplain = (() => {
   }
   function key(e) { if (e.key === 'Escape' || ((e.key === 'Enter' || e.key === ' ') && !(ui && ui.classList.contains('fin')))) { e.preventDefault(); e.stopPropagation(); close(); } }
   function fit() {
-    if (!ui) return; const st = ui.querySelector('.xp-stage'), z = Math.min(st.clientWidth / 360, st.clientHeight / 300, 2);
+    if (!ui) return; const st = ui.querySelector('.xp-stage'), z = Math.min(st.clientWidth / 360, st.clientHeight / 300, 3);
     ui.querySelector('.xp-box').style.transform = `scale(${z})`;
   }
   function close() {
