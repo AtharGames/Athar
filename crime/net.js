@@ -26,37 +26,18 @@ window.QadiyaNet = (() => {
   // =========================================================
   // ١) Firebase Realtime Database
   // =========================================================
-  const SDK = 'https://www.gstatic.com/firebasejs/13.4.0/';
+  // طبقة الاتصال المشتركة (assets/athar-net.js): اتصال عند الحاجة فقط، وفصل الخامل، ورسالة الازدحام
   const ROOT = 'crime/';
-  let fbReady = null;
-
-  // تحميل مكتبة Firebase مرة وحدة (Modular SDK)
-  function fb() {
-    if (!fbReady) {
-      fbReady = Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-database.js')])
-        .then(([A, D]) => {
-          const app = A.getApps().find((a) => a.name === 'athar-crime') || A.initializeApp(FB, 'athar-crime');
-          const db = D.getDatabase(app);
-          // محاكي Firebase للاختبار المحلي فقط
-          const emu = params.get('fbemu');
-          if (emu && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
-            const [h, p] = emu.split(':');
-            D.connectDatabaseEmulator(db, h, +p);
-          }
-          return { D, db };
-        })
-        .catch((e) => { fbReady = null; throw e; });
-    }
-    return fbReady;
-  }
+  const L = MODE === 'firebase' ? window.AtharNet.link({ app: 'athar-crime', conf: FB, root: ROOT, name: 'مسرح جريمة' }) : null;
+  const pulse = (m) => !!m && m.type === 'hello'; // نبضة حضور، لا تُحسب حركة في الغرفة
 
   async function fbPublish(name, obj) {
+    if (pulse(obj) && L.sleeping()) return true;
     try {
-      const { D, db } = await fb();
-      const val = { d: JSON.stringify(obj), t: D.serverTimestamp() };
-      const r = D.ref(db, ROOT + name);
-      if (isQueue(name)) await D.push(r, val);
-      else await D.set(r, val);
+      await L.op((D, db) => {
+        const val = { d: JSON.stringify(obj), t: D.serverTimestamp() }, r = D.ref(db, ROOT + name);
+        return isQueue(name) ? D.push(r, val) : D.set(r, val);
+      }, { bg: pulse(obj) });
       return true;
     } catch (e) {
       console.warn('[crime] Firebase publish', e && e.message);
@@ -65,49 +46,34 @@ window.QadiyaNet = (() => {
   }
 
   function fbSubscribe(name, onMsg, opts, status) {
-    let offs = [], closed = false, since = opts.since && opts.since !== 'all' ? opts.since : null;
+    let since = opts.since && opts.since !== 'all' ? opts.since : null;
 
     const handle = (snap) => {
       const v = snap.val();
       if (!v || typeof v.d !== 'string') return;
       let body;
       try { body = JSON.parse(v.d); } catch { return; }
+      if (!pulse(body)) L.touch();
       onMsg(body);
     };
-
-    const start = () => {
-      if (closed) return;
-      fb().then(({ D, db }) => {
-        if (closed) return;
-        offs.push(D.onValue(D.ref(db, '.info/connected'), (s) => status(s.val() ? 'on' : 'off')));
-        const r = D.ref(db, ROOT + name);
-        if (isQueue(name)) {
-          // صندوق الرسائل: كل رسالة جديدة بالترتيب، من بعد آخر رسالة وصلت
-          const q = since ? D.query(r, D.orderByKey(), D.startAfter(since)) : D.query(r, D.orderByKey());
-          offs.push(D.onChildAdded(q, (snap) => {
-            since = snap.key;
-            if (opts.onId) opts.onId(snap.key);
-            handle(snap);
-          }, () => status('off')));
-        } else {
-          // قناة الحالة: آخر وضع فقط
-          offs.push(D.onValue(r, handle, () => status('off')));
-        }
-      }).catch(() => {
-        status('off');
-        setTimeout(start, 5000); // إعادة المحاولة إذا فشل تحميل المكتبة
-      });
-    };
-    start();
-
-    return { close() { closed = true; offs.forEach((f) => { try { f(); } catch { /* تجاهل */ } }); offs = []; } };
+    const stat = L.onStatus((on) => status(on ? 'on' : 'off'));
+    const stop = L.live((D, db) => {
+      const r = D.ref(db, ROOT + name);
+      // قناة الحالة: آخر وضع فقط
+      if (!isQueue(name)) return D.onValue(r, handle, () => status('off'));
+      // صندوق الرسائل: كل رسالة جديدة بالترتيب، من بعد آخر رسالة وصلت
+      const q = since ? D.query(r, D.orderByKey(), D.startAfter(since)) : D.query(r, D.orderByKey());
+      return D.onChildAdded(q, (snap) => {
+        since = snap.key;
+        if (opts.onId) opts.onId(snap.key);
+        handle(snap);
+      }, () => status('off'));
+    });
+    return { close() { stat(); stop(); } };
   }
 
   async function fbDrop(names) {
-    try {
-      const { D, db } = await fb();
-      await Promise.all(names.map((n) => D.remove(D.ref(db, ROOT + n))));
-    } catch { /* تجاهل */ }
+    try { await Promise.all(names.map((n) => L.remove(n, { quiet: true }))); } catch { /* تجاهل */ }
   }
 
   // =========================================================

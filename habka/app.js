@@ -179,7 +179,7 @@
       bindPicker(sc);
       $('#createBtn').onclick = () => name() && createRoom(false).catch(() => err('ما قدرنا ننشئ الغرفة، جرّب مرة ثانية'));
       $('#demoBtn').onclick = () => name() && createRoom(true).catch(() => err('ما قدرنا نبدأ التجربة'));
-      const join = () => { if (!name()) return; const c = $('#codeIn').value.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim(); if (!/^\d{5}$/.test(c)) return err('الرمز خمسة أرقام'); joinRoom(c).catch(() => err('ما لقينا غرفة بهذا الرمز')); };
+      const join = () => { if (!name()) return; const c = $('#codeIn').value.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim(); if (!/^\d{5}$/.test(c)) return err('الرمز خمسة أرقام'); joinRoom(c).catch((e) => err(e && e.code === 'cancelled' ? 'جرّب بعد شوي، الرمز محفوظ عندك' : 'ما لقينا غرفة بهذا الرمز')); };
       $('#joinBtn').onclick = join;
       const ib = $('#invBtn'); if (ib) ib.onclick = join;
       $('#codeIn').onkeydown = (e) => { if (e.key === 'Enter') join(); };

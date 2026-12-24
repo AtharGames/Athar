@@ -9,42 +9,21 @@ window.Net = (() => {
   const q = new URLSearchParams(location.search);
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const emu = LOCAL ? q.get('fbemu') : null; // محاكي للاختبار المحلي فقط
-  const conf = emu ? { apiKey: 'x', projectId: 'khabsa-test', databaseURL: `http://${emu}?ns=khabsa-test` }
+  const conf = emu ? { apiKey: 'x', projectId: 'khabsa-test', databaseURL: 'https://khabsa-test.firebaseio.com' }
     : (window.KHABSA_FIREBASE && window.KHABSA_FIREBASE.databaseURL ? window.KHABSA_FIREBASE : null);
-  const SDK = q.get('sdk') && LOCAL ? q.get('sdk') : 'https://www.gstatic.com/firebasejs/13.4.0/';
   const TS = { '.sv': 'timestamp' }, ROOT = 'khabsa/';
 
+  // طبقة الاتصال المشتركة (assets/athar-net.js): اتصال عند الحاجة فقط، وفصل الخامل، ورسالة الازدحام
   function cloud() {
-    let ready = null;
-    const fb = () => {
-      if (!ready) ready = Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-database.js')])
-        .then(([A, D]) => ({ D, db: D.getDatabase(A.initializeApp(conf, 'khabsa')) }))
-        .catch((e) => { ready = null; throw e; });
-      return ready;
-    };
-    const ref = async (path) => { const { D, db } = await fb(); return [D, D.ref(db, ROOT + path)]; };
-    const listen = (path, cb, raw) => {
-      let off = null, closed = false, timer = 0;
-      const go = () => fb().then(({ D, db }) => {
-        if (closed) return;
-        off = D.onValue(D.ref(db, raw ? path : ROOT + path), (s) => cb(s.val()), (e) => console.warn('[khabsa]', path, e && e.message));
-      }).catch(() => { timer = setTimeout(go, 3000); });
-      go();
-      return () => { closed = true; clearTimeout(timer); if (off) off(); };
-    };
+    const L = window.AtharNet.link({ app: 'khabsa', conf, root: ROOT, name: 'خبصة' }), at = (D, db, p) => D.ref(db, ROOT + p);
     return {
-      TS, cloud: true,
-      async get(p) { const [D, r] = await ref(p); return (await D.get(r)).val(); },
-      async set(p, v) { const [D, r] = await ref(p); return D.set(r, v); },
-      async remove(p) { const [D, r] = await ref(p); return D.remove(r); },
-      watch: (p, cb) => listen(p, cb),
+      TS, cloud: true, get: L.get, set: L.set, remove: L.remove, watch: (p, cb) => L.watch(p, cb),
       // معاملة ذرية: أول جهاز ينقل المرحلة هو الذي يُعتمد
-      async tx(p, fn) { const [D, r] = await ref(p); return (await D.runTransaction(r, fn, { applyLocally: false })).committed; },
-      // الحضور: يُكتب false تلقائيًا عند الانقطاع
-      async presence(p) { const [D, r] = await ref(p); await D.onDisconnect(r).set(false); return D.set(r, true); },
-      async leave(p) { const [D, r] = await ref(p); await D.onDisconnect(r).cancel(); return D.set(r, false); },
-      status: (cb) => listen('.info/connected', (v) => cb(!!v), true),
-      offset: (cb) => listen('.info/serverTimeOffset', (v) => cb(+v || 0), true)
+      tx: L.tx,
+      // الحضور: يُكتب false تلقائيًا عند الانقطاع (اللعبة تعيد تسجيله مع كل رجعة اتصال)
+      presence: (p) => L.op(async (D, db) => { const r = at(D, db, p); await D.onDisconnect(r).set(false); return D.set(r, true); }),
+      leave: (p) => L.op(async (D, db) => { const r = at(D, db, p); await D.onDisconnect(r).cancel(); return D.set(r, false); }),
+      status: (cb) => L.onStatus((on) => cb(on)), offset: L.offset
     };
   }
 
