@@ -14,6 +14,10 @@
   const THEMES = ['diwan', 'light', 'navy', 'blue'];
   const PAGE = 30;
 
+  // الأرقام كلها عربية في النص والخيارات (رموز مثل 3R و H2O تبقى)
+  const digits = (t) => String(t).replace(/[A-Za-z0-9.-]*[A-Za-z][A-Za-z0-9.-]*|\d/g, (m) => (/^\d$/.test(m) ? '٠١٢٣٤٥٦٧٨٩'[m] : m));
+  QUESTIONS.forEach((q) => { if (/\d/.test(q[TXT])) q[TXT] = digits(q[TXT]); if (Array.isArray(q[OPTS]) && q[OPTS].some((o) => /\d/.test(o))) q[OPTS] = q[OPTS].map(digits); });
+
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const S = window.AtharSound || null;
@@ -39,6 +43,7 @@
   const norm = (s) => s
     .replace(/[ً-ْٰـ]/g, '')
     .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+    .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))   // البحث بالأرقام العربية أو الإنجليزية
     .toLowerCase();
   function shuffle(a) {
     for (let i = a.length - 1; i > 0; i--) {
