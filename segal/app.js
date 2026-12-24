@@ -54,8 +54,9 @@
   function boothsHTML() {
     return GM.ORDER.map((id) => `<span class="booth" title="${esc(G[id].idea)}"><i>${G[id].ico}</i>${esc(G[id].name)}</span>`).join('');
   }
-  function netStatus(on) {
+  function netStatus(on, idle) {
     const d = $('#netDot');
+    d.hidden = !!idle; // قبل فتح الغرفة لا يوجد اتصال أصلًا
     d.dataset.on = String(on);
     $('#netText').textContent = Net.local ? 'تجربة محلية' : on ? 'متصل' : 'غير متصل';
   }

@@ -12,33 +12,26 @@ window.LammaNet = (() => {
   const EMU = DEV && params.get('fbemu');
   const FB = EMU ? { apiKey: 'x', databaseURL: 'https://athar-lamma.firebaseio.com', projectId: 'athar-lamma' } : (window.LAMMA_FIREBASE && window.LAMMA_FIREBASE.databaseURL ? window.LAMMA_FIREBASE : null);
   const online = !!FB && params.get('net') !== 'local';
-  const ROOT = 'lamma/', SDK = 'https://www.gstatic.com/firebasejs/13.4.0/', TS = Object.freeze({ '.sv': 'timestamp' });
+  const ROOT = 'lamma/', TS = Object.freeze({ '.sv': 'timestamp' });
 
   // =========================== Firebase ===========================
-  let fbp = null;
-  function fb() {
-    if (!fbp) fbp = (async () => {
-      const [A, D] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-database.js')]);
-      const app = A.initializeApp(FB, 'athar-lamma'), db = D.getDatabase(app); let uid;
-      if (EMU) { uid = params.get('uid') || 'dev'; const [h, p] = EMU.split(':'); D.connectDatabaseEmulator(db, h, +p, { mockUserToken: { sub: uid, user_id: uid } }); }
-      else { const U = await import(SDK + 'firebase-auth.js'); uid = (await U.signInAnonymously(U.getAuth(app))).user.uid; }
-      const ref = (p) => D.ref(db, ROOT + p);
-      const sub = (r, cb, err) => D.onValue(r, (s) => cb(s.val()), err || (() => {}));
-      return {
-        uid, local: false, TS,
-        get: async (p) => (await D.get(ref(p))).val(),
-        set: (p, v) => D.set(ref(p), v), update: (p, o) => D.update(ref(p), o),
-        watch: (p, cb, err) => sub(ref(p), cb, err),
-        status: (cb) => sub(D.ref(db, '.info/connected'), (v) => cb(!!v)),
-        offset: (cb) => sub(D.ref(db, '.info/serverTimeOffset'), (v) => cb(+v || 0)),
-        // الحضور: يُعاد تسجيله مع كل رجعة اتصال، لا مرة واحدة فقط
-        presence(p) {
-          return sub(D.ref(db, '.info/connected'), async (v) => { if (!v) return; try { await D.onDisconnect(ref(p)).update({ on: false, at: TS }); await D.update(ref(p), { on: true, at: TS }); } catch { /* أُخرج من الغرفة */ } });
-        },
-        async bye(p) { try { await D.onDisconnect(ref(p)).cancel(); } catch { /* تجاهل */ } }
-      };
-    })().catch((e) => { fbp = null; throw e; });
-    return fbp;
+  // طبقة الاتصال المشتركة (assets/athar-net.js): اتصال عند الحاجة فقط، وفصل الخامل، ورسالة الازدحام
+  let L = null;
+  async function fb() {
+    if (!L) L = window.AtharNet.link({
+      app: 'athar-lamma', conf: FB, root: ROOT, name: 'لَمّة',
+      // نفس الجهاز يرجع بنفس المعرّف المجهول، حتى لو بُني الاتصال من جديد
+      auth: async (A, app, SDK) => { const U = await import(SDK + 'firebase-auth.js'); return (await U.signInAnonymously(U.getAuth(app))).user.uid; },
+      mock: () => { const u = params.get('uid') || 'dev'; return { sub: u, user_id: u }; }
+    });
+    const uid = await L.op(() => L.uid(), { get: true });
+    return {
+      uid, local: false, TS, get: L.get, set: (p, v) => L.set(p, v), update: (p, o) => L.update(p, o),
+      watch: (p, cb, err) => L.watch(p, cb, err || (() => {})), status: (cb) => L.onStatus((on) => cb(on)), offset: L.offset,
+      // الحضور: يُعاد تسجيله مع كل رجعة اتصال، لا مرة واحدة فقط
+      presence: (p) => L.each(async (D, db) => { const r = D.ref(db, ROOT + p); try { await D.onDisconnect(r).update({ on: false, at: TS }); await D.update(r, { on: true, at: TS }); } catch { /* أُخرج من الغرفة */ } }),
+      async bye(p) { try { await L.op((D, db) => D.onDisconnect(D.ref(db, ROOT + p)).cancel()); } catch { /* تجاهل */ } }
+    };
   }
 
   // =========================== المحلي ===========================

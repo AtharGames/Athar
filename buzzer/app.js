@@ -320,7 +320,8 @@
 
   // ---------- الربط ----------
   initChrome();
-  NET.onStatus((on) => {
+  NET.onStatus((on, idle) => {
+    el.netDot.hidden = !!idle; // قبل فتح الغرفة لا يوجد اتصال أصلًا
     el.netDot.dataset.on = String(on);
     el.netText.textContent = on ? (NET.local ? 'تجربة محلية' : 'مباشر') : 'غير متصل';
   });
@@ -377,7 +378,7 @@
   // غرفة سابقة على هذا الجهاز؟
   const saved = store.get(HOST_KEY);
   if (saved && /^\d{5}$/.test(saved)) {
-    NET.get(saved + '/s').then((s) => {
+    NET.get(saved + '/s', { quiet: true }).then((s) => {
       if (s && code === null) {
         el.resumeCode.textContent = saved;
         el.resumeCard.hidden = false;
