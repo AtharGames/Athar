@@ -121,7 +121,7 @@
   // =========================================================
   let P = null;  // { cats: [{id,name,by}], start }
   const GROUPS = [
-    ['إسلامي', ['islami', 'a01', 'amma', 'tabarak', 'a02', 'qari', 'a03', 'a04', 'a05', 'a06', 'a07', 'a08', 'a10', 'tarteeb_i', 'nasheed']],
+    ['إسلامي', ['islami', 'a01', 'amma', 'tabarak', 'a02', 'qari', 'a03', 'a04', 'a05', 'a06', 'a07', 'a08', 'a10', 'tarteeb_i']],
     ['السعودية', ['a13', 'haramain', 'shiarat_sa', 'matam', 'supermarket', 'hala', 'majd']],
     ['عام', ['a17', 'man', 'a09', 'a15', 'a11', 'nahw', 'shir', 'a12', 'tech', 'apps', 'logos', 'cars', 'otoor_ar', 'otoor_w', 'a19', 'a16', 'a20', 'tarteeb']],
     ['دول', ['awasem', 'flags', 'flagcolor', 'maps', 'a14']],
@@ -522,7 +522,9 @@
   $('#startBtn').addEventListener('click', async () => { const s = store.get(KG, null); if (s && s.phase !== 'over' && !(await ask('تبي تهدم كل شي وتبدأ من جديد؟', 'اللعبة المحفوظة بتروح عليكم', 'إيه، من جديد', 'لا، هوّنت'))) return; store.del(KG); store.del(KU); $('#resumeCard').hidden = true; startPick(); });
   $('#resumeBtn').addEventListener('click', async () => {
     await K.ready();
-    G = store.get(KG, null); if (!G) return renderSetup(); HIST = store.get(KU, []) || []; shown = {}; turnKey = ''; show('board'); renderBoard(true);
+    G = store.get(KG, null); if (!G) return renderSetup(); HIST = store.get(KU, []) || []; shown = {};
+    const old = G.cats.find((c) => c.id === 'nasheed'); if (old) { const id = ['islami', 'shir', 'mathal', 'hala', 'awasem', 'flags', 'maps'].find((x) => !G.cats.some((c) => c.id === x)); Object.assign(old, { id, name: KD.info(id).name }); HIST = []; }   // لعبة محفوظة قبل حذف «أناشيد»: تحل محلها فئة ثانية
+    turnKey = ''; show('board'); renderBoard(true);
     if (G.src === 'bank') { KD.need(G.cats.map((c) => c.id)); if (BK && BK.need) BK.need(G.cats.map((c) => c.id)); } if (G.cur) G.cur.look = false;
     if (G.cur) { renderQ(true); clock(false); }   // السؤال يرجع والوقت واقف حتى يكمّله المقدّم
   });
