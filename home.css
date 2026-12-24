@@ -90,14 +90,6 @@ a.game-card:is(:hover,.seen) .art-tarabee .cube.still{transform-box:fill-box; tr
 
 @keyframes grow{0%{transform:scaleY(.3);}}
 
-/* ديوان: علامة الكتاب المفتوح بألوان هويته */
-.art-diwan{background:#0D5C46;}
-.art-diwan svg{width:46%; height:auto;}
-.art-diwan .f{fill:#E0BD6A;}
-.art-diwan .l{fill:none; stroke:#E0BD6A;}
-.art-diwan .c{fill:none; stroke:#0D5C46;}
-a.game-card:is(:hover,.seen) .art-diwan svg{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
-
 /* سهمك الصاعد: مؤشر ينزل ثم يصعد */
 /* سهمك الصاعد: رسم كرتوني بأعمدة وسهم سمين صاعد وعملات */
 .art-sahm{--ink:#0A2463;}
@@ -362,11 +354,12 @@ a.game-card:is(:hover,.seen) .art-mines .spark{animation:minesSpark .3s steps(2)
 .g-host .group-head{border-inline-start-color:#F5B820;}
 .g-phones .group-head{border-inline-start-color:#2FA862;}
 
-/* بنك أثر: صندوق تخرج منه بطاقات الموضوعات (bank/img/card.svg) */
-.art-bank{position:relative; overflow:hidden; background:#0F4CC2;}
-.art-bank img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 72%;}
-@media (max-width:560px){ .game-card .art-bank img{object-position:50% 0;} } /* تنزل الرسمة قليلًا عن شارة العدد */
-a.game-card:is(:hover,.seen) .art-bank img{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
+/* بنك أثر: صندوق تخرج منه بطاقات الموضوعات (bank/img/card.svg)، وديوان: كتابه تخرج منه بطاقات الأسئلة (diwan/img/card.svg) */
+.art-bank, .art-diwan{position:relative; overflow:hidden; background:#0F4CC2;}
+.art-diwan{background:#0D5C46;}
+:is(.art-bank, .art-diwan) img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 72%;}
+@media (max-width:560px){ .game-card .art-bank img{object-position:50% 0;} .game-card .art-diwan img{object-position:50% 30%;} } /* تنزل الرسمة قليلًا عن شارة العدد */
+a.game-card:is(:hover,.seen) :is(.art-bank, .art-diwan) img{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
 @media (max-width:560px){ .top-tools .acc-n{display:none;} .top-tools .acc-btn{padding:4px;} }
 
 /* حروف: أخضر وبرتقالي زاهيان وخلايا بيضاء بإطار يتبع الثيم (بنفسجي في الفاتح، نيلي في الكحلي، أزرق في أزرق أثَر) */
