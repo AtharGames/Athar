@@ -18,6 +18,10 @@
   const THEMES = ['bank', 'light', 'navy', 'blue'];
   const PAGE = 30;
 
+  // الأرقام كلها عربية في النص والخيارات (رموز مثل 3R و H2O تبقى)
+  const digits = (t) => String(t).replace(/[A-Za-z0-9.-]*[A-Za-z][A-Za-z0-9.-]*|\d/g, (m) => (/^\d$/.test(m) ? '٠١٢٣٤٥٦٧٨٩'[m] : m));
+  QUESTIONS.forEach((q) => { if (/\d/.test(q[TXT])) q[TXT] = digits(q[TXT]); if (Array.isArray(q[OPTS]) && q[OPTS].some((o) => /\d/.test(o))) q[OPTS] = q[OPTS].map(digits); });
+
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const S = window.AtharSound || null;
@@ -43,6 +47,7 @@
   const norm = (s) => s
     .replace(/[ً-ْٰـ]/g, '')
     .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+    .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))   // البحث بالأرقام العربية أو الإنجليزية
     .toLowerCase();
   function shuffle(a) {
     for (let i = a.length - 1; i > 0; i--) {
@@ -413,7 +418,7 @@
     const card = $('.q-card', quizCard);
     card.classList.add('show');
     $$('.opt', card).forEach((o) => { o.disabled = true; if (+o.dataset.opt === picked && result === 'wrong') o.classList.add('wrong'); });
-    if (result === 'right') sound('chirp'); else if (result === 'wrong') sound('sigh'); else sound('drop', 440, 0, 0.2);
+    if (result === 'right') sound('right', 0, true); else if (result === 'wrong') sound('wrong', 0, true); else sound('drop', 440, 0, 0.2);
     updateScore();
     $('#progressBar').style.width = `${((quiz.i + 1) / quiz.list.length) * 100}%`;
     nextBtn.disabled = false; revealBtn.disabled = true; showOptsBtn.disabled = true;
@@ -445,7 +450,7 @@
     const b = e.target.closest('[data-grade]'); if (!b || current !== 'quiz') return;
     quiz.results[quiz.i] = b.dataset.grade;
     $$('[data-grade]', gradeRow).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    sound(b.dataset.grade === 'right' ? 'chirp' : 'sigh');
+    sound(b.dataset.grade === 'right' ? 'right' : 'wrong', 0, true);
     updateScore();
   });
   document.addEventListener('keydown', (e) => {

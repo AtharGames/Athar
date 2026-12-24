@@ -17,12 +17,19 @@
   const DW = window.DIWAN_DATA && !window.DIWAN_DATA.merged ? window.DIWAN_DATA : (window.DIWAN_ONLY || { diwans: [], questions: [] });
   window.DIWAN_ONLY = DW;
 
+  // الأرقام كلها عربية في الأسئلة والخيارات (رموز مثل 3R و H2O تبقى كما هي)
+  const digits = (s) => String(s).replace(/[A-Za-z0-9.-]*[A-Za-z][A-Za-z0-9.-]*|\d/g, (m) => (/^\d$/.test(m) ? '٠١٢٣٤٥٦٧٨٩'[m] : m));
+  const neat = (q) => {
+    if (!/\d/.test(q[3]) && !(Array.isArray(q[4]) && q[4].some((o) => /\d/.test(o)))) return q;
+    const c = q.slice(); c[3] = digits(c[3]); if (Array.isArray(c[4])) c[4] = c[4].map(digits); return c;
+  };
+
   const diwans = [], questions = [];
   AB.diwans.forEach((d) => diwans.push(Object.assign({}, d, { bank: 'athar', short: d.title })));
   const off = diwans.length;
   DW.diwans.forEach((d) => diwans.push(Object.assign({}, d, { bank: 'diwan', short: d.title, title: 'ديوان · ' + d.title })));
-  AB.questions.forEach((q) => questions.push(q));
-  DW.questions.forEach((q) => { const c = q.slice(); c[0] = q[0] + off; questions.push(c); });
+  AB.questions.forEach((q) => questions.push(neat(q)));
+  DW.questions.forEach((q) => { const c = neat(q).slice(); c[0] = q[0] + off; questions.push(c); });
 
   window.DIWAN_DATA = { merged: true, diwans, questions };
   window.ATHAR_DEFAULT_CATS = diwans.filter((d) => d.bank === 'athar').map((d) => d.id);
@@ -41,8 +48,8 @@
   // اتصال بطيء أو توفير بيانات: خمسة موضوعات عشوائية من المختار تكفي السهرة
   const net = navigator.connection || {}, thrifty = !!net.saveData || /2g/.test(net.effectiveType || '');
 
-  window.ATHAR_PART = (id, qs) => {
-    if (got.has(id)) return;
+  window.ATHAR_PART = (id, list) => {
+    if (got.has(id)) return; const qs = list.map(neat);
     const i = idx.get(id); if (i == null) return;
     got.add(id);
     // نستبدل العيّنة بالموضوع كاملًا في المصفوفة نفسها

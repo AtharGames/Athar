@@ -3,14 +3,14 @@
    هنا فقط العناصر اللي ترسمها الحركة: الشرارات، الحلقات، اللافتة، التموّج
    ========================================================= */
 .mo-layer{position:fixed; inset:0; z-index:55; pointer-events:none; overflow:hidden;}
-.mo-spark{position:absolute; width:9px; height:9px; border-radius:50%;}
-.mo-spark.hx{width:12px; height:13px; border-radius:0; clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);}
+.mo-spark{position:absolute; width:.5625rem; height:.5625rem; border-radius:50%;}
+.mo-spark.hx{width:.75rem; height:.8125rem; border-radius:0; clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);}
 .mo-ring{position:absolute; border:4px solid; border-radius:50%;}
 
 /* اللافتة الكبيرة */
 .mo-banner{position:fixed; inset:0; z-index:56; display:grid; place-items:center; pointer-events:none; overflow:hidden;}
 .mb-beam{position:absolute; inset:-30% 30%; background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--bc) 55%, transparent), transparent); filter:blur(6px);}
-.mb-pill{display:grid; justify-items:center; gap:0; padding:14px clamp(26px,5vw,44px); border-radius:28px; background:var(--solid); border:3px solid var(--bc);
+.mb-pill{display:grid; justify-items:center; gap:0; padding:.875rem clamp(1.625rem,5vw,2.75rem); border-radius:1.75rem; background:var(--solid); border:3px solid var(--bc);
   box-shadow:0 8px 0 color-mix(in srgb, var(--bc) 50%, #000), 0 30px 80px rgba(0,0,0,.5); text-align:center; max-width:92vw;}
 .mb-pill .mb-k{font-size:clamp(.9rem,2.4vw,1.1rem); color:var(--text-2); font-weight:700;}
 .mb-pill b{font-size:clamp(1.8rem,6vw,3.2rem); line-height:1.3;}

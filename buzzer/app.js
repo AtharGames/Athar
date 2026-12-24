@@ -243,7 +243,7 @@
     if (!room) return;
     const s = room.s, q = queueOf(room), k = s.k || 0;
     if (!q.length) return;
-    S.sigh();
+    S.wrong();
     if (k + 1 < q.length) {
       NET.update(code, { 's/k': k + 1 }).catch(fail);
       return;
@@ -275,7 +275,7 @@
       const blocked = !!(room.x && room.x[pid]);
       S.tongue();
       (blocked ? NET.remove(`${code}/x/${pid}`) : NET.set(`${code}/x/${pid}`, true)).catch(fail);
-      toast(blocked ? `رجّعنا الجرس لـ${name}` : `منعنا ${name} من الجرس`);
+      toast(blocked ? `رجّعنا الجرس ${/^ال/.test(name) ? 'لل' + name.slice(2) : 'لـ' + name}` : `منعنا ${name} من الجرس`);
     } else {
       const ok = await confirmBox({
         title: `تطلّع ${name} من الغرفة؟`,

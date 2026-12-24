@@ -1,7 +1,7 @@
 /* =========================================================
    أثَر | طبقة الإحساس: الستارة، حلقة الضغط، زر البدء الملتصق، ومبدّل الألوان المطوي
    ========================================================= */
-.af-ring{position:fixed; z-index:9999; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; border:3px solid var(--accent); pointer-events:none; animation:afRing .44s cubic-bezier(.16,1,.3,1) forwards;}
+.af-ring{position:fixed; z-index:9999; width:.875rem; height:.875rem; margin:-.4375rem 0 0 -.4375rem; border-radius:50%; border:3px solid var(--accent); pointer-events:none; animation:afRing .44s cubic-bezier(.16,1,.3,1) forwards;}
 @keyframes afRing{to{transform:scale(4.4); opacity:0; border-width:1px;}}
 
 .af-wipe{position:fixed; inset:0; z-index:9990; pointer-events:none; overflow:hidden;}
@@ -12,13 +12,13 @@
 @keyframes afWipe{0%{transform:translateX(118%);} 100%{transform:translateX(-118%);}}
 
 /* زر البدء ملتصق أسفل الشاشة */
-.af-dock{position:sticky; bottom:0; z-index:20; padding:22px 0 max(14px,env(safe-area-inset-bottom)); display:flex; justify-content:center; pointer-events:none;}
-.af-dock::before{content:""; position:absolute; inset:0 -14px; z-index:-1; background:linear-gradient(transparent, color-mix(in srgb, var(--bg) 92%, transparent) 46%);}
-.af-dock > *{pointer-events:auto; margin:0 !important; flex:1; max-width:560px;}
+.af-dock{position:sticky; bottom:0; z-index:20; padding:1.375rem 0 max(.875rem,env(safe-area-inset-bottom)); display:flex; justify-content:center; pointer-events:none;}
+.af-dock::before{content:""; position:absolute; inset:0 -.875rem; z-index:-1; background:linear-gradient(transparent, color-mix(in srgb, var(--bg) 92%, transparent) 46%);}
+.af-dock > *{pointer-events:auto; margin:0 !important; flex:1; max-width:35rem;}
 
 /* بطاقة «عندكم لعبة ما كملت» */
-.af-resume{display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:10px; align-items:center; margin:14px 0; padding:14px 16px; border-radius:18px; background:var(--solid); border:2px solid var(--line); border-inline-start:8px solid var(--accent); text-align:start; box-shadow:var(--shadow);}
-.af-resume[hidden]{display:none;} .af-resume p{margin:0; font-size:.92rem; color:var(--text-2);} .af-resume .btn{min-height:46px;}
+.af-resume{display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:.625rem; align-items:center; margin:.875rem 0; padding:.875rem 1rem; border-radius:1.125rem; background:var(--solid); border:2px solid var(--line); border-inline-start:8px solid var(--accent); text-align:start; box-shadow:var(--shadow);}
+.af-resume[hidden]{display:none;} .af-resume p{margin:0; font-size:.92rem; color:var(--text-2);} .af-resume .btn{min-height:2.875rem;}
 @media (max-width:560px){.af-resume{grid-template-columns:1fr 1fr;} .af-resume > div{grid-column:1/3;}}
 
 @media (max-width:560px){
@@ -26,30 +26,30 @@
   .theme-switch.af-fold:not(.open){padding:4px;}
   .theme-switch.af-fold:not(.open) .theme-dot:not([aria-pressed="true"]){display:none;}
   .theme-switch.af-fold:not(.open) .theme-dot[aria-pressed="true"]{transform:none; box-shadow:none;}
-  .theme-switch.af-fold.open{position:absolute; inset-inline-end:10px; top:calc(100% + 6px); z-index:60; flex-direction:row; padding:9px; gap:10px; background:var(--solid,var(--bg)); box-shadow:var(--shadow,0 14px 34px rgba(0,0,0,.3)); animation:afDrop .42s var(--af-spring) both;}
-  .theme-switch.af-fold.open .theme-dot{width:38px; height:38px;}
+  .theme-switch.af-fold.open{position:absolute; inset-inline-end:.625rem; top:calc(100% + .375rem); z-index:60; flex-direction:row; padding:.5625rem; gap:.625rem; background:var(--solid,var(--bg)); box-shadow:var(--shadow,0 14px 34px rgba(0,0,0,.3)); animation:afDrop .42s var(--af-spring) both;}
+  .theme-switch.af-fold.open .theme-dot{width:2.375rem; height:2.375rem;}
 }
 @keyframes afDrop{from{transform:translateY(-14px) scale(.7); opacity:0;}}
 @media (prefers-reduced-motion:reduce){ .af-ring,.af-wipe{display:none;} .theme-switch.af-fold.open{animation:none;} }
 
 /* ---------- القائمة المنسدلة للمواضيع والمستوى ---------- */
-.aq-drop{border:1.5px solid var(--line); border-radius:16px; background:var(--surface); overflow:clip;}
-.aq-drop > summary{display:flex; align-items:center; gap:12px; min-height:60px; padding:8px 14px; cursor:pointer; list-style:none; user-select:none; -webkit-user-select:none;}
+.aq-drop{border:1.5px solid var(--line); border-radius:1rem; background:var(--surface); overflow:clip;}
+.aq-drop > summary{display:flex; align-items:center; gap:.75rem; min-height:3.75rem; padding:.5rem .875rem; cursor:pointer; list-style:none; user-select:none; -webkit-user-select:none;}
 .aq-drop > summary::-webkit-details-marker{display:none;}
-.aq-drop > summary:focus-visible{outline:3px solid var(--accent); outline-offset:-3px; border-radius:14px;}
+.aq-drop > summary:focus-visible{outline:3px solid var(--accent); outline-offset:-3px; border-radius:.875rem;}
 .aq-drop-t{flex:1; min-width:0; text-align:start;}
 .aq-drop-t b{display:block; font-size:1.02rem; line-height:1.5; color:var(--text);}
 .aq-drop-t small{display:block; font-size:.84rem; line-height:1.5; color:var(--text-2);}
-.aq-chev{flex:none; width:34px; height:34px; border-radius:11px; background:var(--accent); display:grid; place-items:center; transition:transform .45s var(--af-spring,cubic-bezier(.34,1.5,.64,1));}
-.aq-chev::before{content:""; width:9px; height:9px; margin-top:-4px; border:solid var(--on-accent); border-width:0 3px 3px 0; transform:rotate(45deg);}
+.aq-chev{flex:none; width:2.125rem; height:2.125rem; border-radius:.6875rem; background:var(--accent); display:grid; place-items:center; transition:transform .45s var(--af-spring,cubic-bezier(.34,1.5,.64,1));}
+.aq-chev::before{content:""; width:.5625rem; height:.5625rem; margin-top:-4px; border:solid var(--on-accent); border-width:0 3px 3px 0; transform:rotate(45deg);}
 .aq-drop[open] > summary .aq-chev{transform:rotate(180deg);}
-.aq-drop-in{padding:0 14px 14px;}
-.aq-sub-drop{margin-top:10px; background:var(--solid);}
-.aq-sub-drop > summary{min-height:52px; padding:6px 12px;}
-.aq-sub-drop > summary .aq-chev{width:28px; height:28px; border-radius:9px; background:var(--surface-2,var(--line));}
-.aq-sub-drop > summary .aq-chev::before{width:7px; height:7px; border-color:var(--text); border-width:0 2.5px 2.5px 0;}
-.aq-sub-drop > .aq-mini{margin:0 12px 6px; min-height:36px;}
-.aq-sub-drop > .aq-cats{padding:0 12px 12px;}
+.aq-drop-in{padding:0 .875rem .875rem;}
+.aq-sub-drop{margin-top:.625rem; background:var(--solid);}
+.aq-sub-drop > summary{min-height:3.25rem; padding:.375rem .75rem;}
+.aq-sub-drop > summary .aq-chev{width:1.75rem; height:1.75rem; border-radius:.5625rem; background:var(--surface-2,var(--line));}
+.aq-sub-drop > summary .aq-chev::before{width:.4375rem; height:.4375rem; border-color:var(--text); border-width:0 2.5px 2.5px 0;}
+.aq-sub-drop > .aq-mini{margin:0 .75rem .375rem; min-height:2.25rem;}
+.aq-sub-drop > .aq-cats{padding:0 .75rem .75rem;}
 .aq-drop[open] > .aq-drop-in,.aq-sub-drop[open] > .aq-cats{animation:aqDrop .42s cubic-bezier(.16,1,.3,1) both;}
 @keyframes aqDrop{from{opacity:0; transform:translateY(-12px);}}
 @media (prefers-reduced-motion:reduce){.aq-drop[open] > .aq-drop-in,.aq-sub-drop[open] > .aq-cats{animation:none;} .aq-chev{transition:none;}}
@@ -61,13 +61,13 @@
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none;}}
 
 /* ---------- الإعدادات المطوية ---------- */
-.af-more>summary{list-style:none; cursor:pointer; display:grid; grid-template-columns:1fr auto; align-items:center; gap:0 12px; min-height:48px; -webkit-tap-highlight-color:transparent;}
+.af-more>summary{list-style:none; cursor:pointer; display:grid; grid-template-columns:1fr auto; align-items:center; gap:0 .75rem; min-height:3rem; -webkit-tap-highlight-color:transparent;}
 .af-more>summary::-webkit-details-marker{display:none;}
 .af-more>summary>h2,.af-more>summary>b{margin:0; grid-column:1;} .af-more>summary>h2{font-size:1.15rem; line-height:1.5;} .af-more>summary>b{font-size:1.02rem;}
 .af-more>summary>small{grid-column:1; font-size:.86rem; line-height:1.5; opacity:.82;}
 .af-more>summary>.aq-chev{grid-area:1/2/3/3;} .af-more[open]>summary>.aq-chev{transform:rotate(180deg);}
-.af-more-b{padding-top:14px;} .af-more[open]>.af-more-b{animation:afMore .4s cubic-bezier(.16,1,.3,1) both;}
-.af-more.from{margin-top:14px; border-top:1px dashed var(--line); padding-top:10px;}
+.af-more-b{padding-top:.875rem;} .af-more[open]>.af-more-b{animation:afMore .4s cubic-bezier(.16,1,.3,1) both;}
+.af-more.from{margin-top:.875rem; border-top:1px dashed var(--line); padding-top:.625rem;}
 @keyframes afMore{from{opacity:0; transform:translateY(-14px);}}
 @media (prefers-reduced-motion:reduce){.af-more[open]>.af-more-b{animation:none;}}
 html,body{overflow-x:clip;}
@@ -78,5 +78,22 @@ html,body{overflow-x:clip;}
 [data-theme="blue"] .aq-drop>summary small{color:#fff;}
 [data-theme="blue"] .aq-drop{background:#1A55C4;}
 /* مساحة لمس أوسع للأزرار الصغيرة بدون تغيير شكلها */
-.aq-mini,.cat-x,#catsReset,.pk-col,.tset .sw{position:relative;} .aq-mini::after,.cat-x::after,#catsReset::after,.pk-col::after,.tset .sw::after{content:""; position:absolute; inset:-8px -6px;}
-details.rules>summary,details.lists>summary,details.letters-card>summary{padding-block:9px; margin-block:-9px;}
+.aq-mini,.cat-x,#catsReset,.pk-col,.tset .sw{position:relative;} .aq-mini::after,.cat-x::after,#catsReset::after,.pk-col::after,.tset .sw::after{content:""; position:absolute; inset:-.5rem -.375rem;}
+details.rules>summary,details.lists>summary,details.letters-card>summary{padding-block:.5625rem; margin-block:-.5625rem;}
+
+/* ---------- التنبيهات القصيرة: تنزل من فوق ----------
+   كانت أسفل الشاشة فتغطي أزرار الدور والسوق والنقاط على الجوال */
+body .toast{inset-block:calc(env(safe-area-inset-top) + .625rem) auto; z-index:130; width:max-content; max-width:min(92vw,34rem); pointer-events:none;}
+
+/* ---------- خروج النوافذ ----------
+   كانت تختفي فجأة؛ الحين تنكمش وتذوب بسرعة (١٧٠ ملي ثانية) وما تمنع الضغط على اللي تحتها.
+   الألعاب اللي لها حركتها الخاصة (data-motion="own") ما تتأثر. */
+@supports (transition-behavior:allow-discrete){
+  @media (prefers-reduced-motion:no-preference){
+    html:not(.af-own) :is(.modal,.aq-overlay){transition:display .17s allow-discrete;}
+    html:not(.af-own) :is(.modal,.aq-overlay) > *{transition:scale .17s ease-in, translate .17s ease-in;}
+    html:not(.af-own) :is(.modal,.aq-overlay)[hidden]{animation:afBye .17s ease-in both; pointer-events:none;}
+    html:not(.af-own) :is(.modal,.aq-overlay)[hidden] > *{scale:.94; translate:0 .75rem;}
+  }
+}
+@keyframes afBye{from{opacity:1;} to{opacity:0;}}

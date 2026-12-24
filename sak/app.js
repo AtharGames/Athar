@@ -165,7 +165,7 @@
   const fmtK = (p) => (p === 0 ? 'مجانًا' : (p < 0 ? '−' : '') + ar(String(Math.abs(p) / 1000).replace('.', '٫')));
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
-  const say = (k, v = {}) => pick(TX[k]).replace(/\{(\w)\}/g, (_, x) => v[x] || '');
+  const say = (k, v = {}) => pick(TX[k]).replace(/\{(\w)\}/g, (_, x) => v[x] || '').replace(/لـال/g, 'لل');
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* تجاهل */ } },
@@ -181,7 +181,8 @@
     open: () => S.whoosh(true),
     close: () => S.whoosh(false),
     coin: () => { S.chirp(0, 3300); S.chirp(0.09, 3900); },
-    wrong: () => S.sigh(),
+    right: () => S.right(),
+    wrong: () => S.wrong(),
     stamp: () => { S.drop(150, 0, 0.42); S.drop(95, 0.03, 0.3); S.tongue(0.02, 0.3); },
     up: () => { S.whoosh(true); S.chirp(0.12, 3600); },
     down: () => { S.whoosh(false); S.drop(240, 0.1, 0.2); },
@@ -253,7 +254,7 @@
     const t = $('#toast');
     t.innerHTML = html; t.hidden = false;
     t.style.setProperty('--tc', color || 'var(--gold)');
-    M.land(t, { y: 30, scale: 0.8, dur: 520 });
+    M.land(t, { y: -30, scale: 0.8, dur: 520 });
     clearTimeout(toastT);
     toastT = setTimeout(async () => { await M.leave(t); t.hidden = true; }, 2300);
   }
@@ -357,7 +358,7 @@
         <span class="t-no">${ar(i + 1)}</span>
         <span class="t-main"><b>${esc(t.name)}</b><small>${deeds(i) ? `${ar(deeds(i))} ${deeds(i) > 2 && deeds(i) < 11 ? 'صكوك' : deeds(i) === 2 ? 'صكّين' : 'صك'} · الثروة ${money(ranks[i])}` : 'بدون أراضي'}</small></span>
         <span class="t-cash"><em data-cash="${i}">${money(shown[i] != null ? shown[i] : t.cash)}</em><small>ريال</small></span>
-        ${ranks[i] === best && best > 0 ? '<span class="t-top" aria-hidden="true">الأغنى</span>' : ''}
+        ${ranks[i] === best && best > 0 && ranks.some((r) => r < best) ? '<span class="t-top" aria-hidden="true">الأغنى</span>' : ''}
       </button>`).join('');
     G.teams.forEach((t, i) => {
       const el = $(`[data-cash="${i}"]`), from = shown[i] != null ? shown[i] : t.cash;
@@ -406,7 +407,7 @@
     Q.ask({
       settings: G.qset, team: { name: t.name, color: t.color }, cancel: true,
       rightText: `${money(PRIZE)} ريال بالجيب… اشتروا ولا احفظوها؟`, wrongText: 'راحت العشرة آلاف… الجايات أكثر',
-      sounds: { right: SND.coin, wrong: SND.wrong, tick: () => S.tongue(0, 0.15), open: SND.open },
+      sounds: { right: SND.right, wrong: SND.wrong, tick: () => S.tongue(0, 0.15), open: SND.open },
       onDone: doneQ
     });
   }

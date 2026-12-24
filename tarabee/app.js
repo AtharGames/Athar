@@ -49,7 +49,8 @@
     blocked: ['على هونك! هذا مربع {v}. اختاروا مربع فاضي أو جنبه', 'لا لا، مربع {v} ما ينلمس مباشرة… اختاروا جنبه', 'ممنوع يا محترم! مربعات {v} تنسرق من الجنب بس'],
     win:     ['مبروك يا وحوش!', 'كفو والله، تستاهلون!', 'هذي الهيبة!', 'ما قصّرتوا يا أبطال!']
   };
-  const fill = (s, o) => s.replace(/\{(\w)\}/g, (_, k) => o[k]);
+  const sq = (n) => (n === 1 ? 'مربع واحد' : n === 2 ? 'مربعين' : `${num(n)} ${n % 100 > 2 && n % 100 < 11 ? 'مربعات' : 'مربع'}`);
+  const fill = (s, o) => s.replace(/\{(\w)\}/g, (_, k) => o[k]).replace(/لـ ال/g, 'لل').replace(/لـ (?=[^\s])/g, 'لـ');
 
   // =========================================================
   // الثيم
@@ -384,7 +385,7 @@
     Quiz.ask({
       settings: game.quiz, team: { name: t.name, color: t.color }, cover: true, cancel: true,
       rightText: 'يلا اختاروا مربعكم', wrongText: 'الدور ينتقل للي بعدكم',
-      sounds: { open: () => Sound.click(), right: () => { Sound.pop(0); Sound.pop(1); }, wrong: () => Sound.sigh() },
+      sounds: { open: () => Sound.click(), right: () => AtharSound.right(), wrong: () => AtharSound.wrong() },
       onDone: (r) => {
         if (r === 'right') toast(`يلا يا ${t.name}… اختاروا مربعكم`);
         else if (r === 'wrong' || r === 'timeout') skipTurn();
@@ -439,7 +440,7 @@
     }
     b.classList.add('owned');
     b.style.setProperty('--c', game.teams[owner].color);
-    b.setAttribute('aria-label', `مربع ${label(i)}، لـ ${game.teams[owner].name}`);
+    b.setAttribute('aria-label', `مربع ${label(i)}، ${fill('لـ {t}', { t: game.teams[owner].name })}`);
     if (anim) { void b.offsetWidth; b.classList.add(anim); }
   }
 
@@ -676,12 +677,21 @@
       row.bar.style.width = `${max ? (v / max) * 100 : 0}%`;
     });
 
+    // بعد العدّ تنساب الصفوف لترتيبها: الأول فوق
+    const rankRows = () => {
+      const top = rows.map((r) => r.root.getBoundingClientRect().top);
+      rows.map((r, k) => k).sort((a, b) => cs[b] - cs[a] || a - b).forEach((k) => el.revealRows.append(rows[k].root));
+      if (reducedMotion()) return;
+      rows.forEach((r, k) => { const d = top[k] - r.root.getBoundingClientRect().top; if (d) r.root.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 620, delay: 180, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'backwards' }); });
+    };
+
     const finish = (quiet) => {
       stopRoll();
       setShown(max);
       el.reveal.classList.remove('counting');
       el.reveal.classList.add('done');
       winners.forEach((k) => rows[k].root.classList.add('win'));
+      rankRows();
 
       if (max === 0) {
         el.revealKicker.textContent = 'أفا!';
@@ -691,13 +701,13 @@
       } else if (winners.length > 1) {
         el.revealKicker.textContent = 'تعادل!';
         el.winnerName.textContent = winners.map((k) => game.teams[k].name).join(' و');
-        el.winnerSub.textContent = `كل فريق بـ ${num(max)} مربع… ما أحد غلب أحد!`;
+        el.winnerSub.textContent = `كل فريق بـ${sq(max)}… ما أحد غلب أحد!`;
         el.winnerBox.style.setProperty('--win', game.teams[winners[0]].color);
       } else {
         const w = game.teams[winners[0]];
         el.revealKicker.textContent = 'الفائز بلا منازع';
         el.winnerName.textContent = w.name;
-        el.winnerSub.textContent = `بـ ${num(max)} مربع من أصل ${num(total())}… ${pick(TXT.win)}`;
+        el.winnerSub.textContent = `بـ${sq(max)} من أصل ${num(total())}… ${pick(TXT.win)}`;
         el.winnerBox.style.setProperty('--win', w.color);
       }
       el.winnerBox.hidden = false;
@@ -717,7 +727,7 @@
     let stopRoll = () => {};
     if (reducedMotion()) { finish(); return; }
     if (max > 0 && window.AtharFinale && !el.reveal.hidden) {
-      const list = game.teams.map((t, k) => ({ name: t.name, color: t.color, pts: cs[k], text: cs[k] === 1 ? 'مربع واحد' : cs[k] === 2 ? 'مربعين' : `${num(cs[k])} ${cs[k] > 2 && cs[k] < 11 ? 'مربعات' : 'مربع'}` }));
+      const list = game.teams.map((t, k) => ({ name: t.name, color: t.color, pts: cs[k], text: sq(cs[k]) }));
       if (seen) { finish(true); return; }
       AtharFinale.play({ list, team: true, again: '#againBtn', mute: () => !Sound.on }).then((r) => { if (el.reveal.hidden) return; if (r === 'off') count(); else finish(r === 'done'); });
       return;

@@ -481,7 +481,7 @@
         settings: G.quiz, team: { name: t.name, color: t.color }, kicker: 'سؤال القفلة',
         rightText: closed.length > 1 ? 'المربعين لكم… وخط زيادة' : 'المربع لكم… وخط زيادة',
         wrongText: 'طار المربع… والقلم للي بعدكم',
-        sounds: { open: () => Snd.play('slide', { vol: 0.8 }), right: () => S.chirp(), wrong: () => S.sigh() },
+        sounds: { open: () => Snd.play('slide', { vol: 0.8 }), right: () => S.right(), wrong: () => S.wrong() },
         onDone: (res) => (res === 'right' ? claim(closed, team) : lose(closed, team))
       }));
     });

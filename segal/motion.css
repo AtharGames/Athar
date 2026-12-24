@@ -74,10 +74,10 @@ button.mc-opt:active:not(:disabled),.rx-cell:active:not(:disabled),.mode-card:ac
 
 /* ---------- طبقة المؤثرات (شرارات، حلقات، رقم الكسب) ---------- */
 .mo-layer{position:fixed; inset:0; z-index:60; pointer-events:none; overflow:hidden;}
-.mo-dot{position:absolute; width:9px; height:9px; border-radius:50%; pointer-events:none;}
-.mo-dot.sq{border-radius:2px; width:8px; height:12px;}
+.mo-dot{position:absolute; width:.5625rem; height:.5625rem; border-radius:50%; pointer-events:none;}
+.mo-dot.sq{border-radius:2px; width:.5rem; height:.75rem;}
 .mo-ring2{position:absolute; border:5px solid; border-radius:50%; pointer-events:none;}
-.mo-plus{position:absolute; padding:2px 12px; border-radius:99px; background:var(--gold); color:var(--gold-ink); font-weight:800; font-size:1.05rem; line-height:1.5; box-shadow:0 3px 0 var(--gold-dk); white-space:nowrap; direction:ltr;}
+.mo-plus{position:absolute; padding:2px .75rem; border-radius:6.1875rem; background:var(--gold); color:var(--gold-ink); font-weight:800; font-size:1.05rem; line-height:1.5; box-shadow:0 3px 0 var(--gold-dk); white-space:nowrap; direction:ltr;}
 /* وميض حواف الشاشة في جوال المشارك */
 .mo-flash{position:fixed; inset:0; z-index:58; pointer-events:none; --fc:var(--ok); box-shadow:inset 0 0 0 5px var(--fc), inset 0 0 80px 8px color-mix(in srgb, var(--fc) 55%, transparent); animation:moFlash .72s var(--ease-out) forwards;}
 .mo-flash.no{--fc:var(--bad);}
@@ -92,7 +92,7 @@ button.mc-opt:active:not(:disabled),.rx-cell:active:not(:disabled),.mode-card:ac
 
 /* ---------- منصة الفائز: أشعة ضوء تدور خلفها، واسم الأول ينزل بقوة ---------- */
 .cer-stage{isolation:isolate;}
-.cer-stage::before{content:""; position:absolute; z-index:-1; left:50%; top:38%; width:min(150%,900px); aspect-ratio:1; translate:-50% -50%; border-radius:50%; pointer-events:none; opacity:0; transition:opacity .9s ease;
+.cer-stage::before{content:""; position:absolute; z-index:-1; left:50%; top:38%; width:min(150%,56.25rem); aspect-ratio:1; translate:-50% -50%; border-radius:50%; pointer-events:none; opacity:0; transition:opacity .9s ease;
   background:repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--gold) 20%, transparent) 0 8deg, transparent 8deg 24deg);
   -webkit-mask:radial-gradient(circle, #000 8%, transparent 64%); mask:radial-gradient(circle, #000 8%, transparent 64%);}
 .cer-stage.lit::before{opacity:1; animation:moRays 36s linear infinite;}
@@ -104,7 +104,7 @@ button.mc-opt:active:not(:disabled),.rx-cell:active:not(:disabled),.mode-card:ac
 /* ---------- لافتة الجولة ---------- */
 .mo-round{position:fixed; inset:0; z-index:55; display:grid; place-items:center; pointer-events:none; overflow:hidden;}
 .mo-round .band{position:absolute; inset:-20% -10%; opacity:.6; background:linear-gradient(100deg, transparent 36%, var(--duel-b) 45%, var(--gold) 50%, var(--duel-a) 55%, transparent 64%); transform:translateX(110%); animation:moSweep .7s var(--ease-io) forwards;}
-.mo-round .pill{display:flex; align-items:center; gap:12px; padding:14px 30px; border-radius:999px; background:var(--solid); border:3px solid var(--gold); box-shadow:0 8px 0 var(--gold-dk), 0 24px 60px rgba(0,0,0,.45); font-weight:800; font-size:clamp(1.3rem,4vw,2.4rem); animation:moPill 1.05s both;}
+.mo-round .pill{display:flex; align-items:center; gap:.75rem; padding:.875rem 1.875rem; border-radius:62.4375rem; background:var(--solid); border:3px solid var(--gold); box-shadow:0 8px 0 var(--gold-dk), 0 24px 60px rgba(0,0,0,.45); font-weight:800; font-size:clamp(1.3rem,4vw,2.4rem); animation:moPill 1.05s both;}
 .mo-round .pill i{font-style:normal; font-size:1.3em;}
 .mo-round .pill small{font-size:.6em; color:var(--text-2); font-weight:700;}
 @keyframes moSweep{to{transform:translateX(-110%);}}
@@ -114,7 +114,7 @@ button.mc-opt:active:not(:disabled),.rx-cell:active:not(:disabled),.mode-card:ac
   78%{opacity:1; transform:none; animation-timing-function:var(--ease-in);}
   100%{opacity:0; transform:translateX(-60vw);}
 }
-.mo-round.small .pill{font-size:1.2rem; padding:10px 20px;}
+.mo-round.small .pill{font-size:1.2rem; padding:.625rem 1.25rem;}
 
 /* ---------- النقاط: عد تصاعدي ووميض وشرارات ---------- */
 .tdot.pts{animation:moPop .45s var(--ease-back) var(--mo-d, 0ms) both;}
@@ -123,7 +123,7 @@ button.mc-opt:active:not(:disabled),.rx-cell:active:not(:disabled),.mode-card:ac
 .srow.mo-moved{transition:none;}
 .my-pts{position:relative;}
 .my-pts.mo-win{animation:moPop .5s var(--ease-back) both;}
-.mo-spark{position:absolute; left:50%; top:50%; width:8px; height:8px; margin:-4px; border-radius:50%; background:var(--c, var(--gold)); pointer-events:none; animation:moSpark .8s var(--ease-out) var(--sd, 0ms) forwards;}
+.mo-spark{position:absolute; left:50%; top:50%; width:.5rem; height:.5rem; margin:-4px; border-radius:50%; background:var(--c, var(--gold)); pointer-events:none; animation:moSpark .8s var(--ease-out) var(--sd, 0ms) forwards;}
 @keyframes moSpark{0%{transform:translate(0,0) scale(1); opacity:1;} 100%{transform:translate(var(--dx),var(--dy)) scale(.2); opacity:0;}}
 
 /* ---------- عنصر حي وقت الانتظار ---------- */

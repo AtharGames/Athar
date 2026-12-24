@@ -156,6 +156,32 @@ window.AtharSound = (() => {
     else winnerFallback();
   }
 
+  // هتاف قصير: مقطع من تسجيل إعلان الفائز نفسه يطلع بسرعة ويذوب
+  function cheer(delay = 0, vol = 0.34, dur = 1.1) {
+    const c = ac(); if (!c) return;
+    const go = (buf) => {
+      if (!buf || !on) return;
+      const t = c.currentTime + delay, src = c.createBufferSource(), g = c.createGain();
+      src.buffer = buf; g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.07); g.gain.setValueAtTime(vol, t + dur * 0.4);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(g).connect(master); src.start(t, 0.9 + Math.random() * 1.3, dur + 0.05);
+    };
+    if (winBuf) go(winBuf); else if (winBytes) decodeWin().then(go);
+  }
+
+  // لحظتا الجواب في كل الألعاب: الصح قطرات تصعد وفوقها هتاف، والغلط خبطة وتنهيدة
+  const mat = (n, o) => { if (on && window.AtharFeel) AtharFeel.play(n, o); };
+  // soft: لمن يختبر نفسه في البنوك، بلا جمهور
+  function right(delay = 0, soft = false) {
+    if (!ac()) return;
+    [480, 620, 800].forEach((f, i) => drop(f, delay + i * 0.085, 0.26)); if (!soft) cheer(delay + 0.12);
+  }
+  function wrong(delay = 0, soft = false) {
+    if (!ac()) return;
+    mat('thud', { vol: soft ? 0.5 : 0.75, rate: 0.78, delay }); tongue(delay + 0.1, 0.26); if (!soft) sigh(delay + 0.2);
+  }
+
   return {
     get on() { return on; },
     toggle() {
@@ -164,6 +190,6 @@ window.AtharSound = (() => {
       if (on) tongue(0, 0.22);
       return on;
     },
-    tongue, drop, chirp, sigh, whoosh, gust, winner
+    tongue, drop, chirp, sigh, whoosh, gust, winner, cheer, right, wrong
   };
 })();

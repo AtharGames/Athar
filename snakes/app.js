@@ -130,7 +130,7 @@
     snakeTail: ['معليش، الجايات أكثر', 'ركّزوا شوي!', 'الثعبان ما يرحم'],
     winKicker: ['الفائز بلا منازع', 'الفااائز ويستاهل', 'مبروك يا وحوش!', 'هذي الهيبة!', 'ما قصّرتوا يا أبطال!'],
   };
-  const say = (arr, name) => pick(arr).replace('{t}', name);
+  const say = (arr, name) => pick(arr).replace('{t}', name).replace('فريق الطحاطيح الفريق', 'طحاطيح الفريق').replace('الأساطير الفريق', 'أساطير الفريق');
 
   const ICONS = {
     ok:   '<svg viewBox="0 0 24 24"><path d="M7 21V3M17 21V3M7 7h10M7 12h10M7 17h10"/></svg>',
@@ -610,7 +610,7 @@
       box.innerHTML = '<p>وين تروحون؟</p>' + [a, b].map((n, i) => {
         const L = landing(t.pos, n), c = center(L.end), h = center(L.x);
         [[h, .5], [c, 1]].forEach(([q, o]) => svg('circle', { cx: q.x, cy: q.y, r: 43, fill: 'none', stroke: i ? '#0A2463' : '#E5484D', 'stroke-width': 13, opacity: o, class: 'aim' }, g));
-        const what = L.end === LAST ? 'توصلون النهاية!' : L.up ? `سلّم! تطلعون لـ${num(L.end)}` : L.down ? `ثعبان… تنزلون لـ${num(L.end)}` : `المربع ${num(L.end)}`;
+        const what = L.end === LAST ? 'توصلون النهاية!' : L.up ? `سلّم! تطلعون إلى ${num(L.end)}` : L.down ? `ثعبان… تنزلون إلى ${num(L.end)}` : `المربع ${num(L.end)}`;
         return `<button type="button" class="two-btn t${i} ${L.up || L.end === LAST ? 'up' : L.down ? 'down' : ''}" data-n="${n}"><b>${num(n)}</b><span>${what}</span></button>`;
       }).join('');
       box.hidden = false; S.drop(620, 0.05);
@@ -930,7 +930,7 @@
     Quiz.ask({
       settings: q, team: { name: t.name, color: t.color }, cancel: true,
       rightText: 'يلا دوّروا الأرقام!', wrongText: 'راح الدور للي بعدكم',
-      sounds: { open: () => S.whoosh(true), right: () => { S.chirp(0, 3000); S.drop(620, 0.2); }, wrong: () => S.sigh() },
+      sounds: { open: () => S.whoosh(true), right: () => S.right(), wrong: () => S.wrong() },
       onDone: (r) => { if (r === 'right') roll(); else if (r === 'wrong' || r === 'timeout') nextTurn(); }
     });
   }

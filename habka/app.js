@@ -81,7 +81,7 @@
 
   // ---------- تنبيه ونافذة تأكيد ----------
   let toastT = 0;
-  function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; M.land(el, { y: 20, scale: 0.9, dur: 400 }); clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2400); }
+  function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; M.land(el, { y: -24, scale: 0.9, dur: 400 }); clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2400); }
   function confirmBox(text, yes) {
     const m = $('#modal'); $('#modalText').textContent = text; m.hidden = false; M.land($('.modal-card', m), { y: 30, scale: 0.85 });
     $('#modalYes').onclick = () => { m.hidden = true; yes(); };
@@ -498,7 +498,7 @@
       const { fooled } = fill(tc, k.t, fooled0(by[k.t]) ? '' : 'ما صادها أحد!');
       const rc = tc.getBoundingClientRect(), x = rc.left + rc.width / 2, y = rc.top + rc.height / 2;
       M.pop(tc, 1.06); M.ring(x, y, 'var(--gold)', 220); M.sparks(x, y, ['#F5B83D', '#fff', '#FFD27A', '#2FBF9B'], 18, 110);
-      if (fooled.length) M.float(x, rc.top + 10, '+' + ar(2 * mul)); S.chirp();
+      if (fooled.length) M.float(x, rc.top + 10, '+' + ar(2 * mul)); S.right();
     }
     await wait(900);
     if (!alive()) return;

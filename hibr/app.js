@@ -43,7 +43,7 @@
     dry: ['جفّ الحبر… ما أحد أخذها', 'الخانة نشفت، والجايات أكثر'],
     seal: ['{t} ختموا «{c}»!', 'انختمت «{c}» لـ{t}!']
   };
-  const say = (k, t = '', c = '') => pick(TX[k]).replace('{t}', t).replace('{c}', c);
+  const say = (k, t = '', c = '') => pick(TX[k]).replace('{t}', t).replace('{c}', c).replace(/لـال/g, 'لل');
 
   // ---------- الأصوات ----------
   const FX = (() => {

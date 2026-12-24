@@ -93,8 +93,8 @@
       conquer: () => { play('flag', 0.85); play('applause', 0.6, 0.45); },
       coins: () => play('coins', 0.75),        // نقرتا لسان «تِك تِك»
       alarm: () => play('whistle', 0.55),
-      right: () => { S.chirp(0, 3200); S.drop(620, 0.05); },
-      wrong: () => S.sigh(),
+      right: () => S.right(),
+      wrong: () => S.wrong(),
       tick: () => S.tongue(0, 0.18),
       click: () => S.tongue(0, 0.22),
       turn: () => S.whoosh(true),
@@ -548,7 +548,7 @@
   function camApply() {
     const svg = $('#map'), f = $('#mapFrame'); if (!svg || !cam.w) return;
     svg.setAttribute('viewBox', `${cam.x.toFixed(1)} ${cam.y.toFixed(1)} ${cam.w.toFixed(1)} ${cam.h.toFixed(1)}`);
-    const px = (svg.clientWidth || MAP.w) / cam.w;               // كم بكسل لكل وحدة رسم
+    const px = Math.min((svg.clientWidth || MAP.w) / cam.w, (svg.clientHeight || 1e9) / cam.h);               // كم بكسل لكل وحدة رسم
     svg.style.setProperty('--ls', small.matches ? Math.max(1, 1 + (0.9 - px) * 1.66).toFixed(3) : 1);
     f.classList.toggle('far', small.matches && px < 0.52);
     f.classList.toggle('zoomed', cam.w < MAP.w - 2);
@@ -629,7 +629,7 @@
     'attack-src': () => 'اختر الإقليم اللي تنطلق منه قواتك (٤ كتائب أو أكثر)',
     'attack-dst': () => `اختر الإقليم المجاور اللي تهاجمه من ${reg(UI.src).name}`,
     'occupy-src': () => 'اختر إقليمًا لك تخرج منه الكتائب',
-    'occupy-dst': () => `اختر أرضًا بلا صاحب مجاورة لـ ${reg(UI.src).name}`,
+    'occupy-dst': () => `اختر أرضًا بلا صاحب مجاورة ${/^ال/.test(reg(UI.src).name) ? 'لل' + reg(UI.src).name.slice(2) : 'لـ' + reg(UI.src).name}`,
     'move-src': () => 'اختر الإقليم اللي تنقل منه',
     'move-dst': () => `اختر الإقليم اللي تنقل إليه من ${reg(UI.src).name}`
   };

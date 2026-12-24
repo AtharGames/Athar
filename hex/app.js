@@ -506,7 +506,7 @@
     const i = Q.i;
     const btn = qel.actions.querySelector(`[data-team="${t}"]`);
     if (btn) M.pop(btn, 1.06);
-    S.chirp(0, 3000);
+    S.right();
     closeQuestion(true).then(() => takeCell(i, t, true));
   }
   function takeCell(i, t, fromQuestion) {
@@ -549,7 +549,7 @@
   function wrong() {
     if (!Q || !Q.buzz) return;
     const t = Q.buzz.team;
-    S.sigh();
+    S.wrong();
     M.shake(el.qCard);
     stopTimer();
     if (t != null && !Q.tried.includes(t)) Q.tried.push(t);
@@ -814,7 +814,7 @@
   function toast(msg) {
     const t = $('#toast');
     t.textContent = msg; t.hidden = false;
-    M.land(t, { y: 30, scale: 0.9 });
+    M.land(t, { y: -30, scale: 0.9 });
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
   }
