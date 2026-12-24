@@ -51,7 +51,8 @@
     const fix = M.fix; M.fix = (o, q) => { fix(o, q); const d = Math.hypot(o.x, o.z), L = R0 - .3; if (d > L) { o.x *= L / d; o.z *= L / d; } }; return M;
   }
   // كل فارس له خيمة على الطرف، ويرجع لها
-  function start(s, id) { const l = Core.shuffle(Core.actOf(s), Core.rng(s.seed + s.k + 'sp')), i = Math.max(0, l.indexOf(id)), a = (i + .5) / l.length * 6.283, q = R0 - 2.6; return [Math.sin(a) * q, Math.cos(a) * q, wrap(a + 3.1416)]; }
+  // وفي وضع الفرق خيام كل فريق متجاورة في جهة
+  function start(s, id) { const l = Core.vs(s) ? Core.actOf(s) : Core.shuffle(Core.actOf(s), Core.rng(s.seed + s.k + 'sp')), i = Math.max(0, l.indexOf(id)), a = (i + .5) / l.length * 6.283 + (Core.vs(s) ? s.r * 1.57 : 0), q = R0 - 2.6; return [Math.sin(a) * q, Math.cos(a) * q, wrap(a + 3.1416)]; }
   const water = (t) => { const o = []; for (let i = 0; ; i++) { const b = 9000 + i * WAT; if (b > t) return o; if (t - b < 26000 && b < TIME - 9000) o.push(i); } };
 
   /* ---------- اللعب ---------- */
@@ -71,7 +72,7 @@
     const hit = (id, to, d, w, i, dir, t) => { const q = X.at(to), blk = q.m.b && Math.abs(wrap(dir + 3.1416 - q.a)) < 1.45 ? 1 : 0; write(id, { k: 1, t: Math.round(t), j: ids.indexOf(to), d: blk ? (w === 1 ? 3 : 0) : c.p[id] && c.p[id].b ? Math.round(d * EASY) : d, w, i: i || 0, b: blk, a: r2(dir) }); X.sync(); return blk; };
     // يصيب من أمامه: far السهم يحتاج طريقًا مفتوحًا
     const clear = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(L / .4); for (let i = 1; i < n; i++) if (M.tall(x0 + (x1 - x0) * i / n, 1.15, z0 + (z1 - z0) * i / n)) return false; return true; };
-    const foes = (id, t) => ids.filter((i) => i !== id && !down(i, t) && c.p[i] && !(act(i).f)).map((i) => { const q = X.at(i), b = U[id].B, dx = q.x - b.x, dz = q.z - b.z; return { i, q, d: Math.hypot(dx, dz), a: Math.atan2(dx, dz) }; });
+    const foes = (id, t) => ids.filter((i) => Core.foe(s, i, id) && !down(i, t) && c.p[i] && !(act(i).f)).map((i) => { const q = X.at(i), b = U[id].B, dx = q.x - b.x, dz = q.z - b.z; return { i, q, d: Math.hypot(dx, dz), a: Math.atan2(dx, dz) }; });
     X.foes = foes; X.clear = clear;
     X.sword = (id, t, dir) => { const u = unit(id); if (t < GO || t < u.nx || down(id, t) || t < u.bow || u.sh) return false; const c0 = t - u.cutT < COMBO ? (u.cut + 1) % 3 : 0, l = foes(id, t).filter((f) => f.d < 3.9 && Math.abs(wrap(f.a - (dir === undefined ? u.B.a : dir))) < 1.75).sort((a, b) => a.d - b.d)[0];
       if (l) u.B.a = l.a; else if (dir !== undefined) u.B.a = dir; u.cut = c0; u.cutT = t; u.nx = t + GAPS[c0]; u.k = ((u.k >> 3) + 1) * 8 + 1 + c0; const p = l && l.d > 1.5 ? Math.min(7.5, (l.d - 1.2) * 6) : 2.2; u.kx += Math.sin(u.B.a) * p; u.kz += Math.cos(u.B.a) * p; u.swing = { t: t + (c0 === 2 ? 170 : 105), c: c0 }; return true; };
@@ -88,7 +89,7 @@
       if (u.ql && t >= u.ql) { u.q++; u.ql = u.q < QUIV ? t + LOAD : 0; }
       if (u.swing && t >= u.swing.t) { const c0 = u.swing.c; u.swing = null; let any = 0, bl = 0; foes(id, t).forEach((q) => { if (q.d > REACH + (c0 === 2 ? .35 : 0) || (c0 < 2 && q.d > .7 && Math.abs(wrap(q.a - B.a)) > ARC) || ghost(q.i, t) || !clear(B.x, B.z, q.q.x, q.q.z)) return; any++; bl += hit(id, q.i, CUT[c0], 1, 0, q.a, t); }); if (X.landed) X.landed(id, any, bl, c0); }
       if (u.shot && t >= u.shot.t) { const a = u.shot.a; u.shot = null; const n = write(id, { k: 2, t: Math.round(t), x: r2(B.x + Math.sin(a) * .7), y: r2(B.z + Math.cos(a) * .7), a: r2(a) }); if (n >= 0) u.fly.push({ n, t, x: B.x + Math.sin(a) * .7, z: B.z + Math.cos(a) * .7, a, l: 0 }); }
-      u.fly = u.fly.filter((p) => { const L = Math.min(RANGE, (t - p.t) / 1000 * FLY); while (p.l < L) { p.l += .3; const x = p.x + Math.sin(p.a) * p.l, z = p.z + Math.cos(p.a) * p.l; if (M.tall(x, 1.15, z)) return false; const q = ids.find((i) => { if (i === id || down(i, t) || ghost(i, t) || !c.p[i]) return false; const o = X.at(i); return Math.hypot(o.x - x, o.z - z) < .82; }); if (q) { hit(id, q, p.l > FAR ? SNIPE : BOW, 2, p.n, p.a, t); return false; } } return L < RANGE; });
+      u.fly = u.fly.filter((p) => { const L = Math.min(RANGE, (t - p.t) / 1000 * FLY); while (p.l < L) { p.l += .3; const x = p.x + Math.sin(p.a) * p.l, z = p.z + Math.cos(p.a) * p.l; if (M.tall(x, 1.15, z)) return false; const q = ids.find((i) => { if (!Core.foe(s, i, id) || down(i, t) || ghost(i, t) || !c.p[i]) return false; const o = X.at(i); return Math.hypot(o.x - x, o.z - z) < .82; }); if (q) { hit(id, q, p.l > FAR ? SNIPE : BOW, 2, p.n, p.a, t); return false; } } return L < RANGE; });
       if (t > S0 && t < TIME && t > u.burn && !ghost(id, t) && Math.hypot(B.x, B.z) > ring(t) + .3) { u.burn = t + TICK; write(id, { k: 3, t: Math.round(t), d: BURN }); X.sync(); }
       if (t < TIME) water(t).forEach((i) => { if ((c.w && c.w[i]) || X.on['w' + i]) return; const p = M.spots[i % M.spots.length]; if (X.st.hp[id] < HP && Math.hypot(p[0] - B.x, p[1] - B.z) < 1.35) { X.on['w' + i] = 1; c.share(i, { id, t: Math.round(t) }).then((ok) => { if (!ok) X.on['w' + i] = 0; X.sync(); }); } });
     }
@@ -146,7 +147,7 @@
       return Realm.board(c, !n ? 'ما طاح أحد!' : me && top === c.me ? 'فارس الساحة أنت!' : `فارس الساحة ${c.nm(top)}!`, (i) => { const q = f(i); return `${q.n ? 'طيّح ' + (q.n === 1 ? 'مرة' : q.n === 2 ? 'مرتين' : q.n + (q.n < 11 ? ' مرات' : ' مرة')) : 'ما طيّح أحد'}${q.d ? `، وطاح ${q.d}` : '، وما طاح'}`; }); }
   };
   const STEPS = ['سيفك للقريب', 'وسهمك للبعيد', 'وترسك يصدّ عنك'];
-  Core.reg({ id: 'wagha', world: true, places: NAMES, name: 'ساحة الوغى', sub: 'سيوف وسهام', time, ui: UI, demo: (...a) => window.Wagha.demo(...a), demoTime: 11000, rank, STEPS, done: (x) => !!(x && x.f), badge: () => '',
+  Core.reg({ id: 'wagha', world: true, places: NAMES, name: 'ساحة الوغى', sub: 'سيوف وسهام', time, ui: UI, demo: (...a) => window.Wagha.demo(...a), demoTime: 11000, rank, STEPS, vs: { tip: 'سيفك وسهمك ما يأذي خويك. الفريق الأكثر طيحات يفوز', unit: 'طيحات', score: (s, a) => { const r = rank(s, a); return Core.sum(s, (i) => r.n[i]); } }, done: (x) => !!(x && x.f), badge: () => '',
     RULES: ['زر السيف للقريب، وثلاث ضربات ورا بعض آخرها دورة قوية', 'زر القوس يرمي أقرب واحد قدامك، والسهم من بعيد أقوى. معك 5 أسهم وترجع لحالها', 'اضغط مطوّلًا على الترس يصدّ اللي قدامك، وله طاقة وينكسر إذا خلصت', 'إذا خلص بار الدم تطيح وترجع من خيمتك بعد 3 ثوانٍ، وقربة الماء ترجّع لك دم', 'كل طيحة بنقطة، والمتصدّر فوقه راية ذهبية وطيحته بنقطتين', 'آخر 30 ثانية العاصفة تضيّق الساحة، فادخل النص'],
     T: Object.assign({ secs }, T0) });
 })();

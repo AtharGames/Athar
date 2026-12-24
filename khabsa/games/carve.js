@@ -298,6 +298,7 @@ body.tv #fld.cv.dm{width:calc((100dvh - 260px)*.8);height:auto}`;
 
   const G = { id: 'carve', name: 'نسخة طبق', time: TIME, STEPS, rank, demo, ui: UI,
     RULES: ['ينكشف تمثال أربع ثوانٍ، ثم يتغطى', 'انقر أو اسحب بإصبعك وشِل الزايد من حجرك، واللي ينكسر ما يرجع', 'الأول صاحب أقرب نسخة، وعند التساوي اللي خلص قبل', `نقاط المركز لنصف اللاعبين الأعلى إذا طابقوا ${GOOD}% فأكثر`],
+    vs: { calm: true, tip: 'نجمع نسبة الشبه لكل الفريق، فكل حجر يفرق. كلّموا بعض وتذكّروا الشكل سوا', unit: 'مجموع الشبه', score: (s, a) => { const r = rank(s, a); return Core.sum(s, (i) => r.n[i]); } },
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f ? x.f.n : ''),
     T: { ART, TL, SHOWN, WAIT, GOOD, plan, make, score, enc, dec, revealAt, result, scene } };
   Core.reg(G);

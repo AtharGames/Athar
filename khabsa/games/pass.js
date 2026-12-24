@@ -17,22 +17,24 @@
   /* ---------- الحكم: دالة صافية من السجل والوقت ---------- */
   const potsFor = (n) => (n >= 6 ? 2 : 1);
   const wavesFor = (life) => { let n = Object.values(life).filter((x) => x > 0).length, sum = Object.values(life).reduce((a, b) => a + b, 0), w = 0; if (sum > n) return sum - 1; while (n > 1) { n -= potsFor(n); w++; } return w; };
-  function replay(ids, key, W, now) {
+  // T فريق كل لاعب {id: 0|1} في وضع الفرق: الدلو لا ينتقل بين اثنين من فريق واحد، والجولة تنتهي حين يخرج فريق كامل
+  function replay(ids, key, W, now, T) {
     const st = { life: {}, out: {}, carry: {}, gave: {}, hits: [], pots: [], wave: 0, S: FIRST, B: 0, ph: 'wait', over: 0, n: 0, last: null, stuck: {} };
     ids.forEach((i) => { st.life[i] = ids.length === 2 ? 2 : 1; st.carry[i] = 0; st.gave[i] = 0; });
-    const alive = () => ids.filter((i) => st.life[i] > 0), check = (t) => { if (alive().length < 2 && !st.over) { st.over = Math.max(1, t); st.pots = []; } };
+    const alive = () => ids.filter((i) => st.life[i] > 0), check = (t) => { const l = alive(); if ((l.length < 2 || (T && l.every((i) => T[i] === T[l[0]]))) && !st.over) { st.over = Math.max(1, t); st.pots = []; } };
     const begin = () => {
       const on = alive(), w = wavesFor(st.life), r = Core.rng(key + 'fuse' + st.wave), left = END - st.S;
       let o = Core.shuffle(on.slice().sort(), Core.rng(key + 'who' + st.wave));
       if (st.last && (ids.length > 2 || st.wave === 1)) o = o.filter((i) => i !== st.last).concat(o.filter((i) => i === st.last)); // من انلصق لا يبدأ بها
       const f = cl((left - (w - 1) * GAP) / w * (w > 2 ? 1.14 : 1) * (.8 + r() * .2), 4200, 9500);
-      st.B = Math.round(Math.min(st.S + f, Math.max(st.S + 1500, END))); st.pots = o.slice(0, potsFor(on.length)).map((c) => ({ c, prev: null, at: st.S, n: 0 })); st.ph = 'hold';
+      st.B = Math.round(Math.min(st.S + f, Math.max(st.S + 1500, END))); if (T && potsFor(on.length) > 1) { const z = o.find((i) => T[i] !== T[o[0]]); o = [o[0], z].concat(o.filter((i) => i !== o[0] && i !== z)); } // دلوان: واحد مع كل فريق
+      st.pots = o.slice(0, potsFor(on.length)).map((c) => ({ c, prev: null, at: st.S, n: 0 })); st.ph = 'hold';
     };
     const adv = (t) => { if (st.over) return; if (st.ph === 'wait' && t >= st.S && st.S < END) begin(); if (st.ph === 'hold' && t >= st.B) st.ph = 'lock'; };
     for (let i = 0; W && W[i]; i++) {
       const e = W[i], q = e.q | 0, t = +e.t || 0; st.n = i + 1; if (st.over) continue; adv(t);
       if (q < 2) {
-        const p = st.pots.find((x) => x.c === e.id); if (!p || t > st.B || t < st.S || !(st.life[e.to] > 0) || st.pots.some((x) => x.c === e.to) || (!q && p.prev === e.to && t - p.at < BACK - 40)) continue;
+        const p = st.pots.find((x) => x.c === e.id); if (!p || (T && T[e.id] === T[e.to]) || t > st.B || t < st.S || !(st.life[e.to] > 0) || st.pots.some((x) => x.c === e.to) || (!q && p.prev === e.to && t - p.at < BACK - 40)) continue;
         st.carry[p.c] += Math.max(0, t - p.at); if (!q) st.gave[p.c]++; p.prev = p.c; p.c = e.to; p.at = Math.max(p.at, t); p.n++;
       } else if (q === 2) {
         if (!(st.life[e.id] > 0)) continue; const p = st.pots.find((x) => x.c === e.id); st.life[e.id] = 0; st.out[e.id] = { t, left: 1 };
@@ -179,7 +181,7 @@ body.tv .ps-chip{font-size:40px}.ps-tv{position:absolute;z-index:4;bottom:14px;i
 
   function open(c, box) {
     style(); box.innerHTML = FIELD; box.style.position = 'relative'; if (c.tv) box.insertAdjacentHTML('beforeend', '<div class="ps-n ps-tv"></div>'); const F = box.firstChild, pops = F.querySelector('.pops'), chip = box.querySelector('.ps-chip'), rim = F.querySelector('.ps-rim');
-    const s = c.s, ids = Core.actOf(s), key = s.seed + s.k + 'pass', mine = !!plays(c), L = layout(key), at0 = spawn(ids, key), trk = Live.track(170), P = {};
+    const s = c.s, ids = Core.actOf(s), key = s.seed + s.k + 'pass', mine = !!plays(c), L = layout(key), at0 = spawn(ids, key), trk = Live.track(170), P = {}, team = Core.vs(s) ? Object.fromEntries(ids.map((i) => [i, Core.side(s, i)])) : null;
     let live = true, V = null, stick = null, busy = false, seal = -1, seen = null, seenAt = 0, told = false, st = null, first = true, sent = null, beat = 0, chipT = '', off = {}, dead = false, prev = null; const sims = {}, shown = new Set();
     let mis = null; const kick = {}, seenAtP = {}; // mis: «ارجع شاغب» (mischief.js)، kick دفعة قصيرة لمن أصابته رمية
     const T = () => c.now() - s.t0, act = (id) => (c.a && c.a[id]) || null, isBot = (id) => !!(c.p[id] && c.p[id].b), isOn = (id) => !!(c.p[id] && c.p[id].on), name = (id) => c.nm(id);
@@ -187,7 +189,7 @@ body.tv .ps-chip{font-size:40px}.ps-tv{position:absolute;z-index:4;bottom:14px;i
     const me = mine ? m0(c.me) : null;
     ids.forEach((id) => { P[id] = m0(id); });
     const log = () => { const w = c.w, o = []; for (let i = 0; w && w[i] && i !== seal; i++) o.push(w[i]); return o; };
-    const calc = () => { const w = log(), j = w.length + (w.length ? JSON.stringify(w[w.length - 1]) : ''); if (j !== seen) { seen = j; seenAt = performance.now(); } return (st = replay(ids, key, w, T())); };
+    const calc = () => { const w = log(), j = w.length + (w.length ? JSON.stringify(w[w.length - 1]) : ''); if (j !== seen) { seen = j; seenAt = performance.now(); } return (st = replay(ids, key, w, T(), team)); };
     // كتابة واحدة في كل مرة: إن سبقنا أحد إلى الرقم نعيد الحساب ثم نحاول
     const share = (v, isSeal) => { if (busy || !st) return; busy = true; const i = st.n; if (isSeal) seal = i; const done = () => { busy = false; if (seal === i) seal = -1; }; c.share(i, Object.assign({ t: Math.round(T()), q: 0 }, v)).then(done, done); };
     const near = (id, list) => { let b = null, d = 99; list.forEach((i) => { const q = Math.hypot(P[i].x - P[id].x, P[i].z - P[id].z); if (q < d) { d = q; b = i; } }); return [b, d]; };
@@ -199,9 +201,9 @@ body.tv .ps-chip{font-size:40px}.ps-tv{position:absolute;z-index:4;bottom:14px;i
       if (dead && mine && st.life[c.me] > 0) return share({ id: c.me, to: c.me, q: 2 });
       if (st.ph === 'lock' && mine) { const hs = Core.online(c.p).filter((i) => !c.p[i].b), r = Math.max(0, hs.indexOf(c.me)); if (t > st.B + (boss ? 320 : 1000 + r * 450)) { const [a, b] = st.pots; share({ id: a ? a.c : c.me, to: b ? b.c : a ? a.c : c.me, t: st.B, q: 3, j: st.wave }, true); } return; }
       if (boss) for (const id of ids) { if (!(st.life[id] > 0) || isBot(id)) continue; if (isOn(id)) { delete off[id]; continue; } off[id] = off[id] || t; const gone = t - off[id], p = st.ph === 'hold' && st.pots.find((q) => q.c === id);
-        const ok = p ? free().filter((i) => isOn(i) && !(p.prev === i && t - p.at < BACK)) : []; if (gone > 6000) return share({ id, to: (p && near(id, ok)[0]) || id, q: 2 }); if (p && gone > 1200 && ok.length) return share({ id, to: near(id, ok)[0], q: 1 }); }
+        const ok = p ? free().filter((i) => Core.foe(c.s, i, id) && isOn(i) && !(p.prev === i && t - p.at < BACK)) : []; if (gone > 6000) return share({ id, to: (p && near(id, ok)[0]) || id, q: 2 }); if (p && gone > 1200 && ok.length) return share({ id, to: near(id, ok)[0], q: 1 }); }
       if (st.ph !== 'hold' || t > st.B - 10) return;
-      for (const p of st.pots) { if (!(p.c === c.me ? !dead : boss && isBot(p.c)) || t - p.at < 300) continue; const [to, d] = near(p.c, free().filter((i) => !(p.prev === i && t - p.at < BACK))); if (to && d < TAG) return share({ id: p.c, to, t: Math.round(t) }); }
+      for (const p of st.pots) { if (!(p.c === c.me ? !dead : boss && isBot(p.c)) || t - p.at < 300) continue; const [to, d] = near(p.c, free().filter((i) => Core.foe(c.s, i, p.c) && !(p.prev === i && t - p.at < BACK))); if (to && d < TAG) return share({ id: p.c, to, t: Math.round(t) }); }
     }
     const settled = () => !busy && performance.now() - seenAt > 550;
     function finish(force) { if (!mine || told || (act(c.me) && act(c.me).f)) return; if (!st) calc(); if (force || ((st.out[c.me] || st.over) && settled())) { told = true; c.submit('f', result(st, c.me)); } }
@@ -253,7 +255,7 @@ body.tv .ps-chip{font-size:40px}.ps-tv{position:absolute;z-index:4;bottom:14px;i
       if (!mis) return; mis.tick(now, ids.filter((i) => c.p[i]).map((i) => { const p = P[i], s = seenAtP[i] || (seenAtP[i] = { x: p.x, z: p.z, vx: 0, vz: 0 }); if (dt > 0) { s.vx += ((p.x - s.x) / dt - s.vx) * .25; s.vz += ((p.z - s.z) / dt - s.vz) * .25; } s.x = p.x; s.z = p.z; return { id: i, me: i === c.me, x: p.x, z: p.z, vx: s.vx, vz: s.vz, out: !(st.life[i] > 0) || !!st.over, off: !isOn(i) }; }));
       if (mis.on && stick.stop) { stick.stop(); stick = { x: 0, y: 0 }; }
     }
-    const api = { c, box, L, get mis() { return mis; }, get st() { return st || calc(); }, P, T, sims, me, trk, get V() { return V; }, isOn,
+    const api = { c, box, L, team, get mis() { return mis; }, get st() { return st || calc(); }, P, T, sims, me, trk, get V() { return V; }, isOn,
       update() { if (!live) return; ids.forEach((id) => { if (id !== c.me && act(id)) trk.push(id, act(id).m); }); },
       sim(id, mem) { if (!sims[id]) { const p = P[id] || m0(id); sims[id] = mem; mem.x = p.x; mem.z = p.z; mem.sk = mem.sk || .84 + Math.random() * .12; } sims[id].seen = performance.now(); return sims[id]; },
       settled, finish, stop() { if (!live) return; live = false; clearInterval(iv); if (mis) mis.stop(); if (stick && stick.stop) stick.stop(); if (V) V.stop(); if (cur === api) cur = null; } };
@@ -275,7 +277,7 @@ body.tv .ps-chip{font-size:40px}.ps-tv{position:absolute;z-index:4;bottom:14px;i
     if (t < (m.wait || 0)) return; m.wait = t + 90 + rnd() * 170;
     const on = Object.keys(st.life).filter((i) => st.life[i] > 0 && i !== id && P[i]);
     if (p) {
-      if (t - p.at < 420) return go(0, 0); const can = on.filter((i) => !st.pots.some((q) => q.c === i) && !(p.prev === i && t - p.at < BACK && on.length > 1));
+      if (t - p.at < 420) return go(0, 0); const can = on.filter((i) => (!R.team || R.team[i] !== R.team[id]) && !st.pots.some((q) => q.c === i) && !(p.prev === i && t - p.at < BACK && on.length > 1 && !R.team));
       if (!can.includes(m.tg) || t > (m.re || 0)) { let b = 99; m.tg = null; can.forEach((i) => { const d = Math.hypot(P[i].x - o.x, P[i].z - o.z) * (.75 + rnd() * .5); if (d < b) { b = d; m.tg = i; } }); m.re = t + 1100 + rnd() * 1200; m.wade = rnd() < .3; }
       const g = P[m.tg]; if (!g) return go(0, 0); let x = g.x - o.x, z = g.z - o.z; const s1 = Math.sign(L.gap(o.x, o.z)), s2 = Math.sign(L.gap(g.x, g.z)), far = Math.hypot(x, z);
       if (s1 !== s2 && far > 2.4 && !m.wade && !L.onBridge(o.x, o.z)) { const b = L.bridge.slice().sort((u, v) => Math.hypot(u.x - o.x, u.z - o.z) + Math.hypot(u.x - g.x, u.z - g.z) - Math.hypot(v.x - o.x, v.z - o.z) - Math.hypot(v.x - g.x, v.z - g.z))[0], e = s1 * (b.h + .5), ex = b.x + Math.sin(b.a) * e, ez = b.z + Math.cos(b.a) * e; if (Math.hypot(ex - o.x, ez - o.z) > .8) { x = ex - o.x; z = ez - o.z; } else { x = b.x - o.x; z = b.z - o.z; } }
@@ -326,6 +328,7 @@ body.tv .ps-chip{font-size:40px}.ps-tv{position:absolute;z-index:4;bottom:14px;i
   Core.reg({
     id: 'pass', name: 'مرّرها', time: TIME,
     RULES: ['مع واحد منكم دلو صمغ ينتفخ. المس غيرك وينتقل له، وما يرجع لك على طول', 'اللي معه الدلو أسرع شوي. والنهر وبقع الصمغ تبطّئ الكل، فاعبر من الجسر', 'إذا انفجر ينلصق حامله ويطلع، ثم ينزل دلو جديد. ومن 6 لاعبين ينزل دلوين', 'آخر واحد ما انلصق يفوز. وإذا كنتم اثنين: لصقتين وتخسر', Mischief.RULE], mis: true,
+    vs: { tip: 'الدلو يلصق في الفريق الثاني بس، وخويك ما ياخذه منك. الفريق اللي يبقى منه أكثر يفوز', unit: 'باقي', show: Core.left, score: (s, a, fin) => Core.stand(s, a, fin, 90000) },
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f && !x.f.o ? '×' : ''),
     rank(s, a) {
       const f = (i) => (a && a[i] && a[i].f) || null, ids = Core.actOf(s), ord = ids.slice().sort((x, y) => { const p = f(x), q = f(y); if (!p || !q) return p ? -1 : q ? 1 : x < y ? -1 : 1; return q.o - p.o || q.t - p.t || p.d - q.d || q.n - p.n || (x < y ? -1 : 1); });

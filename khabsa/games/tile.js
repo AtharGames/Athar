@@ -83,7 +83,7 @@
       near.forEach((o) => { let dx = B.x - o.x, dz = B.z - o.z, d = Math.hypot(dx, dz); if (d >= R) return; if (d < .02) { dx = .02; d = .02; } const nx = dx / d, nz = dz / d, p = (R - d) * Math.min(1, dt * 9); B.x += nx * p; B.z += nz * p;
         const v = (o.vx || 0) * nx + (o.vz || 0) * nz, mine = -(B.vx * nx + B.vz * nz);
         if (v > 3 && b > (B.hit[o.id] || 0)) { B.hit[o.id] = b + 450; const s = Math.min(12, 2.5 + v * .52); B.kx += nx * s; B.kz += nz * s; if (hit) hit(o, 1); }
-        else if (mine > 5 && b > (B.hit['m' + o.id] || 0)) { B.hit['m' + o.id] = b + 450; if (hit) hit(o, 0); if (b < B.dash) B.dash = b; B.kx += nx * 2.5; B.kz += nz * 2.5; } });
+        else if (!o.m && mine > 5 && b > (B.hit['m' + o.id] || 0)) { B.hit['m' + o.id] = b + 450; if (hit) hit(o, 0); if (b < B.dash) B.dash = b; B.kx += nx * 2.5; B.kz += nz * 2.5; } });
       const f = Math.exp(-dt * 5.5); B.kx *= f; B.kz *= f;
       B.x = Math.max(-EX, Math.min(EX, B.x + (B.vx + B.kx) * dt)); B.z = Math.max(-EZ, Math.min(EZ, B.z + (B.vz + B.kz) * dt));
       score(a, b); check(a, b);
@@ -93,7 +93,7 @@
   const push = (B) => { if (B.out || B.t < B.cd) return false; B.dash = B.t + 190; B.cd = B.t + 1100; return true; };
   // صمد وبقي وحده: كل من سواه انتهى (أو غاب أكثر من 4 ثوانٍ)
   function alone(c, id, m, now) {
-    const l = Core.actOf(c.s).filter((i) => i !== id && c.p[i] && !(c.a && c.a[i] && c.a[i].f)), here = l.filter((i) => c.p[i].on);
+    const l = Core.actOf(c.s).filter((i) => Core.foe(c.s, i, id) && c.p[i] && !(c.a && c.a[i] && c.a[i].f)), here = l.filter((i) => c.p[i].on);
     if (here.length) { m.al = 0; return false; } if (!m.al) m.al = now + (l.length ? 4000 : 900); return now >= m.al;
   }
   const crown = (B, P, now) => ({ o: 1, n: P.W.filter((w) => w.drop <= now).length, t: Math.min(99999, Math.round(B.q)), d: 0 });
@@ -251,7 +251,7 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
             return { id: i, name: p.n, av: p.av, x, z, vx: s.vx, vz: s.vz, out: f || null, off: !p.on }; });
           if (B) {
             if (!B.out) {
-              step(B, P, t, pad || { x: 0, y: 0 }, L.filter((a) => !a.me && !a.out), (a, got) => { cur.bump(got ? c.me : a.id); Snd.play('tap2', got ? 1 : .6, got ? .8 : 1.1); if (got) { B.sh = t; buzz(25); Snd.play('thud', .5, 1.6); } });
+              step(B, P, t, pad || { x: 0, y: 0 }, Core.kin(c.s, c.me, L.filter((a) => !a.me && !a.out)), (a, got) => { cur.bump(got ? c.me : a.id); Snd.play('tap2', got ? 1 : .6, got ? .8 : 1.1); if (got) { B.sh = t; buzz(25); Snd.play('thud', .5, 1.6); } });
               if (!B.out && alone(c, c.me, mm, t)) B.out = crown(B, P, t);
               if (B.out) finish(B.out);
               else if (t > 0 && Math.hypot(B.x - sent[0], B.z - sent[1]) > .04 && c.live(c.me, { x: r2(B.x), y: r2(B.z), t: Math.round(t), q: Math.round(B.q) })) sent = [B.x, B.z];
@@ -287,7 +287,7 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
       const near = L.filter((i) => i !== id).map((i) => { const q = act(i).m, s = q ? [q.x, q.y] : spawn(c.s, i), v = m.pv[i] || (m.pv[i] = { x: s[0], z: s[1], t }), d = Math.max(.12, (t - v.t) / 1000), o = { id: i, x: s[0], z: s[1], vx: (s[0] - v.x) / d, vz: (s[1] - v.z) / d }; m.pv[i] = { x: s[0], z: s[1], t }; return o; });
       let inp = { x: 0, y: 0 }; if (m.to && t >= m.at) { const x = m.to[0] - B.x, z = m.to[1] - B.z, l = Math.hypot(x, z); if (l > .7) inp = { x: x / l, y: z / l, k: Math.min(m.sk, l / (SP * .2)) }; }
       const dg = mis && !(w && w.drop - t < 700) && mis.dodge(id); if (dg) inp = { x: dg.x, y: dg.y, k: m.sk };
-      step(B, P, t, inp, near);
+      step(B, P, t, inp, Core.kin(c.s, id, near));
       if (!B.out && alone(c, id, m, t)) B.out = crown(B, P, t); if (!B.out && late) B.out = crown(B, P, t);
       if (B.out) return fin(B.out);
       if (Math.hypot(B.x - m.sent[0], B.z - m.sent[1]) > .05 && c.live(id, { x: r2(B.x), y: r2(B.z), t: Math.round(t), q: Math.round(B.q) })) m.sent = [B.x, B.z];
@@ -325,6 +325,7 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
 
   Core.reg({
     id: 'tile', name: 'البلاطة الآمنة', time: 43500, ui: UI, demo, rank, STEPS,
+    vs: { tip: 'دفّ خصمك، وخويك ما تدفّه. الفريق اللي يبقى منه أكثر يفوز', unit: 'باقي', show: Core.left, score: (s, a, fin) => Core.stand(s, a, fin, 43500) },
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f && !x.f.o ? '×' : ''),
     RULES: ['يطلع رمز فوق، واركض لبلاطة عليها نفس الرمز قبل يخلص العد', 'البلاطات الباقية تطيح في النهر، واللي عليها يتبلل ويطلع', 'اصدم غيرك وادفه، وزر «ادفع» يعطيك اندفاعة', 'الأول من يصمد أكثر، وعند التساوي الأسرع وصولًا للبلاطة، ومن صمد 4 موجات يأخذ نقاط مركزه', Mischief.RULE], mis: true,
     T: { plan, planOf, body, step, on, off, spawn, push, TX, TZ, SPOT, CD, WN, N, SP } // للاختبار

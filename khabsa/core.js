@@ -77,8 +77,14 @@
     l.forEach((k, i) => { const up = l.slice(0, i).reverse().find((x) => sc[x] > sc[k]), v = sc[k] + Math.min(LIFT, Math.floor(Math.max(0, m - sc[k] - GAP) / 2)); o[k] = up ? Math.max(sc[k], Math.min(v, o[up] - 1)) : v; });
     return o;
   }
+  // من حولي في الحركة: خويي (m) لا يدفعني ولا أدفعه
+  const kin = (s, me, l) => (vs(s) ? l.map((o) => (mate(s, o.id, me) ? Object.assign({}, o, { m: 1, vx: 0, vz: 0 }) : o)) : l);
+  /* ألعاب البقاء: الفريق الذي بقي منه أكثر يفوز، والتساوي بمجموع الصمود. كل باقٍ بألف، والصمود كسر تحته.
+     fin نهاية الجولة: من لم يكتب نتيجته حينها لا يُحسب باقيًا */
+  const stand = (s, a, fin, T) => sum(s, (i) => { const f = a && a[i] && a[i].f; return (f ? f.o : !fin) ? 1000 : f ? Math.min(100, Math.max(0, f.t / T * 100)) : 0; });
+  const left = (v) => v.map((x) => Math.floor(x / 1000));
   // نتيجة الفريقين في الجولة: من اللعبة نفسها (vs.score)، وإلا من مراكز لاعبيها
-  function duelOf(s, a, rk) { const g = game(s); if (g.vs && g.vs.score) return g.vs.score(s, a); const r = rk || g.rank(s, a), n = actOf(s).length; return sum(s, (i) => (r.ok[i] ? n - r.place[i] : 0)); }
+  function duelOf(s, a, rk, t = 0) { const g = game(s); if (g.vs && g.vs.score) return g.vs.score(s, a, !!rk, t); const r = rk || g.rank(s, a), n = actOf(s).length; return sum(s, (i) => (r.ok[i] ? n - r.place[i] : 0)); }
   function champs(sc, gain, p) { const d = sc[TEAM[0]] - sc[TEAM[1]] || ((gain && gain[TEAM[0]]) || 0) - ((gain && gain[TEAM[1]]) || 0), S = sides(p); return ids(p).filter((i) => !d || S[i] === (d > 0 ? 0 : 1)).join(','); }
   // رصيد كل الموجودين: القادم متأخرًا يبدأ بنقاط الأخير
   function seats(s, p) {
@@ -154,7 +160,7 @@
       duel = { i: duel.i, need };
     } else gain = last ? rankPts(rk, ids(p), FINAL, FINAL_MIN) : rankPts(rk, ids(p), NORMAL, NORMAL_MIN);
     if (!duel && game(s).mis) { const h = mischief(s, a); Object.keys(h).forEach((k) => { const f = a[k] && a[k].f; if (h[k] >= MIS.need && f && !f.o && gain[k] !== undefined) gain[k] = Math.min(FINAL[0], gain[k] + 1); }); }
-    let n = rk.n; if (vs(s)) { const v = duelOf(s, a, rk).map((x) => Math.max(0, Math.min(9999, Math.round(x) || 0))), w = last ? TLAST : TPTS; n = Object.assign({}, rk.n); TEAM.forEach((k, i) => { n[k] = v[i]; gain[k] = v[i] >= v[1 - i] ? w : 0; }); }
+    let n = rk.n; if (vs(s)) { const v = duelOf(s, a, rk).map((x) => Math.max(0, Math.min(9999, Math.round(x) || 0))), w = last ? TLAST : TPTS, g = game(s).vs && game(s).vs.gain; n = Object.assign({}, rk.n); TEAM.forEach((k, i) => { n[k] = v[i]; gain[k] = g ? Math.min(10, v[i]) : v[i] >= v[1 - i] ? w : 0; }); } // gain: اللعبة التي يتبادل فيها الفريقان الدور تعطي نقاطها كما هي
     const sc = {}; Object.keys(base).forEach((k) => { sc[k] = base[k] + (gain[k] || 0); });
     const st = step(s, { ph: 'show', d: T.show, sc, duel, res: { ord: rk.ord.join(','), n, ok: rk.ok, gain, done } }, now);
     if (last && done) st.win = vs(s) ? champs(sc, gain, p) : win || winners(sc, gain, p);
@@ -196,5 +202,5 @@
     return step(s, { ph: 'lobby', d: 0, gm: s.gm + 1, r: 0, seed, sc: null, res: null, duel: null, win: null, act: null }, now);
   }
 
-  return { MODS, FIVE, TEAM, TPTS, TLAST, has, flag, sides, withSide, side, vs, mate, foe, sum, duelOf, champs, quick, T, GAP, LIFT, MIS, mischief, room, opt, names, tag, gameAt, list: G, reg, game, rng, shuffle, ids, online, actOf, keyOf, rankPts, squeeze, seats, lobby, start, next, ready, finish, again };
+  return { MODS, FIVE, TEAM, TPTS, TLAST, has, flag, sides, withSide, side, vs, mate, foe, sum, kin, stand, left, duelOf, champs, quick, T, GAP, LIFT, MIS, mischief, room, opt, names, tag, gameAt, list: G, reg, game, rng, shuffle, ids, online, actOf, keyOf, rankPts, squeeze, seats, lobby, start, next, ready, finish, again };
 });

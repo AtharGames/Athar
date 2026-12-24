@@ -75,6 +75,7 @@
   /* ---------- الفرق: البشر مع بعض أولًا، ومن بقي وحده معه آلي. المواجهة الأخيرة: كل واحد في سيارة ---------- */
   function teams(s, p) {
     const l = Core.actOf(s), r = Core.rng(s.seed + s.k + 'pair'), isB = (i) => !!(p && p[i] && p[i].b), o = Core.shuffle(l.filter((i) => !isB(i)), r).concat(Core.shuffle(l.filter(isB), r)), T = [];
+    if (Core.vs(s)) { [0, 1].forEach((t) => { const q = o.filter((i) => Core.side(s, i) === t); for (let i = 0; i < q.length; i += 2) T.push({ k: 0, t, ids: [q[i], q[i + 1] || null] }); }); T.sort((a, b) => T.filter((x) => x.t === a.t).indexOf(a) - T.filter((x) => x.t === b.t).indexOf(b) || a.t - b.t); T.forEach((x, k) => { x.k = k; }); return T; } // الفرق: كل سيارة من فريق واحد
     if (s.duel) return l.map((i, k) => ({ k, ids: [i, null] })); // المواجهة الأخيرة: كل واحد يبدأ بالدركسون ومعه آلي
     for (let i = 0; i < o.length; i += 2) T.push({ k: T.length, ids: [o[i], o[i + 1] || null] }); return T;
   }
@@ -275,6 +276,7 @@
 
   Core.reg({
     id: 'duo', name: 'دوس وأنا ألف', time: TIME, ui: UI, demo, rank, STEPS, L,
+    vs: { tip: 'كل سيارة فيها اثنين من فريق واحد. الأسرع والأقل تكسيرًا يكسّب فريقه', unit: 'مشوار', score: (s, a) => { const C = courseOf(s), v = [0, 0], n = [0, 0]; teams(s, pOf(s, a)).forEach((T) => { const e = fin(a, T), m = car(a, T); v[T.t] += e ? 100 + 100 * Math.max(0, 1 - cost(e) / TIME) : m ? Math.min(99, m.y / C.L * 100) : 0; n[T.t]++; }); return v.map((x, t) => Math.round(n[t] ? x / n[t] : 0)); } },
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f && x.f.d ? `\u2066−${x.f.d}\u2069` : ''),
     RULES: ['كل اثنين في سيارة: واحد على الدركسون وواحد على الدعسة، وفي النص تتبادلون', 'الطعس يبي سرعة في الطلعة وهداوة عند الراس، وإلا طارت الحمولة', 'الرمل الناعم برّا الدرب يبطّئكم، والصخور تطيّح الحمولة', 'الأسرع يفوز، وكل قطعة طاحت بثلاث ثوانٍ، والاثنان بنفس المركز. ومن ما له خوي معه آلي']
   });

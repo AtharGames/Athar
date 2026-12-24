@@ -72,7 +72,7 @@
   const crown = (B) => ({ o: 1, n: lives(B), t: B.h.length ? Math.min(99998, B.h[B.h.length - 1]) : 99999, d: B.h.length });
   // بقي وحده: كل من سواه خرج (أو غاب أكثر من 4 ثوانٍ)
   function alone(c, id, m, now) {
-    const l = Core.actOf(c.s).filter((i) => i !== id && c.p[i] && !(c.a && c.a[i] && c.a[i].f)), here = l.filter((i) => c.p[i].on);
+    const l = Core.actOf(c.s).filter((i) => Core.foe(c.s, i, id) && c.p[i] && !(c.a && c.a[i] && c.a[i].f)), here = l.filter((i) => c.p[i].on);
     if (here.length) { m.al = 0; return false; } if (!m.al) m.al = now + (l.length ? 4000 : 700); return now >= m.al;
   }
 
@@ -237,7 +237,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
       const n = performance.now(), dt = Math.min(.5, (n - last) / 1000); last = n; if (!live) return;
       const L = here().filter((i) => !act(i).f && !(sims[i] && sims[i].B.out)).map((i) => { const w = where(i), s = seen[i] || (seen[i] = { id: i, x: w.x, z: w.z, vx: 0, vz: 0 }); if (dt > 0) { s.vx += ((w.x - s.x) / dt - s.vx) * .5; s.vz += ((w.z - s.z) / dt - s.vz) * .5; } s.x = w.x; s.z = w.z; return s; });
       if (B && !B.out && !dead) {
-        const k = B.h.length; step(B, P, t, pad || { x: 0, y: 0 }, L.filter((a) => a.id !== c.me), cbs);
+        const k = B.h.length; step(B, P, t, pad || { x: 0, y: 0 }, Core.kin(c.s, c.me, L.filter((a) => a.id !== c.me)), cbs);
         if (B.h.length > k) c.submit('s/' + k, { t: B.h[k], x: r2(B.x), y: r2(B.z) });
         if (!B.out && alone(c, c.me, mm, t)) B.out = crown(B);
         if (B.out) finish(B.out); else if (t > 0 && Math.hypot(B.x - sent[0], B.z - sent[1]) > .05 && c.live(c.me, { x: r2(B.x), y: r2(B.z) })) sent = [B.x, B.z];
@@ -334,6 +334,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
 
   Core.reg({
     id: 'bounce', name: 'الكرات المرتدة', time: TIME, ui: UI, demo, rank, STEPS,
+    vs: { tip: 'اهربوا سوا، وخويك ما يزحمك. الفريق اللي يبقى منه أكثر يفوز', unit: 'باقي', show: Core.left, score: (s, a, fin) => Core.stand(s, a, fin, TIME) },
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f && !x.f.o ? '×' : x && x.f ? '' : LIVES - Object.keys((x && x.s) || {}).length || ''),
     RULES: ['اسحب بإصبعك واهرب من الكرات، وهي تزيد وتسرع كل شوي', 'معك قوقعتين. الضربة الأولى تاخذ وحدة وتدوّخك، والثانية تطيّرك للبحر', 'الظل على الرمل يعني كرة نازلة، فابعد عنه', 'آخر من يبقى يفوز. وإن خلص الوقت: الأول من بقيت قواقعه، ثم من تأخرت ضربته', Mischief.RULE], mis: true,
     T: { plan, planOf, body, step, think, crown, lives, inside, rank, SPOT, HX, HZ, CH, END, DROPS, get HIT() { return HIT; }, SP, WARN }

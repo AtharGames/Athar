@@ -284,6 +284,7 @@
 
   Core.reg({
     id: 'race', name: 'سباق العقبات', time: TIME, ui: UI, demo, rank, STEPS,
+    vs: { tip: 'كل مركز له نقاط لفريقك: الأول أكثر واحد، والأخير نقطة. حتى المتأخر يفرق', unit: 'نقطة', score: (s, a) => { const r = rank(s, a), n = Core.actOf(s).length; return Core.sum(s, (i) => n - r.place[i] + (r.place[i] ? 0 : 1)); } },
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f && x.f.o ? '✓' : ''),
     RULES: ['أنت اللي تحرّك شخصيتك: اسحب بإصبعك لأي جهة، وارفعه توقف', 'زر «اقفز» يعدّيك الحفر والبراميل', 'المطارق والبراميل ترجّعك شوي، والنهر يرجّعك لآخر علم، وما أحد يطلع', 'الأول من يوصل النهاية أسرع، ومن ما وصل فبالمسافة'],
     T: { course, courseOf, step, think, body, spawn, barrels, hamX, plkX, barA, cpY, short, L, V, START, W, DX, NS, S0, SL } // للاختبار

@@ -188,7 +188,7 @@ body.tv .climb .cgau{bottom:16px;width:22px;left:18px;top:22px}body.tv .cgau i{w
     const rec = (id) => (c.a && c.a[id]) || null, ok3 = W3.ok();
     const pops = popper(F), sg = sign(F), gau = gauge(F, list), sq = mine ? strip(F) : null, pad = el.querySelector('.climb>.cpad'), out = {}; let live = true, raf = 0, V = null, dirty = false, said = 0, went = time() > 0, rv = false;
     // حالي: من آخر ما كتبته إن رجعت في منتصف الجولة
-    const old = mine && rec(c.me), M = mine ? { c: C0, i: 0, b: 0, lock: 0, wet: 0, f: null } : null; if (old && old.m) { M.c = old.m.c; M.i = old.m.i; M.b = old.m.b || 0; } if (old && old.f) M.f = old.f;
+    const old = mine && rec(c.me), M = mine ? { c: C0, i: 0, b: 0, lock: 0, wet: 0, f: null, p: pals(c, c.me) } : null; if (old && old.m) { M.c = old.m.c; M.i = old.m.i; M.b = old.m.b || 0; } if (old && old.f) M.f = old.f;
     const h = () => M.c - D(time()), send = () => { dirty = !c.live(c.me, { c: M.c, i: M.i, b: M.b }); };
     const end = (o) => { if (!mine || M.f) return; const t = time(), n = o ? N : cap(Math.floor(h()), 0, N - 1); M.f = { o, n, t: cap(Math.round(t * 1000), 0, 99999), d: cap(o ? N : Math.max(M.b, n), 0, N) }; c.submit('f', M.f); pad.classList.add('off'); sq.el.hidden = true; };
     const st = (p) => { if (p.me && M) return { c: M.c, f: !!(M.f && M.f.o) }; const a = rec(p.id); return { c: a && a.m ? a.m.c : C0, f: !!(a && a.f && a.f.o) }; };
@@ -214,6 +214,7 @@ body.tv .climb .cgau{bottom:16px;width:22px;left:18px;top:22px}body.tv .cgau i{w
       const r = P.rev.find(([a, b]) => t >= a - WARN && t < b), m = !r || t >= PLAY ? '' : t < r[0] ? 'warn' : 'rev'; sg(M && M.f ? '' : m, r ? (r[1] - t) / (r[1] - r[0]) : 0);
       if ((m === 'rev') !== rv) { rv = m === 'rev'; Snd.play(rv ? 'lid' : 'page', 1, rv ? .8 : 1.2); if (pad) pad.classList.toggle('rv', rv); if (rv) buzz([40, 40, 40]); else if (t < PLAY) pops([50, 24], 'رجعت عادي', 'mini', 1000); }
       if (mine && !M.f && t > 0 && t < PLAY) {
+        const k = pals(c, c.me); if (k > M.p && !M.wet) { M.c += PULL * (k - M.p); M.p = k; Snd.play('win', .5, 1.2); buzz([20, 20, 20]); pops(at(c.me), 'خويك سحبك!', 'gold', 1500); send(); if (h() >= N) return end(1); }
         if (M.wet) { if (c.now() >= M.wet) { M.wet = 0; M.c = Math.floor(D(t)) + 2; send(); } }
         else if (h() <= 0) { M.wet = c.now() + WET; if (!V) Snd.play('splash'); }
       }
@@ -233,13 +234,16 @@ body.tv .climb .cgau{bottom:16px;width:22px;left:18px;top:22px}body.tv .cgau i{w
     raf = requestAnimationFrame(frame);
   }
 
+  // الفرق: كل خوي وصل القمة يسحب الباقين من فريقه 3 درجات
+  const PULL = 3, pals = (c, me) => (Core.vs(c.s) ? Core.actOf(c.s).filter((i) => Core.mate(c.s, i, me) && c.a && c.a[i] && c.a[i].f && c.a[i].f.o).length : 0);
   // الآلي: سرعة ثابتة لكل واحد، ويتلخبط أكثر وقت المقلوب
   function bot(c, id, m, late) {
     if (m.f) return; const P = plan(c.s), now = c.now(), t = (now - c.s.t0 - INTRO) / 1000, x = c.a && c.a[id];
-    if (!m.on) { m.on = 1; const o = x && x.m; m.c = o ? o.c : C0; m.i = o ? o.i : 0; m.b = o ? o.b || 0 : 0; m.wet = 0; m.r = 2.2 + Core.rng(id + c.s.seed + c.s.k)() * 1.2; m.at = Math.max(now, c.s.t0 + INTRO) + 350 + Math.random() * 500; }
+    if (!m.on) { m.on = 1; const o = x && x.m; m.c = o ? o.c : C0; m.i = o ? o.i : 0; m.b = o ? o.b || 0 : 0; m.wet = 0; m.p = pals(c, id); m.r = 2.2 + Core.rng(id + c.s.seed + c.s.k)() * 1.2; m.at = Math.max(now, c.s.t0 + INTRO) + 350 + Math.random() * 500; }
     const h = () => m.c - D(t), fin = (o) => { m.f = 1; const n = o ? N : cap(Math.floor(h()), 0, N - 1); c.put(id, 'f', { o, n, t: cap(Math.round(t * 1000), 0, 99999), d: cap(o ? N : Math.max(m.b, n), 0, N) }); }, was = m.c;
     if (late) return fin(0); if (t < 0) return;
     if (m.wet) { if (now < m.wet) return; m.wet = 0; m.c = Math.floor(D(t)) + 2; m.at = now + 250 + Math.random() * 300; }
+    { const k = pals(c, id); if (k > m.p) { m.c += PULL * (k - m.p); m.p = k; } }
     while (m.at <= now) { const u = (m.at - c.s.t0 - INTRO) / 1000; if (m.c - D(u) <= 0) break; const r = flip(P, u), sw = P.rev.some(([a, b]) => (u > a + .3 && u < a + 1.4) || (u > b + .3 && u < b + .9)), bad = Math.random() < (sw ? .26 : r ? .13 : .055);
       if (bad) m.c -= 2; else { m.c++; m.i++; m.b = Math.max(m.b, cap(Math.floor(h()), 0, N)); }
       m.at += (bad ? LOCK : 0) + 1000 / m.r * (.7 + Math.random() * .6) * (r ? 1.12 : 1); if (h() >= N) break; }
@@ -291,5 +295,6 @@ body.tv .climb .cgau{bottom:16px;width:22px;left:18px;top:22px}body.tv .cgau i{w
   const G = { id: 'climb', name: 'سلّم بالمقلوب', time: TIME, STEPS, N, D, plan, rank, demo, ui: UI,
     RULES: ['السلّم ينزل للنهر، وكل سهم صح يطلّعك درجة', 'السهم الغلط يزلقك درجتين، والنهر يبللك ويرجّعك من تحت', 'إذا انقلب السلّم أحمر اضغط عكس السهم', 'الأول من يوصل العلم، وإن خلص الوقت فالأعلى'],
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f ? x.f.n : x && x.m && cur && cur.time ? cap(Math.floor(x.m.c - D(cur.time())), 0, N) : '') };
+  G.vs = { tip: 'نجمع درجات الفريق، واللي يوصل القمة يسحب خوياه 3 درجات', unit: 'درجة', score: (s, a, fin) => { const e = D(fin || !cur || !cur.time ? PLAY : cur.time()); return Core.sum(s, (i) => { const x = (a && a[i]) || {}, f = x.f; return f ? f.n + (f.o ? 10 * Math.max(0, 1 - f.t / 1000 / PLAY) : 0) : x.m ? cap(Math.floor(x.m.c - e), 0, N) : 0; }); } };
   G.lead = true; Core.reg(G);
 })();

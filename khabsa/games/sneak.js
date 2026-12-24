@@ -273,7 +273,9 @@ body.tv .snk #fld{width:min(calc(100dvh - 46px),760px);height:calc(100dvh - 46px
     return api;
   }
 
-  Core.reg({ id: 'sneak', lead: true, name: 'لا يشوفك', time: TIME, STEPS, plan, step, eater, rank, demo, ui: UI, START, GRACE, LOCK, BACK, seen,
+  // الفرق: لقمات الفريق كلها بالمئة، وكل انكشاف ينقص 5، ومن خلّص بدري يزيد فريقه
+  const VS = { tip: 'نجمع لقمات الفريق، وكل ما شافك القط نقصت من فريقك 5', unit: 'لقمة', score: (s, a) => Core.sum(s, (i) => { const x = (a && a[i]) || {}, f = x.f, m = x.m; return Math.max(0, (f ? f.n : m ? Math.min(999, m.p) : 0) / 10 - 5 * ((f ? f.d : m && m.c) || 0) + (f && f.o ? 25 * (1 - f.t / TIME) : 0)); }) };
+  Core.reg({ id: 'sneak', lead: true, vs: VS, name: 'لا يشوفك', time: TIME, STEPS, plan, step, eater, rank, demo, ui: UI, START, GRACE, LOCK, BACK, seen,
     RULES: ['اضغط مطوّلًا وكُل صحنك، وكل ما طوّلت أسرعت اللقمة', 'إذا صرّ الروشن فالقط بيطلّ، ارفع إصبعك وتجمّد. وأحيانًا يخدعك', 'إذا شافك وأنت تاكل تتجمّد ثانيتين ويزيد صحنك، ثم اضغط من جديد', 'أول من يخلّص صحنه يفوز، وإن خلص الوقت فالأكثر أكلًا'],
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f ? (x.f.o ? '100' : Math.floor(x.f.n / 10)) : x && x.m ? Math.floor(x.m.p / 10) : '') });
 })();

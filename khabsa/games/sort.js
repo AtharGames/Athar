@@ -280,7 +280,7 @@ body.tv .srt #fld{width:min(calc(100dvh - 46px),760px);height:calc(100dvh - 46px
     const pops = popper(F); return api;
   }
 
-  Core.reg({ id: 'sort', lead: true, name: 'خط الفرز', time: TIME, STEPS, plan, sorter, act, step, prog, phase, rank, demo, ui: UI, START, SEE, LATE, BURY,
+  Core.reg({ id: 'sort', lead: true, vs: { tip: 'نقاط الفريق كلها تنجمع، وغلطتك تنقص منهم. ركّزوا أهم من السرعة', unit: 'نقطة', score: (s, a) => Core.sum(s, (i) => { const x = (a && a[i]) || {}, m = x.m; return x.f ? x.f.n : m ? Math.max(0, m.s - m.w) : 0; }) }, name: 'خط الفرز', time: TIME, STEPS, plan, sorter, act, step, prog, phase, rank, demo, ui: UI, START, SEE, LATE, BURY,
     RULES: ['السير يجيب لك القطع، وكل قطعة ارمها للجهة اللي عليها لوحتها', 'القاعدة تتغيّر مرتين: مرة بالنوع ومرة باللون أو الشكل، وآخرها ثلاث جهات', 'الغلط أو التأخير يطيح على راسك وينقص نقطة، وثلاث ورا بعض تطمرك ثانية ونص', 'الأكثر نقاطًا يفوز، وعند التساوي الأقل غلطًا ثم الأسرع'],
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f ? x.f.n : x && x.m ? Math.max(0, x.m.s - x.m.w) : '') });
 })();
