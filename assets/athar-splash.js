@@ -12,7 +12,7 @@
 
   const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const TOTAL = reduced ? 1300 : 3500;  // المدة الكلية بالملي ثانية
-  const LEAVE = reduced ? 1000 : 2900;  // بداية الانتقال
+  const LEAVE = reduced ? 1000 : 2820;  // بداية الانتقال
   const t0 = performance.now();
   let done = false, skipped = false;
 
@@ -73,17 +73,18 @@
 
   // إشارات الصوت على الخط الزمني (بالثواني من بداية الحركة)
   const CUES = [
-    // نَفَس خافت مع ظهور الأيقونة
-    [0.00, () => ({ dur: 0.65, vol: 0.3, f0: 260, f1: 720, q: 0.8, atk: 0.3 })],
-    // سبلاش: هبّة هواء تعبر من اليمين إلى اليسار مع كشف الاسم
-    [0.65, () => ({ dur: 0.95, vol: 0.55, f0: 480, f1: 2600, q: 1.1, atk: 0.45, pan0: 0.7, pan1: -0.7 })],
-    [0.65, () => ({ dur: 0.95, vol: 0.16, f0: 180, f1: 420, q: 0.7, atk: 0.4, pan0: 0.5, pan1: -0.5 })],
+    // حفيف الورق وهو ينزلق إلى مكانه
+    [0.00, () => ({ dur: 0.55, vol: 0.34, f0: 900, f1: 2400, q: 0.8, atk: 0.2 })],
+    // ثلاث نقرات ورق مع التقاط النقاط: يسار، يمين، ثم الوسط
+    [0.72, () => ({ dur: 0.13, vol: 0.5, f0: 1500, f1: 380, q: 1.2, atk: 0.008, pan0: -0.35 })],
+    [0.90, () => ({ dur: 0.13, vol: 0.5, f0: 1700, f1: 420, q: 1.2, atk: 0.008, pan0: 0.35 })],
+    [1.08, () => ({ dur: 0.16, vol: 0.6, f0: 1300, f1: 300, q: 1.1, atk: 0.008 })],
+    // هبّة هواء تعبر من اليمين إلى اليسار مع كشف الاسم
+    [1.10, () => ({ dur: 0.65, vol: 0.4, f0: 600, f1: 2800, q: 1.1, atk: 0.3, pan0: 0.7, pan1: -0.7 })],
     // وشّة قصيرة مع تمدد الخط
-    [1.60, () => ({ dur: 0.4, vol: 0.16, f0: 3200, f1: 6400, q: 2, atk: 0.12 })],
-    // اللمعة: هواء حادّ مرفرف يعبر مع شريط الضوء
-    [2.02, () => ({ dur: 0.75, vol: 0.2, f0: 6500, f1: 9500, q: 3, atk: 0.3, type: 'highpass', pan0: 0.6, pan1: -0.6, flutter: 26 })],
-    // الانتقال: سحبة هواء نازلة مع تلاشي الشاشة
-    [2.90, () => ({ dur: 0.6, vol: 0.8, f0: 2400, f1: 260, q: 0.9, atk: 0.2 })],
+    [1.62, () => ({ dur: 0.4, vol: 0.16, f0: 3200, f1: 6400, q: 2, atk: 0.12 })],
+    // الانتقال: سحبة هواء مع انتقال الشعار إلى الصفحة
+    [2.82, () => ({ dur: 0.62, vol: 0.7, f0: 2400, f1: 320, q: 0.9, atk: 0.2 })],
   ];
 
   // جدولة الإشارات التي لم يفت وقتها بعد
@@ -115,7 +116,35 @@
   }
 
   /* ---------- الانتقال والإنهاء ---------- */
-  // بدء الانتقال: نطلق حركة دخول عناصر الصفحة خلف الشاشة
+  // صندوق شعار الشاشة منسوبًا إلى عرض صورة شعار الصفحة: عرضه، وفرق مركزه العمودي
+  const SPAN = 1.0738, SHIFT = -0.0045;
+  const logo = splash.querySelector('.splash-logo');
+  const hero = document.querySelector('.hero');
+  // شعار الصفحة يبقى ثابتًا خلف الشاشة، ولا تُعاد حركة دخوله بعدها
+  if (hero) hero.style.animation = 'none';
+
+  // نحسب مكان شعار الصفحة الظاهر (حسب الثيم) لينتقل إليه شعار الشاشة. القياس بلا transform حتى لا تؤثر فيه حركة الطفو
+  function aim() {
+    const h = [...document.querySelectorAll('.hero-logo')].find((x) => x.offsetWidth);
+    if (!h || !logo) return;
+    let x = 0, y = 0;
+    for (let e = h; e; e = e.offsetParent) { x += e.offsetLeft + e.clientLeft; y += e.offsetTop + e.clientTop; }
+    x += h.offsetWidth / 2 - window.scrollX; y += h.offsetHeight / 2 - window.scrollY;
+    const w = logo.offsetWidth, cx = splash.clientWidth / 2, cy = splash.clientHeight * 0.42;
+    const set = (k, v) => splash.style.setProperty(k, v);
+    // صندوق الشعار هنا أعرض قليلًا من صورة شعار الصفحة (مساحة للظلال)
+    set('--gs', (h.offsetWidth * SPAN / w).toFixed(4));
+    set('--gx', `${(x - cx).toFixed(1)}px`); set('--gy', `${(y - cy - SHIFT * h.offsetWidth).toFixed(1)}px`);
+    set('--cx', `${x.toFixed(1)}px`); set('--cy', `${y.toFixed(1)}px`);
+  }
+  if (!reduced) {
+    aim();
+    if (document.readyState !== 'complete') window.addEventListener('load', aim, { once: true });
+    window.addEventListener('resize', aim);
+    setTimeout(aim, LEAVE - 60);
+  }
+
+  // بدء الانتقال: نطلق حركة دخول البطاقات خلف الشاشة
   function leave() { root.classList.add('splash-leaving'); }
 
   // إزالة الشاشة وإعادة التمرير
@@ -124,6 +153,7 @@
     done = true;
     root.classList.remove('splash-on', 'splash-leaving');
     splash.remove();
+    window.removeEventListener('resize', aim);
     if (ctx) setTimeout(() => { try { ctx.close(); } catch { /* تجاهل */ } }, 900);
   }
 
@@ -142,7 +172,7 @@
   }
 
   splash.addEventListener('animationstart', (e) => {
-    if (e.target === splash && e.animationName === 'splash-out') leave();
+    if (e.target === logo && e.animationName === 'splash-glide') leave();
   });
   // الإنهاء عند اكتمال حركة التلاشي نفسها، مع مؤقتات احتياطية
   splash.addEventListener('animationend', (e) => {

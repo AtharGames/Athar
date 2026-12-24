@@ -49,7 +49,9 @@ assets/athar-banks.js           يدمج بنك أثر (bank/meta.js) وديوا
 assets/athar-account.js         حساب أثَر: الدخول بـ Google أو بالبريد، وحفظ الأسئلة المستعملة في الحساب (وعلى الجهاز بدون دخول)
 assets/account-config.js        إعدادات Firebase لمشروع الحساب المستقل (null = الجهاز فقط)، وقواعده في account.rules.json
 assets/sounds/                  مقاطع صوتية مسجّلة (إعلان الفائز)
-assets/*.png                    شعارات أثَر (الأساسي والمعكوس)
+assets/*.png                    شعارات أثَر للألعاب «الثاء المبتسمة» (الأساسي والمعكوس، والعلامة وحدها بلا اسم)
+assets/splash/                  قطع شاشة البداية الورقية (الحركة في assets/athar-splash.css والأصوات في athar-splash.js)
+favicon.ico, apple-touch-icon.png, assets/athar-icon.svg, assets/icon-512.png   أيقونات المتصفح والجوال
 assets/fonts/                   ملفات خط ثمانية (لا تُرفع بسبب الترخيص)
 tools/share-images.py           صورة المشاركة لكل لعبة (<اللعبة>/img/share.jpg) ووسوم معاينة الرابط
 tests/                          الاختبار الآلي: python3 tests/run.py (أو --quick). وtests/finale.py للتتويج وحده. يعمل تلقائيًا في GitHub مع كل رفع

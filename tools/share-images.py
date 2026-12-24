@@ -13,7 +13,7 @@ CSS = """
 .sh h1{font-size:78px;line-height:1.15;font-weight:800;margin:0;color:var(--st)} .sh h1.long{font-size:60px}
 .sh p{font-size:31px;line-height:1.55;margin:0;font-weight:500;opacity:.88;color:var(--st)}
 .sh p.lng{font-size:26px} .sh .go{margin-top:8px;padding:10px 30px;border-radius:999px;background:var(--sa);color:var(--so);font-size:27px;font-weight:700}
-.sh img.lg{height:92px;margin-bottom:2px}
+.sh img.lg{height:122px;margin-bottom:-4px}
 .sh .fr{display:grid;place-items:center;padding:44px 20px 44px 44px}
 .sh .bx{width:560px;height:auto;border-radius:44px;overflow:hidden;box-shadow:0 0 0 6px color-mix(in srgb,var(--sa) 80%,#fff 8%),0 26px 60px rgba(0,0,0,.35);display:grid;place-items:center}
 .sh .bx .game-art{zoom:var(--z,2);width:calc(560px/var(--z,2));border-radius:0!important;margin:0!important}
@@ -28,7 +28,7 @@ VARS = """()=>{const s=getComputedStyle(document.documentElement),g=k=>s.getProp
  const lum=c=>{px.fillStyle='#000';px.fillStyle=c;px.fillRect(0,0,1,1);const [r,g2,b]=px.getImageData(0,0,1,1).data;return (r*.3+g2*.59+b*.11)/255};
  const bg=g('--bg')||'#fff';return {bg,text:g('--text')||'#111',accent:g('--accent')||'#1B6FE0',on:g('--on-accent')||'#fff',dark:lum(bg)<.5}}"""
 def tags(g, name, desc):
-    u, i = f'{SITE}{g}/', f'{SITE}{g}/img/share.jpg?v=1'
+    u, i = f'{SITE}{g}/', f'{SITE}{g}/img/share.jpg?v=2'
     t, d = html.escape(f'{name} | أثَر للألعاب'), html.escape(desc)
     return f'''<!-- معاينة الرابط في واتساب وتويتر: الصورة من tools/share-images.py -->
 <meta property="og:type" content="website">
