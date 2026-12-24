@@ -104,6 +104,23 @@ html.splash-on, html.splash-on body{overflow:hidden;}
 html.splash-on:not(.splash-leaving) .game-card{animation-play-state:paused;}
 html.splash-on .hero-logo{animation:none;}
 
+/* زر الدخول: المتصفح لا يسمح بأي صوت قبل أول لمسة، فالشاشة تنتظرها ثم تبدأ الحركة والصوت معًا.
+   splash-wait يضيفها سكربت الرأس، ويزيلها assets/athar-splash.js عند الضغط فتبدأ الحركات من الصفر */
+.splash-go{
+  display:none; position:absolute; left:50%; top:calc(42% + var(--splash-w) * .30); transform:translateX(-50%);
+  border:0; border-radius:999px; background:#FFC233; color:#0A2463; cursor:pointer; white-space:nowrap;
+  font:700 max(19px, calc(var(--splash-w) * .075))/1.2 "Thmanyah Sans","IBM Plex Sans Arabic",system-ui,sans-serif;
+  padding:.72em 1.9em .78em; box-shadow:0 .22em 0 #D98F00, 0 .6em 1.4em rgba(4,20,55,.45);
+}
+.splash-go:active{transform:translateX(-50%) translateY(.16em); box-shadow:0 .06em 0 #D98F00;}
+.splash-go:focus-visible{outline:3px solid #FFFFFF; outline-offset:4px;}
+html.splash-wait .splash-go{display:block; animation:splash-go .5s cubic-bezier(.3,1.5,.5,1) .5s both;}
+html.splash-wait .splash, html.splash-wait .splash-paper, html.splash-wait .splash-logo, html.splash-wait .splash-foot{animation:none;}
+html.splash-wait .splash-smile{animation:splash-smile .5s cubic-bezier(.3,1.2,.5,1) .08s both, splash-breathe 2.2s ease-in-out .9s infinite;}
+html.splash-wait :is(.splash-d1, .splash-d2, .splash-d3, .splash-name, .splash-foot, .splash-line, .splash-tag){animation:none; opacity:0;}
+@keyframes splash-go{from{opacity:0; transform:translateX(-50%) scale(.6);}}
+@keyframes splash-breathe{50%{transform:translateY(-3%);}}
+
 /* تخطٍّ فوري عند اللمس */
 html.splash-on .splash.is-skipped{animation:splash-out .35s ease both;}
 

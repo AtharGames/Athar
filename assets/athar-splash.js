@@ -13,7 +13,8 @@
   const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const TOTAL = reduced ? 1300 : 3500;  // المدة الكلية بالملي ثانية
   const LEAVE = reduced ? 1000 : 2820;  // بداية الانتقال
-  const t0 = performance.now();
+  let t0 = performance.now();
+  let waiting = root.classList.contains('splash-wait');
   let done = false, skipped = false;
 
   /* ---------- الأصوات ---------- */
@@ -46,7 +47,7 @@
 
   // يبدأ من اللحظة التي وصلت إليها الحركة، حتى لو سمح المتصفح بالصوت متأخرًا
   function schedule() {
-    if (scheduled || done || skipped || !ctx || !track || ctx.state !== 'running') return;
+    if (waiting || scheduled || done || skipped || !ctx || !track || ctx.state !== 'running') return;
     const now = elapsed();
     if (now >= track.duration) return;
     scheduled = true;
@@ -92,7 +93,6 @@
     aim();
     if (document.readyState !== 'complete') window.addEventListener('load', aim, { once: true });
     window.addEventListener('resize', aim);
-    setTimeout(aim, LEAVE - 60);
   }
 
   // بدء الانتقال: نطلق حركة دخول البطاقات خلف الشاشة
@@ -102,7 +102,7 @@
   function finish() {
     if (done) return;
     done = true;
-    root.classList.remove('splash-on', 'splash-leaving');
+    root.classList.remove('splash-on', 'splash-leaving', 'splash-wait');
     splash.remove();
     window.removeEventListener('resize', aim);
     if (ctx) setTimeout(() => { try { ctx.close(); } catch { /* تجاهل */ } }, 900);
@@ -117,7 +117,7 @@
 
   // تخطٍّ باللمس أو بأي مفتاح (اللمسة تسمح للمتصفح بالصوت فنُسمع صوت الانتقال)
   function skip(e) {
-    if (done || skipped) return;
+    if (done || skipped || waiting) return;
     const at = elapsed();
     skipped = true;
     if (e && e.type === 'pointerdown') guard();
@@ -139,11 +139,26 @@
   splash.addEventListener('animationend', (e) => {
     if (e.target === splash && e.animationName === 'splash-out') finish();
   });
-  setTimeout(leave, LEAVE);
-  setTimeout(finish, TOTAL + 400);
+  function timers() {
+    if (!reduced) setTimeout(aim, LEAVE - 60);
+    setTimeout(leave, LEAVE);
+    setTimeout(finish, TOTAL + 400);
+  }
 
+  // زر الدخول: اللمسة نفسها تسمح بالصوت، فتبدأ الحركة والصوت من الصفر معًا
+  function enter() {
+    if (!waiting) return;
+    waiting = false; t0 = performance.now();
+    root.classList.remove('splash-wait');
+    timers();
+    if (ctx) { if (ctx.state === 'running') schedule(); else ctx.resume().then(schedule).catch(() => {}); }
+  }
+  if (waiting) splash.addEventListener('click', enter);
+  else timers();
+
+  // بعد بدء الحركة يتخطاها اللمس أو أي مفتاح. وقبلها أي مفتاح (غير التنقل) يدخل
   splash.addEventListener('pointerdown', skip);
-  document.addEventListener('keydown', skip, { once: true });
+  document.addEventListener('keydown', (e) => { if (!waiting) skip(); else if (e.key !== 'Tab' && !e.repeat) enter(); });
 
   initSound();
 })();

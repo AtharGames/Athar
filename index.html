@@ -42,6 +42,8 @@
   try{ seen=sessionStorage.getItem('athar-splash')==='1'; sessionStorage.setItem('athar-splash','1'); }catch(e){}
   if(!seen){
     document.documentElement.classList.add('splash-on');
+    // زر الدخول يظهر لمن لم يكتم الصوت ولم يطلب تقليل الحركة
+    try{ if(localStorage.getItem('athar-sound')!=='0' && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('splash-wait'); }catch(e){}
     ['hills-top','hills-bottom','smile','d1','d2','d3','name'].forEach(function(n){ var l=document.createElement('link'); l.rel='preload'; l.as='image'; l.href='assets/splash/'+n+'.webp'; document.head.appendChild(l); });
     var a=document.createElement('link'); a.rel='preload'; a.as='fetch'; a.crossOrigin='anonymous'; a.href='assets/splash/splash.mp3';
     try{ if(localStorage.getItem('athar-sound')!=='0') document.head.appendChild(a); }catch(e){}
@@ -55,7 +57,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;700&family=Baloo+Bhaijaan+2:wght@800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/athar.css">
-<link rel="stylesheet" href="assets/athar-splash.css?v=2">
+<link rel="stylesheet" href="assets/athar-splash.css?v=3">
 <link rel="stylesheet" href="assets/athar-feel.css">
 <link rel="stylesheet" href="home.css?v=5">
 <!-- إحصائيات الزيارات (Google Analytics) -->
@@ -64,10 +66,11 @@
 <body>
 
 <!-- شاشة البداية المتحركة -->
-<div class="splash" id="splash" aria-hidden="true">
+<div class="splash" id="splash">
   <div class="splash-paper"></div>
   <div class="splash-logo"><i class="splash-smile"></i><i class="splash-d3"></i><i class="splash-d2"></i><i class="splash-d1"></i><i class="splash-name"></i></div>
-  <div class="splash-foot">
+  <button class="splash-go" type="button">يلا ندخل</button>
+  <div class="splash-foot" aria-hidden="true">
     <div class="splash-line"></div>
     <div class="splash-tag">
       <div class="splash-tag-ar">منصة ألعاب ومسابقات وبرامج ثقافية</div>
@@ -716,7 +719,7 @@
   <p class="credits">للاقتراحات والتعديلات والتواصل مع مصمم هذا الموقع، الإيميل <a href="mailto:xxooxx_2012@hotmail.com"><bdi>xxooxx_2012@hotmail.com</bdi></a> أو عن طريق الرقم <a href="tel:0536345292"><bdi>0536345292</bdi></a></p>
 </footer>
 
-<script src="assets/athar-splash.js?v=2" defer></script>
+<script src="assets/athar-splash.js?v=3" defer></script>
 <script src="assets/account-config.js" defer></script>
 <script src="assets/athar-account.js" defer></script>
 <script src="assets/athar-sound.js" defer></script>
