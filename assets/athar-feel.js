@@ -41,6 +41,7 @@ window.AtharFeel = (() => {
     sea:   { tap: 'tap1 tap2', go: 'thud', on: 'cord', off: 'tap2', step: 'click', open: 'cloth', close: 'slide', back: 'slide', move: 'splash' },
     phone: { tap: 'click', go: 'cup', on: 'click', off: 'tap2', step: 'click', open: 'cord', close: 'cup', back: 'slide', move: 'slide' },
     book:  { tap: 'tap1 tap2', go: 'book', on: 'stick', off: 'page', step: 'click', open: 'page', close: 'book', back: 'page', move: 'page' },
+    flag:  { tap: 'tap1 tap2', go: 'cord', on: 'cord', off: 'tap2', step: 'click', open: 'cloth', close: 'slide', back: 'slide', move: 'cloth' },
     night: { tap: 'tap1 tap2', go: 'flare', on: 'click', off: 'tap2', step: 'click', open: 'card', close: 'slide', back: 'slide', move: 'door' }
   };
   const PAL = PALS[PAL_NAME] || PALS.card;
