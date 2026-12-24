@@ -10,6 +10,10 @@ window.W3 = (() => {
   const src = new URL('lib/three.js', document.currentScript.src).href;
   const glOK = (() => { let r; return () => { if (r === undefined) try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); r = !!g; const x = g && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch { r = false; } return r; }; })();
   let job = null;
+  // «رسم خفيف»: يختاره اللاعب من الرئيسية لجوال يثقل، ويبقى محفوظًا على جهازه
+  let low = false; try { low = localStorage.getItem('khabsa-low') === '1'; } catch { /* تجاهل */ }
+  // لوحات أسماء اللاعبين: { الاسم: لون لوحته أو null }. يملؤها app.js، وبها يعرف المشهد أي لوحة اسم لاعب
+  let who = {}; const nameOf = (t) => (t === 'أنت' ? t : t in who ? t : t.endsWith('..') ? Object.keys(who).find((n) => n.startsWith(t.slice(0, -2))) : undefined);
   const load = () => job || (job = glOK() ? import(src).then(kit).catch((e) => { job = null; throw e; }) : Promise.reject(new Error('no webgl')));
 
   function kit(T) {
@@ -75,9 +79,9 @@ window.W3 = (() => {
     const svgTex = (svg, w, h, after) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(canvasTex(w, h, (x) => { x.drawImage(i, 0, 0, w, h); if (after) after(x, w, h); })); i.onerror = no; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
     const decal = (w, h, draw, px = 128) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: canvasTex(Math.round(px * w / h), px, draw), transparent: true })); return m; };
     // نص عربي مجسّم على لوحة: K.label('سعد', { bg, color, h }) يواجه الكاميرا دائمًا
-    function label(text, o = {}) { const h = o.h || .62, px = 64; const m = document.createElement('canvas').getContext('2d'), f = `400 ${px * .72}px Lalezar,Tahoma,sans-serif`; m.font = f; const w = Math.ceil(m.measureText(text).width + px * .7);
-      const t = canvasTex(w, px, (x) => { x.fillStyle = o.bg || C.cream; x.strokeStyle = INK; x.lineWidth = 7; x.fillRect(0, 0, w, px); x.strokeRect(3, 3, w - 6, px - 6); x.fillStyle = o.color || INK; x.font = f; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; x.fillText(text, w / 2, px * .52); });
-      const s = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: !o.top })); s.scale.set(h * w / px, h, 1); s.renderOrder = o.top ? 9 : 0; return s; }
+    function label(text, o = {}) { const h = o.h || .62, px = 64, nm = nameOf(text), bg = nm && who[nm] && (!o.bg || o.bg === C.cream) ? who[nm] : o.bg || C.cream; const m = document.createElement('canvas').getContext('2d'), f = `400 ${px * .72}px Lalezar,Tahoma,sans-serif`; m.font = f; const w = Math.ceil(m.measureText(text).width + px * .7);
+      const t = canvasTex(w, px, (x) => { x.fillStyle = bg; x.strokeStyle = INK; x.lineWidth = 7; x.fillRect(0, 0, w, px); x.strokeRect(3, 3, w - 6, px - 6); x.fillStyle = o.color || INK; x.font = f; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; x.fillText(text, w / 2, px * .52); });
+      const s = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: !o.top })); s.scale.set(h * w / px, h, 1); s.renderOrder = o.top ? 9 : 0; if (nm !== undefined) s.userData.tag = { me: o.bg === C.yel, k: 0, a: 1 }; return s; }
 
     // توهّج ناعم حول فانوس أو نار: K.glow(القطر, اللون). يُضاف للمشهد مباشرة لا داخل bake
     let glT = null; const glow = (d = 3, c = '#FFB347', op = .75) => { if (!glT) glT = canvasTex(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.25, 'rgba(255,255,255,.42)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }); const m = new T.SpriteMaterial({ map: glT, color: c, transparent: true, opacity: op, blending: 2, depthWrite: false }); m.userData.keep = true; const s = new T.Sprite(m); s.scale.setScalar(d); return s; };
@@ -110,9 +114,9 @@ window.W3 = (() => {
        S.scene, S.cam, S.add(...), S.fit(points, dir) يضع الكاميرا لتحتوي النقاط، S.loop((t, dt) => …), S.toScreen(x,y,z) → [%,%],
        S.ground(e) موضع اللمسة على الأرض {x,z}، S.puff(x,y,z,ألوان,عدد,قوة) قصاصات، S.shake(قوة), S.stop() */
     const LITE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]lite=1/.test(location.search); // للاختبار المحلي على جهاز بلا بطاقة رسوم: رسم أخف، والمنطق كما هو
-    const LQ = { pr: LITE ? .4 : 1.8, sh: !LITE }; // ما استقر عليه الجوال الضعيف يبقى للجولات التالية، فلا يتقطع أول كل جولة
+    const LQ = { pr: LITE ? .4 : low ? 1 : 1.8, sh: !LITE && !low }; W3.tune = () => { LQ.pr = LITE ? .4 : low ? 1 : 1.8; LQ.sh = !LITE && !low; }; // ما استقر عليه الجوال الضعيف يبقى للجولات التالية، فلا يتقطع أول كل جولة
     function stage(host, o = {}) {
-      const r = new T.WebGLRenderer({ antialias: true, alpha: !!o.clear, powerPreference: 'high-performance' }); r.shadowMap.enabled = LQ.sh; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NoToneMapping;
+      const r = new T.WebGLRenderer({ antialias: !low, alpha: !!o.clear, powerPreference: 'high-performance' }); r.shadowMap.enabled = LQ.sh; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NoToneMapping;
       const el = r.domElement; el.className = 'gl'; host.append(el); let pr = Math.min(LQ.pr, devicePixelRatio || 1);
       const th = Object.assign({ sky: C.sky, ground: '#79C653', bounce: '#a8d68a', sun: '#fff3d6', b: '#86D160', zen: '#57B4E8', kind: 'grass' }, o.theme), sky = o.sky || th.sky, scene = new T.Scene(); scene.background = o.clear ? null : new T.Color(sky); scene.fog = new T.Fog(sky, 60, 130);
       const cam = new T.PerspectiveCamera(o.fov || 38, 1, .5, 220);
@@ -140,19 +144,26 @@ window.W3 = (() => {
         stop() { if (!live) return; live = false; cancelAnimationFrame(raf); ro.disconnect(); if (n && document.body.dataset.t === 'play' && !host.closest('.dm,#sheet')) try { r.render(scene, cam); const q = document.createElement('canvas'), z = 420 / Math.max(el.width, el.height); q.width = el.width * z; q.height = el.height * z; q.getContext('2d').drawImage(el, 0, 0, q.width, q.height); W3.shot = q; } catch { /* تجاهل */ } scene.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.map && !Object.values(faces).includes(m.material.map) && !m.material.userData.keep) m.material.map.dispose(); }); r.dispose(); r.forceContextLoss(); el.remove(); } };
       /* غبار خفيف تحت أقدام من يركض: كل شخصية تُقاس سرعتها في المشهد نفسه، فلا تحتاج الألعاب أن تطلبه */
       let men = [], scan = 0, dustM = null, pf = []; const DN = 26, W0 = new T.Vector3(), Mx = new T.Matrix4(), Q0 = new T.Quaternion();
-      const dust = (dt) => { if (still || o.dust === false || !(dt > 0)) return; if ((scan -= dt) < 0) { scan = .8; men = []; scene.traverse((h) => { if (h.tick && h.mood && h.parts) men.push(h); }); } if (!men.length) return;
+      const dust = (dt) => { if (still || low || o.dust === false || !(dt > 0)) return; if ((scan -= dt) < 0) { scan = .8; men = []; scene.traverse((h) => { if (h.tick && h.mood && h.parts) men.push(h); }); } if (!men.length) return;
         if (!dustM) { dustM = new T.InstancedMesh(new T.IcosahedronGeometry(.2, 1), new T.MeshBasicMaterial({ color: new T.Color(th.dust || th.ground).lerp(new T.Color('#fff'), .6), transparent: true, opacity: .6, depthWrite: false }), DN); dustM.frustumCulled = false; dustM.raycast = () => {}; scene.add(dustM); }
         men.forEach((h) => { h.getWorldPosition(V); const k = h.getWorldScale(W0).x, u = h.userData, d = u.dx === undefined ? 0 : Math.hypot(V.x - u.dx, V.z - u.dz) / k, dy = u.dx === undefined ? 9 : Math.abs(V.y - u.dy) / k; u.dx = V.x; u.dy = V.y; u.dz = V.z; if (!h.visible || d > 1.6 || dy / dt > .9 || d / dt < 2.2) return; u.dw = (u.dw || 0) + d; if (u.dw > .9) { u.dw = 0; if (pf.length < DN) pf.push({ x: V.x + (Math.random() - .5) * .3 * k, y: V.y + .1 * k, z: V.z + (Math.random() - .5) * .3 * k, t: 0, k: k * (.7 + Math.random() * .6) }); } });
         pf = pf.filter((q) => (q.t += dt * 2.1) < 1); for (let i = 0; i < DN; i++) { const q = pf[i], s = q ? q.k * Math.sin(Math.min(1, q.t * 1.5 + .12) * 3.1416 * .5) * (1 - q.t * q.t) : 0; dustM.setMatrixAt(i, Mx.compose(q ? W0.set(q.x, q.y + q.t * .45 * q.k, q.z) : W0.set(0, -99, 0), Q0, V.set(s, s * .8, s))); } dustM.instanceMatrix.needsUpdate = true; };
+      /* أسماء متلاصقة: الأقرب للكاميرا يبقى مكانه، ومن خلفه ترتفع لوحته فوقه أو تشفّ. الإزاحة في مركز اللوحة، فلا يتغير موضع اللاعب */
+      let tags = [], tscan = 0; const up = new T.Vector3(), TP = new T.Vector3();
+      const tidy = (dt) => { if ((tscan -= dt) < 0) { tscan = .5; tags = []; scene.traverse((m) => { if (m.userData.tag) tags.push(m); }); } if (tags.length < 2) return; const W = host.clientWidth || 1, H = host.clientHeight || 1; up.setFromMatrixColumn(cam.matrixWorld, 1); const L = [];
+        tags.forEach((m) => { let q = m, v = true; while (q && v) { v = q.visible; q = q.parent; } if (!v || !m.parent) return; m.getWorldPosition(TP); m.getWorldScale(V); const h = V.y, r = V.x / V.y; V.copy(TP).project(cam); if (V.z > 1) return; const x = V.x * W / 2, y = -V.y * H / 2; V.copy(TP).addScaledVector(up, h).project(cam); const hp = Math.abs(-V.y * H / 2 - y) || 1; L.push({ m, u: m.userData.tag, x, y, h: hp, w: hp * r }); });
+        L.sort((a, b) => b.u.me - a.u.me || b.y - a.y); const P = [];
+        L.forEach((q) => { let k = 0, far = false; for (let i = 0; i < 6; i++) { const o2 = P.find((p) => Math.abs(p.x - q.x) < (p.w + q.w) * .47 && Math.abs(p.Y - (q.y - k * q.h)) < (p.h + q.h) * .47); if (!o2) break; k = (q.y - o2.Y) / q.h + (o2.h + q.h) * .5 / q.h; if (k > 2.6) { k = 0; far = true; break; } } q.Y = q.y - k * q.h; if (!far) P.push(q); const e = Math.min(1, dt * 11), u = q.u; u.k += (k - u.k) * e; u.a += ((far ? .25 : 1) - u.a) * e; q.m.center.set(.5, .5 - u.k); q.m.material.opacity = u.a; }); };
       const step = (ts) => { if (!live) return; raf = requestAnimationFrame(step); const raw = (ts - last) / 1000 || 0, dt = Math.min(.05, raw); last = ts; t += dt;
         // جوال ضعيف: نخفف الدقة ثم الظل
         if (raw < .5 && ++n > 20) { slow = slow * .95 + raw * .05; if (n > 80 && slow > .03) { n = 0; slow = 0; if (pr > 1) { LQ.pr = pr = Math.max(1, pr * .7); size(); } else if (r.shadowMap.enabled) { LQ.sh = r.shadowMap.enabled = false; scene.traverse((m) => { if (m.material) m.material.needsUpdate = true; }); } } }
         bits = bits.filter((m) => { const u = m.userData; u.t -= dt; if (u.t <= 0) { scene.remove(m); return false; } u.v[1] -= 13 * dt; m.position.x += u.v[0] * dt; m.position.y = Math.max(.05, m.position.y + u.v[1] * dt); m.position.z += u.v[2] * dt; m.rotation.set(u.r + t * 6, u.r, t * 5); return true; });
-        ENV.t.value = still ? 0 : Math.floor(t * 12) / 12; if (dome) dome.material.uniforms.uT.value = still ? 0 : t; if (fn) fn(t, dt); dust(dt); if (shk > .01) { cam.position.x += (Math.random() - .5) * shk; cam.position.y += (Math.random() - .5) * shk; shk *= .88; } r.render(scene, cam); };
+        ENV.t.value = still ? 0 : Math.floor(t * 12) / 12; if (dome) dome.material.uniforms.uT.value = still ? 0 : t; if (fn) fn(t, dt); dust(dt); tidy(dt); if (shk > .01) { cam.position.x += (Math.random() - .5) * shk; cam.position.y += (Math.random() - .5) * shk; shk *= .88; } r.render(scene, cam); };
       size(); raf = requestAnimationFrame(step); return S;
     }
     const K = { T, C, INK, still, mat, env, wet, groundM, glow, fire, flat, part, box, cyl, ball, lod, cone, at, group, bake, canvasTex, svgTex, decal, label, tree, stone, flower, tuft, crate, openBox, flag, rbox, faceTex, stage, shadow };
     return Object.assign(K, Heroes(K, { LW, inkM, shadow, faceTex }));
   }
-  return { load, ok: glOK, C };
+  const W3 = { load, ok: glOK, C, tune() {}, get low() { return low; }, set low(v) { low = !!v; try { localStorage.setItem('khabsa-low', low ? '1' : '0'); } catch { /* تجاهل */ } W3.tune(); }, get who() { return who; }, set who(v) { who = v || {}; } };
+  return W3;
 })();

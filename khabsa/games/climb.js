@@ -59,15 +59,19 @@
 .cpad div{direction:rtl;background:var(--cream);border:3px solid var(--ink);transform:rotate(-2deg);margin:5px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;line-height:1.2;text-align:center}
 .cpad div b{font:400 30px/1 Lalezar,Tahoma,sans-serif}
 .cpad .ca{grid-area:a}.cpad .cb{grid-area:b;transform:rotate(2deg)}
-.cl .cpad{position:absolute;inset:auto 0 2cqh;margin:auto;width:66cqw;grid-template:"a u b" 11cqh "l d r" 11cqh/1fr 1fr 1fr;gap:1.200cqh;pointer-events:none}
+.cl .cpad{position:absolute;inset:auto 0 2cqh;margin:auto;width:min(86cqw,70cqh);grid-template:"l d u r" 13cqh/1fr 1fr 1fr 1fr;gap:1.200cqh;pointer-events:none}
 .cl .cpad button{box-shadow:none}.cl .cpad button svg{width:8cqh;height:8cqh}
-.dm .cseq{bottom:27cqh}.dm .cseq i{width:12cqw;height:12cqw}.dm .cseq i:first-child{width:17cqw;height:17cqw}.dm .cgau{bottom:46cqh}.dm .csg{font-size:8cqw}
+.dm .cseq{bottom:18cqh}.dm .cseq i{width:12cqw;height:12cqw}.dm .cseq i:first-child{width:17cqw;height:17cqw}.dm .cgau{bottom:36cqh}.dm .csg{font-size:8cqw}
 .cno3{position:absolute;z-index:5;margin:0;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font-size:20px;background:#7CC957}
 @keyframes cgo{from{transform:translateX(-26px)}}
 @keyframes cno{25%{transform:translateX(-9px) rotate(-6deg)}75%{transform:translateX(9px) rotate(6deg)}}
 @keyframes cflip{0%{transform:translateX(-50%) rotate(180deg) scale(.4)}60%{transform:translateX(-50%) rotate(-14deg) scale(1.150)}}
-@media (max-height:640px){.climb #fld{height:clamp(150px,calc(100dvh - 344px),560px)}.climb.w #fld{height:clamp(180px,calc(100dvh - 240px),560px)}.climb{gap:7px}.climb>.cpad{grid-template-rows:66px 66px;gap:6px}.cseq{bottom:6px}.cseq i{width:42px;height:42px}.cseq i:first-child{width:58px;height:58px}.cgau{bottom:76px}}
+@media (max-height:640px){.climb #fld{height:clamp(150px,calc(100dvh - 344px),560px)}.climb.w #fld{height:clamp(180px,calc(100dvh - 240px),560px)}.climb{gap:7px}.climb>.cpad{grid-template-rows:66px;gap:6px}.cseq{bottom:6px}.cseq i{width:42px;height:42px}.cseq i:first-child{width:58px;height:58px}.cgau{bottom:76px}}
 @media (min-width:700px) and (min-height:900px){body:not(.tv) .climb #fld{height:clamp(150px,calc(100dvh/1.35 - 392px),560px)}body:not(.tv) .climb.w #fld{height:clamp(200px,calc(100dvh/1.35 - 280px),600px)}}
+/* الأزرار صف واحد يمتد بعرض الشاشة، فيأخذ السلّم ما وفّرته. ومركزك ودرجتك لوحة صغيرة فوقه */
+.climb>.cpad{grid-template:"l d u r" 78px/1fr 1fr 1fr 1fr;gap:7px}.climb>.cpad button svg{width:46px;height:46px}
+.climb>.cpad div{position:fixed;z-index:4;top:calc(116px + env(safe-area-inset-top));right:max(10px,calc(50vw - 232px));margin:0;padding:0 9px 3px;border-width:2.500px;display:block;font-size:13px;line-height:1.35;white-space:nowrap}
+.climb>.cpad div b{display:inline;font-size:20px;margin:0 4px}.climb>.cpad .cb{top:calc(150px + env(safe-area-inset-top))}
 body.tv .climb #fld{width:min(calc(100dvh - 46px),760px);height:calc(100dvh - 46px)}
 body.tv .climb .cgau{bottom:16px;width:22px;left:18px;top:22px}body.tv .cgau i{width:20px;height:20px;margin:0 0 -10px -10px}body.tv .climb .csg{font-size:44px}`;
   const style = () => { if (document.getElementById('climb-css')) return; const e = document.createElement('style'); e.id = 'climb-css'; e.textContent = css; document.head.append(e); };

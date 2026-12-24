@@ -108,6 +108,11 @@ window.Cast = (() => {
   }
   // لون مميز لكل لاعب داخل الجولة، حتى لو اختار اثنان اللون نفسه
   const MORE = ['#A8DB6B', '#B9C2C9'];   // لونان للتاسع والعاشر حين تنتهي الألوان الثمانية
-  const uniq = (ids, p) => { const used = new Set(), o = {}; ids.forEach((i) => { let c = +((p[i] && p[i].av) || '00')[1] || 0, n = 0; while (used.has(c) && n++ < 8) c = (c + 3) % 8; if (used.has(c)) c = 8 + (used.size - 8) % 2; used.add(c); o[i] = COL[c] || MORE[c - 8]; }); return o; };
-  return { svg, crate, face, hat, cap, uniq, COL, MARKS, HATS, part, n: CHAR.length, NAMES, SKIN };
+  const uniq = (ids, p) => { const used = new Set(), o = {}; ids.forEach((i) => { if (p[i] && p[i].tm >= 0) { o[i] = COL[SIDE[p[i].tm].c]; return; } let c = +((p[i] && p[i].av) || '00')[1] || 0, n = 0; while (used.has(c) && n++ < 8) c = (c + 3) % 8; if (used.has(c)) c = 8 + (used.size - 8) % 2; used.add(c); o[i] = COL[c] || MORE[c - 8]; }); return o; };
+  /* وضع الفرق: c لون ثياب الفريق من COL، وt لون لوحاته، وic رمزه */
+  const SIDE = [
+    { n: 'الصقور', c: 1, t: '#FF9D88', d: '#C5402F', ic: '<path d="M9 42C4 24 12 7 28 7c10 0 16 6 17 15 0 4-1 7-2 10l-5-5c-3 3-8 4-12 3l3 12z" fill="#E8593F"/><path d="M36 13c6 1 9 5 9 11 0 3-1 5-2 8l-5-5z" fill="#F7C94B"/><circle cx="29" cy="17" r="3.200" fill="#2B2118" stroke="none"/><path d="M21 11q8-3 14 2" fill="none"/>' },
+    { n: 'الذيابة', c: 4, t: '#97D2F6', d: '#2C6FA3', ic: '<path d="M7 5l10 9h14L41 5l2 20-8 11-7 7h-8l-7-7-8-11z" fill="#6FB1E0"/><path d="M15 26l9 4 9-4-4 12-5 5-5-5z" fill="#FFF6E3"/><path d="M15 22l6 3M33 22l-6 3" fill="none"/><path d="M21 35h6l-3 4z" fill="#2B2118"/>' }];
+  const badge = (t) => `<svg class="sdi" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2B2118" stroke-width="3.200" stroke-linejoin="round" stroke-linecap="round">${SIDE[t].ic}</g></svg>`;
+  return { svg, crate, face, hat, cap, uniq, SIDE, badge, COL, MARKS, HATS, part, n: CHAR.length, NAMES, SKIN };
 })();

@@ -208,7 +208,7 @@ body.tv .ps-chip{font-size:40px}.ps-tv{position:absolute;z-index:4;bottom:14px;i
     const tick = () => { if (!live) return; calc(); const w = performance.now() - moved; if (w > 350) move(moved ? Math.min(1.2, w / 1000) : 0); else judge(); if (!V) hud(T()); finish(); };
 
     /* العرض */
-    const pop = (id, html, cls, ms = 1500) => { const h = P[id]; if (!V || !h) return; const e = document.createElement('div'); e.className = 'say ps-say ' + cls; const [l, t] = V.S.toScreen(h.x, 3.4, h.z); e.style.left = cl(l, 24, 76) + '%'; e.style.top = cl(t, 16, 90) + '%'; e.innerHTML = html; pops.append(e); setTimeout(() => e.remove(), ms); };
+    const pop = (id, html, cls, ms = 1500) => { const h = P[id]; if (!V || !h) return; while (pops.children.length > 2) pops.firstChild.remove(); const e = document.createElement('div'); e.className = 'say ps-say ' + cls; const [l, t] = V.S.toScreen(h.x, 4.9, h.z); e.style.left = cl(l, 24, 76) + '%'; e.style.top = cl(t, 16, 90) + '%'; e.innerHTML = html; pops.append(e); setTimeout(() => e.remove(), ms); };
     const say = (t, k = '') => { if (chipT === t + k) return; chipT = t + k; chip.className = 'ps-chip ' + k; chip.innerHTML = t; };
     function events() {
       const holders = st.pots.map((p) => p.c + ':' + p.n), now = st.pots.map((p) => p.c);
