@@ -502,7 +502,8 @@ a.game-card:is(:hover,.seen) .art-bayn .tk{animation:pop .5s cubic-bezier(.3,1.6
 .jump a:hover{background:var(--cell);} .jump button{background:#F5B820; color:#2A1A00; box-shadow:0 4px 0 #B9830A; transition:transform .12s, box-shadow .12s;} .jump button:active{transform:translateY(4px); box-shadow:none;}
 @media (max-width:480px){.jump{gap:2px; padding:.375rem;} .jump a,.jump button{padding:0 .6875rem; font-size:.9rem;}}
 .games-group,[id$="-h"]{scroll-margin-top:5.5rem;}
-/* البطاقة ترتفع لمكانها أول ما تدخل الشاشة */
+/* البطاقة ترتفع لمكانها أول ما تدخل الشاشة. came تلغي حركة rise الأصلية، وإلا أعادها المتصفح بعد إزالة in أو won فتختفي البطاقة لحظة */
+.game-card.came{animation:none;}
 .game-card.wait{opacity:0; transform:translateY(46px) scale(.94);}
 .game-card.in{animation:cardIn .62s var(--af-spring, cubic-bezier(.3,1.5,.5,1)) both; animation-delay:var(--dl,0ms);}
 @keyframes cardIn{from{opacity:0; transform:translateY(46px) scale(.94);}}
