@@ -4,7 +4,7 @@ import asyncio, inspect, sys
 from playwright.async_api import async_playwright
 import bot
 from common import BASE, SEEN, serve
-LOCAL = 'tarabee telephone snakes sahm mines qafla maarek haraj hex crime barbarossa beijing sak hibr'.split()
+LOCAL = 'tarabee telephone snakes sahm mines qafla maarek haraj hex crime barbarossa beijing sak hibr zarf aalam kashta'.split()
 SIG = "(()=>{const s=document.querySelector('.screen.active');return [s&&s.id,(s?s.innerText:'').replace(/\\s+/g,' ').slice(0,1500)]})()"
 async def hook(q, g, steps):
     """بعد خطوات اللعب: تحديث، ثم مقارنة الشاشة"""

@@ -23,6 +23,8 @@ def static():
     # قواعد أثَر الثابتة
     home = (ROOT / 'index.html').read_text()
     if re.findall(r'class="game-card" href="([a-z]+)/"', home[:home.index('id="host-h"')])[-1:] != ['diwan']: bad.append('ديوان ليس آخر البنوك في الرئيسية')
+    for g in ('zarf', 'aalam', 'kashta'):  # بلا ملامح وجه (docs/DESIGN.md)
+        if 'plain: true' not in (ROOT / g / 'explain.js').read_text() or 'face: 0' not in (ROOT / g / 'finale.js').read_text(): bad.append(f'{g}: ملامح وجه في الشرح أو التتويج')
     for g in GAMES:
         s = (ROOT / g / 'index.html').read_text()
         if 'og:image"' not in s or not (ROOT / g / 'img' / 'share.jpg').exists(): bad.append(f'{g}: بلا صورة مشاركة (python3 tools/share-images.py {g})')

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="barid">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>الظرف السري | أثَر للألعاب</title>
+<meta name="description" content="مسابقة فرق في مكتب بريد قديم: اختاروا ظرفًا مختومًا، واسمعوا شور «المشاور ناور»، ثم قرروا: ناخذه أو نعطيه الخصم؟ من أثَر للألعاب.">
+<!-- معاينة الرابط في واتساب وتويتر: الصورة من tools/share-images.py -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="أثَر للألعاب">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:url" content="https://athar-games.com/zarf/">
+<meta property="og:title" content="الظرف السري | أثَر للألعاب">
+<meta property="og:description" content="ظروف مختومة بالشمع، والمشاور ناور يعطيكم شوره… وأحيانًا يناور! ناخذه؟ أو نعطيه الخصم؟">
+<meta property="og:image" content="https://athar-games.com/zarf/img/share.jpg?v=3">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://athar-games.com/zarf/img/share.jpg?v=3">
+<meta name="theme-color" content="#DCE5D6">
+<!-- تطبيق الثيم قبل الرسم لتفادي الوميض (barid ثيم خاص باللعبة وهو الافتراضي) -->
+<script>
+(function(){
+  var t=null;
+  try{ t=localStorage.getItem('athar-zarf-theme'); }catch(e){}
+  if(['barid','light','navy','blue'].indexOf(t)<0){ t='barid'; }
+  document.documentElement.setAttribute('data-theme',t);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/athar.css">
+<link rel="stylesheet" href="../assets/athar-quiz.css">
+<link rel="stylesheet" href="../assets/athar-feel.css">
+<link rel="stylesheet" href="../assets/athar-explain.css">
+<link rel="stylesheet" href="../assets/athar-finale.css">
+<link rel="stylesheet" href="style.css">
+<script src="../assets/athar-analytics.js" defer></script>
+</head>
+<body>
+
+<!-- جدار المكتب الحكومي القديم: لونان وبينهما خط -->
+<div class="wall" aria-hidden="true"><i class="wall-pat"></i><i class="wall-low"></i></div>
+
+<!-- ============ الشريط العلوي ============ -->
+<header class="topbar">
+  <a class="brand" href="../" aria-label="الرجوع إلى أثَر للألعاب">
+    <img class="logo logo-main" src="../assets/athar-mark.png" alt="" width="52" height="60">
+    <img class="logo logo-rev" src="../assets/athar-mark-reversed.png" alt="" width="52" height="60">
+    <span class="brand-text">
+      <strong>الظرف السري</strong>
+      <small>عند المشاور ناور</small>
+    </span>
+  </a>
+  <div class="top-tools">
+    <button class="icon-btn undo-top" id="undoBtn" aria-label="تراجع عن آخر حركة" data-snd="back" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+      <span>تراجع</span>
+    </button>
+    <button class="icon-btn snd" id="soundBtn" aria-pressed="true" aria-label="المؤثرات الصوتية">
+      <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </button>
+    <div class="theme-switch" role="group" aria-label="ألوان الواجهة">
+      <button class="theme-dot" data-set-theme="barid" aria-label="ثيم مكتب البريد" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="light" aria-label="الثيم الفاتح" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="navy" aria-label="الثيم الكحلي" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="blue" aria-label="ثيم أزرق أثَر" aria-pressed="false"></button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ ١) البداية والإعدادات ============ -->
+  <section class="screen active" id="screen-setup">
+    <div class="setup">
+      <div class="setup-hero">
+        <div class="hero" id="hero" aria-hidden="true"></div>
+        <h1>الظرف السري</h1>
+        <p class="lead">اختاروا ظرفًا، واسمعوا شور ناور… بعدها قرروا: ناخذه، أو نعطيه الخصم؟</p>
+      </div>
+
+      <!-- متابعة مسابقة محفوظة -->
+      <div class="card resume" id="resumeCard" hidden>
+        <div>
+          <h2>عندكم بريد ما خلص</h2>
+          <p class="muted" id="resumeText"></p>
+        </div>
+        <div class="resume-actions">
+          <button class="btn btn-primary" id="resumeBtn">نكمّل من مكاننا</button>
+          <button class="btn" id="discardBtn">شيلها</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>مين بيلعب؟</h2><span class="muted">من فريقين إلى ٦</span></div>
+        <div class="chips c5" id="counts" role="group" aria-label="عدد الفرق"></div>
+        <div class="team-inputs" id="teamInputs"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>كم ظرف على الرف؟</h2></div>
+        <div class="chips c3" id="sizeChips" role="group" aria-label="عدد الظروف"></div>
+        <p class="muted note" id="sizeNote"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>مين المشاور؟</h2></div>
+        <div class="chips c2" id="advChips" role="group" aria-label="المشاور"></div>
+        <div id="advBox" hidden>
+          <label class="field"><span>اسم المشاور</span><input id="advName" maxlength="16" placeholder="أبو فهد"></label>
+          <p class="muted note">يجلس عند الشاشة، ويضغط مطوّلًا على «وش داخله؟» والفرق لافّين وجيههم، ثم يعطيهم شوره بلسانه. الأحلى يصدق مرتين ويناور مرة.</p>
+        </div>
+      </div>
+
+      <div class="card" data-fold="بدون أسئلة هي الأصلية">
+        <div class="card-head"><h2>سؤال قبل الدور؟</h2></div>
+        <div id="quizBox"></div>
+        <p class="muted note">الجواب الصح: تختارون ومعكم شور المشاور. الغلط: تختارون بدون شوره.</p>
+      </div>
+
+      <details class="card rules">
+        <summary>كيف نلعب؟ (باختصار)</summary>
+        <ul>
+          <li>كل فريق في دوره يختار ظرفًا مختومًا، والمشاور يشوف اللي داخله ويعطيكم شوره.</li>
+          <li>تقررون: <b class="t-gain">ناخذه</b> لنا، أو <b class="t-give">نعطيه الخصم</b>. وبعدها ينكسر الختم.</li>
+          <li>الظروف: <b class="t-gain">زيادة</b> أو <b class="t-loss">خصم</b> من ٥٠ إلى ٣٠٠، والزيادات أكثر شوي.</li>
+          <li><b class="t-spec">دبل</b>: ظرف الدور الجاي مضروب في ٢، بخيره وشره. <b class="t-spec">تبديل</b>: من يوصله الظرف يبدّل نقاطه مع فريق يختاره، أو يبقى عليها. <b class="t-spec">فاضي</b>: ولا شي!</li>
+          <li data-auto>المشاور ناور يصدق أكثر مما يناور… وله حركات تفضحه أحيانًا. راقبوه: دلالتها تتغير كل مباراة.</li>
+          <li>كل الفرق تلعب نفس عدد الأدوار، والأكثر نقاطًا يفوز.</li>
+        </ul>
+      </details>
+
+      <button class="btn btn-primary btn-big" id="startBtn">يلا نفتح البريد!</button>
+      <a class="home-link" href="../">← كل ألعاب أثَر</a>
+    </div>
+  </section>
+
+  <!-- ============ ٢) اللعب ============ -->
+  <section class="screen" id="screen-game">
+    <div class="game">
+      <div class="bar">
+        <span class="pill" id="roundPill"></span>
+        <div class="turn-banner" id="turnBanner" aria-live="polite"></div>
+        <button class="btn btn-ghost btn-sm" id="endBtn">إنهاء</button>
+      </div>
+      <div class="teams" id="teams"></div>
+      <div class="stage" id="stage">
+        <div class="rack" id="rack" role="group" aria-label="رف الظروف"></div>
+        <div class="desk" id="desk">
+          <div class="desk-art" id="deskArt"></div>
+          <div class="desk-env" id="deskEnv" aria-hidden="true"></div>
+          <p class="tally" id="tally"></p>
+        </div>
+        <div class="say" id="say" aria-live="polite"></div>
+        <div class="big-wrap" id="bigWrap"></div>
+        <div class="act" id="act"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ٣) الفوز ============ -->
+  <section class="screen" id="screen-victory">
+    <div class="victory">
+      <div class="win-env" id="winEnv" aria-hidden="true"></div>
+      <p class="kicker" id="victoryKicker"></p>
+      <h1 id="winnerName"></h1>
+      <p class="lead" id="winnerText"></p>
+      <ol class="final" id="finalBoard"></ol>
+      <div class="secret" id="secret"></div>
+      <div class="victory-actions">
+        <button class="btn btn-primary btn-big" id="againBtn">نعيدها بنفس الفرق؟</button>
+        <button class="btn" id="resetBtn">نغيّر الفرق</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ تعديل الفريق ============ -->
+<div class="modal" id="editModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <h3 id="editTitle">تعديل الفريق</h3>
+    <label class="field"><span>اسم الفريق</span><input id="editName" maxlength="24"></label>
+    <div class="field"><span>النقاط</span>
+      <div class="score-edit"><button class="btn" data-d="-50" aria-label="خصم ٥٠">−٥٠</button><input id="editScore" type="number" dir="ltr" inputmode="numeric" step="50" aria-label="النقاط"><button class="btn" data-d="50" aria-label="زيادة ٥٠">+٥٠</button></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="editSave">حفظ</button>
+      <button class="btn" id="editCancel">لا، هوّنت</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ تأكيد ============ -->
+<div class="modal" id="confirm" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h3 id="confirmTitle"></h3>
+    <p id="confirmText"></p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="confirmYes"></button>
+      <button class="btn" id="confirmNo">لا، كمّلوا</button>
+    </div>
+  </div>
+</div>
+
+<div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="../assets/athar-sound.js" defer></script>
+<script src="../assets/athar-feel.js" data-pal="paper" data-pat="img/pattern.svg" defer></script>
+<script src="../bank/meta.js" defer></script>
+<script src="../diwan/data.js" defer></script>
+<script src="../assets/account-config.js" defer></script>
+<script src="../assets/athar-account.js" defer></script>
+<script src="../assets/athar-banks.js" defer></script>
+<script src="../assets/athar-quiz.js" defer></script>
+<script src="rules.js" defer></script>
+<script src="nawer.js" defer></script>
+<script src="app.js" defer></script>
+<script src="../assets/athar-stay.js" defer></script>
+<script src="../assets/athar-finale.js?v=3" defer></script>
+<script src="finale.js?v=4" defer></script>
+<script src="../assets/athar-explain.js" defer></script>
+<script src="explain.js" defer></script>
+</body>
+</html>

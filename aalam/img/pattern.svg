@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="280" viewBox="0 0 280 280">
+  <!-- نقش مائي: سارية وعلم، بكرة حبل، كرة السارية، وردة رياح، قاعدة رخام، علم صغير -->
+  <g fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(24 18)"><circle cx="8" cy="6" r="5"/><path d="M8 11v74M0 85h16M8 16q12-8 24 0t24 0v30q-12 8-24 0t-24 0"/></g>
+    <g transform="translate(168 26)"><circle cx="26" cy="26" r="20"/><circle cx="26" cy="26" r="7"/><path d="M6 26v44M46 26v30q0 14-12 14"/></g>
+    <g transform="translate(40 150)"><path d="M34 0l8 26 26 8-26 8-8 26-8-26-26-8 26-8z"/><circle cx="34" cy="34" r="5"/></g>
+    <g transform="translate(160 138) rotate(6 40 40)"><path d="M10 62h64M16 62V50h52v12M24 50V40h36v10M42 40V4M42 6h24l-7 8 7 8H42"/></g>
+    <g transform="translate(120 104)"><path d="M0 0q8-6 16 0t16 0M4 10q8-6 16 0t16 0"/></g>
+    <g transform="translate(110 236)"><path d="M0 0q8-6 16 0t16 0 16 0"/></g>
+    <g transform="translate(232 218)"><circle cx="10" cy="10" r="8"/><path d="M10 18v28"/></g>
+  </g>
+</svg>
