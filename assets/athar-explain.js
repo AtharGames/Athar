@@ -5,7 +5,8 @@
    - «اضغط للتخطي» ظاهرة من أول لحظة، ولمسة في أي مكان تتخطاه
    - من أوقف الحركة في جهازه يرى الخلاصة ثابتة
    مشاهد كل لعبة في ملفها explain.js:
-     AtharExplain.scene({ id, title, sum: [[أيقونة، نص] × ٣], who: ['النماء','الإخاء'], async run(s) { … } })
+     AtharExplain.scene({ id, title, sum: [[أيقونة، نص] × ٣], who: ['النماء','الإخاء'], plain: true, async run(s) { … } })
+   plain: true يعرض اللاعبين بلا ملامح وجه
    مساحة الرسم ثابتة ٣٦٠×٣٠٠ وتتمدد مع الشاشة.
    ========================================================= */
 window.AtharExplain = (() => {
@@ -19,7 +20,11 @@ window.AtharExplain = (() => {
   let S = null, ui = null, dead = true, tms = [], lastFocus = null;
 
   // وجه بسيط بلون الفريق: ٠ مبسوط، ١ يفكر، ٢ متحمس، ٣ زعلان، ٤ مصدوم
+  // plain: true في المشهد يعطي رأسًا وكتفين بلا ملامح، والمزاج حركة خفيفة بدل التعبير
+  const bust = (c) => `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#1A1330" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M10 95Q10 63 50 63T90 95Z" fill="${c}"/><circle cx="50" cy="36" r="27" fill="${c}"/><path d="M32 29q4-10 14-13M22 86q2-9 11-12" stroke="#fff" opacity=".55"/></g></svg>`;
+  const MOVE = { 1: ['rotate(-9deg)', 'rotate(-9deg)'], 2: ['translateY(-9px)', 'none', 'translateY(-6px)'], 3: ['translateY(5px) rotate(5deg)', 'translateY(5px) rotate(5deg)'], 4: ['translateX(-4px)', 'translateX(4px)', 'translateX(-3px)'] };
   function face(c, m = 0) {
+    if (S && S.plain) return bust(c);
     const eye = (x) => (m === 2 ? `<path d="M${x - 7} 44q7-9 14 0"/>` : `<ellipse cx="${x}" cy="42" rx="${m === 4 ? 7 : 5.5}" ry="${m === 4 ? 9 : 7}" fill="#fff"/><circle cx="${x + (m === 1 ? 2.5 : 0)}" cy="${m === 1 ? 39 : 43}" r="3" fill="#1A1330" stroke="none"/>`);
     const mouth = ['<path d="M36 58q14 13 28 0"/>', '<path d="M43 60h14"/>', '<path d="M34 56h32q-2 18-16 18t-16-18z" fill="#fff"/>', '<path d="M37 65q13-12 26 0"/>', '<ellipse cx="50" cy="64" rx="6" ry="8" fill="#1A1330"/>'][m];
     const brow = ['', '<path d="M32 30l12-3M57 25l12 4"/>', '', '<path d="M32 30l11 4M68 30l-11 4"/>', '<path d="M31 27q7-6 13-2M56 25q7-4 13 2"/>'][m];
@@ -78,7 +83,7 @@ window.AtharExplain = (() => {
       move(x, tr, ms = 600, ease = OUT) { const e = el(x); if (!e) return; const from = e.style.transform || 'none'; e.style.transform = tr; e.animate([{ transform: from }, { transform: tr }], { duration: ms, easing: ease }); return wait(ms); },
       pop(x, d = 0) { const e = el(x); if (!e) return; e.style.visibility = 'visible'; e.animate([{ transform: 'scale(.3)', opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 560, delay: d, easing: FEEL() ? FEEL().spring : OUT, fill: 'backwards' }); },
       count(x, a, b, ms = 700) { const e = el(x), t0 = performance.now(); if (!e) return; const f = (t) => { if (!e.isConnected) return; const p = Math.min(1, (t - t0) / ms), v = 1 - Math.pow(2, -10 * p); e.textContent = ar(Math.round(a + (b - a) * (p >= 1 ? 1 : v)).toLocaleString('en-US')).replace(/,/g, '٬'); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); },
-      mood(i, m) { const w = who(i); if (w) w.querySelector('.xp-face').innerHTML = face(COL[i], m); },
+      mood(i, m) { const w = who(i); if (w) { const f = w.querySelector('.xp-face'); f.innerHTML = face(COL[i], m); if (S.plain && MOVE[m]) f.animate([{ transform: 'none' }, ...MOVE[m].map((t) => ({ transform: t })), { transform: 'none' }], { duration: 760, easing: 'ease-in-out' }); } },
       say(i, t, m = 1) { const w = who(i); if (!w) return; const e = w.querySelector('.xp-say'); e.textContent = t; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); k.mood(i, m); },
       hush(i) { const w = who(i); if (w) w.querySelector('.xp-say').classList.remove('on'); },
       // نتيجة تحت الاسم
