@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="saha">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>أعلام الدول | أثَر للألعاب</title>
+<meta name="description" content="مسابقة فرق في ساحة سواري: اختاروا علمًا يرفرف، وقولوا اسم دولته قبل ١٥ ثانية، وارفعوه على ساريتكم. ٤٥ علمًا خليجيًا وعربيًا وإسلاميًا، من أثَر للألعاب.">
+<!-- معاينة الرابط في واتساب وتويتر: الصورة من tools/share-images.py -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="أثَر للألعاب">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:url" content="https://athar-games.com/aalam/">
+<meta property="og:title" content="أعلام الدول | أثَر للألعاب">
+<meta property="og:description" content="أعلام ترفرف في الساحة، ونقاطها مخفية. قولوا اسم الدولة قبل ١٥ ثانية… وارفعوا علمها على ساريتكم!">
+<meta property="og:image" content="https://athar-games.com/aalam/img/share.jpg?v=2">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://athar-games.com/aalam/img/share.jpg?v=2">
+<meta name="theme-color" content="#CFE8F6">
+<!-- تطبيق الثيم قبل الرسم لتفادي الوميض (saha ثيم خاص باللعبة وهو الافتراضي) -->
+<script>
+(function(){
+  var t=null;
+  try{ t=localStorage.getItem('athar-aalam-theme'); }catch(e){}
+  if(['saha','light','navy','blue'].indexOf(t)<0){ t='saha'; }
+  document.documentElement.setAttribute('data-theme',t);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/athar.css">
+<link rel="stylesheet" href="../assets/athar-quiz.css">
+<link rel="stylesheet" href="../assets/athar-feel.css">
+<link rel="stylesheet" href="../assets/athar-explain.css">
+<link rel="stylesheet" href="../assets/athar-finale.css">
+<link rel="stylesheet" href="style.css">
+<script src="../assets/athar-analytics.js" defer></script>
+</head>
+<body>
+
+<!-- السماء والرخام -->
+<div class="sky" aria-hidden="true"><i class="sky-pat"></i><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i><i class="floor"></i></div>
+
+<!-- ============ الشريط العلوي ============ -->
+<header class="topbar">
+  <a class="brand" href="../" aria-label="الرجوع إلى أثَر للألعاب">
+    <img class="logo logo-main" src="../assets/athar-mark.png" alt="" width="52" height="60">
+    <img class="logo logo-rev" src="../assets/athar-mark-reversed.png" alt="" width="52" height="60">
+    <span class="brand-text">
+      <strong>أعلام الدول</strong>
+      <small>ساحة السواري</small>
+    </span>
+  </a>
+  <div class="top-tools">
+    <button class="icon-btn undo-top" id="undoBtn" aria-label="تراجع عن آخر حركة" data-snd="back" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+      <span>تراجع</span>
+    </button>
+    <button class="icon-btn snd" id="soundBtn" aria-pressed="true" aria-label="المؤثرات الصوتية">
+      <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </button>
+    <div class="theme-switch" role="group" aria-label="ألوان الواجهة">
+      <button class="theme-dot" data-set-theme="saha" aria-label="ثيم الساحة" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="light" aria-label="الثيم الفاتح" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="navy" aria-label="الثيم الكحلي" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="blue" aria-label="ثيم أزرق أثَر" aria-pressed="false"></button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ ١) البداية والإعدادات ============ -->
+  <section class="screen active" id="screen-setup">
+    <div class="setup">
+      <div class="setup-hero">
+        <canvas class="hero" id="hero" width="640" height="500" aria-hidden="true"></canvas>
+        <h1>أعلام الدول</h1>
+        <p class="lead">اختاروا علمًا من الساحة، وقولوا اسم دولته قبل ١٥ ثانية… وارفعوه على ساريتكم.</p>
+      </div>
+
+      <!-- متابعة مسابقة محفوظة -->
+      <div class="card resume" id="resumeCard" hidden>
+        <div>
+          <h2>عندكم ساحة ما خلصت</h2>
+          <p class="muted" id="resumeText"></p>
+        </div>
+        <div class="resume-actions">
+          <button class="btn btn-primary" id="resumeBtn">نكمّل من مكاننا</button>
+          <button class="btn" id="discardBtn">شيلها</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>مين بيلعب؟</h2><span class="muted">من فريقين إلى ٦</span></div>
+        <div class="chips c5" id="counts" role="group" aria-label="عدد الفرق"></div>
+        <div class="team-inputs" id="teamInputs"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>أي أعلام؟</h2><span class="muted" id="poolNote"></span></div>
+        <div class="chips c3" id="groupChips" role="group" aria-label="أقسام الأعلام"></div>
+        <button type="button" class="chip wide" id="twinChip" aria-pressed="false">متشابهة للمحترفين<small>كل علم معه شبيهه في الساحة، ونقاطه أعلى</small></button>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>كم علم في الساحة؟</h2></div>
+        <div class="chips c3" id="sizeChips" role="group" aria-label="عدد الأعلام"></div>
+        <p class="muted note" id="sizeNote"></p>
+      </div>
+
+      <div class="card" data-fold="بدون أسئلة هي الأصلية">
+        <div class="card-head"><h2>سؤال قبل الدور؟</h2></div>
+        <div id="quizBox"></div>
+        <p class="muted note">الجواب الصح: لكم ١٥ ثانية على العلم. الغلط: ٨ ثوانٍ بس.</p>
+      </div>
+
+      <details class="card rules">
+        <summary>كيف نلعب؟ (باختصار)</summary>
+        <ul>
+          <li>كل فريق في دوره يختار علمًا، ويقول اسم الدولة خلال ١٥ ثانية.</li>
+          <li><b>عرفتوه؟</b> ينزل من ساريته ويرتفع على ساريتكم، وتنكشف نقاطه: من ٢٠ إلى ١٥٠، والأصعب غالبًا أغلى.</li>
+          <li><b>ما عرفتوه؟</b> يبقى مكانه بدون ما ينكشف اسمه، وما تختارونه في دوركم الجاي.</li>
+          <li>إذا أخطأت فيه كل الفرق ينزل وينطوي، ونعرف اسمه.</li>
+          <li>من الجولة الثانية يبدأ الأقل نقاطًا، حتى ما تصير الأفضلية لأول فريق.</li>
+          <li>المقدّم يحكم. وإذا نسي الاسم يضغط مطوّلًا على «وش اسمها؟» ويطلع له بخط صغير.</li>
+        </ul>
+      </details>
+
+      <button class="btn btn-primary btn-big" id="startBtn">يلا نرفع الأعلام!</button>
+      <a class="home-link" href="../">← كل ألعاب أثَر</a>
+    </div>
+  </section>
+
+  <!-- ============ ٢) اللعب ============ -->
+  <section class="screen" id="screen-game">
+    <div class="game">
+      <div class="bar">
+        <span class="pill" id="roundPill"></span>
+        <div class="turn-banner" id="turnBanner" aria-live="polite"></div>
+        <button class="btn btn-ghost btn-sm" id="endBtn">إنهاء</button>
+      </div>
+      <div class="field" id="field" data-ph="pick">
+        <div class="plaza" id="plaza" role="group" aria-label="سواري الساحة"></div>
+        <div class="panel" id="panel"></div>
+        <div class="teams" id="teams"></div>
+        <canvas class="cv" id="cv" aria-hidden="true"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ٣) الفوز ============ -->
+  <section class="screen" id="screen-victory">
+    <div class="victory">
+      <canvas class="win-cv" id="winCv" width="960" height="330" aria-hidden="true"></canvas>
+      <p class="kicker" id="victoryKicker"></p>
+      <h1 id="winnerName"></h1>
+      <p class="lead" id="winnerText"></p>
+      <ol class="final" id="finalBoard"></ol>
+      <div class="card left" id="leftCard" hidden><h2>أعلام بقت بدون سارية</h2><div class="left-list" id="leftList"></div></div>
+      <div class="victory-actions">
+        <button class="btn btn-primary btn-big" id="againBtn">نعيدها بنفس الفرق؟</button>
+        <button class="btn" id="resetBtn">نغيّر الفرق</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ تعديل الفريق ============ -->
+<div class="modal" id="editModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <h3 id="editTitle">تعديل الفريق</h3>
+    <label class="field"><span>اسم الفريق</span><input id="editName" maxlength="24"></label>
+    <div class="field"><span>النقاط</span>
+      <div class="score-edit"><button class="btn" data-d="-10" aria-label="خصم ١٠">−١٠</button><input id="editScore" type="number" dir="ltr" inputmode="numeric" step="10" aria-label="النقاط"><button class="btn" data-d="10" aria-label="زيادة ١٠">+١٠</button></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="editSave">حفظ</button>
+      <button class="btn" id="editCancel">لا، هوّنت</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ تأكيد ============ -->
+<div class="modal" id="confirm" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h3 id="confirmTitle"></h3>
+    <p id="confirmText"></p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="confirmYes"></button>
+      <button class="btn" id="confirmNo">لا، كمّلوا</button>
+    </div>
+  </div>
+</div>
+
+<div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="../assets/athar-sound.js" defer></script>
+<script src="../assets/athar-feel.js" data-pal="flag" data-pat="img/pattern.svg" defer></script>
+<script src="../bank/meta.js" defer></script>
+<script src="../diwan/data.js" defer></script>
+<script src="../assets/account-config.js" defer></script>
+<script src="../assets/athar-account.js" defer></script>
+<script src="../assets/athar-banks.js" defer></script>
+<script src="../assets/athar-quiz.js" defer></script>
+<script src="flags.js" defer></script>
+<script src="rules.js" defer></script>
+<script src="saha.js" defer></script>
+<script src="app.js" defer></script>
+<script src="../assets/athar-stay.js" defer></script>
+<script src="../assets/athar-finale.js?v=3" defer></script>
+<script src="finale.js" defer></script>
+<script src="../assets/athar-explain.js" defer></script>
+<script src="explain.js" defer></script>
+</body>
+</html>

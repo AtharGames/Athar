@@ -321,6 +321,20 @@ a.game-card:is(:hover,.seen) .art-mines .spark{animation:minesSpark .3s steps(2)
 @keyframes minesSweep{0%,100%{transform:rotate(0);} 50%{transform:rotate(-14deg);}}
 @keyframes minesSpark{50%{transform:scale(.5); opacity:.6;}}
 
+/* كشتة القروم: البر وقت المغرب (kashta/img/card.webp) */
+.art-kashta{position:relative; overflow:hidden; background:#E0A862;}
+.art-kashta img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+a.game-card:is(:hover,.seen) .art-kashta img{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
+/* أعلام الدول: ساحة السواري والعلم الذهبي (aalam/img/card.webp) */
+.art-aalam{position:relative; overflow:hidden; background:#C6E4F5;}
+.art-aalam img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+a.game-card:is(:hover,.seen) .art-aalam img{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
+
+/* الظرف السري: المشاور ناور ورا ظرفه (zarf/img/card.svg) */
+.art-zarf{position:relative; overflow:hidden; background:#EFE8D6;}
+.art-zarf img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+a.game-card:is(:hover,.seen) .art-zarf img{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
+
 /* من أعمالنا: شريط أفقي بهوية المشروع نفسه (أخضر الأنِيس الداكن وذهبه) داخل إطار أثَر */
 .works{margin-top:clamp(1.75rem,6vw,3.25rem);}
 .works h2{font-size:1.4rem; margin-bottom:.75rem;}
