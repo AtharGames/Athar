@@ -2,7 +2,7 @@
    python3 khabsa/tests/teams.py [lobby] [لعبة …]   (بلا أسماء: الكل)"""
 import sys
 from lib import *
-ALL='lobby golf salt duo tile pass climb carve trap sneak sort train race bounce lift slide pin tidy build wagha habsha thalj'.split()
+ALL='lobby golf salt duo tile pass climb carve trap sneak sort train race bounce lift slide pin half stack tidy build wagha habsha thalj'.split()
 def team(s): T=s['act'].split('|'); return [x.split(',') for x in T],{i:t for t,l in enumerate(T) for i in l.split(',')}
 def rows(v): return [x for x in (v if isinstance(v,list) else (v or {}).values()) if x] # القاعدة ترجع المفاتيح المتتابعة قائمة
 def check(g,k,s):
