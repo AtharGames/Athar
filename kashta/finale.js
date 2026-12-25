@@ -1,16 +1,16 @@
-/* كشتة القروم | التتويج: البر وقت المغرب ثم الليل. الأبطال دلال بوجوه فوق منصة مفروشة بالسدو.
+/* كشتة القروم | التتويج: البر وقت المغرب ثم الليل. الأبطال دلال بألوان الفرق فوق منصة مفروشة بالسدو.
    مع كل رقم من العدّ تشبّ النار أكثر، وشاص أبو صالح يمر على المخيمات الصغيرة في الأفق.
    ولما يُعلن الفائز يوقف الشاص عنده، وينزل أبو صالح يكشت معهم، وحوله حلال الفريق وأغراضه التي اشتراها */
 (() => {
   'use strict';
   const Z = '../../../kashta/sounds/', GOLD = '#F6B93E', K = window.KashtaArt, C = window.KashtaCamp, D = window.KashtaData, FIRE = '#FF8A2A';
   const PARK = 1.15, DOWN = 2.7, SIT = 4.7; // ثوانٍ من ظهور الفائز: يوقف الشاص، ينزل، يجلس
-  const man = (m, p) => K.img(`saleh-${m}-${p}`, 'man', K.man('saleh', { mood: m, pose: p }), 300);
+  const man = (p) => K.img(`saleh-${p}`, 'man', K.man('saleh', { pose: p }), 300);
   AtharFinale.scene('kashta', {
     ink: '#2E1611', dark: '#1B1030', go: 'شبّت النار!', ask: 'مع مين يكشت أبو صالح الليلة؟', title: { c: '#FFF4E0', b: GOLD, s: '#3A1429' }, wipe: 'curtain', wc: (n) => (n === 3 ? '#8E3B22' : '#6B4A6E'), wd: '#1B1030', prize: 'cup', ways: ['drop', 'arc', 'pop'], use: `thud cloth cup ${Z}horn ${Z}truck ${Z}step ${Z}fire ${Z}drop ${Z}sheep ${Z}camel`, snd: { land: 'thud', tick: 'cup', wipe: 'cloth' }, cap: { shape: 'cloth', name: () => '#3A1F17', bg: (c) => (c[0] === '#' ? AtharFinale.tone(c, 0.5) : c), tilt: -0.02 }, hit: { shape: 'puff', c: ['#F3D6A4', '#E0A862', '#FFF1D2'], life: 1 }, rain: { shape: 'paper', size: 7 }, headY: 4, goY: 0.62, up: 104,
     init(k) {
       const W = k.P.W[0], l = (W.items || []).filter((i) => D.BY[i]); this.z = W.z || null; this.gear = l.filter((i) => D.BY[i].k === 'g'); this.stock = l.filter((i) => D.BY[i].k === 's').sort((a, b) => K.SIZE[b] - K.SIZE[a]);
-      l.forEach((i) => K.itemImg(i, this.z)); this.truck = K.img('truck0', 'truck', K.truck({ wheels: false }), 620); this.wheel = K.img('wheel', 'wheel', K.wheel(), 140); this.sit = K.img('saleh-sit', 'sit', K.sitting('saleh'), 340); this.walk = man('happy', 'stand'); this.hi = man('wow', 'wave');
+      l.forEach((i) => K.itemImg(i, this.z)); this.truck = K.img('truck0', 'truck', K.truck({ wheels: false }), 620); this.wheel = K.img('wheel', 'wheel', K.wheel(), 140); this.sit = K.img('saleh-sit', 'sit', K.sitting('saleh'), 340); this.walk = man('stand'); this.hi = man('wave');
       // الأغراض الكبيرة ورا، والصغيرة قدّام
       const big = ['byt', 'khaima', 'quick', 'rwaq', 'jalsa', 'lamps', 'shabak']; this.gear.sort((a, b) => big.includes(b) - big.includes(a));
     },
@@ -55,7 +55,7 @@
       k.rr(s.x - w / 2 - 3, y, w + 6, 16, 5, '#B3261E', k.ink, 4); k.line([[s.x - w / 2 + 6, y + 8], [s.x + w / 2 - 6, y + 8]], GOLD, 3, [7, 6]); if (h > 66) k.tag(s, y + (h > 96 ? 18 : 15), w - 8, { c: '#FFF4E0', s: '#2E1611', lw: 4 });
     },
     who(k, o) { // دلة بلون الفريق
-      k.toon({ ...o, w: 62, h: 62, c: o.p.color, fy: 0.36, fr: 0.27, body: (w, h, c) => { const D2 = k.tone(c, -0.28), L2 = k.tone(c, 0.35); k.d('M22 -40Q44 -42 43 -24Q42 -10 27 -10', null, k.ink, 11); k.d('M22 -40Q44 -42 43 -24Q42 -10 27 -10', null, D2, 5); k.d('M-14 -46Q-32 -56 -48 -48Q-51 -42 -43 -41Q-30 -42 -22 -30Z', D2, k.ink, 3.6); k.d('M-14 -50H14L12 -42Q31 -34 29 -17Q26 0 0 0Q-26 0 -29 -17Q-31 -34 -12 -42Z', c, k.ink, 3.8); k.d('M-22 -26Q-25 -14 -18 -6', null, L2, 3.4); k.d('M-16 -50Q-15 -65 0 -68Q15 -65 16 -50Z', D2, k.ink, 3.6); k.d('M-15 -50H15', null, GOLD, 3.4); k.line([[0, -68], [0, -75]], k.ink, 4); k.circ(0, -78, 4.4, GOLD, k.ink, 2.4); } });
+      k.toon({ ...o, w: 62, h: 62, c: o.p.color, face: 0, body: (w, h, c) => { const D2 = k.tone(c, -0.28), L2 = k.tone(c, 0.35); k.d('M22 -40Q44 -42 43 -24Q42 -10 27 -10', null, k.ink, 11); k.d('M22 -40Q44 -42 43 -24Q42 -10 27 -10', null, D2, 5); k.d('M-14 -46Q-32 -56 -48 -48Q-51 -42 -43 -41Q-30 -42 -22 -30Z', D2, k.ink, 3.6); k.d('M-14 -50H14L12 -42Q31 -34 29 -17Q26 0 0 0Q-26 0 -29 -17Q-31 -34 -12 -42Z', c, k.ink, 3.8); k.d('M-22 -26Q-25 -14 -18 -6', null, L2, 3.4); k.d('M-16 -50Q-15 -65 0 -68Q15 -65 16 -50Z', D2, k.ink, 3.6); k.d('M-15 -50H15', null, GOLD, 3.4); k.star(0, -25, 11, '#FFF1D2', k.ink, 2.8); k.line([[0, -68], [0, -75]], k.ink, 4); k.circ(0, -78, 4.4, GOLD, k.ink, 2.4); } });
     },
     over(k) { // العدّ: نار تشبّ مع كل رقم
       const e = k.u - k.C.sus - 0.1; if (e < 0 || k.z > 0.5) return; const S = k.back(e / 0.4) * (1 - k.inn(k.inv(0.12, 0.42, k.z))); if (S <= 0.02) return;

@@ -4,7 +4,7 @@
   const V = window.Saha, ic = (d) => `<svg viewBox="0 0 24 24">${d}</svg>`, C = { pole: '#DCE4EA', hi: '#FFFFFF', lo: '#7F909E', ball: '#E3A92B' }, ROW = ['sa', 'ma', 'pk', 'ae', 'kz', 'tr', 'jo', 'ml'];
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   AtharExplain.scene({
-    id: 'aalam', title: 'أعلام الدول',
+    id: 'aalam', plain: true, title: 'أعلام الدول',
     sum: [[ic('<path d="M5 3v18M5 4h13l-3 4 3 4H5"/>'), 'اختاروا علمًا'], [ic('<path d="M4 5h16v11h-9l-5 4v-4H4z"/>'), 'قولوا اسم الدولة'], [ic('<path d="M12 20V6M6 11l6-6 6 6M5 21h14"/>'), 'ارفعوه على ساريتكم']],
     async run(s) {
       await Promise.race([V.load(ROW), s.w(900)]);

@@ -153,7 +153,7 @@ button.hole:hover:not(:disabled) .env,button.hole:focus-visible .env{transform:t
 .env .e-b{fill:var(--kraft); stroke:var(--ink); stroke-width:6;} .env .e-f{fill:var(--kraft-2); stroke:var(--ink); stroke-width:5; stroke-linejoin:round;} .env .e-l{fill:none; stroke:var(--ink); stroke-width:4; opacity:.4;}
 .env.v1{--kraft:#F2E4C6; --kraft-2:#E2CFA6;} .env.v2{--kraft:#B9C9C6; --kraft-2:#9DB2AF;} .env.v3{--kraft:#FBF6EA; --kraft-2:#EADFC8;} .env.gold{--kraft:#EFC75E; --kraft-2:#D9A441; --kraft-in:#A8741A;}
 .e-air{stroke-width:9; fill:none; stroke:#B3261E; stroke-dasharray:16 16;} .e-air.b{stroke:#24557F; stroke-dashoffset:16;}
-.wax{fill:var(--wax); stroke:var(--wax-2); stroke-width:4; stroke-linejoin:round;} .wax-in{fill:none; stroke:var(--wax-2); stroke-width:3;} .wax-hi{fill:none; stroke:var(--wax-3); stroke-width:4; stroke-linecap:round;} .wax-m{fill:var(--wax-2);} .wax-s{fill:none; stroke:var(--wax-2); stroke-width:5; stroke-linecap:round;}
+.wax{fill:var(--wax); stroke:var(--wax-2); stroke-width:4; stroke-linejoin:round;} .wax-in{fill:none; stroke:var(--wax-2); stroke-width:3;} .wax-hi{fill:none; stroke:var(--wax-3); stroke-width:4; stroke-linecap:round;} .wax-s{fill:none; stroke:var(--wax-2); stroke-width:3.4; stroke-linejoin:round;}
 
 /* ---------- المشاور وطاولته ---------- */
 .desk{position:relative; min-width:0; align-self:end;}
@@ -168,29 +168,26 @@ button.hole:hover:not(:disabled) .env,button.hole:focus-visible .env{transform:t
 .desk-env.peek{animation:peek 1.35s cubic-bezier(.4,0,.2,1) both;}
 @keyframes peek{0%{transform:none;} 28%,72%{transform:translateY(-112%) rotate(-5deg) scale(1.08);} 100%{transform:none;}}
 
-.nw-g{display:none;} .nw .nw-stache,.nw .nw-mouth,.nw .nw-brow,.nw .nw-pup,.nw .nw-head,.nw .nw-body,.nw .nw-drape,.nw .nw-lid{transform-box:view-box;}
+.nw-g{display:none;} .nw .nw-beard,.nw .nw-head,.nw .nw-body,.nw .nw-drape{transform-box:view-box;}
 .nw .nw-body{transform-origin:210px 330px; animation:breathe 4.2s ease-in-out infinite;} .nw .nw-head{transform-origin:210px 240px; animation:bob 5.6s ease-in-out infinite;}
-.nw .nw-pup{animation:look 7.5s steps(1) infinite;} .nw .nw-lid{transform-origin:210px 140px; animation:blink 4.6s infinite;}
 @keyframes breathe{50%{transform:scaleY(1.012);}} @keyframes bob{50%{transform:translateY(2px) rotate(.6deg);}}
-@keyframes look{0%,100%{transform:none;} 18%{transform:translateX(-7px);} 34%{transform:translateX(6px);} 52%{transform:none;} 68%{transform:translate(5px,3px);} 82%{transform:translateX(-6px);}}
-@keyframes blink{0%,93%,100%{transform:none;} 95.5%{transform:scaleY(1.9) translateY(3px);}}
 /* يشوف اللي داخل الظرف */
-.is-peek .nw-pup{animation:none; transform:translate(-2px,5px);} .is-peek .nw-brow{transform:translateY(-6px);} .is-peek .nw-head{animation:none; transform:translateY(5px) rotate(-3deg);}
-/* يتكلم */
-.is-talk .nw-stache{animation:talk .26s ease-in-out 7 alternate;} .is-talk .nw-mouth{animation:talk .26s ease-in-out 7 alternate-reverse;}
-@keyframes talk{to{transform:translateY(-4px);}}
+.is-peek .nw-head{animation:none; transform:translateY(7px) rotate(-5deg);}
+/* يتكلم: لحيته تتحرك */
+.is-talk .nw-beard{animation:talk .26s ease-in-out 8 alternate;}
+@keyframes talk{to{transform:translateY(5px);}}
 /* حركاته الثلاث: تطلع وتروح كل كم ثانية، ومن انتبه لها كسب */
-.t-shemagh .g-shemagh,.t-nose .g-nose,.t-coffee .g-coffee{display:block; animation:arm 5.2s cubic-bezier(.3,1.2,.5,1) .5s infinite both;}
-:is(.t-shemagh,.t-nose,.t-coffee) .nw-rest{animation:armoff 5.2s .5s infinite both;} .t-coffee .nw-cup{animation:armoff 5.2s .5s infinite both;}
-.t-shemagh .g-shemagh .nw-hand{animation:tug 5.2s .5s infinite both;} .t-shemagh .nw-drape,.t-shemagh .nw-top{animation:tugd 5.2s .5s infinite both;} .t-nose .g-nose .nw-hand{animation:rub 5.2s .5s infinite both;} .t-coffee .nw-head{animation:sip 5.2s .5s infinite both;}
+.t-shemagh .g-shemagh,.t-beard .g-beard,.t-coffee .g-coffee{display:block; animation:arm 5.2s cubic-bezier(.3,1.2,.5,1) .5s infinite both;}
+:is(.t-shemagh,.t-beard,.t-coffee) .nw-rest{animation:armoff 5.2s .5s infinite both;} .t-coffee .nw-cup{animation:armoff 5.2s .5s infinite both;}
+.t-shemagh .g-shemagh .nw-hand{animation:tug 5.2s .5s infinite both;} .t-shemagh .nw-drape,.t-shemagh .nw-top{animation:tugd 5.2s .5s infinite both;} .t-beard .g-beard .nw-hand{animation:rub 5.2s .5s infinite both;} .t-coffee .nw-head{animation:sip 5.2s .5s infinite both;}
 @keyframes arm{0%,58%,100%{transform:translate(26px,120px); visibility:hidden;} 1%{visibility:visible;} 10%,46%{transform:none; visibility:visible;} 57%{transform:translate(26px,120px); visibility:visible;}}
 @keyframes armoff{0%,2%,58%,100%{visibility:visible;} 3%,57%{visibility:hidden;}}
 @keyframes tug{0%,14%,38%,100%{transform:none;} 20%,32%{transform:translate(4px,7px);} 26%{transform:translateY(-3px);}}
 @keyframes tugd{0%,14%,38%,100%{transform:none;} 20%,32%{transform:translate(3px,3px) rotate(.8deg);} 26%{transform:none;}}
-@keyframes rub{0%,13%,43%,100%{transform:none;} 18%,28%,38%{transform:translate(5px,-3px);} 23%,33%{transform:translate(-3px,3px);}}
+@keyframes rub{0%,12%,46%,100%{transform:none;} 16%,28%,40%{transform:translateY(-15px);} 22%,34%{transform:translateY(9px);}}
 @keyframes sip{0%,12%,44%,100%{transform:none;} 20%,36%{transform:translateY(-3px) rotate(-3.5deg);}}
 /* بعد الكشف */
-.is-sly .nw-brow{animation:sly .5s ease-in-out 4 alternate;} @keyframes sly{to{transform:translateY(-9px);}}
+.is-sly .nw-head{animation:sly .34s ease-in-out 5 alternate;} @keyframes sly{from{transform:rotate(-3.5deg);} to{transform:rotate(3.5deg);}}
 .is-ok .nw-head{animation:nod .42s ease-in-out 4 alternate;} @keyframes nod{to{transform:translateY(9px);}}
 
 /* ---------- فقاعة الكلام ---------- */
@@ -318,5 +315,5 @@ button.hole:hover:not(:disabled) .env,button.hole:focus-visible .env{transform:t
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;}
   /* بلا حركة: يد المشاور تبقى مرفوعة حتى تُرى الإشارة نفسها */
-  .t-shemagh .g-shemagh,.t-nose .g-nose,.t-coffee .g-coffee{animation:none; transform:none;} :is(.t-shemagh,.t-nose,.t-coffee) .nw-rest,.t-coffee .nw-cup{animation:none; visibility:hidden;}
+  .t-shemagh .g-shemagh,.t-beard .g-beard,.t-coffee .g-coffee{animation:none; transform:none;} :is(.t-shemagh,.t-beard,.t-coffee) .nw-rest,.t-coffee .nw-cup{animation:none; visibility:hidden;}
 }

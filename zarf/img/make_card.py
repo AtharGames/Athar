@@ -3,7 +3,7 @@
 import asyncio, pathlib, re
 from playwright.async_api import async_playwright
 R = pathlib.Path(__file__).resolve().parent.parent
-CSS = '.e-b{fill:#DDB982;stroke:#2A1B14;stroke-width:6}.e-f{fill:#CBA36A;stroke:#2A1B14;stroke-width:5;stroke-linejoin:round}.e-l{fill:none;stroke:#2A1B14;stroke-width:4;opacity:.4}.wax{fill:#B3261E;stroke:#7E1612;stroke-width:4}.wax-in{fill:none;stroke:#7E1612;stroke-width:3}.wax-hi{fill:none;stroke:#D85A4F;stroke-width:4;stroke-linecap:round}.wax-m{fill:#7E1612}.wax-s{fill:none;stroke:#7E1612;stroke-width:5;stroke-linecap:round}.v1 .e-b{fill:#F2E4C6}.v1 .e-f{fill:#E2CFA6}.v2 .e-b{fill:#B9C9C6}.v2 .e-f{fill:#9DB2AF}'
+CSS = '.e-b{fill:#DDB982;stroke:#2A1B14;stroke-width:6}.e-f{fill:#CBA36A;stroke:#2A1B14;stroke-width:5;stroke-linejoin:round}.e-l{fill:none;stroke:#2A1B14;stroke-width:4;opacity:.4}.wax{fill:#B3261E;stroke:#7E1612;stroke-width:4}.wax-in{fill:none;stroke:#7E1612;stroke-width:3}.wax-hi{fill:none;stroke:#D85A4F;stroke-width:4;stroke-linecap:round}.wax-s{fill:none;stroke:#7E1612;stroke-width:3.4;stroke-linejoin:round}.v1 .e-b{fill:#F2E4C6}.v1 .e-f{fill:#E2CFA6}.v2 .e-b{fill:#B9C9C6}.v2 .e-f{fill:#9DB2AF}'
 JS = """() => {
   const N = window.Nawer, at = (v, x, y, w, r = 0) => N.env(v).replace('<svg ', `<svg x="0" y="0" width="308" height="198" `).replace(/^/, `<g transform="translate(${x} ${y}) rotate(${r}) scale(${w / 308})">`) + '</g>';
   const hole = (x, y, v) => `<rect x="${x}" y="${y}" width="104" height="82" rx="4" fill="#2B1A10"/>${v < 0 ? '' : at(v, x + 14, y + 14, 76, (x + y) % 5 - 2)}`;

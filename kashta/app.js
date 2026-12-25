@@ -96,7 +96,7 @@
 
   // ---------- طلب أبو صالح ----------
   function openReq(first) {
-    const A = R.ask(G.req); stopClock(); $('#reqMan').innerHTML = K.svg('man', K.man('saleh', { mood: 'talk', pose: 'point' })); $('#reqText').textContent = `${first ? 'حيّاكم الله! أبيها ' : ''}${R.askText(G.req)}.`; $('#reqHint').textContent = `وبخاطري شي ثاني… ${A.hint}`;
+    const A = R.ask(G.req); stopClock(); $('#reqMan').innerHTML = K.svg('man', K.man('saleh', { pose: 'point' })); $('#reqText').textContent = `${first ? 'حيّاكم الله! أبيها ' : ''}${R.askText(G.req)}.`; $('#reqHint').textContent = `وبخاطري شي ثاني… ${A.hint}`;
     $('#reqWhy').textContent = `${A.place.n} يناسبها ${R.WHY[A.place.n]}. وكل ما كملت الجلسة والدفا والنور والأكل والشرب زادت نقاطكم.`; $('#reqGo').textContent = first ? 'يلا للسوق!' : 'تمام، نكمّل'; $('#reqModal').hidden = false; $('#reqGo').focus(); if (first) own('step', { vol: 0.8 });
   }
   function closeReq() { $('#reqModal').hidden = true; if (!G || G.over) return; G.seen = true; save(); if (at('screen-game') && G.phase === 'ask' && !(Q && Q.isOpen())) askQuestion(); else runClock(); }
@@ -113,7 +113,7 @@
     $('#roundPill').textContent = `الجولة ${ar(G.round + 1)} من ${ar(R.TURNS)}`; const b = $('#turnBanner'), t = `<b>${nm(G.turn)}</b>`; b.style.setProperty('--tc', team(G.turn).color);
     b.innerHTML = G.phase === 'ask' ? `سؤال قبل الدور على ${t}` : `${t} معكم ${rials(team(G.turn).money)}… وش تشترون؟`;
   }
-  function renderReq() { const A = R.ask(G.req); $('#req').innerHTML = `${K.svg('head', K.headOf('saleh', 'talk'))}<span><b>${R.askText(G.req)}</b><small>«${A.hint}»</small></span>`; $('#req').setAttribute('aria-label', `طلب أبو صالح: ${R.askText(G.req)}`); }
+  function renderReq() { const A = R.ask(G.req); $('#req').innerHTML = `${K.svg('head', K.headOf('saleh'))}<span><b>${R.askText(G.req)}</b><small>«${A.hint}»</small></span>`; $('#req').setAttribute('aria-label', `طلب أبو صالح: ${R.askText(G.req)}`); }
   const cat = (x) => (x.k === 's' ? 'stock' : x.fn[0]);
   function cell(id) {
     const x = D.BY[id], n = G.mkt[id], own1 = team(G.turn).items.includes(id), by = gone[id], sold = n < 1;
@@ -141,7 +141,7 @@
 
   // ---------- الدلّال ----------
   let ci = 0; function call(k) { const e = $('#call'); if (!e) return; const l = CALL[k] || CALL.any; e.textContent = l[ci++ % l.length]; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); }
-  $('#dallal').innerHTML = K.svg('man', K.man('dallal', { mood: 'shout', pose: 'call' }));
+  $('#dallal').innerHTML = K.svg('man', K.man('dallal', { pose: 'call' }));
   setInterval(() => { if (!document.hidden && at('screen-game') && !sel && !busy) { const l = G ? D.STOCK.filter((x) => G.mkt[x.id] > 0) : []; call(l.length && Math.random() < 0.6 ? pick(l).br : 'any'); } }, 8000);
 
   // ---------- سؤال قبل الدور ----------
@@ -170,7 +170,7 @@
     if (t.items.includes(id)) { toast('عندكم واحد منه، خذوا شي ثاني'); return; } if (x.p > t.money) { toast(`يبي لكم ${rials(x.p - t.money)} زيادة`); return; }
     sel = id; const st = x.k === 's', mates = st ? [] : R.mates(id), have = mates.filter((m) => t.items.includes(m)), av = mates.filter((m) => G.mkt[m] > 0 && !have.includes(m)), o = $('#offer');
     const line = have.length ? `يكمّل اللي عندكم: ${have.map((m) => D.BY[m].sn).slice(0, 2).join(' و')}` : av.length ? `يزين مع: ${av.map((m) => D.BY[m].sn).slice(0, 3).join('، ')}` : '';
-    const tx = st ? (x.br === 'zain' ? 'لها درجة زين مخفية. دققوا في الراس والرقبة والبرطم والسنام والوقفة.' : 'اللي عنده شبك وعلف وماء ياخذ زيادة عليه في التقييم.') : x.tip;
+    const tx = st ? (x.br === 'zain' ? 'لها درجة زين مخفية. دققوا في الراس والرقبة والظهر والسنام والأيدي.' : 'اللي عنده شبك وعلف وماء ياخذ زيادة عليه في التقييم.') : x.tip;
     o.innerHTML = `<div class="offer-card" role="dialog" aria-label="${x.n}"><div class="offer-pic">${st ? `<p class="call in">${pick(CALL[x.br])}</p>` : ''}${K.pic(id, G.zain, '', 1)}</div><div class="offer-tx"><h3>${x.n}</h3><div class="tags">${st ? `<span class="fn f-stock">${D.BR[x.br]}</span>` : x.fn.map((f) => `<span class="fn f-${f}">${D.FN[f]}</span>`).join('')}</div>${tx ? `<p>${tx}</p>` : ''}${line ? `<p>${line}</p>` : ''}<div class="big"><span class="c">${rials(x.p)}</span><span class="v">${sgn(x.v)} نقطة</span></div><p>يبقى معكم ${rials(t.money - x.p)}</p><div class="offer-act"><button type="button" class="btn btn-primary" data-a="buy" data-snd="tap">اشترينا!</button><button type="button" class="btn" data-a="back" data-snd="back">نرجع للسوق</button></div></div></div>`;
     o.hidden = false; $('[data-a="buy"]', o).focus({ preventScroll: true }); if (st) { call(x.br); own(x.br === 'camel' || x.br === 'zain' ? 'camel' : x.br === 'ardi' ? 'goat' : 'sheep', { vol: 0.7 }); }
   }
@@ -205,11 +205,11 @@
   // =========================================================
   // أبو صالح يمر على المخيمات
   // =========================================================
-  const J = { raf: 0, t: 0, x: -60, to: 290, mood: 'happy', pose: 'stand', hop: 0 }, SPOT = { system: 288, ask: 304, gear: 272, stock: 312, wish: 292, thrift: 278 };
-  const manImg = (m, p) => K.img(`saleh-${m}-${p}`, 'man', K.man('saleh', { mood: m, pose: p }), 300);
-  [['happy', 'stand'], ['talk', 'point'], ['think', 'stand'], ['sip', 'cup'], ['wow', 'wave'], ['sad', 'stand']].forEach(([m, p]) => manImg(m, p));
+  const J = { raf: 0, t: 0, x: -60, to: 290, pose: 'stand' }, SPOT = { system: 288, ask: 304, gear: 272, stock: 312, wish: 292, thrift: 278 };
+  const manImg = (p) => K.img(`saleh-${p}`, 'man', K.man('saleh', { pose: p }), 300);
+  ['stand', 'point', 'think', 'cup', 'wave'].forEach(manImg);
   function toMakhyam() { gone = {}; show('screen-judge'); save(); startJudge(); own('horn', { vol: 0.8 }); }
-  function startJudge() { const j = G.j; if (j.at >= G.teams.length) { finish(); return; } if (!j.r[j.at]) j.r[j.at] = G.human ? {} : R.judgeOf(G, j.at); J.x = -60; J.to = 290; J.mood = 'happy'; J.pose = 'stand'; C.load(team(j.at).items, G.zain); renderJudge(); loopJudge(); if (!G.human) { clearTimeout(J.t); J.t = setTimeout(stepJudge, reduced() ? 400 : 1700); } }
+  function startJudge() { const j = G.j; if (j.at >= G.teams.length) { finish(); return; } if (!j.r[j.at]) j.r[j.at] = G.human ? {} : R.judgeOf(G, j.at); J.x = -60; J.to = 290; J.pose = 'stand'; C.load(team(j.at).items, G.zain); renderJudge(); loopJudge(); if (!G.human) { clearTimeout(J.t); J.t = setTimeout(stepJudge, reduced() ? 400 : 1700); } }
   function stopJudge() { clearTimeout(J.t); cancelAnimationFrame(J.raf); J.raf = 0; }
   const facts = () => R.reasons(team(G.j.at).items, G.req, G.zain, team(G.j.at).money, num), CUP = ['ولا فنجال', 'فنجال', 'فنجالين', '٣ فناجيل', '٤ فناجيل', '٥ فناجيل'];
   function renderJudge() {
@@ -223,19 +223,19 @@
   function closing() { const e = G.j.r[G.j.at], w = facts(), l = R.BANDS.map((b) => ({ b, q: (e[b.id] || 0) / b.max })), hi = l.filter((o) => w[o.b.id].ok).sort((a, b) => b.q - a.q)[0], lo = l.filter((o) => w[o.b.id].no && o !== hi).sort((a, b) => a.q - b.q)[0]; return { ok: hi ? `أزين ما عندكم: ${w[hi.b.id].ok}` : 'نيتكم زينة، والجايات أكثر', no: lo && lo.q < 1 ? `واللي نقصكم: ${w[lo.b.id].no}` : '' }; }
   function speak(o, plain) { const e = $('#jsay'), t = plain && !o ? esc(plain) : [o.ok ? esc(o.ok) : '', o.no ? `<span class="x">${esc(o.no)}</span>` : ''].join(''); e.innerHTML = t; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); }
   function stepJudge() {
-    clearTimeout(J.t); if (!G || G.over || G.human || G.phase !== 'judge' || !at('screen-judge')) return; const j = G.j; if (j.step >= R.BANDS.length) return; j.step++; save(); const b = R.BANDS[j.step - 1], q = j.r[j.at][b.id] / b.max; J.to = SPOT[b.id]; [J.mood, J.pose] = q >= 0.95 ? (b.id === 'wish' ? ['wow', 'wave'] : ['sip', 'cup']) : q >= 0.5 ? ['talk', 'point'] : q > 0 ? ['think', 'stand'] : ['sad', 'stand'];
-    renderJudge(); if (q >= 0.5) ui('cup', { vol: 0.7, rate: 0.9 + q * 0.3 }); else ui('tap2', { vol: 0.6, rate: 0.8 }); if (b.id === 'wish' && q) S.cheer(); own('step', { vol: 0.35 }); J.t = setTimeout(j.step < R.BANDS.length ? stepJudge : () => { J.mood = 'happy'; J.pose = 'cup'; J.to = 290; renderJudge(); }, reduced() ? 900 : j.step < R.BANDS.length ? 3300 : 3000);
+    clearTimeout(J.t); if (!G || G.over || G.human || G.phase !== 'judge' || !at('screen-judge')) return; const j = G.j; if (j.step >= R.BANDS.length) return; j.step++; save(); const b = R.BANDS[j.step - 1], q = j.r[j.at][b.id] / b.max; J.to = SPOT[b.id]; J.pose = q >= 0.95 ? (b.id === 'wish' ? 'wave' : 'cup') : q >= 0.5 ? 'point' : q > 0 ? 'think' : 'stand';
+    renderJudge(); if (q >= 0.5) ui('cup', { vol: 0.7, rate: 0.9 + q * 0.3 }); else ui('tap2', { vol: 0.6, rate: 0.8 }); if (b.id === 'wish' && q) S.cheer(); own('step', { vol: 0.35 }); J.t = setTimeout(j.step < R.BANDS.length ? stepJudge : () => { J.pose = 'cup'; J.to = 290; renderJudge(); }, reduced() ? 900 : j.step < R.BANDS.length ? 3300 : 3000);
   }
   function nextCamp() {
     const j = G.j; clearTimeout(J.t); if (!G.human && j.step < R.BANDS.length) { stepJudge(); return; } snap(); j.at++; j.step = 0; if (j.at >= G.teams.length) { finish(); return; } startJudge(); save(); own('step', { vol: 0.8 }); if (innerWidth < 900) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   $('#jNext').addEventListener('click', () => { if (!busy && G && G.phase === 'judge') nextCamp(); });
-  $('#jl').addEventListener('click', (ev) => { const c = ev.target.closest('.cup'); if (!c || !G || !G.human) return; const b = c.closest('li').dataset.b, e = G.j.r[G.j.at], n = +c.dataset.n; e.c = e.c || {}; e.c[b] = n; e[b] = R.cups(b, n); J.to = SPOT[b]; [J.mood, J.pose] = n >= 4 ? ['sip', 'cup'] : n >= 2 ? ['talk', 'point'] : ['think', 'stand']; save(); const y = $('.jpanel').scrollTop; renderJudge(); $('.jpanel').scrollTop = y; });
+  $('#jl').addEventListener('click', (ev) => { const c = ev.target.closest('.cup'); if (!c || !G || !G.human) return; const b = c.closest('li').dataset.b, e = G.j.r[G.j.at], n = +c.dataset.n; e.c = e.c || {}; e.c[b] = n; e[b] = R.cups(b, n); J.to = SPOT[b]; J.pose = n >= 4 ? 'cup' : n >= 2 ? 'point' : 'think'; save(); const y = $('.jpanel').scrollTop; renderJudge(); $('.jpanel').scrollTop = y; });
   function loopJudge() {
     cancelAnimationFrame(J.raf); let last = 0; const c = $('#jcv'), still = reduced(), f = (t) => {
       if (!still) J.raf = requestAnimationFrame(f); if (document.hidden || !at('screen-judge') || !G || !G.j || (!still && t - last < 33)) return; const dt = Math.min(0.1, (t - last) / 1000); last = t; const i = Math.min(G.j.at, G.teams.length - 1), x = canv(c), s = t / 1000, d = J.to - J.x, step = Math.min(Math.abs(d), 190 * dt), mv = !still && Math.abs(d) > 1; J.x = still ? J.to : J.x + Math.sign(d) * step;
-      const v = C.draw(x, c.width, c.height, { items: team(i).items, z: G.zain, t: s, night: 0.62 }); x.save(); x.translate(v.x0, v.y0); x.scale(v.s, v.s); const m = manImg(mv ? 'happy' : J.mood, mv ? 'stand' : J.pose), k = 0.56; x.translate(J.x, 243 - (mv ? Math.abs(Math.sin(s * 9)) * 3 : 0)); if (mv) x.rotate(Math.sin(s * 9) * 0.03); K.put(x, m, 0, -136 * k, k); x.restore();
-    }; if (still) { C.load(team(G.j.at).items, G.zain).then(() => manImg(J.mood, J.pose).p).then(() => f(performance.now())); } else J.raf = requestAnimationFrame(f);
+      const v = C.draw(x, c.width, c.height, { items: team(i).items, z: G.zain, t: s, night: 0.62 }); x.save(); x.translate(v.x0, v.y0); x.scale(v.s, v.s); const m = manImg(mv ? 'stand' : J.pose), k = 0.56; x.translate(J.x, 243 - (mv ? Math.abs(Math.sin(s * 9)) * 3 : 0)); if (mv) x.rotate(Math.sin(s * 9) * 0.03); K.put(x, m, 0, -136 * k, k); x.restore();
+    }; if (still) { C.load(team(G.j.at).items, G.zain).then(() => manImg(J.pose).p).then(() => f(performance.now())); } else J.raf = requestAnimationFrame(f);
   }
 
   // =========================================================

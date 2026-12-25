@@ -3,6 +3,7 @@
    - ٢٠ فكرة، كل فكرة بصيغتين بالثقة نفسها: «خذوه» و«عطوه»، فالمجموع ٤٠ جملة.
      القواعد تختار الجملة من اتجاه الشور وحده، فلا تدل صياغتها على صدقه أبدًا.
    - ما يحلف ولا يذكر الله وهو يشاور، لأنه قد يناور.
+   - وجهه بلا ملامح: لا عيون ولا فم ولا أنف (قرار صاحب المشروع). تعبيره من يده ورأسه ولحيته.
    ========================================================= */
 window.Nawer = (() => {
   'use strict';
@@ -28,7 +29,7 @@ window.Nawer = (() => {
     empty: ['حتى أنا احترت فيه.', 'مرسله نسي يكتب.', 'خفيف من أوله.'], mute: ['ما سمعتوا شوري هالمرة.', 'كان عندي كلام… راح مع السؤال.']
   };
   const WAIT = ['اختاروا ظرفكم وأنا أشوف لكم.', 'قرّبوا، البريد وصل.', 'أي خانة تبون؟', 'الرف قدامكم… والشور عندي.'];
-  const TELL = { shemagh: 'يعدّل شماغه', nose: 'يحكّ أنفه', coffee: 'يرشف قهوته' };
+  const TELL = { shemagh: 'يعدّل شماغه', beard: 'يمسح لحيته', coffee: 'يرشف قهوته' };
 
   const I = '#2A1B14', SK = '#D9A273', SK2 = '#BF8455', BR = '#4A3024', BR2 = '#38231A', GO = '#D9A441';
   const s = (d, f = 'none', c = I, w = 4) => `<path d="${d}" fill="${f}" stroke="${c}" stroke-width="${w}"/>`;
@@ -53,19 +54,9 @@ window.Nawer = (() => {
       ${s('M150 138Q148 214 178 232Q210 250 242 232Q272 214 270 138Q264 94 210 94Q156 94 150 138Z', SK)}
       <path d="M156 160Q158 208 182 226Q170 196 170 150Z" fill="${SK2}" opacity=".55"/>
       <g class="nw-beard">
-        ${s('M166 196Q170 236 210 246Q250 236 254 196Q240 214 210 214Q180 214 166 196Z', '#E8E4DC')}
-        <path d="M186 222Q190 234 200 238M210 224V240M234 222Q230 234 220 238" stroke="#BDB6A8" stroke-width="3"/>
+        ${s('M150 160Q152 244 210 262Q268 244 270 160Q264 198 238 206Q210 198 182 206Q156 198 150 160Z', '#F1EDE5')}
+        <path d="M176 218Q182 236 196 246M210 214V250M244 218Q238 236 224 246M160 194Q162 212 170 226M260 194Q258 212 250 226" stroke="#C4BCAD" stroke-width="3"/>
       </g>
-      <path class="nw-mouth" d="M194 210Q210 220 228 206" stroke="${I}" stroke-width="4" fill="#8E3B32"/>
-      <g class="nw-stache">${s('M210 192Q190 184 172 196Q160 204 150 194Q158 214 178 210Q196 208 210 198Q224 208 242 210Q262 214 270 194Q260 204 248 196Q230 184 210 192Z', '#F4F1EA')}</g>
-      <g class="nw-eyes">
-        ${s('M164 148Q178 134 194 148Q180 160 164 148Z', '#fff', I, 3)}${s('M226 148Q242 134 256 148Q240 160 226 148Z', '#fff', I, 3)}
-        <g class="nw-pup"><circle cx="180" cy="148" r="6.4" fill="#2B170D"/><circle cx="241" cy="148" r="6.4" fill="#2B170D"/><circle cx="182" cy="145.500" r="2" fill="#fff"/><circle cx="243" cy="145.500" r="2" fill="#fff"/></g>
-        <g class="nw-lid"><path d="M161 149Q178 130 197 149L197 138Q178 122 161 138Z" fill="${SK2}"/><path d="M223 149Q242 130 259 149L259 138Q242 122 223 138Z" fill="${SK2}"/></g>
-      </g>
-      <g class="nw-brow">${s('M158 132Q174 116 198 130Q178 126 160 138Z', '#F4F1EA', I, 3)}${s('M222 130Q246 116 262 132L260 138Q242 126 222 130Z', '#F4F1EA', I, 3)}</g>
-      ${s('M208 146Q204 168 196 178Q198 190 210 190Q224 190 226 178Q216 168 214 146', SK, I, 3.5)}
-      <g class="nw-glass"><circle cx="179" cy="160" r="20" fill="rgba(214,236,240,.22)" stroke="#B9852B" stroke-width="4"/><circle cx="242" cy="160" r="20" fill="rgba(214,236,240,.22)" stroke="#B9852B" stroke-width="4"/><path d="M199 160Q210 152 222 160M159 156L150 150M262 156L270 150" stroke="#B9852B" stroke-width="4"/><path d="M168 152Q172 146 179 145M231 152Q235 146 242 145" stroke="#fff" stroke-width="3" opacity=".8"/></g>
       <g class="nw-top">
         ${s('M114 142C108 62 156 28 210 28S312 62 306 142Q292 118 264 114Q210 102 156 114Q128 118 114 142Z', 'url(#nwSh)')}
         <path d="M210 30Q205 44 208 58" stroke="#A8261F" stroke-width="3" opacity=".5"/>
@@ -97,7 +88,7 @@ window.Nawer = (() => {
     <g class="nw-left">${sleeve('M84 264Q76 298 122 290', 130, 289, 80)}${palm(154, 290)}</g>
     <g class="nw-rest">${sleeve('M336 264Q344 298 300 290', 290, 289, -80)}${palm(266, 290, -1)}</g><g class="nw-cup">${cup(350, 309)}</g>
     <g class="nw-g g-shemagh">${sleeve('M330 262Q392 306 334 218', 328, 208, -30)}<g class="nw-hand">${s('M298 196Q290 178 302 168Q308 156 320 164Q334 168 332 184Q332 200 318 204Q304 206 298 196Z', SK)}<path d="M300 180Q308 176 312 182M302 189Q310 186 314 191" stroke="${I}" stroke-width="3"/></g></g>
-    <g class="nw-g g-nose">${sleeve('M332 260Q376 300 280 236', 268, 230, -62)}<g class="nw-hand">${s('M250 236Q232 240 228 224Q224 206 218 188Q216 178 224 177Q231 177 234 186L242 206Q256 204 258 218Q260 232 250 236Z', SK)}<path d="M232 220Q240 218 246 222" stroke="${I}" stroke-width="3"/></g></g>
+    <g class="nw-g g-beard">${sleeve('M334 262Q388 312 290 268', 278, 262, -66)}<g class="nw-hand">${s('M260 268Q240 270 230 260Q208 258 203 248Q200 238 211 236Q206 226 218 224L244 230Q262 230 268 244Q272 260 260 268Z', SK)}<path d="M211 236Q224 236 234 241M213 249Q224 247 233 250" stroke="${I}" stroke-width="3"/></g></g>
     <g class="nw-g g-coffee">${sleeve('M332 260Q378 306 280 244', 268, 238, -62)}<g class="nw-hand">${cup(212, 216)}${s('M250 246Q230 250 222 238Q214 230 220 220Q226 208 238 212Q256 214 260 228Q262 242 250 246Z', SK)}<path d="M224 224Q232 220 238 224M224 232Q232 229 240 233" stroke="${I}" stroke-width="3"/></g></g>`;
 
   const defs = '<defs><pattern id="nwSh" width="15" height="15" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="15" height="15" fill="#FDFBF6"/><path d="M0 3.500H15M3.500 0V15" stroke="#C5322A" stroke-width="3.400"/><rect x="8" y="8" width="4.500" height="4.500" fill="#C5322A"/></pattern></defs>';
@@ -110,9 +101,9 @@ window.Nawer = (() => {
   // رأسه وحده: للبطل والبطاقة والشرح
   const head = () => person();
 
-  // الظرف وختمه: نقاط أثَر الثلاث وابتسامتها مطبوعة في الشمع
+  // الظرف وختمه: نجمة ثمانية مطبوعة في الشمع
   const BLOB = 'M32 1Q42 -2 47 6Q58 6 59 17Q67 25 61 34Q64 46 54 50Q50 61 39 58Q30 66 22 58Q10 60 8 49Q-2 44 3 33Q-3 23 6 16Q8 5 19 6Q25 -2 32 1Z';
-  const wax = `<path class="wax" d="${BLOB}"/><circle class="wax-in" cx="31" cy="31" r="21"/><path class="wax-hi" d="M12 20Q17 11 26 8"/><circle class="wax-m" cx="31" cy="19" r="3.6"/><circle class="wax-m" cx="22" cy="26" r="3.6"/><circle class="wax-m" cx="40" cy="26" r="3.6"/><path class="wax-s" d="M19 35Q31 48 43 35"/>`;
+  const wax = `<path class="wax" d="${BLOB}"/><circle class="wax-in" cx="31" cy="31" r="21"/><path class="wax-hi" d="M12 20Q17 11 26 8"/><path class="wax-s" d="M31 16L46 31L31 46L16 31ZM20.500 20.500H41.500V41.500H20.500Z"/>`;
   const env = (v = 0, extra = '') => `<svg class="env v${v} ${extra}" viewBox="-4 -4 308 198" aria-hidden="true"><rect class="e-b" x="0" y="0" width="300" height="190" rx="8"/>${v === 3 ? '<rect class="e-air" x="9" y="9" width="282" height="172" rx="4"/><rect class="e-air b" x="9" y="9" width="282" height="172" rx="4"/>' : ''}<path class="e-l" d="M6 184L118 92M294 184L182 92"/><path class="e-f" d="M3 6L150 122L297 6"/><g transform="translate(106 66) scale(1.4)">${wax}</g></svg>`;
 
   const pick = (a) => a[Math.floor(Math.random() * a.length)];

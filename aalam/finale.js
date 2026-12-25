@@ -23,7 +23,7 @@
       k.rr(s.x - w / 2 - 3, y, w + 6, 15, 4, k.lin(0, y, 0, y + 15, ['#FFE39A', GOLD, '#C98B1A']), k.ink, 4); if (h > 76) k.tag(s, y + 17, w - 8, { c: '#2B2416' });
     },
     who(k, o) { // راية بلون الفريق على سارية قصيرة
-      k.toon({ ...o, w: 66, h: 52, c: o.p.color, fy: 0.5, fr: 0.27, body: (w, h, c) => { const f = (u) => k.sin(u * 4.4 - (k.u + (o.t || 0)) * 5) * 3 * (0.2 + u), T = [], B = []; for (let i = 0; i <= 8; i++) { const u = i / 8; T.push([-w / 2 + u * w, -h + f(u)]); B.unshift([-w / 2 + u * w, f(u) - 1]); } k.poly([...T, ...B], c, k.ink, 3.8); k.line(T.slice(1, 8).map(([a, b]) => [a, b + 6]), k.tone(c, 0.35), 3); k.line([[-w / 2, 5], [-w / 2, -h - 11]], k.ink, 7.5); k.line([[-w / 2, 5], [-w / 2, -h - 11]], '#EAF0F4', 3.4); k.circ(-w / 2, -h - 14, 5.4, GOLD, k.ink, 2.4); } });
+      k.toon({ ...o, w: 66, h: 52, c: o.p.color, face: 0, body: (w, h, c) => { const f = (u) => k.sin(u * 4.4 - (k.u + (o.t || 0)) * 5) * 3 * (0.2 + u), T = [], B = []; for (let i = 0; i <= 8; i++) { const u = i / 8; T.push([-w / 2 + u * w, -h + f(u)]); B.unshift([-w / 2 + u * w, f(u) - 1]); } k.poly([...T, ...B], c, k.ink, 3.8); k.line(T.slice(1, 8).map(([a, b]) => [a, b + 6]), k.tone(c, 0.35), 3); k.star(1, -h * 0.5 + f(0.5), 14, '#FFFFFF', k.ink, 3); k.line([[-w / 2, 5], [-w / 2, -h - 11]], k.ink, 7.5); k.line([[-w / 2, 5], [-w / 2, -h - 11]], '#EAF0F4', 3.4); k.circ(-w / 2, -h - 14, 5.4, GOLD, k.ink, 2.4); } });
     },
     over(k) { // العدّ: علم ذهبي يرتفع ثلثًا مع كل رقم
       const e = k.u - k.C.sus - 0.1; if (e < 0 || k.z > 0.5) return; const S = k.back(e / 0.4) * (1 - k.inn(k.inv(0.12, 0.42, k.z))); if (S <= 0.02) return;

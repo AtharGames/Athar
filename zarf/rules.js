@@ -18,7 +18,7 @@
   const PLUS = [100, 200, 150, 50, 300, 100, 200, 150, 250, 50, 150, 100], MINUS = [100, 200, 50, 150, 300, 100, 150, 200, 50, 250, 100, 150];
   const LIE = 1 / 3, LATE_DBL = 100;
   // حركات المشاور: كل مباراة تتوزع عليها ثلاث درجات دلالة. الاحتمالات: عند المناورة، وعند الصدق
-  const TELLS = ['shemagh', 'nose', 'coffee'], POWER = { strong: [0.42, 0.04], mid: [0.24, 0.08], weak: [0.1, 0.12] };
+  const TELLS = ['shemagh', 'beard', 'coffee'], POWER = { strong: [0.42, 0.04], mid: [0.24, 0.08], weak: [0.1, 0.12] };
 
   const shuffle = (l, r) => { const a = l.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const POINTS = (e) => e.k === 'plus' || e.k === 'minus';
