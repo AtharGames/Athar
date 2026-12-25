@@ -214,6 +214,7 @@ button{font:inherit; color:inherit; cursor:pointer; background:none; border:0;}
 .picker{grid-template-rows:auto auto; align-content:center;}
 
 /* ---------- وضع المقدّم ---------- */
+.picker{z-index:70;}
 .stage{--cc:var(--accent); position:fixed; inset:0; z-index:60; background:var(--bg-paint); display:grid; grid-template-rows:auto 1fr; overflow:auto;}
 .stage-top{display:flex; align-items:center; justify-content:space-between; gap:.625rem; padding:.75rem 1rem;}
 .stage-type{padding:5px 1rem; border-radius:62.4375rem; background:var(--cc); color:#1B1203; font-weight:700;}

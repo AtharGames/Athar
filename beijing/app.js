@@ -748,7 +748,7 @@
   }
 
   // ---------- الاتهام ----------
-  async function accuse(t) {
+  async function accuse(t, early = false) { // early: من زر الاتهام قبل السحب، فالتراجع يرجّع الدور لا ينهيه
     phase = 'busy'; render();
     let sel = 0, gate = '';
     const c = openModal(`<h3>مين المجرم يا ${esc(t.name)}؟</h3>
@@ -767,7 +767,7 @@
       };
       c.addEventListener('click', h);
     });
-    if (!go) { await closeModal(); endTurn(); return; }
+    if (!go) { await closeModal(); if (early) { phase = 'spin'; render(); } else endTurn(); return; }
     // لحظة الحكم: طقّات تتسارع ثم الختم
     const ok = sel === st.kase.culprit && gate === st.kase.hide;
     c.className = 'modal-card verdict-card';
@@ -913,7 +913,7 @@
   el.spinBtn.addEventListener('click', roll);
   el.nextBtn.addEventListener('click', () => { if (phase === 'spin') { S.tongue(0, 0.2); endTurn(); } });
   el.bookBtn.addEventListener('click', openBook);
-  el.accuseBtn.addEventListener('click', () => { if (phase === 'spin' && GATES[team().pos]) { S.tongue(0, 0.2); accuse(team()); } });
+  el.accuseBtn.addEventListener('click', () => { if (phase === 'spin' && GATES[team().pos]) { S.tongue(0, 0.2); accuse(team(), true); } });
   el.board.addEventListener('click', (e) => { const o = e.target.closest('.opt-hit'); if (o) choose(+o.dataset.opt); });
   el.board.addEventListener('keydown', (e) => {
     const o = e.target.closest('.opt-hit');

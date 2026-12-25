@@ -47,6 +47,7 @@ window.LammaCommon = (T) => {
         patch(sc) { if (run || X.sec.f == null) return; run = true; T.reveal($('#show', sc), { n: X.n, P: X.P, votes: X.sec.votes, f: X.sec.f, X, alive: () => sc.isConnected }); } };
     },
     guess: (X) => {
+      if (X.sec.f == null) return { html: '<section class="scene center"></section>', on() {}, patch() {} };
       const F = X.P(X.sec.f), mine = X.me != null && X.me === X.sec.f;
       return {
         html: `<section class="scene center">${T.guessTop ? T.voteTop(X) : `<div style="width:110px">${av(F, 1)}</div>`}<h2 class="big">${mine ? T.guessMine : T.guessOther(F)}</h2><p class="muted">${mine ? 'اضغط وحدة بس، ما فيه تراجع' : 'لا تلمّحون له!'}</p>${U.bar()}<div id="six" style="width:100%"></div></section>`,

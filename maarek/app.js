@@ -319,7 +319,10 @@
       const taken = prefs.colors.slice(0, prefs.count).filter((_, j) => j !== i);
       let k = COLORS.indexOf(prefs.colors[i]);
       do { k = (k + 1) % COLORS.length; } while (taken.includes(COLORS[k]));
-      prefs.colors[i] = COLORS[k]; store.set(KEY_PREF, prefs); SFX.click(); renderSetup();
+      prefs.colors[i] = COLORS[k];
+      // الفرق المخفية الآن (لو زادوا العدد بعدين) ما تكرر لونًا مأخوذًا
+      for (let j = prefs.count; j < COLORS.length; j++) if (prefs.colors.slice(0, j).includes(prefs.colors[j])) prefs.colors[j] = COLORS.find((c) => !prefs.colors.slice(0, j).includes(c));
+      store.set(KEY_PREF, prefs); SFX.click(); renderSetup();
     }));
     const mk = mapFor(prefs.count, prefs.mapSize);
     $('#mapNote').textContent = `الخريطة لهذه الحملة: ${ar(MAPS[mk].regions.length)} إقليمًا${prefs.mapSize === 'auto' ? ' (تلقائيًا حسب عدد الفرق: أكثر من ٤ فرق = ٣٠ إقليمًا)' : ''}.`;
@@ -867,7 +870,7 @@
     </div>`;
     act.innerHTML = `<button class="btn btn-danger btn-xl" id="bGo"><svg class="ico"><use href="#i-sword"/></svg>${B.step === 'intro' ? 'ابدأ المعركة' : 'تابع المعركة'}</button>`;
     if (B.isCap && B.step === 'intro') SFX.alarm(); else SFX.move();
-    $('#bGo').onclick = () => { SFX.click(); askStep(B.step === 'def' ? 'def' : 'att'); };
+    $('#bGo').onclick = () => { SFX.click(); if (B.done) finishBattle(B.done); else askStep(B.step === 'def' ? 'def' : 'att'); };
   }
 
   function askStep(side) {
@@ -900,16 +903,16 @@
           res.textContent = timeout ? 'انتهى الوقت… ضاعت الضربة.' : 'إجابة خاطئة… ضاعت الضربة.';
         }
         renderSides(null);
-        save();
         const over = power(B.def) <= 0 ? 'capture' : power(B.att) <= 0 ? 'fail' : null;
+        // الخطوة التالية تُحفظ مع الضربة، فتحديث الصفحة لا يعطي نفس الفريق ضربة ثانية
+        B.done = over || (side === 'def' && B.round >= R.rounds ? 'hold' : null);
+        if (!B.done) { if (side === 'att') B.step = 'def'; else { B.round++; B.step = 'att'; } }
+        save();
         act.innerHTML = `<button class="btn btn-primary btn-xl" id="bNext">${over ? 'نتيجة المعركة' : 'متابعة'}</button>`;
         $('#bNext').onclick = () => {
           SFX.click();
-          if (over) return finishBattle(over);
-          if (side === 'att') return askStep('def');
-          B.round++;
-          if (B.round > R.rounds) return finishBattle('hold');
-          askStep('att');
+          if (B.done) return finishBattle(B.done);
+          askStep(B.step);
         };
       }
     });
@@ -1034,7 +1037,7 @@
   function openMarket() {
     const own = regionsOf(G.turn);
     const t = team();
-    if (!mRegion || reg(mRegion).owner !== G.turn) mRegion = (UI.sel && reg(UI.sel).owner === G.turn) ? UI.sel : (t.capital || own[0].id);
+    if (!mRegion || !reg(mRegion) || reg(mRegion).owner !== G.turn) mRegion = (UI.sel && reg(UI.sel).owner === G.turn) ? UI.sel : (t.capital || own[0].id);
     const sel = $('#marketRegion');
     sel.innerHTML = own.map((r) => `<option value="${r.id}">${esc(r.name)}${t.capital === r.id ? ' (العاصمة)' : ''}</option>`).join('');
     sel.value = mRegion;
@@ -1114,10 +1117,12 @@
   // =========================================================
   // الشحن
   // =========================================================
-  function openCharge() {
-    G.used.charge = true; save(); renderActions();
+  function openCharge(back = false) {
     const total = G.settings.charge;
-    let left = total, right = 0, gain = 0;
+    // الشحن الجاري محفوظ مع الحملة، فتحديث الصفحة لا يضيّع أسئلته الباقية
+    if (!back) { G.used.charge = true; G.charge = { left: total, right: 0, gain: 0 }; save(); }
+    renderActions();
+    let { left, right, gain } = G.charge;
     const box = $('#chargeQ');
     const stats = () => { $('#chLeft').textContent = ar(left); $('#chRight').textContent = ar(right); $('#chGain').textContent = num(gain); };
     const ask = () => {
@@ -1132,6 +1137,7 @@
             res.className = 'q-res ok'; res.textContent = `${qSrc() === 'none' ? 'زبطت!' : 'صح!'} ${signed(R.chargeReward)} للخزينة`;
             SFX.coins(); bump($('#tbMoney').parentElement);
           } else { res.className = 'q-res bad'; res.textContent = timeout ? 'انتهى الوقت' : qSrc() === 'none' ? 'ما زبطت… حظًا أوفر' : qSrc() === 'host' ? 'غلط… ما فيه شي للخزينة' : 'خطأ… الإجابة الصحيحة باللون الأخضر'; }
+          G.charge = left ? { left, right, gain } : null;
           stats(); save(); renderTurnbar(); renderStandings();
           const btn = $('#chargeNext');
           btn.hidden = false;
@@ -1154,7 +1160,7 @@
   // =========================================================
   function beginTurn(first = false) {
     const t = team();
-    G.used = { attack: false, occupy: false, charge: false };
+    G.used = { attack: false, occupy: false, charge: false }; G.charge = null;
     UI.sel = null; UI.mode = null; UI.src = null;
     if (!first && G.week > 1) {
       const n = regionsOf(G.turn).length;
@@ -1170,6 +1176,7 @@
 
   async function endTurn() {
     if (UI.mode === 'capital') { toast('اختر عاصمتك الجديدة أولًا'); return; }
+    const now = performance.now(); if (now - (endTurn.at || -1e4) < 500) return; endTurn.at = now; // ضغطتان سريعتان تأكل دور فريق
     let i = G.turn, wrapped = false;
     do { i = (i + 1) % G.teams.length; if (i === 0) wrapped = true; } while (!G.teams[i].alive);
     G.turn = i;
@@ -1344,6 +1351,8 @@
       if (G.phase === 'capitals') setMode('capital');
       else if (team().needCap && regionsOf(G.turn).length) setMode('capital');
       if (G.battle) openBattle();
+      else if (G.phase !== 'capitals' && G.teams.filter((t) => t.alive).length === 1) endGame('conquest'); // تحدّثت الصفحة على نتيجة آخر معركة
+      else if (G.charge && G.charge.left) openCharge(true);
     };
     $$('[data-go]').forEach((b) => b.addEventListener('click', () => { SFX.click(); show(b.dataset.go); }));
     segInit('optWeeks', 'weeks'); segInit('optTimer', 'timer'); segInit('optCharge', 'charge'); segInit('optCapitals', 'capitals', String); segInit('optMap', 'mapSize', String);

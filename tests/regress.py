@@ -1,0 +1,174 @@
+"""أخطاء أُصلحت ولا نريدها ترجع: كل حالة هنا كانت خطأً حقيقيًا وقع فيه لاعب أو مقدّم.
+  python3 tests/regress.py              كل الحالات (دقيقتان تقريبًا)
+  python3 tests/regress.py mines sak    حالات ألعاب بعينها
+أصلحت خطأً جديدًا؟ أضف حالته هنا، وتأكد أنها تفشل على الكود القديم قبل أن تنجح على الجديد."""
+import json, re, sys
+from playwright.sync_api import sync_playwright
+from common import BASE, SEEN, serve
+ARGS = ['--no-sandbox', '--no-proxy-server', '--mute-audio', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1']
+CASES = []
+def case(game, title):
+    def d(f): CASES.append((game, title, f)); return f
+    return d
+
+class P:
+    """صفحة لعبة نظيفة، ومعها أدوات القراءة والتحديث"""
+    def __init__(s, b, game, quiz='none', calm=False, **kw):
+        s.game = game; s.c = b.new_context(viewport={'width': 1280, 'height': 900}, **({'reduced_motion': 'reduce'} if calm else {}), **kw)
+        s.c.add_init_script(SEEN); s.q = s.c.new_page(); s.err = []; s.q.on('pageerror', lambda e: s.err.append(str(e)[:160])); s.open(game + '/')
+        if quiz: s.put('athar-quiz-' + game, {'src': quiz})
+        s.again()
+    def open(s, u): s.q.goto(BASE() + u)
+    def put(s, k, v): s.q.evaluate('([k,v])=>localStorage.setItem(k,JSON.stringify(v))', [k, v])
+    def get(s, k): return json.loads(s.q.evaluate('k=>localStorage.getItem(k)', k) or 'null')
+    def again(s, ms=700): s.q.reload(); s.q.wait_for_timeout(ms)
+    def wait(s, ms): s.q.wait_for_timeout(ms)
+    def click(s, x, **k): s.q.click(x, timeout=8000, **k)
+    def js(s, x): return s.q.evaluate(x)
+    @property
+    def screen(s): return s.js("(document.querySelector('.screen.active')||{}).id")
+def eq(got, want, what):
+    if got != want: raise AssertionError(f'{what}: المتوقع {want!r} والحاصل {got!r}')
+
+# ---------- ألغام ----------
+def mine(b):
+    p = P(b, 'mines'); p.click('#startBtn'); p.wait(500); return p, lambda: p.get('athar-mines-save')['G']
+def tile(G, k): return next(i for i, t in enumerate(G()['tiles']) if t['k'] == k)
+@case('mines', 'تحديث الصفحة عند اختيار هدف القنبلة لا يلغيها')
+def _(b):
+    p, G = mine(b); i = tile(G, 'bomb'); p.click(f'.tile[data-t="{i}"]'); p.wait(1200); p.again(1500)
+    eq(p.q.locator('.target').count() > 0, True, 'نافذة الهدف رجعت'); p.click('.target >> nth=0'); p.wait(2800)
+    eq(G()['turn'], 1, 'الدور انتقل بعد الرمي'); eq(min(t['score'] for t in G()['teams']) < 0, True, 'الهدف خسر نقاطه'); return p
+@case('mines', 'تراجع أثناء الحفر لا يحسب نقاطًا لمربع مغلق')
+def _(b):
+    p, G = mine(b); i = tile(G, 'gain')
+    p.js(f"(()=>{{document.querySelector('.tile[data-t=\"{i}\"]').click(); setTimeout(()=>document.querySelector('#undoBtn').click(),200)}})()"); p.wait(1500)
+    eq((G()['tiles'][i]['open'], [t['score'] for t in G()['teams']]), (False, [0] * len(G()['teams'])), 'المربع والنقاط'); return p
+@case('mines', 'تراجع والقنبلة في الهواء لا ينقل الدور')
+def _(b):
+    p, G = mine(b); i = tile(G, 'bomb'); p.click(f'.tile[data-t="{i}"]'); p.wait(1200); p.click('.target >> nth=0'); p.wait(250); p.click('#undoBtn'); p.wait(2500)
+    eq((G()['turn'], G()['tiles'][i]['open']), (0, False), 'الدور والمربع'); return p
+@case('mines', 'الأرقام العربية في خانة الرصيد')
+def _(b):
+    p, G = mine(b); p.click('[data-edit="0"]'); p.click('#editScore'); p.q.keyboard.press('Control+a'); p.q.keyboard.type('٥٠٠'); p.click('#editSave')
+    eq(G()['teams'][0]['score'], 500, 'الرصيد المكتوب ٥٠٠'); return p
+# ---------- صك، بربروسا، حراج ----------
+@case('sak', 'سعر المبايعة بالأرقام العربية، والخانة الفارغة لا تبيع مجانًا')
+def _(b):
+    p = P(b, 'sak', calm=True); p.click('#startBtn'); p.wait(1500); p.click('#map .d[data-i="0"]'); p.wait(300); p.click('[data-buy="0"]'); p.wait(700); p.click('#map .d[data-i="0"]'); p.wait(300)
+    p.q.fill('#dealIn', ''); eq(p.q.is_disabled('[data-deal="1"]'), True, 'زر البيع والخانة فارغة')
+    a = p.js('SAK.G.teams.map(t=>t.cash)'); p.click('#dealIn'); p.q.keyboard.type('١٥٠٠'); p.click('[data-deal="1"]'); p.wait(700); c = p.js('SAK.G.teams.map(t=>t.cash)')
+    eq((c[0] - a[0], c[1] - a[1]), (1500, -1500), 'المبلغ انتقل'); return p
+@case('barbarossa', 'خانة الجنود بالأرقام العربية، والفارغة تبقي القديم')
+def _(b):
+    p = P(b, 'barbarossa', calm=True); p.click('#startBtn'); p.wait(2500); t = lambda: (lambda x: (x['men'], x['out']))(p.get('athar-barbarossa-save')['teams'][0])
+    p.click('.f-edit[data-edit="0"]'); p.q.fill('#editMen', ''); p.click('#editMen'); p.q.keyboard.type('٤٠'); p.click('#editSave'); p.wait(300); eq(t(), (40, False), 'بعد كتابة ٤٠')
+    p.click('.f-edit[data-edit="0"]'); p.q.fill('#editMen', ''); p.click('#editSave'); p.wait(300); eq(t(), (40, False), 'بعد خانة فارغة'); return p
+@case('barbarossa', 'Escape بعد ظهور النتيجة لا يضيّع الجواب')
+def _(b):
+    p = P(b, 'barbarossa', quiz='host', calm=True); p.click('#startBtn'); p.wait(2500); p.click('#askBtn'); p.wait(600)
+    if p.q.query_selector('[data-aq=show]'): p.click('[data-aq=show]')
+    p.wait(1000); p.click('[data-aq=judge][data-v="1"]'); p.wait(400); p.q.keyboard.press('Escape'); p.wait(700)
+    eq(p.get('athar-barbarossa-save')['phase'] != 'ask', True, 'الدور تقدّم بعد الجواب الصحيح'); return p
+@case('haraj', 'تحديث الصفحة بعد آخر سيارة لا يعطي سيارة زائدة')
+def _(b):
+    p = P(b, 'haraj', calm=True); p.put('athar-haraj-cfg', dict(pv=2, count=2, qsrc='none', lots=1, hammer=0, dealer=False, luck=False, rounds=4)); p.again()
+    p.click('#startBtn'); p.wait(400); p.click('[data-act=lot]'); p.wait(700); p.click('[data-act=bid][data-i="0"]'); p.click('[data-act=sellNow]'); p.wait(500); p.again(1800)
+    eq(p.q.locator('[data-act=lot]').count(), 0, 'زر سيارة جديدة بعد اكتمال الجولة'); return p
+# ---------- حروف ----------
+LET = 'ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن'.split()
+def hexa(b, rounds, wins):
+    p = P(b, 'hex', quiz=None); g = dict(letters=LET, owner=[0 if i in (0, 5, 10, 15) else None for i in range(25)], round=2, wins=wins, picker=0, history=[], over=False, roundWon=None, path=None)
+    p.put('athar-hex-cfg', {'rounds': rounds}); p.put('athar-hex-game', g); p.again(600)
+    if p.screen != 'screen-game': p.click('#resumeBtn')
+    p.wait(1200); p.click('.cell[data-i="20"]'); p.wait(900); p.click('[data-qa="award"][data-team="0"]'); return p
+@case('hex', 'تراجع أثناء احتفال الجولة يلغي زر الجولة التالية')
+def _(b):
+    p = hexa(b, 2, [0, 0]); p.wait(700); p.click('#undoBtn'); p.wait(4000); eq((p.get('athar-hex-game')['wins'], p.q.locator('#nextRound').count()), ([0, 0], 0), 'الفوز والزر'); return p
+@case('hex', 'ضغطتان على الجولة التالية لا تتخطّى جولة')
+def _(b):
+    p = hexa(b, 3, [0, 0]); p.q.wait_for_selector('#nextRound', timeout=12000); p.wait(900); p.q.dblclick('#nextRound'); p.wait(1500); eq(p.get('athar-hex-game')['round'], 3, 'رقم الجولة'); return p
+@case('hex', 'تحديث الصفحة بعد الجولة الحاسمة يعلن الفائز')
+def _(b):
+    p = hexa(b, 2, [1, 0]); p.q.wait_for_function("JSON.parse(localStorage.getItem('athar-hex-game')||'{}').roundWon===0", timeout=8000); p.again(2500); eq(p.screen, 'screen-win', 'الشاشة'); return p
+# ---------- ترابيع، تليفون، بكين، سهمك، السلم ----------
+@case('tarabee', 'امتلاء اللوحة يشغّل التتويج، ولعبة جديدة بأسماء جديدة')
+def _(b):
+    p = P(b, 'tarabee'); p.click('#toSetupBtn')
+    for k in ('rows', 'cols') * 8: p.click(f'.step-btn[data-step="{k}"][data-d="-1"]')
+    p.click('#startBtn'); p.wait(300)
+    for i in range(p.q.locator('#board .cell').count()): p.js(f"document.querySelectorAll('#board .cell')[{i}].click()")
+    p.q.wait_for_selector('.fin', timeout=6000); p.js("[...document.querySelectorAll('.fin')].forEach(e=>e.remove())"); p.js("document.querySelector('#changeBtn').click()"); p.wait(300)
+    i = p.q.locator('#teamsList input'); i.nth(0).fill('الصقور'); i.nth(1).fill('النسور'); p.click('#startBtn'); p.wait(400)
+    eq(p.q.locator('#scores .score-name').all_text_contents(), ['الصقور', 'النسور'], 'أسماء لوحة النقاط'); return p
+@case('telephone', 'تحديث الصفحة بعد الجواب ينقل الدور ولا يعيد السؤال')
+def _(b):
+    p = P(b, 'telephone', quiz=None); p.click('#startBtn'); p.q.wait_for_selector('#tqOpts button'); st = lambda: p.get('athar-telephone-game'); c = st()['Q']['correct']
+    p.wait(500); p.click(f'#tqOpts button[data-i="{c}"]'); p.wait(1300); s = st()['teams'][0]['score']; p.again(2200)
+    eq((st()['cur'], st()['teams'][0]['score']), (1, s), 'الدور والنقاط'); return p
+@case('beijing', 'لا، هوّنت من نافذة الاتهام لا تنهي الدور')
+def _(b):
+    p = P(b, 'beijing'); p.click('#startBtn'); p.wait(1500); p.click('#modalCard [data-act="ok"]'); p.wait(600); t = p.q.text_content('#turnTitle')
+    p.click('#accuseBtn'); p.wait(700); p.click('#modalCard [data-no]'); p.wait(900); eq((p.q.text_content('#turnTitle'), p.q.is_enabled('#spinBtn')), (t, True), 'صاحب الدور وزر السحب'); return p
+@case('sahm', 'تحديث الصفحة وسط التداول يحفظ المشتريات')
+def _(b):
+    p = P(b, 'sahm'); p.put('athar-sahm-cfg', {'luck': False}); p.again(); p.click('#startBtn'); p.click('[data-act="direct"]'); p.click('[data-act="buy"][data-i="0"]'); p.click('#sheetOk'); p.wait(200)
+    a = ' '.join(p.q.text_content('.trade-stats').split()); p.again(2000); eq(' '.join(p.q.text_content('.trade-stats').split()), a, 'رصيد التداول'); return p
+@case('snakes', 'تحديث الصفحة على «وصلتوا أول» لا يأكل دور اللي بعده')
+def _(b):
+    p = P(b, 'snakes', quiz=None); p.put('snakes-save', dict(v=1, layout='quick', cur=0, way='classic', moved=True, teams=[dict(name=n, pos=x, rank=0) for n, x in (('أ', 99), ('ب', 5), ('ج', 6))])); p.again(1000)
+    if p.screen != 'screen-game': p.click('#resumeBtn')
+    p.q.fill('#manualInput', '١٠٠'); p.q.press('#manualInput', 'Enter'); p.q.wait_for_selector('#confirm:not([hidden])', timeout=9000); p.again(1800)
+    eq((p.q.text_content('#turnChip'), p.q.text_content('#nextBtn')), ('٢', 'تجاوز الدور'), 'الدور على ب ولم يلعب بعد'); return p
+# ---------- معارك، حِبر ----------
+def war(b, prefs):
+    p = P(b, 'maarek', calm=True); p.put('maarek-prefs', prefs); p.again(); p.click('#newBtn'); p.wait(200); p.click('#startBtn'); p.wait(900); return p
+def duel(p, de, m=500):
+    d = p.get('maarek-save'); a, c = [t['capital'] for t in d['teams']][:2]; d['settings']['quiz'] = {'src': 'host', 'cats': d['settings']['cats'], 'levels': [0, 1, 2]}
+    d['battle'] = dict(src=a, dst=c, round=1, step='intro', log=[], isCap=True, att=dict(team=0, bat=500, can=0, max=500), **{'def': dict(team=1, bat=de, can=0, wall=False, max=m)}); p.put('maarek-save', d); back(p)
+def back(p):
+    p.again(1600)
+    if p.q.is_visible('#resumeBtn'): p.click('#resumeBtn'); p.wait(500)
+@case('maarek', 'تحديث الصفحة بعد جواب المعركة لا يعطي ضربة ثانية')
+def _(b):
+    p = war(b, dict(count=2, capitals='random')); duel(p, 500); p.click('#bGo'); p.click('#bStage .opt[data-j="1"]'); p.wait(300); back(p); p.click('#bGo'); p.wait(300)
+    eq('المدافع' in p.q.inner_text('#bStage'), True, 'السؤال للمدافع'); return p
+@case('maarek', 'تحديث الصفحة على نتيجة آخر معركة ينهي الحملة')
+def _(b):
+    p = war(b, dict(count=2, capitals='random')); duel(p, 1, 1); p.click('#bGo'); p.click('#bStage .opt[data-j="1"]'); p.click('#bNext'); p.wait(400); back(p); p.wait(800); eq(p.screen, 'screen-end', 'الشاشة'); return p
+@case('maarek', 'ضغطتان على إنهاء الدور لا تتخطّى فريقًا، والألوان لا تتكرر')
+def _(b):
+    p = war(b, dict(count=3, capitals='random')); p.q.dblclick('.act[data-act="end"]'); p.wait(500); eq(p.get('maarek-save')['turn'], 1, 'الدور')
+    p.q.evaluate("localStorage.clear();sessionStorage.clear()"); p.again(); p.click('#newBtn'); p.click('#teamCount [data-n="2"]'); p.click('.swatch[data-i="0"]'); p.click('#teamCount [data-n="4"]'); c = p.get('maarek-prefs')['colors'][:4]; eq(len(set(c)), 4, 'ألوان مختلفة'); return p
+@case('hibr', 'اللعبة المحذوفة لا ترجع، وشاشة الفائز لا تحجب الصفحة')
+def _(b):
+    p = P(b, 'hibr', quiz=None, calm=True)
+    def play(): p.click('#startBtn'); p.wait(300); p.click('#pickRand'); p.click('#pickGo'); p.wait(1500)
+    play(); p.click('#homeBtn'); p.click('#cfY'); p.click('#discardBtn'); p.click('#cfY'); p.again(1000); eq(p.q.is_visible('#resumeCard'), False, 'بطاقة المتابعة')
+    play(); p.click('#endBtn'); p.click('#cfY'); p.wait(2000); p.again(2600); eq(p.q.get_by_text('نرجّعك لمكانك').count(), 0, 'ستارة الرجوع'); return p
+# ---------- البنوك والأسئلة ----------
+@case('bank', 'Enter بعد التقييم لا يجيب عن السؤال التالي')
+def _(b):
+    p = P(b, 'bank', quiz=None); p.js("document.querySelector('#hideOptsToggle').click()"); p.click('#quizBtn'); p.wait(500); p.click('#revealBtn'); p.wait(200); p.click('#gradeRow [data-grade="right"]'); p.wait(200); p.q.keyboard.press('Enter'); p.wait(400)
+    eq(p.js("[document.querySelector('#quizScore').textContent.includes('١'),document.querySelector('#revealBtn').disabled,document.querySelector('#gradeRow').hidden]"), [True, False, True], 'السؤال الثاني نظيف'); return p
+@case('diwan', 'موضوع خلصت أسئلته لا يعيدها وموضوع ثانٍ جديد')
+def _(b):
+    p = P(b, 'mines'); r = p.js("""(()=>{const Q=AtharQuiz,C=Q.cats.filter(c=>c.bank==='diwan'&&c.q.length>20).slice(0,2);if(C.length<2)return -1;
+      const A=C[0],B=C[1];localStorage.removeItem('athar-quiz-used');const seen=new Set();for(let i=0;i<A.q.length;i++)seen.add(Q.next({cats:[A.id],levels:[0,1,2]}).q);
+      let rep=0;for(let i=0;i<15;i++)if(seen.has(Q.next({cats:[A.id,B.id],levels:[0,1,2]}).q))rep++;return rep})()""")
+    eq(r, 0, 'أسئلة معادة من ١٥'); return p
+
+def main():
+    only = [a for a in sys.argv[1:] if not a.startswith('-')]; bad = 0; serve()
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(channel='chrome', args=ARGS)
+        for g, t, f in CASES:
+            if only and g not in only: continue
+            p = None; m = ''
+            try: p = f(b); m = ' | '.join(p.err) if p and p.err else ''
+            except Exception as e: m = f'{type(e).__name__}: {re.sub(chr(10), " ", str(e))[:230]}'
+            for c in b.contexts: c.close()
+            bad += bool(m); print(('✗ ' if m else '✓ ') + f'{g}: {t}' + (f'  ← {m}' if m else ''), flush=True)
+        b.close()
+    print('\nكل شيء سليم' if not bad else f'\n{bad} حالة رجعت'); return bad
+if __name__ == '__main__': sys.exit(1 if main() else 0)

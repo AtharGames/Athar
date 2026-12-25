@@ -104,6 +104,7 @@
 
   // ---------- المتابعة ----------
   function start() {
+    S = null; rendered = '';
     watchers.forEach((w) => w()); watchers = [];
     $('#meName').textContent = me.name; $('#meRoom').textContent = 'غرفة ' + ar(me.room);
     if (!Net.local) Net.presence(`${me.room}/p/${me.pid}/on`, true, false).catch(() => {});
@@ -126,6 +127,7 @@
     F.keepAwake(); window.__fzAwake = true;
   }
   function kicked() {
+    [offMine, offLead, offSugg].forEach((f) => f && f()); offMine = offLead = offSugg = null; // يترك مكانه في الاتصال
     watchers.forEach((w) => w()); watchers = [];
     clearInterval(timer);
     F.show('screen-join');
@@ -188,7 +190,9 @@
     }
     if (S.ph === 'play' && (S.m !== 'turn' || S.cur === me.pid)) { FX.whistle(); F.vibrate(60); }
   }
-  const parse = (j) => { try { return j ? JSON.parse(j) : null; } catch { return null; } };
+  // نص الجولة يكتبه أي جهاز في الغرفة: تُنزع منه رموز الوسوم قبل أن يصل للرسم
+  const plain = (k, v) => (typeof v === 'string' ? v.replace(/[<>"]/g, (c) => ({ '<': '‹', '>': '›', '"': '”' }[c])) : v);
+  const parse = (j) => { try { return j ? JSON.parse(j, plain) : null; } catch { return null; } };
 
   // ---------- العرض ----------
   function render(force) {
@@ -196,7 +200,7 @@
     const m = whoAmI();
     $('#meName').innerHTML = CAST.of(me.pid) + esc(me.name);
     $('#meRoom').innerHTML = m.ind ? `غرفة ${ar(me.room)}` : `<span class="tchip mini" style="--tc:${m.color}">${esc(m.teamName)}</span>${m.isLeader ? ' 👑 القائد' : ''}`;
-    const key = [S.ph, S.r, S.sub, S.g, m.isLeader, m.leader, m.team, S.cur, (S.dw && S.dw[me.pid]) ? 1 : 0, S.ph === 'board' || S.ph === 'end' || (S.ph === 'play' && S.g === 'mines') ? S.d : '', mineAns != null ? 1 : 0].join('|');
+    const key = [S.ph, S.r, S.sub, S.g, ...(S.ph === 'play' && S.m !== 'team' ? [] : [m.isLeader, m.leader]), m.team, S.cur, (S.dw && S.dw[me.pid]) ? 1 : 0, S.ph === 'board' || S.ph === 'end' || (S.ph === 'play' && S.g === 'mines') ? S.d : '', mineAns != null ? 1 : 0].join('|');
     if (!force && key === rendered) return;
     rendered = key;
     clearInterval(timer);
@@ -211,6 +215,7 @@
     if (S.ph === 'reveal') return revealView(m);
   }
   function waitView(html, after) {
+    $('#pgame').innerHTML = '';
     F.show('screen-wait');
     $('#waitCard').innerHTML = html;
     if (after) after();
@@ -450,10 +455,11 @@
     const st = standings(), lead = st[0], own = st.find((x) => x.t === m.unit);
     // التعادل التام على الصدارة: البطل اثنان
     const won = !!(lead && lead.pts > 0 && own && own.cup === lead.cup && own.pts === lead.pts);
-    const pos = st.findIndex((x) => x.t === m.unit);
+    const at = (x) => st.findIndex((y) => y.cup === x.cup && y.pts === x.pts); // المتعادلان في مركز واحد
+    const pos = own ? at(own) : -1;
     const top = st.filter((x) => x.pts > 0).slice(0, 3);
     const onPod = pos >= 0 && pos < 3 && st[pos].pts > 0;
-    const podium = top.length ? `<div class="cer-mini">${[1, 0, 2].map((i) => (top[i] ? `<div class="cm-col p${i + 1} ${top[i].t === m.unit ? 'mine' : ''}" style="--tc:${top[i].c};--d:${2 - i}"><span>${['🥇', '🥈', '🥉'][i]}</span><b>${esc(top[i].n)}</b><em>${val(top[i])}</em><div class="cm-block">${ar(i + 1)}</div></div>` : '<div class="cm-col empty"></div>')).join('')}</div>` : '';
+    const podium = top.length ? `<div class="cer-mini">${[1, 0, 2].map((i) => (top[i] ? `<div class="cm-col p${i + 1} ${top[i].t === m.unit ? 'mine' : ''}" style="--tc:${top[i].c};--d:${2 - i}"><span>${['🥇', '🥈', '🥉'][at(top[i])]}</span><b>${esc(top[i].n)}</b><em>${val(top[i])}</em><div class="cm-block">${ar(at(top[i]) + 1)}</div></div>` : '<div class="cm-col empty"></div>')).join('')}</div>` : '';
     waitView(`<h2>${won ? (m.ind ? '🏆 أنت البطل!' : '🏆 فزتوا!') : onPod ? '🎖️ على منصة التتويج!' : '👏 انتهى السِّجال'}</h2>${podium}${m.ind ? `<p>مركزك <b class="big-num">${ar(pos + 1)}</b> من ${ar(st.length)}</p>` : ''}
       <ol class="mini-rank">${st.slice(0, m.ind ? 10 : 6).map((x) => `<li style="--tc:${x.c}" class="${x.t === m.unit ? 'mine' : ''}"><b>${esc(x.n)}</b><span>${val(x)}</span></li>`).join('')}</ol>`);
     // الأصوات والاحتفال مرة وحدة فقط

@@ -519,7 +519,7 @@
   function ask(t, p, y, n) { return new Promise((res) => { const m = $('#confirm'); $('#cfT').textContent = t; $('#cfP').textContent = p; $('#cfY').textContent = y; $('#cfN').textContent = n; m.hidden = false; $('#cfY').focus(); const end = (v) => { m.hidden = true; $('#cfY').onclick = $('#cfN').onclick = null; res(v); }; $('#cfY').onclick = () => end(true); $('#cfN').onclick = () => end(false); }); }
   $('#endBtn').addEventListener('click', async () => { if (await ask('خلاص، نوقف هنا؟', 'بنعدّ ونعلن الفائز قدّام الكل', 'إيه، علّن الفائز', 'لا، كمّلوا')) endGame(); });
   $('#homeBtn').addEventListener('click', async () => { if (await ask('تبي تطلع من اللعبة يا معلم؟', 'اللعبة محفوظة، تقدر تكمّلها بعدين', 'إيه، طلّعني', 'لا، هوّنت')) { show('setup'); renderSetup(); } });
-  $('#startBtn').addEventListener('click', async () => { const s = store.get(KG, null); if (s && s.phase !== 'over' && !(await ask('تبي تهدم كل شي وتبدأ من جديد؟', 'اللعبة المحفوظة بتروح عليكم', 'إيه، من جديد', 'لا، هوّنت'))) return; store.del(KG); store.del(KU); $('#resumeCard').hidden = true; startPick(); });
+  $('#startBtn').addEventListener('click', async () => { const s = store.get(KG, null); if (s && s.phase !== 'over' && !(await ask('تبي تهدم كل شي وتبدأ من جديد؟', 'اللعبة المحفوظة بتروح عليكم', 'إيه، من جديد', 'لا، هوّنت'))) return; store.del(KG); store.del(KU); G = null; HIST = []; $('#resumeCard').hidden = true; startPick(); });
   $('#resumeBtn').addEventListener('click', async () => {
     await K.ready();
     G = store.get(KG, null); if (!G) return renderSetup(); HIST = store.get(KU, []) || []; shown = {};
@@ -528,7 +528,7 @@
     if (G.src === 'bank') { KD.need(G.cats.map((c) => c.id)); if (BK && BK.need) BK.need(G.cats.map((c) => c.id)); } if (G.cur) G.cur.look = false;
     if (G.cur) { renderQ(true); clock(false); }   // السؤال يرجع والوقت واقف حتى يكمّله المقدّم
   });
-  $('#discardBtn').addEventListener('click', async () => { if (await ask('نشيل اللعبة المحفوظة؟', 'اللعبة الحالية بتروح عليكم', 'إيه، شيلها', 'لا، هوّنت')) { store.del(KG); store.del(KU); renderSetup(); } });
+  $('#discardBtn').addEventListener('click', async () => { if (await ask('نشيل اللعبة المحفوظة؟', 'اللعبة الحالية بتروح عليكم', 'إيه، شيلها', 'لا، هوّنت')) { store.del(KG); store.del(KU); G = null; HIST = []; renderSetup(); } });
   addEventListener('pagehide', save);
 
   const themes = () => $$('.theme-dot').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setTheme === document.documentElement.dataset.theme)));

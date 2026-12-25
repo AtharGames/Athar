@@ -87,8 +87,8 @@ window.AtharQuiz = (() => {
     if (!list.length && !f) list = CATS.map((c) => ({ c, idx: elig(c, [0, 1, 2]) })).filter((x) => x.idx.length);
     if (!list.length) return null;
     need(ids);
-    // موضوع ما اكتمل تحميله وخلصت عيّنته: نسحب من غيره بدل ما نعيد أسئلته
-    const fresh = list.filter((x) => { if (full(x.c)) return true; const u = usedSet(x.c.id); return x.idx.some((i) => !u.has(x.c.q[i][7] != null ? x.c.q[i][7] : i)); });
+    // موضوع خلصت أسئلته (أو خلصت عيّنته قبل ما يكتمل تحميله): نسحب من غيره بدل ما نعيد أسئلته
+    const fresh = list.filter((x) => { const u = usedSet(x.c.id); return x.idx.some((i) => !u.has(x.c.q[i][7] != null ? x.c.q[i][7] : i)); });
     if (fresh.length) list = fresh;
     const total = list.reduce((n, x) => n + x.idx.length, 0);
     let r = Math.random() * total, sel = list[0];
@@ -100,6 +100,8 @@ window.AtharQuiz = (() => {
     if (!free.length) { if (full(sel.c)) unmark(cat, sel.idx.map(qid)); free = sel.idx.slice(); }
     const i = pick(free);
     markUsed(cat, qid(i));
+    // السؤال نفسه قد يكون في البنكين: إذا طلع من واحد ما يطلع من الثاني
+    CATS.forEach((c) => { if (c.bank !== sel.c.bank) c.q.forEach((x, k) => { if (x[3] === sel.c.q[i][3]) markUsed(c.id, x[7] != null ? x[7] : k); }); });
     const [, , level, q, opts, right, cite] = sel.c.q[i];
     const order = shuffle(opts.map((_, k) => k));
     return { q, answer: opts[right], opts: order.map((k) => opts[k]), correct: order.indexOf(right), cat: `${sel.c.short} · ${LEVELS[level] || ''}`, cite: sel.c.bank === 'diwan' ? cite : '', bank: sel.c.bank };
@@ -201,7 +203,7 @@ window.AtharQuiz = (() => {
     wrap.addEventListener('click', onClick);
     document.addEventListener('keydown', (e) => {
       if (!state || wrap.hidden) return;
-      if (e.key === 'Escape' && state.cancel) { e.preventDefault(); finish('cancel'); }
+      if (e.key === 'Escape' && state.cancel) { e.preventDefault(); finish(state.stage === 'done' ? state.res : 'cancel'); } // بعد ظهور النتيجة: إغلاق لا إلغاء
     });
     return wrap;
   }
@@ -229,6 +231,9 @@ window.AtharQuiz = (() => {
     state.stage = 'q';
     if (state.sounds && state.sounds.open) state.sounds.open();
     render();
+    // المؤشر ينتقل للنافذة، فمسافة أو Enter ما تضغط الزر اللي وراها وتبدّل السؤال
+    state.at = performance.now();
+    const card = wrap.querySelector('.aq-card'); card.tabIndex = -1; card.style.outline = 'none'; card.focus({ preventScroll: true });
     if (state.time) {
       state.left = state.time;
       state.iv = setInterval(() => {
@@ -304,6 +309,7 @@ window.AtharQuiz = (() => {
     const b = e.target.closest('[data-aq]');
     if (!b) return;
     const a = b.dataset.aq;
+    if ((a === 'opt' || a === 'judge') && performance.now() - state.at < (e.detail > 1 ? 900 : 350)) return; // بقية ضغطة «اعرض السؤال»
     if (a === 'show') startQ();
     else if (a === 'opt' && state.stage === 'q') {
       const i = +b.dataset.i;

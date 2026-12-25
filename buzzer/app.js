@@ -89,7 +89,7 @@
     el.joinUrl.textContent = link.replace(/^https?:\/\//, '').replace(/\?.*$/, '');
     el.qr.innerHTML = qrSVG(link);
     show('screen-room');
-    setTimeout(drawBQ, 0);
+    setTimeout(() => { const o = store.get(BQ_KEY); let d = null; try { d = JSON.parse(o); } catch { /* تجاهل */ } if (d && d.code === c && d.BQ) { BQ = d.BQ; renderBQ(); } else drawBQ(); }, 0); // تحديث الصفحة يبقي السؤال نفسه
     if (stopWatch) stopWatch();
     stopWatch = NET.watch(c, onRoom);
     keepAwake();
@@ -120,12 +120,14 @@
     }
     loaded = true;
     room = data;
+    Object.keys(room.p || {}).forEach((i) => { names[i] = room.p[i].n; });
     render();
   }
 
   // ---------- الرسم ----------
+  const names = {}; // من ضغط ثم طلع يبقى اسمه في الطابور
   function render() {
-    const s = room.s, q = queueOf(room), k = Math.min(s.k || 0, Math.max(0, q.length - 1));
+    const s = room.s, q = queueOf(room).map((x) => (names[x.pid] ? Object.assign(x, { name: names[x.pid] }) : x)), k = Math.min(s.k || 0, Math.max(0, q.length - 1));
     const ex = s.ex || {}, hasEx = Object.keys(ex).length > 0;
 
     // أصوات وصول الضغطات
@@ -227,9 +229,13 @@
   // ---------- أوامر المقدّم ----------
   const fail = () => toast('ما وصل الأمر، تأكد من الإنترنت');
 
+  // ضغطتان سريعتان على الزر تتخطّى لاعبًا أو سؤالًا، ولا تراجع بعدها
+  let lastCmd = -1e4;
+  const once = () => { const n = performance.now(); if (n - lastCmd < 450) return false; lastCmd = n; return true; };
+
   // سؤال جديد: يصفّر الجرس للكل
   function reset() {
-    if (!room) return;
+    if (!room || !once()) return;
     drawBQ();
     const r = room.s.r;
     S.whoosh(true);
@@ -240,7 +246,7 @@
 
   // إجابة خاطئة: الدور للي بعده، وإذا خلص الطابور ينفتح الجرس للبقية
   function wrong() {
-    if (!room) return;
+    if (!room || !once()) return;
     const s = room.s, q = queueOf(room), k = s.k || 0;
     if (!q.length) return;
     S.wrong();
@@ -336,11 +342,12 @@
   }) : null;
   const LET = ['أ', 'ب', 'ج', 'د', 'هـ'];
   let BQ = null;
+  const BQ_KEY = 'athar-buzzer-bq', keepBQ = () => store.set(BQ_KEY, JSON.stringify({ code, BQ }));
   function drawBQ() {
     const q = quizUI ? quizUI.get() : { src: 'host' };
     BQ = q.src === 'diwan' && Quiz.available ? Quiz.next(q) : null;
     if (BQ) BQ.shown = false;
-    renderBQ();
+    keepBQ(); renderBQ();
   }
   function renderBQ() {
     const box = $('#bq');
@@ -352,7 +359,7 @@
     $$('#bqOpts .aq-opt span:last-child').forEach((sp, i) => { sp.textContent = BQ.opts[i]; });
     $('#bqReveal').textContent = BQ.shown ? 'خبّ الإجابة' : 'أظهر الإجابة';
   }
-  $('#bqReveal').addEventListener('click', () => { if (BQ) { BQ.shown = !BQ.shown; S.tongue(); renderBQ(); } });
+  $('#bqReveal').addEventListener('click', () => { if (BQ) { BQ.shown = !BQ.shown; S.tongue(); keepBQ(); renderBQ(); } });
   $('#bqSwap').addEventListener('click', () => { S.tongue(); drawBQ(); });
   el.resetBtn.addEventListener('click', reset);
   el.wrongBtn.addEventListener('click', wrong);

@@ -283,7 +283,7 @@ window.FZ_MO = (() => {
     board = new Map();
     side.querySelectorAll('.srow').forEach((r) => {
       const n = r.querySelector('.nm b'), p = r.querySelector('.pts');
-      if (n && p) board.set(n.textContent, { top: r.getBoundingClientRect().top, pts: toNum(p.firstChild ? p.firstChild.textContent : p.textContent) || 0, w: r.style.getPropertyValue('--w') });
+      if (n && p) board.set(r.dataset.u, { top: r.getBoundingClientRect().top, pts: +r.dataset.p || 0, w: r.style.getPropertyValue('--w') });
     });
   }
   function animateBoard(side) {
@@ -291,11 +291,11 @@ window.FZ_MO = (() => {
     if (!reduced()) side.querySelectorAll('.srow').forEach((r) => {
       const n = r.querySelector('.nm b'), p = r.querySelector('.pts');
       if (!n || !p) return;
-      const o = old.get(n.textContent);
+      const o = old.get(r.dataset.u);
       if (!o) return;
       const dy = o.top - r.getBoundingClientRect().top;
       if (Math.abs(dy) > 2) r.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.16,1,.3,1)' });
-      const nv = toNum(p.firstChild ? p.firstChild.textContent : p.textContent) || 0;
+      const nv = +r.dataset.p || 0;
       if (nv !== o.pts && p.firstChild && p.firstChild.nodeType === 3) {
         const node = p.firstChild;
         const t0 = performance.now();

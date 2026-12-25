@@ -13,6 +13,8 @@ window.FZ_GAMES = (() => {
   const teamColor = (T, id) => (T[id] && T[id].c) || '#888';
   const tag = (T, id) => `<span class="tchip" style="--tc:${teamColor(T, id)}">${esc(teamName(T, id))}</span>`;
   const pname = (P, pid) => (P[pid] && P[pid].n) || '؟';
+  // رسمة المشارك تصل نصًا من قاعدة البيانات: لا تدخل الصفحة إلا إن كانت صورة فعلًا
+  const picSrc = (v) => (typeof v === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v) ? v : '');
   // «الوحدة» في اللعب الفردي هي المشارك، وفي الفرق هي الفريق
   const unitKey = (c, pid) => (c.ind ? pid : String(c.P[pid].t));
   const unitColor = (c, k) => (c.ind ? window.FZ.pcolor(k) : teamColor(c.T, k));
@@ -78,7 +80,7 @@ window.FZ_GAMES = (() => {
       pp[pid] = hit ? speedPts(a.t, c.at, c.dl) * mult : 0;
       if (hit) { ok++; tm[pid] = Math.max(0, a.t - c.at); fast.push(pid); }
     });
-    fast.sort((x, y) => tm[x] - tm[y]);
+    fast.sort((x, y) => c.A[x].t - c.A[y].t);
     return { pp, rev: { k: c.k, right: ok, n: Object.keys(c.A || {}).length, top: fast.slice(0, 5), tm, picks: Object.fromEntries(Object.keys(c.A || {}).map((p) => [p, +c.A[p].v])) } };
   }
   // إعلان الأسرع للجميع (سرعة البديهة وأسئلة السرعة)
@@ -174,7 +176,7 @@ window.FZ_GAMES = (() => {
     });
     (async () => {
       const pics = imgs || (load ? ((await load()) || {}) : {});
-      const src = (pid) => { const v = pics[pid]; return typeof v === 'string' ? v : (v && v.v) || ''; };
+      const src = (pid) => { const v = pics[pid]; return picSrc(typeof v === 'string' ? v : v && v.v); };
       await wait(500);
       for (let i = 0; i < n && alive(); i++) {
         const pid = order[i], top = n - i <= 3, rank = n - i, me = myPid != null && pid === myPid;
@@ -1041,7 +1043,7 @@ window.FZ_GAMES = (() => {
           el.innerHTML = `<figure class="frame">${t.svg}<figcaption>${esc(t.title)}</figcaption></figure><p class="wait-note">${esc(c.waitText || 'الرسّامون يرسمون الآن…')}</p>`;
           return;
         }
-        if (c.sent != null) { el.innerHTML = `<figure class="frame"><img src="${c.sent}" alt="رسمتك"><figcaption>رسمتك وصلت ✓</figcaption></figure>`; return; }
+        if (c.sent != null) { el.innerHTML = `<figure class="frame"><img src="${picSrc(c.sent)}" alt="رسمتك"><figcaption>رسمتك وصلت ✓</figcaption></figure>`; return; }
         el.innerHTML = `<figure class="frame ref">${t.svg}</figure>${PAD}`;
         drawPad(el, c);
       },
@@ -1113,14 +1115,16 @@ window.FZ_GAMES = (() => {
         el.insertAdjacentHTML('beforeend', `<form class="desc-in"><textarea rows="5" maxlength="900" placeholder="صف كل ما تراه: العناصر، أعدادها، ألوانها، الخلفية…"></textarea>
           <div class="row"><small class="wc">٠ كلمة</small><button class="btn btn-primary tactile">إرسال الوصف</button></div></form>`);
         const f = $('.desc-in', el), ta = $('textarea', f), wc = $('.wc', f);
-        const key = 'fazaa-desc-' + c.r;
+        const key = 'fazaa-desc-' + c.me.pid + '-' + c.r;
         ta.value = window.FZ.store.get(key) || '';
         const upd = () => { wc.textContent = `${ar(ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0)} كلمة`; window.FZ.store.set(key, ta.value); };
         upd();
         ta.addEventListener('input', upd);
-        f.addEventListener('submit', (e) => { e.preventDefault(); if (!ta.value.trim()) { FX.wrong(); return; } c.submit(ta.value.trim().slice(0, 900)); });
+        let sent = false;
+        const send = () => { if (sent) return; sent = true; ta.disabled = $('button', f).disabled = true; c.submit(ta.value.trim().slice(0, 900)); };
+        f.addEventListener('submit', (e) => { e.preventDefault(); if (!ta.value.trim()) { FX.wrong(); return; } send(); });
         // إرسال تلقائي قبل نهاية الوقت
-        c.onEnd(() => { if (ta.value.trim()) c.submit(ta.value.trim().slice(0, 900)); });
+        c.onEnd(() => { if (ta.value.trim()) send(); });
       },
       phoneRev(el, c) { descReveal(el, c, { done: c.done, mine: c.me, load: c.loadA }); }
     },

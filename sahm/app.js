@@ -234,7 +234,7 @@
     beginTurn();
   }
 
-  function save() { if (G) store.set(SAVE_KEY, JSON.stringify({ G })); }
+  function save() { if (G) { G.cur = cur; G.tr = tr; store.set(SAVE_KEY, JSON.stringify({ G })); } }
 
   function resume() {
     const d = readSave();
@@ -242,8 +242,15 @@
     G = d.G;
     S.whoosh(true);
     show('screen-game');
-    if (G.phase === 'market' && G.market) renderMarket(false);
-    else beginTurn();
+    if (G.phase === 'market' && G.market) { renderMarket(false); return; }
+    // تحديث الصفحة بعد الجواب أو وسط التداول: يرجعون لنفس اللحظة، لا لسؤال جديد
+    if (G.phase === 'trade' && G.tr) { cur = G.cur; tr = G.tr; setLayout('full'); renderTrade(); startTimer(G.cfg.tTrade, closeTrade); return; }
+    if (G.cur && G.cur.done) {
+      cur = G.cur; setLayout('split'); renderPill(); renderBoard();
+      if (cur.direct) renderDirect(); else renderQuestion();
+      return;
+    }
+    beginTurn();
   }
 
   const wealth = (t) => t.cash + t.shares.reduce((s, q, i) => s + q * G.cos[i].price, 0);
@@ -263,7 +270,7 @@
   function startTimer(sec, onEnd) {
     stopTimer();
     Object.assign(T, { left: sec, total: sec, onEnd, paused: false });
-    el.timer.hidden = false;
+    el.timer.hidden = false; el.timerRing.classList.remove('paused');
     el.pauseBtn.textContent = 'إيقاف مؤقت';
     drawTimer();
     T.id = setInterval(() => {
@@ -536,6 +543,7 @@
     renderQuestion();
     renderBoard();
     if (kind === 'correct') renderTeams(cur.team, cur.team);
+    save();
   }
 
   // وضع «بدون أسئلة»: يدخل الفريق السوق مباشرة، وقد تسبقه مفاجأة
@@ -544,10 +552,14 @@
     const t = G.teams[G.turn];
     const s = G.cfg.luck && Math.random() < SURPRISE_CHANCE ? rollSurprise(G.turn) : null;
     if (!s) return openTrade();
-    const glitch = s.type === 'glitch';
+    cur.direct = s; save();
     S.gust();
-    renderTeams(G.turn, G.turn);
     renderBoard();
+    renderDirect();
+  }
+  function renderDirect() {
+    const t = G.teams[cur.team], s = cur.direct, glitch = s.type === 'glitch';
+    renderTeams(cur.team, cur.team);
     el.stage.innerHTML = `
       <div class="panel question" style="--c:${t.color}">
         <p class="kicker">مفاجأة قبل دخول ${esc(t.name)} السوق</p>
@@ -626,6 +638,7 @@
     S.whoosh(true);
     renderTrade();
     startTimer(G.cfg.tTrade, closeTrade);
+    save();
   }
 
   function renderTrade() {
@@ -711,6 +724,7 @@
     }
     closeSheet();
     renderTrade();
+    save();
   }
 
   function closeTrade() {
@@ -896,7 +910,7 @@
       r.style.setProperty('--c', t.color);
       r.style.animationDelay = `${0.15 * i + 0.4}s`;
       const gain = Math.round(((t.cash - start) / start) * 100);
-      r.innerHTML = `<span class="final-rank">${num(i + 1)}</span><span class="final-name">${esc(t.name)}</span>
+      r.innerHTML = `<span class="final-rank">${num(1 + sorted.filter((x) => x.cash > t.cash).length)}</span><span class="final-name">${esc(t.name)}</span>
         <span class="final-pts"><span>${num(t.cash)}</span><small>${gain >= 0 ? 'ربح' : 'خسارة'} ${num(Math.abs(gain))}٪ عن البداية</small></span>`;
       board.append(r);
     });

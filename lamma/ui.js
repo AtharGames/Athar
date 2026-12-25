@@ -6,7 +6,7 @@ window.LUI = (() => {
   const M = window.LMO, C = window.LammaCast, K = window.LammaCore, W = window.LammaWords;
   const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
   const ar = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
-  const en = (s) => String(s).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  const en = (s) => String(s).replace(/[٠-٩۰-۹]/g, (d) => d.charCodeAt(0) & 15); // آخر أربع خانات هي الرقم في اللوحتين العربية والفارسية
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const plus = (n) => '\u2066+' + ar(n) + '\u2069';
   const pick = (a) => a[Math.floor(Math.random() * a.length)], sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -43,7 +43,7 @@ window.LUI = (() => {
   // المحتوى يُكتب في الصفحة وقت الضغط فقط ويُمسح بعده، ويُغلق لو طلعت من التطبيق. بلا صوت حتى ما يفضح أحدًا.
   function hold(el, { open, close, onSeen }) {
     let is = false, t0 = 0;
-    const dn = (e) => { if (is || (e.type === 'keydown' && (e.repeat || !/^( |Enter)$/.test(e.key)))) return; e.preventDefault(); is = true; t0 = performance.now(); if (e.pointerId != null && el.setPointerCapture) try { el.setPointerCapture(e.pointerId); } catch { /* تجاهل */ } el.classList.add('on'); open(); };
+    const dn = (e) => { if (is || (e.type === 'keydown' && (e.repeat || !/^( |Enter)$/.test(e.key)))) return; e.preventDefault(); is = true; t0 = performance.now(); if (e.pointerId != null && el.setPointerCapture) try { el.setPointerCapture(e.pointerId); } catch { /* تجاهل */ } el.classList.add('on'); open(); ['pointerup', 'pointercancel', 'keyup'].forEach((x) => window.addEventListener(x, up, { once: true })); };
     const up = () => { if (!is) return; is = false; el.classList.remove('on'); close(); if (performance.now() - t0 > 350 && onSeen) onSeen(); };
     el.addEventListener('pointerdown', dn); el.addEventListener('keydown', dn); ['pointerup', 'pointercancel', 'lostpointercapture', 'keyup', 'blur'].forEach((x) => el.addEventListener(x, up));
     el.addEventListener('contextmenu', (e) => e.preventDefault()); document.addEventListener('visibilitychange', up); window.addEventListener('blur', up);

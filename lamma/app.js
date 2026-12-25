@@ -15,7 +15,7 @@
   const DEF = { R: 5, q: 1, tq: 0, tv: 45, tw: 15, td: 45, ts: 15, kd: 60, kg: 25, kr: 1, lv: '12', cats: W.cats.map((c) => c.id).join(','), pts: { ...K.PTS, m: 3, a: 2 } };
   const CAP = 12, AWAY = 23000;
 
-  let N = null, code = null, pub = null, off = [], offset = 0, key = '', tok = 0, cur = null, curSc = null, busy = false, demo = false, sec = {}, joined = false, dealt = {}, botT = {}, lastLv = '', shownG = '';
+  let N = null, code = null, pub = null, off = [], offset = 0, key = '', tok = 0, cur = null, curSc = null, busy = false, demo = false, sec = {}, joined = false, dealt = {}, botT = {}, lastLv = {}, shownG = '';
   const me = { id: null, name: ls.get('lamma-name', '') || '', av: ls.get('lamma-av', null) }; if (!C.ok(me.av)) me.av = C.random();
   const now = () => Date.now() + offset, saveMe = () => { ls.set('lamma-name', me.name); ls.set('lamma-av', me.av); };
   const fail = (e) => { console.warn('[lamma]', e && e.message); };
@@ -38,7 +38,7 @@
     get pairs() { return String(obj('ql', X.r) || '').split(',').filter(Boolean).map((x) => x.split('>').map(Number)); }, get qi() { const q = obj('qs', X.r); return q ? q.i : 0; }, get qat() { const q = obj('qs', X.r); return q ? q.at : now(); }, pair: () => X.pairs[X.qi] || X.pairs[0],
     get go() { return obj('go', X.r); }, turn: (i = X.qi) => (X.go == null ? null : (X.go + i) % X.n), get turns() { return X.n * (game().laps || 1); }, said: (i) => { const o = obj('hw', X.r); return o ? o[i] : null; }, strokes: () => { const o = obj('ds', X.r) || {}, l = []; for (let t = 0; t < X.turns; t++) if (o[t]) l.push({ t, i: X.turn(t), p: o[t] }); return l; }, node: (k) => obj(k, X.r), get code() { return code; }, get net() { return N; },
     opts: () => { const o = obj('o', X.r); return o ? o.split(',').map(Number) : null; }, gu: () => obj('gu', X.r), get res() { return obj('res', X.r); }, get vo() { return obj('vo', X.r); },
-    ranking(before) { const res = Object.assign({}, pub.res), R = X.res; if (before) delete res[X.r]; const t = K.totals(res); return K.ranks(everyone().filter((p) => !p.left || t[p.id]).map((p) => ({ id: p.id, n: p.n, av: p.av, j: p.j, gone: !!p.left, s: t[p.id] || 0, d: !before && R && R.d ? R.d[p.id] || 0 : 0 }))); },
+    ranking(before) { const res = Object.assign({}, pub.res), R = X.res, all = K.totals(pub.res); if (before) delete res[X.r]; const t = K.totals(res); return K.ranks(everyone().filter((p) => !p.left || all[p.id]).map((p) => ({ id: p.id, n: p.n, av: p.av, j: p.j, gone: !!p.left, s: t[p.id] || 0, d: !before && R && R.d ? R.d[p.id] || 0 : 0 }))); },
     act: {
       seen: () => N.set(`${code}/pub/sn/${X.r}/${X.me}`, true).catch(fail), nextQ: () => N.set(`${code}/pub/qs/${X.r}`, { i: X.qi + 1, at: TS }).catch(fail),
       sendVote: (t) => N.update(code, { [`sec/${X.r}/v/${X.me}`]: t, [`pub/vd/${X.r}/${X.me}`]: true }), guess: (g) => N.set(`${code}/pub/gu/${X.r}`, g).catch(fail),
@@ -57,7 +57,7 @@
   // ---------- تبديل المشهد ----------
   async function swap(v) {
     const t = ++tok, old = stage.firstElementChild; if (cur && cur.up) cur.up(); cur = null; curSc = null; $$('.peekbox,.hush').forEach((e) => e.remove());
-    if (old) { M.stitch(); await M.leave(old); } if (t !== tok) return;
+    if (old) { old.inert = true; M.stitch(); await M.leave(old); } if (t !== tok) return;
     stage.innerHTML = v.html; window.scrollTo(0, 0); cur = v; curSc = stage.firstElementChild; if (v.on) v.on(curSc); if (v.patch) v.patch(curSc);
   }
 
@@ -65,7 +65,7 @@
   // الشاشة الأولى
   // =========================================================
   function reset(k) {
-    off.forEach((f) => f && f()); off = []; clearTimeout(botT.t); code = null; pub = null; key = k; joined = false; demo = false; sec = {}; dealt = {}; ss.set('lamma-room', null); ss.set('lamma-demo', null); if (!TV) ls.set('lamma-last', null); strip.hidden = true; $('#watch').hidden = true; $('#netDot').hidden = true;
+    off.forEach((f) => f && f()); off = []; clearTimeout(botT.t); botT = {}; code = null; pub = null; key = k; joined = false; demo = false; sec = {}; dealt = {}; ss.set('lamma-room', null); ss.set('lamma-demo', null); if (!TV) ls.set('lamma-last', null); strip.hidden = true; $('#watch').hidden = true; $('#netDot').hidden = true;
   }
   // العنوان يتبع الشاشة: القائمة بلا شيء، واللعبة ?g=، والدعوة ?r=
   function goto(o, push) {
@@ -134,7 +134,7 @@
     if (!TV) {
       const old = v.p && v.p[me.id], others = Object.entries(v.p || {}).filter(([id, p]) => id !== me.id && p && !p.left); if (!old && others.length >= CAP) { home('الغرفة امتلت'); return; }
       const taken = others.map(([id, p]) => C.fix(p.av, id)), cols = taken.map((x) => x[1]), full = new Set(cols).size >= 8; let a = me.av; for (let i = 0; i < 8 && (full ? taken.some((x) => x.slice(0, 2) === a.slice(0, 2)) : cols.includes(a[1])); i++) a = a[0] + ((+a[1] + 1) % 8) + a[2]; // لون لكل لاعب ما دام فيه ألوان
-      let n = me.name || (old && old.n) || 'لاعب'; if (others.some(([, p]) => p.n === n)) n = (n.slice(0, 13) + ' ' + ar(others.length + 1)).slice(0, 16);
+      let n = me.name || (old && old.n) || 'لاعب'; if (old && old.n && old.n.startsWith(n.slice(0, 13)) && !others.some(([, p]) => p.n === old.n)) n = old.n; else if (others.some(([, p]) => p.n === n)) n = (n.slice(0, 13) + ' ' + ar(others.length + 1)).slice(0, 16);
       await N.set(`${c}/pub/p/${me.id}`, { n, av: old ? old.av : a, j: old ? old.j : now(), on: true, at: TS });
     }
     code = c; key = ''; joined = false; sec = {}; dealt = {}; ss.set('lamma-room', c); if (!TV) ls.set('lamma-last', { c, t: Date.now(), m: mode });
@@ -150,7 +150,7 @@
 
   function onPub(v) {
     if (!code) return; if (!v || !v.host) { over('الغرفة انتهت'); return; }
-    if (!TV) { const p = v.p && v.p[me.id]; if (p && !p.left) joined = true; else if (joined) { over('طلعت من الغرفة'); return; } else return; }
+    if (!TV) { const p = v.p && v.p[me.id]; if (p && !p.left) { joined = true; if (p.on === false && $('#netDot').dataset.on === 'true') N.update(`${code}/pub/p/${me.id}`, { on: true, at: TS }).catch(fail); } else if (joined) { over('طلعت من الغرفة'); return; } else return; }
     pub = v; secrets(); render(); tick();
   }
 
@@ -184,7 +184,7 @@
   function render() {
     const s = X.st, ph = s.ph, g = game(); skin(g); if (ph !== 'podium' && window.AtharFinale) AtharFinale.stop(); // المشرف كمّل الليلة والتتويج مفتوح عند غيره
     $('#roomChip').textContent = ph === 'lobby' ? (demo ? 'تجربة مع الآليين' : 'غرفة ' + ar(code)) : ph === 'podium' ? 'ترتيب الليلة' : `جولة ${ar(s.k)} من ${ar(X.rounds)}`;
-    const k = ph + ':' + s.r + (X.rd && g.key ? g.key(X) : '') + (ph === 'lobby' ? ':' + g.id + isHost() : /^(end|talk|podium|krev|kshow)$/.test(ph) ? ':' + isHost() : '');
+    const k = ph + ':' + s.r + (X.rd && g.key ? g.key(X) : '') + (ph === 'lobby' ? ':' + g.id + isHost() : /^(end|talk|podium|krev|kshow)$/.test(ph) ? ':' + isHost() : ph === 'guess' ? ':' + (sec.f != null) : '');
     strip.hidden = /^(lobby|podium|deal|kshow|krev)$/.test(ph) || (ph === 'draw' && !TV && innerHeight < 760) || !!(g.noStrip && X.rd && g.noStrip(X)); if (!strip.hidden) people(strip, inRound(), { done: ph === 'look' ? 'sn' : ph === 'vote' ? 'vd' : g.done ? (i) => g.done(X, i) : null, now: ph === 'word' || ph === 'draw' ? X.turn() : null }); else strip.innerHTML = '';
     lvNews(); $('#watch').hidden = TV || !X.rd || X.me != null || /^(lobby|podium)$/.test(ph);
     if (k === key) { if (cur && cur.patch && curSc) cur.patch(curSc); return; }
@@ -194,7 +194,7 @@
     const v = ph === 'lobby' ? lobby() : ph === 'podium' ? podium() : ph === 'deal' ? dealing() : g.scenes[ph] && X.rd ? g.scenes[ph](X) : lobby(); swap(v);
   }
   let wake = null; async function awake() { try { if (!wake && navigator.wakeLock) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch { wake = null; } }
-  function lvNews() { const o = obj('lv', X.r) || {}, k = X.r + JSON.stringify(o); if (k === lastLv) return; const old = lastLv; lastLv = k; if (!old.startsWith(X.r)) return; Object.keys(o).forEach((i) => { if (o[i] === 'safe' && !old.includes(`"${i}"`) && !(Array.isArray(o) && old.includes('safe') && !old)) toast(`${X.P(i).n} طلع، وكان معنا في السالفة. كمّلوا`); }); }
+  function lvNews() { const o = Object.assign({}, obj('lv', X.r)), r = code + ':' + X.r, old = lastLv.r === r ? lastLv.o : null; lastLv = { r, o }; if (!old) return; Object.keys(o).forEach((i) => { if (o[i] === 'safe' && old[i] == null) toast(`${X.P(i).n} طلع، وكان معنا في السالفة. كمّلوا`); }); }
   const inRound = () => (X.rd ? [...Array(X.n).keys()].map((i) => Object.assign(X.P(i), { i })) : here());
   function people(box, list, { done = null, kick = false, now: cur1 = null } = {}) {
     const ids = new Set();
@@ -237,7 +237,7 @@
         M.land($('.code', sc)); const share = async (u, t) => { try { if (navigator.share && !/tv=1/.test(u)) await navigator.share({ title: game().n, text: t, url: u }); else { await navigator.clipboard.writeText(u); toast('انتسخ الرابط'); } } catch (e) { if (e && e.name !== 'AbortError') toast(u); } };
         $('#shB', sc).onclick = () => share(url(), `تعال العب معنا «${game().n}»، رمز الغرفة ${code}`); $('#tvB', sc).onclick = () => { share(url(true)); toast('انتسخ رابط الشاشة، افتحه في التلفزيون أو اللابتوب'); };
         $('#lvB', sc).onclick = () => U.ask('تبي تطلع من الغرفة يا معلم؟', leave, 'إيه، طلّعني'); if (!h) return;
-        const save = (o) => { const n = Object.assign({}, X.set, o); ls.set('lamma-set', n); N.set(code + '/pub/set', n).catch(fail); };
+        const save = (o) => { const n = Object.assign({}, X.set, o), keep = Object.assign({}, n); if (demo && !('R' in o)) keep.R = (ls.get('lamma-set', {}) || {}).R || DEF.R; ls.set('lamma-set', keep); N.set(code + '/pub/set', n).catch(fail); };
         sc.addEventListener('click', (e) => {
           const b = e.target.closest('.chip'), p = e.target.closest('[data-p]'), z = X.set, gb = e.target.closest('.gm'); if (gb) { if (gb.dataset.g !== game().id) { snd('card'); N.set(code + '/pub/g', gb.dataset.g).catch(fail); } return; }
           if (p) { const k = p.dataset.p, v = Math.max(0, Math.min(9, z.pts[k] + +p.dataset.d)); save({ pts: Object.assign({}, z.pts, { [k]: v }) }); return; } if (!b) return; const k = b.parentElement.dataset.k, v = b.dataset.v;
@@ -273,7 +273,7 @@
     const k = fresh || X.st.ph === 'podium' ? 1 : X.vo ? Math.max(1, X.st.k) : X.st.k + 1;
     if (g.chain) return g.deal(X, { r, k, u, i, l });
     // الفئة: من المختارة وفيها كلمات ما لُعبت الليلة، وتختلف عن السابقة إن أمكن
-    const prev = X.rd && X.rd.cat, cand = K.shuffle(s.cats.split(',')).map((c) => ({ c, p: K.pool(U.wordsOf(c, pub.cw), s.lv, K.usedOf(res, c)), n: U.wordsOf(c, pub.cw).length })).filter((x) => x.p.length >= 3 && x.n >= 8);
+    const prev = X.rd && X.rd.cat, cand = K.shuffle(s.cats.split(',')).map((c) => ({ c, p: K.pool(U.wordsOf(c, pub.cw), s.lv, K.usedOf(res, c, U.wordsOf(c, pub.cw))), n: U.wordsOf(c, pub.cw).length })).filter((x) => x.p.length >= 3 && x.n >= 8);
     const ch = cand.find((x) => x.c !== prev) || cand[0]; if (!ch) { await setSt('lobby'); throw Object.assign(new Error('words'), { msg: 'خلصت كلمات هالفئات! زيدوا فئة أو مستوى' }); }
     await N.update(code + '/pub', { [`rd/${r}`]: { n: l.length, g: g.id, cat: ch.c, pool: ch.p.join(','), u, i }, [`ql/${r}`]: g.id === 'barra' ? K.laps(l.length, s.q) : null, [`qs/${r}`]: { i: 0, at: TS }, st: { ph: 'deal', r, k, ends: now() + 9000 } });
   }

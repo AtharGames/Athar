@@ -134,7 +134,7 @@
     if (room.p === null && !seenSelf) return; // ننتظر قائمة المشاركين
     const mine = room.p && room.p[me.pid];
     if (mine) seenSelf = true;
-    else if (seenSelf) { exit('المقدّم طلّعك من الغرفة.'); return; }
+    else if (seenSelf) { const m = me; exit('المقدّم طلّعك من الغرفة.'); store.set(ME_KEY, JSON.stringify(Object.assign({}, m, { auto: false }))); return; }
     render();
   }
 
@@ -198,7 +198,7 @@
       el.game.classList.toggle('grading', ph === 'grade');
     } else el.game.classList.remove('grading');
 
-    if (ph === 'lobby' || s.r === '0') { Object.keys(myAns).forEach((k) => delete myAns[k]); }
+    if (ph === 'lobby' || s.r === '0') { endShown = false; stopShown = null; Object.keys(myAns).forEach((k) => delete myAns[k]); }
 
     if (ph === 'show') renderShow(s, cats, entered);
     if (ph === 'end') renderEnd(entered);

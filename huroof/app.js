@@ -368,7 +368,7 @@
     if (ph !== 'grade' && ph !== 'show') regrading = '';
     if (ph !== 'grade') stopReview();
     if (ph === 'play') {
-      stopping = false; doneSeen.clear();
+      stopping = false; stopReq = ''; doneSeen.clear();
       autoApproveFor = ''; autoPicked = '';
       if (prev && prev !== 'play') { FX.flip(); S.whoosh(true, 0.05); }
       el.playLetter.textContent = s.L;
@@ -587,6 +587,7 @@
       if (id !== aiRun || !room || room.s.r !== r || room.s.ph !== 'grade') return;
       items.forEach((x) => { if (res[x.id]) verdict[x.k] = res[x.id]; });
       saveVerdict(room.s);
+      if (items.some((x) => !verdict[x.k])) throw new Error('partial'); // إجابات نسيها الذكاء: يكمّلها المقدّم أو يعيد المحاولة
       aiState = 'ok'; setAq('ok');
       FX.scribble(3, 0, 0.14);
     } catch (e) {

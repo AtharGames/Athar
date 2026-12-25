@@ -68,6 +68,7 @@ window.LammaGames = window.LammaGames || {};
     scenes: {
       ...Z.scenes,
       ask: (X) => {
+        if (X.qi >= X.pairs.length) return { html: '<section class="scene center"><h2 class="big">خلصت الأسئلة…</h2></section>', on() {}, patch() {} };
         const [a, b] = X.pair(), A = X.P(a), B = X.P(b), ask = X.me === a, ans = X.me === b, h = hash(X.r + ':' + X.qi), T = tips(X.rd.cat, B.n);
         const talk = X.demo && (A.b || (B.b && !ask)) ? `<div class="card hint">${A.b ? `<p>«${esc(T[h % T.length])}»</p>` : ''}${B.b && !ask ? `<span class="muted">${esc(B.n)}: ${pick(['إيه… على حسب', 'مو دايم صراحة', 'والله قريب مني الحين', 'أكيد، مين ما يعرفه', 'سؤالك غريب… بس إيه', 'مرة وحدة وتبت'])}</span>` : ''}</div>` : '';
         return {

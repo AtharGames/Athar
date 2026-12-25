@@ -283,7 +283,7 @@
     boardEntrance();
     if (fresh || G.round > 1) setTimeout(() => M.banner(`<span class="mb-k">حروف مع ${esc(titleName())}</span><b>الجولة ${ar(G.round)}</b>`, { color: 'var(--gold)', hold: 650 }), 380);
     S.whoosh(true, 0.35);
-    if (G.roundWon != null) showNextRound();
+    if (G.roundWon != null) { if (G.wins[G.roundWon] >= cfg.rounds) victory(G.roundWon); else showNextRound(); }
   }
 
   // ---------- بناء اللوحة ----------
@@ -644,14 +644,17 @@
   // =========================================================
   function roundWon(t, path) {
     G.roundWon = t; G.path = path; G.wins[t]++;
+    const g = G, gone = () => G !== g || G.path !== path; // تراجعوا أو طلعوا أثناء الاحتفال
     paintCells();
     syncGameUI();
     saveGame();
     traceBeam(path, t).then(() => {
+      if (gone()) return;
       renderScore(true);
       S.gust(); S.chirp(0.25, 3200); S.chirp(0.55, 3600);
       const matchOver = G.wins[t] >= cfg.rounds;
       M.banner(`<span class="mb-k">${matchOver ? 'الجولة الحاسمة' : `الجولة ${ar(G.round)}`}</span><b>${esc(teamName(t))} ربط ضلعيه!</b>`, { color: cfg.teams[t].color, hold: 900 }).then(() => {
+        if (gone()) return;
         if (matchOver) victory(t); else showNextRound();
       });
     });
@@ -680,6 +683,7 @@
     b.addEventListener('click', nextRound);
   }
   function nextRound() {
+    if (G.roundWon == null) return; // ضغطتان سريعتان
     const loser = G.roundWon === 0 ? 1 : 0;
     G = Object.assign(newRoundState(G.round + 1, G.wins, cfg.pick === 'winner' ? loser : null), { started: G.started });
     saveGame();
