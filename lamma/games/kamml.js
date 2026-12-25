@@ -191,10 +191,12 @@
       patch(sc) { $('#cnt', sc).textContent = `اختاروا ${ar(K.vals(X.node('kv')).length)} من ${ar(X.n)}`; }, tick(sc) { U.setBar($('#bar', sc), X.left(), 60000); }
     };
   }
+  // المتعادلون كلهم ياخذون النقاط، فتُذكر أسماؤهم كلهم
+  function topBy(X, f) { const c = {}; K.vals(X.node('kv')).forEach((x) => { if (x && x[f] != null) c[x[f]] = (c[x[f]] || 0) + 1; }); const m = Math.max(0, ...Object.values(c)); return m ? Object.keys(c).filter((x) => c[x] === m) : []; }
   function endScene(X) {
-    const R = X.res || {}, F = R.f ? X.byId(R.f) : null, last = X.st.k >= X.rounds, [mc, mk] = (R.m || '0_0').split('_').map(Number), A = R.a != null ? +R.a : null;
+    const R = X.res || {}, F = R.f ? X.byId(R.f) : null, tops = topBy(X, 'm').map((x) => x.split('_').map(Number)).map(([c, k]) => author(X, c, k)), who = [...new Set(tops)].map((u) => X.byId(u).n), best = [...new Set(topBy(X, 'a').map((c) => author(X, +c, 0)))].map((u) => X.byId(u).n), last = X.st.k >= X.rounds, [mc, mk] = (R.m || '0_0').split('_').map(Number), A = R.a != null ? +R.a : null;
     return {
-      html: `<section class="scene center">${R.m ? `<p class="muted">أطرف لحظة</p><div class="bookx sm"><div class="pgx" id="mm"></div></div><h2 class="big">${esc(F.n)} ${plus(X.set.pts.m)}</h2>` : '<h2 class="big">ما أحد اختار!؟</h2>'}${A != null ? `<div class="card" style="width:100%"><p class="muted">أدق سلسلة: قصة <b>${esc(X.byId(author(X, A, 0)).n)}</b> ${plus(X.set.pts.a)}</p><div class="acc" id="aa"></div></div>` : ''}<div id="rk" style="width:100%"></div>${R.m ? '<button type="button" class="btn small" id="sv">احفظ قصة أطرف لحظة صورة</button>' : ''}${U.endDock(X, last)}</section>`,
+      html: `<section class="scene center">${R.m ? `<p class="muted">أطرف لحظة</p><div class="bookx sm"><div class="pgx" id="mm"></div></div><h2 class="big">${esc(who.length ? who.join(' و') : F.n)} ${plus(X.set.pts.m)}</h2>` : '<h2 class="big">ما أحد اختار!؟</h2>'}${A != null ? `<div class="card" style="width:100%"><p class="muted">أدق سلسلة: قصة <b>${esc(best.length ? best.join(' و') : X.byId(author(X, A, 0)).n)}</b> ${plus(X.set.pts.a)}</p><div class="acc" id="aa"></div></div>` : ''}<div id="rk" style="width:100%"></div>${R.m ? '<button type="button" class="btn small" id="sv">احفظ قصة أطرف لحظة صورة</button>' : ''}${U.endDock(X, last)}</section>`,
       async on(sc) {
         U.rankShow($('#rk', sc), X.ranking(true), X.ranking(), X.meId); U.bindEnd(sc, X, last); if (R.d && R.d[X.meId]) M.confetti($('#confetti'), { count: 90, dur: 2200 }); snd('flare', { vol: 0.8 });
         if (R.m) { $('#sv', sc).onclick = (e) => saveImage(X, mc, e.currentTarget); story(X, mc).then((S) => { const s = S[mk], m = $('#mm', sc); if (!m) return; m.innerHTML = `<div class="pnl ${s.y}">${body(s, true)}</div>${byline(X, mc, mk, s)}`; M.land(m); fill(m, s, true, () => sc.isConnected); }).catch(() => {}); }

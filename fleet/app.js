@@ -95,7 +95,6 @@
   // =========================================================
   function renderCfg() {
     const c = setup.cfg, def = F.isDefaultCfg(c);
-    F.setRules(c);
     $('#cfgBadge').textContent = def ? 'الافتراضي' : 'معدّل';
     $('#cfgBadge').classList.toggle('mod', !def);
     $('#cfgSum').innerHTML = F.cfgSummary(c).map((x) => `<span>${esc(x)}</span>`).join('');
@@ -265,7 +264,7 @@
       try { await navigator.clipboard.writeText(joinLink(codeOf(t))); toast('انتسخ الرابط ✓'); } catch { toast(joinLink(codeOf(t))); }
     }
     if (b.dataset.act === 'rand') {
-      t.fleet = F.random(); t.ready = true;
+      t.fleet = F.random(); t.ready = true; t.own = 0;
       F.S.whoosh(true);
       addLog('sys', `توزيع عشوائي لأسطول ${t.name}`);
       commit();
@@ -287,7 +286,7 @@
         yes: 'وزّع وابدأ'
       });
       if (!ok) return;
-      missing.forEach((t) => { t.fleet = F.random(); t.ready = true; addLog('sys', `توزيع عشوائي لأسطول ${t.name}`); });
+      missing.forEach((t) => { t.fleet = F.random(); t.ready = true; t.own = 0; addLog('sys', `توزيع عشوائي لأسطول ${t.name}`); });
     }
     startBattle();
   };
@@ -324,7 +323,7 @@
       if (!F.fillRandom(f)) { toast('ما فيه مكان كافٍ للباقي، حرّك بعض القطع'); return; }
     }
     const t = team(edTeam);
-    t.fleet = f; t.ready = true;
+    t.fleet = f; t.ready = true; t.own = 0;
     addLog('sys', `رسم المقدّم أسطول ${t.name}`);
     $('#editModal').hidden = true;
     sfx.place();
@@ -569,11 +568,12 @@
   };
 
   // نهاية المسابقة
+  let crowning = false; // التتويج معروض: ما نقبل ضربات
   $('#endBtn').onclick = async () => {
     if (!(await F.confirmBox({ title: 'ننهي المسابقة؟', text: 'بنعلن الفائز حسب النقاط. تقدر ترجع للمعركة بعدها.', yes: 'أعلن الفائز' }))) return;
     if (window.AtharFinale && AtharFinale.playing) return;
-    let gone = false;
-    const land = () => { if (gone) return; gone = true; G.phase = 'end'; addLog('sys', '🏁 انتهت المسابقة'); commit(); renderEnd(); show('screen-end'); };
+    let gone = false; crowning = true;
+    const land = () => { if (gone) return; gone = true; crowning = false; G.phase = 'end'; addLog('sys', '🏁 انتهت المسابقة'); commit(); renderEnd(); show('screen-end'); };
     const rk = ranking();
     // ما أحد سجّل: لا تتويج
     const r = window.AtharFinale && team(rk[0].i).score > 0 ? await AtharFinale.play({ list: rk.map(({ i, rank }) => ({ name: team(i).name, color: team(i).color, place: rank, text: `${num(team(i).score)} نقطة` })), team: true, onWin: land, again: '#newGame' }) : 'off';
@@ -651,7 +651,7 @@
       const f = F.decode(String(m.f || ''), t.key);
       const err = F.validate(f);
       if (err) { reject(m.mid, `الأسطول ما انقبل: ${err}`); commit(); return; }
-      t.fleet = f; t.ready = true;
+      t.fleet = f; t.ready = true; t.own = 1;
       addLog('sys', `⚓ وصل أسطول ${t.name}`);
       toast(`⚓ وصل أسطول ${t.name}`, 'ok');
       sfx.place();
@@ -666,7 +666,7 @@
       const tgt = Number(m.t), i = Number(m.i);
       let why = '';
       if (G.mode !== 'C') why = 'القصف من شاشة المقدّم';
-      else if (G.phase !== 'play') why = 'المعركة متوقفة';
+      else if (G.phase !== 'play' || crowning) why = 'المعركة متوقفة';
       else if (!Number.isInteger(tgt) || tgt < 0 || tgt >= G.teams.length || tgt === ti) why = 'هدف غير صحيح';
       else if (!Number.isInteger(i) || i < 0 || i > 99) why = 'مربع غير صحيح';
       else if (t.strikes <= 0) why = 'ما عندكم ضربات';
@@ -686,7 +686,7 @@
         m: G.mode, ph: G.phase, cfg: F.normCfg(G.cfg),
         T: G.teams.map((t) => ({
           n: t.name, c: t.color, h: F.hash(G.net.room + t.key),
-          sc: t.score, st: t.strikes, rd: t.ready ? 1 : 0, on: isOnline(t) ? 1 : 0,
+          sc: t.score, st: t.strikes, rd: t.ready ? (t.own ? 1 : 2) : 0, on: isOnline(t) ? 1 : 0,
           pb: G.phase !== 'prep' && t.fleet ? F.packPB(F.publicBoard(t.fleet, t.hits)) : null
         })),
         ev: G.ev, rj: G.rej

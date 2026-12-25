@@ -31,6 +31,16 @@ window.AtharFeel = (() => {
     });
   })();
 
+  // ---------- الأرقام العربية في خانات الأرقام ----------
+  // المتصفح يرفض ٠-٩ في خانة الأرقام فتبقى فارغة وتُحسب صفرًا: نكتبها مكانها بالأرقام التي يقبلها
+  document.addEventListener('beforeinput', (e) => {
+    const t = e.target;
+    if (!t || t.type !== 'number' || !e.data || !/[٠-٩۰-۹٫٬]/.test(e.data)) return;
+    e.preventDefault();
+    const v = e.data.replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 1632).replace(/[۰-۹]/g, (d) => d.charCodeAt(0) - 1776).replace(/٬/g, '').replace(/٫/g, '.');
+    if (!document.execCommand('insertText', false, v)) { t.value += v; t.dispatchEvent(new Event('input', { bubbles: true })); }
+  }, true);
+
   // ---------- لوحات الأصوات: لكل لعبة مادة تُعرف بها ----------
   // tap خيار، go زر رئيسي، on/off مفتاح، step زيادة ونقص، open/close نافذة، back رجوع، move انتقال شاشة
   const PALS = {

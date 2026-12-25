@@ -107,7 +107,7 @@
   const opt = (s, g) => { const t = (s.gs || '').split(',').find((x) => x.split('.')[0] === g); return t && t.includes('.') ? parseInt(t.split('.')[1], 36) || 0 : 0; };
   const quick = () => Object.keys(G).filter((k) => !G[k].world);
   const names = (gs) => { const l = (gs || '').split(','); return l.includes('five') ? quick() : l.filter((x) => !MODS.includes(x)).map((x) => x.split('.')[0]); };
-  const tag = (s) => s.gm * 100 + s.r;   // علامة «تخطيت شرح هذه الجولة»
+  const tag = (s) => s.gm * 100 + s.r + (s.duel ? s.duel.i * 30 : 0);   // علامة «تخطيت شرح هذه الجولة» (ولكل محاولة في المواجهة علامة، فقد تكون لعبة جديدة)
   const timeOf = (g, n) => (typeof g.time === 'function' ? g.time(n) : g.time);
   const step = (s, patch, now) => Object.assign({}, s, patch, { v: s.v + 1, t0: now, at: now });
 

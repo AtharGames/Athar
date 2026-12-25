@@ -45,6 +45,8 @@ window.QadiyaNet = (() => {
     }
   }
 
+  // الرسالة يكتبها أي جهاز في الغرفة: تُنزع منها رموز الوسوم قبل أن تصل للرسم
+  const plain = (k, v) => (typeof v === 'string' ? v.replace(/[<>"]/g, (c) => ({ '<': '‹', '>': '›', '"': '”' }[c])) : v);
   function fbSubscribe(name, onMsg, opts, status) {
     let since = opts.since && opts.since !== 'all' ? opts.since : null;
 
@@ -52,7 +54,7 @@ window.QadiyaNet = (() => {
       const v = snap.val();
       if (!v || typeof v.d !== 'string') return;
       let body;
-      try { body = JSON.parse(v.d); } catch { return; }
+      try { body = JSON.parse(v.d, plain); } catch { return; }
       if (!pulse(body)) L.touch();
       onMsg(body);
     };

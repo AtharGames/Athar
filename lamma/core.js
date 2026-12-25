@@ -63,7 +63,8 @@
 
   // مجموع الليلة من سجل الجولات نفسه (لا رقم محفوظ يتلاعب به أحد)
   function totals(res) { const t = {}; vals(res).forEach((r) => Object.keys((r && r.d) || {}).forEach((u) => { t[u] = (t[u] || 0) + r.d[u]; })); return t; }
-  const usedOf = (res, cat) => vals(res).filter((r) => r && r.cat === cat).map((r) => r.w);
+  // الكلمة تُعرف بنصها إن أُعطيت القائمة: قائمة المشرف قد تتغير وسط الليلة فتتبدّل المواضع
+  const usedOf = (res, cat, words) => vals(res).filter((r) => r && r.cat === cat).map((r) => (words && r.t ? words.findIndex((x) => x.t === r.t) : r.w));
   function ranks(list) { let r = 0, last = null; return [...list].sort((a, b) => b.s - a.s || a.j - b.j).map((p, i) => { if (p.s !== last) { r = i + 1; last = p.s; } return Object.assign({}, p, { r }); }); }
 
   // ---------- الكلمات: توحيد الكتابة، والجذر التقريبي لمنع المشتقات الواضحة ----------

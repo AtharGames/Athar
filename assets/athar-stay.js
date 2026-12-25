@@ -28,5 +28,7 @@
   const t0 = Date.now(); let iv = 0; if (go()) return;
   veil = document.createElement('div'); veil.setAttribute('role', 'status'); veil.style.cssText = 'position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;gap:18px;background:var(--bg,#fff);color:var(--text,#222);font:700 22px/1.5 "Thmanyah Sans","IBM Plex Sans Arabic",Tahoma,sans-serif;text-align:center;padding:24px';
   veil.innerHTML = '<span>نرجّعك لمكانك…</span><button type="button" style="font:inherit;font-size:16px;color:inherit;background:none;border:2px solid currentColor;border-radius:12px;padding:8px 18px;min-height:44px;cursor:pointer">لا، من البداية</button>'; veil.querySelector('button').addEventListener('click', () => { ss.set(false); done(); }); document.body.append(veil);
-  iv = setInterval(() => { if (!go() && Date.now() - t0 > 9000) done(); }, 120);
+  // الألعاب المحلية زرها حاضر من البداية، فإن لم يظهر فاللعبة انتهت ولا شيء ننتظره. الغرف وحدها تحتاج وقتًا
+  const MAX = window.AtharNet ? 9000 : 1200;
+  iv = setInterval(() => { if (!go() && Date.now() - t0 > MAX) done(); }, 120);
 })();

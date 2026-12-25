@@ -203,8 +203,8 @@
     const send = (who, v) => { const i = st.n; wait = i; waitAt = performance.now(); fly[who] = waitAt; const done = () => { delete fly[who]; if (wait === i) wait = -1; }; c.share(i, Object.assign(v, { t: Math.round(v.t) })).then(done, done); };
     const ready = () => { if (wait >= 0 && ((c.w && c.w[wait]) || performance.now() - waitAt > 4000)) wait = -1; return wait < 0; }, idle = (who) => !fly[who] || performance.now() - fly[who] > 4000;
     function judge(t) {
-      calc(); if (!ready() || st.sealed || !mine) return; const boss = c.boss();
-      if (t > END) { const hs = Core.online(c.p).filter((i) => !c.p[i].b), r = Math.max(0, hs.indexOf(c.me)); if (t > END + (boss ? 380 : 1000 + r * 400) && idle('seal')) send('seal', { q: 9, id: c.me, to: c.me, b: 0, e: 0, t: END }); return; }
+      calc(); if (!ready() || st.sealed || (!mine && !c.boss())) return; const boss = c.boss(); // قائد رجع وسط الجولة ومكانه فيها محجوز: يحرّك الآليين فقط
+      if (t > END) { if (!mine) return; const hs = Core.online(c.p).filter((i) => !c.p[i].b), r = Math.max(0, hs.indexOf(c.me)); if (t > END + (boss ? 380 : 1000 + r * 400) && idle('seal')) send('seal', { q: 9, id: c.me, to: c.me, b: 0, e: 0, t: END }); return; }
       if (B && idle(c.me)) { const v = want(L, st, c.me, B, t); if (v) { send(c.me, v); if (v.q === 2) B.knock = null; return; } }
       if (!boss) return;
       for (const i of ids) {

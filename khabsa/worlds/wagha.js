@@ -65,7 +65,7 @@
     // حال الفارس الذي يحسبه هذا الجهاز (أنا، والآليون عند القائد)
     const unit = (id) => U[id] || (U[id] = { id, B: spot(id), k: (act(id).m && act(id).m.k) || 0, st: STAM, brk: 0, sh: 0, q: QUIV, ql: 0, cut: 0, cutT: -9999, nx: 0, bow: 0, kx: 0, kz: 0, fly: [], swing: null, burn: 0, back: X.st.back[id] || 0, seen: 0, f: {} });
     X.unit = unit; X.at = (id) => { const u = U[id]; if (u && (id === me || c.boss())) return { x: u.B.x, z: u.B.z, a: u.B.a, m: { k: u.k, b: u.sh ? 1 : 0 } }; const q = Tr.at(id) || act(id).m; if (q) return { x: q.x, z: q.y, a: q.a || 0, m: q }; const p = start(s, id); return { x: p[0], z: p[1], a: p[2], m: {} }; };
-    const slot = (id) => { if (seq[id] === undefined) { const l = Object.keys(act(id).s || {}).map(Number); seq[id] = l.length ? Math.max(...l) + 1 : 0; } return seq[id]++; };
+    const slot = (id) => { const l = Object.keys(act(id).s || {}).map(Number), n = Math.max(seq[id] || 0, l.length ? Math.max(...l) + 1 : 0); seq[id] = n + 1; return n; }; // قد يكون غيري كتب عنه وأنا غايب
     const write = (id, e) => { const n = slot(id); if (n > 990) return -1; id === c.me ? c.submit('s/' + n, e) : c.put(id, 's/' + n, e); return n; };
     X.sync = () => { let k = ''; ids.forEach((i) => { if (i !== me) Tr.push(i, act(i).m); const l = act(i).s; k += (l ? Object.keys(l).length : 0) + ','; }); k += Object.keys(c.w || {}).length; if (k === X.log) return; X.log = k; const was = X.st; X.st = replay(s, c.a, c.w); if (X.news) X.news(was, X.st); };
     const down = (id, t) => X.st.back[id] > t, ghost = (id, t) => X.st.inv[id] > t; X.down = down; X.ghost = ghost;

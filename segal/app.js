@@ -292,7 +292,7 @@
       else for (let i = 0; i < SET.teams; i++) T[i] = { n: SET.names[i] || F.TEAM_NAMES[i], c: F.TEAM_COLORS[i] };
       SCORE = { T: {}, P: {}, G: {} };
       await Net.set(room, { s: { c: Date.now(), ph: 'lobby', r: '0' }, T });
-      store.set('fazaa-host-room', room);
+      store.set('fazaa-host-room', room); store.set('fazaa-host-at', Date.now());
       enterLobby();
     } catch (e) {
       console.error(e); F.toast('تعذّر فتح الغرفة، تأكد من الاتصال');
@@ -348,7 +348,7 @@
     const up = {};
     teamIds().forEach((tid) => {
       const ms = membersOf(tid), cur = T[tid].l;
-      if (!force && cur && P[cur] && String(P[cur].t) === tid && online(cur)) return;
+      if (!force && cur && P[cur] && String(P[cur].t) === tid && (online(cur) || (S.m === 'team' && (S.ph === 'play' || S.ph === 'lock') && A[cur]))) return;
       const on = ms.filter(online);
       const next = on[0] || ms[0] || null;
       if ((next || null) !== (cur || null)) up[`${tid}/l`] = next;
@@ -436,7 +436,7 @@
     if (holdSide) return;
     const st = standings(), max = Math.max(1, ...st.map((x) => x.pts));
     const rows = ind ? st.slice(0, 12) : st;
-    $('#sideScore').innerHTML = `<h4>${ind ? 'الترتيب' : 'الفرق'}</h4>${rows.map((x, i) => `<div class="srow" style="--tc:${unitColor(x.t)};--w:${(x.pts / max * 100).toFixed(1)}%">
+    $('#sideScore').innerHTML = `<h4>${ind ? 'الترتيب' : 'الفرق'}</h4>${rows.map((x, i) => `<div class="srow" data-u="${x.t}" data-p="${x.pts}" style="--tc:${unitColor(x.t)};--w:${(x.pts / max * 100).toFixed(1)}%">
       <span class="pos">${ar(i + 1)}</span><span class="nm"><b>${ind ? AV(x.t) : ''}${esc(unitName(x.t))}</b>${ind ? '' : `<small>${T[x.t].l && P[T[x.t].l] ? AV(T[x.t].l, null, 'ldr') + esc(P[T[x.t].l].n) : 'بلا قائد'}</small>`}</span>
       <span class="pts">${num(x.pts)}${SET.cup ? `<small>🏅${ar(x.cup)}</small>` : ''}</span><i class="bar"></i></div>`).join('')}${!ind && SET.bank !== false && SCORE.B ? `<p class="side-bank">🪙 باقي في الحصالة <b>${num(SCORE.B)}</b></p>` : ''}`;
   }
@@ -494,13 +494,14 @@
     S = o;
     return Net.set(path('s'), o);
   }
-  function saveRun() { Net.set(path('cfg'), JSON.stringify({ run, SET: { agg: SET.agg, cup: SET.cup } })); }
+  // cfg يقرؤه كل من في الغرفة، فلا يُكتب فيه سؤال الجولة وجوابها ولا مواضع الألغام (الاستئناف لا يحتاجها)
+  function saveRun() { store.set('fazaa-host-at', Date.now()); Net.set(path('cfg'), JSON.stringify({ run: Object.assign({}, run, { cur: undefined, mines: undefined }), SET: { agg: SET.agg, cup: SET.cup } })); }
 
   function startShow() {
     const queue = SET.playlist.filter((x) => x.on).map((x) => ({ id: x.id, rounds: x.rounds }));
     if (!queue.length) { F.toast('اختر فقرة وحدة على الأقل'); openSettings(); return; }
     if (!Object.keys(P).length && !Net.local) { F.toast('ما دخل أحد بعد'); }
-    run = { queue, gi: -1, ri: -1, used: {}, rk: run ? run.rk : 0, duel: {} };
+    run = { queue, gi: -1, ri: -1, used: {}, rk: Math.max(run ? run.rk : 0, +S.r || 0), duel: {} }; // أرقام الجولات تكمل ولا تُعاد: القديمة فيها إجابات سابقة
     SCORE = { T: {}, P: {}, G: {} };
     Net.set(path('sc'), SCORE);
     FX.whistle();
@@ -631,7 +632,8 @@
     const st = { ph: 'play', g: id, gi: run.gi, gn: run.queue.length, ri: run.ri, rn: run.queue[run.gi].rounds, r, m: GM.effMode(g, ind), at: now() + 1200, dl, vw, d: JSON.stringify(made.d) };
     if (st.m === 'duel') st.dw = run.dw;
     A = {}; roundBusy = false;
-    await setState(st);
+    $('#nextBtn').disabled = true;
+    try { await setState(st); } finally { $('#nextBtn').disabled = false; }
     saveRun();
     if (offA) offA();
     offA = Net.watch(path('a/' + r), (v) => { A = v || {}; liveAnswers(); });
@@ -748,7 +750,7 @@
     if (window.FZ_BANK) FZ_BANK.close();
     if (holdSide) { holdSide = false; sideScore(); }
     if (run.ri + 1 < run.queue[run.gi].rounds) startRound();
-    else gameBoard();
+    else { $('#stage').innerHTML = ''; gameBoard(); }
   }
 
   // ---------- سؤال من المقدّم ----------
@@ -811,7 +813,8 @@
     if (minesSt.order.length && minesSt.order.every((ak) => placed.has(ak)) && !roundBusy) { roundBusy = true; setTimeout(minesStartTurns, 700); }
   }
   async function minesStartTurns() {
-    if (S.sub !== 'place') return;
+    if (S.sub !== 'place' || minesSt.going) return;
+    minesSt.going = true; // ضغطتان لا تبدآن الأدوار مرتين
     stopTimer();
     A = (await Net.get(path('a/' + minesSt.pr))) || {};
     const bombs = {}; // مفتاح اللاعب ← الخانة
@@ -969,9 +972,11 @@
     // الجوالات تعرف النتيجة بعد ما تنكشف على الشاشة
     Net.update(path('s'), { d: '{}' }); S.d = '{}';
   }
+  // المتعادلان تمامًا في مركز واحد
+  const placeIn = (st, x) => st.findIndex((y) => y.cup === x.cup && y.pts === x.pts);
   function boardList(el, st, gp = null) {
     const v = (x) => (SET.cup ? x.cup : x.pts), max = Math.max(1, ...st.map(v));
-    el.innerHTML = st.map((x, i) => `<div class="prow ${i === 0 ? 'first' : ''}" style="--tc:${unitColor(x.t)};--w:${(v(x) / max * 100).toFixed(1)}%;--i:${i}">
+    el.innerHTML = st.map((x, n) => [x, placeIn(st, x), n]).map(([x, i, n]) => `<div class="prow ${i === 0 ? 'first' : ''}" style="--tc:${unitColor(x.t)};--w:${(v(x) / max * 100).toFixed(1)}%;--i:${n}">
       <span class="pos">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : ar(i + 1)}</span><b class="nm">${ind ? AV(x.t, i === 0 ? 0 : i < 3 ? 1 : null) : ''}${esc(unitName(x.t))}</b>
       <span class="bar"><i></i></span><span class="pts">${num(v(x))}${SET.cup ? `<em>نقطة بطولة</em><small>${num(x.pts)} نقطة</small>` : ''}</span></div>`).join('');
   }
@@ -1008,7 +1013,7 @@
     const el = $('#ceremony'); if (!el) return;
     const top = st.filter((x) => x.pts > 0).slice(0, 3);
     const wait = (ms) => new Promise((r) => setTimeout(r, F.reduced && F.reduced() ? 60 : quick ? ms * 0.22 : ms));
-    const slot = (x, i) => x ? `<div class="cer-col p${i + 1}" style="--tc:${unitColor(x.t)}"><div class="cer-who"><span class="cer-avs">${(ind ? [x.t] : membersOf(x.t).slice(0, 4)).map((pid) => AV(pid, i === 0 ? 0 : i === 1 ? 1 : 2)).join('')}</span><span class="cer-medal">${['🥇', '🥈', '🥉'][i]}</span><b>${esc(unitName(x.t))}</b><em>${num(SET.cup ? x.cup : x.pts)}</em></div><div class="cer-block"><span>${ar(i + 1)}</span></div></div>` : `<div class="cer-col p${i + 1} empty"></div>`;
+    const slot = (x, i) => x ? `<div class="cer-col p${i + 1}" style="--tc:${unitColor(x.t)}"><div class="cer-who"><span class="cer-avs">${(ind ? [x.t] : membersOf(x.t).slice(0, 4)).map((pid) => AV(pid, i === 0 ? 0 : i === 1 ? 1 : 2)).join('')}</span><span class="cer-medal">${['🥇', '🥈', '🥉'][placeIn(top, x)]}</span><b>${esc(unitName(x.t))}</b><em>${num(SET.cup ? x.cup : x.pts)}</em></div><div class="cer-block"><span>${ar(placeIn(top, x) + 1)}</span></div></div>` : `<div class="cer-col p${i + 1} empty"></div>`;
     const cards = statCards();
     el.innerHTML = `<h2 class="cer-title">🎉 الحفل الختامي</h2><div class="cer-stage">${[1, 0, 2].map((i) => slot(top[i], i)).join('')}<div class="cer-spot"></div></div>
       ${cards.length ? `<div class="cer-stats">${cards.map(([e, t, n, v], i) => `<div class="cer-card" style="--d:${i}"><i>${e}</i><small>${t}</small><b>${esc(n)}</b><span>${esc(v)}</span></div>`).join('')}</div>` : ''}`;
@@ -1057,7 +1062,8 @@
     // في الفردي الجوالات تحسب الفائز من النقاط (رمز المشارك أطول من حقل win)
     pushScore();
     setState({ ph: 'end', r: S.r, win: w && !ind ? w.t : null, d: '{"h":1}' });
-    $('#winTitle').innerHTML = w && w.pts > 0 ? `${ind ? 'البطل' : 'الفائز'}: <span style="color:${unitColor(w.t)}">${esc(unitName(w.t))}</span>` : 'انتهى السِّجال';
+    const champs = st.filter((x) => w && x.cup === w.cup && x.pts === w.pts);
+    $('#winTitle').innerHTML = w && w.pts > 0 ? `${champs.length > 1 ? 'تعادل! الأبطال' : ind ? 'البطل' : 'الفائز'}: ${champs.map((x) => `<span style="color:${unitColor(x.t)}">${esc(unitName(x.t))}</span>`).join(' و')}` : 'انتهى السِّجال';
     boardList($('#endList'), ind ? st.slice(0, 10) : st);
     playersTop($('#endPlayers'));
     F.show('screen-end');
@@ -1102,6 +1108,7 @@
   $('#nextBtn').addEventListener('click', () => {
     if (S.ph === 'intro') { startRound(); return; }
     if (S.ph === 'play') {
+      if (now() < S.at) return;
       if (S.g === 'mines') { if (S.sub === 'place') minesStartTurns(); else minesTimeout(); return; }
       endRound(); return;
     }
@@ -1118,7 +1125,7 @@
   function gameBoardOrNext() { if (run.gi + 1 >= run.queue.length) endShow(); else nextGame(); }
   // لوحة المفاتيح: المسافة أو Enter = التالي
   document.addEventListener('keydown', (e) => {
-    if (e.target.closest('input,textarea,select') || !$('#settingsModal').hidden || !$('#hostQ').hidden) return;
+    if (e.target.closest('input,textarea,select') || $$('.modal').some((m) => !m.hidden)) return;
     if (e.key === ' ' || e.key === 'Enter') {
       if (show) { e.preventDefault(); show.skip(); return; }
       const scr = $('.screen.active');
@@ -1140,11 +1147,15 @@
   (async () => {
     const saved = store.get('fazaa-host-room');
     if (!saved) return;
+    // غرفة من سهرة سابقة: نبدأ من الواجهة، لا من غرفة قديمة
+    const at = +store.get('fazaa-host-at') || 0;
+    if (at && Date.now() - at > 12 * 3600e3) { store.del('fazaa-host-room'); return; }
     try {
       const s = await Net.get(saved + '/s');
       if (!s) { store.del('fazaa-host-room'); return; }
       room = saved;
       T = (await Net.get(path('T'))) || {};
+      P = (await Net.get(path('p'))) || {};
       ind = Object.keys(T).length === 1;
       SCORE = Object.assign({ T: {}, P: {}, G: {} }, (await Net.get(path('sc'))) || {});
       const cfg = await Net.get(path('cfg'));
@@ -1155,7 +1166,13 @@
         run = o.run;
         if (run && run.queue && run.gi >= 0 && run.gi < run.queue.length) {
           F.toast('رجعنا للغرفة ' + ar(room));
-          if (run.ri < 0) { run.gi--; nextGame(); } else gameBoard();
+          const q = run.queue[run.gi];
+          if (s.ph === 'play' || s.ph === 'lock') run.ri--; // جولة ما انحسبت: نعيدها
+          if (run.ri < 0) { run.gi--; nextGame(); }
+          else if (s.ph !== 'board' && run.ri + 1 < q.rounds) {
+            setState({ ph: 'intro', g: q.id, gi: run.gi, gn: run.queue.length, ri: run.ri + 1, rn: q.rounds, r: S.r || '0', dw: G[q.id].mode === 'duel' && !ind ? run.dw || null : null });
+            saveRun(); renderIntro();
+          } else gameBoard();
         }
       }
     } catch (e) { console.warn(e); }

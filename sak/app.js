@@ -291,7 +291,10 @@
     });
     chipSet('counts', 'count', Number); chipSet('mapChips', 'map'); chipSet('roundChips', 'rounds', Number); chipSet('priceChips', 'prices'); chipSet('officeChips', 'office', Number);
     $('#teamInputs').addEventListener('input', (e) => { const i = e.target.dataset.i; if (i != null) { cfg.names[i] = e.target.value; saveCfg(); } });
-    $('#startBtn').addEventListener('click', () => { store.del(SAVE_KEY); newGame(); enterGame(true); });
+    $('#startBtn').addEventListener('click', async () => {
+      if (store.get(SAVE_KEY, null) && !(await confirmBox({ title: 'تبي تهدم كل شي وتبدأ من جديد؟', text: 'السوق المحفوظ بيروح عليكم.', yes: 'إيه، من جديد' }))) return;
+      store.del(SAVE_KEY); newGame(); enterGame(true);
+    });
     $('#resumeBtn').addEventListener('click', () => { G = store.get(SAVE_KEY, null); if (!G) return; useMap(G.map); history = []; shown = {}; enterGame(false); });
     $('#discardBtn').addEventListener('click', async () => {
       if (!(await confirmBox({ title: 'تبي تهدم كل شي وتبدأ من جديد؟', text: 'السوق المحفوظ بيروح عليكم.', yes: 'إيه، من جديد' }))) return;
@@ -503,8 +506,8 @@
   function refreshDealPicks(i) {
     const o = G.owner[i], box = $('#dealPicks'); if (!box) return;
     $$('.pick', box).forEach((b) => {
-      const t = G.teams[+b.dataset.deal], bad = t.cash < dealPrice;
-      b.disabled = bad; $('small', b).innerHTML = bad ? 'الرصيد ما يكفّي' : `معهم ${money(t.cash)}`;
+      const t = G.teams[+b.dataset.deal], none = !Number.isFinite(dealPrice), bad = none || t.cash < dealPrice;
+      b.disabled = bad; $('small', b).innerHTML = none ? 'اكتبوا السعر أول' : bad ? 'الرصيد ما يكفّي' : `معهم ${money(t.cash)}`;
     });
   }
 
@@ -707,7 +710,7 @@
       else if (b.dataset.deal != null) deal(di, +b.dataset.deal);
       else if (b.dataset.office) sellOffice(di);
       else if (b.dataset.step) {
-        dealPrice = Math.max(0, dealPrice + +b.dataset.step); $('#dealIn').value = dealPrice;
+        dealPrice = Math.max(0, (dealPrice || 0) + +b.dataset.step); $('#dealIn').value = dealPrice;
         SND.tap(); M.press(b); refreshDealPicks(di);
       } else if (b.dataset.adj) {
         const v = +b.dataset.adj, t = G.teams[ti];
@@ -719,7 +722,7 @@
       }
     });
     wrap.addEventListener('input', (e) => {
-      if (e.target.id === 'dealIn') { dealPrice = Math.max(0, Math.round(+e.target.value || 0)); refreshDealPicks(+$('.s-body', wrap).dataset.d); }
+      if (e.target.id === 'dealIn') { const s = e.target.value.trim(); dealPrice = s === '' ? NaN : Math.max(0, Math.round(+s || 0)); refreshDealPicks(+$('.s-body', wrap).dataset.d); }
       else if (e.target.id === 'nameIn') { const ti = +$('.s-body', wrap).dataset.team; G.teams[ti].name = e.target.value.trim() || DEF_NAMES[ti]; save(); renderTeams(); renderTurn(false); }
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheetOpen) closeSheet(); });

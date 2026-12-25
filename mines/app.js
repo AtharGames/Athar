@@ -214,10 +214,15 @@
     if (!d || !d.G) return;
     G = d.G; hist = d.hist || [];
     updUndo(); renderGame(); show('screen-game');
+    // تحدّثت الصفحة والمربع مكشوف: القنبلة والمغناطيس يرجع اختيار الهدف، والباقي ينتقل دوره
+    if (G.phase === 'reveal') {
+      const t = G.tiles[G.last];
+      if (t && ['bomb', 'magnet'].includes(t.k) && t.target == null) showReveal(G.last); else nextTurn();
+    }
   }
   function renderResume() {
     const d = store.get(SAVE_KEY, null);
-    const ok = d && d.G && !d.G.over && d.G.tiles.some((t) => !t.open);
+    const ok = d && d.G && !d.G.over && (d.G.phase === 'reveal' || d.G.tiles.some((t) => !t.open));
     $('#resumeCard').hidden = !ok;
     if (ok) {
       const g = d.G, l = g.tiles.filter((t) => !t.open).length;
@@ -319,7 +324,9 @@
     const el = $(`.tile[data-t="${i}"]`);
     if (el) { el.classList.add('dig'); grains(el); }
     FX.dig();
+    const g = G;
     await wait(650);
+    if (G !== g) return; // تراجعوا أثناء الحفر
     const team = G.teams[G.turn], ti = G.turn;
     const m = team.double && ['gain', 'loss', 'bomb', 'magnet'].includes(t.k) ? 2 : 1;
     if (m === 2) team.double = false;
@@ -333,6 +340,7 @@
     else if (t.k === 'double') { team.double = true; S.gust(); }
     renderBoard(); renderBar(); renderTeams(fx);
     bumpRadar(t.k);
+    G.phase = 'reveal'; G.last = i;
     save();
     showReveal(i);
   }
@@ -387,12 +395,13 @@
   async function strike(i, target) {
     const t = G.tiles[i], from = G.teams[t.by], to = G.teams[target], m = t.m || 1, amt = t.v * m;
     if (t.target != null) return;
+    const g = G;
     t.target = target;
     $('#reveal').hidden = true;
     const tileEl = $(`.tile[data-t="${i}"], #board > :nth-child(${i + 1})`);
     const cardEl = $(`.team[data-i="${target}"]`);
     if (t.k === 'bomb') {
-      await fly(tileEl, cardEl, '💣');
+      await fly(tileEl, cardEl, '💣'); if (G !== g) return;
       if (to.shield) {
         to.shield--; t.blocked = true; FX.clank(); pop(cardEl, '🛡️');
         renderTeams();
@@ -402,13 +411,14 @@
       }
     } else {
       S.whoosh(false);
-      await fly(cardEl, $(`.team[data-i="${t.by}"]`), '🧲');
+      await fly(cardEl, $(`.team[data-i="${t.by}"]`), '🧲'); if (G !== g) return;
       to.score -= amt; from.score += amt;
       renderTeams({ pop: t.by, float: { i: t.by, v: amt } });
       S.chirp(0, 3200);
     }
     renderBoard(); save();
     await wait(900);
+    if (G !== g) return;
     busy = false;
     nextTurn();
   }
@@ -469,7 +479,9 @@
   // =========================================================
   async function finish() {
     if (G.over) return;
+    const g = G;
     await wait(500);
+    if (G !== g) return;
     G.over = true; store.del(SAVE_KEY);
     const rank = G.teams.map((t, i) => ({ t, i })).sort((a, b) => b.t.score - a.t.score);
     const top = rank[0].t.score, winners = rank.filter((r) => r.t.score === top);
@@ -524,7 +536,7 @@
   }
   $('#editSave').addEventListener('click', () => {
     if (editing < 0) return;
-    const t = G.teams[editing], name = $('#editName').value.trim() || t.name, score = Math.round(+$('#editScore').value);
+    const t = G.teams[editing], name = $('#editName').value.trim() || t.name, sv = $('#editScore').value.trim(), score = sv === '' ? NaN : Math.round(+sv);
     snap(); t.name = name; if (Number.isFinite(score)) t.score = score;
     $('#editModal').hidden = true; editing = -1; save(); renderGame();
   });
