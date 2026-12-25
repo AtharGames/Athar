@@ -1,30 +1,18 @@
-"""دبّوس وبالونة في غرفة حقيقية: لاعب يطارد بالونة لاعب واقف، والحكم يتفق على الجهازين، ثم جولة مع آليين وتحديث الصفحة.
+"""دبّوس وبالونة في غرفة حقيقية: لاعب يضغط زرًا واحدًا على لاعب لا يضغط، والحكم يتفق على الجهازين، ثم جولة مع آليين وتحديث الصفحة.
    python3 khabsa/tests/pin.py"""
-import math
 from lib import *
 def acts(k): s=st(k); return s,(db(k+'/a') or {}).get(s['k']) or {}
+# الصيّاد: زر واحد (المسافة)، يضغط إذا مرّ دبّوسه على بالونة ويرفع إذا وصل
+HUNT="""()=>{let on=false,until=0,rest=0;const key=(d)=>dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{code:'Space'}));setInterval(()=>{const ui=Core.list.pin.ui,B=ui.me,c=ui.cur,t=performance.now();if(!B||!c||B.out||t>until&&on){if(on){key(0);on=false;rest=t+150}return}if(on||t<rest)return;for(const id in c.H){const h=c.H[id],p=h.g.position,d=Math.hypot(p.x-B.x,p.z-B.z);if(d<.2||h.u>=0)continue;const a=h.ry,e=Math.atan2(p.x-Math.sin(a)*1.2-B.x,p.z-Math.cos(a)*1.2-B.z)-B.h;if(Math.abs(Math.atan2(Math.sin(e),Math.cos(e)))<.12){key(1);on=true;until=t+d/7.2*1000+200;break}}},12)}"""
 async def main():
     async with async_playwright() as pw:
-        b=await launch(pw); k,(A,B)=await room(b,['محمد','سعد']); s=await begin(k,[A,B],'pin'); a,bb=await A.id(),await B.id(); down=set(); l=s['act'].split(',')
+        b=await launch(pw); k,(A,B)=await room(b,['محمد','سعد']); s=await begin(k,[A,B],'pin'); a=await A.id()
+        await A.p.wait_for_function("Core.list.pin.ui.cur&&Core.list.pin.ui.me",timeout=40000); await A.p.evaluate(HUNT)
         for _ in range(400):
             s,v=acts(k)
             if s['ph']!='play': break
-            m=(v.get(a) or {}).get('m'); n=(v.get(bb) or {}).get('m')
-            if m:
-                if not n: # الواقف لم يتحرك بعد: مكانه من البداية
-                    n=await A.p.evaluate("""([s,i])=>{const q=Core.list.pin.T.spawn(s,i);return {x:q[0],y:q[1],h:q[2]}}""",[s,bb])
-                h=n.get('h',0); qx,qy=n['x']-math.sin(h)*1.2,n['y']-math.cos(h)*1.2; fx,fy=n['x']-math.sin(h)*3.4,n['y']-math.cos(h)*3.4
-                behind=(m['x']-n['x'])*math.sin(h)+(m['y']-n['y'])*math.cos(h)<-1.6; tx,ty=(qx,qy) if behind else (fx,fy); dx,dy=tx-m['x'],ty-m['y']; want=set(); q=math.hypot(dx,dy) or 1
-                if dx/q>.38: want.add('ArrowRight')
-                if dx/q<-.38: want.add('ArrowLeft')
-                if dy/q>.38: want.add('ArrowDown')
-                if dy/q<-.38: want.add('ArrowUp')
-            else: want={'ArrowUp'}
-            for x in down-want: await A.p.keyboard.up(x)
-            for x in want-down: await A.p.keyboard.down(x)
-            down=want; await asyncio.sleep(.08)
+            await asyncio.sleep(.1)
             if _==60: await A.p.screenshot(path='/tmp/kt/PR_a.jpg',type='jpeg'); await B.p.screenshot(path='/tmp/kt/PR_b.jpg',type='jpeg')
-        for x in down: await A.p.keyboard.up(x)
         s=await until(k,lambda s:s['ph'] in('show','board') and s.get('res'),30); r=s['res']; key=s['k']; ev=((db(k+'/a') or {}).get(key) or {}).get(a,{}).get('s') or []; ev=[e for e in (ev if isinstance(ev,list) else ev.values()) if e]
         ok(r['ord'].split(',')[0]==a and r['n'][a]>=1,f"المطارد فاز، وطقّ {r['n'][a]} (سجل {len(ev)})"); await B.p.wait_for_timeout(700); t1,t2=await A.p.inner_text('.res'),await B.p.inner_text('.res'); ok(t1.split()==t2.split(),'النتيجة نفسها على الجهازين'); print(t1.replace('\n',' | ')); print(t2.replace('\n',' | '))
         # الجولة الثانية: تحديث الصفحة في منتصفها
