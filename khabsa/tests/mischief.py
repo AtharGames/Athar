@@ -27,6 +27,6 @@ async def one(b,g,nb=6):
 async def main():
     async with async_playwright() as pw:
         b=await launch(pw)
-        for g in (sys.argv[1:] or ['tile','pass','train','bounce','slide']): await one(b,g)
+        for g in (sys.argv[1:] or ['tile','pass','train','bounce','slide','pin']): await one(b,g)
         e=[x for x in errs if '404' not in x and 'GPU' not in x and 'ReadPixels' not in x]; ok(not e,f'لا أخطاء {e[:3]}'); await b.close(); print('فشل' if bad else 'تم'); sys.exit(bool(bad))
 asyncio.run(main())
