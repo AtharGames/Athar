@@ -1,0 +1,21 @@
+// دبّوس وبالونة: جولات كاملة بآليين بلا مشهد. node khabsa/tests/pin.test.js [مرات]
+const fs = require('fs'), path = require('path'), A = require('assert'), D = path.join(__dirname, '..') + '/'; global.window = global; global.self = global; global.Core = require(D + 'core.js'); global.addEventListener = () => {}; global.matchMedia = () => ({ matches: false }); global.W3 = { ok: () => false }; global.Snd = { play() {} }; global.navigator = global.navigator || {}; global.Mischief = { RULE: '', tag: () => '' };
+(0, eval)(fs.readFileSync(D + 'cast.js', 'utf8')); (0, eval)(fs.readFileSync(D + 'games/pin.js', 'utf8'));
+const C = Core, G = C.list.pin, X = G.T, K = +process.argv[2] || 12, ID = (i) => 'bot0000' + i, ui = G.ui;
+const f = (o) => ({ s: o });
+// الحكم: مرتّب بالوقت، بحماية بعد الطقّة، ومن خرج لا يطق، ولا أحد يطق خويه
+{ const s = { act: 'a,b,c', k: 'x', seed: 's' }, r = (a, z = s) => X.replay(z, a);
+  let q = r({ a: f({ 0: { t: 5000, j: 1 }, 1: { t: 5500, j: 1 }, 2: { t: 8000, j: 1 } }), b: f({ 0: { t: 9000, j: 0 } }) }); A.equal(q.life.b, 0); A.equal(q.out.b, 8000); A.equal(q.n.a, 2, 'الحماية تمنع الثانية'); A.equal(q.life.a, 2, 'من خرج لا يطق'); A.equal(q.by.b, 'a');
+  A.equal(r({ a: f({ 0: { t: 500, j: 1 } }) }).life.b, 2, 'قبل البداية لا يُحسب'); A.equal(r({ a: f({ 0: { t: 5000, j: 0 } }) }).life.a, 2, 'لا يطق نفسه'); A.equal(r({ a: f([{ t: 5000, j: 1 }]) }).life.b, 1, 'القاعدة ترجع القائمة مصفوفة');
+  const v = { act: 'a,b|c', k: 'x', seed: 's' }; A.equal(r({ a: f({ 0: { t: 5000, j: 1 } }) }, v).life.b, 2, 'خويه'); A.equal(r({ a: f({ 0: { t: 5000, j: 2 } }) }, v).life.c, 1); }
+const real = Date.now, T = []; let clock = 0; Date.now = () => clock;
+for (const vs of [0, 1]) for (const n of [2, 3, 4, 6, 8, 10]) { let len = 0, pops = 0, full = 0, early = [], idleT = 0, idleN = 0, won = Array(n).fill(0); X.size(n);
+  for (let q = 0; q < K; q++) { const p = {}; for (let i = 0; i < n; i++) p[ID(i)] = { n: 'ل' + i, av: '0' + i % 8, j: vs ? C.withSide(1000 + i, i % 2) : i, on: true, b: true }; const s = C.next(C.start(C.lobby(ID(0), 3, 0, 'z' + q, 'pin' + (vs ? ',vs' : '')), p, 0, true), p, {}, 0); s.t0 = 0; s.k = ['k', q, n, vs].join('-'); const a = {}, mem = {}, idle = q % 3 === 0 && !vs ? ID(n - 1) : null;
+    const c = { s, p, a, w: null, me: null, tv: true, now: () => clock, boss: () => true, nm: (i) => i, live(i, m) { const o = a[i] = a[i] || {}; if (o.lt && clock - o.lt < 120) return false; o.lt = clock; o.m = m; return true; }, put(i, k, v) { const o = a[i] = a[i] || {}; if (k.startsWith('s/')) { (o.s = o.s || {})[+k.slice(2)] = v; } else o[k] = v; } };
+    for (clock = 0; clock < G.time + 500 && !C.actOf(s).every((i) => a[i] && a[i].f); clock += 50) C.actOf(s).forEach((i) => { if (i === idle) { const st = X.replay(s, a), o = a[i] = a[i] || {}; if (!o.f && st.out[i]) o.f = X.lost(st, i); else if (!o.f && (clock >= G.time || C.actOf(s).every((k) => k === i || (a[k] && a[k].f)))) o.f = X.crown(st, i, clock); return; } mem[i] = mem[i] || {}; ui.bot(c, i, mem[i], clock >= G.time); });
+    const st = X.replay(s, a), r = G.rank(s, a), alive = C.actOf(s).filter((i) => !st.out[i]); A(alive.length >= 1, 'لا أحد بقي'); A(C.actOf(s).every((i) => a[i].f)); A.equal(r.ord.length, n); A.equal(r.place[r.ord[0]], 0); A.equal(r.ok[r.ord[0]], 1); A(alive.includes(r.ord[0]), 'الأول ممن بقي');
+    st.log.forEach((e) => A(C.foe(s, e.i, e.v))); C.actOf(s).forEach((i) => { const m = a[i].m; if (m) A(Math.hypot(m.x, m.y) < X.R0, 'خرج من الساحة'); const g = a[i].f; A([g.o, g.n, g.t, g.d].every(Number.isInteger)); });
+    if (vs) { const v = G.vs.score(s, a, true, s.d); A(v.every(Number.isInteger)); A(v[0] >= 1000 || v[1] >= 1000); }
+    const o = Object.values(st.out).sort((x, y) => x - y); if (idle) { idleN++; idleT += st.out[idle] || G.time; } if (o.length) early.push(o[0]); len += Math.min(clock, G.time); pops += st.log.length; if (clock >= G.time) full++; won[+r.ord[0].slice(-1)]++; }
+  T.push({ اللاعبون: n, فرق: vs ? 'نعم' : '', 'متوسط الجولة ث': +(len / K / 1000).toFixed(1), 'طقّات': +(pops / K).toFixed(1), 'أول خروج ث': +(early.reduce((x, y) => x + y, 0) / (early.length || 1) / 1000).toFixed(1), 'وصلت آخر الوقت': `${full}/${K}`, 'الواقف يصمد ث': idleN ? +(idleT / idleN / 1000).toFixed(1) : '' }); }
+Date.now = real; console.table(T); console.log('نجح');
