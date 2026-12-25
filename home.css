@@ -321,6 +321,10 @@ a.game-card:is(:hover,.seen) .art-mines .spark{animation:minesSpark .3s steps(2)
 @keyframes minesSweep{0%,100%{transform:rotate(0);} 50%{transform:rotate(-14deg);}}
 @keyframes minesSpark{50%{transform:scale(.5); opacity:.6;}}
 
+/* كشتة القروم: البر وقت المغرب (kashta/img/card.webp) */
+.art-kashta{position:relative; overflow:hidden; background:#E0A862;}
+.art-kashta img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+a.game-card:is(:hover,.seen) .art-kashta img{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
 /* أعلام الدول: ساحة السواري والعلم الذهبي (aalam/img/card.webp) */
 .art-aalam{position:relative; overflow:hidden; background:#C6E4F5;}
 .art-aalam img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}

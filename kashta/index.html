@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="maghrib">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>كشتة القروم | أثَر للألعاب</title>
+<meta name="description" content="مسابقة فرق في البر: معكم ٣٠٠٠ ريال وسوقين، واحد للأغراض وواحد للمواشي. جهّزوا أزين كشتة على طلب أبو صالح، وهو يقيّم ويكشت مع الفايز. من أثَر للألعاب.">
+<!-- معاينة الرابط في واتساب وتويتر: الصورة من tools/share-images.py -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="أثَر للألعاب">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:url" content="https://athar-games.com/kashta/">
+<meta property="og:title" content="كشتة القروم | أثَر للألعاب">
+<meta property="og:description" content="سوقين وثلاثة آلاف ريال، وأبو صالح له طلب وبخاطره أمنية. جهّزوا أزين مخيم… واللي يعجبه يكشت معهم!">
+<meta property="og:image" content="https://athar-games.com/kashta/img/share.jpg?v=1">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://athar-games.com/kashta/img/share.jpg?v=1">
+<meta name="theme-color" content="#43275E">
+<!-- تطبيق الثيم قبل الرسم لتفادي الوميض (maghrib ثيم خاص باللعبة وهو الافتراضي) -->
+<script>
+(function(){
+  var t=null;
+  try{ t=localStorage.getItem('athar-kashta-theme'); }catch(e){}
+  if(['maghrib','light','navy','blue'].indexOf(t)<0){ t='maghrib'; }
+  document.documentElement.setAttribute('data-theme',t);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/athar.css">
+<link rel="stylesheet" href="../assets/athar-quiz.css">
+<link rel="stylesheet" href="../assets/athar-feel.css">
+<link rel="stylesheet" href="../assets/athar-explain.css">
+<link rel="stylesheet" href="../assets/athar-finale.css">
+<link rel="stylesheet" href="style.css">
+<script src="../assets/athar-analytics.js" defer></script>
+</head>
+<body>
+
+<!-- السماء والكثبان: تظلم السماء مع مرور الجولات -->
+<div class="sky" aria-hidden="true"><i class="sky-pat"></i><i class="night"></i><i class="sun"></i><svg class="dunes" viewBox="0 0 1200 300" preserveAspectRatio="none"><path class="d1" d="M0 96Q190 20 420 82T820 60T1200 104V300H0Z"/><path class="d2" d="M0 150Q240 88 520 146T1000 122T1200 156V300H0Z"/><path class="d3" d="M0 210Q300 168 640 208T1200 196V300H0Z"/></svg></div>
+
+<!-- ============ الشريط العلوي ============ -->
+<header class="topbar">
+  <a class="brand" href="../" aria-label="الرجوع إلى أثَر للألعاب">
+    <img class="logo logo-main" src="../assets/athar-mark.png" alt="" width="52" height="60">
+    <img class="logo logo-rev" src="../assets/athar-mark-reversed.png" alt="" width="52" height="60">
+    <span class="brand-text">
+      <strong>كشتة القروم</strong>
+      <small>مخيم أبو صالح</small>
+    </span>
+  </a>
+  <div class="top-tools">
+    <button class="icon-btn undo-top" id="undoBtn" aria-label="تراجع عن آخر حركة" data-snd="back" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+      <span>تراجع</span>
+    </button>
+    <button class="icon-btn snd" id="soundBtn" aria-pressed="true" aria-label="المؤثرات الصوتية">
+      <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </button>
+    <div class="theme-switch" role="group" aria-label="ألوان الواجهة">
+      <button class="theme-dot" data-set-theme="maghrib" aria-label="ثيم المغرب" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="light" aria-label="الثيم الفاتح" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="navy" aria-label="الثيم الكحلي" aria-pressed="false"></button>
+      <button class="theme-dot" data-set-theme="blue" aria-label="ثيم أزرق أثَر" aria-pressed="false"></button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ ١) البداية والإعدادات ============ -->
+  <section class="screen active" id="screen-setup">
+    <div class="setup">
+      <div class="setup-hero">
+        <canvas class="hero" id="hero" width="920" height="480" aria-hidden="true"></canvas>
+        <h1>كشتة القروم</h1>
+        <p class="lead">معكم ٣٠٠٠ ريال وسوقين. جهّزوا أزين كشتة على طلب أبو صالح… واللي يعجبه يكشت معهم!</p>
+      </div>
+
+      <!-- متابعة مسابقة محفوظة -->
+      <div class="card resume" id="resumeCard" hidden>
+        <div>
+          <h2>عندكم كشتة ما خلصت</h2>
+          <p class="muted" id="resumeText"></p>
+        </div>
+        <div class="resume-actions">
+          <button class="btn btn-primary" id="resumeBtn">نكمّل من مكاننا</button>
+          <button class="btn" id="discardBtn">شيلها</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>مين بيكشت؟</h2><span class="muted">من فريقين إلى ٦</span></div>
+        <div class="chips c5" id="counts" role="group" aria-label="عدد الفرق"></div>
+        <div class="team-inputs" id="teamInputs"></div>
+        <p class="muted note" id="sizeNote"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>مين يقيّم المخيمات؟</h2></div>
+        <div class="chips c2" id="judgeChips" role="group" aria-label="مين يقيّم"></div>
+      </div>
+
+      <div class="card" data-fold="بدون أسئلة هي الأصلية">
+        <div class="card-head"><h2>سؤال قبل الدور؟</h2></div>
+        <div id="quizBox"></div>
+        <p class="muted note">الجواب الصح: لكم ٢٥ ثانية في السوق. الغلط: ١٢ ثانية بس.</p>
+      </div>
+
+      <details class="card rules">
+        <summary>كيف نلعب؟ (باختصار)</summary>
+        <ul>
+          <li>أبو صالح يطلب كشتة على مزاجه، وبخاطره أمنية ما يقولها… بس يلمّح لها.</li>
+          <li>لكل فريق ٣٠٠٠ ريال و٨ أدوار. في كل دور تشترون شي واحد من أي السوقين خلال ٢٥ ثانية، أو تمرّرون.</li>
+          <li>كل غرض وكل راس له نقاط تنضاف لكم على طول. واللي ينباع يروح على غيركم.</li>
+          <li>النقاط الملونة عند كل فريق: جلسة ودفا ونور وأكل وشرب. وكل ما كملت زاد تقييمكم.</li>
+          <li>بعد السوق يمر أبو صالح على كل مخيم، ويعطيه إلى ٢٥٠ نقطة:
+            <ul class="bands" id="bandList"></ul>
+          </li>
+          <li>في المزاين درجة زين مخفية. دققوا في الراس والرقبة والبرطم والسنام والوقفة، وتنكشف في التقييم.</li>
+          <li>كل جولة يبدأ فريق غير اللي قبله.</li>
+        </ul>
+      </details>
+
+      <button class="btn btn-primary btn-big" id="startBtn">يلا نكشت!</button>
+      <a class="home-link" href="../">← كل ألعاب أثَر</a>
+    </div>
+  </section>
+
+  <!-- ============ ٢) السوقان ============ -->
+  <section class="screen" id="screen-game">
+    <div class="game">
+      <div class="bar">
+        <span class="pill" id="roundPill"></span>
+        <div class="turn-banner" id="turnBanner" aria-live="polite"></div>
+        <div class="clock" id="clock" role="timer" aria-label="الوقت الباقي"><span></span></div>
+        <button class="btn btn-sm pass" id="passBtn" data-snd="back">نمرّر</button>
+        <button class="btn btn-ghost btn-sm" id="endBtn">إنهاء</button>
+      </div>
+      <button type="button" class="req" id="req" data-snd="open"></button>
+      <div class="souq" id="souq" data-tab="gear">
+        <div class="tabs" role="group" aria-label="السوقان">
+          <button type="button" class="tab" data-tab="gear" aria-pressed="true">سوق الأغراض</button>
+          <button type="button" class="tab" data-tab="stock" aria-pressed="false">سوق المواشي</button>
+        </div>
+        <section class="mk mk-gear" aria-label="سوق الأغراض">
+          <header class="sign"><h2>سوق الأغراض</h2><div class="fns" id="fns" role="group" aria-label="وش تدورون؟"></div></header>
+          <div class="grid" id="gearGrid"></div>
+        </section>
+        <section class="mk mk-stock" aria-label="سوق المواشي">
+          <header class="sign"><h2>سوق المواشي</h2><p class="call" id="call" aria-live="off"></p><span class="dallal" id="dallal" aria-hidden="true"></span></header>
+          <div class="grid" id="stockGrid"></div>
+        </section>
+        <div class="offer" id="offer" hidden></div>
+      </div>
+      <div class="teams" id="teams"></div>
+    </div>
+  </section>
+
+  <!-- ============ ٣) أبو صالح يمر على المخيمات ============ -->
+  <section class="screen" id="screen-judge">
+    <div class="judge">
+      <div class="bar"><span class="pill" id="jPill"></span><div class="turn-banner" id="jBanner" aria-live="polite"></div><button class="btn btn-ghost btn-sm" id="jEnd">إنهاء</button></div>
+      <div class="jbox">
+        <div class="scene"><canvas id="jcv" aria-hidden="true"></canvas><p class="say" id="jsay" aria-live="polite"></p></div>
+        <div class="jpanel"><ol class="jl" id="jl"></ol><button class="btn btn-primary btn-big" id="jNext" data-snd="go"></button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ٤) الفوز ============ -->
+  <section class="screen" id="screen-victory">
+    <div class="victory">
+      <canvas class="win-cv" id="winCv" width="1120" height="520" aria-hidden="true"></canvas>
+      <p class="kicker" id="victoryKicker"></p>
+      <h1 id="winnerName"></h1>
+      <p class="lead" id="winnerText"></p>
+      <ol class="final" id="finalBoard"></ol>
+      <div class="card secret" id="secret"></div>
+      <div class="victory-actions">
+        <button class="btn btn-primary btn-big" id="againBtn">نكشت مرة ثانية؟</button>
+        <button class="btn" id="resetBtn">نغيّر الفرق</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ طلب أبو صالح ============ -->
+<div class="modal" id="reqModal" hidden>
+  <div class="modal-card req-card" role="dialog" aria-modal="true" aria-labelledby="reqTitle">
+    <div class="req-man" id="reqMan" aria-hidden="true"></div>
+    <div class="req-tx"><h3 id="reqTitle">طلب أبو صالح</h3><p class="bubble" id="reqText"></p><p class="hint" id="reqHint"></p><p class="why" id="reqWhy"></p></div>
+    <button class="btn btn-primary btn-big" id="reqGo">يلا للسوق!</button>
+  </div>
+</div>
+
+<!-- ============ تعديل الفريق ============ -->
+<div class="modal" id="editModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <h3 id="editTitle">تعديل الفريق</h3>
+    <label class="field"><span>اسم الفريق</span><input id="editName" maxlength="24"></label>
+    <div class="field"><span>النقاط</span>
+      <div class="score-edit"><button class="btn" data-for="editScore" data-d="-10" aria-label="خصم ١٠ نقاط">−١٠</button><input id="editScore" type="number" dir="ltr" inputmode="numeric" step="5" aria-label="النقاط"><button class="btn" data-for="editScore" data-d="10" aria-label="زيادة ١٠ نقاط">+١٠</button></div>
+    </div>
+    <div class="field"><span>الفلوس (ريال)</span>
+      <div class="score-edit"><button class="btn" data-for="editMoney" data-d="-50" aria-label="خصم ٥٠ ريال">−٥٠</button><input id="editMoney" type="number" dir="ltr" inputmode="numeric" step="50" aria-label="الفلوس"><button class="btn" data-for="editMoney" data-d="50" aria-label="زيادة ٥٠ ريال">+٥٠</button></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="editSave">حفظ</button>
+      <button class="btn" id="editCancel">لا، هوّنت</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ تأكيد ============ -->
+<div class="modal" id="confirm" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h3 id="confirmTitle"></h3>
+    <p id="confirmText"></p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="confirmYes"></button>
+      <button class="btn" id="confirmNo">لا، كمّلوا</button>
+    </div>
+  </div>
+</div>
+
+<div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="../assets/athar-sound.js" defer></script>
+<script src="../assets/athar-feel.js" data-pal="sand" data-pat="img/pattern.svg" defer></script>
+<script src="../bank/meta.js" defer></script>
+<script src="../diwan/data.js" defer></script>
+<script src="../assets/account-config.js" defer></script>
+<script src="../assets/athar-account.js" defer></script>
+<script src="../assets/athar-banks.js" defer></script>
+<script src="../assets/athar-quiz.js" defer></script>
+<script src="data.js" defer></script>
+<script src="rules.js" defer></script>
+<script src="art.js" defer></script>
+<script src="camp.js" defer></script>
+<script src="app.js" defer></script>
+<script src="../assets/athar-stay.js" defer></script>
+<script src="../assets/athar-finale.js?v=3" defer></script>
+<script src="finale.js" defer></script>
+<script src="../assets/athar-explain.js" defer></script>
+<script src="explain.js" defer></script>
+</body>
+</html>

@@ -35,6 +35,7 @@ CFG={
 'crime':dict(start='افتح مسرح الجريمة|ابدأ التحقيق|كمّل',avoid='إنهاء|طلّع|تكبير|بدّل',win='screen-victory|screen-reveal'),
 'barbarossa':dict(start='ارفعوا الأشرعة',avoid='إنهاء|✏|طلّع|تعديل|بدّل',win='screen-victory'),
 'beijing':dict(start='يلا نحقق',avoid='إنهاء|طلّع|بدّل',win='screen-victory'),
+'kashta':dict(start='يلا نكشت',avoid=r'إنهاء|تراجع|هوّنت|\bteam\b|أبو صالح:|طلب أبو صالح|نرجع|^جلسة|^دفا|^نور|^أكل|^شرب|^رعاية',win='screen-victory'),
 'aalam':dict(start='يلا نرفع الأعلام',avoid=r'إنهاء|تراجع|هوّنت|\bteam\b|غيره|غلط|وش اسمها|ننزّل الباقي',win='screen-victory'),
 'zarf':dict(start='يلا نفتح البريد',avoid=r'إنهاء|تراجع|هوّنت|\bteam\b',win='screen-victory'),
 'hibr':dict(start='يلا نختار الفئات|كمّلوا لنا|افتحوا المحابر',avoid='خلّصنا|طلّعني|رجّعني|شيل|غيّر السؤال|اكشف|نقاط|لون|اضغط للإيقاف|كمّل الوقت|[٠-٩] فئ|well',win='screen-victory'),
