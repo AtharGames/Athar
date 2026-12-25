@@ -67,7 +67,8 @@
 }
 [data-theme="blue"]{
   --bg:#1E6FE0;
-  --bg-paint:linear-gradient(160deg,#1E6FE0 0%,#1E6FE0 35%,#3B98EA 100%);
+  /* أغمق قليلًا، والبطاقات أغمق من الخلفية: النص الأبيض يُقرأ من آخر الصف */
+  --bg-paint:linear-gradient(160deg,#1A63CC 0%,#1A63CC 35%,#1E6FE0 100%);
   --text:#FFFFFF;
   --text-2:#EAF5FF;
   --accent:#FFFFFF;
@@ -75,9 +76,9 @@
   --on-accent:#1E6FE0;
   --hl:#BFE3FC;
   --hl-2:#BFE3FC;
-  --surface:rgba(255,255,255,.14);
-  --surface-2:rgba(255,255,255,.24);
-  --solid:#1E6FE0;
+  --surface:rgba(4,30,92,.22);
+  --surface-2:rgba(4,30,92,.34);
+  --solid:#1A63CC;
   --line:rgba(255,255,255,.30);
   --cell:rgba(255,255,255,.22);
   --cell-label:rgba(255,255,255,.62);

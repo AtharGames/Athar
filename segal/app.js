@@ -447,7 +447,8 @@
   }
   // تطبيق نقاط جولة: pp شخصية، tp للفريق (إن وُجدت) وإلا تُجمع من الأعضاء
   let lastBank = null;
-  const isLastRound = () => run.gi + 1 >= run.queue.length && run.ri + 1 >= run.queue[run.gi].rounds;
+  // آخر جولة تصب في الحصالة: بعدها لا يبقى إلا الألغام، وهي لا تستعملها، فتنكسر كاملة ولا يضيع الباقي
+  const isLastRound = () => run.ri + 1 >= run.queue[run.gi].rounds && !run.queue.slice(run.gi + 1).some((q) => G[q.id].mode !== 'mines');
   function applyScores(pp = {}, tp = null, opt = {}) {
     lastBank = null;
     Object.keys(pp).forEach((pid) => { SCORE.P[pid] = (SCORE.P[pid] || 0) + pp[pid]; });
