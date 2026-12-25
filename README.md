@@ -59,6 +59,7 @@ assets/fonts/                   ملفات خط ثمانية (لا تُرفع ب
 tools/share-images.py           صورة المشاركة لكل لعبة (<اللعبة>/img/share.jpg) ووسوم معاينة الرابط
 tests/                          الاختبار الآلي: python3 tests/run.py (أو --quick). وtests/finale.py للتتويج وحده. يعمل تلقائيًا في GitHub مع كل رفع
                                 tests/crowd.py الازدحام والخمول على محاكي Firebase (طريقة تشغيله في أول الملف)
+CLAUDE.md, docs/, .claude/skills/verify/   حدود المشروع ومبادئ المنتج والتصميم والأمان وطريقة الفحص، يقرؤها Claude في كل جلسة
 tarabee/                        لعبة ترابيع
 telephone/                      مسابقة من سيربح التيلفون
 beijing/                        خفايا بكين (img/pattern.svg النقش المائي، weird.js فئة «غرائب حَبْكَة»: مئة سؤال غريب بتمويهاته)
