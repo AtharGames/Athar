@@ -216,7 +216,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
   /* ---------- اللعب ---------- */
   const SAY = { fly: ['طاااار!', 'للبحر!', 'إقلاع!'], splash: ['حمّام بارد!', 'سبّاح ماهر!', 'البحر حضنه!'], win: ['ما لحقتك ولا كرة!', 'كفووو!', 'يا سلام عليك!'], near: ['قريبة!', 'يا ساتر!', 'فلتّ منها!'] };
   const plays = (c) => !!c.me && Core.actOf(c.s).includes(c.me);
-  const tint = (ids, p) => { const u = Cast.uniq(ids, p), o = {}; ids.forEach((i) => { o[i] = ((p[i] && p[i].av) || '00')[0] + Cast.COL.indexOf(u[i]); }); return o; };
+  const tint = (ids, p) => { const u = Cast.uniq(ids, p), o = {}; ids.forEach((i) => { o[i] = Cast.dye(p[i] && p[i].av, u[i]); }); return o; };
   const secs = (t) => { const n = Math.max(1, Math.round(t / 1000)); return n === 1 ? 'ثانية' : n === 2 ? 'ثانيتين' : n < 11 ? n + ' ثواني' : n + ' ثانية'; };
   const many = (n) => (!n ? '' : n === 1 ? 'كرة وحدة' : n === 2 ? 'كرتين' : n + ' كرات');
   const HAND = '<svg viewBox="0 0 60 70"><path d="M22 34V11c0-7 11-7 11 0v19l17 5c5 2 7 6 6 11l-4 20H22L7 45c-3-6 4-10 8-6z" fill="#FFF6E3" stroke="#2B2118" stroke-width="4" stroke-linejoin="round"/></svg>';

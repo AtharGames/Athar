@@ -10,7 +10,7 @@
   const SAY = { in: ['في الحفرة!', 'كفووو!', 'ياااسلام!'], one: ['من أول ضربة؟! أسطورة'], wet: ['بلللت!', 'راحت سباحة!', 'النهر أكلها!'], out: ['خلصت ضرباتك!'], skip: ['راح دورك!'], push: ['كش!', 'ابعد عن طريقي!', 'دزّيته!'], gift: ['دخّلته بيدك!'] };
   let cur = null;
 
-  const caps = {}; const capOf = (p) => { const n = Cast.part(p.av, 3); if (!n) return null; const k = n + p.col; if (!caps[k]) { caps[k] = new Image(); caps[k].src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(Cast.cap(n, p.col)); } return caps[k].complete && caps[k].naturalWidth ? caps[k] : null; };
+  const caps = {}; const capOf = (p) => { const n = Cast.htOf(p.av); if (!n) return null; const k = n + p.col; if (!caps[k]) { caps[k] = new Image(); caps[k].src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(Cast.cap(n, p.col)); } return caps[k].complete && caps[k].naturalWidth ? caps[k] : null; };
   // الرسم المسطّح. واجهته نفس واجهة golf3d.js: draw, pos, dir, burst, box, holed, stop
   function flat(F, L) {
     const art = World.course(L), vb = 'viewBox="0 0 360 480" aria-hidden="true"';

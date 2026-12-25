@@ -151,7 +151,7 @@ body.tv .snk #fld{width:min(calc(100dvh - 46px),760px);height:calc(100dvh - 46px
 
     /* اللاعبون */
     const V = L.map((p, i) => {
-      const [x, y, z] = beans[i], h = K.hero(p.av), g = new T.Group(), up = h.children[0], F = up.children[1], fs = F.geometry.parameters.height, col = Cast.COL[+p.av[1]]; g.add(h); g.position.set(x, y + UP, z); S.add(g); const big = p.me ? 1.06 : 1; g.scale.setScalar(big);
+      const [x, y, z] = beans[i], h = K.hero(p.av), g = new T.Group(), up = h.children[0], F = up.children[1], fs = F.geometry.parameters.height, col = Cast.isAba(p.av) ? Cast.ABA : Cast.COL[+p.av[1]]; g.add(h); g.position.set(x, y + UP, z); S.add(g); const big = p.me ? 1.06 : 1; g.scale.setScalar(big);
       const ck = [-1, 1].map((s) => { const b = K.ball(.21 * fs, col, .055), k = group(b); k.position.set(s * .4 * fs, F.position.y - .16 * fs, F.position.z - .02); up.add(k); k.scale.setScalar(.01); return k; });
       const toon = []; up.children[0].traverse((m) => { if (m.isMesh && m.material.isMeshToonMaterial) toon.push([m, m.material]); }); ck.forEach((k) => k.traverse((m) => { if (m.isMesh && m.material.isMeshToonMaterial) toon.push([m, m.material]); }));
       const tray = trayOf(K, E, p.me); tray.position.set(x, y + .08, z + 2.05); S.add(tray); const bite = K.bake(group(K.ball(.17, '#E2A445', .05))); S.add(bite);

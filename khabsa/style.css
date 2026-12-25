@@ -365,3 +365,5 @@ body.tv .sd>div{grid-template-columns:repeat(5,1fr)}body.tv .sd .seat{height:170
 body.vsw:not(.tv) :is(.wg-me,.wg-top,.wg-feed){margin-top:36px}
 body.vsw:not(.tv) .vsb{width:min(100%,560px);margin-inline:auto}
 body.tv.vsw[data-t=play] .vsb{grid-column:auto;width:min(100%,720px);margin-inline:auto}
+/* تسع شخصيات في صفين، وخيارات العباءة */
+.pick.p0{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.pick.p3.ab{grid-template-columns:repeat(2,minmax(0,1fr))}
