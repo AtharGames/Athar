@@ -54,7 +54,7 @@
 
   /* ---------- الشخصية ---------- */
   const body = (x, z, t, m) => ({ x, z, vx: 0, vz: 0, kx: 0, kz: 0, fx: 0, fz: -1, t, h: (m && m.h) || 0, e: (m && m.e) || 0, q: (m && m.q) || 0, w: -1, dash: 0, cd: 0, stun: 0, imm: 0, seen: {}, d: 0, a: 0, ox: 0, oy: 0, bar: 0, out: null });
-  const from = (c, id, G) => { const x = G.act(id), m = x.m, s = spawn(c.s, id), B = m ? body(m.x, m.y, m.t || 0, m) : body(s[0], s[1], 0); B.out = x.f || null; Object.keys(x.s || {}).forEach((w) => { B.w = Math.max(B.w, +w); }); B.judged = B.w; return B; };
+  const from = (c, id, G) => { const x = G.act(id), m = x.m, s = spawn(c.s, id), B = m ? body(m.x, m.y, m.t || 0, m) : body(s[0], s[1], 0); B.out = x.f || null; Object.keys(x.s || {}).filter((w) => +w < WN).forEach((w) => { B.w = Math.max(B.w, +w); }); B.judged = B.w; return B; }; // رميات «ارجع شاغب» تُحفظ في s أيضًا بأرقام من ٧٥٠
   /* خطوة الحركة. near من حوله، hit(نوع, من). يعيد أحداث القفل عبر ev('lock', w) */
   function step(B, G, now, inp, near, ev) {
     if (B.out) return;
@@ -78,7 +78,7 @@
       locks(B, G, a, b, ev); if (B.out) return;
     }
   }
-  function locks(B, G, a, b, ev) { G.W.forEach((w) => { if (w.i > B.w && w.T + LATE <= b) { B.w = w.i; if (B.h && !G.caps(w.i)[B.h - 1]) B.h = 0; B.q += B.h ? Math.max(0, B.e - w.t0) : CD[w.i] || 0; ev('lock', w); } }); }
+  function locks(B, G, a, b, ev) { G.W.forEach((w) => { if (w.i > B.w && w.T + LATE <= b) { B.w = w.i; if (B.h && !G.caps(w.i)[B.h - 1]) B.h = 0; (B.lk || (B.lk = []))[w.i] = B.h; B.q += B.h ? Math.max(0, B.e - w.t0) : CD[w.i] || 0; ev('lock', w); } }); }
   const push = (B, near) => { // دفعة: تصوّب وحدها على أقرب واحد أمامك
     if (B.out || B.t < B.cd || B.t < B.stun) return false; let best = null, bd = 3.1; near.forEach((o) => { if (o.m) return; const x = o.x - B.x, z = o.z - B.z, d = Math.hypot(x, z) || .01, still = Math.hypot(B.vx, B.vz) < 2; if (d < bd && (still || (x * B.fx + z * B.fz) / d > .2)) { bd = d; best = [x / d, z / d]; } }); if (best) { B.fx = best[0]; B.fz = best[1]; }
     B.dash = B.t + (best ? 60 + bd * 45 : 190); B.cd = B.t + 1000; B.d = Math.round(B.t); B.a = Math.round(Math.atan2(B.fx, B.fz) * 1000); B.ox = r2(B.x); B.oy = r2(B.z); return true;
@@ -89,8 +89,9 @@
   const far = (cp, x, z) => Math.min(...Object.keys(cp).map((k) => Math.hypot(NX(+k) * 3.6 - x, NR(+k) - z)));
   // الحكم بعد القفل: null ما حان، 'safe' نجا، أو نتيجة الخروج
   function judge(B, G, id, now) {
-    const w = G.W[B.w]; if (!w || B.judged >= B.w || now < w.T + JUDGE) return null; B.judged = B.w;
-    const cp = G.caps(w.i), k = B.h - 1; if (B.h && cp[k]) { const j = queue(G.list(w.i, id, B), k).findIndex((a) => a.id === id); if (j < cp[k]) return 'safe'; return { o: 0, n: w.i, t: Math.round(w.T), d: j }; }
+    // كل قطار يُحكم وحده وبالتجويف اللي كان فيه وقتها، فمن غاب جواله ما يعدّي قطارات بلا حكم
+    const w = G.W[B.judged + 1]; if (!w || w.i > B.w || now < w.T + JUDGE) return null; B.judged = w.i;
+    const cp = G.caps(w.i), lk = B.lk && B.lk[w.i], k = (lk === undefined ? B.h : lk) - 1; if (cp[k]) { const j = queue(G.list(w.i, id, B), k).findIndex((a) => a.id === id); if (j < cp[k]) return 'safe'; return { o: 0, n: w.i, t: Math.round(w.T), d: j }; }
     return { o: 0, n: w.i, t: Math.round(w.T), d: Math.min(9999, 100 + Math.round(far(cp, B.x, B.z) * 100)) };
   }
   const crown = (B, now) => ({ o: 1, n: TW.filter((w) => w.T + JUDGE <= now).length, t: Math.min(99999, Math.round(B.q)), d: 0 });
@@ -98,7 +99,7 @@
 
   /* ---------- الترتيب ---------- */
   function rank(s, a) {
-    const l = Core.actOf(s), v = {}; l.forEach((i) => { const x = (a && a[i]) || {}, f = x.f; v[i] = f ? [f.o, f.n, f.o ? -f.t : -f.d] : [0, Object.keys(x.s || {}).length ? Math.max(0, Object.keys(x.s).length - 1) : 0, -99999]; });
+    const l = Core.actOf(s), v = {}; l.forEach((i) => { const x = (a && a[i]) || {}, f = x.f; v[i] = f ? [f.o, f.n, f.o ? -f.t : -f.d] : [0, Math.max(0, Object.keys(x.s || {}).filter((w) => +w < WN).length - 1), -99999]; });
     const cmp = (p, q) => { for (let i = 0; i < 3; i++) if (v[p][i] !== v[q][i]) return v[q][i] - v[p][i]; return 0; };
     const ord = l.slice().sort((p, q) => cmp(p, q) || (p < q ? -1 : 1)), place = {}, ok = {}, n = {};
     ord.forEach((i, k) => { place[i] = k && !cmp(ord[k - 1], i) ? place[ord[k - 1]] : k; n[i] = v[i][1]; ok[i] = v[i][0] || place[i] === 0 || place[i] < l.length / 2 ? 1 : 0; });
@@ -236,7 +237,7 @@
         else if (e === 'shoved') { Snd.play('thud', .8, 1.5); buzz([30, 30, 30]); if (cur) { cur.bump(c.me); cur.pop(B.x, B.z, B.h ? 'طردوك!' : 'دفّوك!', 'red mini', 1000); } B.sh = now(); }
         else if (e === 'pop') { Snd.play('lid', .7, 1.4); if (cur) cur.bump(c.me, .6); }
       };
-      const over = (t) => { const v = judge(B, G, c.me, t); if (v && v !== 'safe') finish(v); else if (t >= TW[WN - 1].T + JUDGE && B.judged === WN - 1) finish(crown(B, t)); else if (t > TW[0].t0 && B.judged >= B.w && alone(c, G, c.me, mm, t)) finish(crown(B, t)); };
+      const over = (t) => { let v; while ((v = judge(B, G, c.me, t)) === 'safe'); if (v && v !== 'safe') finish(v); else if (t >= TW[WN - 1].T + JUDGE && B.judged === WN - 1) finish(crown(B, t)); else if (t > TW[0].t0 && B.judged >= B.w && alone(c, G, c.me, mm, t)) finish(crown(B, t)); };
       if (mine) c.onTimeout(() => { if (told) return; const t = now(); step(B, G, t, { x: 0, y: 0 }, [], ev); if (cur) { over(t); if (!told) finish(crown(B, t)); } else finish({ o: 0, n: 0, t: 0, d: 9999 }); });
       const dead = () => { const h = el.querySelector('#trh'); if (h) h.textContent = ''; if (my === gen && box.isConnected) box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default;background:#E3AF72"><h2 class="c">جوالك ما يدعم هالجولة، والجاية دورك</h2></div>'; if (mine && !told) c.later(TW[0].T + JUDGE, () => finish({ o: 0, n: 0, t: 0, d: 9999 })); };
       const S0 = {}, seen = {}; let L = [], wn = '';
@@ -294,7 +295,7 @@
       let inp = { x: 0, y: 0 }; if (m.to && w) { let [x, z] = m.to; if (!B.h && Math.abs(B.z - NR(m.k)) > .9) x = NX(m.k) * 1.2; if (B.h && B.h - 1 !== m.k) { x = 0; z = NR(B.h - 1); } const dx = x - B.x, dz = z - B.z, l = Math.hypot(dx, dz); if (l > .35) inp = { x: dx / l, y: dz / l, k: Math.min(m.sk, l / (SP * .2)) }; }
       const dg = mis && !(w && w.T - t < 1000) && mis.dodge(id); if (dg) inp = { x: dg.x, y: dg.y, k: m.sk };
       step(B, G, t, inp, near, (e, a) => { if (e === 'lock' && !(act(id).s && act(id).s[a.i])) c.put(id, 's/' + a.i, { h: B.h, e: B.e }); if (e === 'shoved') m.next = t + 250; });
-      const v = judge(B, G, id, t); if (v && v !== 'safe') return fin(v); if (B.judged === WN - 1 && t >= TW[WN - 1].T + JUDGE) return fin(crown(B, t)); if (t > TW[0].t0 && B.judged >= B.w && alone(c, G, id, m, t)) return fin(crown(B, t)); if (late) return fin(crown(B, t));
+      let v; while ((v = judge(B, G, id, t)) === 'safe'); if (v) return fin(v); if (B.judged === WN - 1 && t >= TW[WN - 1].T + JUDGE) return fin(crown(B, t)); if (t > TW[0].t0 && B.judged >= B.w && alone(c, G, id, m, t)) return fin(crown(B, t)); if (late) return fin(crown(B, t));
       send(c, id, B);
     },
     show(c) {

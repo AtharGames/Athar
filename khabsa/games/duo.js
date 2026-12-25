@@ -189,11 +189,11 @@
     function tick(dt = 0) {
       const t = now(), q = half(t), open = t < TIME && c.s.ph === 'play'; last = performance.now(); // بعد الوقت لا نكتب مواضع
       cars.forEach((k) => {
-        const T = k.T, st = steerer(T, q), pd = pedal(T, q), e = fin(c.a, T); if (e && !k.end) { k.end = e; } const fresh = q === 1 && t < SWAP + 900, wr = st || pd, host = fresh ? null : on(st) ? st : on(pd) ? pd : c.boss() ? c.me : 'boss', mineH = host === c.me && !E.dead && !k.end;
+        const T = k.T, st = steerer(T, q), pd = pedal(T, q), e = fin(c.a, T); if (e && !k.end) { k.end = e; } const fresh = q === 1 && t < SWAP + 900, wr = st || pd, host = fresh ? null : on(st) ? st : on(pd) ? pd : c.boss() ? c.me : 'boss', mineH = host === c.me && !k.end;
         if (k.last && open) { if (c.live(k.last.id, k.last.v)) k.last = null; } // آخر حال قبل تسليم الدركسون
         if (mineH) {
           if (!k.B) { const m = car(c.a, T); k.B = m ? body(0, m.t, m) : spawn(k.k); }
-          const B = k.B, go = t >= START, i = st === c.me ? (E.pad ? E.pad.x : 0) : on(st) ? 0 : go ? thinkI(B, C, t, k.m[0]) : 0, pm = act(pd).m, g = pd === c.me ? E.g : on(pd) ? (pm && pm.c === 0 && pm.q === q ? pm.g : 0) : go ? thinkG(B, C, t, k.m[1]) : 0;
+          const B = k.B, go = t >= START, i = st === c.me && !E.dead ? (E.pad ? E.pad.x : 0) : st !== c.me && on(st) ? 0 : go ? thinkI(B, C, t, k.m[0]) : 0, pm = act(pd).m, g = pd === c.me ? E.g : on(pd) ? (pm && pm.c === 0 && pm.q === q ? pm.g : 0) : go ? thinkG(B, C, t, k.m[1]) : 0;
           step(B, C, t, { i, g }, cars.filter((o) => o !== k && o.S && !o.end).map((o) => o.S), NIL); const n0 = performance.now(); if (open && n0 - k.sent > 135 && t > START - 300 && !B.end && c.live(wr, wire(B, q))) k.sent = n0;
           if (B.end && !k.told) { k.told = 1; k.end = { t: Math.round(B.end), b: B.b }; T.ids.forEach((id) => { if (id) (id === c.me ? c.submit('s/9', k.end) : c.put(id, 's/9', k.end)); }); }
         } else if (k.B) { if (!k.end) k.last = { id: steerer(T, k.q) || pedal(T, k.q), v: wire(k.B, k.q) }; k.B = null; }
@@ -205,7 +205,8 @@
         else { const f = 1 - Math.exp(-dt * 12), o = k.S; if (Math.abs(v.y - o.y) > 12) Object.assign(o, v); o.y += o.v * dt; ['x', 'y', 'z'].forEach((a) => { o[a] += (v[a] - o[a]) * f; }); ['v', 'u', 'w', 'g', 'i'].forEach((a) => { o[a] = v[a]; }); o.z = Math.max(o.z, C.H(o.y)); o.b = Math.min(o.b === undefined ? LOAD : o.b, v.b); o.end = 0; }
         k.S.q = q; k.S.hop = q ? cl((t - SWAP - 250) / 900, 0, 1) : 0;
       });
-      // دعستي
+      // دعستي (وجوال بلا رسم ثلاثي الأبعاد يلعب مكانه الآلي، فلا توقف سيارة خويه)
+      if (E.dead && E.mine >= 0 && role(t) === 'pedal') E.g = t >= START ? thinkG(cars[E.mine].S, C, t, cars[E.mine].m[1]) : 0;
       if (open && E.mine >= 0 && role(t) === 'pedal' && !(q === 1 && t < SWAP + HOP - 250) && t > START - 400 && !cars[E.mine].end && (gSent !== E.g || gQ !== q)) { const g = E.g; if (c.live(c.me, { c: 0, q, t: Math.round(t), g })) { gSent = g; gQ = q; } }
       E.final(t);
     }

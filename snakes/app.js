@@ -645,7 +645,7 @@
       cfg.layout = d.layout;
       cur = Math.min(teams.length - 1, Math.max(0, parseInt(d.cur, 10) || 0));
       way = d.way === 'two' ? 'two' : 'classic'; moved = !!d.moved;
-      if (teams[cur].rank) advance();
+      if (teams[cur].rank) { advance(); moved = false; } // من وصل ما يأكل دور اللي بعده
       return true;
     } catch { return false; }
   }

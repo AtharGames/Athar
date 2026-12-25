@@ -110,12 +110,13 @@
   }
 
   function render() {
-    const s = room.s, q = queueOf(room);
+    if (pending !== null && pending !== room.s.r) pending = null;
+    // حتى يؤكد الخادم الضغطة لا نحسبها: وقتها المحلي تخمين، وقد يكون غيره أسبق
+    const s = room.s, q = queueOf(room).filter((x) => pending === null || x.pid !== me.pid);
     const k = Math.min(s.k || 0, Math.max(0, q.length - 1));
     const idx = q.findIndex((x) => x.pid === me.pid);
     const blocked = !!(room.x && room.x[me.pid]);
     const excluded = !!(s.ex && s.ex[me.pid]);
-    if (pending !== null && (pending !== s.r || idx >= 0)) pending = null;
 
     let state;
     if (blocked) {
@@ -194,7 +195,7 @@
     SFX.play('bell-press');
     vibrate(40);
     render();
-    NET.set(`${me.room}/b/${r}/${me.pid}`, { t: NET.TS }).catch(() => {
+    NET.set(`${me.room}/b/${r}/${me.pid}`, { t: NET.TS }).then(() => { if (pending === r) { pending = null; if (room) render(); } }, () => {
       if (pending === r) {
         pending = null;
         if (room) render();

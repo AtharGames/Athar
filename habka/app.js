@@ -179,7 +179,7 @@
       bindPicker(sc);
       $('#createBtn').onclick = () => name() && createRoom(false).catch(() => err('ما قدرنا ننشئ الغرفة، جرّب مرة ثانية'));
       $('#demoBtn').onclick = () => name() && createRoom(true).catch(() => err('ما قدرنا نبدأ التجربة'));
-      const join = () => { if (!name()) return; const c = $('#codeIn').value.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim(); if (!/^\d{5}$/.test(c)) return err('الرمز خمسة أرقام'); joinRoom(c).catch((e) => err(e && e.code === 'cancelled' ? 'جرّب بعد شوي، الرمز محفوظ عندك' : 'ما لقينا غرفة بهذا الرمز')); };
+      const join = () => { if (!name()) return; const c = $('#codeIn').value.replace(/[٠-٩۰-۹]/g, (d) => d.charCodeAt(0) & 15).trim(); if (!/^\d{5}$/.test(c)) return err('الرمز خمسة أرقام'); joinRoom(c).catch((e) => err(e && e.code === 'cancelled' ? 'جرّب بعد شوي، الرمز محفوظ عندك' : 'ما لقينا غرفة بهذا الرمز')); };
       $('#joinBtn').onclick = join;
       const ib = $('#invBtn'); if (ib) ib.onclick = join;
       $('#codeIn').onkeydown = (e) => { if (e.key === 'Enter') join(); };
@@ -233,13 +233,14 @@
     if (!v || !v.s) { if (unwatch) { unwatch(); unwatch = null; } try { history.replaceState(null, '', location.pathname); } catch { /* تجاهل */ } home('الغرفة انتهت'); return; }
     if (!v.p || !v.p[me.id]) { if (R) { if (unwatch) { unwatch(); unwatch = null; } home(); } return; }
     R = v;
-    const key = v.s.ph + ':' + v.s.r + ':' + (v.s.g || 0);
+    const key = v.s.ph + ':' + v.s.r + ':' + (v.s.g || 0) + ':' + isHost();
+    if (v.p[me.id].on === false && $('#netDot').dataset.on === 'true') N.set(`${code}/p/${me.id}/on`, true).catch(() => {});
     if (key !== phaseKey) { phaseKey = key; enter(v.s.ph); } else patch();
     hostTick();
   }
 
   function enter(ph) {
-    myVote = null; fast = false; lastTick = -1;
+    myVote = null; fast = false; lastTick = -1; lastX = 0;
     if (ph !== 'end' && window.AtharFinale) AtharFinale.stop(); // المشرف بدأ جلسة جديدة والتتويج مفتوح عند غيره
     $('#roomChip').textContent = ph === 'lobby' ? 'غرفة ' + code : `الجولة ${ar(shownRound())} من ${ar(R.s.R)}`;
     strip.hidden = ph === 'lobby' || ph === 'end'; moods = {};
@@ -356,13 +357,13 @@
   // =========================================================
   function roundBanner() { M.banner(`<span class="mb-k">الجولة</span><b>${isDouble() ? 'الأخيرة ×٢' : `${ar(shownRound())} / ${ar(R.s.R)}`}</b>`, { hold: 450 }); S.whoosh(true); }
   function catScene() {
-    const ch = P(R.s.ch), mine = R.s.ch === me.id, cc = (R.s.cc || '').split(',').filter(Boolean);
+    const ch = P(R.s.ch), mine = R.s.ch === me.id, cc = (R.s.cc || '').split(',').filter((id) => HCATS.some((c) => c.id === id));
     roundBanner();
     swap(`<section class="scene" data-scene="cat">
       <div class="center" style="display:grid;"><span class="kicker">فئة السؤال</span>
         <h2>${mine ? 'الدور عليك، اختر الفئة' : `${esc(ch.n)} يختار الفئة…`}</h2></div>
       <div class="timer" data-dur="12"><div class="track"><div class="fill"></div></div><span class="sec"></span></div>
-      <div class="cats">${cc.map((id, i) => `<button class="cat-card" data-cat="${id}" ${mine ? '' : 'disabled'}><i>${ar(i + 1)}</i><span>${esc(catName(id))}</span></button>`).join('')}</div>
+      <div class="cats">${cc.map((id, i) => `<button class="cat-card" data-cat="${esc(id)}" ${mine ? '' : 'disabled'}><i>${ar(i + 1)}</i><span>${esc(catName(id))}</span></button>`).join('')}</div>
     </section>`, (sc) => {
       M.word($('h2', sc)); M.stagger($$('.cat-card', sc), M.land, { y: 50, scale: 0.7 });
       sc.addEventListener('click', (e) => {
@@ -639,7 +640,7 @@
       await N.update(code + '/s', { ph: 'cat', r: String(r), cc: (cats.includes('hbk') ? ['hbk'].concat(shuffle(cats.filter((x) => x !== 'hbk')).slice(0, 2)) : shuffle(cats).slice(0, 3)).join(','), ch: ch.id, at: N.TS, q: null, cat: null });
     });
   }
-  async function startWrite(r, catId, direct) {
+  async function startWrite(r, catId, direct, g) {
     const lv = R.s.lv.split('').map(Number);
     let q = (catId === 'hbk' && WEIRD.length ? nextWeird() : Q.next({ cats: [catId], levels: lv }, { filter: OKQ })) || Q.next({ cats: HCATS.map((c) => c.id), levels: [0, 1, 2] }, { filter: OKQ });
     if (!q) { toast('ما لقينا أسئلة مناسبة'); return; }
@@ -647,7 +648,7 @@
     const pool = c ? shuffle(c.q.filter(OKQ)).slice(0, 12).map((x) => x[4][x[5]]).filter((t) => norm(t) !== norm(q.answer)) : [];
     H = { r, answer: q.answer, decoys: q.opts.filter((_, i) => i !== q.correct), pool, owners: null, t: -1 };
     saveH();
-    await N.update(code + '/s', Object.assign({ ph: 'write', r, q: q.q, cat: catName(catId), hw: String(q.answer).trim().split(/\s+/).length, at: N.TS }, direct ? { cc: null, ch: null } : {}));
+    await N.update(code + '/s', Object.assign({ ph: 'write', r, q: q.q, cat: catName(catId), hw: String(q.answer).trim().split(/\s+/).length, at: N.TS }, direct ? { cc: null, ch: null } : {}, g == null ? {} : { g }));
     runBots('write');
   }
   async function startVote() {
@@ -658,8 +659,7 @@
     for (const d of shuffle(H.decoys)) { if (o.length >= 4) break; if (!o.some((x) => norm(x.t) === norm(d))) o.push({ t: d, own: [] }); }
     o = shuffle(o);
     H.owners = o.map((x) => x.own); H.t = o.findIndex((x) => x.true); saveH();
-    await N.set(`${code}/o/${r}`, o.map((x) => String(x.t).slice(0, 60)));
-    await N.update(code + '/s', { ph: 'vote', at: N.TS });
+    await N.update(code, { [`o/${r}`]: o.map((x) => String(x.t).slice(0, 60)), 's/ph': 'vote', 's/at': N.TS });
     runBots('vote');
   }
   async function startReveal() {
@@ -672,14 +672,22 @@
     });
     const sc = Object.assign({}, R.sc || {});
     Object.keys(d).forEach((pid) => { sc[pid] = (sc[pid] || 0) + d[pid]; });
-    await N.set(`${code}/k/${r}`, { t: H.t, w, d, m });
-    if (Object.keys(sc).length) await N.set(code + '/sc', sc);
-    await N.update(code + '/s', { ph: 'reveal', at: N.TS });
+    await N.update(code, Object.assign({ [`k/${r}`]: { t: H.t, w, d, m }, 's/ph': 'reveal', 's/at': N.TS }, Object.keys(sc).length ? { sc } : {}));
   }
 
+  // المشرف انقطع: أول لاعب متصل يستلم مكانه
+  let hostGone = 0;
+  function takeOver() {
+    const h = R && R.s && R.p && R.p[R.s.host]; if (!R || !R.s || (h && h.on !== false)) { hostGone = 0; return; }
+    hostGone = hostGone || Date.now(); const i = active().filter((p) => !p.b).findIndex((p) => p.id === me.id);
+    if (i >= 0 && Date.now() - hostGone > 8000 + i * 2500) { hostGone = Date.now(); N.set(code + '/s/host', me.id).then(() => toast('المشرف طلع، وصرت أنت المشرف')).catch(() => {}); }
+  }
   function hostTick() {
+    if (code && R && !isHost()) return takeOver();
     if (!isHost() || busy || !R || !R.s) return;
     const s = R.s, r = rnd(), el = s.at ? now() - s.at : 0, act = active();
+    // الإجابة ضاعت مع جهاز المشرف: نعيد الجولة بسؤال جديد وبنفس رقمها
+    if ((s.ph === 'write' && (!H || H.r !== r)) || (s.ph === 'vote' && (!H || H.r !== r || !H.owners))) { guard(() => startWrite(String(+r + 1), pick(s.cats.split(',')), true, (s.g || 0) + 1)); return; }
     if (s.ph === 'cat') {
       const cc = (s.cc || '').split(','), pk = R.pk && R.pk[r], ch = P(s.ch);
       if ((pk && cc.includes(pk)) || el > 12000 || ch.on === false || (ch.b && el > 1800)) guard(() => startWrite(r, pk && cc.includes(pk) ? pk : pick(cc)));

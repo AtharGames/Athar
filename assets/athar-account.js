@@ -59,8 +59,10 @@ window.AtharAccount = (() => {
       au.languageCode = 'ar';
       fb = { app: a, auth: au, A: auth, db: db.getDatabase(a), D: db };
       auth.onAuthStateChanged(au, async (u) => {
-        user = u ? { uid: u.uid, name: u.displayName || (u.email || '').split('@')[0], email: u.email || '', photo: u.photoURL || '' } : null;
+        synced = false; user = u ? { uid: u.uid, name: u.displayName || (u.email || '').split('@')[0], email: u.email || '', photo: u.photoURL || '' } : null;
+        if (modal && !modal.hidden) render(); // النافذة المفتوحة تتبع حال الدخول
         if (user) await pull();
+        if (modal && !modal.hidden && user) render();
         emit();
       });
       return fb;
@@ -69,7 +71,7 @@ window.AtharAccount = (() => {
   }
 
   // القراءة والحفظ لحظات: نفتح الاتصال لها ثم نقفله، فلا يحجز كل مسجّل مكانًا طول اللعب
-  let hush = 0;
+  let hush = 0, synced = false; // synced: قرأنا المحفوظ في الحساب، فالكتابة الآن لا تمحوه
   const line = () => { clearTimeout(hush); fb.D.goOnline(fb.db); };
   const done = () => { clearTimeout(hush); hush = setTimeout(() => fb.D.goOffline(fb.db), 2500); };
   const ref = () => { line(); return fb.D.ref(fb.db, `users/${user.uid}/used`); };
@@ -84,7 +86,7 @@ window.AtharAccount = (() => {
         ids.forEach((i) => s.add(i));
         used[cat] = [...s];
       });
-      saveLocal();
+      saveLocal(); synced = true;
       queuePush(true);
     } catch (e) { console.warn('athar-account pull', e); }
   }
@@ -95,7 +97,7 @@ window.AtharAccount = (() => {
     pushTimer = setTimeout(push, now ? 50 : 1500);
   }
   async function push() {
-    if (!fb || !user) return;
+    if (!fb || !user || !synced) return;
     const out = {};
     Object.keys(used).forEach((cat) => { if (used[cat] && used[cat].length) out[cat.replace(/[.#$/[\]]/g, '_')] = used[cat].join(','); });
     try { await fb.D.set(ref(), out); done(); } catch (e) { console.warn('athar-account push', e); }
@@ -135,7 +137,7 @@ window.AtharAccount = (() => {
     await f.A.sendPasswordResetEmail(f.auth, mail);
   }
   async function signOut() {
-    if (pushTimer) await push();
+    if (pushTimer) await Promise.race([push(), new Promise((r) => setTimeout(r, 1500))]); // بلا إنترنت ما يعلّق الخروج
     if (fb) await fb.A.signOut(fb.auth);
   }
 

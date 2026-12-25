@@ -58,6 +58,7 @@ favicon.ico, apple-touch-icon.png, assets/athar-icon.svg, assets/icon-512.png   
 assets/fonts/                   ملفات خط ثمانية (لا تُرفع بسبب الترخيص)
 tools/share-images.py           صورة المشاركة لكل لعبة (<اللعبة>/img/share.jpg) ووسوم معاينة الرابط
 tests/                          الاختبار الآلي: python3 tests/run.py (أو --quick). وtests/finale.py للتتويج وحده. يعمل تلقائيًا في GitHub مع كل رفع
+                                tests/regress.py أخطاء أُصلحت ولا ترجع (حالة لكل خطأ، دقيقتان ونصف)
                                 tests/crowd.py الازدحام والخمول على محاكي Firebase (طريقة تشغيله في أول الملف)
 CLAUDE.md, docs/, .claude/skills/verify/   حدود المشروع ومبادئ المنتج والتصميم والأمان وطريقة الفحص، يقرؤها Claude في كل جلسة
 tarabee/                        لعبة ترابيع

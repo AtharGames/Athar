@@ -249,7 +249,7 @@
     const src = list.length ? list : ALL;
     let b = src[Math.floor(Math.random() * src.length)];
     if (cur && src.length > 1) while (b === cur) b = src[Math.floor(Math.random() * src.length)];
-    if (M.reduced()) { openSheet(b, null, true); return; }
+    if (M.reduced()) { if (!stage.hidden) showStage(b, true); else openSheet(b, null, true); return; }
     picking = true;
     const cols = ['zihn', 'haraka', 'bas', 'iman', 'zihn'];
     deck.innerHTML = cols.map((c) => `<i style="--cc:var(--c-${c})"></i>`).join('');

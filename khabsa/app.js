@@ -424,16 +424,22 @@
       const l = Object.keys(sc).filter((i) => A.p[i]).sort((a, b) => w.includes(b) - w.includes(a) || sc[b] - sc[a] || (g[b] || 0) - (g[a] || 0) || A.p[a].j - A.p[b].j), same = (a, b) => w.includes(a) && w.includes(b) || (!w.includes(a) && !w.includes(b) && sc[a] === sc[b] && (g[a] || 0) === (g[b] || 0)), place = {}; l.forEach((i, n) => { place[i] = n && same(l[n - 1], i) ? place[l[n - 1]] : n + 1; });
       const T = vsOn() ? [0, 1].map(tsc) : null, both = T && w.length && new Set(w.map((i) => P()[i].tm)).size > 1, wt = T && w.length && !both ? P()[w[0]].tm : -1;
       const title = T ? (both || !w.length ? 'تعادل الفريقين!' : `فاز ${SD[wt].n}!`) : me ? (w.length > 1 ? 'أنتم الأبطال!' : 'الفااائز أنت!') : w.length > 1 ? 'تعادل الأبطال!' : `الفااائز ${w.length ? nm(w[0]) : ''}`, list = l.map((i) => `<div class="fk ${P()[i].tm >= 0 ? 's' + P()[i].tm : ''} ${i === A.me ? 'me' : ''} ${A.p[i].on ? '' : 'off'}"><span class="pos">${place[i]}</span><div>${Cast.svg(P()[i].av, 'happy', false)}</div><span class="nm">${nm(i)}</span><b class="num">${sc[i]}</b></div>`).join('');
-      paint('end', `<div class="top"><button class="ic" data-quit aria-label="اطلع">${I.x}</button><button class="btn s crm" id="skf">تخطّ</button>${mute()}</div><div id="fin"></div><h1 class="fint">${title}</h1><div class="finp">${T ? vsBig(sc) : ''}<div class="fks">${list}</div>${isBoss() ? '<button class="btn red" id="ag">لعبة ثانية</button>' : A.tv ? '' : `<p class="c">${boss() ? `${nm(boss())} يقدر يبدأ لعبة ثانية` : ''}</p>`}</div>`, false);
+      paint('end', `<div class="top"><button class="ic" data-quit aria-label="اطلع">${I.x}</button><button class="btn s crm" id="skf">تخطّ</button>${mute()}</div><div id="fin"></div><h1 class="fint">${title}</h1><div class="finp">${T ? vsBig(sc) : ''}<div class="fks">${list}</div><div id="ef"></div></div>`, false); endFoot();
       const wide = innerWidth > innerHeight * 1.1; document.body.classList.toggle('wide', wide);
       if (l.length) { fin = Finale.play($('#fin'), { list: l.map((i) => ({ id: i, n: A.p[i].n, av: P()[i].av, pts: sc[i], place: place[i] })), u: Math.max(0, (now() - A.s.t0) / 1000), seed: A.s.seed + A.s.gm, me: A.me, wide, team: T ? { n: wt < 0 ? 'تعادل الفريقين' : SD[wt].n, names: SD.map((x) => x.n), s: `${Math.max(...T)} مقابل ${Math.min(...T)}` } : null, done: () => app.classList.add('fdone') }); $('#skf').onclick = () => fin && fin.skip(); } else app.classList.add('fdone');
-      if ($('#ag')) $('#ag').onclick = async () => {
-        const R = A; Core.ids(R.p).filter((i) => !R.p[i].on).forEach((i) => R.net.remove(`${R.k}/p/${i}`));
-        if (!R.net.cloud) return move((c) => Core.start(Core.again(c, 0, rnd(10)), R.p, 0, false));
-        move((c) => Object.assign(Core.again(c, 0, rnd(10)), { host: R.me }));
-      };
     }
   };
+  // «لعبة ثانية» عند القائد وحده، وإذا طلع القائد تنتقل للي بعده بلا إعادة رسم التتويج. والغايب يبقى مكانه في الغرفة، والقائد يقدر يطلّعه من هناك
+  function endFoot() {
+    const e = $('#ef'); if (!e) return;
+    const h = isBoss() ? '<button class="btn red" id="ag">لعبة ثانية</button>' : A.tv ? '' : `<p class="c">${boss() ? `${nm(boss())} يقدر يبدأ لعبة ثانية` : ''}</p>`;
+    if (e._h === h) return; e._h = h; e.innerHTML = h;
+    if ($('#ag')) $('#ag').onclick = async () => {
+      const R = A;
+      if (!R.net.cloud) return move((c) => Core.start(Core.again(c, 0, rnd(10)), R.p, 0, false));
+      move((c) => Object.assign(Core.again(c, 0, rnd(10)), { host: R.me }));
+    };
+  }
   app.addEventListener('click', (e) => { if (e.target.closest('[data-quit]')) quit(); });
 
   function render() {
@@ -443,6 +449,7 @@
     if (game && A.got !== 3) return; // ننتظر بيانات الجولة
     const sig = s.ph === 'lobby' ? 'L|' + s.v + JSON.stringify(A.p) : s.ph + '|' + s.v;
     if (sig !== key) { if (S[s.ph]) S[s.ph](); key = sig; loop(); return; }
+    if (s.ph === 'end') endFoot();
     const d = $('#dots'), h = d && dotList(); if (d && d._h !== h) { d._h = h; d.innerHTML = h; }
     const u = s.ph === 'play' && Core.game(s).ui; if (u && u.update) u.update(A.c, app);
   }

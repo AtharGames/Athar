@@ -1065,9 +1065,11 @@
   });
 
   // أزرار ساحة التحقيق
+  let actAt = 0;
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]');
     if (!b || !G) return;
+    if (/^(ok|bad|next|opp|give)$/.test(b.dataset.act)) { if (Date.now() - actAt < 450) return; actAt = Date.now(); } // ضغطتان متتاليتان لا تقفزان على فريق
     const i = +b.dataset.i;
     switch (b.dataset.act) {
       case 'qReveal': G.q.shown = !G.q.shown; S.tongue(0, 0.2); commit(); break;

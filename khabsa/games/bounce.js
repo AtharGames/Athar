@@ -335,7 +335,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
   Core.reg({
     id: 'bounce', name: 'الكرات المرتدة', time: TIME, ui: UI, demo, rank, STEPS,
     vs: { tip: 'اهربوا سوا، وخويك ما يزحمك. الفريق اللي يبقى منه أكثر يفوز', unit: 'باقي', show: Core.left, score: (s, a, fin) => Core.stand(s, a, fin, TIME) },
-    done: (x) => !!(x && x.f), badge: (x) => (x && x.f && !x.f.o ? '×' : x && x.f ? '' : LIVES - Object.keys((x && x.s) || {}).length || ''),
+    done: (x) => !!(x && x.f), badge: (x) => (x && x.f && !x.f.o ? '×' : x && x.f ? '' : LIVES - [0, 1].filter((k) => x && x.s && x.s[k]).length || ''),
     RULES: ['اسحب بإصبعك واهرب من الكرات، وهي تزيد وتسرع كل شوي', 'معك قوقعتين. الضربة الأولى تاخذ وحدة وتدوّخك، والثانية تطيّرك للبحر', 'الظل على الرمل يعني كرة نازلة، فابعد عنه', 'آخر من يبقى يفوز. وإن خلص الوقت: الأول من بقيت قواقعه، ثم من تأخرت ضربته', Mischief.RULE], mis: true,
     T: { plan, planOf, body, step, think, crown, lives, inside, rank, SPOT, HX, HZ, CH, END, DROPS, get HIT() { return HIT; }, SP, WARN }
   });

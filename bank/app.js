@@ -457,7 +457,7 @@
     if (current !== 'quiz' || !$('#confirmModal').hidden) return;
     const map = { 1: 0, 2: 1, 3: 2, 4: 3, '١': 0, '٢': 1, '٣': 2, '٤': 3 };
     if (e.key in map) pick(map[e.key]);
-    else if (e.key === 'Enter' && !nextBtn.disabled && document.activeElement !== nextBtn) next();
+    else if (e.key === 'Enter' && !nextBtn.disabled && document.activeElement !== nextBtn && document.activeElement !== $('#quitBtn')) { e.preventDefault(); next(); }
   });
   $('#quizBtn').addEventListener('click', () => { sound('whoosh', true); startQuiz(buildPool({ forQuiz: true })); });
 

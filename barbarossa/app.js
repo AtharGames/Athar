@@ -184,7 +184,11 @@
     $('#resumeText').textContent = `الجولة ${ar(sv.round)}${sv.rounds ? ` من ${ar(sv.rounds)}` : ''} · ${sv.teams.map((t) => `${t.name} ${ar(t.men)}`).join(' · ')}`;
   }
   $('#resumeBtn').addEventListener('click', () => { G = store.get(SAVE_KEY, null); if (!G) return; undo = []; enterGame(false); });
-  $('#discardBtn').addEventListener('click', () => { store.del(SAVE_KEY); renderResume(); });
+  const askFresh = (cb) => {
+    const sv = store.get(SAVE_KEY, null); if (!sv || !sv.teams || sv.over) { cb(); return; }
+    confirmBox({ title: 'تبي تهدم كل شي وتبدأ من جديد؟', text: 'المعركة المحفوظة بتروح عليكم', yes: 'إيه، من جديد', no: 'لا، هوّنت' }, cb);
+  };
+  $('#discardBtn').addEventListener('click', () => askFresh(() => { store.del(SAVE_KEY); renderResume(); }));
 
   function newGame() {
     const qset = quiz ? quiz.get() : { src: 'none' };
@@ -198,7 +202,7 @@
     undo = [];
     enterGame(true);
   }
-  $('#startBtn').addEventListener('click', (e) => { M.ripple(e.currentTarget, e); S.gust(); newGame(); });
+  $('#startBtn').addEventListener('click', (e) => { M.ripple(e.currentTarget, e); askFresh(() => { S.gust(); newGame(); }); });
 
   // =========================================================
   // اللعب: الرسم
@@ -349,6 +353,9 @@
   function enterGame(fresh) {
     show('screen-game');
     setAim(null);
+    G.teams.forEach((t) => { if (t.men <= 0) t.out = true; }); // تحديث الصفحة والطلقة في الهواء: من فني أسطوله خرج
+    if (!fresh && alive().length < 2) { finish(); return; }
+    if (!fresh && me().out) { do { G.turn = (G.turn + 1) % G.teams.length; } while (me().out); }
     renderGame(true);
     save();
     if (fresh) {
@@ -732,8 +739,9 @@
     snap();
     const prev = cloneT(t);
     t.name = $('#editName').value.trim() || t.name;
-    t.men = Math.max(0, Math.min(200, Math.round(+$('#editMen').value || 0)));
-    t.gold = Math.max(0, Math.round(+$('#editGold').value || 0));
+    const n = (id, old) => { const s = $(id).value.trim(); return s === '' || !Number.isFinite(+s) ? old : Math.max(0, Math.round(+s)); }; // خانة فارغة: يبقى القديم
+    t.men = Math.min(200, n('#editMen', t.men));
+    t.gold = n('#editGold', t.gold);
     t.out = t.men <= 0;
     $('#editModal').hidden = true;
     save(); syncFleet(editing, prev); renderDeck(false); turnLine();

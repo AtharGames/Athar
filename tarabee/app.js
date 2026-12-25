@@ -403,6 +403,7 @@
     };
     clearInterval(miniTimer);
     hideReveal();
+    prevCounts = []; el.scores.innerHTML = ''; $('#tug').innerHTML = ''; // الأسماء والألوان تُرسم من جديد
     buildBoard();
     renderScores();
     renderTurn();
@@ -597,7 +598,8 @@
       el.board.classList.add('locked');
       el.endBtn.disabled = true;
       toast('اللوحة امتلت… نعدّ المربعات!');
-      setTimeout(endGame, 1100);
+      const g = game;
+      setTimeout(() => { if (game === g && $('#screen-game').classList.contains('active')) endGame(); }, 1100);
       return;
     }
     nextTurn();
@@ -638,8 +640,8 @@
   }
 
   function endGame() {
-    const seen = game.over; // «ورّني النتيجة» بعد أول مرة تفتح النتيجة مباشرة
-    game.over = true;
+    const seen = !!game.shown; // «ورّني النتيجة» بعد أول مرة تفتح النتيجة مباشرة
+    game.over = game.shown = true;
     el.board.classList.add('locked');
     el.skipBtn.disabled = el.undoBtn.disabled = true;
     clearTimeout(askTimer); if (Quiz) Quiz.close();

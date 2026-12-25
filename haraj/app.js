@@ -1133,6 +1133,7 @@
     setLayout('full');
     renderTeams();
     if (urgentNow()) return showUrgent();
+    if (G.slot >= G.cfg.lots) return endRound(); // تحديث الصفحة بعد آخر سيارة: الجولة خلصت
     const any = G.elig.some(Boolean);
     const chips = G.teams.map((t, i) => `<span class="${G.elig[i] ? '' : 'off'}" style="--c:${t.color}">${esc(t.name)}</span>`).join('');
     const intro = G.intro ? surpriseHTML(G.intro) : '';
@@ -1868,7 +1869,8 @@
     const v = Math.max(0, Math.round(parseInt($('#bonusInput').value, 10) || 0));
     const t = G.teams[bonus.team];
     if (!v || !t) return;
-    const d = sign > 0 ? v : -Math.min(v, t.cash);
+    const hold = A && !A.sold && A.lead === bonus.team ? A.cur : 0; // سومهم القائم محجوز، فلا ينزل الرصيد تحت الصفر بعد البيع
+    const d = sign > 0 ? v : -Math.min(v, Math.max(0, t.cash - hold));
     t.cash += d;
     save();
     closeBonus();

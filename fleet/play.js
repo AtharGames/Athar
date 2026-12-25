@@ -123,6 +123,8 @@
       mine.ev = p.ev.id; persist();
       if (!first) onEvent(p.ev);
     }
+    // ضربتنا انحسبت لكن حدثها ضاع بين حدثين متقاربين
+    if (pending && p.T[pending.t] && p.T[pending.t].pb && p.T[pending.t].pb.b[pending.i] !== '.') { pending = null; toast('وصلت ضربتكم ✓', 'ok'); }
     if (p.ph === 'end' && prev && prev.ph !== 'end') { sfx.win(); setTimeout(() => F.confetti($('#confetti')), 250); }
     if (p.ph === 'play' && prev && prev.ph === 'prep') { sfx.whistle(); toast('بدأت المعركة! ⚓'); }
     renderAll();
@@ -281,9 +283,10 @@
     } else {
       if (!ownBoard) ownBoard = F.makeBoard($('#ownBoard'));
       const pb = my.pb || { b: '.'.repeat(100), x: {}, k: [] };
-      ownBoard.paint({ own: mine.fleet, pb, flash: ownFlash, lock: true });
+      const own = my.rd === 1 ? mine.fleet : null; // 2: المقدّم وزّع أسطولنا
+      ownBoard.paint({ own, pb, flash: ownFlash, lock: true });
       $('#ownStat').textContent = `خسرنا ${ar(pb.k.length)} قطع · انقصف ${ar(F.explored(pb))} مربع`;
-      $('#ownNote').textContent = mine.fleet ? 'المربعات المقصوفة عليها علامة. هذا الأسطول يظهر لكم فقط.' : 'المقدّم جهّز أسطولكم، فنعرض لكم المربعات المقصوفة فقط.';
+      $('#ownNote').textContent = own ? 'المربعات المقصوفة عليها علامة. هذا الأسطول يظهر لكم فقط.' : 'المقدّم جهّز أسطولكم، فنعرض لكم المربعات المقصوفة فقط.';
     }
     renderScores($('#pScores'), T);
   }
