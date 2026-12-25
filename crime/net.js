@@ -28,15 +28,37 @@ window.QadiyaNet = (() => {
   // =========================================================
   // طبقة الاتصال المشتركة (assets/athar-net.js): اتصال عند الحاجة فقط، وفصل الخامل، ورسالة الازدحام
   const ROOT = 'crime/';
-  const L = MODE === 'firebase' ? window.AtharNet.link({ app: 'athar-crime', conf: FB, root: ROOT, name: 'مسرح جريمة' }) : null;
+  // شاشة المشرف وحدها تأخذ هوية خفية (بلا تسجيل): بها تعرف القواعد صاحب الغرفة. الجوالات لا تحتاجها.
+  const HOST = !/\/(team|play)(\.html)?$/.test(location.pathname);
+  const L = MODE === 'firebase' ? window.AtharNet.link({
+    app: 'athar-crime', conf: FB, root: ROOT, name: 'مسرح جريمة',
+    auth: HOST ? async (A, app, SDK) => {
+      try { const U = await import(SDK + 'firebase-auth.js'); return (await U.signInAnonymously(U.getAuth(app))).user.uid; } catch (e) {
+        if (e && e.code === 'auth/network-request-failed') throw e; // انقطاع: نعيد المحاولة
+        console.warn('[crime] بلا هوية', e && (e.code || e.message)); return null; // الدخول الخفي غير مفعّل بعد: نكمل كما كنا
+      }
+    } : null,
+    mock: HOST ? () => { const u = params.get('uid') || 'dev-host'; return { sub: u, user_id: u }; } : null
+  }) : null;
+
+  // المشرف يسجّل الغرفة باسمه (‎-h) قبل أول كتابة أو قراءة، ثم لا يكتب فيها ولا يقرأ صندوقها غيره
+  const claims = new WeakMap(), roomOf = (name) => name.slice(0, 5);
+  function claim(D, db, name) {
+    if (!HOST || !L.uid()) return Promise.resolve(false);
+    const m = claims.get(db) || claims.set(db, new Map()).get(db), room = roomOf(name);
+    if (!m.has(room)) m.set(room, D.set(D.ref(db, `${ROOT}${room}-h`), { o: L.uid(), t: D.serverTimestamp() }).then(() => true, () => false)); // رُفضت: القواعد القديمة منشورة
+    return m.get(room);
+  }
   const pulse = (m) => !!m && m.type === 'hello'; // نبضة حضور، لا تُحسب حركة في الغرفة
 
   async function fbPublish(name, obj) {
     if (pulse(obj) && L.sleeping()) return true;
     try {
-      await L.op((D, db) => {
+      await L.op(async (D, db) => {
         const val = { d: JSON.stringify(obj), t: D.serverTimestamp() }, r = D.ref(db, ROOT + name);
-        return isQueue(name) ? D.push(r, val) : D.set(r, val);
+        if (isQueue(name)) return D.push(r, val);
+        if (await claim(D, db, name)) val.r = roomOf(name);
+        return D.set(r, val);
       }, { bg: pulse(obj) });
       return true;
     } catch (e) {
@@ -64,18 +86,25 @@ window.QadiyaNet = (() => {
       // قناة الحالة: آخر وضع فقط
       if (!isQueue(name)) return D.onValue(r, handle, () => status('off'));
       // صندوق الرسائل: كل رسالة جديدة بالترتيب، من بعد آخر رسالة وصلت
-      const q = since ? D.query(r, D.orderByKey(), D.startAfter(since)) : D.query(r, D.orderByKey());
-      return D.onChildAdded(q, (snap) => {
-        since = snap.key;
-        if (opts.onId) opts.onId(snap.key);
-        handle(snap);
-      }, () => status('off'));
+      let off = null, done = false;
+      claim(D, db, name).then(() => {
+        if (done) return;
+        const q = since ? D.query(r, D.orderByKey(), D.startAfter(since)) : D.query(r, D.orderByKey());
+        off = D.onChildAdded(q, (snap) => {
+          since = snap.key;
+          if (opts.onId) opts.onId(snap.key);
+          handle(snap);
+        }, () => status('off'));
+      });
+      return () => { done = true; if (off) off(); };
     });
     return { close() { stat(); stop(); } };
   }
 
   async function fbDrop(names) {
     try { await Promise.all(names.map((n) => L.remove(n, { quiet: true }))); } catch { /* تجاهل */ }
+    // ملكية الغرفة آخر ما يُحذف: بها نحذف الباقي
+    try { if (L.uid()) await L.remove(`${roomOf(names[0])}-h`, { quiet: true }); } catch { /* تجاهل */ }
   }
 
   // =========================================================
