@@ -96,7 +96,7 @@
 
   /* المدة التقريبية بالدقائق. الأرقام من قياس اللاعب الآلي: متوسط الضربات لكل حفرة، وزمن تصويب ومشي وتغيّر */
   function minutes(set, players, holes, W) {
-    const cap = set.cap || 12, T = set.time || 40; let sec = 0; holes.forEach((h) => { const [w, i] = h.split('.'), H = W.get(w).holes[i - 1], avg = Math.min(cap, (H.avg || H.par + 0.4) * 1.25), aim = Math.min(T, 9); sec += set.mode === 'all' ? avg * (aim + 5) + 14 : players * avg * (aim * 0.8 + 6.2) + 12; }); return Math.max(1, Math.round(sec / 60));
+    const cap = set.cap || 12, T = set.time || 40; let sec = 0; holes.forEach((h) => { const [w, i] = h.split('.'), H = W.get(w).holes[i - 1], avg = Math.min(cap, (H.avg || H.par + 0.4) * 1.25), aim = Math.min(T, 9); sec += set.mode === 'all' ? avg * (aim + 5) + 14 : players * avg * (aim * 0.8 + 6.2) + 12; if (H.pre) sec += set.mode === 'all' ? 13 : players * 7 + 3; }); // الرحلة الطويلة: تدحرج أطول وتحليق في البداية return Math.max(1, Math.round(sec / 60));
   }
   return { Hole, DEF, CLOCK, SKIP, course, playoff, rank, leaders, total, minutes, rnd };
 });

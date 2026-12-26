@@ -8,19 +8,21 @@ def super_(rx, ry, n=4, wob=.0, seed=0, k=96): # حد اللوح: مستطيل �
     return P
 class Land:
     """natural(x, y) ارتفاع الطبيعة. pads: {رقم الحفرة: فرق أرضها عن مسارها}، وdig(x, y) حفر تحت الأحواض"""
-    def __init__(s, holes, outline, natural, pads=None, gz=-.46, margin=.75, blend=2.2, rings=46, dig=None, mat='sand', center=(0, 0)):
+    def __init__(s, holes, outline, natural, pads=None, gz=-.46, margin=.75, blend=2.2, rings=46, dig=None, mat='sand', center=(0, 0), roads=None, cut=(.75, 1.15, 1.0)):
         s.H = holes; s.out = outline; s.nat = natural; s.foot = []; pads = pads or {}
         for i, h in enumerate(holes):
             L = [Polygon(ccw([p[:2] for p in a['pts']])) for a in h.h['art'] if a['t'] == 'floor' and a['g'] == -1 and abs(a['pts'][0][0]) < 45] + [Polygon([r[0][:2] for r in a['P']] + [r[-1][:2] for r in a['P']][::-1]).buffer(0) for a in h.h['art'] if a['t'] == 'patch' and a['g'] == -1 and abs(a['P'][0][0][0]) < 45]
             U = unary_union([q.buffer(.01) for q in L]).buffer(.25); W_ = lambda g: Polygon([tuple((h.M @ Vector((x, y, 0)))[:2]) for x, y in g.exterior.coords]); U = unary_union([W_(g) for g in (U.geoms if hasattr(U, 'geoms') else [U])]); s.foot.append((U, h.h['at'][2] + pads.get(i, gz)))
-        k = len(outline); cx, cy = center; v = [(cx, cy)]; 
+        R_ = np.array(roads) if roads else None; k = len(outline); cx, cy = center; v = [(cx, cy)]; 
         for r in range(1, rings + 1): t = r / rings; v += [(cx + (x - cx) * t, cy + (y - cy) * t) for x, y in outline]
         def hz(x, y):
             z = natural(x, y); W, Z, S = 1, 0, 0
             for g, pz in s.foot:
                 d = g.distance(Point(x, y)) - margin
                 if d < blend: w = 1 - sm(0, blend, d); W *= 1 - w; Z += pz * w; S += w
-            z = z * W + (Z / S) * (1 - W) if S else z; return z - (dig(x, y) if dig else 0)
+            z = z * W + (Z / S) * (1 - W) if S else z
+            if R_ is not None: z = min(z, float((R_[:, 2] - cut[0] + np.maximum(np.hypot(R_[:, 0] - x, R_[:, 1] - y) - cut[1], 0) * cut[2]).min())) # درب محفور في الجبل تحت كل مسار
+            return z - (dig(x, y) if dig else 0)
         V = [(x, y, hz(x, y)) for x, y in v]; F = [(0, 1 + i, 1 + (i + 1) % k) for i in range(k)]
         for r in range(rings - 1): a = 1 + r * k; F += [(a + i, a + k + i, a + k + (i + 1) % k, a + (i + 1) % k) for i in range(k)]
         s.edge = V[-k:]; M_ = Mesh(); M_.add(V, F, [mat] * len(F) if isinstance(mat, str) else [mat(*[sum(V[i][c] for i in f) / len(f) for c in range(3)], (Vector(V[f[1]]) - Vector(V[f[0]])).cross(Vector(V[f[2]]) - Vector(V[f[0]])).normalized().z) for f in F]); s.mesh = M_

@@ -1,10 +1,10 @@
 """نُقرة | العالم الثاني: حائل. python3 studio/hail.py  (QUICK=1 للتجربة، ONLY=h1,base لإعادة خبز جزء)
 الواقع: الجرانيت الوردي المكوّر ورمل النفود الأحمر، وبيوت الطين بشرفاتها البيضاء، وقلعة أعيرف فوق جبلها، والمبيّت المرصّع، ونقوش جبة. والتقدير: توزيعها على جبل واحد، وكل ما بداخل المبيّت."""
 import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0] if '/' in __file__ else '.')
-from land import *
+from land import *; from rihla_art import *
 W = World('hail'); H = [Hole(h) for h in W.D['holes']]; GZ = -.46; rnd = random.Random(21); ID = {h.h['id']: i for i, h in enumerate(H)}
 def commit(k, dens=1.7):
-    i = ID[k]; h = H[i]; W.put(f'h{i + 1}', h.fix, h.M, dens); W.decal(f'h{i + 1}', h.dec, h.M); [W.mover(i, j, m) for j, m in enumerate(h.mv) if m.f]
+    i = ID[k]; h = H[i]; W.put(f'h{i + 1}', h.fix, h.M, dens); W.decal(f'h{i + 1}', h.dec, h.M); [W.mover(i, h.k0 + j, m) for j, m in enumerate(h.mv) if m.f]
 def bbox(P): return min(p[0] for p in P), min(p[1] for p in P), max(p[0] for p in P), max(p[1] for p in P)
 def studs(m, pts, r=.035, M=None): [m.join(lathe([(r, 0), (r * .8, r * .5), (.002, r * .75)], 7, 'gold', cap=False), M @ Matrix.Translation(p) if M else Matrix.Translation(p)) for p in pts]
 def tri_open(w=.16, h=.2, d=.05): return Mesh().add([(-w / 2, 0, 0), (w / 2, 0, 0), (0, 0, h), (-w / 2 - .035, .0, -.03), (w / 2 + .035, .0, -.03), (0, 0, h + .06), (-w / 2, d, 0), (w / 2, d, 0), (0, d, h)], [(3, 4, 1, 0), (4, 5, 2, 1), (5, 3, 0, 2), (6, 7, 8), (0, 1, 7, 6), (1, 2, 8, 7), (2, 0, 6, 8)], ['jass'] * 3 + ['dark'] * 4) # فتحة مثلثة بإطار جص، وجهها للجنوب
@@ -200,34 +200,42 @@ commit('airif', 1.5)
 
 # ============ الجبل والنفود ============
 RIDGE = [(-11.4, -2.4, 3.2, 2.7), (-11.8, 4.4, 5.2, 3.2), (-12.0, 11.2, 6.4, 3.5), (-10.4, 18.0, 7.0, 4.0), (-3.6, 21.4, 7.8, 4.2), (4.2, 21.4, 6.6, 3.8)]
+# سلسلتا أجا وسلمى حول العالم: بدايات الحفر على أكتافها، والدروب محفورة فيها
+RANGE = [(27, 46, 13.4, 9), (14, 48, 9.6, 8), (38, 47, 11.6, 8), (51, 43, 10.6, 8), (2, 48, 8.4, 8), (-12, 49, 7.6, 8), (-24, 47, 7.0, 8), (-37, 46, 8.6, 8), (-51, 43, 10.6, 8), (-53, 30, 8.4, 7), (-54, 17, 8.6, 7), (-52, 6, 10.6, 6.5), (-55, -8, 8.6, 7), (-54, -22, 6.0, 7), (-51, -40, 4.2, 6.5), (-38, -47, 3.6, 7), (-26, -50, 4.6, 5.5), (38, -50, 5.6, 7), (53, -40, 6.4, 6.5), (55, -24, 5.0, 7), (54, -6, 6.6, 7), (53, 15, 8.8, 6.5), (55, 29, 8.6, 7), (38, 24, 3.6, 5), (-32, 28, 3.2, 6), (30, -18, 1.8, 5)]
 def softbox(x, y, x0, y0, x1, y1, f): d = math.hypot(max(x0 - x, 0, x - x1), max(y0 - y, 0, y - y1)); return 1 - sm(0, f, d)
 def dune(x, y, cx, cy, h_, wid, ang): # كثيب هلالي: ظهر طويل ووجه حاد
     c, s = cos(ang), sin(ang); u = (x - cx) * c + (y - cy) * s; v = -(x - cx) * s + (y - cy) * c; u += .16 * v * v / wid; return h_ * math.exp(-(v / wid) ** 2) * (sm(-3.4 * h_, 0, u) if u < 0 else 1 - sm(0, 1.5 * h_, u))
-DUNES = [(27.6, -14.6, 2.6, 5.2, .5), (28.6, -21.6, 1.7, 3.6, .9), (11.6, -11.6, 1.2, 2.8, 1.1), (11.4, -21.8, .8, 2.0, .4), (-27.8, -11.8, 1.8, 4.0, 2.5), (-25.4, -20.8, 1.4, 3.4, 2.2), (-10.2, -14.4, 1.0, 2.6, .5), (28.0, 15.6, 1.8, 4.0, .2)]
+DUNES = [(-34, -20, 2.4, 6.4, 2.2), (-38, -33, 1.6, 4.4, .6), (-12, -38, 1.7, 4.6, .8), (24, -37.6, 1.9, 4.6, .4), (41, -20, 2.2, 5.6, .9), (36, 2, 1.8, 5, .3), (-32, 2, 2.0, 5.4, 1.9), (20, 32, 2.4, 5.6, .5), (-24, 33, 2.2, 5.6, 2.4), (-36, 18, 1.8, 4.6, 1.2), (6, 30, 1.6, 4.6, .2), (27.6, -14.6, 2.6, 5.2, .5), (28.6, -21.6, 1.7, 3.6, .9), (11.6, -11.6, 1.2, 2.8, 1.1), (11.4, -21.8, .8, 2.0, .4), (-27.8, -11.8, 1.8, 4.0, 2.5), (-25.4, -20.8, 1.4, 3.4, 2.2), (-10.2, -14.4, 1.0, 2.6, .5), (28.0, 15.6, 1.8, 4.0, .2)]
 def natural(x, y):
     z = -.46 + .1 * noise.noise(Vector((x * .16, y * .16, 3))) + .05 * noise.noise(Vector((x * .5, y * .5, 7)))
     z += max([dune(x, y, *d) for d in DUNES] + [0]) + .035 * sin((x * .8 + y * .6) * 2.6 + 1.2 * sin(x * .5)) * (1 if x > 24 or x < -22 or 9 < x < 13 else .3)
     for x0, y0, x1, y1, h_, f in ((-26.4, -4.2, -14.6, 5.6, 2.14, 3.2), (-25, 8, -16, 22.6, 2.74, 3.0), (13.4, -2.6, 28, 9, 1.54, 3.0), (11.4, 10, 20.4, 24, 2.14, 2.8)): z = smax(z, -.46 + (h_ + .46) * softbox(x, y, x0, y0, x1, y1, f))
     z = smax(z, -.46 + 4.8 * softbox(x, y, -6.6, -1.2, 6.6, 14.8, 6.6), .8)
-    for cx, cy, h_, r in RIDGE: d = math.hypot(x - cx, y - cy) / r; z = smax(z, -.46 + (h_ + .46) * math.exp(-d * d), 1.0)
+    for cx, cy, h_, r in RIDGE + RANGE: d = math.hypot(x - cx, y - cy) / r; z = smax(z, -.46 + (h_ + .46) * math.exp(-d * d), 1.0)
     return z
 def dig(x, y):
     p = H[ID['airif']].M.inverted() @ Vector((x, y, 0)); q = H[ID['mihras']].M.inverted() @ Vector((x, y, 0)); return .9 * (1 - sm(4.6, 5.3, max(abs(p.x), abs(p.y)))) + .7 * (1 - sm(2.4, 3.0, math.hypot(q.x, q.y - 7)))
-OUT = super_(32.4, 26.8, 4, .035, 2.0, 132); L = Land(H, OUT, natural, {ID['mamsha']: -.46 - 1.3}, rings=52, dig=dig, blend=1.9); W.put('base', L.mesh, None, 1); W.size['base'] = 1024; W.put('base', L.sides(('s1', 's2', 's3', 's2', 's4'), (.7, 1.8, 2.5, 3.8, 5.1), 3), None, .45)
+ROADS = Roads(H); YC = -2.4; OUT = [(x, y + YC) for x, y in super_(55.4, 50, 5, .022, 2.0, 200)]; L = Land(H, OUT, natural, {ID['mamsha']: -.46 - 1.3}, rings=74, dig=dig, blend=1.9, center=(0, YC), roads=ROADS.points(), cut=(.8, 1.5, .55)); W.put('base', L.mesh, None, 1); W.size['base'] = 2048;
+HL = dict(slide='slide', arrow='white', trim='jass', body='mud', under='mud2', stones=('granite', 'granite3', 'granite2'))
+STY = dict(nar=dict(carry='stone', stones=('granite', 'granite3', 'granite2'), house='rock'), aswar=dict(carry='arch', house='bayt'), mihras=dict(carry='wood', house='bayt'), rally=dict(carry='wood', house='dakka'), jubbah=dict(carry='stone', stones=('s1', 's2', 's3'), house='rock'), manjaniq=dict(carry='wood', house='rock'), mubayyat=dict(carry='arch', house='rock'), mamsha=dict(carry='arch', house='bayt'), airif=dict(carry='stone', stones=('granite', 'granite3', 'granite2'), house='rock', step=4.2))
+JR = [Journey(W, h, i, {**HL, **STY[h.h['id']]}, 5, L.z) for i, h in enumerate(H)]; [j.build(ROADS.block) for j in JR]
+FOOT = unary_union([Polygon([tuple((j.h.M @ Vector((x, y, 0)))[:2]) for x, y in f.exterior.coords]) for j in JR for f in j.foot]); _clear = L.clear
+def clear(x, y, r=.5, tall=1.6): return _clear(x, y, r) and FOOT.distance(Point(x, y)) > r and ROADS.free(x, y, r + .3, tall + r * .5)
+L.clear = clear; W.put('base', L.sides(('s1', 's2', 's3', 's2', 's4'), (.7, 1.8, 2.5, 3.8, 5.1), 3), None, .45)
 rocks = Mesh(); BIG = [(-11.2, -2.6, 2.1, 1.15), (-11.6, 2.4, 2.4, 1.35), (-10.6, 6.6, 2.4, 1.5), (-12.4, 10.4, 2.7, 1.35), (-11.4, 14.6, 2.7, 1.55), (-12.2, 18.8, 2.5, 1.25), (-8.4, 19.6, 3.0, 1.55), (-4.6, 21.8, 2.9, 1.75), (-.6, 20.6, 2.6, 1.5), (3.6, 21.6, 2.9, 1.5), (7.4, 21.4, 2.3, 1.45), (7.6, 18.2, 1.6, 1.3), (-9.6, 2.6, 1.7, 1.2), (-9.4, 15.4, 2.0, 1.5)]
 RB = []
 for i, (x, y, r, k) in enumerate(BIG):
     if not L.clear(x, y, r * .82): r *= .72
-    z = L.z(x, y); rocks.join(crag(r * 1.12, i * 3 + 2, 4, planes=8 + i % 4, cracks=3, flat=k * .92), T(x, y, z + r * .06, rz=i * 1.3)); RB.append((x, y, r))
+    z = L.z(x, y); rocks.join(crag(r * 1.12, i * 3 + 2, 3, planes=8 + i % 4, cracks=3, flat=k * .92), T(x, y, z + r * .06, rz=i * 1.3)); RB.append((x, y, r))
 r2 = random.Random(5); n = 0; tries = 0
-while n < 92 and tries < 9000:
+while n < 70 and tries < 9000:
     tries += 1; x, y = r2.uniform(-31, 31), r2.uniform(-25.5, 25.5)
     if not L.poly.contains(Point(x, y)): continue
     sl = 1 - L.nz(x, y); z = L.z(x, y)
     if sl < .13 and r2.random() > (.05 if z > .6 else .012): continue
     r = r2.uniform(.42, 1.25) * (1.15 if z > 2 else .9)
     if not L.clear(x, y, r * .92 + .12) or any(math.hypot(x - a, y - b) < (r + c) * .66 for a, b, c in RB): continue
-    RB.append((x, y, r)); n += 1; rocks.join(crag(r * 1.08, n * 2 + 1, 3, (('granite', 'granite2'), ('granite', 'granite2'), ('granite3', 'granite2'), ('granite2', 'granite2'))[n % 4], planes=7 + n % 4, cracks=1 + n % 2, flat=r2.uniform(.72, 1.05)), T(x, y, z + r * r2.uniform(-.1, .25), rz=n))
+    RB.append((x, y, r)); n += 1; rocks.join(crag(r * 1.08, n * 2 + 1, 2, (('granite', 'granite2'), ('granite', 'granite2'), ('granite3', 'granite2'), ('granite2', 'granite2'))[n % 4], planes=7 + n % 4, cracks=1 + n % 2, flat=r2.uniform(.72, 1.05)), T(x, y, z + r * r2.uniform(-.1, .25), rz=n))
 W.put('rocks', rocks, None, 1)
 
 # ============ النبات والبيوت وبيت الشعر ============
@@ -243,13 +251,26 @@ def talh(seed=0, h_=1.9): # طلح: جذع متفرع ومظلة مسطحة
 def arfaj(): m = Mesh(); r = random.Random(3); [m.join(rock(r.uniform(.16, .27), i, 2, 'bloom' if i % 2 else 'leaf', .3, .9), T(r.uniform(-.22, .22), r.uniform(-.22, .22), .13)) for i in range(5)]; return m
 for k, a in (('talhA', talh(1)), ('talhB', talh(2, 2.4)), ('talhC', talh(4, 1.5))): W.proto(k, a, .5)
 W.proto('arfaj', arfaj(), .3); W.proto('stone', crag(.3, 5, 2, cracks=0, flat=.8)); W.proto('stone2', crag(.3, 8, 2, ('granite3', 'granite3'), cracks=0, flat=.8))
-TL = [(-10.4, -19.6), (-10.8, -9.4), (-9.0, -23.6), (.2, -14.6), (.6, -9.2), (-1.6, -22.4), (10.6, -16.4), (11.4, -7.0), (12.6, -23.6), (-20.6, -9.6), (-22.6, -14.6), (-20.2, -21.8), (25.8, -5.6), (28.6, 1.6), (28.4, 8.8), (24.0, 12.4), (23.2, 18.4), (-28.6, 1.6), (-27.4, 8.6), (-26.0, 17.6), (-14.8, -7.2), (10.6, 1.4), (10.2, 6.6), (9.0, 12.4), (26.4, -23.2), (22.2, 22.0), (-9.4, -4.4), (-16.2, 6.8), (4.4, -6.6)]
+# جلاميد منثورة في العالم الكبير: ستة أشكال تتكرر بأحجام واتجاهات مختلفة
+for k in range(6): W.proto(f'rock{k}', crag(1, 31 + k * 7, 2, (('granite', 'granite2'), ('granite', 'granite2'), ('granite3', 'granite2'))[k % 3], planes=7 + k % 4, cracks=1 + k % 2, flat=.78 + .06 * (k % 5)))
+r3 = random.Random(9); n = 0
+for _ in range(16000):
+    if n > 250: break
+    x, y = r3.uniform(-54, 54), r3.uniform(-52, 47)
+    if not L.poly.contains(Point(x, y)): continue
+    z = L.z(x, y); sl = 1 - L.nz(x, y); wild = z > 2.2 or abs(x) > 40 or y > 30 or y < -40
+    if r3.random() > (.75 if wild and sl > .08 else .35 if wild else .035): continue
+    r = r3.uniform(.45, 2.5 if z > 4 else 1.6 if wild else .9)
+    if not L.clear(x, y, r * .95 + .2) or any(math.hypot(x - a, y - b) < (r + c) * .62 for a, b, c in RB): continue
+    RB.append((x, y, r)); n += 1; W.inst(f'rock{n % 6}', x, y, z + r * r3.uniform(-.12, .22), r3.uniform(0, 6.28), r, r3.uniform(-1, 1))
+TL = [(-10.4, -19.6), (-10.8, -9.4), (-9.0, -23.6), (.2, -14.6), (.6, -9.2), (-1.6, -22.4), (10.6, -16.4), (11.4, -7.0), (12.6, -23.6), (-20.6, -9.6), (-22.6, -14.6), (-20.2, -21.8), (25.8, -5.6), (28.6, 1.6), (28.4, 8.8), (24.0, 12.4), (23.2, 18.4), (-28.6, 1.6), (-27.4, 8.6), (-26.0, 17.6), (-14.8, -7.2), (10.6, 1.4), (10.2, 6.6), (9.0, 12.4), (26.4, -23.2), (22.2, 22.0), (-9.4, -4.4), (-16.2, 6.8), (4.4, -6.6)] + [(rnd.uniform(-52, 52), rnd.uniform(-49, 45)) for _ in range(150)]
+TL = [p for i, p in enumerate(TL) if all(math.dist(p, q) > 3.4 for q in TL[:i])]
 for i, (x, y) in enumerate(TL):
-    if L.clear(x, y, .7) and all(math.hypot(x - a, y - b) > r + .4 for a, b, r in RB): W.inst(('talhA', 'talhB', 'talhC')[i % 3], x, y, L.z(x, y) - .03, i * 1.9, rnd.uniform(.9, 1.2), rnd.uniform(-1, 1))
+    if L.poly.buffer(-1).contains(Point(x, y)) and L.z(x, y) < 5 and L.nz(x, y) > .82 and L.clear(x, y, .7, 2.0) and all(math.hypot(x - a, y - b) > r + .4 for a, b, r in RB): W.inst(('talhA', 'talhB', 'talhC')[i % 3], x, y, L.z(x, y) - .03, i * 1.9, rnd.uniform(.9, 1.2), rnd.uniform(-1, 1))
 c_ = 0
-for i in range(900):
-    x, y = rnd.uniform(-31, 31), rnd.uniform(-25.5, 25.5)
-    if c_ > 130: break
+for i in range(2600):
+    x, y = rnd.uniform(-53, 53), rnd.uniform(-50, 45)
+    if c_ > 330: break
     if not L.clear(x, y, .42) or any(math.hypot(x - a, y - b) < r * .8 for a, b, r in RB): continue
     z = L.z(x, y); flat = L.nz(x, y) > .9
     if flat and i % 3 == 0 and z < 1.8: W.inst('arfaj', x, y, z, i, rnd.uniform(.7, 1.25), rnd.uniform(-1, 1), 1); c_ += 1
@@ -286,5 +307,5 @@ def dallah(s): # دلة قهوة ذهبية كبيرة
 W.put('base', dallah(1.05), T(-19.6, -12.4, L.z(-19.6, -12.4) - .03, rz=-.7), 1.1)
 for x, y in ((-18.6, -13.3), (-18.9, -13.9), (-19.6, -14.1)): W.put('base', lathe([(.1, 0), (.17, .06), (.2, .24), (.18, .25), (.15, .1), (.003, .07, 'dark')], 14, 'white', cap=False), T(x, y, L.z(x, y)), .8)
 for k, c in enumerate(([(-15.4, -9.4), (-12.6, -9.8), (-9.4, -12.4), (-8.0, -18.6), (-6.8, -23.4)], [(-4.6, -9.0), (-1.4, -10.4), (.4, -14.0), (1.8, -19.6), (3.0, -22.0)], [(5.0, -9.2), (9.6, -9.0), (11.8, -14.2), (13.2, -21.0)], [(15.4, -7.6), (13.8, -6.0), (15.0, -4.4), (16.8, -3.8)], [(24.6, 9.0), (21.4, 9.6), (18.4, 9.6)], [(-19.6, 8.4), (-20.6, 7.2), (-21.6, 5.4)], [(-14.4, -5.4), (-9.0, -6.2), (-3.4, -4.4), (-.4, -1.6)], [(2.0, -8.4), (1.0, -5.2), (.2, -1.6)])): L.trail(W, c, .62, k + 1, mat=None)
-B = Mesh(); B.join(lathe([(.01, -8.6), (41, -8.6), (42.4, -7.8), (42.4, -6.6), (41.6, -5.8), (40, -5.62), (31, -5.62), (30.8, -5.56), (.01, -5.56)], 96, 'wheel', cap=False)); W.put('base', B, None, .1)
+B = Mesh(); B.join(lathe([(.01, -9.6), (74, -9.6), (76.4, -8.4), (76.4, -6.8), (75.2, -5.9), (72.6, -5.62), (52, -5.62), (51.8, -5.56), (.01, -5.56)], 120, 'wheel', cap=False)); W.put('base', B, T(0, YC, 0), .06)
 if __name__ == '__main__': W.run()

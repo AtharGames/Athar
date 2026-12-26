@@ -14,8 +14,8 @@ def dp(V, tol): # تبسيط خط (دوغلاس-بيوكر) في أي عدد م�
     return sorted(keep)
 
 class Journey:
-    def __init__(s, W, h, i, look=None, seed=0):
-        s.W = W; s.h = h; s.i = i; s.L = {**LOOK, **(look or {})}; s.r = random.Random(seed * 31 + i); s.d = W.D['holes'][i]; s.G = h.ground - (s.d['at'][2] or 0) if False else h.ground; s.fix = Mesh(); s.dec = Mesh(); s.low = Mesh(); s.foot = []; s.roads = []; s.pads = []
+    def __init__(s, W, h, i, look=None, seed=0, ground=None):
+        s.W = W; s.h = h; s.i = i; s.L = {**LOOK, **(look or {})}; s.r = random.Random(seed * 31 + i); s.d = W.D['holes'][i]; s.G = h.ground; s.gz = (lambda x, y: (lambda w: ground(w.x, w.y) - s.d['at'][2] - .2)(h.M @ Vector((x, y, 0)))) if ground else (lambda x, y: h.ground); s.fix = Mesh(); s.dec = Mesh(); s.low = Mesh(); s.foot = []; s.roads = []; s.pads = []
         s.my = h.trip; s.tr = [a for a in s.my if a.get('skin') == 'track']
 
     # ---------- المسار ----------
@@ -59,13 +59,13 @@ class Journey:
                 for dq in (0, .4, -.4, .8, -.8, 1.2, -1.2):
                     q = q0 + dq
                     if not .1 < q < D[-1] - .1: continue
-                    c, u, f = s.at(P, D, q); w = s.h.M @ c
+                    c, u, f = s.at(P, D, q); w = s.h.M @ c; s.G = s.gz(c.x, c.y)
                     if c.z - s.G > .55 and not block(w.x, w.y, w.z - .4): ok = (q, c, u, f); break
                 spots.append(ok)
             for k, e in enumerate(spots):
-                if e: getattr(s, 'leg_' + L['carry'])(e[1], e[2], e[3], k)
+                if e: s.G = s.gz(e[1].x, e[1].y); getattr(s, 'leg_' + L['carry'])(e[1], e[2], e[3], k)
             for a, b in zip(spots, spots[1:]):
-                if a and b and hasattr(s, 'span_' + L['carry']): getattr(s, 'span_' + L['carry'])(P, D, a[0], b[0])
+                if a and b and getattr(s, 'span_' + L['carry'], None): s.G = min(s.gz(a[1].x, a[1].y), s.gz(b[1].x, b[1].y)); getattr(s, 'span_' + L['carry'])(P, D, a[0], b[0])
     def leg_arch(s, c, u, f, k): # عمود طين مربع يتسع نحو الأرض
         z1 = c.z - .28; g = s.G - .02; H = z1 - g; a = math.atan2(u.y, u.x); s.fix.join(lathe([(.36 + .05 * min(4, H), g), (.36, g + H * .62), (.33, z1 - .3), (.5, z1 - .06), (.5, z1)], 4, s.L['under'], cap=False), T(c.x, c.y, 0, rz=a + pi / 4))
     def span_arch(s, P, D, q0, q1, w=.44, n=6): # قوس بين عمودين يتبع انحناء المسار
@@ -126,13 +126,14 @@ class Journey:
         """تحت كل منصة شيء يحملها: بيت طين إن كانت عالية، وقاعدة إن كانت منخفضة"""
         for n, (a, pts, z) in enumerate(s.pads):
             if a.get('tag') in skip or n in skip: continue
+            s.G = min(s.gz(p[0], p[1]) for p in pts)
             if a['skin'] == 'qimrim' or a.get('tag') == 'qimout': s.stilts(pts, z, a['skin'] == 'qimrim'); continue
             H = z - .3 - s.G; k = (kinds or {}).get(n, s.L['house'])
             if H < .75: s.fix.join(prism(rings(Polygon(pts).buffer(.13, join_style=2))[0][0], s.G, z - .3, s.L['plinth'], s.L['plinth'])); s.foot.append(Polygon(pts).buffer(.2)); continue
             getattr(s, 'on_' + k)(pts, z - .3, H, n)
     def stilts(s, pts, z, ring): # قوائم حول القمع حتى يُرى جوفه
         P = Polygon(pts).buffer(.02); q = P.exterior; n = 6 if ring else 4
-        for j in range(n): p = q.interpolate((j + .5) / n, normalized=True); s.fix.join(tube([(p.x, p.y, s.G - .04), (p.x, p.y, z - .3)], .085, 7, s.L['beam'], cap=False)); s.fix.join(lathe([(.17, s.G), (.13, s.G + .16), (.09, s.G + .18)], 8, s.L['under'], cap=False), T(p.x, p.y, 0))
+        for j in range(n): p = q.interpolate((j + .5) / n, normalized=True); s.G = s.gz(p.x, p.y); s.fix.join(tube([(p.x, p.y, s.G - .04), (p.x, p.y, z - .3)], .085, 7, s.L['beam'], cap=False)); s.fix.join(lathe([(.17, s.G), (.13, s.G + .16), (.09, s.G + .18)], 8, s.L['under'], cap=False), T(p.x, p.y, 0))
         s.foot.append(P.buffer(.1))
     def hull(s, pts, grow): # محيط مبسّط للبيت
         P = Polygon(pts).convex_hull.buffer(grow, join_style=2).simplify(.12); return ccw([tuple(p) for p in list(P.exterior.coords)[:-1]])
@@ -171,6 +172,26 @@ class Journey:
                 a = TAU * (j + .5 * (lv % 2)) / na; q = R(t)
                 if (j + lv) % 2: s.vent(m, c.x + cos(a) * q, c.y + sin(a) * q, g + H * t, a, .085)
                 else: m.join(tube([(c.x + cos(a) * q * .95, c.y + sin(a) * q * .95, g + H * t), (c.x + cos(a) * (q + .3), c.y + sin(a) * (q + .3), g + H * t + .02)], .035, 5, L['beam']))
+    def on_rock(s, pts, zt, H, n):
+        """المنصة على رأس صخرة جرانيت مكوّرة"""
+        P = Polygon(pts); x0, y0, x1, y1 = P.minimum_rotated_rectangle.bounds; c = P.centroid; mt = s.L.get('rock', ('granite', 'granite2')); sx, sy, sz = (x1 - x0) / 2 * 1.16 + .25, (y1 - y0) / 2 * 1.14 + .25, H * .62 + .35
+        for k, (dx, dy, q) in enumerate(((0, 0, 1), (.62, -.5, .55), (-.6, .55, .6))): # صخرة كبيرة وصخرتان تسندانها
+            m = crag(1, s.i * 11 + n * 5 + k * 3 + 2, 3 if k == 0 else 2, mt, planes=9, cracks=2 if k == 0 else 1, soft=.14); top = zt - .015 if k == 0 else zt - H * (.35 + .12 * k); cz = top - sz * q * .9; m.v = [(c.x + dx * sx + v[0] * sx * q * 1.1, c.y + dy * sy + v[1] * sy * q * 1.1, min(top, cz + v[2] * sz * q * 1.1)) for v in m.v]; s.low.join(m)
+        s.foot.append(Polygon([(c.x + sx * 1.25 * cos(TAU * i / 12), c.y + sy * 1.25 * sin(TAU * i / 12)) for i in range(12)]))
+    def on_column(s, pts, zt, H, n):
+        """عمود حجر رملي بطبقاته، كأعمدة الديسة"""
+        P = Polygon(s.hull(pts, .08)); c = P.centroid; r = max(math.hypot(x - c.x, y - c.y) for x, y in P.exterior.coords) * .92; s.low.join(s.strata(c.x, c.y, s.G - .05, zt, r, 20, s.i * 5 + n)); s.foot.append(Point(c.x, c.y).buffer(r * 1.2))
+    def strata(s, x, y, z0, z1, r, k, seed, mats=None): # أسطوانة طبقات متموجة تضيق في وسطها
+        mt = mats or s.L.get('strata', ('rock1', 'rock2', 'rock3', 'rock2', 'rock4')); H = z1 - z0; nl = max(3, round(H / .62)); rr = random.Random(seed); pr = []
+        for j in range(nl): t0, t1 = j / nl, (j + 1) / nl; w = 1 + .16 * (1 - t0) ** 2 - .1 * sin(pi * t0); q = w * rr.uniform(.93, 1.05); pr += [(r * q * .97, z0 + H * t0, mt[(j + seed) % len(mt)]), (r * q * 1.03, z0 + H * (t0 + (t1 - t0) * .6), mt[(j + seed) % len(mt)])]
+        pr += [(r * .98, z1 - .03, mt[seed % len(mt)]), (r * .5, z1, mt[seed % len(mt)]), (.01, z1, mt[seed % len(mt)])]; m = lathe(pr, k, mt[0], cap=False); o = Vector((seed * 3.1, seed * 1.3, 0)); m.v = [((lambda f: (v[0] * f, v[1] * f, v[2]))(1 + .11 * noise.noise(Vector((v[0] * .7 / max(.4, r), v[1] * .7 / max(.4, r), v[2] * .35)) + o)) if math.hypot(v[0], v[1]) > r * .6 else v) for v in m.v]; q = Mesh(); q.join(m, T(x, y, 0)); return q
+    def leg_column(s, c, u, f, k): z1 = c.z - .28; s.fix.join(s.strata(c.x, c.y, s.G - .05, z1, .42 + .03 * (z1 - s.G), 9, s.i * 7 + k))
+    span_column = None
+    def on_terr(s, pts, zt, H, n):
+        """مدرجات حجر متتابعة تحت المنصة"""
+        L = s.L; P = Polygon(pts).convex_hull; nl = max(2, round(H / .8)); mt = s.L.get('terr', ('terr', 'terr2'))
+        for j in range(nl): g = P.buffer(.12 + .34 * j, join_style=1, quad_segs=2).simplify(.05); z = zt - H * j / nl; [s.low.join(prism(e, s.G - .05, z - (0 if j == 0 else .02), mt[j % 2], mt[j % 2] if j == 0 else L.get('grass', mt[j % 2]))) for e, _ in rings(g)]
+        s.foot.append(P.buffer(.12 + .34 * nl))
     def on_dakka(s, pts, zt, H, n):
         """سقالة خشب: قوائم وعوارض وسلّم"""
         L = s.L; m = s.low; c1 = s.hull(pts, -.06); P = Polygon(c1).exterior; k = max(4, round(P.length / 1.7)); Q = [P.interpolate(j / k, normalized=True) for j in range(k)]; s.foot.append(Polygon(c1).buffer(.25))
@@ -232,6 +253,7 @@ class Journey:
             for e in (-1, 1): q = [o + up * .2, o + sd * e * .42 - up * .06, o + sd * e * .42 - up * .2, o + up * .06]; s.dec.add([tuple(v + nrm) for v in q], [(0, 1, 2, 3)], L['gold'])
         for t in (.0, .5, 1): # قوائم
             for e in (A.lerp(D_, t), B.lerp(C_, t)):
+                s.G = s.gz(e.x, e.y)
                 if e.z - s.G > .5: s.fix.join(tube([(e.x, e.y, s.G - .04), (e.x, e.y, e.z - .1)], .06, 7, L['iron'], cap=False))
         s.foot.append(Polygon([(p.x, p.y) for p in P]).buffer(.2))
     def funnel(s, a): # قمع مزجّج ولفّات تدل على الدوران
@@ -244,8 +266,9 @@ class Journey:
         L = s.L; P = Polygon(ccw([p[:2] for p in a['pts']])); z = a['z']; O = P.buffer(.14, join_style=2); m = s.fix
         for ex, ho in rings(O.difference(P)): m.join(prism(ex, z - .3, z + .14, L['cool'], L['cool'], ho))
         for ex, _ in rings(O.buffer(-.01)): m.join(prism(ex, z - .42, z - .3, L['under'], L['cool']))
-        if z - .42 - s.G > .5:
-            for p in list(P.exterior.coords)[:-1]: m.join(tube([(p[0], p[1], s.G - .04), (p[0], p[1], z - .4)], .09, 7, L['beam'], cap=False))
+        for p in list(P.exterior.coords)[:-1]:
+            s.G = s.gz(p[0], p[1])
+            if z - .42 - s.G > .5: m.join(tube([(p[0], p[1], s.G - .04), (p[0], p[1], z - .4)], .09, 7, L['beam'], cap=False))
         s.foot.append(O)
     def tunnel(s, a): # فم نفق: قوس طين وجوف مظلم وحلقة لامعة. اللون نفسه عند الدخول والخروج
         L = s.L; p = Vector(a['p']); f = Vector((*a['d'], 0)).normalized() * (1 if a['way'] == 'in' else -1); M_ = Matrix.Translation(p) @ Matrix.Rotation(math.atan2(f.y, f.x) - pi / 2, 4, 'Z'); n = 14; R, r = 1.02, .62; Q = Mesh() # محليًا: ص نحو الداخل
@@ -253,14 +276,14 @@ class Journey:
         def band(A, B, mt, fl): k = len(A); Q.add(A + B, [(j, j + 1, k + j + 1, k + j) if fl else (j, k + j, k + j + 1, j + 1) for j in range(k - 1)], mt)
         band(arc_(r, -.06), arc_(R, -.06), L['wall'], False); band(arc_(R, -.06), arc_(R, 1.1), L['wall2'], False); band(arc_(r, .5), arc_(r, -.06), L['dark'], False); Q.add(arc_(r, .5), [tuple(range(n + 1))[::-1]], L['dark']); Q.add(arc_(R, 1.1), [tuple(range(n + 1))], L['wall2']); ring = [(x, -.1, z) for x, _, z in arc_(r + .07, 0)]; Q.join(tube(ring, .075, 7, L['cool'])); Q.join(tube([(-R - .02, -.02, -.3), (-R - .02, -.02, 0)], .02, 4, L['wall'])) if False else None
         for j in range(5): an = pi * (j + .5) / 5; Q.join(lathe([(.075, -.02), (.06, .03), (.002, .045)], 7, L['gold'], cap=False), Matrix.Translation(((r + .24) * cos(an), -.06, (r + .24) * sin(an) * 1.08)) @ Matrix.Rotation(pi / 2, 4, 'X'))
-        s.fix.join(Q, M_); b = [M_ @ Vector(q) for q in ((-R, -.06, 0), (R, -.06, 0), (R, 1.1, 0), (-R, 1.1, 0))]; g = [(q.x, q.y) for q in b]
+        s.fix.join(Q, M_); b = [M_ @ Vector(q) for q in ((-R, -.06, 0), (R, -.06, 0), (R, 1.1, 0), (-R, 1.1, 0))]; g = [(q.x, q.y) for q in b]; s.G = min(s.gz(*q) for q in g)
         s.fix.join(prism(ccw(g), s.G - .02, p.z + .002, L['wall'], L['wall'])); s.foot.append(Polygon(g).buffer(.15))
     def build(s, block=lambda *a: False, dens=1.7, skip=(), kinds=None):
         h = s.h; old = h.fix, h.dec, h.mv; h.fix, h.dec, h.mv = s.fix, s.dec, h.mt # أدوات الحفرة ترسم الآن في مجسم الرحلة
         [s.road(a) for a in s.tr]; s.edges(); s.floors(); s.house(skip, kinds); s.places(); s.carry(block); h.fix, h.dec, h.mv = old; n = f'h{s.i + 1}'; s.W.put(n, s.fix, s.h.M, dens); s.W.put(n, s.low, s.h.M, dens * .55); s.W.decal(n, s.dec, s.h.M); [s.W.mover(s.i, k, m) for k, m in enumerate(s.h.mt) if m.f]; return s
 def s_dir(P, i): A, B = (Vector(P[i - 1][0]) + Vector(P[i - 1][-1])) / 2, (Vector(P[i][0]) + Vector(P[i][-1])) / 2; u = Vector(P[i][-1]) - Vector(P[i][0]); f = B - A; return (-u.y * f.x + u.x * f.y) > 0
 
-class Land:
+class Roads:
     """أين الحفر والمسارات في العالم: حتى لا يخترقها عمود، ولا تُزرع نخلة في طريق"""
     def __init__(s, H):
         s.fl, s.tk = [], []
@@ -274,5 +297,12 @@ class Land:
                 elif a['t'] == 'patch' and abs(a['P'][0][0][0]) < 45: q = g([r[0] for r in a['P']] + [r[-1] for r in a['P']][::-1]); s.fl.append((q, 0, False)) if not q.is_empty else None
         s.low = unary_union([q for q, z, t in s.fl] + [q for q, z in s.tk if z < .9]); s.high = unary_union([q for q, z in s.tk] + [q.buffer(1) for q, z, t in s.fl if t])
     def block(s, x, y, z): p = Point(x, y); return any(q.distance(p) < .5 for q, zz, t in s.fl if t or zz < z) or any(q.distance(p) < .45 for q, zz in s.tk if zz < z - .1)
+    def points(s, step=.7):
+        """نقاط على كل مسار ومنصة وارتفاعها، حتى تُحفر الأرض حولها: [[س، ص، ع]]"""
+        o = []
+        for q, z in s.tk: c = q.centroid; o.append((c.x, c.y, z))
+        for q, z, t in s.fl:
+            if t: x0, y0, x1, y1 = q.bounds; nx, ny = max(1, int((x1 - x0) / step)), max(1, int((y1 - y0) / step)); o += [(x, y, z) for x in [x0 + (x1 - x0) * i / nx for i in range(nx + 1)] for y in [y0 + (y1 - y0) * j / ny for j in range(ny + 1)] if q.buffer(.1).contains(Point(x, y))]
+        return o
     def free(s, x, y, r=.4, tall=0): p = Point(x, y); return s.low.distance(p) > r and (not tall or s.high.distance(p) > tall)
     def cut(s, poly, r=.35): return poly.difference(s.low.buffer(r))

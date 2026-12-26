@@ -2,10 +2,10 @@
 الواقع: المدرّجات الخضراء بجدرانها الحجرية، والحصون الأسطوانية وخطوط المرو البيضاء عليها، والبن، والسحاب تحت القمم، والتلفريك الذي يحمل البضائع.
 والتقدير: توزيعها على جزر في بحر سحاب، والسحاب الذي يحمل الكرة، والجبل الذي يلف، وكل ما بداخل الفنجان."""
 import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0] if '/' in __file__ else '.')
-from land import *
+from land import *; from rihla_art import *
 W = World('fayfa'); H = [Hole(h) for h in W.D['holes']]; GZ = -.46; rnd = random.Random(44); ID = {h.h['id']: i for i, h in enumerate(H)}; CL = -1.9 # مستوى السحاب
 def commit(k, dens=1.7):
-    i = ID[k]; h = H[i]; W.put(f'h{i + 1}', h.fix, h.M, dens); W.decal(f'h{i + 1}', h.dec, h.M); [W.mover(i, j, m) for j, m in enumerate(h.mv) if m.f]
+    i = ID[k]; h = H[i]; W.put(f'h{i + 1}', h.fix, h.M, dens); W.decal(f'h{i + 1}', h.dec, h.M); [W.mover(i, h.k0 + j, m) for j, m in enumerate(h.mv) if m.f]
 def bbox(P): return min(p[0] for p in P), min(p[1] for p in P), max(p[0] for p in P), max(p[1] for p in P)
 def ring_(r0, r1, z, mat, n=36, x=0, y=0): return lambda m: m.join(lathe([(r0, z), (r1, z)], n, mat, cap=False), T(x, y, 0))
 
@@ -196,18 +196,18 @@ for hid, x, y, z, pw in LAMPS: M_ = H[ID[hid]].M; W.lamps.append(area(tuple(M_ @
 # ============ الجبال: مدرّجات متداخلة من خطوط الارتفاع، وبحر السحاب حولها ============
 class Terr:
     """كل حفرة قمة مستوية، وتحتها درجات تتسع إلى السحاب. والدرجات المتقاربة تلتحم فتصير جبلًا واحدًا"""
-    def __init__(s, holes, extra, step=.86, run=.9, margin=.9, low=-2.9):
+    def __init__(s, holes, extra, step=.86, run=.9, margin=.9, low=-2.9, roads=None):
         s.foot = []; s.tops = []
         for h in holes:
             L_ = [Polygon(ccw([p[:2] for p in a['pts']])) for a in h.h['art'] if a['t'] == 'floor' and a['g'] == -1 and abs(a['pts'][0][0]) < 45] + [Polygon([r[0][:2] for r in a['P']] + [r[-1][:2] for r in a['P']][::-1]).buffer(0) for a in h.h['art'] if a['t'] == 'patch' and a['g'] == -1 and abs(a['P'][0][0][0]) < 45]
             U = unary_union([q.buffer(.01) for q in L_]).buffer(.25); U = unary_union([Polygon([tuple((h.M @ Vector((x, y, 0)))[:2]) for x, y in g.exterior.coords]) for g in (U.geoms if hasattr(U, 'geoms') else [U])]); s.foot.append((U, h.h['at'][2] + GZ))
-        s.src = [(U.buffer(margin, join_style=1), z, U) for U, z in s.foot] + [(Point(x, y).buffer(r, quad_segs=10), z, None) for x, y, r, z in extra]; top = max(z for _, z, _ in s.src); s.lv = []; z = GZ
+        s.src = [(U.buffer(margin, join_style=1), z, U, run) for U, z in s.foot] + [(Point(x, y).buffer(r, quad_segs=8), z, None, run) for x, y, r, z in extra] + ([(q.buffer(.7, join_style=1, quad_segs=3), z - 1.25, None, .36) for q, z, t in roads.fl if t] if roads else []); top = max(q[1] for q in s.src); s.lv = []; z = GZ
         while z > low: z -= step
         while z < top + .01:
-            g = [U.buffer((zt - z) * run + (.12 * sin(zt * 3 + z * 2)), join_style=1, quad_segs=5) for U, zt, _ in s.src if zt >= z - .05]; cut = [F.buffer(margin * .82, join_style=1, quad_segs=4) for _, zt, F in s.src if F is not None and zt < z - .05]
-            if g: R = unary_union(g); R = R.difference(unary_union(cut)) if cut else R; R = R.buffer(-.35, join_style=1).buffer(.35, join_style=1, quad_segs=4).simplify(.085); s.lv.append((z, R))
+            g = [U.buffer((zt - z) * rn_ + (.12 * sin(zt * 3 + z * 2)), join_style=1, quad_segs=4) for U, zt, _, rn_ in s.src if zt >= z - .05]; cut = [F.buffer(margin * .82, join_style=1, quad_segs=4) for _, zt, F, _r in s.src if F is not None and zt < z - .05] + ([unary_union([q for q, zz in roads.tk if zz - .8 < z] + [q for q, zz, t in roads.fl if t and zz - .8 < z]).buffer(1.35, join_style=1, quad_segs=3)] if roads else [])
+            if g: R = unary_union(g); R = R.difference(unary_union(cut)) if cut else R; R = R.buffer(-.35, join_style=1).buffer(.35, join_style=1, quad_segs=4).simplify(.11); s.lv.append((z, R))
             z += step
-        s.lv = [(z, R) for z, R in s.lv if not R.is_empty]; s.pads = [(zt, U) for U, zt, _ in s.src]; s.step = step
+        s.lv = [(z, R) for z, R in s.lv if not R.is_empty]; s.pads = [(zt, U) for U, zt, F, rn_ in s.src if rn_ > .5]; s.step = step
     def z(s, x, y):
         p = Point(x, y); b = -9
         for z, R in s.lv:
@@ -232,14 +232,30 @@ class Terr:
         for i, (z, U) in enumerate(s.pads):
             if min(abs(z - q) for q, _ in s.lv) > .06: layer_(U, z - s.step - .1, z, i + 1)
 EXTRA = [(-24.6, 11.6, 2.4, 5.6), (-14.2, 16.6, 2.6, 7.4), (-26.4, 20.4, 2.2, 3.4), (13.8, 18.4, 2.6, 7.8), (11.8, 8.4, 1.9, 5.0), (-13.2, 5.8, 1.8, 3.8), (23.6, -19.4, 2.3, 1.7), (28.6, -10.6, 1.8, 2.6), (-28.6, -18.4, 1.7, 1.2), (28.8, 23.0, 2.0, 5.2), (11.6, -5.4, 1.5, 2.6), (-12.6, -5.2, 1.5, 2.4), (-6.0, 25.0, 1.8, 6.4), (8.0, 25.4, 1.7, 6.0)]
-L = Terr(H, EXTRA); B_ = Mesh(); LIP = Mesh(); L.build(B_, LIP); W.put('base', B_, None, 1); W.size['base'] = 1024; W.put('base', LIP, None, .7); low = next(R for z, R in L.lv if z > CL - L.step + .02 and z < CL + .02)
-W.water(Point(0, 0).buffer(40.9, quad_segs=20).difference(low.simplify(.12)), CL, 1.5)
-B = Mesh(); B.join(lathe([(.01, -8.6), (41, -8.6), (42.6, -7.8), (42.6, -2.0), (42.2, -1.45), (41.5, -1.4), (41.0, -1.7), (40.9, -3.2), (.01, -3.2)], 96, 'wheel', cap=False)); W.put('base', B, None, .1)
+ROADS = Roads(H); YC = -1; AL = unary_union([ROADS.low, ROADS.high])
+def nudge(x, y, r, z): # نزيح القمة عن الدروب إلى أقرب مكان خالٍ
+    for d in range(0, 26):
+        for k in range(1 if not d else 16): p = Point(x + d * .5 * cos(TAU * k / 16), y + d * .5 * sin(TAU * k / 16)); 
+        for k in range(1 if not d else 16):
+            p = Point(x + d * .5 * cos(TAU * k / 16), y + d * .5 * sin(TAU * k / 16))
+            if AL.distance(p) > r + 1.5: return (round(p.x, 2), round(p.y, 2), r, z)
+    return (x, y, r, z)
+FARX = [(-40, 6, 2.6, 8.6), (-38, 28, 2.8, 10.4), (-28, -30, 2.2, 3.4), (-34, -22, 2.4, 5.0), (30, 8, 2.4, 6.4), (36, 26, 2.8, 9.4), (28, 34, 2.4, 8.8), (22, 30, 2.0, 6.2), (3, 32, 2.4, 9.0), (-3, 36, 2.0, 11.0), (-26, 28, 2.2, 9.6), (36, -22, 2.2, 3.8), (22, -42, 2.0, 2.6), (-40, -34, 2.2, 3.0), (50, 32, 2.4, 8.0), (-51, 44, 2.4, 13.0), (50, -8, 2.2, 5.0), (-52, 34, 2.2, 11.4)]
+EXTRA = [nudge(*q) for q in EXTRA]; NEAR = len(EXTRA); EXTRA += [nudge(*q) for q in FARX]
+L = Terr(H, EXTRA, roads=ROADS)
+FL_ = dict(slide='slide', arrow='white', body='terr2', under='terr', wall='house', wall2='house2', trim='quartz', dark='dark', plinth='terr', cool='teal', beam='wood', beam2='wood2', stones=('terr', 'terr2'), bowl='porcelain') # الرحلات: حصون أسطوانية ومدرجات حجر
+STY = dict(madraj=dict(carry='stone', house='terr'), sallah=dict(carry='wood', house='dakka'), finjan=dict(carry='stone', house='burj'), khaliyah=dict(carry='wood', house='burj'), ghuyum=dict(carry='stone', house='burj', step=4), fawanis=dict(carry='wood', house='burj', step=4.4), hisn=dict(carry='stone', house='burj', step=4), qurs=dict(carry='wood', house='burj', step=5), qimmah=dict(carry='stone', house='burj', step=4.6))
+JR = [Journey(W, h, i, {**FL_, **STY[h.h['id']]}, 5, lambda x, y: max(L.z(x, y), -3.0)) for i, h in enumerate(H)]; [j.build(ROADS.block) for j in JR]
+FOOT = unary_union([Polygon([tuple((j.h.M @ Vector((x, y, 0)))[:2]) for x, y in f.exterior.coords]) for j in JR for f in j.foot]); _clear = L.clear
+def clear(x, y, r=.5, tall=1.5): return _clear(x, y, r) and FOOT.distance(Point(x, y)) > r and ROADS.free(x, y, r + .3, tall + r * .5)
+L.clear = clear; B_ = Mesh(); LIP = Mesh(); L.build(B_, LIP); W.put('base', B_, None, 1); W.size['base'] = 2048; W.put('base', LIP, None, .7); low = next(R for z, R in L.lv if z > CL - L.step + .02 and z < CL + .02)
+W.water(Point(0, YC).buffer(73.6, quad_segs=24).difference(low.simplify(.12)), CL, 1.5)
+B = Mesh(); B.join(lathe([(.01, -9.6), (74, -9.6), (76.6, -8.6), (76.6, -2.0), (76.0, -1.45), (74.8, -1.4), (73.9, -1.7), (73.7, -3.4), (.01, -3.4)], 120, 'wheel', cap=False)); W.put('base', B, T(0, YC, 0), .05)
 
 # ---------- الحصون على القمم ----------
 HS = Mesh(); HB = []
 def fort(x, y, r, hh, seed, tiers=2, rz=0): z = L.z(x, y); HS.join(husn(r, hh, seed, tiers), T(x, y, z, rz=rz)); HB.append((x, y, r * 1.15))
-for i, (x, y, r, z) in enumerate(EXTRA): fort(x, y, min(1.25, r * .5), (3.0, 3.8, 2.4, 4.2, 2.8, 2.5, 2.6, 2.3, 2.0, 2.8, 2.1, 2.2, 2.6, 2.4)[i], i + 1, 2 if i % 4 else 3 if i in (0,) else 2, rz=.5 * i)
+for i, (x, y, r, z) in enumerate(EXTRA): fort(x, y, min(1.25, r * .5), (3.0, 3.8, 2.4, 4.2, 2.8, 2.5, 2.6, 2.3, 2.0, 2.8, 2.1, 2.2, 2.6, 2.4)[i % 14], i + 1, 2 if i % 4 else 3 if i in (0,) else 2, rz=.5 * i)
 for k, (x, y, r, hh) in enumerate(((-22.6, 13.4, .7, 1.7), (-16.0, 15.2, .75, 2.0), (15.6, 17.2, .8, 2.0), (25.2, -20.6, .7, 1.6), (22.2, -18.0, .6, 1.4), (12.6, 20.2, .7, 1.8))):
     if L.z(x, y) > -1: fort(x, y, r, hh, 30 + k, 1, rz=k * 1.1)
 W.put('house', HS, None, 1); W.size['house'] = 1024
@@ -264,15 +280,15 @@ for i, (z, R) in enumerate(L.lv): # صفوف البن على طرف كل درج�
             p = LN.interpolate((k + .3 * rnd.random()) * .95)
             if abs(L.z(p.x, p.y) - z) > .05 or not free(p.x, p.y, .32) or rnd.random() < .6: continue
             W.inst(('bunnA', 'bunnB', 'zahrA', 'bunnA', 'zahrB')[(k + i) % 5], p.x, p.y, z - .01, rnd.uniform(0, 6), rnd.uniform(.8, 1.25), rnd.uniform(-1, 1), 1); c_ += 1
-for i in range(400):
+for i in range(1500):
     if c_ > 1500: break
-    x, y = rnd.uniform(-31, 31), rnd.uniform(-26, 27); z = L.z(x, y)
+    x, y = rnd.uniform(-54, 54), rnd.uniform(-50, 48); z = L.z(x, y)
     if z < -1 or not free(x, y, .8) or rnd.random() < .66 or any(abs(q.x) < 2.9 and -7.5 < q.y < 3 for q in (h.M.inverted() @ Vector((x, y, 0)) for h in H)): continue # لا شجر أمام الكاميرا
     W.inst('shajA' if i % 2 else 'shajB', x, y, z - .03, i, rnd.uniform(.75, 1.15), rnd.uniform(-1, 1)); HB.append((x, y, .5)); c_ += 1
 sh = low.boundary; n = int(sh.length / 2.6)
 for k in range(n): # كتل سحاب على سفوح الجبال
     p = sh.interpolate(k * 2.6 + rnd.uniform(-.8, .8)); W.inst('sahabA' if k % 2 else 'sahabB', p.x + rnd.uniform(-.5, .5), p.y + rnd.uniform(-.5, .5), CL - .22 + rnd.uniform(-.1, .1), rnd.uniform(0, 6), rnd.uniform(.8, 1.7)) if L.clear(p.x, p.y, 2.0) else None
-for k in range(16): a_ = TAU * k / 16 + .2; r_ = rnd.uniform(33.5, 38.5); W.inst('sahabB' if k % 2 else 'sahabA', r_ * cos(a_), r_ * .92 * sin(a_), CL - .2, k, rnd.uniform(1.8, 3.4))
+for k in range(34): a_ = TAU * k / 34 + .2; r_ = rnd.uniform(58, 70); W.inst('sahabB' if k % 2 else 'sahabA', r_ * cos(a_), r_ * .92 * sin(a_), CL - .2, k, rnd.uniform(1.8, 3.4))
 
 # ---------- حبال فوانيس صغيرة بين الحصون، وجسر معلّق ----------
 def festoon(a, b, n=9, sag=.9):

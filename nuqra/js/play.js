@@ -225,7 +225,7 @@ window.Play = (() => {
     function incoming(e) { const H = st.H; if (!H) return; const was = H.order.map((_, i) => ballAt(i)), r = H.add(e); if (r === 'late') { snap(); st.prev = st.cur.map((p) => p.slice()); events(); H.order.forEach((_, i) => { const n = ballAt(i), d = V.sub(was[i], n); st.off[i] = V.len(d) < 3.5 ? V.add(st.off[i], d) : [0, 0, 0]; }); } }
     function stop() { st.on = false; }
     requestAnimationFrame(frame);
-    return { st, cam, hole, wide, watch, title, remote, incoming, stop, canHit, subject, flock, mineNow, shoot, setAim, worldOf, ballAt, aimYaw, progress };
+    return { st, cam, hole, wide, watch, title, remote, incoming, stop, canHit, subject, flock, mineNow, shoot, setAim, worldOf, ballAt, aimYaw, progress, roadOf };
   }
   return { create };
 })();
