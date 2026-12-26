@@ -46,6 +46,17 @@
       s.cap('وفي النهاية نقلبها صفحة صفحة!'); s.set(`<div style="position:relative;width:200px;height:210px">${page(bub('ثعلب يغسل كنبة؟', 'g3'), 'b1').replace('position:relative', 'position:absolute;inset:0')}${page(cat, 'b2').replace('position:relative', 'position:absolute;inset:0')}</div>`); await s.w(700); s.snd('page'); s.el('#b2').animate([{ transform: 'perspective(900px) rotateY(0)' }, { transform: 'perspective(900px) rotateY(104deg)', opacity: 0.4 }], { duration: 620, fill: 'forwards', easing: 'cubic-bezier(.5,0,.3,1)' }); await s.w(500); s.sparks('#g3', '#D60B6B'); await s.w(1500);
     }
   };
+  const opt = (t, id) => `<div class="hop" id="${id}" style="width:300px">${LammaGames.habka.FLAPS}<b>${t}</b><div class="mt"></div></div>`;
+  D.habka = {
+    id: 'lamma-habka', title: 'حَبْكَة', go: 'فهمنا، يلا نحبك!', sum: [['١', 'سؤال غريب'], ['٢', 'احبك جواب يخدع'], ['٣', 'وصِد الصحيح']],
+    async run(s) {
+      s.cap('سؤال ما أحد يعرف جوابه'); s.set('<div class="card hq big" style="width:310px"><small>غرائب حَبْكَة</small><p>كم قلبًا للأخطبوط؟</p></div>'); await s.w(1900);
+      s.cap('احبك جواب مقنع… وهو غلط!'); s.set(`<div style="display:grid;gap:12px;justify-items:center;width:300px">${face('محمد', '002')}<div class="field" id="tx" style="text-align:center;min-height:58px"></div></div>`); await s.w(400); const t = 'خمسة قلوب'; for (let k = 1; k <= t.length; k++) { s.text('#tx', t.slice(0, k)); if (k % 2) s.snd('pencil', { vol: 0.35, rate: 1.2 }); await s.w(85); } await s.w(900);
+      s.cap('تختلط بالصحيح… صوّتوا، وتنفتح البشوت!'); s.set(`<div style="display:grid;gap:12px">${opt('خمسة قلوب', 'o0')}${opt('ثلاثة قلوب', 'o1')}</div>`); await s.w(1000);
+      for (const [i, c, m] of [['#o0', 'fake', 'حبكها محمد وانخدع خالد'], ['#o1', 'true', 'صادها سعد']]) { const e = s.el(i); e.classList.add('shut'); s.snd('cloth', { vol: 0.7 }); await s.w(620); e.classList.add(c); e.querySelector('.mt').textContent = m; e.classList.remove('shut'); if (c === 'true') { s.sparks(i, '#F5B83D'); s.snd('flare', { vol: 0.8 }); } else { s.shake(); s.snd('thud', { vol: 0.6 }); } await s.w(1250); }
+      await s.w(500);
+    }
+  };
   window.LammaExplain = (id, open) => { if (D[id]) AtharExplain.scene(Object.assign({}, base, D[id], { quiet: TV || !open })); };
   window.LammaExplain(window.LammaApp ? LammaApp.game : 'barra', true);
 })();

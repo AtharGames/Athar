@@ -4,26 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>لَمّة | أثَر للألعاب</title>
-<meta name="description" content="غرفة وحدة وأربع ألعاب: برا السالفة، الحرباء، شخبطة، كمّلها. كل لاعب بجواله، برمز أو رابط.">
+<meta name="description" content="غرفة وحدة وخمس ألعاب: برا السالفة، الحرباء، شخبطة، كمّلها، حَبْكَة. كل لاعب بجواله، برمز أو رابط.">
 <!-- معاينة الرابط في واتساب وتويتر: الصورة من tools/share-images.py -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="أثَر للألعاب">
 <meta property="og:locale" content="ar_SA">
 <meta property="og:url" content="https://athar-games.com/lamma/">
 <meta property="og:title" content="لَمّة | أثَر للألعاب">
-<meta property="og:description" content="غرفة وحدة وأربع ألعاب: برا السالفة، الحرباء، شخبطة، كمّلها. كل لاعب بجواله، برمز أو رابط.">
-<meta property="og:image" content="https://athar-games.com/lamma/img/share.jpg?v=3">
+<meta property="og:description" content="غرفة وحدة وخمس ألعاب: برا السالفة، الحرباء، شخبطة، كمّلها، حَبْكَة. كل لاعب بجواله، برمز أو رابط.">
+<meta property="og:image" content="https://athar-games.com/lamma/img/share.jpg?v=4">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://athar-games.com/lamma/img/share.jpg?v=3">
+<meta name="twitter:image" content="https://athar-games.com/lamma/img/share.jpg?v=4">
 <meta name="theme-color" content="#0B1526">
 <!-- الثيم قبل الرسم: كل لعبة تفتح على ثيمها الخاص (own) -->
 <script>
 (function(){
   // ?g= لعبة الرابط
-  var t=null, g=(location.search.match(/[?&]g=(barra|hirba|shakh|kamml)/)||[])[1]||'barra'; try{ t=localStorage.getItem('athar-lamma-theme'); }catch(e){}
+  var t=null, g=(location.search.match(/[?&]g=(barra|hirba|shakh|kamml|habka)/)||[])[1]||'barra'; try{ t=localStorage.getItem('athar-lamma-theme'); }catch(e){}
   document.documentElement.setAttribute('data-game',g);
   document.documentElement.setAttribute('data-theme',['light','navy','blue'].indexOf(t)<0?g:t);
 })();
@@ -39,6 +39,7 @@
 <link rel="stylesheet" href="games/hirba.css">
 <link rel="stylesheet" href="games/shakh.css">
 <link rel="stylesheet" href="games/kamml.css">
+<link rel="stylesheet" href="games/habka.css">
 <script src="../assets/athar-analytics.js" defer></script>
 </head>
 <body>
@@ -58,6 +59,13 @@
 
 <!-- نقط حبر المطبعة -->
 <div class="scape sc-kamml" aria-hidden="true"><i></i><i></i></div>
+
+<!-- طاولة الخياط -->
+<div class="scape sc-habka" aria-hidden="true"><i class="seam"></i>
+  <svg viewBox="0 0 176 104"><path d="M8 104V58h6V48h40v10h6v46zM74 104V40Q74 18 98 18t24 22v64zM134 104l22-70 8 4-18 66z"/></svg>
+  <svg viewBox="0 0 176 104"><path d="M12 104a34 34 0 0 1 68 0zM92 104V66h-6V54h58v12h-6v38zM152 104V34h12v70z"/></svg>
+  <i class="table"></i>
+</div>
 
 <header class="topbar">
   <a class="brand" href="../" aria-label="أثَر للألعاب">
@@ -88,7 +96,7 @@
 <script src="../buzzer/lib/qrcode.js" defer></script>
 <script src="firebase-config.js" defer></script>
 <script src="../assets/athar-net.js?v=202612241" defer></script>
-<script src="net.js?v=202612241" defer></script>
+<script src="net.js?v=202612261" defer></script>
 <script src="words.js" defer></script>
 <script src="core.js" defer></script>
 <script src="cast.js" defer></script>
@@ -100,6 +108,7 @@
 <script src="games/hirba.js" defer></script>
 <script src="games/shakh.js" defer></script>
 <script src="games/kamml.js" defer></script>
+<script src="games/habka.js" defer></script>
 <script src="solo.js" defer></script>
 <script src="app.js" defer></script>
 <script src="../assets/athar-finale.js?v=3" defer></script>

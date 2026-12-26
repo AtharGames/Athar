@@ -1,7 +1,7 @@
-"""تحديث الصفحة لا يطرد: تجربة الآليين في الألعاب الأربع، ووضع الجوال الواحد.  python3 lamma/tests/stay.py (والخادم على 8123)"""
+"""تحديث الصفحة لا يطرد: تجربة الآليين في الألعاب الخمس، ووضع الجوال الواحد.  python3 lamma/tests/stay.py (والخادم على 8123)"""
 import asyncio
 from playwright.async_api import async_playwright
-SEEN = "['barra','hirba','shakh','kamml'].forEach(g=>localStorage.setItem('athar-xp-lamma-'+g,'1'))"
+SEEN = "['barra','hirba','shakh','kamml','habka'].forEach(g=>localStorage.setItem('athar-xp-lamma-'+g,'1'))"
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(channel='chrome', args=['--no-sandbox', '--no-proxy-server', '--mute-audio'])
@@ -10,6 +10,12 @@ async def main():
             await q.wait_for_timeout(1500); s0 = await q.evaluate('JSON.stringify(LammaApp.X.secret&&LammaApp.X.rd.h?null:LammaApp.X.secret())'); await q.reload(wait_until='domcontentloaded'); await q.wait_for_timeout(2500); assert await q.evaluate("LammaApp.X.st.r") == '1' and await q.locator('#hold,#kt').count(), g; assert await q.evaluate('JSON.stringify(LammaApp.X.secret&&LammaApp.X.rd.h?null:LammaApp.X.secret())') == s0, 'تغيّر السر'
             if g != 'kamml': n = await q.evaluate("LammaApp.X.count('sn')"); await q.wait_for_timeout(3500); assert await q.evaluate("LammaApp.X.count('sn')") >= 4, 'الآليون وقفوا بعد التحديث'
             assert not er, er; print('✓ تحديث وسط', g); await c.close()
+        # حَبْكَة: التحديث وقت الكتابة والتصويت، والآليون يكملون حتى النتيجة
+        c = await b.new_context(viewport={'width': 390, 'height': 844}); q = await c.new_page(); er = []; q.on('pageerror', lambda e: er.append(str(e)[:200])); await q.add_init_script(SEEN); await q.goto('http://127.0.0.1:8123/lamma/?g=habka', wait_until='domcontentloaded'); await q.wait_for_timeout(1200); await q.fill('#nm', 'محمد'); await q.click('#demoB'); await q.wait_for_selector('#stB'); await q.wait_for_timeout(500); await q.click('#stB')
+        await q.wait_for_selector('.hcats .opt:not([disabled]),#hi')
+        if await q.locator('.hcats .opt').count(): await q.reload(wait_until='domcontentloaded'); await q.wait_for_selector('.hcats .opt:not([disabled])'); await q.locator('.hcats .opt').first.click()
+        await q.wait_for_selector('#hi'); await q.wait_for_timeout(500); Q0 = await q.inner_text('.hq p'); await q.reload(wait_until='domcontentloaded'); await q.wait_for_selector('#hi'); await q.wait_for_timeout(400); assert await q.inner_text('.hq p') == Q0; await q.fill('#hi', 'سبع قلوب ونص'); await q.click('#hb'); await q.wait_for_selector('.hop:not([disabled])', timeout=30000); await q.wait_for_timeout(300); await q.reload(wait_until='domcontentloaded')
+        await q.wait_for_selector('.hop:not([disabled])'); await q.locator('.hop:not([disabled])').first.click(); await q.wait_for_selector('#nb', timeout=60000); assert not er, er; print('✓ تحديث وسط habka'); await c.close()
         c = await b.new_context(viewport={'width': 390, 'height': 844}); q = await c.new_page(); er = []; q.on('pageerror', lambda e: er.append(str(e)[:200])); await q.add_init_script(SEEN); await q.goto('http://127.0.0.1:8123/lamma/?g=barra', wait_until='domcontentloaded'); await q.wait_for_timeout(1200); await q.click('#soloB'); await q.click('#go')
         async def rl(): await q.reload(wait_until='domcontentloaded'); await q.wait_for_timeout(1500)
         for j in range(3):

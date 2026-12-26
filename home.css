@@ -396,8 +396,8 @@ a.game-card:is(:hover,.seen) .art-hex .hc{animation:hexFlip .6s cubic-bezier(.16
 .art-barbarossa img{width:62%; height:auto; margin-bottom:6%; filter:drop-shadow(0 1px 0 rgba(243,235,221,.7)) drop-shadow(0 -1px 0 rgba(243,235,221,.7)) drop-shadow(0 4px 8px rgba(0,0,0,.5)); transition:transform .5s cubic-bezier(.16,1,.3,1);}
 a.game-card:is(:hover,.seen) .art-barbarossa img{transform:scale(1.07) rotate(-1.5deg);}
 
-/* لَمّة: أربع رسمات، لكل لعبة ربع */
-.art-four{grid-template:1fr 1fr/1fr 1fr; place-items:stretch; gap:5px; background:#0B1526; padding:5px;} .art-four>div{position:relative; min-height:0; min-width:0; overflow:hidden; border-radius:.5625rem;} .art-four svg{position:absolute; inset:0;}
+/* لَمّة: خمس رسمات، ثلاث فوق وثنتين تحت */
+.art-four{grid-template:1fr 1fr/repeat(6,1fr); place-items:stretch; gap:5px; background:#0B1526; padding:5px;} .art-four>div{grid-column:span 2; position:relative; min-height:0; min-width:0; overflow:hidden; border-radius:.5625rem;} .art-four>div:nth-child(n+4){grid-column:span 3;} .art-four svg{position:absolute; inset:0;}
 .art-lamma{background:radial-gradient(90% 60% at 50% 100%,rgba(255,122,41,.55),transparent),linear-gradient(#0B1526,#23181A);}
 .art-lamma svg{width:100%; height:100%;} .art-lamma .wl{fill:#170D0C;} .art-lamma .fr{fill:#BE8658; stroke:#24140C; stroke-width:1.6; stroke-linejoin:round;} .art-lamma .rm{fill:#D9651F;}
 .art-lamma .wd{fill:#96592E; stroke:#24140C; stroke-width:1.8;} .art-lamma .r{fill:#C4392F;} .art-lamma .y{fill:#E9B44C;} .art-lamma .g{fill:#2E8B62;} .art-lamma .c{fill:#FFF1DC;} .art-lamma .rg{fill:none; stroke:#E9B44C; stroke-width:1.5;}
@@ -408,16 +408,9 @@ a.game-card:is(:hover,.seen) .art-lamma .lf{animation:lammaDoor 2.4s cubic-bezie
 .art-hirba svg,.art-shakh svg,.art-kamml svg{width:100%; height:100%;} .art-hirba .k{stroke:#2FA56A;} .art-hirba .k2{fill:#2FA56A;} .art-shakh .fr{transform-origin:80px 2px;} .art-shakh .s1,.art-shakh .s2{stroke-dasharray:150;}
 a.game-card:is(:hover,.seen) .art-hirba .k{animation:chamS 5s infinite;} a.game-card:is(:hover,.seen) .art-hirba .k2{animation:chamF 5s infinite;} a.game-card:is(:hover,.seen) .art-shakh .s1,a.game-card:is(:hover,.seen) .art-shakh .s2{animation:shDraw 3s ease-out infinite;} a.game-card:is(:hover,.seen) .art-shakh .st{animation:shSeal 3s ease-in infinite; transform-origin:116px 67px;} a.game-card:is(:hover,.seen) .art-kamml .pp{animation:kmFeed 3s cubic-bezier(.3,0,.2,1) infinite;}
 @keyframes chamS{0%,100%{stroke:#2FA56A;} 33%{stroke:#F2A52A;} 66%{stroke:#E4502E;}} @keyframes chamF{0%,100%{fill:#2FA56A;} 33%{fill:#F2A52A;} 66%{fill:#E4502E;}} @keyframes shDraw{0%{stroke-dashoffset:150;} 45%,100%{stroke-dashoffset:0;}} @keyframes shSeal{0%,50%{opacity:0; transform:scale(2);} 58%,100%{opacity:1; transform:none;}} @keyframes kmFeed{0%{transform:translateY(-44px);} 50%,100%{transform:none;}}
-/* حَبْكَة */
-.art-habka{background:radial-gradient(120% 90% at 50% 0%,#3A2360,#1B1030);}
-.art-habka svg{width:100%; height:100%;}
-.art-habka .t1{fill:none; stroke:#F5B83D; stroke-width:3.5; stroke-linecap:round;}
-.art-habka .t2{fill:none; stroke:#E5484D; stroke-width:3; stroke-linecap:round;}
-.art-habka .kn{fill:#F5B83D;}
-.art-habka .nd path{fill:#FBF3E4;}
-.art-habka .nd{transform-origin:124px 38px;}
-a.game-card:is(:hover,.seen) .art-habka .nd{animation:habkaNeedle 1.2s ease-in-out infinite;}
-@keyframes habkaNeedle{50%{transform:rotate(-8deg) translateY(-2px);}}
+/* حَبْكَة: ثلاث بكرات بالبشوت، والذهبية هي الصحيحة */
+.art-habka{background:radial-gradient(90% 90% at 50% 20%,#4B2A7E,#1B1030);} .art-habka svg{width:100%; height:100%;} .art-habka g{transform-box:fill-box; transform-origin:50% 100%;}
+a.game-card:is(:hover,.seen) .art-habka .s1{animation:spoolSly .7s ease-in-out .2s;} a.game-card:is(:hover,.seen) .art-habka .s2{animation:spoolSly .7s ease-in-out .55s;} @keyframes spoolSly{25%{rotate:-6deg;} 60%{rotate:5deg;}}
 /* ---------- قَفْلة: القلم يقفل الضلع الرابع عند المرور ---------- */
 .art-qafla{background:linear-gradient(rgba(47,93,168,.16) 1.5px, transparent 1.5px) 0 0/100% 15px, linear-gradient(90deg, rgba(47,93,168,.16) 1.5px, transparent 1.5px) 0 0/15px 100%, #FBF6E9;}
 .art-qafla svg{width:100%; height:100%; display:block;}

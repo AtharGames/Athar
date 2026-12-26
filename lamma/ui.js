@@ -93,6 +93,15 @@ window.LUI = (() => {
     return F.play({ game: 'lamma', list: list.map((p) => ({ id: p.id, name: p.n, color: C.color(p.av), place: p.r, text: pts(p.s), art: (m) => C.svg(p.av, m) })), me: o.me, seed: o.key, again: o.again, cls: 'link' });
   }
 
+  // ---------- التفاعل السريع: وجه اللاعب يطير من مكانه ويراه الكل ----------
+  const RX = [6, 4, 2, 3, 5, 1], RXN = ['ضحك', 'صدمة', 'مكر', 'نعاس', 'زعل', 'غمزة'], rxSeen = {}; let rxAt = 0;
+  const rxBar = (X) => `<div class="rxb" role="group" aria-label="تفاعل سريع">${RX.map((m, i) => `<button type="button" data-rx="${i}" aria-label="${RXN[i]}">${C.svg(X.byId(X.meId).av, m)}</button>`).join('')}</div>`;
+  function bindRx(sc, X) { const b = $('.rxb', sc); if (b) b.onclick = (e) => { const x = e.target.closest('[data-rx]'); if (!x || Date.now() - rxAt < 1200) return; rxAt = Date.now(); M.pop(x, 1.25); X.act.react(+x.dataset.rx); }; }
+  function fly(el, p, since) {
+    if (!p.rx || rxSeen[p.id] === p.rx.t) return; rxSeen[p.id] = p.rx.t; if (p.rx.t < since || M.reduced()) return; const q = el.getBoundingClientRect(); if (!q.width) return;
+    const f = document.createElement('div'); f.className = 'rxf'; f.innerHTML = `${C.svg(p.av, RX[p.rx.k] || 0)}<b>${esc(p.n)}</b>`; f.style.left = Math.max(44, Math.min(innerWidth - 44, q.left + q.width / 2)) + 'px'; f.style.top = q.top + q.height / 2 + 'px'; document.body.append(f); setTimeout(() => f.remove(), 1900); snd('stick', { vol: 0.4, rate: 1.2 });
+  }
+
   const endDock = (X, last) => `<div class="dock" style="width:100%">${X.host ? `<button class="btn main wide" id="nb">${last ? 'ورّنا النتيجة' : 'جولة ثانية'}</button>${last ? '' : '<button class="btn link" id="eb">نختم اللعبة</button>'}` : X.tv ? '' : '<p class="muted" style="text-align:center">المشرف يبدأ الجاية</p>'}</div>`;
   function bindEnd(sc, X, last) { if (!X.host) return; $('#nb', sc).onclick = (e) => { e.currentTarget.disabled = true; if (last) X.act.podium(); else X.act.next(); }; const e = $('#eb', sc); if (e) e.onclick = () => X.act.podium(); }
 
@@ -100,5 +109,5 @@ window.LUI = (() => {
   const customWords = (s) => { const seen = new Set(); return String(s || '').split(/[\n،,]+/).map((x) => x.trim().replace(/\s+/g, ' ').slice(0, 24)).filter((x) => x && !seen.has(x) && seen.add(x)).slice(0, 40).map((t) => ({ t, l: 0, g: 0 })); };
   const catName = (id) => (id === 'cu' ? 'فئتكم الخاصة' : (W.cat(id) || { n: 'منوّعات' }).n);
 
-  return { $, $$, ar, en, esc, plus, pick, sleep, hash, ls, ss, snd, av, toast, ask, bar, setBar, hold, picker, bindPicker, tallyShow, rankHTML, rankShow, podium, crown, wordsOf, customWords, catName, endDock, bindEnd, rude, M, C, K, W };
+  return { $, $$, ar, en, esc, plus, pick, sleep, hash, ls, ss, snd, av, toast, ask, bar, setBar, hold, picker, bindPicker, tallyShow, rankHTML, rankShow, podium, crown, wordsOf, customWords, catName, endDock, bindEnd, rude, rxBar, bindRx, fly, M, C, K, W };
 })();

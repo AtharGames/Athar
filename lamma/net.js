@@ -54,6 +54,7 @@ window.LammaNet = (() => {
     const m = parts(p); if (m[1] !== 'sec') return m[1] === 'pub' || m[1] === 'live'; if (!m[3]) return false;
     const room = t[m[0]] || {}, P = room.pub || {}, r = m[2], S = (room.sec || {})[r] || {}, rd = (P.rd || {})[r]; if (!rd) return false;
     if (m[3] === 'k') { const st = P.st || {}, x = String(+m[5] + 1), o = (P.op || {})[r] || {}; return !!o.k || (P.host === uid && st.ph === 'krev') || (st.r === r && st.i === x && !!m[5] && ((rd.h || {})[x] || {})[uid] === m[4]); }
+    if (/^h[sztv]?$/.test(m[3])) { const o = (P.op || {})[r] || {}, st = P.st || {}, now = st.r === r; return !!o.h || (m[3] === 'h' && now && (st.ph === 'hv' || (st.ph === 'hm' && P.host === uid))) || (m[3] === 'hz' && now && st.ph === 'hm' && P.host === uid); }
     const op = (P.op || {})[r] || {}, me = (rd.u || {})[uid], f = Object.keys(S.f || {}); if (m[3] === 'f' || m[3] === 'v') return !!op.f;
     const fake = f.length === rd.n ? f.reduce((s, k) => s + S.f[k], 0) % rd.n : null; if (m[3] === 'w' && op.w) return true;
     return me != null && fake != null && (m[3] === 'out' ? me === fake : m[3] === 'w' && me !== fake);
@@ -73,6 +74,8 @@ window.LammaNet = (() => {
       },
       bye: () => Promise.resolve(), as: (u) => local(u),
       mayStart(c, r, i, late) { const P = at(load(), `${c}/pub`), S = at(load(), `${c}/sec/${r}`), n = P.rd[r].n, sum = (k) => [...Array(n).keys()].reduce((a, j) => a + ((S[k] || {})[j] || 0), 0), f = sum('f') % n; return late ? i !== f : i === (f + 1 + sum('s') % (n - 1)) % n; },
+      // حَبْكَة: ما كانت القاعدة سترفضه (من كتب الصحيحة)، وخانة الآلي نفسه
+      isTruth(c, r, n) { const S = at(load(), `${c}/sec/${r}`) || {}; return !!(S.ht && S.h && S.h[S.ht] && S.h[S.ht].n === n); }, mine: (c, r, i) => Promise.resolve(at(load(), `${c}/sec/${r}/hs/${i}`)),
       truth: (c, r, i) => (mayRead(load(), `${c}/sec/${r}/out`, at(load(), `${c}/pub/rd/${r}/i/${i}`)) ? 'fake' : 'safe') // ما كانت قاعدة lv ستقبله
     };
     return api;

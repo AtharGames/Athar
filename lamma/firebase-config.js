@@ -1,5 +1,5 @@
 /* =========================================================
-   لَمّة | إعدادات مشروع Firebase الخاص بالألعاب الأربع (مشروع واحد مستقل)
+   لَمّة | إعدادات مشروع Firebase الخاص بالألعاب الخمس (مشروع واحد مستقل)
    اسم المشروع athar-lamma، ومعرّفه الثابت sira-tracker (المعرّف لا يتغير في Firebase).
    عند تعديل lamma/database.rules.json الصقوه في
    Firebase Console ← Realtime Database ← Rules ← Publish.

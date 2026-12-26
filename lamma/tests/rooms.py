@@ -13,7 +13,7 @@ class Game:
     def __init__(s, b, tag, g='barra'): s.g = g; s.b, s.tag, s.er, s.pg, s.log = b, tag, [], [], []
     async def player(s, i, code=None, w=390, h=844):
         c = await s.b.new_context(viewport={'width': w, 'height': h}, ignore_https_errors=True); q = await c.new_page()
-        await q.add_init_script("try{['barra','hirba','shakh','kamml'].forEach(g=>localStorage.setItem('athar-xp-lamma-'+g,'1'))}catch(e){}")
+        await q.add_init_script("try{['barra','hirba','shakh','kamml','habka'].forEach(g=>localStorage.setItem('athar-xp-lamma-'+g,'1'))}catch(e){}")
         q.on('pageerror', lambda e: s.er.append(f'{i}: {str(e)[:200]}')); q.uid = f'{s.tag}player{i}'; q.i = i
         await q.goto(f'{BASE}&g={s.g}&uid={q.uid}' + (f'&r={code}' if code else ''), wait_until='domcontentloaded'); await q.wait_for_selector('#nm'); await q.wait_for_timeout(500); await q.fill('#nm', NAMES[i]); await q.click('#goB'); await q.wait_for_selector('#pls', timeout=20000); return q
     async def start(s, n, **kw):
