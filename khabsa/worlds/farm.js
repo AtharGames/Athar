@@ -71,5 +71,24 @@ window.Farm = (() => {
     O.fence = (l) => { const g = new T.Group(), n = Math.max(1, Math.round(l / 2)); for (let i = 0; i <= n; i++) put(g, box(.2, 1.35, .2, C.dark, .04), -l / 2 + i * l / n, .68, 0); [.5, 1.02].forEach((y) => put(g, box(l, .16, .1, C.kraft, .04), 0, y, 0)); return g; };
     return O;
   }
-  return { NAME: 'مزرعة الدلم', SKINS, size, map, beast, spot, zoneAt, kit, index, VOICE: { sheep: 'sheep', hen: 'hen' }, SOFT: 'القمح يغطّيك', LOOK: 'المزرعة' };
+  /* ---------- المشهد بقطع بلندر (kits/dilam.py وkits/nature.py) ----------
+     الأماكن والمقاسات من الخريطة نفسها. وما يتنكّر به اللاعب (الأغراض والحيوانات) يبقى بشكله، فلا يفرّق الشرطي بينه وبين المتنكّر */
+  function scene(V, X, Q, G, tufts) {
+    const { K, M } = V, { T } = K, A = M.at, g = Q.g, f = M.S / 50, r = Core.rng('dilam'), up = new T.Vector3(0, 1, 0), m4 = (x, z, ry = 0, s = [1, 1, 1], y = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromAxisAngle(up, ry), new T.Vector3(...s)), solo = (l, mat = Q.mat, sh = true) => { const m = V.add(new T.Mesh(Q.merge(l), mat)); m.castShadow = sh; m.receiveShadow = true; return m; }, roof = (n, z, ry = 0) => { const m = solo([{ g: g[n], m: m4(z.x, z.z, ry) }]); X.roof.push([z, m]); return m; };
+    // المعالم الثابتة كلها في شبكة واحدة: مستودع وبيت طين وتراكتر وكشك وبركة وبئر وأحواض البيوت المحمية
+    const one = [['barn', A.barn], ['home0', A.house, Math.PI], ['trac', A.tractor], ['post', A.post], ['basin', A.tank], ['well', A.well]].map(([n, p, ry]) => ({ g: g[n], m: m4(p[0], p[1], ry) })); M.zone.filter((z) => z.k === 'green').forEach((z) => one.push({ g: g.green, m: m4(z.x, z.z) }));
+    A.towers.slice(1).forEach(([x, z], i) => { const a = A.towers[i], d = x - a[0]; one.push({ g: g.link, m: m4(a[0] + d / 2, z, 0, [Math.max(.6, d - 2.3), 1, 1]) }); }); solo(one);
+    roof('roof', M.zone.find((z) => z.k === 'barn')); roof('tent', M.zone.find((z) => z.k === 'tent')); const tint = (k) => new T.Color(1 - r() * k, 1 - r() * k, 1 - r() * k * 1.3);
+    V.kits(Q.mat, [[g.tow0, 32], [g.tow1, 0]], A.towers.map(([x, z], i) => ({ x, z, ry: i * 1.9, s: [1, [1, .96, 1.03, .98][i], 1], c: tint(.06) })), { far: 130, r: 4 });
+    const fen = []; A.fence.forEach((q) => { const n = Math.max(1, Math.round(q.l / 2)), k = q.l / n; for (let i = 0; i < n; i++) { const o = (i + .5) * k - q.l / 2; fen.push({ x: q.x + (q.v ? 0 : o), z: q.z + (q.v ? o : 0), ry: q.v ? Math.PI / 2 : 0, s: [k / 2, 1, 1] }); } }); V.kits(Q.mat, [[g.fence, 0]], fen, { far: 80, r: 1.6 });
+    const wl = []; for (let i = -M.S; i < M.S; i += 6) [[i + 3, -M.S - .6, 0], [i + 3, M.S + .6, 0], [-M.S - .6, i + 3, Math.PI / 2], [M.S + .6, i + 3, Math.PI / 2]].forEach(([x, z, ry]) => wl.push({ x, z, ry, c: tint(.05) })); V.kits(Q.mat, [[g.mud0, 24], [g.mud1, 0]], wl, { far: 110, r: 3.6 });
+    // الأفق: جال طويق وكثبان ونخل بعيد
+    const far = [], fp = []; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283, d = M.S * 1.32 + 13 + (i % 3) * 5, x = Math.sin(a) * d, z = Math.cos(a) * d; if (i % 4 === 0) far.push({ g: g.jal, m: m4(x, z, a + Math.PI, [1.1 + r() * .3, .9 + r() * .5, 1]) }); else if (i % 4 === 2) far.push({ g: g.dune, m: m4(x, z, r() * .6 - .3, [1, 1 + r() * .4, 1]) }); else for (let k = 0; k < 2; k++) fp.push({ g: G.g.palm1, m: m4(x + (r() - .5) * 9, z + (r() - .5) * 5, r() * 6, [1.35, 1.35 + r() * .35, 1.35]) }); } solo(far, Q.mat, false); V.add(new T.Mesh(G.merge(fp), G.mat));
+    // الزرع
+    const P = Green.plant(V, G), wh = []; P.palm(A.palm, { far: 95 }); M.zone.filter((z) => z.k === 'wheat').forEach((z) => { for (let a = z.x - z.w / 2 + .7; a < z.x + z.w / 2 - .4; a += 1.25) for (let b = z.z - z.d / 2 + .7; b < z.z + z.d / 2 - .4; b += 1.25) wh.push({ x: a + (r() - .5) * .5, z: b + (r() - .5) * .5, s: .95 + r() * .25 }); }); P.wheat(wh, { far: 78 });
+    P.tuft(tufts); [0, 1].forEach((k) => P.flower(tufts.filter((_, i) => i % 7 === k * 3).map((p) => ({ x: p.x + .5, z: p.z + .4, s: 1.25 })), k)); P.bush([[A.house[0] - 3, A.house[1] - 3.7], [A.house[0] + 3, A.house[1] - 3.7], [A.post[0] - 2.7, A.post[1] + .6], [A.post[0] + 2.7, A.post[1] + .6]].map(([x, z]) => ({ x, z, s: 1 })));
+    // الماء: بركة المزرعة وماسورتها
+    X.water = Green.water(V, { rects: [{ x: A.tank[0], z: A.tank[1], w: 7.24, d: 5.24, y: .72 }], discs: [{ x: A.well[0], z: A.well[1], r: .58, y: .56 }], jets: [{ k: 'pipe', x: A.tank[0] - 1.95, y: 1.3, z: A.tank[1] - 1.9, ry: 0, drop: .58, s: 1 }] });
+  }
+  return { scene, NAME: 'مزرعة الدلم', SKINS, size, map, beast, spot, zoneAt, kit, index, VOICE: { sheep: 'sheep', hen: 'hen' }, SOFT: 'القمح يغطّيك', LOOK: 'المزرعة' };
 })();
