@@ -1,6 +1,6 @@
 /**
  * تقرير زيارات أثَر والأنِيس على Google Apps Script
- * يقرأ Google Analytics كل صباح (٦ إلى ٧ بتوقيت الرياض) ويكتب الأرقام في جدول «زيارات أثر والأنيس».
+ * يقرأ Google Analytics كل صباح (٤ إلى ٥ بتوقيت الرياض، قبل رسالة ٥:٣٧) ويكتب الأرقام في جدول «زيارات أثر والأنيس».
  * يعمل بحساب صاحب المشروع، بلا مفتاح ولا سر، ولا يكتب في Analytics شيئًا.
  *   install()   مرة واحدة: ينشئ الجدول ويشغّل المؤقّت
  *   daily()     ما يشغّله المؤقّت. يعيد كتابة الأيام كلها، لأن Google يكمل أرقام آخر يومين متأخرًا
@@ -59,7 +59,7 @@ function put(book, name, rows) {
 function install() {
   const P = PropertiesService.getScriptProperties();
   if (!P.getProperty('sheet')) { const b = SpreadsheetApp.create('زيارات أثر والأنيس'); b.getSheets()[0].setName('الملخص'); P.setProperty('sheet', b.getId()); }
-  daily(); uninstall(); ScriptApp.newTrigger('daily').timeBased().everyDays(1).atHour(6).inTimezone(TZ).create();
+  daily(); uninstall(); ScriptApp.newTrigger('daily').timeBased().everyDays(1).atHour(4).inTimezone(TZ).create();
   Logger.log('تم. الجدول: ' + P.getProperty('sheet'));
 }
 function uninstall() { ScriptApp.getProjectTriggers().forEach((t) => ScriptApp.deleteTrigger(t)); }
