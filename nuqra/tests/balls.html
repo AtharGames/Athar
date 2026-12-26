@@ -1,5 +1,5 @@
 <!DOCTYPE html><meta charset="utf-8"><title>كرات نُقرة (للفحص فقط)</title><style>html,body{margin:0;height:100%;overflow:hidden}canvas{width:100vw;height:100vh;display:block}</style><canvas id="c"></canvas>
-<script src="../js/sim.js"></script><script src="../js/course.js"></script><script src="../js/worlds.js"></script><script src="../js/holes/dilam.js"></script><script src="../js/lib/meshopt_decoder.js"></script><script src="../js/gl.js"></script><script src="../js/view.js"></script>
+<script src="../js/sim.js"></script><script src="../js/rihla.js"></script><script src="../js/course.js"></script><script src="../js/worlds.js"></script><script src="../js/holes/dilam.js"></script><script src="../js/lib/meshopt_decoder.js"></script><script src="../js/gl.js"></script><script src="../js/view.js"></script>
 <script>
 // كل النقوش على أرض اللعب: صفّان في ستة، أو ألوان مختلفة
 window.ready = (async () => { const look = await (await fetch('../look.json')).json(), v = window.v = View.create(document.getElementById('c'), look, { root: '../', tier: 4, keep: true }); await v.world('dilam', 0); await v.base(); await new Promise((r) => setTimeout(r, 900));

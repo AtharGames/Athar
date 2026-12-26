@@ -23,7 +23,8 @@
     { id: 'wall', e: 0.66, mu: 0.10, roll: 0.13 },   // حافة
     { id: 'dead', e: 0.22, mu: 0.20, roll: 0.13 },   // جدار يمتص
     { id: 'bump', e: 1.12, mu: 0.04, roll: 0.13 },   // مطاط يقذف
-    { id: 'rock', e: 0.52, mu: 0.25, roll: 0.15 }
+    { id: 'rock', e: 0.52, mu: 0.25, roll: 0.15 },
+    { id: 'rail', e: 0.36, mu: 0.30, roll: 0.03 }    // المسار الطويل: تجري عليه الكرة بعيدًا
   ];
   const MID = {}; MAT.forEach((m, i) => { MID[m.id] = i; });
 

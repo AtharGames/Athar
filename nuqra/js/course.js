@@ -6,7 +6,7 @@
    ========================================================= */
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('./sim.js')); else root.Course = make(root.Sim); })(typeof self !== 'undefined' ? self : this, function (P) {
   'use strict';
-  const { R, CUP, TAU, TRANS, MID, dsin, dcos, pose, isLive, isState } = P;
+  const { R, CUP, TAU, TRANS, MID, dsin, dcos, pose, isLive, isState } = P, Rihla = () => (typeof module === 'object' && module.exports ? require('./rihla.js') : self.Rihla);
   const Q = (v) => Math.round(v * 4096) / 4096;
   const H = 0.24, TH = 0.16, SLAB = 0.42; // ارتفاع الحافة، وسمكها، وسمك الأرضية
 
@@ -82,7 +82,7 @@
 
   /* ---------- كاتب الحفرة ---------- */
   class Build {
-    constructor(def) { this.def = def; this.groups = [this.fresh()]; this.g = this.groups[0]; this.movers = []; this.pools = []; this.winds = []; this.belts = []; this.gates = []; this.art = []; this.teeAt = [0, 0, 0]; this.cupAt = [0, 0, 0]; this.gi = -1; }
+    constructor(def) { this.def = def; this.groups = [this.fresh()]; this.g = this.groups[0]; this.movers = []; this.pools = []; this.winds = []; this.belts = []; this.gates = []; this.art = []; this.doors = []; this.teeAt = [0, 0, 0]; this.cupAt = [0, 0, 0]; this.gi = -1; }
     fresh() { return { t: [], posts: [] }; }
     tri(a, b, c, mat, belt = 0) { const q = [a, b, c].map((p) => [Q(p[0]), Q(p[1]), Q(p[2])]), u = [q[1][0] - q[0][0], q[1][1] - q[0][1], q[1][2] - q[0][2]], v = [q[2][0] - q[0][0], q[2][1] - q[0][1], q[2][2] - q[0][2]]; const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]); if (l < 1e-8) return; this.g.t.push([q[0], q[1], q[2], [n[0] / l, n[1] / l, n[2] / l], MID[mat], belt]); }
     quad(a, b, c, d, mat, belt) { this.tri(a, b, c, mat, belt); this.tri(a, c, d, mat, belt); }
@@ -91,6 +91,9 @@
     /* أرضية مضلعة. النقطة [x, y, حافة]: 'o' بلا حافة، أو رقم لارتفاعها. z رقم أو { z, gx, gy, x, y } لسطح مائل */
     floor(pts, o = {}) {
       const rev = area(pts) < 0; let p = pts.map((q) => q.slice()); if (rev) { const f = p.map((q) => q[2]); p.reverse(); const n = p.length; p.forEach((q, i) => { q[2] = f[(2 * n - 2 - i) % n]; }); }
+      for (const d of this.doors) for (let i = 0; i < p.length; i++) { // باب الرحلة: فتحة في الضلع الذي يقع عليه
+        const a = p[i], q = p[(i + 1) % p.length], ux = q[0] - a[0], uy = q[1] - a[1], l2 = ux * ux + uy * uy, T = [[d[0], d[1]], [d[2], d[3]]].map((e) => [((e[0] - a[0]) * ux + (e[1] - a[1]) * uy) / l2, Math.abs((e[0] - a[0]) * uy - (e[1] - a[1]) * ux) / Math.sqrt(l2), e]);
+        if (T.some((t) => t[1] > 0.02 || t[0] < 0.001 || t[0] > 0.999)) continue; T.sort((m, n) => m[0] - n[0]); p.splice(i + 1, 0, [...T[0][2], 'o'], [...T[1][2], ...(a[2] === undefined ? [] : [a[2]])]); d.done = true; break; }
       const zp = typeof o.z === 'object' ? o.z : { z: o.z || 0, gx: 0, gy: 0, x: 0, y: 0 }, zf = (x, y) => zp.z + (zp.gx || 0) * (x - (zp.x || 0)) + (zp.gy || 0) * (y - (zp.y || 0)), mat = o.mat || 'lane', th = o.th === undefined ? SLAB : o.th;
       let belt = 0; if (o.belt) { this.belts.push(o.belt); belt = this.belts.length; }
       triangulate(p, o.holes).forEach((t) => { const v = t.map((q) => [q[0], q[1], zf(q[0], q[1])]); this.tri(v[0], v[1], v[2], mat, belt); if (o.under) this.tri(v[0].map((k, i) => (i === 2 ? k - th : k)), v[2].map((k, i) => (i === 2 ? k - th : k)), v[1].map((k, i) => (i === 2 ? k - th : k)), 'dead'); });
@@ -127,9 +130,14 @@
     }
     /* ممر منحنٍ: نقاط تحكم [x, y, z, نصف قطر الانحناء]. wall: 'lr' | 'l' | 'r' | '' */
     path(c, o = {}) {
-      const w = o.w || 1.8, k = smooth(c, o.soft), p = k.p, n = p.length - 1, W = typeof w === 'function' ? w : () => w, bank = o.bank || (() => 0);
+      const w = o.w || 1.8, k = smooth(c, o.soft, o.step), p = k.p, n = p.length - 1, W = typeof w === 'function' ? w : () => w, bank = typeof o.bank === 'function' ? o.bank : () => 0;
+      if (o.wave) { const [u0, u1, m, A] = o.wave; p.forEach((q, i) => { const u = (k.s[i] / k.len - u0) / (u1 - u0); if (u > 0 && u < 1) q[2] += A * (0.5 - 0.5 * dcos(TAU * m * u)); }); } // تموّج: [من، إلى، عدد، ارتفاع]
       const nr = p.map((q, i) => { const a = p[Math.max(0, i - 1)], b = p[Math.min(n, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy); return [-dy / l, dx / l]; });
-      const raw = (i, v) => { const h = W(k.s[i] / k.len) / 2, d = (v - 0.5) * 2 * h; return [p[i][0] + nr[i][0] * d, p[i][1] + nr[i][1] * d, p[i][2] + bank(k.s[i] / k.len) * d]; };
+      let tilt = null; if (o.bank === 'auto') { // المنعطف يميل إلى داخله بقدر ضيقه، ويستوي عند الطرفين
+        const cv = p.map((q, i) => { if (!i || i === n) return 0; const a = p[i - 1], b = p[i + 1], ux = q[0] - a[0], uy = q[1] - a[1], vx = b[0] - q[0], vy = b[1] - q[1], ul = Math.sqrt(ux * ux + uy * uy), vl = Math.sqrt(vx * vx + vy * vy); return (ux * vy - uy * vx) / (ul * vl) / ((ul + vl) / 2); });
+        tilt = p.map((_, i) => { let s = 0, m = 0; for (let j = 0; j <= n; j++) { const e = Math.abs(k.s[j] - k.s[i]); if (e < 1.1) { const f = 1.1 - e; s += cv[j] * f; m += f; } } const e = Math.min(1, k.s[i] / 1.2, (k.len - k.s[i]) / 1.2); return -Math.max(-0.3, Math.min(0.3, s / m * 1.15)) * e; }); }
+      const bankAt = (i) => (tilt ? tilt[i] : bank(k.s[i] / k.len));
+      const raw = (i, v) => { const h = W(k.s[i] / k.len) / 2, d = (v - 0.5) * 2 * h; return [p[i][0] + nr[i][0] * d, p[i][1] + nr[i][1] * d, p[i][2] + bankAt(i) * d]; };
       // المنعطف الضيق يطوي الحافة الداخلية على نفسها، فنجمع نقاطها المطوية في الركن
       const near2 = (x, y) => { let m = 1e9; for (let j = 0; j < n; j++) { const a = p[j], b = p[j + 1], dx = b[0] - a[0], dy = b[1] - a[1]; let u = ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy); u = u < 0 ? 0 : u > 1 ? 1 : u; const ex = a[0] + dx * u - x, ey = a[1] + dy * u - y, e = ex * ex + ey * ey; if (e < m) m = e; } return Math.sqrt(m); };
       const tidy = (L, off) => { const ok = L.map((q, i) => near2(q[0], q[1]) > off(i) - 0.025); if (ok.every(Boolean)) return L; const o = L.map((q) => q.slice()); for (let i = 0; i <= n;) { if (ok[i]) { i++; continue; } let j = i; while (j <= n && !ok[j]) j++; const a = L[i - 1] || L[j], b = L[j] || L[i - 1]; for (let q = i; q < j; q++) { o[q][0] = (a[0] + b[0]) / 2; o[q][1] = (a[1] + b[1]) / 2; } i = j; } return o; };
@@ -167,7 +175,7 @@
 
   /* وصف الحفرة → ما تحتاجه المحاكاة */
   function compile(def) {
-    const b = new Build(def); def.build(b); const T = pack(b.groups[0]), posts = b.groups[0].posts, A = bounds(T, posts);
+    const b = new Build(def); let trip = null; if (def.pre) { trip = new (Rihla().Trip)(b, def); def.pre(trip); } def.build(b); if (trip) { trip.finish(); b.teeAt = trip.tee; for (const d of b.doors) if (!d.done) throw new Error(def.id + ': باب الرحلة لم يقع على حافة'); } const T = pack(b.groups[0]), posts = b.groups[0].posts, A = bounds(T, posts);
     const g = gridOf(T, A);
     const K = def.K || 1, movers = b.movers.map((d) => { const t = pack(d.g), bb = bounds(t, d.g.posts), o = Object.assign({}, d, { T: t, grid: t.n > 24 ? gridOf(t, bb) : null, posts: d.g.posts, box: [bb[0] - R, bb[1] - R, bb[2] - R, bb[3] + R, bb[4] + R, bb[5] + R] }); delete o.g;
       // المساحة التي تمر بها القطعة في كل حالاتها
@@ -175,7 +183,7 @@
       for (let k = 0; k < K; k++) for (let j = 0; j <= 8; j++) for (let q = 0; q < (per ? 24 : 1); q++) { const S = { k, from: (k + K - 1) % K, t0: 0 }, tt = per ? per * q / 24 : 0; S.t0 = tt - TRANS * j / 8; pose(o, tt, S, M); pts.forEach((p) => { const x = M[0] * p[0] + M[1] * p[1] + M[2] * p[2] + M[9], y = M[3] * p[0] + M[4] * p[1] + M[5] * p[2] + M[10]; rc[0] = Math.min(rc[0], x); rc[1] = Math.min(rc[1], y); rc[2] = Math.max(rc[2], x); rc[3] = Math.max(rc[3], y); }); }
       o.reach = rc; return o; });
     const box = [A[0], A[1], A[3], A[4]]; movers.forEach((o) => { box[0] = Math.min(box[0], o.reach[0]); box[1] = Math.min(box[1], o.reach[1]); box[2] = Math.max(box[2], o.reach[2]); box[3] = Math.max(box[3], o.reach[3]); }); const cup = b.cupAt.map(Q);
-    return { id: def.id, def, K, par: def.par || 3, T, grid: g, posts, movers, pools: b.pools, winds: b.winds, belts: b.belts, belt: b.belts.length ? T.belt : null, gates: b.gates, tee: b.teeAt.map(Q), cup, cupNear: (x, y) => { const dx = x - cup[0], dy = y - cup[1]; return dx * dx + dy * dy < CUP * CUP; }, low: def.low === undefined ? A[2] - 0.5 : def.low, box: [box[0] - 2, box[1] - 2, box[2] + 2, box[3] + 2], art: b.art, aabb: A };
+    return { id: def.id, def, way: trip ? trip.route(def.way) : def.way, says: trip ? trip.says : [], len: trip ? trip.len : 0, pre: trip ? trip.mid.length : 0, K, par: def.par || 3, T, grid: g, posts, movers, pools: b.pools, winds: b.winds, belts: b.belts, belt: b.belts.length ? T.belt : null, gates: b.gates, tee: b.teeAt.map(Q), cup, cupNear: (x, y) => { const dx = x - cup[0], dy = y - cup[1]; return dx * dx + dy * dy < CUP * CUP; }, low: def.low === undefined ? A[2] - 0.5 : def.low, box: [box[0] - 2, box[1] - 2, box[2] + 2, box[3] + 2], art: b.art, aabb: A };
   }
 
   return { compile, Build, arc, circle, rect, turn, smooth, triangulate, H, TH, SLAB };

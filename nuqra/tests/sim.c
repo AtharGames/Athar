@@ -23,7 +23,7 @@
 #define FORCE (20 * TPS)
 #define OUTT 42
 #define NB 8
-static const double ME[9] = {.34, .40, .12, .05, .46, .66, .22, 1.12, .52}, MU[9] = {.42, .07, .60, .80, .34, .10, .20, .04, .25}, ROLL[9] = {.13, .028, .42, .85, .085, .13, .13, .13, .15};
+static const double ME[10] = {.34, .40, .12, .05, .46, .66, .22, 1.12, .52, .36}, MU[10] = {.42, .07, .60, .80, .34, .10, .20, .04, .25, .30}, ROLL[10] = {.13, .028, .42, .85, .085, .13, .13, .13, .15, .03};
 typedef struct { int ty, n; double v[64]; double off, per, ph, d0, dur; } Val;
 typedef struct { double x, y, r, r1, z0, z1; int m; } Post;
 typedef struct { int n; double *v; int *mat, *belt; } Tris;
