@@ -19,7 +19,7 @@ window.Kit = (() => {
 
   // نقش الأسطح على القطع (K.NQ في world3d.js): الطين للون الطين، والصخر للحجر الداكن، ولياسة خفيفة على جدران الجامعة. باقي الألوان ملساء
   const TINT = (l, k, lo, hi) => `{vec3 c=diffuseColor.rgb;float q=c.r/(c.g+.001),w=c.g/(c.b+.001);if(c.r>.05&&q>${lo}&&q<${hi}&&w>1.12)diffuseColor.rgb=nqW(c,${l},vLp,normalize(vLn),${k});}`;
-  const SKIN = { dilam: TINT('5.', '.6', '1.2', '2.6'), rijal: TINT('6.', '.5', '1.1', '2.1'), imam: TINT('5.', '.34', '1.02', '2.2') };
+  const SKIN = { dilam: TINT('5.', '.95', '1.2', '2.6'), rijal: TINT('6.', '.8', '1.1', '2.1'), imam: TINT('5.', '.8', '1.02', '2.2') };
   function build(K, p, n) {
     const T = K.T, g = {}, h = {}, C = new T.Color(), attr = (a, k, z) => new T.BufferAttribute(a, k, !!z);
     Object.keys(p.H.p).forEach((id) => {
