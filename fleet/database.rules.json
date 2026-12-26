@@ -4,12 +4,23 @@
     ".write": false,
     "fleet": {
       "$topic": {
-        ".read": "$topic.matches(/^[A-Z0-9]{5}-(p|u)$/)",
-        ".write": "$topic.matches(/^[A-Z0-9]{5}-(p|u)$/)",
-        ".validate": "$topic.endsWith('-u') || newData.hasChildren(['d', 't'])",
-        "d": { ".validate": "newData.isString() && newData.val().length < 12000" },
-        "t": { ".validate": "newData.isNumber()" },
+        ".read": "$topic.matches(/^[A-Z0-9]{5}-p$/) || (auth != null && $topic.matches(/^[A-Z0-9]{5}-u$/) && root.child('fleet/' + $topic.replace('-u', '-h') + '/o').val() === auth.uid)",
+        ".write": "auth != null && (($topic.matches(/^[A-Z0-9]{5}-h$/) && (!data.exists() || data.child('o').val() === auth.uid)) || ($topic.matches(/^[A-Z0-9]{5}-p$/) && root.child('fleet/' + $topic.replace('-p', '-h') + '/o').val() === auth.uid) || ($topic.matches(/^[A-Z0-9]{5}-u$/) && !newData.exists() && root.child('fleet/' + $topic.replace('-u', '-h') + '/o').val() === auth.uid))",
+        ".validate": "$topic.endsWith('-u') || ($topic.endsWith('-h') ? newData.hasChildren(['o', 't']) : newData.hasChildren(['d', 't', 'r']))",
+        "o": {
+          ".validate": "$topic.endsWith('-h') && newData.val() === auth.uid"
+        },
+        "r": {
+          ".validate": "!$topic.endsWith('-u') && !$topic.endsWith('-h') && newData.isString() && newData.val().length === 5 && $topic.beginsWith(newData.val() + '-')"
+        },
+        "d": {
+          ".validate": "!$topic.endsWith('-h') && newData.isString() && newData.val().length < 12000"
+        },
+        "t": {
+          ".validate": "newData.val() === now"
+        },
         "$msg": {
+          ".write": "$topic.matches(/^[A-Z0-9]{5}-u$/) && !data.exists() && newData.exists() && root.child('fleet/' + $topic.replace('-u', '-h')).exists()",
           ".validate": "$topic.endsWith('-u') && newData.hasChildren(['d', 't']) && newData.child('d').isString() && newData.child('d').val().length < 4000 && newData.child('t').isNumber()"
         }
       }
