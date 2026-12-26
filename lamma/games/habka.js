@@ -36,7 +36,9 @@
   const norm = (s) => String(s || '').replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\p{L}\p{N}]+/gu, ' ').trim().toLowerCase().slice(0, 60);
   const BAD = /مما يلي|التالي|الآتي|أي من|أيّ من|ما سبق|جميع ما|كل ما ذكر|صح أم|صواب أم/;
   const HOLY = /رضي الله|عليهما? السلام|عليها السلام|ﷺ|صلى الله|النبي|نبي الله|الرسول|رسول الله|القرآن|سورة|الآية|الحديث الشريف|حديث نبوي|الصحاب|صحابي|أم المؤمنين|الخلفاء الراشد|الفقه|فريضة|المسجد الأقصى|المسجد الحرام|المسجد النبوي|الكعبة|الأنبياء|الإسراء|المعراج|الزكاة|الوضوء|صلاة|الحج(?![\u0621-\u064A])|رمضان/; // ولو جاء السؤال في موضوع عام
-  const OKQ = (x) => !BAD.test(x[3]) && !HOLY.test(x[3] + ' ' + x[4].join(' ')) && String(x[3]).length <= 280 && x[4].every((o) => String(o).length <= 30 && norm(o)) && !BAD.test(x[4].join(' '));
+  const PICK = /هؤلاء|(أي|من|بين|ما) (من )?(بين )?هذه|أي (هاتين|هذين)/; // «أيّ هؤلاء…» يحتاج خيارات، ولا خيارات وقت الكتابة
+  const bare = (s) => String(s).replace(/[\u064B-\u065F\u0670]/g, ''); // بلا تشكيل حتى لا يفلت سؤال بسببه
+  const OKQ = (x) => !BAD.test(bare(x[3])) && !PICK.test(bare(x[3])) && !HOLY.test(bare(x[3] + ' ' + x[4].join(' '))) && String(x[3]).length <= 280 && x[4].every((o) => String(o).length <= 30 && norm(o)) && !BAD.test(x[4].join(' '));
   function weird(seen) {
     const W = window.HABKA_WEIRD || []; if (!W.length) return null; let used = ls.get('habka-weird-used', []) || [], left = W.map((_, i) => i).filter((i) => !used.includes(i) && !seen.includes(W[i].q));
     if (!left.length) { used = []; left = W.map((_, i) => i).filter((i) => !seen.includes(W[i].q)); if (!left.length) left = W.map((_, i) => i); }
