@@ -8,6 +8,9 @@ WORLD={'thalj':['rijal'],'thalj.1':['nature','imam'],'habsha':['nature','dilam']
 OPEN="""async (gs)=>{const n=gs.split('.')[0],p={};for(let i=0;i<4;i++)p['b'+i]={n:'ل'+i,av:'0000',j:i,on:true,b:i>0};const s=Core.next(Core.start(Core.lobby('b0',3,0,'قطع',gs),p,0,true),p,{},0);s.t0=0;const z=document.createElement('div');z.style.cssText='position:fixed;inset:0;z-index:999';z.innerHTML='<div id="fld"></div>';document.body.append(z);
  const t0=Date.now();Realm.play({s,p,a:{},w:{},me:'b0',tv:false,now:()=>20000+Date.now()-t0,boss:()=>false,onTimeout(){},live:()=>true,put(){},submit(){},share:()=>Promise.resolve(true)},z,Core.list[n].T.R);for(let i=0;i<300&&!(Realm.cur&&Realm.cur.V);i++)await new Promise(r=>setTimeout(r,50));if(!Realm.cur||!Realm.cur.V)return null;
  const wait=Date.now()-t0;await new Promise(r=>setTimeout(r,900));let k=0,m=0;Realm.cur.V.S.scene.traverse(o=>{if(o.isMesh){m++;if(o.material&&String(o.material.name).startsWith('kit-'))k++}});return {k,m,wait}}"""
+GOLF="""async (hole)=>{const i=Golf.HOLES.findIndex(h=>h.n.includes(hole)),p={a:{n:'أ',av:'0000',j:0,on:true},b:{n:'ب',av:'5210',j:1,on:true,b:true}},s=Core.next(Core.start(Core.lobby('a',3,0,'قطع','golf.'+(2**i).toString(36)),p,0,true),p,{},0);s.t0=0;const el=document.createElement('div');el.style.cssText='position:fixed;inset:0;z-index:999;background:#fff';el.innerHTML='<div id="fld" style="position:absolute;inset:0"></div>';document.body.append(el);
+ const g=Kit.get;Kit.get=(K,n)=>{const q=g(K,n);if(q)window.__kit=1;return q};const D=Golf.deep;let deep=0;Golf.deep=(...a)=>{deep=1;return D(...a)};
+ Golf.ui.play({s,p,a:{},w:{},me:'a',nm:(i)=>p[i].n,now:()=>20000,boss:()=>false,onTimeout(){},live:()=>true,put(){},submit(){},share:()=>Promise.resolve(true)},el);for(let i=0;i<200&&!deep;i++)await new Promise(r=>setTimeout(r,50));return deep?Golf.course(s).n:null}"""
 async def main():
     for f in glob.glob(D+'/../kits/*.bin'): z=os.path.getsize(f)/1024; ok(z<KB,f'{os.path.basename(f)} حجمها {z:.0f} كيلوبايت (الحد {KB})')
     for w,n in WORLD.items(): z=sum(os.path.getsize(f'{D}/../kits/{k}.bin') for k in n)/1024; ok(z<KB,f'{w}: مجموع حزمه {z:.0f} كيلوبايت (الحد {KB})')
@@ -26,11 +29,16 @@ async def main():
             ok(home==0,name+': لا تُحمّل في الرئيسية'); ok(bool(r) and r['m']>20,f'{name}: العالم يفتح {r}'); ok(bool(r) and (r['k']>0)==kit,name+(': القطع ظاهرة' if kit else ': الشكل القديم')); S=sorted({q.split('/kits/')[1].split('.bin')[0] for q in Q}); ok(S==sorted(WORLD[gs]),f'{name}: طلب حزم عالمه فقط {S}'); w=r and r['wait']; ok(bool(r) and w<(9000 if mode=='slow' else 60000),f'{name}: مدة الفتح {w}'); await x.c.close()
         for gs in ('thalj','thalj.1','habsha','habsha.1'): await run('سليم '+gs,gs,'ok',True); await run('مقطوع '+gs,gs,'cut',False)
         await run('تالف','habsha','bad',False); await run('بطيء','thalj','slow',False); await run('متصفح قديم','habsha.1','ok',False,True)
+        # القولف: ملعب أبراج الحمام وحده يطلب حزمة الدلم، وإن انقطعت يفتح بالأبراج القديمة
+        for name,hole,cut,ask in (('قولف الحمام','الحمام',0,1),('قولف الحمام مقطوع','الحمام',1,1),('قولف المصمك','المصمك',0,0)):
+            x=await new(b,name); Q=[]; await x.c.route('**/kits/*.bin*',(lambda r: r.abort()) if cut else (lambda r: r.continue_())); x.c.on('request',lambda r: Q.append(r.url) if '/kits/' in r.url else None); await x.open(); n=len(errs)
+            r=await x.p.evaluate(GOLF,hole); await x.p.wait_for_timeout(2500); k=await x.p.evaluate("()=>window.__kit||0")
+            ok(bool(r) and hole in r,f'{name}: {r}'); ok((len(Q)>0)==bool(ask) and all('dilam' in q for q in Q),f'{name}: طلبات {len(Q)}'); ok((k>0)==bool(ask and not cut),name+(': الأبراج الجديدة' if ask and not cut else ': بلا قطع')); ok(not [e for e in errs[n:] if '3d' in e],name+' بلا أخطاء'); await x.c.close()
         # الشرح بالقطع وبدونها: يتحرك مشهده بلا أخطاء
-        for name,cut in (('الشرح',False),('الشرح بلا قطع',True)):
+        for name,cut,g in (('شرح ثلج مويه',False,'thalj'),('شرحه بلا قطع',True,'thalj'),('شرح حبشة',False,'habsha'),('شرحها بلا قطع',True,'habsha')):
             x=await new(b,name); await x.c.route('**/kits/*.bin*',lambda r: r.abort() if cut else r.continue_()); await x.open(); n=len(errs)
-            await x.p.evaluate("()=>{const d=document.createElement('div');d.id='dm9';d.style.cssText='position:fixed;inset:0;z-index:999;background:#fff';document.body.append(d);Core.list.thalj.demo(d,'0000',(ms,f)=>setTimeout(f,ms))}"); await x.p.wait_for_timeout(5200)
-            ok(await x.p.evaluate("()=>!!document.querySelector('#dm9 canvas')") and not [e for e in errs[n:] if '[khabsa]' in e or 'Error' in e],name+' يعمل'); await x.p.screenshot(path=f'/tmp/kit-demo-{int(cut)}.png'); await x.c.close()
+            await x.p.evaluate("(g)=>{const d=document.createElement('div');d.id='dm9';d.style.cssText='position:fixed;inset:0;z-index:999;background:#fff';document.body.append(d);Core.list[g].demo(d,'0000',(ms,f)=>setTimeout(f,ms))}",g); await x.p.wait_for_timeout(5200)
+            ok(await x.p.evaluate("()=>!!document.querySelector('#dm9 canvas')") and not [e for e in errs[n:] if '[khabsa]' in e or 'Error' in e],name+' يعمل'); await x.p.screenshot(path=f'/tmp/kit-demo-{g}-{int(cut)}.png'); await x.c.close()
         E=[e for e in errs if ' ' in e and not any(w in e for w in('GPU','ReadPixels','404','ERR_FAILED','GL Driver'))]; print('أخطاء:',E[:5]); print('الخلاصة:','نجحت' if not bad and not E else bad); await b.close()
 asyncio.run(main())
 sys.exit(1 if bad else 0)
