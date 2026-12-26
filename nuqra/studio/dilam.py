@@ -76,9 +76,128 @@ W.put('h3in', J.fix, h.M, 2); W.size['h3in'] = 1024; L_ = h.M @ Vector((cx, 0, 1
 b = h.mv[1]; [Hole.planks(h, dict(P=[[(cx - 2.36 + 4.66 * t, .34, 2.52 - .606 * t), (cx - 2.36 + 4.66 * t, -.34, 2.52 - .606 * t)] for t in [i / 8 for i in range(9)]], g=1), 'wood2', None, .3, .09, .02)]
 h.rims(skins=('wall',), mat='wood', inlay=None, g=1, d=.02); W.put('h3', h.fix, h.M, 1.8); W.decal('h3', h.dec, h.M); [W.mover(2, k, m) for k, m in enumerate(h.mv)]
 
+# حوض الأبراج: حافة طين حول الماء
+h_ = Mesh(); h_.join(sweep([(.09, -.1), (.07, .1), (-.07, .1), (-.09, -.1)], [(.4, 7.3, GZ), (3.26, 7.3, GZ), (3.26, 9.15, GZ)], 'mud')); W.put('h3', h_, H[2].M, .8)
+
+# ٤) أحواض النخل
+h = H[3]; h.lanes().rims().tee(); [h.planks(a) for a in h.arts(skin='plank')]; dep = .2
+for a in h.arts(skin='basin', t='patch'): h.deck(a, top=lambda x, y, z: 'lane' if z > -.035 else 'mown' if z < -dep + .03 else 'sand', edge='')
+F = Mesh(); F.join(prism([(-2.86, 2.1), (2.86, 2.1), (2.86, 9.5), (-2.86, 9.5)], GZ, -.23, 'ped')); h.fix.join(F)
+for a in h.arts(t='post', skin='palm'):
+    M_ = h.M @ Vector((a['x'], a['y'], 0)); W.inst('palmD', M_.x, M_.y, a['z0'] + .02, a['x'] * 3 + a['y'], 1.0 + .07 * sin(a['x'] * 5 + a['y']), .2)
+    h.fix.join(lathe([(.42, a['z0'] + .004), (.36, a['z0'] + .05), (.2, a['z0'] + .03)], 16, 'soil2', cap=False), T(a['x'], a['y'], 0))
+for x, y, r_ in ((0, 2.9, 0), (0, 8.1, 0), (-1.8, 4.6, 1), (1.8, 4.6, 1), (-1.8, 7, 1), (1.8, 7, 1)): # محابس صغيرة على الجسور الترابية
+    q = box(-.13, -.025, -.05, .13, .025, .1, 'red'); q.join(tube([(-.15, 0, -.05), (-.15, 0, .14)], .022, 6, 'wood')); q.join(tube([(.15, 0, -.05), (.15, 0, .14)], .022, 6, 'wood')); h.dec.join(q, T(x, y, -.0, rz=pi / 2 if r_ else 0) @ Matrix.Translation((0, 0, 0)))
+commit(3, 1.7)
+
+# ٥) بئر السواني: عمودان من طين (الزرانيق) وبكرتان ودلو، ومنحدر
+h = H[4]; h.lanes().rims(skins=('wall',)).rims(skins=('wellwall',), inlay=None, d=1.3).tee(); [h.deck(a) for a in h.arts(t='patch', skin='lane')]
+Q = Mesh(); Q.join(box(-1.46, 5.58, -1.9, 1.46, 5.72, 1.22, 's2')); Q.join(box(-1.46, 3.5, -1.9, 1.46, 3.6, -.05, 's1')); Q.join(box(-1.52, 3.5, -1.9, -1.4, 5.7, -.05, 's1')); Q.join(box(1.4, 3.5, -1.9, 1.52, 5.7, -.05, 's1'))
+for x in (-1.75, 1.75):
+    Q.join(prism([(x - .3, 4.3), (x + .3, 4.3), (x + .3, 4.9), (x - .3, 4.9)], GZ, 1.0, 'mud2')); Q.join(lathe([(.34, 1.0), (.3, 1.6), (.23, 2.9), (.26, 3.2), (.17, 3.3), (.004, 3.34)], 8, 'mud', cap=False), T(x, 4.6, 0, rz=pi / 8)); [Q.join(lathe([(.09, -.02), (.08, .02), (.05, .01, 'dark'), (.002, .01, 'dark')], 8, 'pot', cap=False), T(x + .3 * cos(a), 4.6 + .3 * sin(a), z_, ry=pi / 2 if abs(cos(a)) > .5 else 0, rz=0)) for a in (0, pi) for z_ in (1.7, 2.1)]
+Q.join(tube([(-2.1, 4.6, 3.05), (2.1, 4.6, 3.05)], .075, 9, 'wood')); Q.join(tube([(-2.0, 4.45, 2.8), (2.0, 4.45, 2.8)], .05, 8, 'wood2'))
+for x in (-.42, .42): # المحالة: بكرة خشب بأسنان
+    Q.join(lathe([(.05, -.05), (.4, -.05), (.44, -.07), (.44, -.03), (.38, 0), (.44, .03), (.44, .07), (.4, .05), (.05, .05)], 20, 'wood2', cap=False), T(x, 4.6, 3.05, ry=pi / 2)); Q.join(lathe([(.09, -.09), (.09, .09)], 10, 'red'), T(x, 4.6, 3.05, ry=pi / 2))
+h.fix.join(Q)
+for a in h.arts(t='floor', skin='bucket'): h.slab(a, 'wood2', 'wood', .24)
+b = h.mv[0]
+for x in (-.88, .88): b.join(box(x - .07, 3.63, -.26, x + .07, 5.56, .24, 'wood')); b.join(box(x - .085, 3.7, .06, x + .085, 3.8, .28, 'gold')); b.join(box(x - .085, 5.36, .06, x + .085, 5.46, .28, 'gold'))
+for x, y in ((-.88, 3.8), (.88, 3.8), (-.88, 5.4), (.88, 5.4)): b.join(tube([(x, y, .22), (x * .1, 4.6 + (y - 4.6) * .1, 1.02)], .02, 5, 'straw'))
+b.join(lathe([(.05, -.05), (.09, 0), (.05, .05)], 10, 'metal', cap=False), T(0, 4.6, 1.02))
+h.rims(skins=('ring',), mat='teal', inlay=None, g=1, d=-.02); r_ = h.mv[1]; W5 = [a for a in h.h['art'] if a['g'] == 1][0]['pts']; [r_.join(lathe([(.11, 0), (.12, .28), (.07, .36), (.002, .38)], 10, 'gold', cap=False), T(p[0], p[1], p[2])) for p in (W5[0], W5[-1])]
+commit(4, 1.6)
+
+# ٦) البيوت المحمية: أقواس معدن، وصناديق طماطم، ومروحتان
+h = H[5]; h.lanes().rims().tee(); [h.planks(a, legs=None) for a in h.arts(skin='plank')]; Q = Mesh(); rnd6 = random.Random(5)
+for a in h.arts(t='block', skin='planter'):
+    P_ = a['pts']; x0, x1, y0, y1 = min(p[0] for p in P_), max(p[0] for p in P_), min(p[1] for p in P_), max(p[1] for p in P_); Q.join(box(x0, y0, 0, x1, y1, .26, 'wood2')); Q.join(box(x0 - .02, y0 - .02, .2, x1 + .02, y1 + .02, .3, 'wood')); Q.join(box(x0 + .05, y0 + .05, .28, x1 - .05, y1 - .05, .31, 'soil2')); n = max(2, int((y1 - y0) / .42))
+    for i in range(n):
+        y = y0 + (i + .5) * (y1 - y0) / n; Q.join(tube([(0, 0, 0), (0, 0, .62)], .014, 4, 'wood'), T((x0 + x1) / 2, y, .3))
+        for k in range(3): Q.join(rock(.17 - .03 * k, i * 7 + k, 1, 'crop' if k % 2 else 'crop4', .22, .8), T((x0 + x1) / 2 + rnd6.uniform(-.04, .04), y + rnd6.uniform(-.04, .04), .42 + k * .17))
+        for k in range(4): an = rnd6.uniform(0, TAU); Q.join(lathe([(.004, -.045), (.045, -.02), (.045, .02), (.004, .045)], 6, 'red', cap=False), T((x0 + x1) / 2 + .17 * cos(an), y + .17 * sin(an), .42 + .11 * k))
+for cx_, y0, y1 in ((0, .5, 5.2), (4.4, .5, 5.2)):
+    R_ = 1.62; n = 6
+    for i in range(n): y = lerp(y0, y1, i / (n - 1)); Q.join(tube([(cx_ + R_ * cos(pi * j / 14), y, (.5 if 0 < j < 14 else -.4) + 1.25 * sin(pi * j / 14)) for j in range(15)], .028, 6, 'metal'))
+    for an in (.3, .5, .7): Q.join(tube([(cx_ + R_ * cos(pi * an), y0, .5 + 1.25 * sin(pi * an)), (cx_ + R_ * cos(pi * an), y1, .5 + 1.25 * sin(pi * an))], .02, 5, 'metal'))
+    for sx in (-1, 1): Q.join(tube([(cx_ + sx * R_ * .985, y0 - .05, .72), (cx_ + sx * R_ * .985, y1 + .05, .72)], .075, 7, 'white')) # الغطاء مطوي على الجانبين
+for x, y, d_ in ((0, 8.04, 1), (4.4, -1.44, -1)): # بيت المروحة (شفط في آخر كل بيت)
+    ring_ = lathe([(.62, -.16), (.7, -.12), (.7, .12), (.62, .16), (.58, 0), (.62, -.16)], 28, 'metal', cap=False); Q.join(ring_, T(x, y, .8, rx=pi / 2)); [Q.join(tube([(x + sx * .62, y, GZ), (x + sx * .56, y, .5)], .05, 7, 'metal')) for sx in (-1, 1)]; [Q.join(tube([(x + .62 * cos(a), y - .15 * d_, .78 + .62 * sin(a)), (x - .62 * cos(a), y - .15 * d_, .78 - .62 * sin(a))], .013, 4, 'metal')) for a in (0, pi / 3, 2 * pi / 3)]
+    i = 0 if d_ > 0 else 1; m_ = h.mv[i]
+    for k in range(4):
+        a = TAU * k / 4; u = Vector((cos(a), 0, sin(a))); v = Vector((-sin(a), 0, cos(a))); c_ = Vector((x, y, .8)); m_.add([c_ + u * .1 - v * .05 + Vector((0, .05, 0)), c_ + u * .52 - v * .17 + Vector((0, .1, 0)), c_ + u * .55 + v * .13 + Vector((0, -.08, 0)), c_ + u * .1 + v * .06 + Vector((0, -.04, 0))], [(0, 1, 2, 3)], 'red'); m_.add([c_ + u * .1 - v * .05 + Vector((0, .03, 0)), c_ + u * .52 - v * .17 + Vector((0, .08, 0)), c_ + u * .55 + v * .13 + Vector((0, -.1, 0)), c_ + u * .1 + v * .06 + Vector((0, -.06, 0))], [(3, 2, 1, 0)], 'red')
+    m_.join(lathe([(.004, -.1), (.1, -.07), (.12, .04), (.004, .09)], 12, 'gold', cap=False), T(x, y, .78, rx=pi / 2))
+Q.join(sweep([(.07, -.2), (.06, .06), (-.06, .06), (-.07, -.2)], [(1.42, .84, -.3), (2.98, .84, -.3)], 'mud')); Q.join(sweep([(.07, -.2), (.06, .06), (-.06, .06), (-.07, -.2)], [(1.42, 5.14, -.3), (2.98, 5.14, -.3)], 'mud')); h.fix.join(Q); commit(5, 1.5)
+
+# ٧) مخزن التبن
+h = H[6]; h.lanes().rims().tee(); [h.planks(a) for a in h.arts(skin='plank')]; Q = Mesh()
+for a in h.arts(t='floor', skin='loft'): h.slab(a, 'wood2', 'wood', .16)
+for k in range(1, 24): x = -1.3 + k * .27; (h.dec.join(sweep([(.012, .003), (-.012, .003)], [(x, 7.0 if x < 1.25 else 7.6, 1.1), (x, 9.66, 1.1)], 'wood')) if x < 5.05 else None)
+for a in h.arts(t='floor', skin='belt'): h.slab(a, 'tyre', 'metal', .14)
+for k in range(9): y = 3.1 + k * .47; Q.join(tube([(-.78, y, .275 * (y - 2.9) - .1), (.78, y, .275 * (y - 2.9) - .1)], .055, 8, 'metal'))
+for x in (-.72, .72): Q.join(tube([(x, 5.6, GZ), (x, 5.6, .55)], .06, 7, 'metal')); Q.join(tube([(x, 6.7, GZ), (x, 6.7, .85)], .06, 7, 'metal'))
+for a in h.arts(skin='hay', t='patch'): h.deck(a, 'straw', 'straw')
+def bale(w=.8, d=.5, h_=.4): m = box(-w / 2, -d / 2, 0, w / 2, d / 2, h_, 'straw'); [m.join(box(x - .018, -d / 2 - .008, -.002, x + .018, d / 2 + .008, h_ + .008, 'red')) for x in (-w * .24, w * .24)]; return m
+Q.join(bale(.8, .5, .36), T(4.4, 1.75, 0, rz=math.radians(14)))
+for x, y, z, r_ in ((-.6, 8.3, GZ, .1), (-.6, 8.9, GZ, -.05), (.4, 8.4, GZ, .2), (-.6, 8.5, GZ + .42, .3), (1.4, 8.6, GZ, 0), (2.3, 8.3, GZ, .12), (2.3, 9.0, GZ, -.1), (1.9, 8.6, GZ + .42, .2), (3.6, 9.1, GZ, .1), (-2.1, 5.0, GZ, 1.4), (-2.1, 6.0, GZ, 1.5), (-2.15, 5.5, GZ + .42, 1.6), (6.5, 4.6, GZ, 1.5), (6.5, 5.6, GZ, 1.7), (6.5, 5.1, GZ + .42, 1.5)): Q.join(bale(.84, .54, .42), T(x, y, z, rz=r_))
+for x, y in ((-1.5, 6.8), (-1.5, 9.85), (1.9, 9.85), (5.3, 7.4), (5.3, 9.85), (1.55, 7.25)): Q.join(tube([(x, y, GZ), (x, y, 3.1)], .095, 8, 'wood'))
+for y0, y1, x in ((6.8, 9.85, -1.5), (7.25, 9.85, 1.72), (7.4, 9.85, 5.3)): Q.join(tube([(x, y0 - .3, 3.1), (x, (y0 + y1) / 2, 3.95), (x, y1 + .3, 3.1)], .07, 7, 'wood'))
+for y, z in ((6.55, 3.1), (10.1, 3.1), (8.35, 3.95), (7.45, 3.5), (9.25, 3.5)): Q.join(tube([(-1.8, y, z), (5.6, y, z)], .06, 7, 'wood2'))
+for k in range(12): # حزم سعف على طرف السقف الخلفي فقط، فلا تحجب الملعب
+    x = -1.6 + k * .62; Q.add([(x, 8.4, 3.9), (x + .58, 8.4, 3.9), (x + .62, 10.25, 2.97), (x - .04, 10.25, 2.93), (x, 8.42, 4.04), (x + .58, 8.42, 4.04), (x + .62, 10.27, 3.1), (x - .04, 10.27, 3.06)], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], 'straw')
+CR = Mesh() # عربة بين القفزة والأرض
+CR.join(box(-.32, -.72, .06, .32, .72, .14, 'wood')); [CR.join(box(x - .03, -.72, .1, x + .03, .72, .34, 'wood2')) for x in (-.32, .32)]; [CR.join(lathe([(.03, -.04), (.2, -.045), (.22, 0), (.2, .045), (.03, .04)], 14, 'red', cap=False), T(x, y, 0, ry=pi / 2)) for x in (-.4, .4) for y in (-.4, .4)]; [CR.join(bale(.5, .5, .22), T(0, y, .14)) for y in (-.35, .3)]
+Q.join(CR, T(2.62, .75, GZ + .22)); h.fix.join(Q); d = h.mv[0]
+for j in range(5): d.join(box(2.94, -.03 + j * .315, .012, 3.02, -.03 + (j + 1) * .315 - .015, .6, 'red' if j % 2 else 'wood2'))
+for z in (.12, .44): d.join(box(2.915, -.03, z, 2.945, 1.54, z + .07, 'wood'))
+commit(6, 1.4)
+
+# ٨) القنطرة: ساقية معلقة على أقواس من طين
+h = H[7]; h.ground = GZ - 1.5; h.rims(skins=('channel', 'wall'), d=.2).tee(); Q = Mesh()
+for a in h.arts(t='floor', skin='channel') + h.arts(t='floor', skin='lane'): h.slab(a, 'lane', 'mud', .24)
+for a in h.arts(t='patch', skin='channel'): h.deck(a, 'lane', 'mud', th=.24)
+zg = GZ - 1.5
+def pier(x, y, r=.3, rz=0): Q.join(prism([(-r * 1.25, -r * 1.25), (r * 1.25, -r * 1.25), (r * 1.25, r * 1.25), (-r * 1.25, r * 1.25)], zg, zg + .3, 'mud2'), T(x, y, 0, rz=rz)); Q.join(lathe([(r * 1.42, zg + .3), (r * 1.12, -.52), (r * 1.7, -.26), (r * 1.7, -.22)], 4, 'mud', cap=False), T(x, y, 0, rz=rz + pi / 4))
+def arch(x0, y0, x1, y1): # قوس بين عمودين
+    a, b = Vector((x0, y0, 0)), Vector((x1, y1, 0)); L = (b - a).length; d = (b - a) / L; nrm = Vector((-d.y, d.x, 0)) * .2; r = L / 2 - .3; n = 12; pr = [(L / 2 - r * cos(pi * i / n), -.95 + r * .62 * sin(pi * i / n)) for i in range(n + 1)]; top = -.23; v = []; f = []
+    for sg in (-1, 1): v += [tuple(a + d * u + nrm * sg + Vector((0, 0, z))) for u, z in pr] + [tuple(a + d * u + nrm * sg + Vector((0, 0, top))) for u, z in pr]
+    m1 = n + 1
+    for i in range(n): f += [(i, i + 1, m1 + i + 1, m1 + i), (2 * m1 + i + 1, 2 * m1 + i, 3 * m1 + i, 3 * m1 + i + 1), (i + 1, i, 2 * m1 + i, 2 * m1 + i + 1)]
+    Q.add(v, f, 'mud')
+D8 = [(0, 4.6), (0, 9.6)]; pier(0, .3, .42); pier(0, -.5, .42); pier(0, 2.4); pier(*D8[0], .5); pier(0, 7.1); pier(*D8[1], .5); pier(2.9, 7.35); pier(2.5, 5.85); pier(3.0, 9.2, .4); pier(5.2, 9.2, .4); pier(3.0, 12.5, .4); pier(5.2, 12.5, .4); arch(0, .3, 0, 2.4); arch(0, 2.4, 0, 4.6); arch(0, 4.6, 0, 7.1); arch(0, 7.1, 0, 9.6); arch(3.0, 9.2, 3.0, 12.5); arch(3.0, 9.2, 5.2, 9.2); arch(5.2, 9.2, 5.2, 12.5)
+for (x, y) in D8: Q.join(lathe([(.5, -.3), (.62, -.26), (.62, -.25)], 20, 'teal', cap=True), T(x, y, 0))
+h.fix.join(Q)
+for i, (x, y) in enumerate(D8):
+    m_ = h.mv[i]; m_.join(lathe([(1.23, -.24), (1.23, -.02), (1.2, 0)], 40, 'teal', cap=False), T(x, y, 0)); m_.join(lathe([(1.2, 0), (.95, 0), (.004, 0, 'gold')], 40, 'lane', cap=False), T(x, y, 0)); m_.join(lathe([(.92, .004), (.86, .004)], 40, 'inlay', cap=False), T(x, y, 0)); m_.join(lathe([(1.2, -.24), (.004, -.24)], 40, 'mud', cap=False), T(x, y, 0))
+    for k in range(8): A = TAU * k / 8 + pi / 2; p = [(cos(A - .2) * .28, sin(A - .2) * .28), (cos(A) * (.74 if k % 4 == 0 else .5), sin(A) * (.74 if k % 4 == 0 else .5)), (cos(A + .2) * .28, sin(A + .2) * .28)]; m_.add([(x + q[0], y + q[1], .005) for q in p], [(0, 1, 2)], 'red' if k % 4 == 0 else 'inlay')
+    h.rims(skins=('discwall',), mat='rim', inlay=None, g=i, d=.02)
+commit(7, 1.5); h.ground = GZ
+
+# ٩) العين: درج حلزوني نازل، وطوف، وسور
+h = H[8]; h.lanes(('lane',), tags=('start', 'rim')); h.rims(); h.tee(); Q = Mesh(); cz = h.h['cup'][2]
+for a in h.arts(t='floor', tag='bed'): h.slab(a, 'sand', 'mud2', .1)
+for a in h.arts(t='patch', skin='steps'): h.deck(a, 'lane', 's1', th=.3); PS = a['P']
+for i in range(1, len(PS) - 1): # خط على حافة كل درجة
+    A_, B_ = Vector(PS[i][0]), Vector(PS[i][-1]); t_ = (Vector(PS[i + 1][0]) - A_) * .16; t2 = (Vector(PS[i + 1][-1]) - B_) * .16; up_ = Vector((0, 0, .004)); q = [A_ + up_, B_ + up_, B_ + t2 + up_, A_ + t_ + up_]; h.dec.add([tuple(v) for v in q], [(0, 1, 2, 3), (3, 2, 1, 0)], 'inlay')
+Q.join(lathe([(4.14, -2.05, 's1'), (4.6, -2.05, 's1'), (4.6, -.03, 's1'), (4.14, -.03, 's1'), (4.14, -.5, 's2'), (4.16, -1.0, 's1'), (4.14, -1.5, 's3'), (4.14, -2.05, 's3')], 48, 's1', cap=False))
+IN = Mesh() # الجدار تحت الدرج حتى القاع: قطع مصمتة، فلا وجه فوق وجه
+for i in range(len(PS) - 1):
+    p, q = PS[i][-1], PS[i + 1][-1]; k_ = 1.07; v_ = [(p[0], p[1], -1.75), (q[0], q[1], -1.75), (q[0] * k_, q[1] * k_, -1.75), (p[0] * k_, p[1] * k_, -1.75), (p[0], p[1], min(-1.74, p[2] - .28) if p[2] - .28 < -1.74 else p[2] - .28), (q[0], q[1], max(-1.74, q[2] - .28)), (q[0] * k_, q[1] * k_, max(-1.74, q[2] - .28)), (p[0] * k_, p[1] * k_, max(-1.74, p[2] - .28))]; IN.add(v_, [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (2, 3, 7, 6)], 's2' if (i // 3) % 2 else 's3')
+Q.join(IN); h.rims(skins=('rail',), mat='wood', inlay=None, d=.02)
+for a in h.arts(t='wall', skin='rail'):
+    for p in a['pts'][::2]: Q.join(lathe([(.07, -.02), (.06, .3), (.075, .34), (.002, .4)], 7, 'wood2', cap=False), T(p[0], p[1], 0))
+Q.join(lathe([(.2, 0), (.2, .1), (.15, .14), (.13, .6), (.2, .7), (.17, .74), (.1, .7), (.004, .69, 'teal')], 16, 'white', cap=False), T(0, .1, cz)); h.fix.join(Q)
+for a in h.arts(t='floor', skin='raft'): h.slab(a, 'wood2', 'wood', .1)
+m_ = h.mv[0]
+for k in range(1, 11): m_.join(box(-.62, -4.04 + k * .235 - .012, -.021, .62, -4.04 + k * .235 + .012, -.012, 'wood'))
+for x in (-.42, .42):
+    for y in (-3.6, -2.75, -1.9): m_.join(lathe([(.1, -.3), (.16, -.25), (.18, 0), (.16, .25), (.1, .3)], 10, 'pot'), T(x, y, -.24, rx=pi / 2))
+h.rims(skins=('raft', 'wall'), mat='wood', inlay=None, g=0, d=.02); d = h.mv[1]
+for j in range(4): d.join(box(-.62 + j * .312, -4.24, .01, -.62 + (j + 1) * .312 - .014, -4.16, .24, 'red' if j % 2 else 'wood2'))
+d.join(box(-.64, -4.26, .2, .64, -4.14, .27, 'wood')); commit(8, 1.5)
+
 # ============ الأرض: لوح طين مقطوع، طبقاته ظاهرة من الجوانب ============
 X0, X1, Y0, Y1 = -31, 31, -25.5, 25.5; base = rr(X0, Y0, X1, Y1, 3.2, 7); CAN = [Polygon([(-9.85, -40), (-8.05, -40), (-8.05, 40), (-9.85, 40)]), Polygon([(-9, 6.4), (40, 6.4), (40, 7.6), (-9, 7.6)]), Polygon([(-40, -3.4), (-9, -3.4), (-9, -2.2), (-40, -2.2)])]
-canal = unary_union(CAN); slab = Polygon(base); G = slab.difference(canal); g = Mesh()
+canal = unary_union(CAN); slab = Polygon(base); PIT = [Polygon([tuple((H[4].M @ Vector((x, y, 0)))[:2]) for x, y in ((-1.44, 3.52), (1.44, 3.52), (1.44, 5.7), (-1.44, 5.7))]), Point(*(H[8].M @ Vector((0, 0, 0)))[:2]).buffer(4.16, 24)]; G = slab.difference(canal).difference(unary_union(PIT)); g = Mesh()
 def ground(g, G):
     for ex, ho in rings(G): m = prism(ex, GZ - .8, GZ, 'soil2', 'soil', ho); g.join(m)
 ground(g, G)
@@ -128,18 +247,18 @@ def pumpkin():
 def jar(): return lathe([(.16, 0), (.3, .12), (.36, .36), (.3, .6), (.15, .74), (.13, .8), (.19, .86), (.17, .88), (.11, .8), (.1, .5)], 18, 'pot', cap=False)
 def bush(): 
     m = Mesh(); r = random.Random(8); [m.join(rock(r.uniform(.2, .34), i, 1, 'leaf2' if i % 2 else 'leaf', .25, .85), T(r.uniform(-.25, .25), r.uniform(-.25, .25), .16 + r.uniform(0, .14))) for i in range(5)]; return m
-for k, a in (('palmA', palm(3.5, 1)), ('palmB', palm(2.8, 2, leaf='leaf2')), ('palmC', palm(4.3, 3, n=12))): W.proto(k, a, 1)
+for k, a in (('palmA', palm(3.5, 1)), ('palmB', palm(2.8, 2, leaf='leaf2')), ('palmC', palm(4.3, 3, n=12)), ('palmD', palm(4.7, 6, leaf='leaf', n=11, size=.74))): W.proto(k, a, 1)
 W.proto('wheat', tuft(), 1); W.proto('cabbage', cabbage(), .25); W.proto('pumpkin', pumpkin()); W.proto('jar', jar()); W.proto('bush', bush(), .3); W.proto('stone', rock(.3, 5, 1, 'sand', .3, .7))
-field(-30, 0.2, -11, 5.2, 'crop', 'row'); field(-6.8, -24.6, 3.6, -22.6, 'crop3', 'wheat', .7); field(5, -24, 14, -17, 'crop4', 'cabbage', .7); field(16.5, -24, 29.5, -18.4, 'crop3', 'wheat', .8); field(17, -1.2, 29.6, 5.4, 'crop2', 'row'); field(10, -15.5, 15.4, -8.6, 'crop', 'pumpkin', .78)
-field(-30, 8.5, -12, 15, 'crop4', 'cabbage', .84); field(-30, 17, -12, 24, 'crop3', 'wheat', .8); field(-6.8, 9.6, 9.6, 14.6, 'crop', 'row'); field(12, 9.4, 29.6, 16, 'crop3', 'wheat', .82); field(-6.8, 17, 9.6, 24.2, 'crop2', 'row'); field(12, 18, 29.6, 24.2, 'crop4', 'cabbage', .86)
+field(-30, -1, -11, 5.4, 'crop', 'row'); field(4.2, -24.4, 10.2, -19.4, 'crop3', 'wheat', .8); field(5, -17.8, 10.2, -13, 'crop', 'pumpkin', .82); field(20.6, -24.4, 30, -18.4, 'crop3', 'wheat', .8); field(20.6, -16.6, 30, -9.2, 'crop4', 'cabbage', .86)
+field(20.4, 9.2, 30, 16.2, 'crop2', 'row'); field(4.4, 9.4, 9.8, 16, 'crop4', 'cabbage', .86); field(4.4, 18, 13.8, 24.4, 'crop3', 'wheat', .82); field(-30, 22.4, -11, 24.8, 'crop2', 'row'); field(-7, 21.4, 2.6, 24.6, 'crop', 'row')
 def palms(L):
     for i, (x, y) in enumerate(L):
         if clear((x, y), .5): W.inst(('palmA', 'palmB', 'palmC')[i % 3], x, y, GZ - .02, i * 1.7, rnd.uniform(.92, 1.15), rnd.uniform(-1, 1)); W.put('base', lathe([(.55, 0), (.5, .1), (.4, .11), (.34, .03)], 14, 'mud', cap=False), T(x, y, GZ), .6)
-palms([(-10.7, y) for y in (-24, -16.2, -12.4, -9, -5.6, 7, 12, 17, 22)] + [(-7.1, y) for y in (-17, -13.2, -9.6, -5.4, 7.9, 16)] + [(x, 5.7) for x in (12, 16.2, 21, 26.5)] + [(x, 8.4) for x in (11, 19, 28)] + [(x, -1.5) for x in (-28, -23, -17, -13)] + [(-28.5, -22.5), (-28.8, -17.6), (-29, -11), (-27.6, -6.2), (-15.2, -23.6), (-13.2, -5.6), (10, -6), (13.4, -5), (15.4, -2.8), (9.6, 1.6), (12.8, 1.2), (4.6, -20.6), (15.6, -16.4), (29.6, -16), (24, -15.4), (18.6, -8), (22, -5), (27, -9)])
+palms([(-10.7, y) for y in (-24, -16.2, -12.4, -9, -5.6, 7, 12, 17, 21.6)] + [(-7.1, y) for y in (-17, -13.2, -9.6, -5.4, 7.9, 12.6, 18.4)] + [(x, 5.6) for x in (9.6, 13.4, 17.4)] + [(x, 8.4) for x in (5.2, 9.6, 20.4, 26.6)] + [(-29, -22.5), (-28.8, -17.6), (-29, -11), (-27.6, -6.2), (-15.2, -23.6), (-13.2, -5.6), (9.8, -8.4), (9.4, -2.6), (13.2, -1.6), (18.8, -2.4), (4.6, -11.4), (29.6, -7.6), (29.6, 3.4), (3.2, 19.6), (14.8, 20.4), (-29.6, 8), (-28.6, 20.6), (-14.6, 8.4)])
 for x, y, k in ((-2.6, -8.2, 1), (-2.2, -7.5, .8), (4.2, -2.1, 1.1), (4.9, -2.3, .85), (5.5, -1.9, 1), (-4.4, -2.2, 1.2), (-5.2, -2.5, .9), (-15, -19.6, 1), (-26.4, -9.2, 1.1)): W.inst('jar', x, y, GZ, x, k)
 for i in range(46):
     x, y = rnd.uniform(-29, 29), rnd.uniform(-24, 24)
-    if clear((x, y), .4) and not canal.buffer(.5).contains(Point(x, y)) and (9.8 < x < 30 and -16 < y < -2 or -28 < x < -11 and -24 < y < -4 or -7 < x < 8 and -20 < y < -4): W.inst('bush' if i % 3 else 'stone', x, y, GZ, i, rnd.uniform(.7, 1.3), rnd.uniform(-1, 1))
+    if clear((x, y), .4) and not canal.buffer(.5).contains(Point(x, y)) and (8 < x < 30 and -9 < y < 5 or -28 < x < -11 and -24 < y < -4 or -7 < x < 4 and -20 < y < -4 or -7 < x < 12 and 8.4 < y < 21): W.inst('bush' if i % 3 else 'stone', x, y, GZ, i, rnd.uniform(.7, 1.3), rnd.uniform(-1, 1))
 # ممرات تراب بين الحفر، وحصى على أطرافها
 def trail(ctrl, w=.62, seed=0):
     r = random.Random(seed); P = []; n = 9
@@ -154,7 +273,7 @@ def trail(ctrl, w=.62, seed=0):
             m = Mesh(); m.add([Vector((v.x, v.y, GZ + .006)) for q_ in run for v in q_], [(j * 4 + e, j * 4 + e + 1, j * 4 + e + 5, j * 4 + e + 4) for j in range(len(run) - 1) for e in range(3)], 'sand'); W.decal('base', m); run = []
         if not ok: run = []
         if ok and r.random() < .5: e = r.choice((-1, 1)); v = P[i] + s_ * e * k * r.uniform(1.0, 1.25); W.inst('stone', v.x, v.y, GZ, r.uniform(0, 6), r.uniform(.22, .55), r.uniform(-1, 1), 1)
-trail([(9, -22.6), (4.5, -19.4), (1.6, -18.2), (-1.2, -17.2), (-2.6, -13.4), (-3.1, -9.6), (-4.6, -5)], .6, 1); trail([(2.8, -9.4), (6, -8.2), (8.6, -6.6), (12.8, -3.6), (20, -3), (30, -4.2)], .62, 2); trail([(-12, -17.6), (-14.4, -15.6), (-14.2, -11), (-13.4, -6.6), (-17.6, -4.2), (-24, -4.6), (-30, -4)], .55, 3); trail([(9, -16.4), (6.4, -12.6), (6.6, -8.6)], .5, 4)
+trail([(9, -22.6), (4.5, -19.4), (1.6, -18.2), (-1.2, -17.2), (-2.6, -13.4), (-3.1, -9.6), (-4.6, -5)], .6, 1); trail([(2.8, -9.4), (6, -8.2), (8.6, -5.6), (9.6, -1), (14, 1.6), (19.4, 1.4)], .62, 2); trail([(-12, -17.6), (-14.4, -15.6), (-14.2, -11), (-13.4, -6.6), (-17.6, -4.2), (-24, -4.6), (-30, -4)], .55, 3); trail([(3.4, 10.6), (3.6, 14), (3.4, 17.4), (8, 17), (11.4, 17.2)], .5, 4)
 # طاولة الفخّار: العالم كله قطعة على دولابه
 B = Mesh(); B.join(lathe([(.01, -8.4), (40, -8.4), (41.4, -7.6), (41.4, -6.4), (40.6, -5.6), (39, -5.42), (30, -5.42), (29.8, -5.36), (.01, -5.36)], 96, 'wheel', cap=False)); W.put('base', B, None, .1)
 if __name__ == '__main__': W.run()

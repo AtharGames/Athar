@@ -62,7 +62,7 @@ class World:
         bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method='ADD', margin=1.6 / S, shape_method='AABB'); bpy.ops.object.mode_set(mode='OBJECT')
     def bake(s, name, spp):
         o = s.o[name]; S = s.size[name] // (2 if QUICK else 1); out = []; vl = bpy.context.view_layer; [x.select_set(False) for x in bpy.context.selected_objects]; o.select_set(True); vl.objects.active = o; W = s.scene.world.node_tree.nodes['Background']
-        for kind, n in (('all', spp), ('sun', max(4, spp // 8))):
+        for kind, n in (('all', spp), ("sun", max(4, spp // 4))):
             im = bpy.data.images.new(f'{name}_{kind}', S, S, alpha=False, float_buffer=True); im.colorspace_settings.name = 'Non-Color'
             for sl in o.material_slots:
                 nt = sl.material.node_tree; t = nt.nodes.get('bk') or nt.nodes.new('ShaderNodeTexImage'); t.name = 'bk'; t.image = im; nt.nodes.active = t; t.select = True
@@ -123,7 +123,7 @@ class World:
         import cv2
         for k in s.o:
             if ONLY and k not in ONLY and (tmp / f'{k}.npz').exists(): continue
-            s.unwrap(k); al, su = s.bake(k, 24 if QUICK else 160); ind = np.maximum(al - su, 0); ind = s.clean(ind, 3 if QUICK else 2, .3 if QUICK else .16); sm = su.max(2) / (s.L['sun']['power'] / pi * max(hexc(s.L['sun']['color']))); S = ind.shape[0]
+            s.unwrap(k); al, su = s.bake(k, 24 if QUICK else 56); ind = np.maximum(al - su, 0); ind = s.clean(ind, 3 if QUICK else 2, .3 if QUICK else .16); sm = su.max(2) / (s.L['sun']['power'] / pi * max(hexc(s.L['sun']['color']))); S = ind.shape[0]
             lum = np.clip(ind / LMAX, 0, 1) ** (1 / 2.2); im = (cv2.resize(lum, (S // 2, S // 2), interpolation=cv2.INTER_AREA) * 255 + .5).astype(np.uint8); sn = (np.clip(sm, 0, 1) ** (1 / 1.6) * 255 + .5).astype(np.uint8)
             cv2.imwrite(str(out / f'{k}_i.webp'), im[:, :, ::-1], [cv2.IMWRITE_WEBP_QUALITY, 82]); cv2.imwrite(str(out / f'{k}_s.webp'), sn, [cv2.IMWRITE_WEBP_QUALITY, 72]); a = s.arrays(s.o[k]); np.savez(tmp / f'{k}.npz', **{q: np.array(v) for q, v in a.items()}); ([np.savez(tmp / f'{k}_d.npz', **{q: np.array(v) for q, v in s.arrays(s.stick(k)).items()})] if k in s.dc else 0); say('خُبز', k, S, 'رؤوس', len(a['vb']), 'مثلثات', len(a['ib']) // 3)
         for k in [q for k in s.o for q in ([k, k + '_d'] if k in s.dc else [k])]: z = np.load(tmp / f'{k}.npz'); meshes.append(dict(n=k, kind='chunk', a={q: z[q] for q in z.files}))

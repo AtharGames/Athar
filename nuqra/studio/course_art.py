@@ -25,11 +25,12 @@ class Hole:
             z = plane(a['z']); P = Polygon(ccw(a['pts']), a['holes'])
             if P.contains(Point(c[0], c[1])) and abs(z(c[0], c[1]) - c[2]) < .05: P = P.difference(Point(c[0], c[1]).buffer(CUP, 24)); s.cup()
             for ex, ho in rings(P): s.fix.join(prism(ex, lambda x, y: z(x, y) - .05, z, top, top, ho))
-            if ped: by.setdefault(round(a['z']['z'], 3), []).append(Polygon(ccw(a['pts']), a['holes']))
-        for z, L in by.items():
+            if ped: by.setdefault(json.dumps(a['z'], sort_keys=True), []).append(Polygon(ccw(a['pts']), a['holes']))
+        for zk, L in by.items():
+            zq = plane(json.loads(zk)); up1 = lambda x, y: zq(x, y) - .05; up2 = lambda x, y: zq(x, y) - .012
             U = unary_union([p.buffer(.004) for p in L]).buffer(.172, join_style=1, quad_segs=3).simplify(.004); g = s.ground if base is None else base
             for ex, ho in rings(U):
-                s.fix.join(prism(ex, z - .05, z - .012, ped, ped, ho)); q = rings(Polygon(ex, ho).buffer(-.035)); [s.fix.join(prism(e, g, z - .05, ped, ped, hh)) for e, hh in q]
+                s.fix.join(prism(ex, up1, up2, ped, ped, ho)); q = rings(Polygon(ex, ho).buffer(-.035)); [s.fix.join(prism(e, g, up1, ped, ped, hh)) for e, hh in q]
         return s
     def cup(s):
         x, y, z = s.h['cup']; s.fix.join(lathe([(CUP + .055, z + .001, 'gold'), (CUP + .05, z + .006, 'gold'), (CUP, z + .006, 'gold'), (CUP - .003, z - .03, 'gold'), (CUP - .003, z - .34, 'cup'), (.002, z - .34, 'cup')], 36, 'cup', cap=False), T(x, y, 0)); return s
@@ -62,4 +63,24 @@ class Hole:
                 for q in (-.36, .36):
                     c = mid[i] + wd[i] * q
                     if c.z - s.ground > .3: m.join(tube([(c.x, c.y, s.ground), (c.x, c.y, c.z - .06)], .05, 7, legs))
+        return s
+
+    def deck(s, a, top='lane', side='ped', base=None, edge=None, th=None):
+        """سطح ممر منحنٍ (path/patch): وجه أملس، وجانباه نازلان إلى الأرض أو بسماكة محددة"""
+        P = a['P']; m = s.fix if a['g'] < 0 else s.mv[a['g']]; n = len(P); k = len(P[0]); up = (P[1][0][0] - P[0][0][0]) * (P[0][1][1] - P[0][0][1]) - (P[1][0][1] - P[0][0][1]) * (P[0][1][0] - P[0][0][0]) > 0; g = s.ground if base is None else base; v = [p for r in P for p in r]
+        f = [(i * k + j, (i + 1) * k + j, (i + 1) * k + j + 1, i * k + j + 1) if up else (i * k + j, i * k + j + 1, (i + 1) * k + j + 1, (i + 1) * k + j) for i in range(n - 1) for j in range(k - 1)]; m.add(v, f, top if isinstance(top, str) else [top(*[sum(v[q][c] for q in t) / 4 for c in range(3)]) for t in f]); lo = (lambda p: p[2] - th) if th else (lambda p: g)
+        def skirt(L, flip):
+            q = []; [q.extend([(p[0], p[1], p[2]), (p[0], p[1], min(p[2] - .02, lo(p)))]) for p in L]; m.add(q, [((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) if flip else (2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1)) for i in range(len(L) - 1)], side)
+        E = edge or 'abcd'
+        if 'a' in E: skirt([r[0] for r in P], up)
+        if 'b' in E: skirt([r[-1] for r in P], not up)
+        if 'c' in E: skirt(P[0], not up)
+        if 'd' in E: skirt(P[-1], up)
+        if th: m.add([(p[0], p[1], p[2] - th) for p in v], [t[::-1] for t in f], side)
+        return s
+    def slab(s, a, top, side='wood', th=.12, lines=None):
+        """أرضية مستوية أو مائلة بسماكة، من شكل التصادم مباشرة (للقطع المتحركة والعلية)"""
+        z = plane(a['z']); m = s.fix if a['g'] < 0 else s.mv[a['g']]; c = s.h['cup']; P = Polygon(ccw(a['pts']), a['holes']); hit = a['g'] < 0 and P.contains(Point(c[0], c[1])) and abs(z(c[0], c[1]) - c[2]) < .05
+        if hit: P = P.difference(Point(c[0], c[1]).buffer(CUP, 24)); s.cup()
+        for ex, ho in rings(P): m.join(prism(ex, lambda x, y: z(x, y) - th, z, side, top, ho))
         return s
