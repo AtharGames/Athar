@@ -41,7 +41,7 @@
   --gold:#FCD34D; --gold-dk:#B07A00; --gold-ink:#2A1A00;
   --ok:#BBF7D0; --ok-dk:#0B5E2C; --bad:#FFD1D1; --bad-dk:#9B2C2C;
   --edge:rgba(10,36,99,.32); --edge-accent:#0A2463; --pattern:.07; --bulb:#FFF3B0; --bulb-glow:rgba(255,243,176,.4);
-  --booth:rgba(255,255,255,.14); --rope:rgba(255,255,255,.45);
+  --booth:rgba(4,30,92,.24); --rope:rgba(255,255,255,.45);
 }
 [data-theme="fest"]{
   --gold:#FFC94A; --gold-dk:#B9781A; --gold-ink:#2A1A00;

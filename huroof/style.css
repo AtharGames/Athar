@@ -28,7 +28,7 @@
   --ink:#8FD0FA; --pattern:.06; --bg-rule:rgba(143,208,250,.07);
 }
 [data-theme="blue"]{
-  --paper:rgba(255,255,255,.14); --paper-2:rgba(255,255,255,.2);
+  --paper:rgba(4,30,92,.22); --paper-2:rgba(4,30,92,.3);
   --rule:rgba(255,255,255,.22); --margin:rgba(255,190,190,.75);
   --ok:#BBF7D0; --ok-soft:rgba(74,222,128,.25);
   --bad:#FFD1D1; --bad-soft:rgba(239,68,68,.32);
