@@ -139,7 +139,7 @@
 
   /* =========================== المحاكاة =========================== */
   // حال الكرة: 0 لم تبدأ، 1 في اللعب، 2 دخلت، 3 سقطت وترجع، 4 في بوابة أو أنبوب
-  const newBall = () => ({ m: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, rest: 0, on: -1, sx: 0, sy: 0, sz: 0, t: 0, pt: -1, cool: 0, hot: 0, own: 0, g: 0, why: 0 });
+  const newBall = () => ({ m: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, rest: 0, on: -1, sx: 0, sy: 0, sz: 0, lx: 0, ly: 0, lz: 0, t: 0, pt: -1, cool: 0, hot: 0, own: 0, g: 0, why: 0 });
   const KEYS = Object.keys(newBall());
 
   class Sim {
@@ -180,10 +180,10 @@
       const w = TAU * a / 16384, v = speedOf(pw), c = dcos(w), s = dsin(w), n = this.under(b);
       // الضربة على سطح مائل تتبع ميله
       let vx = c * v, vy = s * v, vz = 0; if (n) { const d = vx * n[0] + vy * n[1]; vz = -d / n[2]; const L = Math.sqrt(vx * vx + vy * vy + vz * vz), f = L > 0 ? v / L : 0; vx *= f; vy *= f; vz *= f; }
-      b.vx += vx; b.vy += vy; b.vz += vz; b.wx += -vy / R; b.wy += vx / R; b.rest = 0; b.t = 0; b.own = 1; b.cool = 0;
+      b.vx += vx; b.vy += vy; b.vz += vz; b.wx += -vy / R; b.wy += vx / R; b.rest = 0; b.t = 0; b.own = 1; b.lx = b.sx; b.ly = b.sy; b.lz = b.sz; b.cool = 0;
       this.say('hit', i, pw); return true;
     }
-    place(i) { const T = this.C.tee, b = this.balls[i], p = this.free(T[0], T[1], T[2] + R, i); b.m = 1; b.x = p[0]; b.y = p[1]; b.z = p[2]; b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0; b.rest = REST; b.sx = p[0]; b.sy = p[1]; b.sz = p[2]; b.on = -1; }
+    place(i) { const T = this.C.tee, b = this.balls[i], p = this.free(T[0], T[1], T[2] + R, i); b.m = 1; b.x = p[0]; b.y = p[1]; b.z = p[2]; b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0; b.rest = REST; b.sx = b.lx = p[0]; b.sy = b.ly = p[1]; b.sz = b.lz = p[2]; b.on = -1; }
     under(b) { cP = 0; this.near(b.x, b.y, b.z - 0.012, 1); return cP > 0 && cZ > 0.6 ? [cX, cY, cZ] : null; }
 
     // أقرب مكان فاضٍ حول نقطة: بلا كرة أخرى، ولا جدار، وتحته أرض
@@ -289,7 +289,7 @@
       } else b.on = -1;
     }
     // سقطت: ماء أو هاوية (1 ماء، 2 خارج الملعب، 3 سيل وصلها وهي ساكنة، 4 انحشرت)
-    out(b, i, why) { b.m = 3; b.t = 0; b.why = why; b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0; this.say('out', i, why); }
+    out(b, i, why) { if (why === 3) { b.sx = b.lx; b.sy = b.ly; b.sz = b.lz; } b.m = 3; b.t = 0; b.why = why; b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0; this.say('out', i, why); }
 
     /* ---------- نبضة ---------- */
     step() {
@@ -302,7 +302,7 @@
           const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, d2 = dx * dx + dy * dy + dz * dz; if (d2 >= 4 * R * R || d2 < 1e-12) continue;
           const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, nz = dz / d, p = (2 * R - d) / 2; a.x -= nx * p; a.y -= ny * p; a.z -= nz * p; b.x += nx * p; b.y += ny * p; b.z += nz * p;
           const v = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny + (b.vz - a.vz) * nz; if (v < 0) { const k = -v * 0.96; a.vx -= nx * k; a.vy -= ny * k; a.vz -= nz * k; b.vx += nx * k; b.vy += ny * k; b.vz += nz * k; if (v < -0.15) this.say('clack', i, j * 100 + (v < -9 ? 90 : Math.floor(-v * 10))); }
-          a.rest = b.rest = 0; } }
+          if (a.rest >= REST) a.own = 0; if (b.rest >= REST) b.own = 0; a.rest = b.rest = 0; } }
       }
       for (let i = 0; i < n; i++) {
         const b = B[i];
@@ -322,7 +322,7 @@
           if (!still) b.t++;
           if (b.g === 2) { if (b.rest < (this.held(b) ? REST - 1 : REST)) b.rest++; } else b.rest = 0; // الكرة في كفّ المنجنيق تنتظر الرمية ولا تُعد ساكنة
           if (b.t > FORCE && b.rest < REST) { b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0; if (b.g) b.rest = REST; else { this.out(b, i, 2); continue; } }
-          if (b.g && b.on < 0 && this.tick % 6 === 0 && !still) this.mark(b);
+          if (b.g && b.on < 0 && this.tick % 6 === 0 && !still) this.mark(b, true);
           if (b.rest === REST && !still && b.on < 0) this.mark(b);
         } else if (b.m === 3) {
           if (++b.t >= OUT) { const p = this.free(b.sx, b.sy, b.sz, i); b.m = 1; b.x = p[0]; b.y = p[1]; b.z = p[2]; b.t = 0; b.rest = 0; b.on = -1; b.hot = 0; b.cool = 0; this.say('back', i); }
@@ -332,13 +332,14 @@
         }
       }
     }
-    // آخر مكان آمن: أرض ثابتة شبه مستوية، وبعيدة عن الحواف، ولا يصلها الماء في أي حالة
-    mark(b) {
+    // آخر مكان آمن: أرض ثابتة شبه مستوية، وبعيدة عن الحواف، ولا يصلها الماء في أي حالة.
+    // l: آخر أرض آمنة مرّت بها، يرجع إليها من غمره الماء وهو واقف. s: مكان الرجوع بعد السقوط: حيث وقفت قبل ضربتك، أو أقرب أرض آمنة إن دفعتك كرة غيرك
+    mark(b, roll) {
       const C = this.C; cP = 0; this.near(b.x, b.y, b.z - 0.01, 1); if (!(cP > 0 && cZ > 0.985)) return;
       for (let k = 0; k < C.pools.length; k++) if (b.z < C.pools[k].top + R && inside(C.pools[k], b.x, b.y)) return;
       for (let k = 0; k < 4; k++) { cP = 0; if (this.near(b.x + (k === 0 ? 0.16 : k === 1 ? -0.16 : 0), b.y + (k === 2 ? 0.16 : k === 3 ? -0.16 : 0), b.z - 0.02, 1) >= 0 || cP <= 0) return; }
       for (let k = 0; k < C.movers.length; k++) { const B = C.movers[k].reach; if (B && b.x > B[0] - 0.13 && b.x < B[2] + 0.13 && b.y > B[1] - 0.13 && b.y < B[3] + 0.13) return; } // لا نرجعه إلى طريق قطعة متحركة
-      b.sx = b.x; b.sy = b.y; b.sz = b.z;
+      b.lx = b.x; b.ly = b.y; b.lz = b.z; if (roll && b.own) return; b.sx = b.x; b.sy = b.y; b.sz = b.z;
     }
     // قفز إلى نبضة لاحقة دون حساب ما بينها: يصح فقط حين asleep()، والنتيجة كأننا مررنا بها كلها
     asleep() { if (this.moving()) return false; for (const b of this.balls) { if (b.m === 3 || b.m === 4) return false; if (b.m !== 1) continue; if (b.rest < REST || b.on >= 0) return false; for (const w of this.C.winds) if (inside(w, b.x, b.y)) return false; for (const p of this.C.pools) if (isLive(p.z) && inside(p, b.x, b.y)) return false; for (const m of this.C.movers) if (m.live) { const B = m.reach; if (b.x > B[0] - 0.2 && b.x < B[2] + 0.2 && b.y > B[1] - 0.2 && b.y < B[3] + 0.2) return false; } } return true; }

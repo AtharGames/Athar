@@ -12,13 +12,14 @@ class World:
     def chunk(s, name, size=1024, dens=1): s.size.setdefault(name, size); return s.ch.setdefault(name, Mesh())
     def put(s, name, mesh, M=None, dens=1): m = s.chunk(name); n = len(m.f); m.join(mesh, M); d = s.area.setdefault(name, []); d += [1] * (n - len(d)); d += [dens] * len(mesh.f) # dens: دقة الظل في هذه القطعة
     def decal(s, name, mesh, M=None): s.dc.setdefault(name, Mesh()).join(mesh, M) # زخرفة ملتصقة بالسطح: لا ترمي ظلًا، وتأخذ ضوء ما تحتها
-    def stick(s, name):
-        o = s.dc[name].obj('d_' + name, 'decals'); o.hide_render = True; b = s.o[name].data; b.calc_loop_triangles(); V = [v.co.copy() for v in b.vertices]; L = [tuple(t.vertices) for t in b.loop_triangles]; LL = [tuple(t.loops) for t in b.loop_triangles]; T_ = BVHTree.FromPolygons(V, L, all_triangles=True); uv = b.uv_layers['lm'].data; me = o.data; U = me.uv_layers.new(name='lm'); from mathutils.geometry import barycentric_transform as bt
+    def stick(s, name, z):
+        """ضوء الزخرفة من الملف المخبوز نفسه (z)، فتتغيّر الزخارف دون إعادة الخبز"""
+        o = s.dc[name].obj('d_' + name, 'decals'); o.hide_render = True; vb = z['vb']; q = vb[:, 0:6].copy().view('<u2').reshape(-1, 3).astype(np.float64) / 65535 * float(z['ex']) + np.array(z['lo']); uv = vb[:, 16:20].copy().view('<u2').reshape(-1, 2) / 65536.; V = [Vector(p) for p in q.tolist()]; L = z['ib'].reshape(-1, 3).tolist(); T_ = BVHTree.FromPolygons(V, L, all_triangles=True); me = o.data; U = me.uv_layers.new(name='lm'); from mathutils.geometry import barycentric_transform as bt
         for f in me.polygons:
             c = f.center; n = f.normal; h = T_.ray_cast(c + n * .003, -n, .2)
             if h[0] is None: h = T_.find_nearest(c)
-            a, b_, d = (V[i] for i in L[h[2]]); q = [Vector((*uv[i].uv, 0)) for i in LL[h[2]]]
-            for li in f.loop_indices: p = me.vertices[me.loops[li].vertex_index].co; r = bt(p, a, b_, d, *q); U.data[li].uv = (r.x, r.y)
+            a, b_, d = (V[i] for i in L[h[2]]); w = [Vector((uv[i][0], 1 - uv[i][1], 0)) for i in L[h[2]]]
+            for li in f.loop_indices: p = me.vertices[me.loops[li].vertex_index].co; r = bt(p, a, b_, d, *w); U.data[li].uv = (r.x, r.y)
         return o
     def proto(s, name, mesh, sway=0): s.pr[name] = (mesh, sway)
     def inst(s, name, x, y, z=0, rz=0, k=1, tint=0, far=0): s.ins.append((name, x, y, z, rz, k, tint, far))
@@ -38,6 +39,8 @@ class World:
     def build(s):
         s.o = {}
         for k, m in s.ch.items(): s.o[k] = m.obj('c_' + k, 'chunks')
+        for k, o in s.o.items(): # الأسقف التي تختفي أثناء اللعب لا ترمي ظلًا على ما تحتها
+            if k.endswith('x'): o.visible_shadow = o.visible_diffuse = False
         s.po = {k: m.obj('p_' + k, 'protos', smooth=40) for k, (m, _) in s.pr.items()}; s.io = []
         for (n, x, y, z, rz, k, *_r) in s.ins: o = bpy.data.objects.new('i', s.po[n].data); coll('insts').objects.link(o); o.matrix_world = T(x, y, z, rz, k); s.io.append(o)
         for o in s.po.values(): o.hide_render = True
@@ -126,7 +129,8 @@ class World:
             s.unwrap(k); al, su = s.bake(k, 24 if QUICK else 56); ind = np.maximum(al - su, 0); ind = s.clean(ind, 3 if QUICK else 2, .3 if QUICK else .16); sm = su.max(2) / (s.L['sun']['power'] / pi * max(hexc(s.L['sun']['color']))); S = ind.shape[0]
             lum = np.clip(ind / LMAX, 0, 1) ** (1 / 2.2); im = (cv2.resize(lum, (S // 2, S // 2), interpolation=cv2.INTER_AREA) * 255 + .5).astype(np.uint8); sn = (np.clip(sm, 0, 1) ** (1 / 1.6) * 255 + .5).astype(np.uint8)
             if k == 'base': dk = (cv2.dilate((im.max(2) < 34).astype(np.uint8), np.ones((3, 3), np.uint8))); im = cv2.inpaint(im, dk, 4, cv2.INPAINT_TELEA); dk2 = cv2.resize(dk, (S, S), interpolation=cv2.INTER_NEAREST); sn = cv2.inpaint(sn, dk2, 4, cv2.INPAINT_TELEA) # تحت الحفر عتمة تامة، فنكمل لون الأرض حتى لا تظهر بقعة سوداء قبل تحميل الحفرة
-            cv2.imwrite(str(out / f'{k}_i.webp'), im[:, :, ::-1], [cv2.IMWRITE_WEBP_QUALITY, 82]); cv2.imwrite(str(out / f'{k}_s.webp'), sn, [cv2.IMWRITE_WEBP_QUALITY, 72]); a = s.arrays(s.o[k]); np.savez(tmp / f'{k}.npz', **{q: np.array(v) for q, v in a.items()}); ([np.savez(tmp / f'{k}_d.npz', **{q: np.array(v) for q, v in s.arrays(s.stick(k)).items()})] if k in s.dc else 0); say('خُبز', k, S, 'رؤوس', len(a['vb']), 'مثلثات', len(a['ib']) // 3)
+            cv2.imwrite(str(out / f'{k}_i.webp'), im[:, :, ::-1], [cv2.IMWRITE_WEBP_QUALITY, 82]); cv2.imwrite(str(out / f'{k}_s.webp'), sn, [cv2.IMWRITE_WEBP_QUALITY, 72]); a = s.arrays(s.o[k]); np.savez(tmp / f'{k}.npz', **{q: np.array(v) for q, v in a.items()}); say('خُبز', k, S, 'رؤوس', len(a['vb']), 'مثلثات', len(a['ib']) // 3)
+        for k in s.dc: np.savez(tmp / f'{k}_d.npz', **{q: np.array(v) for q, v in s.arrays(s.stick(k, np.load(tmp / f'{k}.npz'))).items()})
         for k in [q for k in s.o for q in ([k, k + '_d'] if k in s.dc else [k])]: z = np.load(tmp / f'{k}.npz'); meshes.append(dict(n=k, kind='chunk', a={q: z[q] for q in z.files}))
         for (h, i, m), o in zip(s.mv, s.mo): meshes.append(dict(n=f'm{h}_{i}', kind='mover', hole=h, mv=i, a=s.arrays(o, False, None if getattr(m, 'noao', 0) else s.aobake(o))))
         for k, o in s.po.items(): meshes.append(dict(n=k, kind='proto', sway=s.pr[k][1], a=s.arrays(o, False, s.aobake(o)))); o.hide_render = True

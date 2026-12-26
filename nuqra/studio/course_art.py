@@ -57,6 +57,8 @@ class Hole:
         for k in range(n):
             c0, w0 = at(L[-1] * k / n + .012); c1, w1 = at(L[-1] * (k + 1) / n - .012); e = over + rnd.uniform(-.03, .03); f = lambda c, w, q: c + w * q * (.5 + e / w.length); A, B, C_, D = f(c0, w0, -1), f(c0, w0, 1), f(c1, w1, 1), f(c1, w1, -1); d = Vector((0, 0, -th))
             m.add([A + d, B + d, C_ + d, D + d, A, B, C_, D], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], mat if k % 3 else 'wood')
+        q_ = len(P[0]); F = [tuple(Vector(p) + Vector((0, 0, -th - .006))) for r in P for p in r]; f_ = [(i * q_ + j, (i + 1) * q_ + j, (i + 1) * q_ + j + 1, i * q_ + j + 1) for i in range(len(P) - 1) for j in range(q_ - 1)]; n_ = (Vector(F[f_[0][1]]) - Vector(F[f_[0][0]])).cross(Vector(F[f_[0][3]]) - Vector(F[f_[0][0]])).z
+        m.add(F, f_ if n_ > 0 else [t[::-1] for t in f_], 'wood') # فرش تحت الألواح: لا يظهر بينها فراغ
         for q in (-.3, .3) if legs else (): m.join(tube([tuple(mid[i] + wd[i] * q + Vector((0, 0, -th - .05))) for i in range(len(mid))], .05, 6, legs))
         if legs:
             for i in (len(mid) // 2, len(mid) - 1):

@@ -251,14 +251,14 @@ def wind(P, n=8): # خط ملتوٍ ناعم
     return out + [P[-1]]
 R1 = LineString(wind(STREAM)[10:]); R2 = LineString(wind(S2)); HW = lambda i, k: H[ID[i]].M @ Vector(k)
 def rect_w(i, x0, y0, x1, y1, r=.0): return Polygon([tuple(HW(i, (x, y, 0)))[:2] for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]).buffer(r)
-P1, P3, P2 = rect_w('maabar', -2.2, 3.2, 2.2, 8.2), rect_w('mizan', -2.3, 3.05, 2.3, 9.15), rect_w('sayl', -2.4, 4.1, 2.4, 9.9); GORGE = Polygon([(-5.2, -5.6), (5.4, -6.0), (6.2, -1.0), (4.6, 3.2), (-3.6, 3.2), (-4.4, -1.0)])
+P1, P3, P2 = rect_w('maabar', -2.2, 3.2, 2.2, 8.2), rect_w('mizan', -2.3, 3.05, 2.3, 9.15), rect_w('sayl', -2.2, 4.5, 2.2, 9.6); GORGE = Polygon([(-5.2, -5.6), (5.4, -6.0), (6.2, -1.0), (4.6, 3.2), (-3.6, 3.2), (-4.4, -1.0)])
 RIVER = unary_union([R1.buffer(.95, quad_segs=6), R2.buffer(.85, quad_segs=6), Point(-20.6, -4.0).buffer(2.1), GORGE.buffer(-.7).buffer(.7)])
 def natural(x, y):
     z = -.42 + .12 * noise.noise(Vector((x * .15, y * .15, 5))) + .05 * noise.noise(Vector((x * .55, y * .55, 2)))
     z = smax(z, -.46 + 3.42 * softbox(x, y, -10.5, 10.5, 11, 40, 2.4), .5); z = smax(z, -.46 + 1.5 * softbox(x, y, 16.6, -6.6, 40, 40, 2.4), .5); z = smax(z, -.46 + 1.0 * softbox(x, y, -40, 0.6, -15.2, 40, 2.6), .5); z = smax(z, -.46 + 3.0 * softbox(x, y, -40, 10.4, -10, 40, 2.4), .5)
     edge = max(abs(x) / 32.4, abs(y) / 27.4); return z + .3 * sm(.86, 1, edge)
 def dig(x, y):
-    p = Point(x, y); d = min(p.distance(RIVER), 9); q = min(p.distance(P1), p.distance(P3)); s = p.distance(P2); o = HW('infiraj', (0, 11.4, 0)); r = math.hypot(x - o.x, y - o.y); return .72 * (1 - sm(.0, .75, d)) + 1.0 * (1 - sm(-.02, .5, q)) + 1.1 * (1 - sm(.0, .4, s)) + 1.1 * (1 - sm(1.5, 1.8, r))
+    p = Point(x, y); d = min(p.distance(RIVER), 9); q = min(p.distance(P1), p.distance(P3)); s = p.distance(P2); o = HW('infiraj', (0, 11.4, 0)); r = math.hypot(x - o.x, y - o.y); return .72 * (1 - sm(.0, .75, d)) + 1.0 * (1 - sm(-.02, .5, q)) + .45 * (1 - sm(.0, .9, s)) + 1.1 * (1 - sm(1.5, 1.8, r))
 OUT = super_(32.4, 27.4, 4, .035, 4.0, 132); L = Land(H, OUT, natural, {ID['muallaq']: -3.5}, rings=54, dig=dig, blend=1.7, mat='sand'); W.put('base', L.mesh, None, 1); W.size['base'] = 1024; W.put('base', L.sides(('s1', 's2', 's3', 's2', 's4'), (.7, 1.9, 2.6, 3.9, 5.2), 5), None, .45)
 W.water(RIVER.intersection(L.poly.buffer(-.02)), -.66, .3)
 def meadow(g, w0=.2, seed=0): # عشب على الضفة: حافته متموجة ناعمة، ويتبع الأرض

@@ -18,6 +18,7 @@ def coll(name):
     if not c: c = bpy.data.collections.new(name); bpy.context.scene.collection.children.link(c)
     return c
 
+FLIPS = []
 class Mesh:
     """يجمع رؤوسًا وأوجهًا بخاماتها ثم يخرج مجسمًا واحدًا"""
     def __init__(s): s.v, s.f, s.m, s.p = [], [], [], []
@@ -34,7 +35,23 @@ class Mesh:
         if getattr(s, 'dens', None): q = me.attributes.new('dens', 'FLOAT', 'FACE'); q.data.foreach_set('value', (s.dens + [1] * len(s.f))[:len(s.f)])
         for k in names: me.materials.append((mats or MAT)(k))
         idx = {k: i for i, k in enumerate(names)}; me.polygons.foreach_set('material_index', [idx[k] for k in s.m])
-        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bad = [f for f in bm.faces if f.calc_area() < 2e-7]; bmesh.ops.delete(bm, geom=bad, context='FACES_ONLY') if bad else None; bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm = bmesh.new(); bm.from_mesh(me); ly = bm.faces.layers.float_vector.new('n0')
+        for f in bm.faces: f[ly] = f.normal
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bad = [f for f in bm.faces if f.calc_area() < 2e-7]; bmesh.ops.delete(bm, geom=bad, context='FACES_ONLY') if bad else None; bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        # الزخرفة والسطح المستوي المفتوح (ريشة مروحة، راية): بلندر يقلب وجهه كيف اتفق، فنرجعه إلى الجهة المكتوبة
+        seen = set()
+        for f0 in bm.faces:
+            if f0 in seen: continue
+            isl = [f0]; seen.add(f0); op = False; vote = 0
+            for f in isl:
+                vote += f.normal.dot(f[ly]) * f.calc_area()
+                for e in f.edges:
+                    op = op or len(e.link_faces) == 1
+                    for g in e.link_faces:
+                        if g not in seen: seen.add(g); isl.append(g)
+            if name.startswith('d_') and (n_ := sum(f.normal.z * f.calc_area() for f in isl)) and abs(n_) > .3 * sum(f.calc_area() for f in isl): vote = n_ # الزخرفة على الأرض وجهها إلى فوق دائمًا
+            if op and vote < 0 and (name.startswith('d_') or all(abs(f.normal.dot(f0.normal)) > .999 for f in isl)): [f.normal_flip() for f in isl]; FLIPS.append((name, sum(f.calc_area() for f in isl), len(isl), tuple(round(v, 2) for v in f0.calc_center_median()), names[f0.material_index]))
+        bm.faces.layers.float_vector.remove(ly)
         if bevel:
             e = [x for x in bm.edges if len(x.link_faces) == 2 and x.calc_face_angle(0) > math.radians(limit)]
             bmesh.ops.bevel(bm, geom=e, offset=bevel, segments=seg, profile=.5, affect='EDGES', clamp_overlap=True, material=-1)
