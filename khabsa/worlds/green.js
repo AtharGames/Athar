@@ -17,7 +17,7 @@ window.Green = (() => {
     ['hedge', 'sap', 'wheat'].forEach((n) => { P[n] = (l, o = {}) => lod(n, l.map((p) => ({ x: p.x, z: p.z, ry: turn(p), s: S(p), c: tint(n === 'wheat' ? .1 : .16) })), { far: 60, r: 1.2, ...o }); });
     P.tuft = (l) => one('tuft', l.map((p) => ({ x: p.x, z: p.z, ry: turn(p), s: S(p), c: tint(.14) })), { far: 36, r: .4, flat: 1 });
     P.flower = (l, k) => one('flo' + k, l.map((p) => ({ x: p.x, z: p.z, ry: turn(p), s: S(p) })), { far: 34, r: .5, flat: 1 });
-    P.bush = (l) => one('bush', l.map((p) => ({ x: p.x, y: p.y, z: p.z, ry: turn(p), s: S(p) })), { far: 48, r: .7 });
+    P.bush = (l) => one('bush', l.map((p) => ({ x: p.x, y: p.y, z: p.z, ry: turn(p), s: S(p) })), { far: 48, r: .7, flat: 1 });
     return P;
   }
 
