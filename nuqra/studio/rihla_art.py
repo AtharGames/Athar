@@ -2,7 +2,7 @@
 كل عالم يمرّر أسلوبه: Journey(W, H[i], i, look). والأبعاد كلها من التصادم نفسه، فلا يختلف الشكل عن اللعب."""
 from course_art import *
 UP = Vector((0, 0, 1))
-LOOK = dict(rim='rim', lane='lane', body='mud', under='mud2', beam='wood', beam2='wood2', iron='metal', wall='mud2', wall2='mud', trim='white', dark='dark', hot='red', cool='teal', mark='inlay', gold='gold', plinth='ped', belt='tyre', carry='arch', house='bayt', step=3.4)
+LOOK = dict(rim='rim', lane='lane', slide='slide', arrow='white', body='mud', under='mud2', beam='wood', beam2='wood2', iron='metal', wall='mud2', wall2='mud', trim='white', dark='dark', hot='red', cool='teal', mark='inlay', gold='gold', plinth='ped', belt='tyre', carry='arch', house='bayt', step=3.4)
 def dp(V, tol): # تبسيط خط (دوغلاس-بيوكر) في أي عدد من الأبعاد: أرقام النقاط الباقية
     keep = {0, len(V) - 1}; st = [(0, len(V) - 1)]
     while st:
@@ -16,35 +16,37 @@ def dp(V, tol): # تبسيط خط (دوغلاس-بيوكر) في أي عدد م�
 class Journey:
     def __init__(s, W, h, i, look=None, seed=0):
         s.W = W; s.h = h; s.i = i; s.L = {**LOOK, **(look or {})}; s.r = random.Random(seed * 31 + i); s.d = W.D['holes'][i]; s.G = h.ground - (s.d['at'][2] or 0) if False else h.ground; s.fix = Mesh(); s.dec = Mesh(); s.low = Mesh(); s.foot = []; s.roads = []; s.pads = []
-        s.my = [a for a in h.h['art'] if s.mine(a)]; s.tr = [a for a in s.my if a.get('skin') == 'track']
-    TAGS = ('qimout', 'sirat')
-    SK = ('track', 'jazira', 'rbab', 'watad', 'rotor', 'bandul', 'qimrim', 'qim', 'sirat', 'mawj', 'nafaq', 'hawd')
-    def mine(s, a): # هل القطعة من الرحلة أم من المكان الأخير؟
-        t = str(a.get('tag', '')); return a.get('skin') in s.SK or a.get('kind') in ('nafaq', 'hawd') or (len(t) > 1 and t[0] == 'r' and t[1:].isdigit()) or t in s.TAGS or bool(a.get('trip'))
-    def far(s, x, y): c = s.h.h['cup']; return math.hypot(x - c[0], y - c[1])
+        s.my = h.trip; s.tr = [a for a in s.my if a.get('skin') == 'track']
 
     # ---------- المسار ----------
     def road(s, a):
         """المسار: سطح أملس، وبطن كبطن الساقية، وأسهم تدل على الاتجاه"""
         P = a['P']; k = len(P[0]); I = dp([[*r[0], *r[-1]] for r in P], .006); R = [P[i] for i in I]; m = s.fix; L = s.L
-        V = [Vector(p) for r in R for p in (r[0], r[-1])]; m.add([tuple(v) for v in V], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(R) - 1)] if s.up(R) else [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(len(R) - 1)], L['lane'])
-        v = []; dz = .3
-        for r in R:
-            A, B = Vector(r[0]), Vector(r[-1]); u = Vector((B.x - A.x, B.y - A.y, 0)).normalized(); v += [A - u * .15 + UP * .0, A - u * .11 - UP * .2, A + u * .1 - UP * dz, B - u * .1 - UP * dz, B + u * .11 - UP * .2, B + u * .15]
-        f = [(6 * i + q, 6 * i + 6 + q, 6 * i + 7 + q, 6 * i + 1 + q) for i in range(len(R) - 1) for q in range(5)]; f = [t[::-1] for t in f] if not s.up(R) else f; mt = ([L['body']] * 2 + [L['under']] + [L['body']] * 2) * (len(R) - 1); m.add([tuple(q) for q in v], f, mt)
-        C = [(Vector(r[0]) + Vector(r[-1])) / 2 for r in P]; D = [0]
+        v = []; dz = .3; n = len(R) # مقطع مغلق: السطح، ثم الجانبان والبطن
+        for r in R: A, B = Vector(r[0]), Vector(r[-1]); u = Vector((B.x - A.x, B.y - A.y, 0)).normalized(); v += [A, B, B + u * .15, B + u * .11 - UP * .2, B - u * .1 - UP * dz, A + u * .1 - UP * dz, A - u * .11 - UP * .2, A - u * .15]
+        f = [(8 * i + q, 8 * i + 8 + q, 8 * i + 8 + (q + 1) % 8, 8 * i + (q + 1) % 8) for i in range(n - 1) for q in range(8)]; mt = ([L['slide']] * 2 + [L['body']] * 2 + [L['under']] + [L['body']] * 2 + [L['slide']]) * (n - 1); m.add([tuple(q) for q in v], f + [tuple(range(8)), tuple(range(8 * n - 8, 8 * n))[::-1]], mt + [L['body']] * 2)
+        P = R; C = [(Vector(r[0]) + Vector(r[-1])) / 2 for r in P]; D = [0] # من الصفوف المبسّطة نفسها، فلا يغوص السهم تحت السطح
         for i in range(1, len(C)): D.append(D[-1] + (C[i] - C[i - 1]).length)
         s.roads.append((P, C, D)); w = (Vector(P[0][-1]) - Vector(P[0][0])).length
         if w > 1.3: # سهم كل مترين ونصف: إلى أين يمضي الطريق
             n = max(1, int((D[-1] - 1.6) / 2.6))
             for j in range(n):
                 q = 1.2 + (D[-1] - 2.2) * (j + .5) / n; tip, sd, _ = s.at(P, D, q + .2); b, sb, _ = s.at(P, D, q); b2, sc, _ = s.at(P, D, q - .16); z = UP * .005
-                for e in (-1, 1): V = [tip + z, b + sb * e * .3 + z, b2 + sc * e * .3 + z, s.at(P, D, q + .04)[0] + z]; s.dec.add([tuple(p) for p in V], [(0, 1, 2, 3)], L['mark'])
+                for e in (-1, 1): V = [tip + z, b + sb * e * .3 + z, b2 + sc * e * .3 + z, s.at(P, D, q + .04)[0] + z]; s.dec.add([tuple(p) for p in V], [(0, 3, 2, 1) if e > 0 else (0, 1, 2, 3)], L['arrow'])
     @staticmethod
     def up(R): a, b, c = Vector(R[0][0]), Vector(R[0][-1]), Vector(R[1][0]); return (b - a).cross(c - a).z > 0
     @staticmethod
     def at(P, D, q): # نقطة الوسط، ويمين المسار، واتجاهه عند البعد q
         q = max(0, min(D[-1] - 1e-6, q)); i = max(1, next(i for i in range(len(D)) if D[i] > q)); t = (q - D[i - 1]) / max(1e-9, D[i] - D[i - 1]); A = Vector(P[i - 1][0]).lerp(Vector(P[i][0]), t); B = Vector(P[i - 1][-1]).lerp(Vector(P[i][-1]), t); u = (B - A).normalized(); return (A + B) / 2, u, Vector((-u.y, u.x, 0)).normalized() * (1 if s_dir(P, i) else -1)
+
+    def edges(s):
+        """الحواف: مقطع أخف من حواف المكان الأخير، وخط الزخرفة على المنصات وحدها"""
+        L = s.L
+        for a in s.my:
+            if a['t'] != 'wall' or a['skin'] != 'wall' or a['g'] >= 0: continue
+            pts = a['pts']; long_ = len(pts) > 14; pts = [pts[i] for i in dp(pts, .006)] if long_ else pts; t, h_ = a['th'] / 2, a['h']; pr = [(t, -.1), (t, h_ - .05), (t * .5, h_), (-t * .5, h_), (-t, h_ - .05), (-t, -.1)]; s.fix.join(sweep(pr, pts, L['rim'], closed=a['closed']))
+            if not a['closed']: [s.fix.join(lathe([(t, -.1), (t, h_ - .05), (t * .5, h_), (.004, h_ + .001)], 8, L['rim'], cap=False), T(*pts[i])) for i in (0, -1)]
+            if not long_ and a.get('inn'): e = -(t + .13) * a['inn']; s.dec.join(sweep([(e + .022, .003), (e - .022, .003)], pts, L['mark'], closed=a['closed']))
 
     # ---------- ما يحمل المسار ----------
     def carry(s, block=lambda x, y, z: False, step=None):
@@ -70,7 +72,7 @@ class Journey:
         m = s.fix; v = []; H = min(1.5, s.at(P, D, (q0 + q1) / 2)[0].z - .28 - s.G - .3)
         for j in range(n + 1):
             t = j / n; c, u, f = s.at(P, D, lerp(q0 + .3, q1 - .3, t)); dz = .1 + H * .62 * abs(2 * t - 1) ** 2.2; top = c - UP * .27; v += [top - u * w, top - u * w - UP * dz, top + u * w - UP * dz, top + u * w]
-        f = [(4 * j + q, 4 * j + 4 + q, 4 * j + 5 + q, 4 * j + 1 + q) for j in range(n) for q in range(3)]; u0 = Vector(v[3]) - Vector(v[0]); d0 = Vector(v[4]) - Vector(v[0]); m.add([tuple(p) for p in v], f if u0.cross(d0).z > 0 else [t[::-1] for t in f], [s.L['body'], s.L['under'], s.L['body']] * n)
+        m.add([tuple(p) for p in v], [(4 * j + q, 4 * j + 4 + q, 4 * j + 4 + (q + 1) % 4, 4 * j + (q + 1) % 4) for j in range(n) for q in range(4)] + [(0, 1, 2, 3), (4 * n + 3, 4 * n + 2, 4 * n + 1, 4 * n)], [s.L['body'], s.L['under'], s.L['body'], s.L['body']] * n + [s.L['body']] * 2)
     def leg_wood(s, c, u, f, k): # رِجلان من أثل ورباط مائل
         z1 = c.z - .3; H = z1 - s.G; sp = .55 + .11 * H; A = [(c + u * e * .5, c + u * e * sp) for e in (-1, 1)]; m = s.fix; L = s.L
         for t, b in A: m.join(tube([(b.x, b.y, s.G - .05), (t.x, t.y, z1)], .085, 6, L['beam'], cap=False))
@@ -118,7 +120,7 @@ class Journey:
         for a in s.my:
             if a['t'] != 'floor' or a['g'] >= 0 or a.get('skin') not in ('lane', 'qimrim'): continue
             z = plane(a['z']); pts = ccw(a['pts']); top = L.get('ring', L['lane']) if a['skin'] == 'qimrim' else L['lane']; s.fix.join(prism(pts, lambda x, y: z(x, y) - .05, z, top, top, a['holes'])); O = Polygon(pts, a['holes']).buffer(.17, join_style=2)
-            for ex, ho in rings(O): s.fix.join(prism(ex, lambda x, y: z(x, y) - .34, lambda x, y: z(x, y) - .012, L['body'], L['body'], ho))
+            for ex, ho in rings(O): s.fix.join(prism(ex, lambda x, y: z(x, y) - .34, lambda x, y: z(x, y) - .06, L['body'], L['body'], ho))
             zc = min(z(p[0], p[1]) for p in pts); s.pads.append((a, pts, zc))
     def house(s, skip=(), kinds=None):
         """تحت كل منصة شيء يحملها: بيت طين إن كانت عالية، وقاعدة إن كانت منخفضة"""
@@ -140,7 +142,7 @@ class Journey:
         """بيت طين نجدي: جدران تميل، وباب، ونوافذ، وفُرَج مثلثة، وشرفات بيضاء"""
         L = s.L; m = s.low; r = s.r; c1 = s.hull(pts, .1); cen = Vector((sum(p[0] for p in c1) / len(c1), sum(p[1] for p in c1) / len(c1), 0)); g = s.G - .02; bat = .055 * H
         top = [Vector((p[0], p[1], zt)) for p in c1]; bot = [Vector((p[0], p[1], 0)) + (Vector((p[0], p[1], 0)) - cen).normalized() * bat for p in c1]; bot = [Vector((p.x, p.y, g)) for p in bot]; k = len(c1); mt = L['wall'] if (s.i + n) % 2 else L['wall2']
-        m.add([tuple(p) for p in bot + top], [(j, (j + 1) % k, (j + 1) % k + k, j + k) for j in range(k)] + [tuple(range(k, 2 * k))], mt); s.foot.append(Polygon([(p.x, p.y) for p in bot]).buffer(.15)); E = sorted(range(k), key=lambda j: -(top[(j + 1) % k] - top[j]).length)
+        m.add([tuple(p) for p in bot + top], [(j, (j + 1) % k, (j + 1) % k + k, j + k) for j in range(k)] + [tuple(range(k, 2 * k)), tuple(range(k))[::-1]], mt); s.foot.append(Polygon([(p.x, p.y) for p in bot]).buffer(.15)); E = sorted(range(k), key=lambda j: -(top[(j + 1) % k] - top[j]).length)
         m.join(sweep([(.05, -.1), (.09, -.02), (.05, .06), (-.04, .06)], [(p.x, p.y, zt - .1) for p in top], L['wall2'] if mt == L['wall'] else L['wall'], closed=True))
         for w_, j in enumerate(E):
             A, B, C_, D_ = bot[j], bot[(j + 1) % k], top[(j + 1) % k], top[j]; ln = (B - A).length
@@ -185,19 +187,19 @@ class Journey:
                 r, z = a['r'], a['z0']; m.join(lathe([(r + .07, z), (r + .06, z + .035), (r, z + .05), (r, z + .15), (r + .035, z + .17), (r + .035, z + .27), (r, z + .29), (r, z + .4, L['gold']), (r * .7, z + .47, L['gold']), (.002, z + .5, L['gold'])], 14, L['hot'], cap=False), T(a['x'], a['y'], 0)); m.join(lathe([(r + .037, z + .185), (r + .041, z + .22), (r + .037, z + .255)], 14, L['trim'], cap=False), T(a['x'], a['y'], 0))
             elif k == 'jazira': # جزيرة تقسم الدرب
                 P_ = ccw(a['pts']); z = a['z']; m.join(prism(P_, z - .02, z + a['h'], L['rim'], L['rim'])); q = rings(Polygon(P_).buffer(-.06, join_style=2)); [m.join(prism(e, z + a['h'] - .01, z + a['h'] + .015, L['gold'], L['gold'])) for e, _ in q]
-            elif k == 'mawj': h.deck(a, L['lane'], edge=''); s.stripe(a)
+            elif k == 'mawj': h.deck(a, L['slide'], edge=''); s.stripe(a)
             elif k == 'qim': s.funnel(a)
             elif k == 'sirat' and a['t'] == 'floor':
                 P_ = a['pts']; z = plane(a['z']); q = [Vector((*p, z(*p))) for p in P_]; n = 8; h.planks(dict(P=[[tuple(q[0].lerp(q[3], t)), tuple(q[1].lerp(q[2], t))] for t in [i / n for i in range(n + 1)]], g=-1), L['beam2'], L['beam'], .24, .06, .02)
-            elif k == 'plank' and a.get('trip'): h.planks(a, L['beam2'], L['beam'])
-            elif k == 'belt' and a.get('trip'): s.conveyor(a)
+            elif k == 'plank': h.planks(a, L['beam2'], L['beam'])
+            elif k == 'belt': s.conveyor(a)
             elif k == 'hawd': s.basin(a)
             elif k == 'nafaq': s.tunnel(a)
         g = {}
         for a in s.my:
             if a['g'] >= 0: g.setdefault(a['g'], []).append(a)
         for i, A in g.items():
-            k = A[0]['skin']; q = h.mv[i]
+            k = A[0]['skin']; q = h.mt[i]
             if k == 'rbab': s.shutter(q, A[0])
             elif k == 'rotor': s.rotor(q, A)
             elif k == 'bandul': s.pendulum(q, A[0])
@@ -233,9 +235,11 @@ class Journey:
                 if e.z - s.G > .5: s.fix.join(tube([(e.x, e.y, s.G - .04), (e.x, e.y, e.z - .1)], .06, 7, L['iron'], cap=False))
         s.foot.append(Polygon([(p.x, p.y) for p in P]).buffer(.2))
     def funnel(s, a): # قمع مزجّج ولفّات تدل على الدوران
-        P = a['P']; L = s.L; n, k = len(P), len(P[0]); m = s.fix; v = [tuple(p) for r in P for p in r]; ctr = Vector((sum(r[0][0] for r in P[:-1]) / (n - 1), sum(r[0][1] for r in P[:-1]) / (n - 1), 0)); fl = [(i * k + j, (i + 1) * k + j, (i + 1) * k + j + 1, i * k + j + 1) for i in range(n - 1) for j in range(k - 1)]; t = fl[len(fl) // 2]; A, B, C_ = (Vector(v[q]) for q in t[:3]); fl = fl if (B - A).cross(C_ - A).z > 0 else [q[::-1] for q in fl]
-        m.add(v, fl, [L['cool'] if (i // 3 + (k - 2 - j)) % 4 == 0 else L.get('bowl', L['lane']) for i in range(n - 1) for j in range(k - 1)]) # حلزون ملوّن
-        R = sorted(((Vector((p[0], p[1], 0)) - ctr).length, p[2]) for p in P[0]); m.join(lathe([(r + (.1 if q else .07), z - .1) for q, (r, z) in enumerate(R)], 28, L['body'], cap=False), T(ctr.x, ctr.y, 0)); r0, z0 = R[0]; m.join(lathe([(r0 + .07, z0 - .1), (r0 + .1, z0 - .2), (r0 + .04, z0 - .24), (r0, z0 - .2), (r0, z0)], 24, L['gold'], cap=False), T(ctr.x, ctr.y, 0))
+        P = a['P']; L = s.L; n, k = len(P) - 1, len(P[0]); m = s.fix; ctr = Vector((sum(r[0][0] for r in P[:-1]) / n, sum(r[0][1] for r in P[:-1]) / n, 0)); v = [] # قشرة مغلقة: الوجه ثم الظهر
+        flip = P[0][0][2] > P[0][-1][2]; Q = [r[::-1] if flip else r for r in P[:-1]] # من الفم الأسفل إلى الحافة
+        for r in Q: v += [tuple(p) for p in r] + [tuple(Vector(p) + (Vector((p[0], p[1], 0)) - ctr).normalized() * .06 - UP * .09) for p in r[::-1]]
+        w = 2 * k; m.add(v, [(i * w + j, ((i + 1) % n) * w + j, ((i + 1) % n) * w + (j + 1) % w, i * w + (j + 1) % w) for i in range(n) for j in range(w)], [(L['cool'] if (i // 3 + j) % 4 == 0 else L.get('bowl', L['lane'])) if j < k - 1 else L['body'] for i in range(n) for j in range(w)]) # حلزون ملوّن
+        R = sorted(((Vector((p[0], p[1], 0)) - ctr).length, p[2]) for p in P[0]); r0, z0 = R[0]; m.join(lathe([(r0 + .07, z0 - .1), (r0 + .1, z0 - .2), (r0 + .04, z0 - .24), (r0, z0 - .2), (r0, z0)], 24, L['gold'], cap=False), T(ctr.x, ctr.y, 0))
     def basin(s, a): # حوض ماء بحافة، على قوائم إن كان معلقًا
         L = s.L; P = Polygon(ccw([p[:2] for p in a['pts']])); z = a['z']; O = P.buffer(.14, join_style=2); m = s.fix
         for ex, ho in rings(O.difference(P)): m.join(prism(ex, z - .3, z + .14, L['cool'], L['cool'], ho))
@@ -252,5 +256,23 @@ class Journey:
         s.fix.join(Q, M_); b = [M_ @ Vector(q) for q in ((-R, -.06, 0), (R, -.06, 0), (R, 1.1, 0), (-R, 1.1, 0))]; g = [(q.x, q.y) for q in b]
         s.fix.join(prism(ccw(g), s.G - .02, p.z + .002, L['wall'], L['wall'])); s.foot.append(Polygon(g).buffer(.15))
     def build(s, block=lambda *a: False, dens=1.7, skip=(), kinds=None):
-        [s.road(a) for a in s.tr]; s.floors(); s.house(skip, kinds); s.places(); s.carry(block); n = f'h{s.i + 1}'; s.W.put(n, s.fix, s.h.M, dens); s.W.put(n, s.low, s.h.M, dens * .55); s.W.decal(n, s.dec, s.h.M); return s
+        h = s.h; old = h.fix, h.dec, h.mv; h.fix, h.dec, h.mv = s.fix, s.dec, h.mt # أدوات الحفرة ترسم الآن في مجسم الرحلة
+        [s.road(a) for a in s.tr]; s.edges(); s.floors(); s.house(skip, kinds); s.places(); s.carry(block); h.fix, h.dec, h.mv = old; n = f'h{s.i + 1}'; s.W.put(n, s.fix, s.h.M, dens); s.W.put(n, s.low, s.h.M, dens * .55); s.W.decal(n, s.dec, s.h.M); [s.W.mover(s.i, k, m) for k, m in enumerate(s.h.mt) if m.f]; return s
 def s_dir(P, i): A, B = (Vector(P[i - 1][0]) + Vector(P[i - 1][-1])) / 2, (Vector(P[i][0]) + Vector(P[i][-1])) / 2; u = Vector(P[i][-1]) - Vector(P[i][0]); f = B - A; return (-u.y * f.x + u.x * f.y) > 0
+
+class Land:
+    """أين الحفر والمسارات في العالم: حتى لا يخترقها عمود، ولا تُزرع نخلة في طريق"""
+    def __init__(s, H):
+        s.fl, s.tk = [], []
+        for h in H:
+            g = lambda L: Polygon([tuple((h.M @ Vector((p[0], p[1], 0)))[:2]) for p in L]).buffer(0)
+            for a in h.h['art'] + h.trip:
+                if a['g'] >= 0: continue
+                if a['t'] == 'floor' and abs(a['pts'][0][0]) < 45: q = g(a['pts']); s.fl.append((q, a['z']['z'] + h.h['at'][2], bool(a.get('trip'))))
+                elif a['t'] == 'patch' and a['skin'] == 'track':
+                    P = a['P']; [s.tk.append((g([P[i][0], P[min(i + 3, len(P) - 1)][0], P[min(i + 3, len(P) - 1)][-1], P[i][-1]]), P[i][0][2] + h.h['at'][2])) for i in range(0, len(P) - 1, 3)]
+                elif a['t'] == 'patch' and abs(a['P'][0][0][0]) < 45: q = g([r[0] for r in a['P']] + [r[-1] for r in a['P']][::-1]); s.fl.append((q, 0, False)) if not q.is_empty else None
+        s.low = unary_union([q for q, z, t in s.fl] + [q for q, z in s.tk if z < .9]); s.high = unary_union([q for q, z in s.tk] + [q.buffer(1) for q, z, t in s.fl if t])
+    def block(s, x, y, z): p = Point(x, y); return any(q.distance(p) < .5 for q, zz, t in s.fl if t or zz < z) or any(q.distance(p) < .45 for q, zz in s.tk if zz < z - .1)
+    def free(s, x, y, r=.4, tall=0): p = Point(x, y); return s.low.distance(p) > r and (not tall or s.high.distance(p) > tall)
+    def cut(s, poly, r=.35): return poly.difference(s.low.buffer(r))

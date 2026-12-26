@@ -15,7 +15,7 @@ def cap_end(m, x, y, z, h, r, mat, d=.1): m.join(lathe([(r, -d), (r, h - .07), (
 
 class Hole:
     """h: وصف الحفرة من export.js. يخرج s.fix (ثابت، بإحداثيات الحفرة) و s.mv[i] (متحرك)"""
-    def __init__(s, h, ground=-.46): s.h = h; s.fix = Mesh(); s.dec = Mesh(); s.mv = [Mesh() for _ in h['movers']]; s.ground = ground; s.done = set(); s.M = T(*h['at'], rz=math.radians(h['rot']))
+    def __init__(s, h, ground=-.46): s.trip = [a for a in h['art'] if a.get('trip')]; s.k0 = max([a['g'] for a in s.trip] + [-1]) + 1; s.h = {**h, 'art': [{**a, 'g': a['g'] - s.k0 if a['g'] >= 0 else -1} for a in h['art'] if not a.get('trip')], 'movers': h['movers'][s.k0:]}; s.mt = [Mesh() for _ in range(s.k0)]; s.fix = Mesh(); s.dec = Mesh(); s.mv = [Mesh() for _ in s.h['movers']]; s.ground = ground; s.done = set(); s.M = T(*h['at'], rz=math.radians(h['rot']))
     def arts(s, **k): return [a for a in s.h['art'] if all(a.get(q) == v for q, v in k.items())]
     def lanes(s, skins=('lane',), top='lane', ped='ped', tags=None, base=None):
         """أرضيات مستوية: سطح أملس، وتحتها قاعدة طين واحدة متصلة"""

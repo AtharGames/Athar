@@ -11,7 +11,7 @@ class Land:
     def __init__(s, holes, outline, natural, pads=None, gz=-.46, margin=.75, blend=2.2, rings=46, dig=None, mat='sand', center=(0, 0)):
         s.H = holes; s.out = outline; s.nat = natural; s.foot = []; pads = pads or {}
         for i, h in enumerate(holes):
-            L = [Polygon(ccw([p[:2] for p in a['pts']])) for a in h.h['art'] if a['t'] == 'floor' and a['g'] == -1 and abs(a['pts'][0][0]) < 30] + [Polygon([r[0][:2] for r in a['P']] + [r[-1][:2] for r in a['P']][::-1]).buffer(0) for a in h.h['art'] if a['t'] == 'patch' and a['g'] == -1 and abs(a['P'][0][0][0]) < 30]
+            L = [Polygon(ccw([p[:2] for p in a['pts']])) for a in h.h['art'] if a['t'] == 'floor' and a['g'] == -1 and abs(a['pts'][0][0]) < 45] + [Polygon([r[0][:2] for r in a['P']] + [r[-1][:2] for r in a['P']][::-1]).buffer(0) for a in h.h['art'] if a['t'] == 'patch' and a['g'] == -1 and abs(a['P'][0][0][0]) < 45]
             U = unary_union([q.buffer(.01) for q in L]).buffer(.25); W_ = lambda g: Polygon([tuple((h.M @ Vector((x, y, 0)))[:2]) for x, y in g.exterior.coords]); U = unary_union([W_(g) for g in (U.geoms if hasattr(U, 'geoms') else [U])]); s.foot.append((U, h.h['at'][2] + pads.get(i, gz)))
         k = len(outline); cx, cy = center; v = [(cx, cy)]; 
         for r in range(1, rings + 1): t = r / rings; v += [(cx + (x - cx) * t, cy + (y - cy) * t) for x, y in outline]

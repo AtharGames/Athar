@@ -86,7 +86,7 @@
     fresh() { return { t: [], posts: [] }; }
     tri(a, b, c, mat, belt = 0) { const q = [a, b, c].map((p) => [Q(p[0]), Q(p[1]), Q(p[2])]), u = [q[1][0] - q[0][0], q[1][1] - q[0][1], q[1][2] - q[0][2]], v = [q[2][0] - q[0][0], q[2][1] - q[0][1], q[2][2] - q[0][2]]; const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]); if (l < 1e-8) return; this.g.t.push([q[0], q[1], q[2], [n[0] / l, n[1] / l, n[2] / l], MID[mat], belt]); }
     quad(a, b, c, d, mat, belt) { this.tri(a, b, c, mat, belt); this.tri(a, c, d, mat, belt); }
-    note(o) { o.g = this.gi; this.art.push(o); return o; }
+    note(o) { o.g = this.gi; if (this.trip) o.trip = 1; this.art.push(o); return o; } // trip: القطعة من الرحلة لا من المكان الأخير
 
     /* أرضية مضلعة. النقطة [x, y, حافة]: 'o' بلا حافة، أو رقم لارتفاعها. z رقم أو { z, gx, gy, x, y } لسطح مائل */
     floor(pts, o = {}) {
@@ -175,7 +175,7 @@
 
   /* وصف الحفرة → ما تحتاجه المحاكاة */
   function compile(def) {
-    const b = new Build(def); let trip = null; if (def.pre) { trip = new (Rihla().Trip)(b, def); def.pre(trip); } def.build(b); if (trip) { trip.finish(); b.teeAt = trip.tee; for (const d of b.doors) if (!d.done) throw new Error(def.id + ': باب الرحلة لم يقع على حافة'); } const T = pack(b.groups[0]), posts = b.groups[0].posts, A = bounds(T, posts);
+    const b = new Build(def); let trip = null; if (def.pre) { trip = new (Rihla().Trip)(b, def); b.trip = true; def.pre(trip); b.trip = false; } def.build(b); if (trip) { trip.finish(); b.teeAt = trip.tee; for (const d of b.doors) if (!d.done) throw new Error(def.id + ': باب الرحلة لم يقع على حافة'); } const T = pack(b.groups[0]), posts = b.groups[0].posts, A = bounds(T, posts);
     const g = gridOf(T, A);
     const K = def.K || 1, movers = b.movers.map((d) => { const t = pack(d.g), bb = bounds(t, d.g.posts), o = Object.assign({}, d, { T: t, grid: t.n > 24 ? gridOf(t, bb) : null, posts: d.g.posts, box: [bb[0] - R, bb[1] - R, bb[2] - R, bb[3] + R, bb[4] + R, bb[5] + R] }); delete o.g;
       // المساحة التي تمر بها القطعة في كل حالاتها

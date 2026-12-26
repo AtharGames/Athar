@@ -199,7 +199,7 @@ class Terr:
     def __init__(s, holes, extra, step=.86, run=.9, margin=.9, low=-2.9):
         s.foot = []; s.tops = []
         for h in holes:
-            L_ = [Polygon(ccw([p[:2] for p in a['pts']])) for a in h.h['art'] if a['t'] == 'floor' and a['g'] == -1 and abs(a['pts'][0][0]) < 30] + [Polygon([r[0][:2] for r in a['P']] + [r[-1][:2] for r in a['P']][::-1]).buffer(0) for a in h.h['art'] if a['t'] == 'patch' and a['g'] == -1 and abs(a['P'][0][0][0]) < 30]
+            L_ = [Polygon(ccw([p[:2] for p in a['pts']])) for a in h.h['art'] if a['t'] == 'floor' and a['g'] == -1 and abs(a['pts'][0][0]) < 45] + [Polygon([r[0][:2] for r in a['P']] + [r[-1][:2] for r in a['P']][::-1]).buffer(0) for a in h.h['art'] if a['t'] == 'patch' and a['g'] == -1 and abs(a['P'][0][0][0]) < 45]
             U = unary_union([q.buffer(.01) for q in L_]).buffer(.25); U = unary_union([Polygon([tuple((h.M @ Vector((x, y, 0)))[:2]) for x, y in g.exterior.coords]) for g in (U.geoms if hasattr(U, 'geoms') else [U])]); s.foot.append((U, h.h['at'][2] + GZ))
         s.src = [(U.buffer(margin, join_style=1), z, U) for U, z in s.foot] + [(Point(x, y).buffer(r, quad_segs=10), z, None) for x, y, r, z in extra]; top = max(z for _, z, _ in s.src); s.lv = []; z = GZ
         while z > low: z -= step

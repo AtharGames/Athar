@@ -75,7 +75,7 @@ for a in J.arts(t='block', skin='drawer'):
 nm = f"h{ID['mubayyat'] + 1}in"; W.put(nm, I, h.M, .9); W.put(nm, J.fix, h.M, 2); W.decal(nm, J.dec, h.M); q_ = area(tuple(h.M @ Vector((X, 2.6, 9))), tuple(h.M @ Vector((X, 4.4, 0))), 6, '#FFDDB0', 2300); W.lamps.append(q_)
 h.fix.v, h.fix.f, h.fix.m, h.fix.p = (lambda F: (F.v, F.f, F.m, F.p))(h.fix); 
 def cut_far(m): # ما بداخل الصندوق له ملفه، فلا يتكرر مع الخارج
-    k = [i for i, f in enumerate(m.f) if m.v[f[0]][0] < 30]; n = Mesh(); mp = {}
+    k = [i for i, f in enumerate(m.f) if m.v[f[0]][0] < 45]; n = Mesh(); mp = {}
     for i in k:
         t = []
         for v in m.f[i]:
