@@ -180,7 +180,9 @@
   // =========================================================
   // النافذة الموحّدة
   // =========================================================
+  let modalN = 0; // نافذة جديدة فُتحت أثناء خروج السابقة: لا يمسحها مؤقّت السابقة
   function openModal(html, cls = '') {
+    modalN++;
     el.card.className = 'modal-card ' + cls;
     el.card.innerHTML = html;
     el.modal.classList.remove('leaving');
@@ -193,7 +195,8 @@
     return new Promise((r) => {
       if (el.modal.hidden) { r(); return; }
       el.modal.classList.add('leaving');     // خروج قصير ومتسارع
-      setTimeout(() => { el.modal.hidden = true; el.modal.classList.remove('leaving'); el.card.innerHTML = ''; r(); }, reduced() ? 0 : 170);
+      const n = modalN;
+      setTimeout(() => { if (n === modalN) { el.modal.hidden = true; el.modal.classList.remove('leaving'); el.card.innerHTML = ''; } r(); }, reduced() ? 0 : 170);
     });
   }
   // نافذة تُغلق بأي زر فيه data-act وتعيد قيمته
@@ -808,7 +811,7 @@
   }
   async function enterGame(fresh) {
     cancelAnimationFrame(confettiRaf);
-    phase = 'spin'; clearOpts();
+    phase = fresh ? 'busy' : 'spin'; clearOpts(); // الأزرار تنتظر نافذة القصة
     buildBoard(); buildPawns(); showReel(reelNow);
     el.reelResult.textContent = '';
     show('screen-game'); enterBoard(); render(); save();
@@ -818,6 +821,7 @@
       await dialog(`<span class="kicker">${st.kase.n ? `القضية ${ar(st.kase.n)} · ` : ''}${esc(st.kase.title)}</span><h3 class="story">${words}</h3>
         <p>مين سوّاها؟ ووين متخبّي؟</p><button class="btn btn-primary late" data-act="ok" data-focus>يلا نحقق!</button>`, 'story-card');
     }
+    if (st && phase === 'busy') { phase = 'spin'; render(); }
     if (st) announce();
   }
   function toSetup() {
