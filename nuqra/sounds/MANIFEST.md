@@ -4,13 +4,13 @@
 
 | الملف | متى يُسمع | المصدر |
 |---|---|---|
-| `hita` و`hitb` و`hitc` | ضربة خفيفة ومتوسطة وقوية (نسختان لكل واحدة) | يبنيها `make.py` من [putt.wav](https://freesound.org/people/170129/sounds/408260/) (170129) و[Golf 1.wav](https://freesound.org/people/zolopher/sounds/75203/) (zolopher)، ومعها خشب وخزف من Kenney |
+| `shot` | إطلاق الكرة: نبيطة قوية | يبنيها `make.py` من تسجيلات [Kenney](https://kenney.nl/assets) (Casino وImpact وRPG Audio) و[OpenGameArt](https://opengameart.org) (قوس وسوط)، كلها CC0 عبر الحزمة game-sound-effects 0.2.6. وفي `studio/sound/launch/` ستة اختيارات |
+| `cord` و`skin` | اختياران لصوت السحب، موقوفان الآن (`PULL` بأول `js/snd.js`) | [Cord String Pull 1.wav](https://freesound.org/people/killianm97/sounds/554234) (killianm97)، وجلد من Kenney |
+| `hita` و`hitb` و`hitc` | احتياط: مضرب يضرب الكرة، بثلاث قوى (`LAUNCH` بأول `js/snd.js`) | يبنيها `make.py` من [putt.wav](https://freesound.org/people/170129/sounds/408260/) (170129) و[Golf 1.wav](https://freesound.org/people/zolopher/sounds/75203/) (zolopher)، ومعها خشب وخزف من Kenney |
 | `hole` | دخول الحفرة | [Minigolf putt, right into the hole!](https://freesound.org/s/512505/) (pfranzen)، ومعه صفيح وخشب من Kenney |
 | `wall` و`clack` | الحافة المزجّجة، وكرة بكرة | خزف [FSD50K](https://zenodo.org/records/4060432) (القسم CC0، عبر الحزمة game-sound-effects 0.2.6) وزجاج ثقيل من Kenney |
 | `wood` و`stone` و`bump` و`land` | الخشب، والصخر، والمطاط، والهبوط على الأرض | [Kenney Impact Sounds](https://kenney.nl/assets/impact-sounds) |
-| `rolla` و`rollw` | تدحرج الكرة على المزجّج وعلى الخشب | همس ناعم متصل يصنعه `make.py`، بلا طقّات ولا نبض (طلب صاحب المشروع) |
 | `claps` و`cheer` | تصفيق هادئ لكل حفرة، وأعلى لمن نقص عن المقرر | تصفيق OpenGameArt (CC0، عبر الحزمة نفسها)، و[SFX Kit](https://github.com/wyzowl/sfx-kit) (CC0) |
-| `tick` | تدرّج القوة عند السحب | [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) |
 | `putt.mp3` | احتياط | [cup on table.wav](https://freesound.org/people/atlaslives/sounds/96185) by atlaslives |
 | `cup.mp3` | الواجهة | [Cup set Down](https://freesound.org/people/aldenroth2/sounds/272022) by aldenroth2 |
 | `wood1.mp3`، `wood2.mp3` | الخشب، والعد | [hit-tap-strike-cardboard-box-13-times.wav](https://freesound.org/people/newagesoup/sounds/364932) by newagesoup |

@@ -3,17 +3,19 @@
 window.Snd = (() => {
   'use strict';
   const KEY = 'athar-sound', TAU = 6.2831853;
+  // الإطلاق: 'shot' نبيطة، أو 'hit' مضرب يضرب الكرة. والسحب: '' صامت، أو 'cord' شدّ وتر، أو 'skin' شدّ جلدة النبيطة. وتدحرج الكرة صامت (طلب صاحب المشروع)
+  const LAUNCH = 'shot', PULL = '';
   // أصوات اللعب: [عدد النسخ، أهدأ ضربة، أقوى ضربة] بالديسيبل. ارفع الرقمين أو اخفضهما لتغيير صوت بعينه
-  const SET = { hita: [2, -7, 0], hitb: [2, -2, 2], hitc: [2, 1, 4], wall: [4, -9, 3], wood: [4, -8, 3], bump: [2, -6, 3], stone: [2, -8, 2], clack: [3, -5, 4], land: [2, -12, -2], hole: [1, 4, 4], claps: [1, -13, -13], cheer: [1, -7, -7], tick: [1, -16, -10], rolla: [1, 0, 0], rollw: [1, 0, 0] };
+  const SET = { hita: [2, -7, 0], hitb: [2, -2, 2], hitc: [2, 1, 4], wall: [4, -9, 3], wood: [4, -8, 3], bump: [2, -6, 3], stone: [2, -8, 2], clack: [3, -5, 4], land: [2, -12, -2], hole: [1, 4, 4], claps: [1, -13, -13], cheer: [1, -7, -7], shot: [1, -7, 4], cord: [2, -9, -6], skin: [2, -9, -6] };
   const ONE = 'splash wings creak pour tin sand press flip cloth birds crickets'.split(' '), AMB = -39; // مستوى أصوات المكان
-  let ctx = null, bus, dry, wet, amb = null, buf = {}, on = true, last = {}, R = null, bed = null, bedName = '', room = '', root = 'sounds/', q = 0; try { on = localStorage.getItem(KEY) !== '0'; } catch { /* بلا تخزين */ }
+  let ctx = null, bus, dry, wet, amb = null, buf = {}, on = true, last = {}, bed = null, bedName = '', room = '', root = 'sounds/', q = 0; try { on = localStorage.getItem(KEY) !== '0'; } catch { /* بلا تخزين */ }
   const db = (v) => 10 ** (v / 20), gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
   function unlock() {
     if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; try { ctx = new C({ latencyHint: 'interactive' }); } catch { return; }
       const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 3; lim.ratio.value = 14; lim.attack.value = 0.002; lim.release.value = 0.12; lim.connect(ctx.destination);
       bus = gain(on ? 1 : 0, lim); dry = gain(1, bus); wet = ctx.createConvolver(); const wg = gain(0.5, bus); wet.connect(wg); amb = gain(on ? 1 : 0, ctx.destination); space(room);
       const get = (n) => fetch(root + n + '.mp3').then((r) => r.arrayBuffer()).then((a) => ctx.decodeAudioData(a)).then((b) => { buf[n] = b; }).catch(() => {});
-      Promise.all(Object.keys(SET).flatMap((k) => (SET[k][0] === 1 ? [get(k)] : Array.from({ length: SET[k][0] }, (_, i) => get(k + i))))).then(() => { rollOn(); return Promise.all(ONE.map(get)); }).then(() => { if (bedName) ambient(bedName); }); }
+      Promise.all(Object.keys(SET).filter((k) => (/^hit/.test(k) ? LAUNCH === 'hit' : k === 'shot' ? LAUNCH === k : !/^(cord|skin)$/.test(k) || PULL === k)).flatMap((k) => (SET[k][0] === 1 ? [get(k)] : Array.from({ length: SET[k][0] }, (_, i) => get(k + i))))).then(() => Promise.all(ONE.map(get))).then(() => { if (bedName) ambient(bedName); }); }
     if (ctx.state === 'suspended') ctx.resume().catch(() => {});
   }
   // صدى المكان: غرفة داخل برج أو صندوق، أو وادٍ يردّ الصوت
@@ -21,11 +23,10 @@ window.Snd = (() => {
   function out(s, vol, pan, rev) { const g = gain(vol); s.connect(g); let e = g; if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-0.8, Math.min(0.8, pan)); g.connect(p); e = p; } e.connect(dry); if (rev && wet.buffer) e.connect(wet); }
   function play(n, vol = 1, rate = 1, pan = 0, at = 0) { if (!on || !ctx || !buf[n] || vol < 0.01) return; const s = ctx.createBufferSource(); s.buffer = buf[n]; s.playbackRate.value = rate; out(s, Math.min(1.8, vol), pan, true); s.start(at ? ctx.currentTime + at : 0); return s; }
   /* صوت لعب: k من 0 إلى 1 قوة الضربة، وnear قربه من اللاعب، وpan يمين الشاشة أو يسارها */
-  function strike(n, k = 1, near = 1, pan = 0, at = 0) { k = Math.max(0, Math.min(1, k)); if (n === 'hit') n = k < 0.34 ? 'hita' : k < 0.7 ? 'hitb' : 'hitc'; const c = SET[n]; let i = 0; if (c[0] > 1) { do i = Math.floor(Math.random() * c[0]); while (i === last[n] && c[0] > 1); last[n] = i; } if (n !== 'tick') duck(n === 'hole' || n === 'cheer' ? 2.2 : 0.9); return play(c[0] > 1 ? n + i : n, db(c[1] + (c[2] - c[1]) * Math.sqrt(k)) * near, 1 + (Math.random() - 0.5) * 0.07, pan, at); }
+  function strike(n, k = 1, near = 1, pan = 0, at = 0) { k = Math.max(0, Math.min(1, k)); if (n === 'hit') n = LAUNCH === 'shot' ? 'shot' : k < 0.34 ? 'hita' : k < 0.7 ? 'hitb' : 'hitc'; const c = SET[n], top = n === 'shot' ? 0.92 + 0.13 * k : 1; let i = 0; if (c[0] > 1) { do i = Math.floor(Math.random() * c[0]); while (i === last[n] && c[0] > 1); last[n] = i; } duck(n === 'hole' || n === 'cheer' ? 2.2 : 0.9); return play(c[0] > 1 ? n + i : n, db(c[1] + (c[2] - c[1]) * Math.sqrt(k)) * near, top * (1 + (Math.random() - 0.5) * 0.07), pan, at); }
   function duck(s) { if (!amb || !on) return; const t = ctx.currentTime; amb.gain.cancelScheduledValues(t); amb.gain.setTargetAtTime(0.2, t, 0.02); amb.gain.setTargetAtTime(1, t + s, 0.6); }
-  // تدحرج: همس ناعم متصل (مزجّج، وخشب) يعلو مع سرعة الكرة، بلا طقّات. m رقم الخامة في js/sim.js
-  function rollOn() { if (R || !buf.rolla || !buf.rollw) return; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 9000; f.connect(dry); R = { f, a: null, w: null }; for (const [k, n] of [['a', 'rolla'], ['w', 'rollw']]) { const s = ctx.createBufferSource(), g = gain(0, f); s.buffer = buf[n]; s.loop = true; s.loopStart = 0.15; s.loopEnd = 3.35; s.connect(g); s.start(0, 0.15); R[k] = { s, g }; } }
-  function roll(v, m = 0) { if (!R) return; const t = ctx.currentTime, k = Math.min(1, v / 7), g = v < 0.12 ? 0 : (0.06 + 0.62 * k), wood = m === 4 ? 1 : 0, soft = m === 2 || m === 3; R.a.g.gain.setTargetAtTime(g * (1 - wood) * (soft ? 0.7 : 1), t, 0.045); R.w.g.gain.setTargetAtTime(g * wood * 1.15, t, 0.045); const r = 0.62 + k * 1.05; R.a.s.playbackRate.setTargetAtTime(r, t, 0.05); R.w.s.playbackRate.setTargetAtTime(r, t, 0.05); R.f.frequency.setTargetAtTime(soft ? 900 : 2600 + k * 7000, t, 0.06); }
+  // السحب: همسة شدّ في أوله، وثانية عند آخره. p من 0 إلى 1، و null عند الترك
+  let pl = 0; function pull(p) { if (!PULL) return; if (p === null) { pl = 0; return; } if (pl < 1 && p > 0.12) { pl = 1; play(PULL + 0, db(SET[PULL][1])); } if (pl < 2 && p > 0.82) { pl = 2; play(PULL + 1, db(SET[PULL][2]), 1.08); } }
   /* المكان: نسيم خافت متغيّر، ونداء طائر بعيد كل حين من موضع مختلف. لا حلقة تتكرر */
   function noise() { const l = ctx.sampleRate * 5, b = ctx.createBuffer(1, l, ctx.sampleRate), d = b.getChannelData(0); let y = 0, z = 0; for (let i = 0; i < l; i++) { y = y * 0.985 + (Math.random() * 2 - 1) * 0.12; z += (y - z) * 0.2; d[i] = z; } for (let i = 0; i < 4000; i++) { const u = i / 4000; d[i] = d[i] * u + d[l - 4000 + i] * (1 - u); } return b; }
   function ambient(n) {
@@ -36,5 +37,5 @@ window.Snd = (() => {
   function set(v) { on = v; try { localStorage.setItem(KEY, v ? '1' : '0'); } catch { /* تجاهل */ } if (bus) { const t = ctx.currentTime; bus.gain.setTargetAtTime(v ? 1 : 0, t, 0.05); amb.gain.cancelScheduledValues(t); amb.gain.setTargetAtTime(v ? 1 : 0, t, 0.05); } }
   const buzz = (p) => { if (on && navigator.vibrate) try { navigator.vibrate(p); } catch { /* غير مدعوم */ } }; // هزّة خفيفة في الأندرويد
   document.addEventListener('visibilitychange', () => { if (ctx) { if (document.hidden) ctx.suspend().catch(() => {}); else ctx.resume().catch(() => {}); } });
-  return { unlock, play, strike, roll, ambient, space, buzz, toggle: () => { set(!on); return on; }, set, get on() { return on; }, root(r) { root = r; } };
+  return { unlock, play, strike, pull, ambient, space, buzz, toggle: () => { set(!on); return on; }, set, get on() { return on; }, root(r) { root = r; } };
 })();

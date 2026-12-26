@@ -17,7 +17,7 @@ window.Play = (() => {
     function hole(C, i, H, ses, back) {
       Object.assign(st, { C, i, H, ses, prev: [], cur: [], rot: H.order.map(I3), off: H.order.map(() => [0, 0, 0]), hid: H.order.map(() => ({ m: 0, t: 0 })), evT: H.sim.tick, parts: [], aim: null, sel: -1, inside: false, on: true, title: false, birds: st.birds, remote: {}, ended: false, seen: -1, watch: -1, dirty: true });
       st.ghost = new S.Sim(C, { clock: H.all && C.K > 1 ? H.o.clock || 480 : 0, sab: H.sim.sab, log: false }); snap(); st.prev = st.cur.map((p) => p.slice()); const tee = [C.tee[0], C.tee[1], C.tee[2] + R]; cam.f = worldOf(tee); cam.df = cam.f.slice(); aimYaw(tee, true); cam.pitch = cam.dp; cam.dist = cam.dd;
-      st.flag = { l: 0 }; st.inAt = undefined; st.road = roadOf(C); st.intro = calm() || back ? null : { t: 0, d: C.len > 10 ? 4.8 : 2.7 }; if (!st.intro) ui.ready(); st.wide = st.wideTo = 0; window.Snd.roll(0);
+      st.flag = { l: 0 }; st.inAt = undefined; st.road = roadOf(C); st.intro = calm() || back ? null : { t: 0, d: C.len > 10 ? 4.8 : 2.7 }; if (!st.intro) ui.ready(); st.wide = st.wideTo = 0;
     }
     const snap = () => { st.cur = st.H.sim.balls.map((b) => [b.x, b.y, b.z]); };
     /* طريق الرحلة: نقاطه وأطواله، للتحليق في البداية ولشريط التقدّم */
@@ -122,7 +122,7 @@ window.Play = (() => {
       else if (q.k === 'orb' && q.m < 8 && performance.now() - q.t < 350) tapAt(e);
     }
     function tapAt(e) { if (st.wideTo > 0.5) { const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = 60, w = -1; st.H.order.forEach((_, i) => { if (st.H.G.fin[i]) return; const s = view.project(worldOf(ballAt(i))); if (s) { const d = Math.hypot(s[0] - x, s[1] - y); if (d < best) { best = d; w = i; } } }); if (w >= 0) watch(w); } }
-    function setAim(i, ang, p) { const a = ((Math.round(ang / TAU * 16384) % 16384) + 16384) % 16384, w = Math.round(60 + p * 940); if (st.aim && st.aim.a === a && st.aim.w === w) return; st.aim = { i, a, w }; ui.power(w / 1000); st.ses.aim(a, w); }
+    function setAim(i, ang, p) { const a = ((Math.round(ang / TAU * 16384) % 16384) + 16384) % 16384, w = Math.round(60 + p * 940); if (st.aim && st.aim.a === a && st.aim.w === w) return; if (!st.aim) window.Snd.pull(null); st.aim = { i, a, w }; window.Snd.pull(p); ui.power(w / 1000); st.ses.aim(a, w); }
     function shoot(a) { const H = st.H; if (!H.can(a.i)) return; const p = H.order[a.i], n = st.ses.next(p), e = { p, n, t: H.sim.tick, a: a.a, w: a.w }; H.add(e); st.ses.send(e); st.ses.aim(null); if (navigator.vibrate) navigator.vibrate(12); }
     // لوحة المفاتيح: الأسهم للتوجيه والقوة، والمسافة للضرب
     function key(e) { if (!st.on || /input|textarea|select/i.test(e.target.tagName)) return; const i = canHit(); if (i < 0) return; const K = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (K) { const a = st.aim || { a: ((Math.round(((st.vyaw === undefined ? cam.yaw : st.vyaw) - rotW()) / TAU * 16384) % 16384) + 16384) % 16384, w: 400 }; setAim(i, (a.a + K[0] * (e.shiftKey ? 180 : 45)) / 16384 * TAU, clamp((a.w - 60) / 940 + K[1] * 0.03)); e.preventDefault(); } else if ((e.key === ' ' || e.key === 'Enter') && st.aim) { const a = st.aim; st.aim = null; ui.power(null); shoot(a); e.preventDefault(); } else if (e.key === 'Escape' && st.aim) { st.aim = null; ui.power(null); } }
@@ -161,7 +161,7 @@ window.Play = (() => {
       const props = [];
       if (st.kick > 0.02) { eye[2] += Math.sin(st.t * 60) * 0.012 * st.kick; }
       const f = { t: st.t, hole: st.i, inside: st.inside && st.wide < 0.5, eye, at: c.f, fov: c.fov, up, poses: seen, others: othersOf, pools: poolsOf, balls, ghosts, fx, focus: balls.length ? (balls.find((b) => b.i === sj) || balls[0]).p : c.f, wide: st.wide > 0.25, props, flags: flagsOf(c.yaw), cut: st.wide < 0.2 && !st.intro && s.balls[sj].m !== 3 ? [cam.f[0], cam.f[1], cam.f[2] - 0.18, 1] : null, cup: st.wide < 0.2 && !st.intro && !st.inside && C.cup[0] < 30 ? [cupW[0], cupW[1], cupW[2] + 0.35, 1] : null, lid: C.def.lid && st.wide < 0.3 }; view.draw(f); st.frame = f; ui.labels(balls, view, st);
-      const b = s.balls[sj]; window.Snd.roll(b.m === 1 && b.g ? Math.hypot(b.vx, b.vy) : 0, b.fm || 0); if (st.sp !== st.inside) { st.sp = st.inside; window.Snd.space(st.inside ? 'chamber' : (view.S.D && view.S.D.space) || ''); }
+      const b = s.balls[sj]; if (st.sp !== st.inside) { st.sp = st.inside; window.Snd.space(st.inside ? 'chamber' : (view.S.D && view.S.D.space) || ''); }
     }
     /* العلم: على الحفرة دائمًا وعليه رقمها، يرتفع حين تقترب كرة، ويخفق إذا دخلت. وفي المشهد البعيد تظهر أعلام الحفر كلها أكبر */
     const FY = (yaw) => yaw - Math.PI / 2 + 0.3 * Math.sin(st.t * 0.45) + 0.12 * Math.sin(st.t * 1.3);
@@ -215,7 +215,7 @@ window.Play = (() => {
     function remote(p, a, w) { st.remote = a === null || a === undefined ? {} : { p, a, w }; }
     // ضربة وصلت من الشبكة: إن سبقت ما عرضناه نعيد الحساب، وتنزلق الكرة إلى مكانها بنعومة
     function incoming(e) { const H = st.H; if (!H) return; const was = H.order.map((_, i) => ballAt(i)), r = H.add(e); if (r === 'late') { snap(); st.prev = st.cur.map((p) => p.slice()); events(); H.order.forEach((_, i) => { const n = ballAt(i), d = V.sub(was[i], n); st.off[i] = V.len(d) < 3.5 ? V.add(st.off[i], d) : [0, 0, 0]; }); } }
-    function stop() { st.on = false; window.Snd.roll(0); }
+    function stop() { st.on = false; }
     requestAnimationFrame(frame);
     return { st, cam, hole, wide, watch, title, remote, incoming, stop, canHit, subject, flock, mineNow, shoot, setAim, worldOf, ballAt, aimYaw, progress };
   }
