@@ -2,7 +2,7 @@
    python3 khabsa/tests/teams.py [lobby] [لعبة …]   (بلا أسماء: الكل)"""
 import sys
 from lib import *
-ALL='lobby golf salt duo tile pass climb carve trap sneak sort train race bounce lift slide tidy build wagha habsha thalj'.split()
+ALL='lobby golf salt duo tile pass climb carve trap sneak sort train race bounce lift slide pin half stack tidy build wagha habsha thalj'.split()
 def team(s): T=s['act'].split('|'); return [x.split(',') for x in T],{i:t for t,l in enumerate(T) for i in l.split(',')}
 def rows(v): return [x for x in (v if isinstance(v,list) else (v or {}).values()) if x] # القاعدة ترجع المفاتيح المتتابعة قائمة
 def check(g,k,s):
@@ -17,6 +17,7 @@ def check(g,k,s):
             if not isinstance(e,dict): continue
             if x>=750 and 'j' in e and g!='wagha': ev(act[int(e['j'])],i,'رمية شاغب')
             elif g=='tidy' and 'to' in e and isinstance(e['to'],(int,float)) and 0<=e['to']<len(act): ev(i,act[int(e['to'])],'رمى عليه')
+            elif g=='pin' and x<500 and 'j' in e: ev(i,act[int(e['j'])],'طق بالونته')
             elif g=='wagha' and e.get('k')==1: ev(i,act[int(e['j'])],'ضربه')
     for e in w:
         if g=='pass' and e.get('q')==0: ev(e['id'],e['to'],'مرّر له')

@@ -1,6 +1,8 @@
 /* =========================================================
    خبصة | الشخصيات: 8 شخصيات من عالم الجزيرة القديم × 8 ألوان × 8 علامات وجه × 5 أغطية رأس × تعابير. رسوم أصلية.
    Cast.svg('3140', 'sly')  ← الشكل، اللون، علامة الوجه، غطاء الرأس (الرقمان الأخيران اختياريان)
+   الشكل 8 «العباءة»: '8' ثم اللون ثم الغطاء من VEILS ثم الرأس من WRAPS. بلا ملامح.
+   القاعدة لا تقبل الرقم 8، فتُحفظ برمز من خانتين: Cast.pack قبل الكتابة، وCast.open بعد القراءة.
    ========================================================= */
 window.Cast = (() => {
   'use strict';
@@ -8,12 +10,18 @@ window.Cast = (() => {
   const COL = ['#D9A566', '#E8593F', '#FFF6E3', '#4FB39A', '#6FB1E0', '#F49AB1', '#B497E0', '#F7C94B'];
   const MARKS = ['بدون', 'شامة', 'نمش', 'لصقة', 'نظارة', 'شمسية', 'شنب', 'لحية'];
   const HATS = ['بدون', 'قبعة', 'طاقية', 'شماغ ومرزام', 'شماغ وعقال'];
+  // العباءة: الغطاء والرأس بدل العلامة والقبعة
+  const VEILS = ['نقاب', 'غطوة', 'نقاب ونظارة', 'برقع'], WRAPS = ['طرحة', 'عباءة رأس'], ABA = '#2D2936', ABA2 = '#443E52';
+  const isAba = (av) => (av || '')[0] === '8';
+  const pack = (av) => (isAba(av) ? '' + ((+av[2] || 0) * 2 + (+av[3] || 0)) + av[1] : av);
+  const open = (av) => (/^[0-7][0-7]$/.test(av || '') ? '8' + av[1] + (av[0] >> 1) + (av[0] & 1) : av);
+  const valid = (av) => /^([0-7][0-7][0-7][0-4]|8[0-7][0-3][01])$/.test(av || '');
   const shade = (h, f = 0.78) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
   const part = (av, i) => +((av || '')[i] || 0) || 0;
   /* الشخصيات الثمان، ونسختها المجسّمة في hero.js. لكل شكل: k(اللون، الظل) ما خلف الجسم، b الجسم، o غطاء رأسه الأصلي (ينزع إذا لبس غطاء من «الرأس»)
      الرأس دائرة مركزها (60، 52) ونصف قطرها 25، والوجه x y w z، وأعلى الرأس t ونصف عرضه h */
-  const NAMES = ['الفارس', 'الرامي', 'الصقّار', 'البحّار', 'التاجر', 'الحدّاد', 'الراعي', 'الرحّالة'];
-  const SKIN = ['#F0BE94', '#E2A57A', '#EDB88C', '#C98E62', '#F3C59E', '#D59A6C', '#C08557', '#E6AE82'];
+  const NAMES = ['الفارس', 'الرامي', 'الصقّار', 'البحّار', 'التاجر', 'الحدّاد', 'الراعي', 'الرحّالة', 'العباءة'];
+  const SKIN = ['#F0BE94', '#E2A57A', '#EDB88C', '#C98E62', '#F3C59E', '#D59A6C', '#C08557', '#E6AE82', '#EDB88C'];
   const STEEL = '#B9C4CE', MAIL = '#8996A3', GOLD = '#EDBB45', LEA = '#8E5B35', LEA2 = '#5E3B24', WOOL = '#FFF7E6', STRAW = '#EBCB7C', HAIR = '#3A291C';
   const thin = (d, w = 2.5, c = INK, o = 1) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${o}"/>`;
   const robe = (c, d, w = 1) => { const a = 16 * w, b = 25 * w; return `<path d="M${60 - a} 78q${a}-7 ${2 * a} 0l${b - a} 34q-${b} 7-${2 * b} 0z" fill="${c}"/><path d="M${60 - b + 1.6} 107.500q${b - 1.6} 6.500 ${2 * b - 3.2} 0l.7 3.300q-${b} 6.600-${2 * b - 1.8} 0z" fill="${d}" stroke="none"/>`; };
@@ -57,6 +65,7 @@ window.Cast = (() => {
       [`<path d="M${L - 9} ${y + 3}q-3 27 ${w + 9} 28 ${w + 12}-1 ${w + 9}-28-5 5-11 3.500Q${x + 8} ${y + 4} ${x} ${y + 8}q-8-4-${w - 2} -1.500-6 1.500-11-3.500zM${x - 12} ${y + 14}q12-4 24 0 0 11-12 11t-12-11z" fill="${HR}" fill-rule="evenodd" stroke="${INK}" stroke-width="1.500"/>`, '']][n] || [];
   }
   function face(m, x, y, w, z, mk = 0) {
+    if (mk > 7) return `<g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="60" cy="59" rx="31" ry="24" fill="${ABA}"/>${slit(mk - 8, 50, GOLD, SKIN[8])}</g>`; // كرة القولف: نقاب بلا ملامح
     const L = x - w, R = x + w, S = (d, k = 5) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${k}" stroke-linecap="round" stroke-linejoin="round"/>`;
     const dot = (a, r = 6) => `<ellipse cx="${a}" cy="${y}" rx="${r}" ry="${r * 1.180}" fill="${INK}"/><circle cx="${a - r * .3}" cy="${y - r * .42}" r="${r * .34}" fill="#fff"/>`;
     const ck = mk === 7 || mk === 3 ? '' : `<g fill="#F0705A" opacity=".42"><ellipse cx="${L - 6}" cy="${y + 12}" rx="5.500" ry="3.600"/><ellipse cx="${R + 6}" cy="${y + 12}" rx="5.500" ry="3.600"/></g>`;
@@ -91,8 +100,29 @@ window.Cast = (() => {
       s += `<path d="${r}" fill="#D23A2E"/>` + (mz ? o(`M${cx} ${top + 1}V${fl - 8}M${cx - 8} ${top + 5}Q${cx - 6} ${fl - 12} ${cx - 1.5} ${fl - 7}M${cx + 8} ${top + 5}Q${cx + 6} ${fl - 12} ${cx + 1.5} ${fl - 7}`, 'none', 2.6) : `<path d="M${cx - W} ${t + 5}q${W}-13 ${2 * W} 0M${cx - W - 1} ${t + 12}q${W + 1}-13 ${2 * W + 2} 0" fill="none" stroke="#17120E" stroke-width="5.600" stroke-linecap="round"/><path d="M${cx - W * .5} ${t - 3.5}q${W * .3}-2.500 ${W * .6}-1.500" fill="none" stroke="#5d5047" stroke-width="1.800" stroke-linecap="round"/>`); }
     return (mem[id] = s);
   }
+  // علامة وجهها للأطراف: 8 وما بعده غطاء، ولا قبعة لها
+  const mkOf = (av) => (isAba(av) ? 8 + part(av, 2) : part(av, 2)), htOf = (av) => (isAba(av) ? 0 : part(av, 3));
+  // يغيّر لون الشخصية ويبقي شكلها (وللعباءة غطاؤها)
+  const dye = (av, col) => (av || '00')[0] + Math.max(0, COL.indexOf(col)) + (isAba(av) ? av.slice(2, 4) : '');
+  const lens = (y, r) => `<g fill="#A9D3EE" stroke="${GOLD}" stroke-width="2.600"><circle cx="50" cy="${y}" r="${r}"/><circle cx="70" cy="${y}" r="${r}"/></g><path d="M${50 + r} ${y - 1}q${10 - r} -3 ${20 - 2 * r} 0" fill="none" stroke="${GOLD}" stroke-width="2.600"/><path d="M46 ${y - 2}l4-3M66 ${y - 2}l4-3" stroke="#fff" stroke-width="2"/>`;
+  // فتحة النقاب (y أعلاها) وما فوقها. لا عيون
+  const slit = (v, y, c, sk) => v === 1 ? `<path d="M38 ${y + 1}q22-7 44 0" fill="none" stroke="${ABA2}" stroke-width="2.600"/>`
+    : `<path d="M39 ${y + 1.5}q21-5 42 0 2 5.500-1 11-20-4-40 0-3-5.500-1-11z" fill="${sk}" stroke-width="3"/>` + (v === 2 ? lens(y + 6, 7.5) : v === 3 ? `<path d="M57.500 ${y - 1}h5v13h-5z" fill="${ABA}" stroke="${GOLD}" stroke-width="1.800"/><path d="M39 ${y + 13}q21-4.500 42 0" fill="none" stroke="${GOLD}" stroke-width="3"/><g fill="${GOLD}" stroke="none">${[44, 52, 60, 68, 76].map((x) => `<circle cx="${x}" cy="${y + 18 - Math.abs(x - 60) * -.06}" r="2.200"/>`).join('')}</g>` : '');
+  // بلا ملامح، فالحالة تظهر بعلامة بجانب الرأس
+  const SIGN = { shock: 'M94 20l8-7M97 30l10-2M87 13l3-9', happy: 'M95 22l6-5M97 31l8-1M88 15l3-7', angry: 'M92 14l5 5 6-4M92 26l5-5 6 5', sleep: 'M90 18h9l-9 9h9M101 5h6l-6 6h6', dizzy: 'M93 15q9-6 9 2t-7 5-3-7', sour: 'M96 14q-5 8 0 9 5-1 0-9z' };
+  function abaya(av, mood, legs) {
+    const c = COL[part(av, 1)], v = part(av, 2), h = part(av, 3), sk = SKIN[8], arm = ARMS[mood] || [[45, 82, 28, 98], [75, 82, 92, 98]], st = `stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+    const feet = legs ? `<path d="M43 127q0-9 9-9 7 0 7 9zM77 127q0-9-9-9-7 0-7 9z" fill="${LEA}" stroke-width="3.500"/>` : '';
+    const drape = h ? `<path d="M60 17Q30 17 27 50 20 82 17 117q12 6 24 3L46 60h28l5 60q12 3 24-3-3-35-10-67-3-33-33-33z" fill="${ABA2}"/>` : '';
+    const body = `<path d="M44 76q16-8 32 0 13 19 16 43-32 9-64 0 3-24 16-43z" fill="${ABA}"/><path d="M28.800 112.500q31.200 8.500 62.400 0l.8 6q-32 9-64 0z" fill="${c}" stroke-width="2.500"/><path d="M60 78v37" stroke="${c}" stroke-width="3.400"/><g fill="${GOLD}" stroke="none"><circle cx="60" cy="90" r="2.200"/><circle cx="60" cy="100" r="2.200"/></g>`;
+    const arms = legs ? arm.map((a) => { const x = a[0] + (a[2] - a[0]) * .82, y = a[1] + (a[3] - a[1]) * .82; return `<path d="M${a[0]} ${a[1]}L${a[2]} ${a[3]}" stroke-width="18"/><circle cx="${a[2]}" cy="${a[3]}" r="5.500" fill="${sk}" stroke-width="3.500"/><path d="M${a[0]} ${a[1]}L${x} ${y}" stroke="${ABA}" stroke-width="11"/><path d="M${a[0] + (a[2] - a[0]) * .74} ${a[1] + (a[3] - a[1]) * .74}L${x} ${y}" stroke="${c}" stroke-width="11" stroke-linecap="butt"/>`; }).join('') : '';
+    const head = `<path d="M60 24Q32 24 32 53q0 15-7 25 12 13 35 13t35-13q-7-10-7-25 0-29-28-29z" fill="${ABA}"/>` + (h ? '' : `<path d="M31 71q12 12 32 13 18 0 30-10l3 6q-14 13-34 12-22-1-35-13z" fill="${ABA2}" stroke-width="3"/><path d="M83 82q7 10 5 24l-10 1q0-12-5-21z" fill="${ABA2}" stroke-width="3"/><path d="M78.300 103.500l10-1" stroke="${c}" stroke-width="3.500"/>`)
+      + `<path d="M35.500 42.500q24.500-12 49 0l.8 5q-25-11-50.600 0z" fill="${c}" stroke-width="2.500"/>` + slit(v, 50, c, sk) + (h ? `<path d="M27 58Q27 19.500 60 19.500T93 58" fill="none" stroke-width="9"/><path d="M27 58Q27 19.500 60 19.500T93 58" fill="none" stroke="${ABA2}" stroke-width="4.500"/><path d="M31.500 57Q32 24 60 24t28.500 33" fill="none" stroke="${c}" stroke-width="2.200"/>` : '');
+    return `<svg class="cast m-${mood}${legs ? '' : ' bust'}" viewBox="${legs ? '0 0 120 130' : '14 0 92 96'}" aria-hidden="true"><g ${st}>${drape}${feet}${body}${arms}${head}</g>${SIGN[mood] ? `<path d="${SIGN[mood]}" fill="${mood === 'sour' ? '#6FB1E0' : 'none'}" ${st}/>` : ''}</svg>`;
+  }
   const ARMS = { happy: [[45, 82, 27, 64], [75, 82, 93, 64]], shock: [[45, 82, 26, 70], [75, 82, 94, 70]], dizzy: [[45, 84, 30, 103], [75, 84, 90, 103]] }, HEAD = { x: 60, y: 56, w: 11.5, z: .84, t: 27, h: 25 };
   function svg(av, mood = 'idle', legs = true) {
+    if (isAba(av)) return abaya(av, mood, legs);
     const n = part(av, 0), q = CHAR[n] || CHAR[0], sk = SKIN[n] || SKIN[0], c = COL[part(av, 1)], d = shade(c, .68), mk = part(av, 2), ht = part(av, 3), arm = ARMS[mood] || [[45, 82, 29, 99], [75, 82, 91, 99]], [under, over] = ht ? ['', ht < 3 ? hair : ''] : q.o(c, d), sl = n === 0 ? MAIL : n === 4 ? d : c, { x, y, w, z, t, h } = HEAD;
     const l = legs ? `<g stroke-linecap="round" stroke-linejoin="round"><path d="M51 108v12M69 108v12" stroke="${INK}" stroke-width="12"/><path d="M51 108v12M69 108v12" stroke="#6B4A34" stroke-width="6"/><path d="M41 126q0-10 11-10 7 0 7 10zM79 126q0-10-11-10-7 0-7 10z" fill="${LEA}" stroke="${INK}" stroke-width="3.500"/>${arm.map((a) => `<path d="M${a[0]} ${a[1]}L${a[2]} ${a[3]}" stroke="${INK}" stroke-width="16"/><path d="M${a[0]} ${a[1]}L${a[2]} ${a[3]}" stroke="${sl}" stroke-width="8.500"/><circle cx="${a[2]}" cy="${a[3]}" r="6" fill="${sk}" stroke="${INK}" stroke-width="3.500"/>`).join('')}</g>` : '';
     return `<svg class="cast m-${mood}${legs ? '' : ' bust'}" viewBox="${legs ? '0 0 120 130' : '14 0 92 96'}" aria-hidden="true"><g stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${q.k(c, d)}</g>${l}<g stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${q.b(c, d)}${under}<circle cx="35.500" cy="56" r="4.500" fill="${sk}"/><circle cx="84.500" cy="56" r="4.500" fill="${sk}"/><circle cx="60" cy="52" r="25" fill="${sk}"/><path d="M79 38q8 14-1 28-6 8-16 10 17-14 17-38z" fill="${INK}" opacity=".10" stroke="none"/>${ht > 2 ? '' : over}</g>${ht > 2 ? hat(ht, 60, t, h, y, c) : ''}<ellipse cx="60" cy="61.500" rx="3.200" ry="2.300" fill="${shade(sk, .82)}"/>${face(mood, x, y, w, z, mk)}${ht && ht < 3 ? hat(ht, 60, t, h, y, c) : ''}</svg>`;
@@ -114,5 +144,5 @@ window.Cast = (() => {
     { n: 'الصقور', c: 1, t: '#FF9D88', d: '#C5402F', ic: '<path d="M9 42C4 24 12 7 28 7c10 0 16 6 17 15 0 4-1 7-2 10l-5-5c-3 3-8 4-12 3l3 12z" fill="#E8593F"/><path d="M36 13c6 1 9 5 9 11 0 3-1 5-2 8l-5-5z" fill="#F7C94B"/><circle cx="29" cy="17" r="3.200" fill="#2B2118" stroke="none"/><path d="M21 11q8-3 14 2" fill="none"/>' },
     { n: 'الذيابة', c: 4, t: '#97D2F6', d: '#2C6FA3', ic: '<path d="M7 5l10 9h14L41 5l2 20-8 11-7 7h-8l-7-7-8-11z" fill="#6FB1E0"/><path d="M15 26l9 4 9-4-4 12-5 5-5-5z" fill="#FFF6E3"/><path d="M15 22l6 3M33 22l-6 3" fill="none"/><path d="M21 35h6l-3 4z" fill="#2B2118"/>' }];
   const badge = (t) => `<svg class="sdi" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2B2118" stroke-width="3.200" stroke-linejoin="round" stroke-linecap="round">${SIDE[t].ic}</g></svg>`;
-  return { svg, crate, face, hat, cap, uniq, SIDE, badge, COL, MARKS, HATS, part, n: CHAR.length, NAMES, SKIN };
+  return { svg, crate, face, hat, cap, uniq, SIDE, badge, COL, MARKS, HATS, VEILS, WRAPS, ABA, ABA2, isAba, pack, open, valid, mkOf, htOf, dye, part, n: CHAR.length, NAMES, SKIN };
 })();

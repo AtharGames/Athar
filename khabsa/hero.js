@@ -10,7 +10,7 @@ window.Heroes = (K, G) => {
   'use strict';
   const { T, C, INK, still, at, mat } = K, { LW, inkM, shadow, faceTex } = G;
   const LEA = '#8E5B35', LEA2 = '#5E3B24', STEEL = '#B9C4CE', STEEL2 = '#8996A3', GOLD = '#EDBB45', WOOL = '#FFF7E6', ROPE = '#D9B778', STRAW = '#EBCB7C', HAIR = '#3A291C', PANT = '#6B4A34';
-  const { SKIN, NAMES } = Cast;
+  const { SKIN, NAMES, ABA, ABA2 } = Cast;
   const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 
   /* ---------- الخامة ---------- */
@@ -73,10 +73,36 @@ window.Heroes = (K, G) => {
   /* ---------- الشخصية ---------- */
   const HY = 1.5, HR = .47;                                    // مركز الرأس ونصف قطره
   // مقاسات كل شكل: w عرض الثوب، belly كرش، sh الكتف
-  const FORM = [{ w: 1, sh: .43 }, { w: .88, sh: .38 }, { w: .94, sh: .4 }, { w: .98, sh: .42 }, { w: 1.14, sh: .57, belly: 1 }, { w: 1.14, sh: .49 }, { w: 1.02, sh: .43 }, { w: .9, sh: .39 }];
+  const FORM = [{ w: 1, sh: .43 }, { w: .88, sh: .38 }, { w: .94, sh: .4 }, { w: .98, sh: .42 }, { w: 1.14, sh: .57, belly: 1 }, { w: 1.14, sh: .49 }, { w: 1.02, sh: .43 }, { w: .9, sh: .39 }, { w: 1, sh: .39 }];
   const aoBody = (x, y, z, k) => mix(.66, 1, ss(.22, .95, y)) * (y > .96 && y < 1.2 ? mix(1, .74, ss(.42, .1, Math.hypot(x, z)) * ss(1, 1.14, y)) : 1);
   const aoHead = (x, y, z) => mix(.8, 1, ss(HY - .46, HY - .1, y));
 
+  /* العباءة (الشكل 8): v الغطاء (نقاب، غطوة، نقاب ونظارة، برقع)، w الرأس (طرحة، عباءة رأس). بلا ملامح */
+  function abayaUp(b, c, v, w, l) {
+    const z = .86, sk = SKIN[8], fold = (a, y) => 1 + .05 * Math.sin(a * 8 + .4) * Math.max(0, 1 - (y - .13) / .7), PR = [[.56, .13], [.52, .3], [.455, .55], [.40, .8], [.405, .98], [.35, 1.1], [.18, 1.2]];
+    const R = (y) => { for (let i = 1; i < PR.length; i++) if (y <= PR[i][1]) return mix(PR[i - 1][0], PR[i][0], cl((y - PR[i - 1][1]) / (PR[i][1] - PR[i - 1][1]))); return .2; };
+    b.add(lathe(PR, 30, z, fold), ABA, 1, l); b.add(lathe([[R(.14) + .014, .13], [R(.24) + .014, .24]], 30, z, fold), c, 1, 0);
+    b.add(slab((u, q) => { const y = mix(1.0, .2, q), a = (u - .5) * .15, r = R(y) * fold(a, y) + .02; return [Math.sin(a) * r, y, Math.cos(a) * r * z]; }, 2, 10, .02), c, 1, 0); [.62, .74].forEach((y) => b.add(ballG(.032, 10, 7), GOLD, 2, 0, M(0, y, R(y) * z + .04)));
+    // الرأس: بشرة تظهر من الفتحة فقط، وفوقها القماش. Y0 أسفل الفتحة وY1 أعلاها، وS نصف زاويتها
+    const Y0 = HY - .06, Y1 = HY + .115, S = v === 1 ? 0 : .92, rr = (y, e) => Math.sqrt(Math.max(.0004, HR * HR - (y - HY) * (y - HY))) + e;
+    b.add(ballG(HR, 26, 18), sk, 0, 0, M(0, HY, 0, 0, 0, 0, 1, 1, .97)); b.add(cylG(.15, .17, .2, 12), ABA, 1, 0, M(0, 1.1, 0));
+    const top = v === 1 ? Y0 : Y1; b.add(surf((u, q) => { const y0 = top - HY, p = mix(Math.acos(y0 / HR), .001, q), a = u * 6.28318, r = HR + .045; return [Math.sin(a) * Math.sin(p) * r, HY + Math.cos(p) * r, Math.cos(a) * Math.sin(p) * r]; }, 30, 10, true), ABA, 1, l);
+    if (S) b.add(slab((u, q) => { const a = S + u * (6.283 - 2 * S), y = mix(Y1 + .01, Y0 - .01, q), r = rr(y, .035); return [Math.sin(a) * r, y, Math.cos(a) * r]; }, 24, 3, .035), ABA, 1, l * .7);
+    b.add(lathe([[.50, .86], [.50, .95], [.475, 1.06], [HR + .015, 1.2], [HR + .05, 1.33], [rr(Y0, .045), Y0]], 32, .98, (a, y) => 1 + .03 * Math.sin(a * 6) * cl((1.25 - y) * 3) + (Math.cos(a) > 0 ? .02 * Math.cos(a) : 0)), ABA, 1, l);
+    b.add(lathe([[rr(HY + .17, .05), HY + .165], [rr(HY + .21, .07), HY + .2], [rr(HY + .25, .05), HY + .245]], 30, 1), c, 1, l * .4); // عصابة بلون اللاعب
+    const arc = (y, e, rad, col, kd = 2) => b.add(tube([...Array(11)].map((_, i) => { const a = (i / 10 - .5) * 2 * S, r = rr(y, e); return [Math.sin(a) * r, y, Math.cos(a) * r]; }), rad, 6), col, kd, l * .3);
+    if (v === 1) b.add(slab((u, q) => { const a = (u - .5) * 1.9, y = mix(HY + .16, .92, q), r = Math.max(rr(Math.max(y, HY - .1), .075), .5) + .012 * Math.sin(u * 14) * q; return [Math.sin(a) * r, y, Math.cos(a) * r]; }, 14, 8, .03), ABA2, 1, l * .7);
+    if (v === 2) [-1, 1].forEach((s) => { const a = s * .40, r = HR + .085, m = M(Math.sin(a) * r, HY + .03, Math.cos(a) * r, 0, a, 0); b.add(new T.TorusGeometry(.125, .022, 8, 22), GOLD, 2, l * .35, m); b.add(cylG(.12, .12, .02, 20), '#A9D3EE', 2, 0, m.clone().multiply(M(0, 0, 0, 1.5708, 0, 0))); b.add(limbG([Math.sin(s * .68) * r, HY + .04, Math.cos(s * .68) * r], [Math.sin(s * 1.5) * (HR + .06), HY + .05, Math.cos(s * 1.5) * (HR + .06)], .016, .016, 6), GOLD, 2, l * .25); });
+    if (v === 2) b.add(limbG([-.065, HY + .045, HR + .09], [.065, HY + .045, HR + .09], .018, .018, 6), GOLD, 2, l * .25);
+    if (v === 3) { arc(Y0 - .005, .06, .024, GOLD); arc(Y1 + .005, .06, .02, GOLD); b.add(new T.BoxGeometry(.075, .2, .03), ABA, 1, l * .35, M(0, (Y0 + Y1) / 2, HR + .045)); [-.6, -.36, -.12, .12, .36, .6].forEach((a) => b.add(ballG(.036, 10, 7), GOLD, 2, l * .3, M(Math.sin(a) * rr(Y0 - .08, .085), Y0 - .085, Math.cos(a) * rr(Y0 - .08, .085), 0, a, 0, 1, 1, .5))); }
+    if (w) { // عباءة على الرأس: تنسدل من قمته إلى الأسفل، وحافتها بلون اللاعب
+      const f = (e) => (u, q) => { const s = q * 3.0; if (s < 1) { const p = s * 1.36 + .02, a0 = mix(.5, 1.12, s), a = a0 + u * (6.283 - 2 * a0), r = HR + .105 + e; return [Math.sin(a) * Math.sin(p) * r, HY + Math.cos(p) * r + .02, Math.cos(a) * Math.sin(p) * r - .02]; } const t = (s - 1) / 2, a0 = mix(1.12, .8, t), a = a0 + u * (6.283 - 2 * a0), y = mix(HY + .12, .2, t), r = mix(HR + .10, .64, ss(0, 1, t)) * (1 + .03 * Math.sin(u * 34) * t) + e; return [Math.sin(a) * r, y, Math.cos(a) * r * mix(1, .92, t)]; };
+      b.add(slab(f(0), 30, 18, .04), ABA2, 1, l * .85); [0, 1].forEach((s) => b.add(slab((u, q) => f(.022)(s ? 1 - u * .03 : u * .03, mix(.12, 1, q)), 1, 18, .03), c, 1, 0)); b.add(slab((u, q) => f(.022)(u, mix(.92, .995, q)), 30, 2, .03), c, 1, 0);
+    } else { // طرحة ملفوفة وطرفها على الصدر
+      b.add(lathe([[.44, 1.0], [.525, 1.04], [.54, 1.12], [.50, 1.2], [.46, 1.22]], 28, .97, (a, y) => 1 + .03 * Math.sin(a * 3 + y * 26)), ABA2, 1, l * .75);
+      const tail = (h0, h1, col, e, kd = 1) => b.add(slab((u, q) => [(u - .5) * mix(.16, .24, q) + .2 + q * .05, mix(h0, h1, q), .45 + e + .02 * Math.sin(q * 5)], 3, 6, .035), col, kd, e ? 0 : l * .6); tail(1.12, .6, ABA2, 0); tail(.68, .62, c, .022);
+    }
+  }
   function dressUp(b, k, c, d, ht, l) { // الجسم والعتاد
     const F = FORM[k], w = F.w, fold = (a, y) => 1 + .055 * Math.sin(a * 7 + .6) * Math.max(0, 1 - (y - .28) / .55), z = .84;
     const robe = F.belly ? [[.50, .28], [.53, .42], [.555, .62], [.54, .8], [.48, .96], [.38, 1.1], [.2, 1.2]] : k === 5 ? [[.50, .28], [.47, .45], [.43, .7], [.43, .86], [.47, 1], [.42, 1.12], [.2, 1.22]] : [[.52, .28], [.475, .44], [.405, .68], [.365, .84], [.40, .98], [.36, 1.1], [.18, 1.2]];
@@ -159,19 +185,20 @@ window.Heroes = (K, G) => {
 
   // o.hat غطاء بدل غطائه (5 قبعة شرطي)، o.stick عصا إسفنج بيده
   function hero(av = '00', o = {}) {
-    const k = Cast.part(av, 0), c = Cast.COL[Cast.part(av, 1)], mk = Cast.part(av, 2), ht = o.hat === undefined ? Cast.part(av, 3) : o.hat, d = '#' + new T.Color(c).multiplyScalar(.6).getHexString(), F = FORM[k], sk = SKIN[k], l = LW * .74;
-    const b1 = build((x, y, z, q) => (y > HY - .5 ? aoHead(x, y, z) : aoBody(x, y, z, q))); dressUp(b1, k, c, d, ht, l); headUp(b1, k, c, d, ht, l, sk); const body = b1.done();
-    if (ht) { const g = hat(ht, { w: HR * (ht > 2 && ht < 5 ? 1.92 : 1.96), d: HR * 1.92, drop: ht > 2 ? .62 : 1, round: true, c }); g.position.set(0, HY + HR * (ht > 2 && ht < 5 ? .53 : ht === 5 ? .52 : .56), 0); body.add(g); }
-    const fs = .66, face = new T.Mesh(faceG(fs * 1.333, fs, HR * 1.01), new T.MeshBasicMaterial({ map: faceTex('idle', mk), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); at(face, 0, HY - .10, HR * .985);
-    const limb = (x, y, arm) => { const p = new T.Group(), b = build((q, w) => mix(1, .8, ss(0, -.4, w))); if (arm) { const bare = k === 3 || k === 5, wide = k === 4 || k === 7 ? 1.25 : 1; b.add(cylG(.105, bare ? .115 : .135 * wide, bare ? .24 : .4, 12), k === 0 ? STEEL2 : k === 4 ? d : c, k === 0 ? 4 : 1, l * .8, M(0, bare ? -.1 : -.18, 0)); b.add(ballG(.108, 12, 8), k === 0 ? STEEL2 : k === 4 ? d : c, k === 0 ? 4 : 1, l * .8, M(0, .01, 0)); if (bare) b.add(cylG(.085, .075, .26, 10), sk, 0, l * .7, M(0, -.32, 0)); if (k === 1 || k === 2 || k === 5 || k === 0) b.add(cylG(.115, .1, .15, 12), LEA, 3, l * .6, M(0, -.36, 0)); b.add(ballG(.122, 14, 10), sk, 0, l * .8, M(0, -.47, 0)); b.add(ballG(.05, 8, 6), sk, 0, l * .5, M(x < 0 ? .06 : -.06, -.44, .09)); }
+    const k = Cast.part(av, 0), ab = k === 8, c = Cast.COL[Cast.part(av, 1)], mk = Cast.mkOf(av), ht = o.hat === undefined ? Cast.htOf(av) : o.hat, d = '#' + new T.Color(c).multiplyScalar(.6).getHexString(), F = FORM[k], sk = SKIN[k], l = LW * .74;
+    const b1 = build((x, y, z, q) => (y > HY - .5 ? aoHead(x, y, z) : aoBody(x, y, z, q))); if (ab) abayaUp(b1, c, mk - 8, Cast.part(av, 3), l); else { dressUp(b1, k, c, d, ht, l); headUp(b1, k, c, d, ht, l, sk); } const body = b1.done();
+    if (ht) { const g = hat(ht, { w: HR * (ab ? 2.3 : ht > 2 && ht < 5 ? 1.92 : 1.96), d: HR * (ab ? 2.2 : 1.92), drop: ht > 2 ? .62 : 1, round: true, c }); g.position.set(0, HY + HR * (ht > 2 && ht < 5 ? .53 : ht === 5 ? .52 : .56), 0); body.add(g); }
+    const fs = .66, face = new T.Mesh(faceG(fs * 1.333, fs, HR * 1.01), new T.MeshBasicMaterial({ map: faceTex('idle', mk), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); face.visible = !ab; at(face, 0, HY - .10, HR * .985);
+    const limb = (x, y, arm) => { const p = new T.Group(), b = build((q, w) => mix(1, .8, ss(0, -.4, w))); if (arm && ab) { b.add(cylG(.115, .175, .42, 14), ABA, 1, l * .8, M(0, -.19, 0)); b.add(ballG(.118, 12, 8), ABA, 1, l * .8, M(0, .01, 0)); b.add(cylG(.172, .182, .08, 14), c, 1, l * .4, M(0, -.375, 0)); b.add(ballG(.105, 14, 10), sk, 0, l * .8, M(0, -.47, 0)); }
+      else if (arm) { const bare = k === 3 || k === 5, wide = k === 4 || k === 7 ? 1.25 : 1; b.add(cylG(.105, bare ? .115 : .135 * wide, bare ? .24 : .4, 12), k === 0 ? STEEL2 : k === 4 ? d : c, k === 0 ? 4 : 1, l * .8, M(0, bare ? -.1 : -.18, 0)); b.add(ballG(.108, 12, 8), k === 0 ? STEEL2 : k === 4 ? d : c, k === 0 ? 4 : 1, l * .8, M(0, .01, 0)); if (bare) b.add(cylG(.085, .075, .26, 10), sk, 0, l * .7, M(0, -.32, 0)); if (k === 1 || k === 2 || k === 5 || k === 0) b.add(cylG(.115, .1, .15, 12), LEA, 3, l * .6, M(0, -.36, 0)); b.add(ballG(.122, 14, 10), sk, 0, l * .8, M(0, -.47, 0)); b.add(ballG(.05, 8, 6), sk, 0, l * .5, M(x < 0 ? .06 : -.06, -.44, .09)); }
       else { b.add(cylG(.1, .085, .3, 10), PANT, 1, l * .7, M(0, -.14, 0)); b.add(ballG(.165, 14, 10), ht === 5 ? '#33406B' : LEA, 3, l * .85, M(0, -.37, .055, 0, 0, 0, .88, .66, 1.32)); b.add(cylG(.125, .13, .12, 12), LEA2, 3, l * .6, M(0, -.27, 0)); } p.add(b.done()); p.position.set(x, y, 0); return p; };
     const L = limb(-.2, .48), R = limb(.2, .48), al = limb(-F.sh, 1.07, 1), ar = limb(F.sh, 1.07, 1), up = new T.Group(); up.add(body, face, al, ar); let cp = null; if (k === 0 || (k === 2 && !ht)) { cp = cape(k === 0 ? c : d, F.w, l); cp.position.set(0, 1.15, -.24); up.add(cp); }
     const g = new T.Group(); g.add(up, L, R);
     if (o.stick) { const b = build(); b.add(cylG(.1, .1, .34, 8), INK, 3, 0); b.add(cylG(.17, .15, .95, 14), C.yel, 1, l, M(0, .6, 0)); [.42, .8].forEach((y) => b.add(cylG(.178, .178, .1, 14), C.red, 1, 0, M(0, y, 0))); const s = b.done(); s.position.set(0, -.46, .1); s.rotation.x = 1.25; ar.add(s); }
     let an = 'idle', t0 = 0, now = 0, cv = 0; const ph = Math.random() * 6;
-    g.mood = (m) => { face.material.map = faceTex(m, mk); return g; };
+    g.mood = (m) => { if (!ab) face.material.map = faceTex(m, mk); return g; };
     g.anim = (a) => { if (an !== a) { an = a; t0 = now; } return g; };
-    g.arm = ar; g.parts = { up, al, ar, L, R, cape: cp, face, body, form: F }; g.top = HY + HR + (ht ? .3 : [.4, .1, .3, .1, .22, .12, .2, .02][k]);
+    g.arm = ar; g.parts = { up, al, ar, L, R, cape: cp, face, body, form: F }; g.top = HY + HR + (ht ? .3 : [.4, .1, .3, .1, .22, .12, .2, .02, .1][k]);
     g.tick = (t) => { const dt = Math.min(.1, Math.max(0, t - now)); now = t; const q = Math.floor(t * 14) / 14, s = q * 11 + ph, e = t - t0; L.rotation.set(0, 0, 0); R.rotation.set(0, 0, 0); al.rotation.set(0, 0, -.3); ar.rotation.set(0, 0, .3); up.position.y = 0; up.rotation.set(0, 0, 0); up.scale.set(1, 1, 1);
       if (cp) { const w = an === 'run' ? .72 : an === 'fall' ? 1.5 : .1; cv += (w - cv) * Math.min(1, dt * 7); cp.rotation.x = cv + (still ? 0 : Math.sin(q * (an === 'run' ? 13 : 2.2) + ph) * (an === 'run' ? .09 : .035)); }
       if (still) return g;

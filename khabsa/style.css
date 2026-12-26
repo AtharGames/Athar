@@ -256,6 +256,8 @@ html:not(.zoomed) body.lock,html:not(.zoomed) body.lock *{touch-action:pan-y}htm
 /* الألعاب السريعة ملء الشاشة: .field صندوق اللعب بين الشريطين، و.layer (المشهد) يمتد خلف كل شيء (stage في world3d.js) */
 body.full{overflow:hidden}body.full #world{display:none}
 body.full #app{height:100dvh;min-height:0;gap:6px;padding-inline:12px}
+/* الآيباد مكبَّر 1.35، فالارتفاع يُقسم عليه وإلا نزل اللعب تحت الشاشة */
+@media (min-width:700px) and (min-height:900px){body.full:not(.tv):not(.bigw) #app{height:calc(100dvh/1.35)}}
 body.full .in>.game,body.full .in>.game>*{animation:none}
 body.full #app>.game,body.full .game>:is(.cvw,.tpw,.climb,.snk,.srt){flex:1 1 0;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:7px}
 body.full #app #fld{flex:1 1 0;min-height:0;width:calc(100% + 24px);height:auto;margin:0 -12px}
@@ -365,3 +367,5 @@ body.tv .sd>div{grid-template-columns:repeat(5,1fr)}body.tv .sd .seat{height:170
 body.vsw:not(.tv) :is(.wg-me,.wg-top,.wg-feed){margin-top:36px}
 body.vsw:not(.tv) .vsb{width:min(100%,560px);margin-inline:auto}
 body.tv.vsw[data-t=play] .vsb{grid-column:auto;width:min(100%,720px);margin-inline:auto}
+/* تسع شخصيات في صفين، وخيارات العباءة */
+.pick.p0{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.pick.p3.ab{grid-template-columns:repeat(2,minmax(0,1fr))}

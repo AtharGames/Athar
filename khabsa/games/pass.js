@@ -176,7 +176,7 @@ body.tv .ps-chip{font-size:40px}.ps-tv{position:absolute;z-index:4;bottom:14px;i
   const FIELD = '<div class="field"><div class="layer"></div><div class="ps-rim"></div><div class="pops"></div></div><div class="ps-chip" role="status"></div>';
   const buzz = (n) => { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) try { navigator.vibrate(n); } catch { /* تجاهل */ } };
   const plays = (c) => c.me && Core.actOf(c.s).includes(c.me);
-  const tint = (ids, p) => { const u = Cast.uniq(ids, p), o = {}; ids.forEach((i) => { o[i] = ((p[i] && p[i].av) || '00')[0] + Cast.COL.indexOf(u[i]); }); return o; };
+  const tint = (ids, p) => { const u = Cast.uniq(ids, p), o = {}; ids.forEach((i) => { o[i] = Cast.dye(p[i] && p[i].av, u[i]); }); return o; };
   let cur = null;
 
   function open(c, box) {
