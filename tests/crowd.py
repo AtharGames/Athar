@@ -1,6 +1,6 @@
 """الازدحام والخمول في ألعاب الغرف، على محاكي Firebase بقواعد المستودع نفسها (بلا اتصال بقواعد البيانات الحقيقية).
   java -jar firebase-database-emulator-*.jar --host 127.0.0.1 --port 9000
-  FBSDK=<مجلد فيه firebase-app.js و firebase-database.js و firebase-auth.js> python3 tests/crowd.py [ألعاب بعينها، أو extra للحالات الخاصة]
+  FBSDK=<مجلد فيه firebase-app.js و firebase-database.js و firebase-auth.js> python3 tests/crowd.py [ألعاب بعينها، أو extra للحالات الخاصة، أو proof لـ App Check، أو solo لتجربة لَمّة الفردية]
 بين المتصفح والمحاكي وسيط يعدّ الاتصالات ويرفض ما زاد على السعة، كما تفعل الخطة المجانية:
   kill  رفض صريح (تتوقف بعده مكتبة Firebase نهائيًا)      drop  إغلاق بلا رد"""
 import asyncio, base64, hashlib, json, os, pathlib, re, sys, urllib.request
@@ -51,7 +51,7 @@ class Room:
     def url(s, page, extra=''): return f'{BASE()}{s.g}/{page}?fbemu=127.0.0.1:{PORT}&nt={s.nt}{extra}'
     async def page(s, page='', extra='', w=390, h=844, go=True):
         c = await s.b.new_context(viewport={'width': w, 'height': h}); await c.add_init_script(SEEN)
-        await c.add_init_script("try{['barra','hirba','shakh','kamml'].forEach(g=>localStorage.setItem('athar-xp-lamma-'+g,'1'))}catch(e){}")
+        await c.add_init_script("try{localStorage.setItem('athar-xp-habka','1');['barra','hirba','shakh','kamml','habka'].forEach(g=>localStorage.setItem('athar-xp-lamma-'+g,'1'))}catch(e){}")
         async def lib(r): await r.fulfill(path=str(SDK / r.request.url.split('/')[-1].split('?')[0]), content_type='text/javascript')
         await c.route('**/firebasejs/13.4.0/*', lib);
         q = await c.new_page(); q.on('pageerror', lambda e: s.er.append(str(e)[:200]))
@@ -174,6 +174,24 @@ async def extra(b):
     try: await q.wait_for_selector('.an-ov,.an-pill', state='detached', timeout=30000); t = 1
     except Exception: t = 0
     ok(t and await r.code(q) == c, 'ويرجع لغرفته أول ما يرجع النت'); ok(not r.er, f'بلا أخطاء {r.er[:2]}'); await q.context.close()
+AC = """const M=window.__ac=window.__ac||{n:0};export class ReCaptchaV3Provider{constructor(k){this.k=k}}export class ReCaptchaEnterpriseProvider extends ReCaptchaV3Provider{}
+export const initializeAppCheck=(a,o)=>{M.key=o.provider.k;return a};export const getToken=()=>{M.n++;return MODE==='hang'?new Promise(()=>{}):MODE==='bad'?Promise.reject(new Error('403')):Promise.resolve({token:'t'})};"""
+async def proof(b):
+    """App Check: ينجح، أو يُرفض، أو تحجبه الشبكة، واللاعب يدخل في كل الأحوال. ولا يعمل بلا مفتاح"""
+    r = Room(b, 'habka', 'free:2500,busy:3000,retry:2500,hint:700,badge:2000'); own('habka', 'PUT', '.settings/rules', (ROOT / 'habka/database.rules.json').read_bytes()); gate.cap = 100; await live(0)
+    for mode, key in (('ok', 1), ('bad', 1), ('hang', 1), ('ok', 0)):
+        q = await r.page(go=False)
+        async def ac(x): await x.fulfill(body=AC.replace('MODE', f"'{mode}'"), content_type='text/javascript')
+        async def cap(x): await x.fulfill(body='', content_type='text/javascript')
+        await q.context.route('**/firebase-app-check.js', ac); await q.context.route('**/recaptcha/**', cap)
+        if key: await q.add_init_script("window.HABKA_FIREBASE={apiKey:'x',projectId:'athar-habka',appId:'1:1:web:1',databaseURL:'https://athar-habka-default-rtdb.firebaseio.com',appCheckSiteKey:'K',appCheckProvider:'enterprise'}")
+        await q.goto(r.url('', '&ac=1')); await q.wait_for_timeout(700); n0 = await q.evaluate('(window.__ac||{n:0}).n'); await r.make(q); c = await r.code(q); n = await q.evaluate('(window.__ac||{n:0}).n')
+        ok(len(c) == 5 and n0 == 0 and bool(n) == bool(key), f'App Check ({mode if key else "بلا مفتاح"}): يدخل اللاعب، ولا يُطلب التحقق قبل الغرفة (الطلبات {n})'); await q.context.close(); await live(0)
+    ok(not r.er, f'App Check: بلا أخطاء {r.er[:2]}')
+async def solo(b):
+    """«جرّبها لحالك» في لَمّة: على الجهاز وحده، ولو كانت القاعدة ممتلئة"""
+    r = Room(b, 'lamma', 'free:2500,busy:3000'); gate.cap, gate.refused = 0, 0; q = await r.page('', '&g=habka&uid=one'); ws = []; q.on('websocket', lambda w: ws.append(w.url))
+    await q.click('#demoB'); await q.wait_for_selector('#pls'); await q.wait_for_timeout(3000); ok(not ws and not gate.refused, f'لَمّة لحالك: بلا اتصال (المحاولات {len(ws)})'); ok(not r.er, f'لَمّة لحالك: بلا أخطاء {r.er[:2]}'); await q.context.close(); gate.cap = 100
 async def main():
     serve(); await gate.start(); only = [x for x in sys.argv[1:] if not x.startswith('-')]
     async with async_playwright() as p:
@@ -182,9 +200,10 @@ async def main():
             if only and g not in only: continue
             try: await game(b, g)
             except Exception as e: ok(False, f'{g}: توقف الاختبار {str(e)[:300]}'); [await c.close() for c in b.contexts]
-        if not only or 'extra' in only:
-            try: await extra(b)
-            except Exception as e: ok(False, f'الحالات الخاصة: توقف الاختبار {str(e)[:300]}')
+        for k, f in (('extra', extra), ('proof', proof), ('solo', solo)):
+            if only and k not in only: continue
+            try: await f(b)
+            except Exception as e: ok(False, f'{k}: توقف الاختبار {str(e)[:300]}'); [await c.close() for c in b.contexts]
         await b.close()
     print('الخلاصة:', 'سليم' if not bad else f'{len(bad)} مشكلة'); return bool(bad)
 if __name__ == '__main__': sys.exit(asyncio.run(main()))
