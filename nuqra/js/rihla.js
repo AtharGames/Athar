@@ -37,7 +37,7 @@
       const v0 = this.tee ? 0 : -1.8; if (this.shut) q.push([-w, v0], [w, v0]); else q.push([-HW, 0, 'o'], [HW, 0], [w, te]); // منصة البداية تمتد خلف نقطة البدء
       if (!this.tee) { this.tee = this.p(0, -0.7); this.mark(this.tee); }
       up(o.r).forEach(([a, b]) => q.push([w, a, 'o'], [w, b]));
-      if (o.exit === false) q.push([w, len], [-w, len]); else q.push([w, len - t], [xu + xw, len, 'o'], [xu - xw, len], [-w, len - t]);
+      if (o.mouth) q.push([w, len - 1.3], [o.mouth, len], [-o.mouth, len], [-w, len - 1.3]); else if (o.exit === false) q.push([w, len], [-w, len]); else q.push([w, len - t], [xu + xw, len, 'o'], [xu - xw, len], [-w, len - t]);
       up(o.l).reverse().forEach(([a, b]) => q.push([-w, b, 'o'], [-w, a]));
       if (!this.shut) q.push([-w, te]);
       this.b.floor(this.poly(q), Object.assign({ z: this.plane(), tag: 'r' + this.n }, o.f)); this.shut = false; return this;
@@ -45,8 +45,9 @@
     rest(len = 3, o = {}) { return this.pad(len, o).step(len); }
     // مسار طويل: النقاط بإحداثيات العالم، وما نقص من ارتفاعها يُحسب
     track(L, o = {}) {
-      const k = this.k, lead = o.lead === undefined ? 1.7 : o.lead, q = [[k.x, k.y, k.z], [k.x + k.fx * lead, k.y + k.fy * lead, null, o.r || 2.4], ...L.map((e) => e.slice())], n = q.length, D = [0]; for (let i = 1; i < n; i++) D.push(D[i - 1] + hyp(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]));
+      const k = this.k, d1 = hyp(L[0][0] - k.x, L[0][1] - k.y), lead = o.lead === undefined ? Math.min(1.7, d1 * 0.5) : o.lead, q = [[k.x, k.y, k.z], [k.x + k.fx * lead, k.y + k.fy * lead, null, o.r || 2.4], ...L.map((e) => e.slice())], n = q.length, D = [0]; for (let i = 1; i < n; i++) D.push(D[i - 1] + hyp(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]));
       for (let i = 1; i < n; i++) if (miss(q[i][2])) { let j = i + 1; while (miss(q[j][2])) j++; q[i][2] = q[i - 1][2] + (q[j][2] - q[i - 1][2]) * (D[i] - D[i - 1]) / (D[j] - D[i - 1]); }
+      for (let i = 2; i < n; i++) { const ax = q[i - 1][0] - q[i - 2][0], ay = q[i - 1][1] - q[i - 2][1], bx = q[i][0] - q[i - 1][0], by = q[i][1] - q[i - 1][1]; if (ax * bx + ay * by < -0.3 * hyp(ax, ay) * hyp(bx, by)) throw new Error(this.def.id + ': طريق يرجع على نفسه عند ' + q[i - 1].slice(0, 2)); }
       this.b.path(q.map((e) => [...this.to(e[0], e[1], e[2]), ...(miss(e[3]) ? [2.4] : [e[3]])]), Object.assign({ w: 2 * HW, soft: 1.1, step: 0.42, bank: 'auto', nv: 2, mat: 'rail', skin: 'track', th: 0.24, h: 0.3 }, o.path));
       const A = this.b.art.filter((a) => a.kind === 'path').pop().mid; let s = 0; for (let i = 1; i < A.length; i++) { s += hyp(A[i][0] - A[i - 1][0], A[i][1] - A[i - 1][1]); if (s > 2.4 && i < A.length - 2) { this.mark(A[i].slice()); s = 0; } }
       const e = q[n - 1], a = q[n - 2], l = hyp(e[0] - a[0], e[1] - a[1]); this.k = { x: e[0], y: e[1], z: e[2], fx: (e[0] - a[0]) / l, fy: (e[1] - a[1]) / l }; this.n++; this.len += D[n - 1]; this.shut = false; return this.mark();
@@ -115,7 +116,7 @@
     mawj(o = {}) { const n = o.n || 3, L = 1.6 + n * 1.35 + 0.8, w = 1.1; this.pad(L, { w: 2 * w, t: 0.5 }); for (let i = 0; i < n; i++) { const v0 = 1.6 + i * 1.35; this.b.patch((a, c) => this.p((c - 0.5) * 2 * w, v0 + a * 1.2, 0.002 + (o.h || 0.17) * (0.5 - 0.5 * dcos(TAU * a))), 10, 1, { th: 0, skin: 'mawj' }); } return this.step(L); }
     // نفق: تدخل هنا وتخرج في مكان آخر من العالم
     nafaq(x, y, z, dir, o = {}) {
-      this.pad(3.4, { w: 2.6, exit: false }); const f = this.d(0, 1), g = Object.assign({ at: this.p(0, 3.16, 0.1), r: 0.44, t: 78, v0: 2.6, v1: 4.4, k: 0.8, name: this.name('nafaq'), birds: false, area: [f[0], f[1]], face: [-f[0], -f[1]], gr: 0.44, far: true }, o.gate);
+      this.pad(3.4, { w: 2.6, mouth: 0.66 }); const f = this.d(0, 1), g = Object.assign({ at: this.p(0, 3.12, 0.1), r: 0.56, t: 78, v0: 2.6, v1: 4.4, k: 0.8, name: this.name('nafaq'), birds: false, area: [f[0], f[1]], face: [-f[0], -f[1]], gr: 0.44, far: true }, o.gate);
       this.b.prop('nafaq', { p: this.p(0, 3.4), d: f, way: 'in' }); this.mark(this.p(0, 3)); this.len += 3.4; this.start(x, y, z, dir); const e = this.d(0, 1); g.out = this.p(0, 0.55, 0.1); g.d = e; this.b.gate(g); this.b.prop('nafaq', { p: this.p(0, 0), d: e, way: 'out' }); this.n++; return this.mark();
     }
     // حوض ماء تحت الجسور والقفزات
