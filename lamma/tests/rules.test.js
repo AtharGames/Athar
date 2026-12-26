@@ -73,13 +73,39 @@ async function chain(code, n) {
   await no('كشف مبكر', 'PUT', host, P + 'op/1/k', true); await no('حذف وقت اللعب', 'PUT', host, S + '0/0', { y: 'x', u: U[0] }); await stg('krev', L - 1); await yes('المشرف يراجع', 'GET', host, S + '1'); await no('غيره يراجع', 'GET', U[1], S + '1'); await yes('المشرف يحذف', 'PUT', host, S + '1/0', { y: 'x', u: U[1] }); await no('غيره يحذف', 'PUT', U[1], S + '0/0', { y: 'x', u: U[0] });
   await yes('العرض', 'PUT', host, P + 'op/1/k', true); await yes('الكل يشوف', 'GET', U[2], S + '1'); await yes('شاشة العرض تشوف', 'GET', 'screenx', S + '0'); await stg('kvote', L - 1); await yes('تصويت', 'PUT', U[1], P + 'kv/1/1', { m: '0_1', a: '2' }); await no('تصويت باسم غيره', 'PUT', U[1], P + 'kv/1/2', { m: '0_1', a: '2' });
 }
+// حَبْكَة: الإجابات بلا أسماء، والصحيحة لا يعرفها أحد حتى يُغلق التصويت
+async function weave(code, n) {
+  const U = [...Array(n).keys()].map((i) => 'hp' + i), P = code + '/pub/', S = code + '/sec/1/', host = U[0], u = {}, i = {}; U.forEach((x, k) => { u[x] = k; i[k] = x; }); const sl = (k) => 'sl' + String(k).padStart(3, '0'), T0 = 'truth', st = (ph, ms = 60000, who = host) => ({ ph, r: '1', k: 1, ends: Date.now() + ms });
+  await yes('', 'PUT', host, P + 'c', TS); await yes('', 'PUT', host, P + 'host', host); for (const x of U) await yes('', 'PUT', x, P + 'p/' + x, { n: 'ل', j: 1, on: true, at: TS });
+  await yes('إعدادات حبكة', 'PUT', host, P + 'set', { hc: 'hbk,a14', hk: 45, hd: 1, hl: '012', pts: { s: 2, l: 1 } }); await yes('اللعبة', 'PUT', host, P + 'g', 'habka'); await no('مدة خارج الحد', 'PUT', host, P + 'set', { hk: 5 });
+  await yes('توزيع', 'PATCH', host, code + '/pub', { 'rd/1': { n, u, i, g: 'habka', cat: 'hbk', pool: '-' }, 'hc/1': { l: 'hbk,a14', i: 1 }, st: st('hc', 12000) });
+  if (n > 2) await no('يختار الفئة من ليس دوره', 'PUT', U[2], P + 'hp/1', 0); await yes('صاحب الدور يختار', 'PUT', U[1], P + 'hp/1', 1); await no('يغيّر اختياره', 'PUT', U[1], P + 'hp/1', 0);
+  await no('لاعب يكتب السؤال', 'PUT', U[1], P + 'hq/1', { q: 'س', c: 'ف' });
+  await yes('السؤال والصحيحة', 'PATCH', host, code, { ['sec/1/h/' + T0]: { t: 'الكاتشب', n: 'الكاتشب' }, 'sec/1/ht': T0, 'sec/1/hz': { 0: { s: 'zzzz1', t: 'الخردل', n: 'الخردل' }, 1: { s: 'zzzz2', t: 'المايونيز', n: 'المايونيز' } }, 'pub/hq/1': { q: 'ما الصلصة؟', c: 'غرائب', w: 1, x: 2 }, 'pub/st': st('hw') });
+  await no('تبديل السؤال', 'PUT', host, P + 'hq/1', { q: 'غيره', c: 'ف' }); await no('تبديل الصحيحة', 'PUT', host, S + 'ht', 'zzzz1');
+  const spy = async (when, l = ['h', 'h/' + T0, 'hs', 'hs/1', 'ht', 'hz', 'hv', '']) => { for (const x of [U[0], U[1], 'screenuid']) for (const p of l) await no(when + ': قراءة ' + p, 'GET', x, (S + p).replace(/\/$/, '')); }; await spy('وقت الكتابة');
+  const put = (k, t, s = sl(k), who = k) => ({ ['sec/1/h/' + s]: { t, n: t }, ['sec/1/hs/' + who]: s, ['pub/hd/1/' + who]: true });
+  await no('يكتب الصحيحة نفسها', 'PATCH', U[1], code, put(1, 'الكاتشب')); await no('يكتب فوق خانة الصحيحة', 'PATCH', U[1], code, put(1, 'شي', T0)); await no('ينسب خانة الصحيحة لنفسه', 'PATCH', U[1], code, { 'sec/1/hs/1': T0, 'pub/hd/1/1': true }); await no('يكتب باسم غيره', 'PATCH', U[1], code, put(1, 'شي', 'aaaaa', 0));
+  await no('خانة بلا صاحب', 'PUT', U[1], S + 'h/bbbbb', { t: 'x', n: 'x' }); await no('جواب فاضي', 'PATCH', U[1], code, put(1, '')); await no('جواب طويل', 'PATCH', U[1], code, put(1, 'ا'.repeat(61)));
+  const same = n > 3; for (let k = 0; k < n; k++) await yes('تمويهه', 'PATCH', U[k], code, put(k, same && k === 3 ? 'جواب2' : 'جواب' + k)); await no('تمويه ثانٍ', 'PATCH', U[1], code, put(1, 'ثاني', 'ccccc')); await no('تعديل تمويهه', 'PUT', U[1], S + 'h/' + sl(1), { t: 'x', n: 'x' });
+  await no('تصويت قبل وقته', 'PUT', U[1], S + 'hv/1', T0); await no('كشف قبل التصويت', 'PUT', host, P + 'op/1/h', true);
+  await yes('الخلط', 'PUT', host, P + 'st', st('hm', 6000)); await yes('المشرف يعدّ الخيارات', 'GET', host, S + 'h'); await yes('المشرف يقرأ البدائل', 'GET', host, S + 'hz'); await no('غيره وقت الخلط', 'GET', U[1], S + 'h'); await no('المشرف يعرف الصحيحة وقت الخلط', 'GET', host, S + 'ht'); await no('المشرف يعرف من كتب ماذا', 'GET', host, S + 'hs'); await no('تمويه متأخر', 'PATCH', U[1], code, put(1, 'متأخر', 'ddddd'));
+  await yes('تمويه من اللعبة', 'PUT', host, S + 'h/zzzz1', { t: 'الخردل', n: 'الخردل' }); await no('مهلة تصويت وهمية', 'PUT', host, P + 'st', st('hv', 100)); await yes('التصويت', 'PUT', host, P + 'st', st('hv', 20700));
+  for (const x of [U[0], U[1], 'screenuid']) { const h = await yes('الخيارات للجميع', 'GET', x, S + 'h'); T('الخيارات بلا أي علامة تكشف الصحيحة أو صاحبها', Object.values(h).every((o) => Object.keys(o).sort().join() === 'n,t') && Object.keys(h).length === n + 2); } await spy('وقت التصويت', ['hs', 'hs/1', 'ht', 'hz', 'hv', 'hv/0', '']);
+  await no('خيار بعد فتح التصويت', 'PUT', host, S + 'h/zzzz2', { t: 'المايونيز', n: 'المايونيز' }); await no('يصوّت لحبكته', 'PUT', U[1], S + 'hv/1', sl(1)); if (same) await no('يصوّت لحبكة مثل حبكته حرفيًا', 'PUT', U[3], S + 'hv/3', sl(2)); await no('يصوّت لخانة غير موجودة', 'PUT', U[1], S + 'hv/1', 'nnnnn'); await no('يصوّت عن غيره', 'PUT', U[1], S + 'hv/0', T0);
+  await yes('صوت', 'PATCH', U[0], code, { 'sec/1/hv/0': T0, 'pub/vd/1/0': true }); await no('يغيّر صوته', 'PUT', U[0], S + 'hv/0', sl(1)); await no('كشف وفيه من لم يصوّت', 'PUT', host, P + 'op/1/h', true); await no('نتيجة قبل الكشف', 'PUT', host, P + 'res/1', { g: 'habka', cat: 'hbk', w: 0, t: 'الكاتشب', x: 'hb' });
+  for (let k = 1; k < n; k++) await yes('صوت', 'PATCH', U[k], code, { ['sec/1/hv/' + k]: sl(0), ['pub/vd/1/' + k]: true }); await no('لاعب يفتح الكشف', 'PUT', U[1], P + 'op/1/h', true); await yes('الكشف بعد اكتمال الأصوات', 'PUT', host, P + 'op/1/h', true);
+  T('الكل يعرف الصحيحة', await yes('الصحيحة', 'GET', U[1], S + 'ht') === T0); await yes('أصحاب الإجابات', 'GET', 'screenuid', S + 'hs'); await yes('الأصوات', 'GET', U[1], S + 'hv'); await no('صوت بعد الكشف', 'PUT', U[1], S + 'hv/1', T0);
+  await no('لاعب يكتب نقاطًا', 'PUT', U[1], P + 'res/1', { g: 'habka', cat: 'hbk', w: 0, t: 'x', x: 'hb', d: { [U[1]]: 9 } }); await yes('النتيجة', 'PUT', host, P + 'res/1', { g: 'habka', cat: 'hbk', w: 0, t: 'الكاتشب', x: 'hb', d: { [U[0]]: 24 } });
+  await yes('خرج من الصفحة', 'PATCH', U[1], P + 'p/' + U[1], { aw: 1, awn: true }); await no('يسجّل خروج غيره', 'PATCH', U[1], P + 'p/' + U[0], { aw: 5, awn: true }); await yes('تفاعل', 'PATCH', U[1], P + 'p/' + U[1], { rx: { k: 2, t: TS } }); await no('تفاعل غير معروف', 'PATCH', U[1], P + 'p/' + U[1], { rx: { k: 9, t: TS } });
+}
 (async () => {
-  await fetch(`${H}.settings/rules.json?ns=${NS}`, { method: 'PUT', headers: { Authorization: 'Bearer owner' }, body: fs.readFileSync(path.join(__dirname, '../database.rules.json')) });
+  const lr = await fetch(`${H}.settings/rules.json?ns=${NS}`, { method: 'PUT', headers: { Authorization: 'Bearer owner' }, body: fs.readFileSync(path.join(__dirname, '../database.rules.json')) }); if (!lr.ok) { console.log('✗ القواعد نفسها فيها خطأ:', await lr.text()); process.exit(1); }
   let c = 10000; const RUN = Math.floor(Math.random() * 800) * 100; c += RUN;
   for (let f = 0; f < 3; f++) await round(String(++c), 3, f);
   for (const f of [0, 4, 9]) await round(String(++c), 10, f);
   for (let t = 0; t < 4; t++) await round(String(++c), 4 + t);
-  for (const [n, f] of [[3, 0], [3, 2], [5, 1], [8, 7], [8, 3]]) await turns(String(++c), n, f); for (const n of [4, 8, 12]) await chain(String(++c), n);
+  for (const [n, f] of [[3, 0], [3, 2], [5, 1], [8, 7], [8, 3]]) await turns(String(++c), n, f); for (const n of [4, 8, 12]) await chain(String(++c), n); for (const n of [2, 3, 5, 12]) await weave(String(++c), n);
   // لاعب انقطع: السؤال عنه مرفوض قبل ٢٠ ثانية، وبعدها القاعدة لا تقبل إلا الحقيقة
   for (const isF of [true, false]) {
     const code = String(++c), U = ['aa', 'bb', 'cc', 'dd'], P = code + '/pub/', u = {}, i = {}; U.forEach((x, k) => { u[x] = k; i[k] = x; });

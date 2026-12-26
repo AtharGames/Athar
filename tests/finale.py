@@ -26,7 +26,7 @@ async def check(b, g):
     out = []
     for name, w, h in (('جوال', 390, 760), ('شاشة', 1280, 720), ('آيباد', 820, 1100)):
         c = await b.new_context(viewport={'width': w, 'height': h}); await c.add_init_script(SEEN); q = await c.new_page()
-        q.on('pageerror', lambda e: out.append(f'{name} خطأ: {str(e)[:160]}')); await q.goto(BASE() + g + '/'); await q.wait_for_timeout(500)
+        q.on('pageerror', lambda e: out.append(f'{name} خطأ: {str(e)[:160]}')); await q.goto(BASE() + g + ('/?old=1' if g == 'habka' else '/')); await q.wait_for_timeout(500)
         if name == "جوال":  # كل ملفات الصوت التي يطلبها المشهد موجودة، وكل مؤثر يُذكر له مصدر
             miss = await q.evaluate("""async (g) => { const d = AtharFinale.scenes[g], bad = []; if (!d) return ['بلا مشهد']; AtharFinale.play({ game: g, list: [{ name: 'أ', color: '#E8554E', pts: 2 }, { name: 'ب', color: '#1FA971', pts: 1 }, { name: 'ج', color: '#1FA971', pts: 0 }, { name: 'د', color: '#1FA971', pts: 0.5 }], }); await new Promise((r) => setTimeout(r, 1800)); const c = AtharFinale.cur, A = AtharFinale.A; if (!c) return ['ما بدأ']; A.log.length = 0; c.cues.forEach((q) => q.f()); c.P.post.concat(c.P.pre).length || bad.push('بلا مراكز'); for (const n of new Set(A.log.concat((d.use || '').split(' ').filter(Boolean), ['v:podium', 'v:third', 'v:second', 'v:first', 'v:firsts', 'v:bravo', 'v:bravos']))) if (!A.buf[n] && !A.syn[n]) bad.push('صوت ما انحمّل: ' + n); AtharFinale.stop(); return bad; }""", g)
             out += [f'{name} {m}' for m in miss]

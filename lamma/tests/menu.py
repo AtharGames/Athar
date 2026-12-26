@@ -1,8 +1,8 @@
-"""قائمة لَمّة: دخول الألعاب الأربع والرجوع، ورمز الغرفة، والخروج، والشرح أول مرة.  python3 lamma/tests/menu.py (والخادم على 8123)"""
+"""قائمة لَمّة: دخول الألعاب الخمس والرجوع، ورمز الغرفة، والخروج، والشرح أول مرة.  python3 lamma/tests/menu.py (والخادم على 8123)"""
 import asyncio
 from playwright.async_api import async_playwright
 B='http://127.0.0.1:8123/lamma/'
-SEEN="['barra','hirba','shakh','kamml'].forEach(g=>localStorage.setItem('athar-xp-lamma-'+g,'1'))"
+SEEN="['barra','hirba','shakh','kamml','habka'].forEach(g=>localStorage.setItem('athar-xp-lamma-'+g,'1'))"
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(channel='chrome',args=['--no-sandbox','--no-proxy-server','--mute-audio']); er=[]
@@ -10,13 +10,13 @@ async def main():
             c=await b.new_context(viewport={'width':w,'height':h},device_scale_factor=d); q=await c.new_page(); q.on('pageerror',lambda e:er.append(str(e)[:300])); await q.add_init_script(init); return q
         th=lambda q:q.evaluate("[document.documentElement.dataset.theme,document.title,document.querySelector('#gameName').textContent,location.search,document.body.className]")
         q=await pg(); await q.goto(B+'?net=local'); await q.wait_for_timeout(2400); print('قائمة',await th(q), 'زر الشرح مخفي', not await q.locator('#xpBtn:visible').count())
-        for g in ('barra','hirba','shakh','kamml'):
+        for g in ('barra','hirba','shakh','kamml','habka'):
             await q.click(f'.lg.{g}'); await q.wait_for_selector('#goB'); await q.wait_for_timeout(700); t=await th(q); assert t[0]==g and f'g={g}' in t[3] and t[4]=='', t; assert await q.locator('#xpBtn:visible').count()
             if g=='hirba': await q.wait_for_timeout(1200); await q.reload(); await q.wait_for_selector('#goB'); assert (await th(q))[0]=='hirba'
             if g in('barra','hirba'): await q.go_back()
             else: await q.click('#mnB')
             await q.wait_for_selector('.lg.kamml'); await q.wait_for_timeout(700); t=await th(q); assert t[0]=='barra' and 'g=' not in t[3] and t[4]=='menu', t
-        print('✓ دخول الأربع والرجوع بزر الرجوع وبالزر، والتحديث يبقى على اللعبة')
+        print('✓ دخول الخمس والرجوع بزر الرجوع وبالزر، والتحديث يبقى على اللعبة')
         # الرمز
         await q.fill('#mc','12'); await q.click('.join .btn'); assert 'خمسة' in await q.locator('#er').inner_text()
         await q.fill('#mc','٥٤٣٢١'); await q.keyboard.press('Enter'); await q.wait_for_selector('#goB:has-text("ادخل الغرفة")'); await q.wait_for_timeout(600); print('رمز',await th(q));
@@ -32,6 +32,7 @@ async def main():
         await q.click('.lg.barra'); await q.wait_for_selector('#soloB'); await q.wait_for_timeout(600); await q.click('#soloB'); await q.wait_for_selector('#go'); await q.wait_for_timeout(500); await q.go_back(); await q.wait_for_selector('#modalYes:visible'); await q.click('#modalYes'); await q.wait_for_selector('#soloB'); await q.wait_for_timeout(500); print('✓ الجوال الواحد: الرجوع يسأل ثم يرجع',await th(q))
         # الشرح أول مرة
         n=await pg(init=''); await n.goto(B); await n.wait_for_timeout(1500); assert not await n.locator('.xp').count(),'شرح فوق القائمة'; await n.click('.lg.kamml'); await n.wait_for_selector('.xp',timeout=4000); assert 'كمّلها' in await n.locator('.xp-top').inner_text(); await n.go_back(); await n.wait_for_selector('.lg.kamml'); await n.wait_for_timeout(600); assert not await n.locator('.xp').count(); print('✓ الشرح يفتح أول مرة مع اللعبة المختارة، لا فوق القائمة')
-        for (k,v) in {'hirba':'الحرباء','kamml':'كمّلها'}.items(): z=await pg(d=1); await z.goto(B+'?g='+k); await z.wait_for_selector('#goB'); assert v in (await th(z))[1]; 
+        for (k,v) in {'hirba':'الحرباء','kamml':'كمّلها','habka':'حَبْكَة'}.items(): z=await pg(d=1); await z.goto(B+'?g='+k); await z.wait_for_selector('#goB'); assert v in (await th(z))[1]; 
+        o=await pg(d=1); await o.goto(B+'../habka/'); await o.wait_for_url('**/lamma/?g=habka'); await o.wait_for_selector('#goB'); assert (await th(o))[0]=='habka'; await o.goto(B+'../habka/?old=1'); await o.wait_for_selector('#createBtn'); print('✓ رابط حَبْكَة القديم يفتح الجديدة، والنسخة القديمة محفوظة على old=1')
         assert not er, er; await b.close()
 asyncio.run(main())

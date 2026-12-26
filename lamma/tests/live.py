@@ -1,6 +1,6 @@
 """الجولات نفسها على مشروع Firebase الحقيقي (دخول مجهول حقيقي)، وتُحذف كل غرفة تجريبية بعد انتهائها.
   python3 -m http.server 8123   (من جذر المستودع)
-  python3 lamma/tests/live.py [min drop host night hmin smin kmin]
+  python3 lamma/tests/live.py [min drop host night habka hmin smin kmin]
 كل نافذة تفتح حسابًا مجهولًا، والحد ١٠٠ حساب في الساعة لكل شبكة: لا تشغّلوها كلها مرات متتالية."""
 import asyncio, json, os, re, sys, urllib.error, urllib.request
 import rooms
@@ -36,8 +36,15 @@ async def close(s):
         except Exception as e: print('   حساب تجريبي باقٍ:', str(e)[:120])
     await _close(s)
 rooms.Game.player, rooms.Game.close = player, close
-import games
-ALL = {'min': lambda b: rooms.full(b, 3, 'min'), 'tie': rooms.tie, 'drop': rooms.drop, 'host': rooms.host, **games.T}
+import games, habka
+async def hlive(b):
+    """حَبْكَة: أربعة لاعبين، ولا أحد يقرأ الصحيحة ولا أصحاب التمويهات قبل الكشف"""
+    g = await habka.begin(b, 4, 'hlive', R=1); await habka.cat(g); await g.until('hw'); S = ['h', 'ht', 'hs', 'hz', 'hv']
+    for q in g.pg: await q.wait_for_selector('#hi'); x = await habka.spies(q, g.code, '1', S); assert not any(x.values()), x; await q.fill('#hi', habka.FAKE[q.i]); await q.click('#hb'); await q.wait_for_timeout(250)
+    await g.until('hv'); await g.pg[0].wait_for_selector('.hop'); T = [t for t in await g.pg[0].locator('.hop>b').all_inner_texts() if t not in habka.FAKE[:4]]; assert len(T) == 1, T
+    for q in g.pg: await q.wait_for_selector('.hop'); x = await habka.spies(q, g.code, '1', S); assert x == {'h': 1, 'ht': 0, 'hs': 0, 'hz': 0, 'hv': 0}, x; await q.locator('.hop:not([disabled])').filter(has=q.get_by_text(T[0] if q.i else habka.FAKE[1], exact=True)).click(); await q.wait_for_timeout(200)
+    U = [q.uid for q in g.pg]; x = await habka.fin(g, '1', {U[1]: 3, U[2]: 2, U[3]: 2}); assert x['t'] == T[0]; await g.close(); return 'أربعة لاعبين: السر مرفوض وقت الكتابة والتصويت، والنقاط صحيحة'
+ALL = {'min': lambda b: rooms.full(b, 3, 'min'), 'tie': rooms.tie, 'drop': rooms.drop, 'host': rooms.host, 'habka': hlive, **games.T}
 async def main():
     bad = 0
     for p in ('.json', 'lamma.json', 'lamma/12345/sec.json'):
@@ -45,7 +52,7 @@ async def main():
         except urllib.error.HTTPError as e: print('✓ مرفوض بلا دخول:', p, e.code)
     async with rooms.async_playwright() as p:
         px = os.environ.get('HTTPS_PROXY'); b = await p.chromium.launch(channel='chrome', args=['--no-sandbox', '--mute-audio'], proxy={'server': px, 'bypass': '127.0.0.1,localhost'} if px else None)
-        for k in sys.argv[1:] or ['min', 'drop', 'host', 'night', 'hmin', 'smin', 'kmin']:
+        for k in sys.argv[1:] or ['min', 'drop', 'host', 'night', 'habka', 'hmin', 'smin', 'kmin']:
             try: print('✓', k, await ALL[k](b), flush=True)
             except Exception as e: bad += 1; import traceback; print('✗', k, type(e).__name__, str(e)[:500], traceback.extract_tb(e.__traceback__)[-1].line[:200], flush=True)
             for g in GAMES: await wipe(g)
