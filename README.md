@@ -87,6 +87,7 @@ sahm/                           مسابقة سهمك الصاعد (الأسئل
 crime/                          مسابقة مسرح جريمة (team.html صفحة الفريق بالجوال، net.js الاتصال: Firebase إذا وُجدت firebase-config.js وإلا ntfy.sh، الأسئلة من ../diwan/data.js)
 fleet/                          الأسطول البحري (index.html شاشة المقدّم، play.html جوال الفريق، shared.js القواعد واللوح والمحرر، net.js الاتصال: Firebase مستقل إذا عُبّئت firebase-config.js وإلا ntfy.sh، وقواعده في fleet/database.rules.json)
 database.rules.json, firebase.json   قواعد Firebase Realtime Database لمسرح جريمة (firebase deploy --only database)
+                                في الجريمة والأسطول شاشة المقدّم وحدها تأخذ هوية خفية (Anonymous) وتملك الغرفة، والجوالات بلا دخول. القواعد تُنشر يدويًا بعد وصول الكود للموقع وتفعيل Anonymous. الاختبار: node tests/rules.test.js على المحاكي
 ```
 
 ## من أعمالنا
