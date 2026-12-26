@@ -1,0 +1,256 @@
+"""نُقرة | يرسم الرحلات الطويلة فوق أشكال js/rihla.js: المسار وما يحمله، ومنصات الأماكن وبيوتها، وقطع كل مكان.
+كل عالم يمرّر أسلوبه: Journey(W, H[i], i, look). والأبعاد كلها من التصادم نفسه، فلا يختلف الشكل عن اللعب."""
+from course_art import *
+UP = Vector((0, 0, 1))
+LOOK = dict(rim='rim', lane='lane', body='mud', under='mud2', beam='wood', beam2='wood2', iron='metal', wall='mud2', wall2='mud', trim='white', dark='dark', hot='red', cool='teal', mark='inlay', gold='gold', plinth='ped', belt='tyre', carry='arch', house='bayt', step=3.4)
+def dp(V, tol): # تبسيط خط (دوغلاس-بيوكر) في أي عدد من الأبعاد: أرقام النقاط الباقية
+    keep = {0, len(V) - 1}; st = [(0, len(V) - 1)]
+    while st:
+        a, b = st.pop(); A, B = V[a], V[b]; d = [q - p for p, q in zip(A, B)]; l2 = sum(x * x for x in d) or 1e-9; best = tol; at = None
+        for i in range(a + 1, b):
+            w = [q - p for p, q in zip(A, V[i])]; u = max(0, min(1, sum(x * y for x, y in zip(w, d)) / l2)); e = math.sqrt(sum((x - u * y) ** 2 for x, y in zip(w, d)))
+            if e > best: best = e; at = i
+        if at is not None: keep.add(at); st += [(a, at), (at, b)]
+    return sorted(keep)
+
+class Journey:
+    def __init__(s, W, h, i, look=None, seed=0):
+        s.W = W; s.h = h; s.i = i; s.L = {**LOOK, **(look or {})}; s.r = random.Random(seed * 31 + i); s.d = W.D['holes'][i]; s.G = h.ground - (s.d['at'][2] or 0) if False else h.ground; s.fix = Mesh(); s.dec = Mesh(); s.low = Mesh(); s.foot = []; s.roads = []; s.pads = []
+        s.my = [a for a in h.h['art'] if s.mine(a)]; s.tr = [a for a in s.my if a.get('skin') == 'track']
+    TAGS = ('qimout', 'sirat')
+    SK = ('track', 'jazira', 'rbab', 'watad', 'rotor', 'bandul', 'qimrim', 'qim', 'sirat', 'mawj', 'nafaq', 'hawd')
+    def mine(s, a): # هل القطعة من الرحلة أم من المكان الأخير؟
+        t = str(a.get('tag', '')); return a.get('skin') in s.SK or a.get('kind') in ('nafaq', 'hawd') or (len(t) > 1 and t[0] == 'r' and t[1:].isdigit()) or t in s.TAGS or bool(a.get('trip'))
+    def far(s, x, y): c = s.h.h['cup']; return math.hypot(x - c[0], y - c[1])
+
+    # ---------- المسار ----------
+    def road(s, a):
+        """المسار: سطح أملس، وبطن كبطن الساقية، وأسهم تدل على الاتجاه"""
+        P = a['P']; k = len(P[0]); I = dp([[*r[0], *r[-1]] for r in P], .006); R = [P[i] for i in I]; m = s.fix; L = s.L
+        V = [Vector(p) for r in R for p in (r[0], r[-1])]; m.add([tuple(v) for v in V], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(R) - 1)] if s.up(R) else [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(len(R) - 1)], L['lane'])
+        v = []; dz = .3
+        for r in R:
+            A, B = Vector(r[0]), Vector(r[-1]); u = Vector((B.x - A.x, B.y - A.y, 0)).normalized(); v += [A - u * .15 + UP * .0, A - u * .11 - UP * .2, A + u * .1 - UP * dz, B - u * .1 - UP * dz, B + u * .11 - UP * .2, B + u * .15]
+        f = [(6 * i + q, 6 * i + 6 + q, 6 * i + 7 + q, 6 * i + 1 + q) for i in range(len(R) - 1) for q in range(5)]; f = [t[::-1] for t in f] if not s.up(R) else f; mt = ([L['body']] * 2 + [L['under']] + [L['body']] * 2) * (len(R) - 1); m.add([tuple(q) for q in v], f, mt)
+        C = [(Vector(r[0]) + Vector(r[-1])) / 2 for r in P]; D = [0]
+        for i in range(1, len(C)): D.append(D[-1] + (C[i] - C[i - 1]).length)
+        s.roads.append((P, C, D)); w = (Vector(P[0][-1]) - Vector(P[0][0])).length
+        if w > 1.3: # سهم كل مترين ونصف: إلى أين يمضي الطريق
+            n = max(1, int((D[-1] - 1.6) / 2.6))
+            for j in range(n):
+                q = 1.2 + (D[-1] - 2.2) * (j + .5) / n; tip, sd, _ = s.at(P, D, q + .2); b, sb, _ = s.at(P, D, q); b2, sc, _ = s.at(P, D, q - .16); z = UP * .005
+                for e in (-1, 1): V = [tip + z, b + sb * e * .3 + z, b2 + sc * e * .3 + z, s.at(P, D, q + .04)[0] + z]; s.dec.add([tuple(p) for p in V], [(0, 1, 2, 3)], L['mark'])
+    @staticmethod
+    def up(R): a, b, c = Vector(R[0][0]), Vector(R[0][-1]), Vector(R[1][0]); return (b - a).cross(c - a).z > 0
+    @staticmethod
+    def at(P, D, q): # نقطة الوسط، ويمين المسار، واتجاهه عند البعد q
+        q = max(0, min(D[-1] - 1e-6, q)); i = max(1, next(i for i in range(len(D)) if D[i] > q)); t = (q - D[i - 1]) / max(1e-9, D[i] - D[i - 1]); A = Vector(P[i - 1][0]).lerp(Vector(P[i][0]), t); B = Vector(P[i - 1][-1]).lerp(Vector(P[i][-1]), t); u = (B - A).normalized(); return (A + B) / 2, u, Vector((-u.y, u.x, 0)).normalized() * (1 if s_dir(P, i) else -1)
+
+    # ---------- ما يحمل المسار ----------
+    def carry(s, block=lambda x, y, z: False, step=None):
+        """block(x, y, z) بإحداثيات العالم: صحيح إن كان العمود هنا يقطع مسارًا أو حفرة"""
+        L = s.L; step = step or L['step']
+        for P, C, D in s.roads:
+            n = max(1, round((D[-1] - .6) / step)); spots = []
+            for j in range(n + 1):
+                q0 = .3 + (D[-1] - .6) * j / n; ok = None
+                for dq in (0, .4, -.4, .8, -.8, 1.2, -1.2):
+                    q = q0 + dq
+                    if not .1 < q < D[-1] - .1: continue
+                    c, u, f = s.at(P, D, q); w = s.h.M @ c
+                    if c.z - s.G > .55 and not block(w.x, w.y, w.z - .4): ok = (q, c, u, f); break
+                spots.append(ok)
+            for k, e in enumerate(spots):
+                if e: getattr(s, 'leg_' + L['carry'])(e[1], e[2], e[3], k)
+            for a, b in zip(spots, spots[1:]):
+                if a and b and hasattr(s, 'span_' + L['carry']): getattr(s, 'span_' + L['carry'])(P, D, a[0], b[0])
+    def leg_arch(s, c, u, f, k): # عمود طين مربع يتسع نحو الأرض
+        z1 = c.z - .28; g = s.G - .02; H = z1 - g; a = math.atan2(u.y, u.x); s.fix.join(lathe([(.36 + .05 * min(4, H), g), (.36, g + H * .62), (.33, z1 - .3), (.5, z1 - .06), (.5, z1)], 4, s.L['under'], cap=False), T(c.x, c.y, 0, rz=a + pi / 4))
+    def span_arch(s, P, D, q0, q1, w=.44, n=6): # قوس بين عمودين يتبع انحناء المسار
+        m = s.fix; v = []; H = min(1.5, s.at(P, D, (q0 + q1) / 2)[0].z - .28 - s.G - .3)
+        for j in range(n + 1):
+            t = j / n; c, u, f = s.at(P, D, lerp(q0 + .3, q1 - .3, t)); dz = .1 + H * .62 * abs(2 * t - 1) ** 2.2; top = c - UP * .27; v += [top - u * w, top - u * w - UP * dz, top + u * w - UP * dz, top + u * w]
+        f = [(4 * j + q, 4 * j + 4 + q, 4 * j + 5 + q, 4 * j + 1 + q) for j in range(n) for q in range(3)]; u0 = Vector(v[3]) - Vector(v[0]); d0 = Vector(v[4]) - Vector(v[0]); m.add([tuple(p) for p in v], f if u0.cross(d0).z > 0 else [t[::-1] for t in f], [s.L['body'], s.L['under'], s.L['body']] * n)
+    def leg_wood(s, c, u, f, k): # رِجلان من أثل ورباط مائل
+        z1 = c.z - .3; H = z1 - s.G; sp = .55 + .11 * H; A = [(c + u * e * .5, c + u * e * sp) for e in (-1, 1)]; m = s.fix; L = s.L
+        for t, b in A: m.join(tube([(b.x, b.y, s.G - .05), (t.x, t.y, z1)], .085, 6, L['beam'], cap=False))
+        m.join(tube([tuple(c - u * .78 + UP * -.33), tuple(c + u * .78 + UP * -.33)], .07, 6, L['beam2']))
+        if H > 1.6:
+            e = lambda sd, t: Vector((lerp(A[sd][1].x, A[sd][0].x, t), lerp(A[sd][1].y, A[sd][0].y, t), lerp(s.G, z1, t))); nb = 1 if H < 3 else 2
+            for j in range(nb): a, b = (j + .12) / nb, (j + .88) / nb; m.join(tube([tuple(e(0, a)), tuple(e(1, b))], .045, 5, L['beam2'], cap=False)); m.join(tube([tuple(e(1, a) + f * .05), tuple(e(0, b) + f * .05)], .045, 5, L['beam2'], cap=False)); m.join(tube([tuple(e(0, b)), tuple(e(1, b))], .05, 5, L['beam']))
+    def span_wood(s, P, D, q0, q1):
+        for e in (-.42, .42): s.fix.join(tube([tuple(c + u * e - UP * .34) for c, u, f in (s.at(P, D, lerp(q0, q1, j / 5)) for j in range(6))], .055, 5, s.L['beam'], cap=False))
+    def leg_truss(s, c, u, f, k): # برج رشاش محوري على عجلتين
+        m = s.fix; z1 = c.z - .32; H = z1 - s.G; L = s.L; base = min(1.15, .62 + .12 * H)
+        for e in (-1, 1): m.join(tube([(c + f * e * base).to_tuple()[:2] + (s.G + .3,), (c + f * e * .1).to_tuple()[:2] + (z1,)], .045, 6, L['iron'], cap=False))
+        m.join(tube([(c - f * base).to_tuple()[:2] + (s.G + .3,), (c + f * base).to_tuple()[:2] + (s.G + .3,)], .04, 6, L['iron']))
+        if H > 2.2: t = .5; [m.join(tube([tuple((c - f * lerp(base, .1, t)).to_tuple()[:2]) + (lerp(s.G + .3, z1, t),), tuple((c + f * lerp(base, .1, t)).to_tuple()[:2]) + (lerp(s.G + .3, z1, t),)], .03, 5, L['iron']))]
+        for e in (-1, 1):
+            q = c + f * e * base; W_ = lathe([(.07, -.05), (.24, -.06), (.31, -.05), (.32, 0), (.31, .05), (.24, .06), (.07, .05)], 14, L['belt'], cap=False); W_.join(lathe([(.004, -.07), (.1, -.065), (.1, .065), (.004, .07)], 8, L['hot'], cap=False)); m.join(W_, Matrix.Translation((q.x, q.y, s.G + .31)) @ Matrix.Rotation(math.atan2(u.y, u.x), 4, 'Z') @ Matrix.Rotation(pi / 2, 4, 'Y'))
+    def span_truss(s, P, D, q0, q1): # جمالون: وتر سفلي مقوّس وأعواد
+        m = s.fix; n = max(4, 2 * round((q1 - q0) / 1.5)); lo = []
+        for j in range(n + 1): t = j / n; c, u, f = s.at(P, D, lerp(q0, q1, t)); lo.append((c - UP * (.32 + .42 * sin(pi * t)), c, u))
+        m.join(tube([tuple(p) for p, _, _ in lo], .035, 5, s.L['iron'], cap=False))
+        for j in range(1, n, 1): e = 1 if j % 2 else -1; m.join(tube([tuple(lo[j][0]), tuple(lo[j][1] + lo[j][2] * .6 * e - UP * .26)], .02, 4, s.L['iron'], cap=False)); m.join(tube([tuple(lo[j][0]), tuple(lo[j][1] - lo[j][2] * .6 * e - UP * .26)], .02, 4, s.L['iron'], cap=False))
+    def leg_trunk(s, c, u, f, k): # جذع نخلة يحمل خشبة
+        z1 = c.z - .36; H = z1 - s.G; n = max(2, int(H / .55)); P_ = []; W_ = []; m = s.fix
+        for j in range(n): t = j / n; P_ += [(c.x, c.y, s.G + H * t), (c.x, c.y, s.G + H * (t + .7 / n))]; q = .2 - .05 * t; W_ += [q * .86, q * 1.12]
+        P_.append((c.x, c.y, z1)); W_.append(.14); m.join(tube(P_, 1, 8, s.L.get('trunk', 'trunk'), cap=False, taper=lambda t: W_[round(t * (len(W_) - 1))])); m.join(tube([tuple(c - u * .8 - UP * .34), tuple(c + u * .8 - UP * .34)], .085, 7, s.L['beam']))
+        for e in (-1, 1): m.join(tube([(c.x, c.y, z1 - .55), tuple(c + u * e * .58 - UP * .36)], .05, 5, s.L['beam2'], cap=False))
+    span_trunk = span_wood
+    def leg_tower(s, c, u, f, k): # عمود مدوّر كأبراج الحمام
+        z1 = c.z - .28; g = s.G; H = z1 - g; r0 = .4 + .07 * H; m = s.fix; R = lambda t: lerp(r0, .34, t ** .8); m.join(lathe([(R(0), g), (R(.33), g + H * .33), (R(.66), g + H * .66), (R(.92), g + H * .92), (.52, z1)], 12, s.L['wall'], cap=False)); n = max(1, int(H / 1.0))
+        for j in range(n):
+            t = (j + .6) / (n + .2)
+            for q in range(4): a = TAU * (q + .5 * (j % 2)) / 4 + k; r = R(t); m.join(tube([(c.x + cos(a) * r * .9, c.y + sin(a) * r * .9, g + H * t), (c.x + cos(a) * (r + .2), c.y + sin(a) * (r + .2), g + H * t)], .028, 5, s.L['beam']))
+            for q in range(3): a = TAU * (q + .25 + .5 * (j % 2)) / 3 + k * 1.3; r = R(t); s.vent(m, c.x + cos(a) * r, c.y + sin(a) * r, g + H * t - .05, a)
+    span_tower = span_arch
+    def leg_stone(s, c, u, f, k): # عمود حجر بطبقات
+        z1 = c.z - .28; g = s.G - .02; H = z1 - g; n = max(2, round(H / .42)); mt = s.L.get('stones', ('s1', 's2', 's3')); s.fix.join(lathe([(.56 - .1 * j / n + (.02 if j % 2 else 0), g + H * j / n, mt[j % len(mt)]) for j in range(n)] + [(.6, z1 - .06, mt[0]), (.6, z1, mt[0])], 4, mt[0], cap=False), T(c.x, c.y, 0, rz=math.atan2(u.y, u.x) + pi / 4))
+    span_stone = span_arch
+    def vent(s, m, x, y, z, a, k=.075): # فتحات مثلثة صغيرة
+        n = Vector((cos(a), sin(a), 0)); t = Vector((-n.y, n.x, 0)); c = Vector((x, y, z)) + n * .004
+        for dx, dz in ((-1, 0), (1, 0), (0, 1.7)): p = c + t * dx * k * 1.2 + UP * dz * k * 1.2; q = [p - t * k * .8, p + t * k * .8, p + UP * k * 1.35]; m.add([tuple(v - n * .03) for v in q] + [tuple(v + n * .016) for v in q], [(0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5), (3, 4, 5)] if (q[1] - q[0]).cross(q[2] - q[0]).dot(n) > 0 else [(1, 0, 3, 4), (2, 1, 4, 5), (0, 2, 5, 3), (4, 3, 5)], s.L['dark'])
+
+    # ---------- المنصات وبيوتها ----------
+    def floors(s):
+        h = s.h; L = s.L
+        for a in s.my:
+            if a['t'] != 'floor' or a['g'] >= 0 or a.get('skin') not in ('lane', 'qimrim'): continue
+            z = plane(a['z']); pts = ccw(a['pts']); top = L.get('ring', L['lane']) if a['skin'] == 'qimrim' else L['lane']; s.fix.join(prism(pts, lambda x, y: z(x, y) - .05, z, top, top, a['holes'])); O = Polygon(pts, a['holes']).buffer(.17, join_style=2)
+            for ex, ho in rings(O): s.fix.join(prism(ex, lambda x, y: z(x, y) - .34, lambda x, y: z(x, y) - .012, L['body'], L['body'], ho))
+            zc = min(z(p[0], p[1]) for p in pts); s.pads.append((a, pts, zc))
+    def house(s, skip=(), kinds=None):
+        """تحت كل منصة شيء يحملها: بيت طين إن كانت عالية، وقاعدة إن كانت منخفضة"""
+        for n, (a, pts, z) in enumerate(s.pads):
+            if a.get('tag') in skip or n in skip: continue
+            if a['skin'] == 'qimrim' or a.get('tag') == 'qimout': s.stilts(pts, z, a['skin'] == 'qimrim'); continue
+            H = z - .3 - s.G; k = (kinds or {}).get(n, s.L['house'])
+            if H < .75: s.fix.join(prism(rings(Polygon(pts).buffer(.13, join_style=2))[0][0], s.G, z - .3, s.L['plinth'], s.L['plinth'])); s.foot.append(Polygon(pts).buffer(.2)); continue
+            getattr(s, 'on_' + k)(pts, z - .3, H, n)
+    def stilts(s, pts, z, ring): # قوائم حول القمع حتى يُرى جوفه
+        P = Polygon(pts).buffer(.02); q = P.exterior; n = 6 if ring else 4
+        for j in range(n): p = q.interpolate((j + .5) / n, normalized=True); s.fix.join(tube([(p.x, p.y, s.G - .04), (p.x, p.y, z - .3)], .085, 7, s.L['beam'], cap=False)); s.fix.join(lathe([(.17, s.G), (.13, s.G + .16), (.09, s.G + .18)], 8, s.L['under'], cap=False), T(p.x, p.y, 0))
+        s.foot.append(P.buffer(.1))
+    def hull(s, pts, grow): # محيط مبسّط للبيت
+        P = Polygon(pts).convex_hull.buffer(grow, join_style=2).simplify(.12); return ccw([tuple(p) for p in list(P.exterior.coords)[:-1]])
+    def wallat(s, A, B, C_, D_, t, v): # نقطة على جدار مائل: t على طوله و v من 0 أسفل إلى 1 أعلى، ومصفوفتها (س على الجدار، وع أعلى، والخارج ص سالب)
+        p = A.lerp(B, t).lerp(D_.lerp(C_, t), v); x = (B - A).normalized(); up = ((D_.lerp(C_, t)) - A.lerp(B, t)).normalized(); o = x.cross(up).normalized(); return Matrix(((x.x, -o.x, up.x, p.x), (x.y, -o.y, up.y, p.y), (x.z, -o.z, up.z, p.z), (0, 0, 0, 1)))
+    def on_bayt(s, pts, zt, H, n):
+        """بيت طين نجدي: جدران تميل، وباب، ونوافذ، وفُرَج مثلثة، وشرفات بيضاء"""
+        L = s.L; m = s.low; r = s.r; c1 = s.hull(pts, .1); cen = Vector((sum(p[0] for p in c1) / len(c1), sum(p[1] for p in c1) / len(c1), 0)); g = s.G - .02; bat = .055 * H
+        top = [Vector((p[0], p[1], zt)) for p in c1]; bot = [Vector((p[0], p[1], 0)) + (Vector((p[0], p[1], 0)) - cen).normalized() * bat for p in c1]; bot = [Vector((p.x, p.y, g)) for p in bot]; k = len(c1); mt = L['wall'] if (s.i + n) % 2 else L['wall2']
+        m.add([tuple(p) for p in bot + top], [(j, (j + 1) % k, (j + 1) % k + k, j + k) for j in range(k)] + [tuple(range(k, 2 * k))], mt); s.foot.append(Polygon([(p.x, p.y) for p in bot]).buffer(.15)); E = sorted(range(k), key=lambda j: -(top[(j + 1) % k] - top[j]).length)
+        m.join(sweep([(.05, -.1), (.09, -.02), (.05, .06), (-.04, .06)], [(p.x, p.y, zt - .1) for p in top], L['wall2'] if mt == L['wall'] else L['wall'], closed=True))
+        for w_, j in enumerate(E):
+            A, B, C_, D_ = bot[j], bot[(j + 1) % k], top[(j + 1) % k], top[j]; ln = (B - A).length
+            if ln < .9: continue
+            F = lambda t, v: s.wallat(A, B, C_, D_, t, v); nz = max(1, int(ln / .42))
+            for q in range(nz): m.join(Mesh().add([(-.13, -.012, 0), (.13, -.012, 0), (0, -.012, .24), (-.13, .02, 0), (.13, .02, 0), (0, .02, .24)], [(0, 1, 2), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], L['trim']), F((q + .5) / nz, 1 - .52 / H)) # شرفات بيضاء تحت الحافة
+            if w_ in (0, 3) and H > 1.35 and ln > 1.6: # باب خشب بمسامير
+                dh = min(1.25, H * .62); t0 = .5 if ln < 2.6 else r.choice((.3, .7)); M_ = F(t0, 0); m.join(box(-.44, -.05, 0, .44, .03, dh + .1, L['wall2'] if mt == L['wall'] else L['wall']), M_)
+                for q in range(4): m.join(box(-.36 + q * .18 + .008, -.085, 0, -.36 + (q + 1) * .18 - .008, 0, dh, L['beam2'] if q % 2 else L['beam']), M_)
+                for v in (.25, .72): m.join(box(-.37, -.1, dh * v, .37, -.07, dh * v + .07, L['beam']), M_)
+            elif H > 1.2:
+                for q in range(max(1, int(ln / 1.5))): M_ = F((q + .5) / max(1, int(ln / 1.5)), .36 if H < 2.6 else .3); m.join(box(-.2, -.03, 0, .2, .02, .42, L['dark']), M_); m.join(box(-.27, -.07, .42, .27, .02, .5, L['beam']), M_); m.join(box(-.25, -.06, -.05, .25, .02, 0, L['wall2'] if mt == L['wall'] else L['wall']), M_); m.join(tube([(0, -.05, 0), (0, -.05, .42)], .016, 4, L['beam2'], cap=False), M_)
+            if H > 2.5: # صف فُرَج عالٍ
+                for q in range(max(1, int(ln / 1.1))):
+                    M_ = F((q + .5) / max(1, int(ln / 1.1)), .66)
+                    for dx, dz in ((-.1, 0), (.1, 0), (0, .16)): m.join(Mesh().add([(-.07, -.014, 0), (.07, -.014, 0), (0, -.014, .125), (-.07, .02, 0), (.07, .02, 0), (0, .02, .125)], [(0, 1, 2), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], L['dark']), M_ @ Matrix.Translation((dx, 0, dz)))
+            if H > 1.5 and w_ < 2: M_ = F(.12, 1 - .28 / H); m.join(tube([(0, .1, 0), (0, -.42, -.05)], .055, 6, L['beam']), M_)
+    def on_burj(s, pts, zt, H, n):
+        """برج مدوّر كأبراج الحمام: المنصة سطحه"""
+        L = s.L; m = s.low; c1 = s.hull(pts, .06); c = Polygon(c1).centroid; r = max(math.hypot(p[0] - c.x, p[1] - c.y) for p in c1) * .93; g = s.G; R = lambda t: r * (1.12 - .1 * t); k = 26
+        m.join(lathe([(R(0), g), (R(.3), g + H * .3), (R(.62), g + H * .62), (R(.9), g + H * .9), (R(1) * 1.03, zt - .02), (R(1) * .5, zt)], k, L['wall'], cap=False), T(c.x, c.y, 0)); s.foot.append(Point(c.x, c.y).buffer(R(0) + .15)); nz = int(TAU * r / .42)
+        for j in range(nz): a = TAU * j / nz; q = R(.97) + .012; m.join(Mesh().add([(-.13, -.012, 0), (.13, -.012, 0), (0, -.012, .24), (-.13, .03, 0), (.13, .03, 0), (0, .03, .24)], [(0, 1, 2), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], L['trim']), T(c.x + cos(a) * q, c.y + sin(a) * q, zt - .5, rz=a + pi / 2))
+        for lv in range(max(1, int(H / .8))):
+            t = (lv + .55) / max(1, int(H / .8) + .3); na = 12
+            for j in range(na):
+                a = TAU * (j + .5 * (lv % 2)) / na; q = R(t)
+                if (j + lv) % 2: s.vent(m, c.x + cos(a) * q, c.y + sin(a) * q, g + H * t, a, .085)
+                else: m.join(tube([(c.x + cos(a) * q * .95, c.y + sin(a) * q * .95, g + H * t), (c.x + cos(a) * (q + .3), c.y + sin(a) * (q + .3), g + H * t + .02)], .035, 5, L['beam']))
+    def on_dakka(s, pts, zt, H, n):
+        """سقالة خشب: قوائم وعوارض وسلّم"""
+        L = s.L; m = s.low; c1 = s.hull(pts, -.06); P = Polygon(c1).exterior; k = max(4, round(P.length / 1.7)); Q = [P.interpolate(j / k, normalized=True) for j in range(k)]; s.foot.append(Polygon(c1).buffer(.25))
+        for p in Q: m.join(tube([(p.x, p.y, s.G - .04), (p.x, p.y, zt)], .095, 7, L['beam'], cap=False))
+        for lv in range(max(1, int(H / 1.5))):
+            z = s.G + (lv + .8) * H / max(1, int(H / 1.5) + .15); [m.join(tube([(a.x, a.y, z), (b.x, b.y, z)], .055, 6, L['beam2'], cap=False)) for a, b in zip(Q, Q[1:] + Q[:1])]; [m.join(tube([(a.x, a.y, z - min(1.3, H * .7)), (b.x, b.y, z)], .04, 5, L['beam2'], cap=False)) for a, b in list(zip(Q, Q[1:] + Q[:1]))[lv % 2::2]]
+
+    # ---------- قطع الأماكن ----------
+    def places(s):
+        h = s.h; L = s.L; m = s.fix; d = s.dec
+        for a in s.my:
+            k = a.get('skin') or a.get('kind')
+            if a['t'] == 'post' and k == 'watad': # وتد مطاط يقذف الكرة
+                r, z = a['r'], a['z0']; m.join(lathe([(r + .07, z), (r + .06, z + .035), (r, z + .05), (r, z + .15), (r + .035, z + .17), (r + .035, z + .27), (r, z + .29), (r, z + .4, L['gold']), (r * .7, z + .47, L['gold']), (.002, z + .5, L['gold'])], 14, L['hot'], cap=False), T(a['x'], a['y'], 0)); m.join(lathe([(r + .037, z + .185), (r + .041, z + .22), (r + .037, z + .255)], 14, L['trim'], cap=False), T(a['x'], a['y'], 0))
+            elif k == 'jazira': # جزيرة تقسم الدرب
+                P_ = ccw(a['pts']); z = a['z']; m.join(prism(P_, z - .02, z + a['h'], L['rim'], L['rim'])); q = rings(Polygon(P_).buffer(-.06, join_style=2)); [m.join(prism(e, z + a['h'] - .01, z + a['h'] + .015, L['gold'], L['gold'])) for e, _ in q]
+            elif k == 'mawj': h.deck(a, L['lane'], edge=''); s.stripe(a)
+            elif k == 'qim': s.funnel(a)
+            elif k == 'sirat' and a['t'] == 'floor':
+                P_ = a['pts']; z = plane(a['z']); q = [Vector((*p, z(*p))) for p in P_]; n = 8; h.planks(dict(P=[[tuple(q[0].lerp(q[3], t)), tuple(q[1].lerp(q[2], t))] for t in [i / n for i in range(n + 1)]], g=-1), L['beam2'], L['beam'], .24, .06, .02)
+            elif k == 'plank' and a.get('trip'): h.planks(a, L['beam2'], L['beam'])
+            elif k == 'belt' and a.get('trip'): s.conveyor(a)
+            elif k == 'hawd': s.basin(a)
+            elif k == 'nafaq': s.tunnel(a)
+        g = {}
+        for a in s.my:
+            if a['g'] >= 0: g.setdefault(a['g'], []).append(a)
+        for i, A in g.items():
+            k = A[0]['skin']; q = h.mv[i]
+            if k == 'rbab': s.shutter(q, A[0])
+            elif k == 'rotor': s.rotor(q, A)
+            elif k == 'bandul': s.pendulum(q, A[0])
+    def stripe(s, a): # خط لامع على قمة كل موجة
+        P = a['P']; n = len(P); j = max(range(n), key=lambda i: P[i][0][2]); A, B = Vector(P[j][0]), Vector(P[j][-1]); f = (Vector(P[min(n - 1, j + 1)][0]) - Vector(P[j - 1][0])).normalized() * .05; q = [A - f, B - f, B + f, A + f]; z = UP * .006; s.dec.add([tuple(p + z) for p in q], [(0, 1, 2, 3)], s.L['mark'])
+    def shutter(s, q, a): # باب ينزل في الأرض: ألواح ومقبض
+        A, B = Vector(a['pts'][0]), Vector(a['pts'][1]); u = (B - A); w = u.length; M_ = Matrix.Translation(A) @ Matrix.Rotation(math.atan2(u.y, u.x), 4, 'Z'); n = max(3, round(w / .26)); L = s.L
+        for j in range(n): q.join(box(w * j / n + .006, -.05, .0, w * (j + 1) / n - .006, .05, a['h'], L['hot'] if j % 2 else L['beam2']), M_)
+        for z in (.07, a['h'] - .1): q.join(box(.02, -.066, z, w - .02, .066, z + .055, L['beam']), M_)
+        s.dec.add([tuple(M_ @ Vector(p)) for p in ((0, -.09, .004), (w, -.09, .004), (w, .09, .004), (0, .09, .004))], [(0, 1, 2, 3)], L['gold']); [s.fix.join(tube([tuple(M_ @ Vector((x, 0, -.1))), tuple(M_ @ Vector((x, 0, a['h'] + .06)))], .055, 7, L['beam'])) for x in (-.03, w + .03)]
+    def rotor(s, q, A): # أذرع تلف حول محور
+        L = s.L; p = next(a for a in A if a['t'] == 'post'); x, y, z = p['x'], p['y'], p['z0']; q.join(lathe([(.2, z), (.2, z + .3), (.24, z + .32), (.24, z + .4), (.12, z + .5), (.002, z + .52)], 14, L['gold'], cap=False), T(x, y, 0))
+        for a in A:
+            if a['t'] != 'wall': continue
+            B = Vector(a['pts'][1]) - Vector((x, y, 0)); an = math.atan2(B.y, B.x); r = math.hypot(B.x, B.y); M_ = T(x, y, z, rz=an); q.join(tube([(.1, 0, .13), (r * .62, 0, .13)], .085, 8, L['beam2']), M_); q.join(tube([(r * .6, 0, .13), (r - .05, 0, .13), (r, 0, .13)], .1, 8, L['hot'], taper=lambda t: 1 if t < .9 else .6), M_); q.join(tube([(r * .6, 0, .13), (r * .66, 0, .13)], .108, 8, L['trim']), M_)
+        s.dec.join(lathe([(1.68, .004), (1.62, .004)], 40, L['mark'], cap=False), T(x, y, z))
+    def pendulum(s, q, a): # دلو معلق يتأرجح على عارضة
+        L = s.L; x, y, z = a['x'], a['y'], a['z0']; mv = next(m for i, m in enumerate(s.d['movers']) if i == a['g']); u = s.cross(x, y); H = 2.05; r = a['r']; q.join(lathe([(r * .8, z - .02), (r, z + .06), (r, z + .4), (r * .86, z + .52), (r * .74, z + .56), (r * .7, z + .5, L['dark']), (.002, z + .46, L['dark'])], 16, L['hot'], cap=False), T(x, y, 0)); q.join(lathe([(r + .006, z + .16), (r + .02, z + .2), (r + .006, z + .24)], 16, L['gold'], cap=False), T(x, y, 0))
+        for e in (-1, 1): q.join(tube([(x + u.x * e * r * .8, y + u.y * e * r * .8, z + .5), (x, y, z + .98), (x, y, z + H - .06)], .02, 5, L['trim']))
+        q.join(lathe([(.09, -.07), (.14, -.05), (.14, .05), (.09, .07)], 12, L['gold']), Matrix.Translation((x, y, z + H)) @ Matrix.Rotation(math.atan2(u.y, u.x), 4, 'Z') @ Matrix.Rotation(pi / 2, 4, 'Y')); c = Vector((x, y, 0)) if not mv.get('live') else Vector((x, y, 0)); w = 1.52
+        s.fix.join(tube([tuple(c - u * (w + .1) + UP * (z + H)), tuple(c + u * (w + .1) + UP * (z + H))], .06, 7, L['beam'])); [s.fix.join(tube([tuple(c + u * e * w + UP * (z - .3)), tuple(c + u * e * w + UP * (z + H + .16))], .07, 7, L['beam'])) for e in (-1, 1)]
+    def cross(s, x, y): # يمين الدرب عند نقطة: عمودي على أقرب منصة
+        a = min((a for a, p, z in s.pads), key=lambda a: Polygon(a['pts']).distance(Point(x, y))); P = a['pts']; E = [(Vector((*P[(i + 1) % len(P)], 0)) - Vector((*P[i], 0))) for i in range(len(P))]; e = max(E, key=lambda v: v.length); return Vector((-e.y, e.x, 0)).normalized()
+    def conveyor(s, a): # سير بأسطوانات وأسهم
+        h = s.h; L = s.L; z = plane(a['z']); P = [Vector((*p, z(*p))) for p in a['pts']]; h.slab(a, L['belt'], L['iron'], .12); A, B, C_, D_ = P; ln = (D_ - A).length; n = round(ln / .5)
+        for j in range(n + 1): t = j / n; p, q = A.lerp(D_, t), B.lerp(C_, t); e = (q - p).normalized() * .1; s.fix.join(tube([tuple(p - e - UP * .13), tuple(q + e - UP * .13)], .06, 7, L['iron']))
+        up = (D_ - A).normalized(); sd = (B - A).normalized(); c = (A + B) / 2; nrm = sd.cross(up).normalized() * .006; k = int(ln / .85)
+        for j in range(k):
+            o = c + up * (.5 + j * (ln - .7) / k)
+            for e in (-1, 1): q = [o + up * .2, o + sd * e * .42 - up * .06, o + sd * e * .42 - up * .2, o + up * .06]; s.dec.add([tuple(v + nrm) for v in q], [(0, 1, 2, 3)], L['gold'])
+        for t in (.0, .5, 1): # قوائم
+            for e in (A.lerp(D_, t), B.lerp(C_, t)):
+                if e.z - s.G > .5: s.fix.join(tube([(e.x, e.y, s.G - .04), (e.x, e.y, e.z - .1)], .06, 7, L['iron'], cap=False))
+        s.foot.append(Polygon([(p.x, p.y) for p in P]).buffer(.2))
+    def funnel(s, a): # قمع مزجّج ولفّات تدل على الدوران
+        P = a['P']; L = s.L; n, k = len(P), len(P[0]); m = s.fix; v = [tuple(p) for r in P for p in r]; ctr = Vector((sum(r[0][0] for r in P[:-1]) / (n - 1), sum(r[0][1] for r in P[:-1]) / (n - 1), 0)); fl = [(i * k + j, (i + 1) * k + j, (i + 1) * k + j + 1, i * k + j + 1) for i in range(n - 1) for j in range(k - 1)]; t = fl[len(fl) // 2]; A, B, C_ = (Vector(v[q]) for q in t[:3]); fl = fl if (B - A).cross(C_ - A).z > 0 else [q[::-1] for q in fl]
+        m.add(v, fl, [L['cool'] if (i // 3 + (k - 2 - j)) % 4 == 0 else L.get('bowl', L['lane']) for i in range(n - 1) for j in range(k - 1)]) # حلزون ملوّن
+        R = sorted(((Vector((p[0], p[1], 0)) - ctr).length, p[2]) for p in P[0]); m.join(lathe([(r + (.1 if q else .07), z - .1) for q, (r, z) in enumerate(R)], 28, L['body'], cap=False), T(ctr.x, ctr.y, 0)); r0, z0 = R[0]; m.join(lathe([(r0 + .07, z0 - .1), (r0 + .1, z0 - .2), (r0 + .04, z0 - .24), (r0, z0 - .2), (r0, z0)], 24, L['gold'], cap=False), T(ctr.x, ctr.y, 0))
+    def basin(s, a): # حوض ماء بحافة، على قوائم إن كان معلقًا
+        L = s.L; P = Polygon(ccw([p[:2] for p in a['pts']])); z = a['z']; O = P.buffer(.14, join_style=2); m = s.fix
+        for ex, ho in rings(O.difference(P)): m.join(prism(ex, z - .3, z + .14, L['cool'], L['cool'], ho))
+        for ex, _ in rings(O.buffer(-.01)): m.join(prism(ex, z - .42, z - .3, L['under'], L['cool']))
+        if z - .42 - s.G > .5:
+            for p in list(P.exterior.coords)[:-1]: m.join(tube([(p[0], p[1], s.G - .04), (p[0], p[1], z - .4)], .09, 7, L['beam'], cap=False))
+        s.foot.append(O)
+    def tunnel(s, a): # فم نفق: قوس طين وجوف مظلم وحلقة لامعة. اللون نفسه عند الدخول والخروج
+        L = s.L; p = Vector(a['p']); f = Vector((*a['d'], 0)).normalized() * (1 if a['way'] == 'in' else -1); M_ = Matrix.Translation(p) @ Matrix.Rotation(math.atan2(f.y, f.x) - pi / 2, 4, 'Z'); n = 14; R, r = 1.02, .62; Q = Mesh() # محليًا: ص نحو الداخل
+        arc_ = lambda q, y: [(q * cos(pi * j / n), y, q * sin(pi * j / n) * 1.08) for j in range(n + 1)]
+        def band(A, B, mt, fl): k = len(A); Q.add(A + B, [(j, j + 1, k + j + 1, k + j) if fl else (j, k + j, k + j + 1, j + 1) for j in range(k - 1)], mt)
+        band(arc_(r, -.06), arc_(R, -.06), L['wall'], False); band(arc_(R, -.06), arc_(R, 1.1), L['wall2'], False); band(arc_(r, .5), arc_(r, -.06), L['dark'], False); Q.add(arc_(r, .5), [tuple(range(n + 1))[::-1]], L['dark']); Q.add(arc_(R, 1.1), [tuple(range(n + 1))], L['wall2']); ring = [(x, -.1, z) for x, _, z in arc_(r + .07, 0)]; Q.join(tube(ring, .075, 7, L['cool'])); Q.join(tube([(-R - .02, -.02, -.3), (-R - .02, -.02, 0)], .02, 4, L['wall'])) if False else None
+        for j in range(5): an = pi * (j + .5) / 5; Q.join(lathe([(.075, -.02), (.06, .03), (.002, .045)], 7, L['gold'], cap=False), Matrix.Translation(((r + .24) * cos(an), -.06, (r + .24) * sin(an) * 1.08)) @ Matrix.Rotation(pi / 2, 4, 'X'))
+        s.fix.join(Q, M_); b = [M_ @ Vector(q) for q in ((-R, -.06, 0), (R, -.06, 0), (R, 1.1, 0), (-R, 1.1, 0))]; g = [(q.x, q.y) for q in b]
+        s.fix.join(prism(ccw(g), s.G - .02, p.z + .002, L['wall'], L['wall'])); s.foot.append(Polygon(g).buffer(.15))
+    def build(s, block=lambda *a: False, dens=1.7, skip=(), kinds=None):
+        [s.road(a) for a in s.tr]; s.floors(); s.house(skip, kinds); s.places(); s.carry(block); n = f'h{s.i + 1}'; s.W.put(n, s.fix, s.h.M, dens); s.W.put(n, s.low, s.h.M, dens * .55); s.W.decal(n, s.dec, s.h.M); return s
+def s_dir(P, i): A, B = (Vector(P[i - 1][0]) + Vector(P[i - 1][-1])) / 2, (Vector(P[i][0]) + Vector(P[i][-1])) / 2; u = Vector(P[i][-1]) - Vector(P[i][0]); f = B - A; return (-u.y * f.x + u.x * f.y) > 0

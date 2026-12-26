@@ -5,7 +5,7 @@
 | الملف | متى يُسمع | المصدر |
 |---|---|---|
 | `shot` | إطلاق الكرة: نبيطة قوية | يبنيها `make.py` من تسجيلات [Kenney](https://kenney.nl/assets) (Casino وImpact وRPG Audio) و[OpenGameArt](https://opengameart.org) (قوس وسوط)، كلها CC0 عبر الحزمة game-sound-effects 0.2.6. وفي `studio/sound/launch/` ستة اختيارات |
-| `cord` و`skin` | اختياران لصوت السحب، موقوفان الآن (`PULL` بأول `js/snd.js`) | [Cord String Pull 1.wav](https://freesound.org/people/killianm97/sounds/554234) (killianm97)، وجلد من Kenney |
+| `skin` و`cord` | السحب: شدّ جلدة النبيطة (اختيار صاحب المشروع)، والوتر احتياط (`PULL` بأول `js/snd.js`) | [Cord String Pull 1.wav](https://freesound.org/people/killianm97/sounds/554234) (killianm97)، وجلد من Kenney |
 | `hita` و`hitb` و`hitc` | احتياط: مضرب يضرب الكرة، بثلاث قوى (`LAUNCH` بأول `js/snd.js`) | يبنيها `make.py` من [putt.wav](https://freesound.org/people/170129/sounds/408260/) (170129) و[Golf 1.wav](https://freesound.org/people/zolopher/sounds/75203/) (zolopher)، ومعها خشب وخزف من Kenney |
 | `hole` | دخول الحفرة | [Minigolf putt, right into the hole!](https://freesound.org/s/512505/) (pfranzen)، ومعه صفيح وخشب من Kenney |
 | `wall` و`clack` | الحافة المزجّجة، وكرة بكرة | خزف [FSD50K](https://zenodo.org/records/4060432) (القسم CC0، عبر الحزمة game-sound-effects 0.2.6) وزجاج ثقيل من Kenney |

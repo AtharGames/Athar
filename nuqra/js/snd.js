@@ -4,9 +4,9 @@ window.Snd = (() => {
   'use strict';
   const KEY = 'athar-sound', TAU = 6.2831853;
   // الإطلاق: 'shot' نبيطة، أو 'hit' مضرب يضرب الكرة. والسحب: '' صامت، أو 'cord' شدّ وتر، أو 'skin' شدّ جلدة النبيطة. وتدحرج الكرة صامت (طلب صاحب المشروع)
-  const LAUNCH = 'shot', PULL = '';
+  const LAUNCH = 'shot', PULL = 'skin';
   // أصوات اللعب: [عدد النسخ، أهدأ ضربة، أقوى ضربة] بالديسيبل. ارفع الرقمين أو اخفضهما لتغيير صوت بعينه
-  const SET = { hita: [2, -7, 0], hitb: [2, -2, 2], hitc: [2, 1, 4], wall: [4, -9, 3], wood: [4, -8, 3], bump: [2, -6, 3], stone: [2, -8, 2], clack: [3, -5, 4], land: [2, -12, -2], hole: [1, 4, 4], claps: [1, -13, -13], cheer: [1, -7, -7], shot: [1, -7, 4], cord: [2, -9, -6], skin: [2, -9, -6] };
+  const SET = { hita: [2, -7, 0], hitb: [2, -2, 2], hitc: [2, 1, 4], wall: [4, -9, 3], wood: [4, -8, 3], bump: [2, -6, 3], stone: [2, -8, 2], clack: [3, -5, 4], land: [2, -12, -2], hole: [1, 4, 4], claps: [1, -13, -13], cheer: [1, -7, -7], shot: [1, -7, 4], cord: [2, -2, 0], skin: [2, -2, 0] };
   const ONE = 'splash wings creak pour tin sand press flip cloth birds crickets'.split(' '), AMB = -39; // مستوى أصوات المكان
   let ctx = null, bus, dry, wet, amb = null, buf = {}, on = true, last = {}, bed = null, bedName = '', room = '', root = 'sounds/', q = 0; try { on = localStorage.getItem(KEY) !== '0'; } catch { /* بلا تخزين */ }
   const db = (v) => 10 ** (v / 20), gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
