@@ -84,7 +84,7 @@
   holes.push({ id: 'mubayyat', name: 'المبيّت', tip: 'الصندوق صغير، والأدراج داخله تتبدّل', say: ['تنسحب أدراج اليمين', 'تنسحب أدراج اليسار', 'ينقفل غطاء الصندوق'], par: 4, avg: 2.9, K: 3, at: [-21.8, 9.6, 3.2], rot: 0, inner: true, birds: [0, 9, 4], cam: { x: 60, y: 3.6, r: 3.1, up: 2.8 }, way: [[[0, 0, 0], [-0.5, 5.8, 0]], [[60, -0.6, 0.9], [60, 3, 0], [60, 8.4, 0]], [[-0.6, 10.2, 1.2], [3, 10.4, 1.2]]],
     build(b) {
       b.floor([[-1.5, -1], [1.5, -1], [1.5, 6.4], [-1.5, 6.4]], { tag: 'yard' });
-      b.path([[0.92, 3.1, 0], [0.92, 4.4, 0.1], [0.92, 5.95, 0.72]], { w: 0.94, soft: 0.35, mat: 'wood', skin: 'plank' });
+      b.path([[0.92, 3.1, 0], [0.92, 4.4, 0.1], [0.92, 5.95, 0.72]], { w: 0.94, soft: 0.35, mat: 'wood', skin: 'plank' }); b.wall([[0.37, 4.85], [0.37, 5.98], [1.47, 5.98], [1.47, 4.85]], { h: 0.34, down: 0, art: false }); // لا تدخل الكرة تحت لوح القفز
       b.block(rect(-1.5, 6.5, 0.36, 7.7), 0.95, { z: 0, down: 0.4, mat: 'dead', flat: true, skin: 'none' });
       b.mover('lid', { mov: [0, 0, 1], by: { st: [0.6, 0.6, 0], dur: 40 } }, (m) => m.wall([[-0.98, 6.44], [-0.14, 6.44]], { h: 0.56, down: 0, t: 0.1, mat: 'dead', skin: 'door' }));
       b.gate({ at: [-0.56, 6.4, 0.1], r: 0.36, out: [60, -0.9, 1.06], d: [0, 1, 0], t: 66, v0: 2.4, v1: 4.6, name: 'in', area: [0, 1] });
@@ -121,9 +121,9 @@
       b.floor(rect(-Q, -Q, Q, Q), { wall: false, tag: 'court', skin: 'court' }); b.pool(rect(-I, -I, I, I), { z: -0.42, skin: 'moat' });
       for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) b.box(x * (Q + 0.02), y * (Q + 0.02), 1.0, 1.0, 1.7, { mat: 'wall', skin: 'keep', down: 0.6 });
       const L = I - Q - 0.02, wd = 2.24; [['janub', 'x', 0, -1, 2], ['sharq', 'y', 1, 0, 1], ['shamal', 'x', 0, 1, 0], ['gharb', 'y', -1, 0, 3]].forEach(([n, ax, dx, dy, k]) => { const s = ax === 'x' ? -dy : dx, up = (90 * D) * (ax === 'x' ? -s : -s); b.mover(n, { axis: ax, piv: [dx * Q, dy * Q, 0], rot: { st: [0, 1, 2, 3].map((q) => (q === k ? 0 : up)), dur: 72 } }, (m) => m.floor(ax === 'x' ? rect(-wd, dy > 0 ? Q + 0.02 : -Q - 0.02 - L, wd, dy > 0 ? Q + 0.02 + L : -Q - 0.02) : rect(dx > 0 ? Q + 0.02 : -Q - 0.02 - L, -wd, dx > 0 ? Q + 0.02 + L : -Q - 0.02, wd), { z: -0.005, wall: false, under: true, th: 0.2, mat: 'wood', skin: 'fold' })); });
-      b.mover('hujra', { axis: 'z', piv: [0, 0, 0], rot: { st: [180 * D, 90 * D, 0, -90 * D] } }, (m) => m.wall([[-0.46, -1.1], [-1.1, -1.1], [-1.1, 1.1], [1.1, 1.1], [1.1, -1.1], [0.46, -1.1]], { h: 0.34, down: 0, t: 0.18, skin: 'jass' }));
+      b.mover('hujra', { axis: 'z', piv: [0, 0, 0], rot: { spin: 1, per: 340 } }, (m) => m.wall([[-0.44, -1.1], [-1.1, -1.1], [-1.1, 1.1], [1.1, 1.1], [1.1, -1.1], [0.44, -1.1]], { h: 0.34, down: 0, t: 0.18, skin: 'jass' }));
       b.tee(0, -7.4).cup(0, 0);
     } });
 
-  W.add({ id: 'hail', name: 'حائل', place: 'حائل، بين جبلي أجا وسلمى', line: 'جرانيت وردي وقلعة أعيرف عند الغروب', holes });
+  W.add({ id: 'hail', name: 'حائل', place: 'حائل، بين جبلي أجا وسلمى', line: 'جرانيت وردي وقلعة أعيرف عند الغروب', amb: 'desert', holes });
 })();

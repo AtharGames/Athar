@@ -163,7 +163,7 @@ static void mark(Sim *S, Ball *b) {
   const Course *C = S->C; S->cP = 0; near_(S, b->x, b->y, b->z - 0.01, 1); if (!(S->cP > 0 && S->cZ > 0.985)) return;
   for (int k = 0; k < C->nl; k++) if (b->z < C->L[k].top + R && inside(&C->L[k].s, b->x, b->y)) return;
   for (int k = 0; k < 4; k++) { S->cP = 0; if (near_(S, b->x + (k == 0 ? 0.16 : k == 1 ? -0.16 : 0), b->y + (k == 2 ? 0.16 : k == 3 ? -0.16 : 0), b->z - 0.02, 1) >= 0 || S->cP <= 0) return; }
-  for (int k = 0; k < C->nm; k++) { const double *B = C->M[k].reach; if (b->x > B[0] && b->x < B[2] && b->y > B[1] && b->y < B[3]) return; }
+  for (int k = 0; k < C->nm; k++) { const double *B = C->M[k].reach; if (b->x > B[0] - 0.13 && b->x < B[2] + 0.13 && b->y > B[1] - 0.13 && b->y < B[3] + 0.13) return; }
   b->sx = b->x; b->sy = b->y; b->sz = b->z;
 }
 static int held(const Course *C, const Ball *b) { for (int k = 0; k < C->ng; k++) { const Gate *q = C->Q + k; if (q->per) { double x = b->x - q->x, y = b->y - q->y, z = b->z - q->z; if (x * x + y * y + z * z < q->r * q->r) return 1; } } return 0; }

@@ -337,7 +337,7 @@
       const C = this.C; cP = 0; this.near(b.x, b.y, b.z - 0.01, 1); if (!(cP > 0 && cZ > 0.985)) return;
       for (let k = 0; k < C.pools.length; k++) if (b.z < C.pools[k].top + R && inside(C.pools[k], b.x, b.y)) return;
       for (let k = 0; k < 4; k++) { cP = 0; if (this.near(b.x + (k === 0 ? 0.16 : k === 1 ? -0.16 : 0), b.y + (k === 2 ? 0.16 : k === 3 ? -0.16 : 0), b.z - 0.02, 1) >= 0 || cP <= 0) return; }
-      for (let k = 0; k < C.movers.length; k++) { const B = C.movers[k].reach; if (B && b.x > B[0] && b.x < B[2] && b.y > B[1] && b.y < B[3]) return; } // لا نرجعه إلى طريق قطعة متحركة
+      for (let k = 0; k < C.movers.length; k++) { const B = C.movers[k].reach; if (B && b.x > B[0] - 0.13 && b.x < B[2] + 0.13 && b.y > B[1] - 0.13 && b.y < B[3] + 0.13) return; } // لا نرجعه إلى طريق قطعة متحركة
       b.sx = b.x; b.sy = b.y; b.sz = b.z;
     }
     // قفز إلى نبضة لاحقة دون حساب ما بينها: يصح فقط حين asleep()، والنتيجة كأننا مررنا بها كلها

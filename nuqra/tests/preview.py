@@ -1,5 +1,6 @@
 """نسخة معاينة مستقلة من اللعبة في مجلد واحد (لصفحة تجربة خارج الموقع): python3 nuqra/tests/preview.py <المجلد الناتج> [مجلد المستودع]"""
-import sys, re, shutil, pathlib, json, base64
+import sys, os, re, shutil, pathlib, json, base64
+SKIP = [w for w in os.environ.get('SKIP', '').split(',') if w] # عوالم لم تكتمل: SKIP=fayfa
 OUT = pathlib.Path(sys.argv[1]); ROOT = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else pathlib.Path(__file__).resolve().parent.parent.parent; N = ROOT / 'nuqra'
 if OUT.exists(): shutil.rmtree(OUT)
 OUT.mkdir(parents=True); A = OUT / 'assets'; A.mkdir()
@@ -16,6 +17,7 @@ h = re.sub(r'<title>[^<]*</title>', '<title>نُقرة</title>\n<meta name="clau
 js = []; css = []
 def take(m): src = m[1].split('?')[0]; js.append((bool(re.search(r'\bdefer\b', m[0])), src)); return ''
 h = re.sub(r'<script src="((?!http)[^"]+)"[^>]*></script>\n?', take, h)
+js = [q for q in js if not any(q[1] == f'js/holes/{w}.js' for w in SKIP)]; [shutil.rmtree(OUT / 'worlds' / w, ignore_errors=True) for w in SKIP]
 def style(m): css.append(m[1].split('?')[0]); return ''
 h = re.sub(r'<link rel="stylesheet" href="((?!http)[^"]+)"[^>]*>\n?', style, h)
 js = [f for d, f in js if not d] + [f for d, f in js if d]; (OUT / 'game.js').write_text('\n;\n'.join((OUT / f).read_text() for f in js if (OUT / f).exists()))
