@@ -69,7 +69,7 @@ for y, zg in ((1.9, GZ), (9.6, 1 + GZ)): # أعمدة الحبل خارج الم
     LAMPS.append(('sallah', -1.0, y, CZ(y) - .7, 34))
 a = h.arts(t='wall', skin='siyaj')[0]; m = h.mv[a['g']]; p, q = Vector(a['pts'][0]), Vector(a['pts'][-1]); z = p.z; m.join(box(p.x, p.y - .1, z, q.x, q.y + .1, z + .16, 'terr2')); n = 7
 for k in range(n): x = lerp(p.x + .1, q.x - .1, k / (n - 1)); m.join(rock(.145, k + 3, 2, 'leaf' if k % 2 else 'leaf2', .2, .9), T(x, p.y, z + .22)); [m.join(rock(.035, k * 3 + j, 1, 'bloom' if (k + j) % 2 else 'bloom2', .1, 1), T(x + .09 * cos(j * 2.2 + k), p.y + .09 * sin(j * 2.2 + k), z + .31 + .02 * j)) for j in range(3)]
-h.dec.join(lathe([(1.3, .003), (1.24, .003)], 40, 'inlay', cap=False), T(-.2, 11, 1)); h.fix.join(Q); lantern('sallah', -1.9, -.3, dx=.36); lantern('sallah', 2.3, 11.8, 1, dx=-.4, pw=30); lantern('sallah', -4.7, 5.6, .5, dx=.44); commit('sallah', 1.6)
+h.dec.join(lathe([(1.3, .003), (1.24, .003)], 40, 'inlay', cap=False), T(.1, 11, 1)); h.fix.join(Q); lantern('sallah', -1.9, -.3, dx=.36); lantern('sallah', 2.3, 11.8, 1, dx=-.4, pw=30); lantern('sallah', -4.7, 5.6, .5, dx=.44); commit('sallah', 1.6)
 
 # ٣) فنجان القهوة: فنجان عملاق مائل، ودلة تصب، وداخله بحيرة قهوة
 h = H[ID['finjan']]; h.lanes(('lane',), tags=('yard',)).tee(); h.rims(skins=('wall',)); [h.deck(a) for a in h.arts(t='patch', skin='track')]; Q = Mesh()
@@ -140,7 +140,7 @@ def span(m, x0, y0, x1, y1, g=False): # ألواح جسر وحبلان
     n = round((y1 - y0) / .28); [m.join(box(x0 - .03, lerp(y0, y1, k / n) + .012, -.07, x1 + .03, lerp(y0, y1, (k + 1) / n) - .012, 0, 'wood2' if k % 4 else 'wood')) for k in range(n)]; [m.join(tube([(x, y0 + .02, -.12), (x, y1 - .02, -.12)], .055, 6, 'wood')) for x in (x0 + .16, x1 - .16)]; [m.join(box(x - .035, y0, -.005, x + .035, y1, .006, 'teal' if g else 'red')) for x in (x0 + .02, x1 - .02)]
 for a in h.arts(t='floor', skin='jisr'): x0, y0, x1, y1 = bbox(a['pts']); span(h.fix if a['g'] < 0 else h.mv[a['g']], x0, y0, x1, y1, a['g'] >= 0)
 for a in h.arts(t='post', skin='fanous'):
-    m = h.mv[a['g']]; x_, y = a['x'], a['y']; wd, zt_ = (2.0, 3.6) if x_ < 1 else (1.02, 3.0); b_ = lathe([(.1, .05), (.25, .05), (.28, .1), (.26, .13)], 8, 'gold'); b_.join(lathe([(.225, .12), (.255, .34), (.2, .56)], 8, 'lamp', cap=False)); b_.join(lathe([(.27, .55), (.31, .6), (.2, .7), (.09, .8), (.05, .9), (.05, .98)], 8, 'gold')); [b_.join(tube([(.26 * cos(t), .26 * sin(t), .11), (.285 * cos(t), .285 * sin(t), .34), (.235 * cos(t), .235 * sin(t), .57)], .018, 4, 'gold')) for t in [TAU * i / 8 for i in range(8)]]; b_.join(tube([(.05 * cos(t), 0, 1.04 + .07 * sin(t)) for t in [TAU * i / 8 for i in range(9)]], .016, 4, 'gold')); m.join(b_, T(x_, y, 0))
+    m = h.mv[a['g']]; x_, y = a['x'], a['y']; wd, zt_ = (2.0, 3.6) if x_ < 1 else (1.02, 3.0); b_ = lathe([(.1, .05), (.25, .05), (.28, .1), (.26, .13)], 8, 'gold'); b_.join(lathe([(.225, .12), (.255, .34), (.2, .56)], 8, 'lamp', cap=False)); b_.join(lathe([(.27, .55), (.31, .6), (.2, .7), (.09, .8), (.05, .9), (.05, .98)], 8, 'gold')); [b_.join(tube([(.26 * cos(t), .26 * sin(t), .11), (.285 * cos(t), .285 * sin(t), .34), (.235 * cos(t), .235 * sin(t), .57)], .018, 4, 'gold')) for t in [TAU * i / 8 for i in range(8)]]; b_.join(tube([(.05 * cos(t), 0, 1.04 + .07 * sin(t)) for t in [TAU * i / 8 for i in range(9)]], .016, 4, 'gold')); m.join(b_, T(x_, y, 0) @ Matrix.Diagonal((1.2, 1.2, 1.12, 1)))
     for s_ in (-1, 1): Q.join(tube([(x_ + s_ * wd, y, -2.6), (x_ + s_ * (wd - .22), y, zt_ + .02)], .075, 7, 'wood'));
     Q.join(tube([(x_ - wd, y, zt_), (x_ + wd, y, zt_)], .075, 7, 'wood2')); [Q.join(tube([(x_ + s_ * (wd - .2), y, zt_ - .7), (x_ + s_ * (wd - .75), y, zt_ - .02)], .045, 6, 'wood')) for s_ in (-1, 1)]; h.dec.join(sweep([(.03, .008), (-.03, .008)], [(-.64, y, 0), (.64, y, 0)], 'inlay')) if False else None
     LAMPS.append(('fawanis', x_, y, 1.5, 30))
@@ -165,7 +165,11 @@ lantern('hisn', -1.95, .4, dx=.38); lantern('hisn', X - .9, Y + 1.98, 2.2, 1.3, 
 h = H[ID['qurs']]; h.lanes(('lane',)).rims().tee(); [h.deck(a) for a in h.arts(t='patch', skin='track')]; Q = Mesh(); Y = 5.4; a = h.arts(t='floor', skin='qurs')[0]; m = h.mv[a['g']]; RR = 2.5
 m.join(lathe([(RR - .06, -.42), (RR, -.36), (RR, -.02), (RR - .02, 0), (RR - .16, 0, 'terr2'), (RR - .19, 0, 'lane'), (.55, 0, 'gold'), (.49, 0, 'terr2'), (.004, 0, 'terr2')], 52, 'terr2', cap=False), T(0, Y, 0))
 for k in range(24): t = TAU * k / 24; m.join(box(-.05, RR - .03, -.34, .05, RR + .035, -.08, 'wood'), T(0, Y, 0, rz=t)) if k % 6 else None
-for k in range(16): t = TAU * (k + .5) / 16; q = [(.62, -.018), (2.24, -.03), (2.24, .03), (.62, .018)]; m.add([(x * cos(t) - y * sin(t), Y + x * sin(t) + y * cos(t), .003) for x, y in q], [(0, 1, 2, 3)], 'inlay' if k % 2 else 'terr2')
+for a_ in h.arts(t='floor', skin='rahatop'): # حجر الرحى: كتلتان حول المجرى، وعليهما خطوط الطحن
+    P_ = Polygon(ccw([p[:2] for p in a_['pts']])).buffer(0); [m.join(prism(ex, 0, .3, 'terr2', 'terr2', ho)) for ex, ho in rings(P_)]
+    for k in range(24):
+        t = TAU * (k + .5) / 24; q = [(.5, -.02), (2.34, -.035), (2.34, .035), (.5, .02)] if k % 2 else [(1.5, -.02), (2.34, -.03), (2.34, .03), (1.5, .02)]; g_ = Polygon([(x * cos(t) - y * sin(t), Y + x * sin(t) + y * cos(t)) for x, y in q]).intersection(P_.buffer(-.1)); [m.add([(*c, .304) for c in list(p_.exterior.coords)[:-1]], [tuple(range(len(p_.exterior.coords) - 1))], 'inlay' if k % 4 == 1 else 'quartz') for p_ in (g_.geoms if hasattr(g_, 'geoms') else [g_]) if p_.geom_type == 'Polygon' and p_.area > .002]
+m.join(lathe([(.3, .28), (.3, .34), (.24, .36, 'gold'), (.12, .37), (.1, .8), (.13, .84, 'gold'), (.1, .92, 'gold'), (.003, .95, 'gold')], 14, 'wood', cap=False), T(-.35, Y + .35, 0)); m.join(lathe([(.09, .28), (.075, .8), (.1, .86), (.06, .95), (.003, .97)], 10, 'wood2', cap=False), T(-1.35, Y + 1.35, 0)) # محور الرحى ومقبضها
 h.rims(skins=('majra',), mat='teal', inlay=None, g=a['g'], d=.0); [m.join(lathe([(.1, 0), (.11, .34), (.05, .42), (.003, .44)], 10, 'gold', cap=False), T(*w['pts'][i][:2], 0)) for w in h.arts(t='wall', skin='majra') for i in (0, -1)]
 h.rims(skins=('tawq',), mat='red', inlay=None); Q.join(lathe([(RR + .2, -.02), (RR + .2, GZ), (RR + .02, GZ - .1), (RR + .02, -.04)], 52, 'ped', cap=False), T(0, Y, 0)); Q.join(lathe([(RR + .02, -.44), (.004, -.44)], 40, 'dark', cap=False), T(0, Y, 0))
 h.fix.join(Q);
@@ -173,18 +177,18 @@ for g in (45, 135, 225, 315): a_ = math.radians(g); lantern('qurs', 3.05 * cos(a
 lantern('qurs', -1.8, -.4, dx=.36); lantern('qurs', 2.25, 11.2, dx=-.42, pw=30); lantern('qurs', 7.0, Y, dx=-.42, pw=22); commit('qurs', 1.4)
 
 # ٩) القمّة: جبل من حلقتين تلفّان
-h = H[ID['qimmah']]; h.lanes(('lane',)).rims().tee(); Q = Mesh(); Y = 7.6; hh = .45
+h = H[ID['qimmah']]; h.lanes(('lane',)).rims().tee(); Q = Mesh(); Y = 7.6; hh = .36
 def ringart(m, ra, rb, z, mat, seed): # حلقة مدرّج: سطح مسار، وحافة مرو، وجدار حجر بأحجار بارزة
     m.join(lathe([(ra - .02, z - hh - .02), (ra, z - .06), (ra - .015, z - .012, 'quartz'), (ra - .1, z, 'quartz'), (ra - .13, z, 'lane'), (rb - .06, z, 'lane')], 56, mat, cap=False), T(0, Y, 0)); rn = random.Random(seed); n = int(TAU * ra / .42)
     for k in range(n):
-        for r_ in range(2): t = TAU * (k + .5 * r_ + rn.uniform(-.1, .1)) / n; m.join(box(-.17, -.02, 0, .17, .035, .165, 'terr' if rn.random() > .35 else 'terr2'), T(ra * cos(t), Y + ra * sin(t), z - hh + .02 + r_ * .19, rz=t - pi / 2)) if rn.random() > .18 else None
+        for r_ in range(2): t = TAU * (k + .5 * r_ + rn.uniform(-.1, .1)) / n; m.join(box(-.17, -.02, 0, .17, .035, .14, 'terr' if rn.random() > .35 else 'terr2'), T(ra * cos(t), Y + ra * sin(t), z - hh + .02 + r_ * .16, rz=t - pi / 2)) if rn.random() > .18 else None
 for nme, ra, rb, z, sd in (('halqa1', 4.3, 2.95, hh, 3), ('halqa2', 2.95, 1.65, 2 * hh, 8)):
     a = h.arts(t='floor', skin=nme)[0]; ringart(h.mv[a['g']], ra, rb, z, 'terr', sd); [h.mv[a['g']].join(lathe([(q + .03, z + .003), (q - .03, z + .003)], 56, 'inlay', cap=False), T(0, Y, 0)) for q in ((ra + rb) / 2,)]
 a = h.arts(t='floor', skin='qimmah')[0]; c_ = h.h['cup']; h.fix.join(prism([(1.51 * cos(TAU * i / 40), Y + 1.51 * sin(TAU * i / 40)) for i in range(40)], 3 * hh - .1, 3 * hh, 'terr', 'lane', [[(c_[0] + CUP * cos(TAU * i / 24), c_[1] + CUP * sin(TAU * i / 24)) for i in range(24)]])); h.cup(); ringart(Q, 1.65, 1.57, 3 * hh, 'terr', 12); [h.dec.join(lathe([(q, 3 * hh + .003), (q - .05, 3 * hh + .003)], 36, mt, cap=False), T(c_[0], c_[1], 0)) for q, mt in ((.5, 'gold'), (.75, 'inlay'))]
 for sk in ('matla', 'matla0'):
     for a in h.arts(t='patch', skin=sk):
         m = h.fix if a['g'] < 0 else h.mv[a['g']]; P = a['P']; z0 = min(p[2] for r in P for p in r); h.deck(a, top='wood2', side='wood', base=z0); [m.join(tube([tuple(Vector(r[s_]) + Vector((0, 0, .012))) for r in P], .032, 6, 'red' if sk == 'matla0' else 'teal')) for s_ in (0, -1)]
-Q.v, Q.f, Q.m, Q.p = Q.v, Q.f, Q.m, Q.p; h.fix.join(Q)
+[h.rims(skins=('hafa', 'jidar'), mat='quartz', inlay=None, g=g_, d=.03) for g_ in sorted({a['g'] for a in h.arts(t='wall', skin='hafa')})]; h.fix.join(Q) # حافة مرو منخفضة على كل حلقة
 for k in range(9): t = math.radians(-60 + 300 * k / 8); lantern('qimmah', 6.7 * cos(t), Y + 6.7 * sin(t), 0, 1.7, -.6 * cos(t), -.6 * sin(t), 34)
 lantern('qimmah', -1.75, -.5, dx=.36); commit('qimmah', 1.25)
 for hid, x, y, z, pw in LAMPS: M_ = H[ID[hid]].M; W.lamps.append(area(tuple(M_ @ Vector((x, y, z))), tuple(M_ @ Vector((x, y, z - 1))), .34, '#FFB257', pw))
