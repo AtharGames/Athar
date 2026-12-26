@@ -16,7 +16,7 @@
      },
      "g": {
       ".write": "auth != null && $room.matches(/^[0-9]{5}$/) && root.child('lamma/' + $room + '/pub/host').val() === auth.uid",
-      ".validate": "newData.isString() && newData.val().matches(/^(barra|hirba|shakh|kamml)$/)"
+      ".validate": "newData.isString() && newData.val().matches(/^(barra|hirba|shakh|kamml|habka)$/)"
      },
      "cw": {
       ".write": "auth != null && $room.matches(/^[0-9]{5}$/) && root.child('lamma/' + $room + '/pub/host').val() === auth.uid",
@@ -57,6 +57,18 @@
       "cats": {
        ".validate": "newData.isString() && newData.val().length <= 80"
       },
+      "hc": {
+       ".validate": "newData.isString() && newData.val().length <= 80"
+      },
+      "hk": {
+       ".validate": "newData.isNumber() && newData.val() >= 15 && newData.val() <= 180"
+      },
+      "hd": {
+       ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+      },
+      "hl": {
+       ".validate": "newData.isString() && newData.val().matches(/^[012]{1,3}$/)"
+      },
       "lv": {
        ".validate": "newData.isString() && newData.val().matches(/^[123]{1,3}$/)"
       },
@@ -77,6 +89,12 @@
         ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
        },
        "a": {
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
+       },
+       "s": {
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
+       },
+       "l": {
         ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
        },
        "$x": {
@@ -109,6 +127,24 @@
        "left": {
         ".validate": "newData.isBoolean()"
        },
+       "aw": {
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+       },
+       "awn": {
+        ".validate": "newData.isBoolean()"
+       },
+       "rx": {
+        ".validate": "newData.hasChildren(['k', 't'])",
+        "k": {
+         ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5"
+        },
+        "t": {
+         ".validate": "newData.val() === now || newData.val() === data.val()"
+        },
+        "$x": {
+         ".validate": false
+        }
+       },
        "$x": {
         ".validate": false
        }
@@ -118,7 +154,7 @@
       ".write": "auth != null && $room.matches(/^[0-9]{5}$/) && root.child('lamma/' + $room + '/pub/host').val() === auth.uid",
       ".validate": "newData.hasChildren(['ph', 'r', 'k'])",
       "ph": {
-       ".validate": "newData.isString() && newData.val().matches(/^(lobby|deal|look|ask|word|draw|talk|vote|out|guess|end|podium|kw|kd|kg|krev|kshow|kvote)$/)"
+       ".validate": "newData.isString() && newData.val().matches(/^(lobby|deal|look|ask|word|draw|talk|vote|out|guess|end|podium|kw|kd|kg|krev|kshow|kvote|hc|hw|hm|hv|hr)$/)"
       },
       "i": {
        ".validate": "newData.isString() && newData.val().matches(/^[0-7]$/)"
@@ -133,7 +169,7 @@
        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
       },
       "ends": {
-       ".validate": "newData.isNumber() && (newData.parent().child('ph').val() !== 'vote' || newData.val() >= now + 8000)"
+       ".validate": "newData.isNumber() && (!newData.parent().child('ph').val().matches(/^(vote|hv)$/) || newData.val() >= now + 8000)"
       },
       "$x": {
        ".validate": false
@@ -144,7 +180,7 @@
        ".write": "auth != null && $room.matches(/^[0-9]{5}$/) && root.child('lamma/' + $room + '/pub/host').val() === auth.uid && !data.exists()",
        ".validate": "$r.matches(/^[0-9]{1,3}$/) && newData.hasChildren(['n', 'u', 'i', 'cat', 'pool'])",
        "n": {
-        ".validate": "newData.isNumber() && newData.val() >= 3 && newData.val() <= 12"
+        ".validate": "newData.isNumber() && newData.val() >= 2 && newData.val() <= 12"
        },
        "g": {
         ".validate": "newData.isString() && newData.val().length <= 8"
@@ -275,6 +311,55 @@
        }
       }
      },
+     "hc": {
+      "$r": {
+       ".write": "auth != null && $room.matches(/^[0-9]{5}$/) && root.child('lamma/' + $room + '/pub/host').val() === auth.uid && !data.exists()",
+       "l": {
+        ".validate": "newData.isString() && newData.val().length <= 400"
+       },
+       "i": {
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 11"
+       },
+       "$x": {
+        ".validate": false
+       }
+      }
+     },
+     "hp": {
+      "$r": {
+       ".write": "auth != null && $room.matches(/^[0-9]{5}$/) && !data.exists() && root.child('lamma/' + $room + '/pub/st/ph').val() === 'hc' && (root.child('lamma/' + $room + '/pub/host').val() === auth.uid || (root.child('lamma/' + $room + '/pub/rd/' + $r + '/u/' + auth.uid).exists() && root.child('lamma/' + $room + '/pub/rd/' + $r + '/u/' + auth.uid).val() === root.child('lamma/' + $room + '/pub/hc/' + $r + '/i').val()))",
+       ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2"
+      }
+     },
+     "hq": {
+      "$r": {
+       ".write": "auth != null && $room.matches(/^[0-9]{5}$/) && root.child('lamma/' + $room + '/pub/host').val() === auth.uid && !data.exists()",
+       ".validate": "newData.hasChildren(['q', 'c'])",
+       "q": {
+        ".validate": "newData.isString() && newData.val().length <= 300"
+       },
+       "c": {
+        ".validate": "newData.isString() && newData.val().length <= 60"
+       },
+       "w": {
+        ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 20"
+       },
+       "x": {
+        ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 2"
+       },
+       "$x": {
+        ".validate": false
+       }
+      }
+     },
+     "hd": {
+      "$r": {
+       "$i": {
+        ".write": "auth != null && $room.matches(/^[0-9]{5}$/) && root.child('lamma/' + $room + '/pub/rd/' + $r + '/u/' + auth.uid).exists() && ('' + root.child('lamma/' + $room + '/pub/rd/' + $r + '/u/' + auth.uid).val()) === $i && root.child('lamma/' + $room + '/pub/st/ph').val() === 'hw'",
+        ".validate": "newData.val() === true"
+       }
+      }
+     },
      "dd": {
       "$r": {
        "$i": {
@@ -294,7 +379,7 @@
      "vd": {
       "$r": {
        "$i": {
-        ".write": "auth != null && $room.matches(/^[0-9]{5}$/) && root.child('lamma/' + $room + '/pub/rd/' + $r + '/u/' + auth.uid).exists() && ('' + root.child('lamma/' + $room + '/pub/rd/' + $r + '/u/' + auth.uid).val()) === $i && root.child('lamma/' + $room + '/pub/st/ph').val() === 'vote'",
+        ".write": "auth != null && $room.matches(/^[0-9]{5}$/) && root.child('lamma/' + $room + '/pub/rd/' + $r + '/u/' + auth.uid).exists() && ('' + root.child('lamma/' + $room + '/pub/rd/' + $r + '/u/' + auth.uid).val()) === $i && root.child('lamma/' + $room + '/pub/st/ph').val().matches(/^(vote|hv)$/)",
         ".validate": "newData.val() === true"
        }
       }
@@ -327,6 +412,10 @@
         ".write": "auth != null && $room.matches(/^[0-9]{5}$/) && root.child('lamma/' + $room + '/pub/host').val() === auth.uid && !data.exists()",
         ".validate": "newData.val() === true && root.child('lamma/' + $room + '/pub/st/r').val() === $r && root.child('lamma/' + $room + '/pub/st/ph').val() === 'krev'"
        },
+       "h": {
+        ".write": "auth != null && $room.matches(/^[0-9]{5}$/) && root.child('lamma/' + $room + '/pub/host').val() === auth.uid && !data.exists()",
+        ".validate": "newData.val() === true && root.child('lamma/' + $room + '/pub/st/r').val() === $r && root.child('lamma/' + $room + '/pub/st/ph').val() === 'hv' && (now >= root.child('lamma/' + $room + '/pub/st/ends').val() - 1500 || ((root.child('lamma/' + $room + '/pub/rd/' + $r + '/n').val() <= 0 || root.child('lamma/' + $room + '/pub/vd/' + $r).exists()) && (root.child('lamma/' + $room + '/pub/rd/' + $r + '/n').val() <= 1 || root.child('lamma/' + $room + '/pub/vd/' + $r + '/1').exists()) && (root.child('lamma/' + $room + '/pub/rd/' + $r + '/n').val() <= 2 || root.child('lamma/' + $room + '/pub/vd/' + $r + '/2').exists()) && (root.child('lamma/' + $room + '/pub/rd/' + $r + '/n').val() <= 3 || root.child('lamma/' + $room + '/pub/vd/' + $r + '/3').exists()) && (root.child('lamma/' + $room + '/pub/rd/' + $r + '/n').val() <= 4 || root.child('lamma/' + $room + '/pub/vd/' + $r + '/4').exists()) && (root.child('lamma/' + $room + '/pub/rd/' + $r + '/n').val() <= 5 || root.child('lamma/' + $room + '/pub/vd/' + $r + '/5').exists()) && (root.child('lamma/' + $room + '/pub/rd/' + $r + '/n').val() <= 6 || root.child('lamma/' + $room + '/pub/vd/' + $r + '/6').exists()) && (root.child('lamma/' + $room + '/pub/rd/' + $r + '/n').val() <= 7 || root.child('lamma/' + $room + '/pub/vd/' + $r + '/7').exists()) && (root.child('lamma/' + $room + '/pub/rd/' + $r + '/n').val() <= 8 || root.child('lamma/' + $room + '/pub/vd/' + $r + '/8').exists()) && (root.child('lamma/' + $room + '/pub/rd/' + $r + '/n').val() <= 9 || root.child('lamma/' + $room + '/pub/vd/' + $r + '/9').exists()) && (root.child('lamma/' + $room + '/pub/rd/' + $r + '/n').val() <= 10 || root.child('lamma/' + $room + '/pub/vd/' + $r + '/10').exists()) && (root.child('lamma/' + $room + '/pub/rd/' + $r + '/n').val() <= 11 || root.child('lamma/' + $room + '/pub/vd/' + $r + '/11').exists())))"
+       },
        "$x": {
         ".validate": false
        }
@@ -346,7 +435,7 @@
      },
      "res": {
       "$r": {
-       ".write": "auth != null && $room.matches(/^[0-9]{5}$/) && root.child('lamma/' + $room + '/pub/host').val() === auth.uid && !data.exists() && (root.child('lamma/' + $room + '/pub/op/' + $r + '/w').exists() || root.child('lamma/' + $room + '/pub/op/' + $r + '/k').exists())",
+       ".write": "auth != null && $room.matches(/^[0-9]{5}$/) && root.child('lamma/' + $room + '/pub/host').val() === auth.uid && !data.exists() && (root.child('lamma/' + $room + '/pub/op/' + $r + '/w').exists() || root.child('lamma/' + $room + '/pub/op/' + $r + '/k').exists() || root.child('lamma/' + $room + '/pub/op/' + $r + '/h').exists())",
        ".validate": "newData.hasChildren(['cat', 'w', 't'])",
        "g": {
         ".validate": "newData.isString() && newData.val().length <= 8"
@@ -370,14 +459,14 @@
         ".validate": "newData.isString() && newData.val().length <= 128"
        },
        "x": {
-        ".validate": "newData.isString() && newData.val().matches(/^(esc|gok|gno|void|km)$/)"
+        ".validate": "newData.isString() && newData.val().matches(/^(esc|gok|gno|void|km|hb)$/)"
        },
        "tie": {
         ".validate": "newData.isBoolean()"
        },
        "d": {
         "$uid": {
-         ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
+         ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 250"
         }
        },
        "$x": {
@@ -444,6 +533,60 @@
           ".validate": false
          }
         }
+       }
+      },
+      "h": {
+       ".read": "auth != null && $room.matches(/^[0-9]{5}$/) && (root.child('lamma/' + $room + '/pub/op/' + $r + '/h').exists() || (root.child('lamma/' + $room + '/pub/st/r').val() === $r && (root.child('lamma/' + $room + '/pub/st/ph').val() === 'hv' || (root.child('lamma/' + $room + '/pub/st/ph').val() === 'hm' && root.child('lamma/' + $room + '/pub/host').val() === auth.uid))))",
+       "$s": {
+        ".write": "auth != null && $room.matches(/^[0-9]{5}$/) && !data.exists() && ((root.child('lamma/' + $room + '/pub/host').val() === auth.uid && !root.child('lamma/' + $room + '/pub/op/' + $r + '/h').exists() && root.child('lamma/' + $room + '/pub/st/ph').val().matches(/^(h[cwm]|lobby|end|podium)$/)) || (root.child('lamma/' + $room + '/pub/rd/' + $r + '/u/' + auth.uid).exists() && root.child('lamma/' + $room + '/pub/st/r').val() === $r && root.child('lamma/' + $room + '/pub/st/ph').val() === 'hw' && newData.parent().parent().child('hs/' + root.child('lamma/' + $room + '/pub/rd/' + $r + '/u/' + auth.uid).val()).val() === $s))",
+        ".validate": "$s.matches(/^[a-z0-9]{5}$/) && newData.hasChildren(['t', 'n']) && (newData.parent().parent().child('ht').val() === $s || newData.child('n').val() !== newData.parent().child(newData.parent().parent().child('ht').val() + '/n').val())",
+        "t": {
+         ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+        },
+        "n": {
+         ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+        },
+        "$x": {
+         ".validate": false
+        }
+       }
+      },
+      "hs": {
+       ".read": "auth != null && $room.matches(/^[0-9]{5}$/) && root.child('lamma/' + $room + '/pub/op/' + $r + '/h').exists()",
+       "$i": {
+        ".write": "auth != null && $room.matches(/^[0-9]{5}$/) && root.child('lamma/' + $room + '/pub/rd/' + $r + '/u/' + auth.uid).exists() && ('' + root.child('lamma/' + $room + '/pub/rd/' + $r + '/u/' + auth.uid).val()) === $i && !data.exists() && root.child('lamma/' + $room + '/pub/st/r').val() === $r && root.child('lamma/' + $room + '/pub/st/ph').val() === 'hw'",
+        ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{5}$/) && newData.parent().parent().child('h/' + newData.val()).exists() && !data.parent().parent().child('h/' + newData.val()).exists()"
+       }
+      },
+      "ht": {
+       ".read": "auth != null && $room.matches(/^[0-9]{5}$/) && root.child('lamma/' + $room + '/pub/op/' + $r + '/h').exists()",
+       ".write": "auth != null && $room.matches(/^[0-9]{5}$/) && root.child('lamma/' + $room + '/pub/host').val() === auth.uid && !data.exists()",
+       ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{5}$/) && newData.parent().child('h/' + newData.val()).exists()"
+      },
+      "hz": {
+       ".read": "auth != null && $room.matches(/^[0-9]{5}$/) && (root.child('lamma/' + $room + '/pub/op/' + $r + '/h').exists() || (root.child('lamma/' + $room + '/pub/host').val() === auth.uid && root.child('lamma/' + $room + '/pub/st/r').val() === $r && root.child('lamma/' + $room + '/pub/st/ph').val() === 'hm'))",
+       ".write": "auth != null && $room.matches(/^[0-9]{5}$/) && root.child('lamma/' + $room + '/pub/host').val() === auth.uid && !data.exists()",
+       "$k": {
+        ".validate": "$k.matches(/^[0-2]$/)",
+        "s": {
+         ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{5}$/)"
+        },
+        "t": {
+         ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "n": {
+         ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "$x": {
+         ".validate": false
+        }
+       }
+      },
+      "hv": {
+       ".read": "auth != null && $room.matches(/^[0-9]{5}$/) && root.child('lamma/' + $room + '/pub/op/' + $r + '/h').exists()",
+       "$i": {
+        ".write": "auth != null && $room.matches(/^[0-9]{5}$/) && root.child('lamma/' + $room + '/pub/rd/' + $r + '/u/' + auth.uid).exists() && ('' + root.child('lamma/' + $room + '/pub/rd/' + $r + '/u/' + auth.uid).val()) === $i && !data.exists() && root.child('lamma/' + $room + '/pub/st/r').val() === $r && root.child('lamma/' + $room + '/pub/st/ph').val() === 'hv' && !root.child('lamma/' + $room + '/pub/op/' + $r + '/h').exists()",
+        ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{5}$/) && root.child('lamma/' + $room + '/sec/' + $r + '/h/' + newData.val() + '/n').val() !== null && (!root.child('lamma/' + $room + '/sec/' + $r + '/hs/' + $i).exists() || root.child('lamma/' + $room + '/sec/' + $r + '/h/' + newData.val() + '/n').val() !== root.child('lamma/' + $room + '/sec/' + $r + '/h/' + root.child('lamma/' + $room + '/sec/' + $r + '/hs/' + $i).val() + '/n').val())"
        }
       }
      }
