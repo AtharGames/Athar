@@ -55,6 +55,9 @@
       stop() { ro.disconnect(); } };
   }
 
+  // ملعب أبراج الحمام: قطعه من بلندر تُحمّل عند هذا الملعب وحده. وإن تأخرت أو فشلت فتح الملعب بشكله القديم
+  const kit = (L) => (L.round.some((r) => r[3] === 'pigeon') && window.Kit ? Promise.race([Kit.load('dilam'), new Promise((r) => setTimeout(r, 1500))]).catch(() => 0) : Promise.resolve());
+
   /* عرض ملعب باللعب بالدور.
      o: { K عدّة 3D أو null, ids ترتيب الخانات, me, info(id) → {col,name,av}, tick(), W() الأدوار [..], turn(E) → من عليه الدور, shoot(i, سجل) , can() , hud(E, turn, T) } */
   function view(root, L, o) {
@@ -133,7 +136,7 @@
         try { cur = mk(K); } catch (e) { console.warn('[khabsa] 3d', e && e.message); cur = mk(null); } intro(); };
       const intro = () => { const left = G.INTRO + 600 - (c.now() - c.s.t0); if (left < 700) return; const d = document.createElement('div'); d.className = 'intro'; d.innerHTML = `<b>${L.n}</b><span>${L.tip}</span>`; box.querySelector('.field').append(d); setTimeout(() => d.remove(), left); };
       const deep = !LIGHT && W3.ok();
-      if (deep) { box.innerHTML = '<div class="field"></div>'; W3.load().then(open, () => open(null)); } else { open(null); !LIGHT && W3.ok() && setTimeout(() => W3.load().catch(() => {}), 2500); }
+      if (deep) { box.innerHTML = '<div class="field"></div>'; W3.load().then((K) => kit(L).then(() => open(K)), () => open(null)); } else { open(null); !LIGHT && W3.ok() && setTimeout(() => W3.load().catch(() => {}), 2500); }
       c.onTimeout(() => { const E = st.E; if (E && mine && !(c.a && c.a[c.me] && c.a[c.me].f) && !st.fin[c.me]) { st.fin[c.me] = 1; c.submit('f', G.final(E, c.me)); } });
     },
     html: (c) => { const n = Core.actOf(c.s).length, L = G.HOLES[G.pick(c.s)]; return `<div id="fld"></div><div class="under gu"><div id="turn"><span>لحظة…</span></div>${plays(c) ? `<div id="hits" role="img">${'<i></i>'.repeat(G.maxFor(n) + (L.more || 0))}</div>` : ''}</div>`; },

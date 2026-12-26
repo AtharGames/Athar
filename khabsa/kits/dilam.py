@@ -25,6 +25,8 @@ def sheet():
     x, y, w, h = cell('hole', 0, 0, 4, 4); mud(S, x, y, x + w, y + h, MUD, 26)
     for q, (a, b, c) in enumerate(((('1111', '111', '11', '1', '11', '111', '1111'), ('1', '11', '111'), ('1', '101', '1001', '101', '1')), (('1', '11', '101', '11', '1', '11', '101', '1111'), ('111', '11', '1'), ('1', '11', '111', '11', '1')))):
         m = 1 + q * 2; group(S, m, 2.95, a); group(S, m - .52, 1.72, b); group(S, m + .5, 1.72, c if q else ('1', '11', '111')); group(S, m, 1.7, ('1',)); [group(S, m + u, .92, ('1', '11')) for u in (-.55, .05, .6)]; [hole(S, m + u, .3, .085) for u in (-.75, -.25, .25, .75)]; group(S, m + .98, 2.7, ('1', '1'), .07, .7)
+    # للقولف: فتحات كبيرة تُقرأ من بعيد
+    x, y, w, h = cell('dots', 4.12, 2.2, 1.8, 1.78); mud(S, x, y, x + w, y + h, mix(MUD, MUDL, .35), 14); group(S, x + .9, y + .98, ('1', '11', '111', '11', '1'), .105, .29); [group(S, x + u, y + .5, ('1', '11'), .1, .27) for u in (.22, 1.58)]; [hole(S, x + u, y + 1.62, .1) for u in (.2, .55, 1.25, 1.6)]
     # قاعدة البرج: طين أملس ونوافذ مشبّكة
     x, y, w, h = cell('base', 4.1, 0, 3.8, .9); mud(S, x, y, x + w + .1, y + h, mix(MUD, MUD2, .35), 16)
     for k in range(2): a = x + .95 + k * 1.9; S.block(a - .22, y + .2, a + .22, y + .66, WOOD2, .06, .02); S.poly([(a - .16, y + .26), (a + .16, y + .26), (a + .16, y + .6), (a - .16, y + .6)], DARK, .062); [S.block(a - .1 + g * .1 - .014, y + .25, a - .1 + g * .1 + .014, y + .61, MET, .02, .006, .065) for g in range(3)]
@@ -66,6 +68,14 @@ def ptower(far=0):   # برج حمام. نصف قطره 2.1 عند الأرض و
     for j, (z, m, up) in enumerate(((2.35, 7, .02), (3.35, 7, .03), (4.3, 6, .04), (5.25, 6, .06), (6.15, 5, .1), (7.0, 5, .5))):
         if far and j % 2 == 0: continue
         for k in range(4 if far else m): a = 6.28319 * (k + (j % 2) * .5 + R.uniform(-.12, .12)) / (4 if far else m); q = rad(min(z, 7.1)); L = R.uniform(.6, .85); d = Vector((math.cos(a), math.sin(a), 0)); beam(P, d * (q - .12) + Vector((0, 0, z)), d * (q + L) + Vector((0, 0, z + L * up)), .06 if far else .052, vary(WOOD3, .08), 0 if far else .035, 1, .5)
+    return P, 7.4
+def gtower():   # برج القولف: الشكل نفسه بخطوط أسمك وتفاصيل أقل، لأنه يُرى صغيرًا
+    P = Piece(); n = 12; rg = lambda r, z, l=0: [Vector(((r + l) * math.cos(6.28319 * k / n), (r + l) * math.sin(6.28319 * k / n), z)) for k in range(n)]; pr = [(1.8, 1.0), (1.6, 2.6), (1.32, 4.4), (1.06, 6.1), (.92, 6.75)]
+    P.rings([rg(2.0, 0), rg(2.0, .85), rg(1.8, 1.0)], [MUD2, MUDL])
+    P.rings([rg(*p) for p in pr], W1, lambda i, k: cuv('dots', (k * 2 / n) % 1, (pr[i][1] - 1) / 5.75, (k * 2 / n) % 1 + 2 / n, (pr[i + 1][1] - 1) / 5.75), 1); P.rings([rg(.92, 6.75), rg(1.08, 6.85), rg(1.08, 7.2), rg(.8, 7.3)], PLA, None, 0); P.q(rg(.8, 7.3), mix(MUD, MUDD, .3))
+    l = .19; P.rings([rg(2.0, 0, l), rg(2.0, .85 + l * .4, l), rg(1.8, 1.05, l), rg(1.32, 4.4, l), rg(.92, 6.6, l), rg(1.08, 6.75, l), rg(1.08, 7.25, l), rg(.8, 7.3 + l, l)], ink=1); P.hull(rg(.8, 7.3 + l, l)); rad = lambda z: next(a + (b - a) * (z - p) / (q - p) for (a, p), (b, q) in zip(pr, pr[1:]) if p <= z <= q)
+    for j, z in enumerate((3.1, 4.7, 6.0)):
+        for k in range(4): a = 6.28319 * (k + .25 + (j % 2) * .5) / 4; q = rad(z); d = Vector((math.cos(a), math.sin(a), 0)); beam(P, d * (q - .12) + Vector((0, 0, z)), d * (q + .62) + Vector((0, 0, z + .08)), .1, WOOD3, .1, 1, .4)
     return P, 7.4
 def link():   # أعواد تصل بين برجين متجاورين. طولها 1 وتُمد في اللعبة
     P = Piece(); [beam(P, (-.5, y, z), (.5, -y * .6, z + .05), .055, vary(WOOD3, .08), .035, 1, .3) for y, z in ((.28, 4.35), (-.3, 5.2), (.18, 6.0), (-.12, 6.75))]; return P, 7
@@ -111,7 +121,7 @@ def green():   # حوضا البيت المحمي 12×4.8: شتلات طماطم
     return P, 1
 def tractor():
     P = Piece(); c = TRG; P.box(T(0, -.75, .82), 1.05, 2.1, .82, c, .94, .06, None, True, .1); P.box(T(0, .95, .75), 1.45, 1.5, .5, c, 1, .06, None, True, .06); P.box(T(0, .95, 2.9), 1.75, 1.75, .17, CREAM, .94, .06, None, True); [beam(P, (x, y, 1.2), (x, y, 2.95), .05, DARK, .02, 0) for x in (-.72, .72) for y in (.2, 1.65)]
-    P.box(T(0, 1.2, 1.25), .75, .6, .18, DARK); P.box(T(0, 1.5, 1.25), .75, .14, .75, DARK); P.box(T(0, -1.82, .9), .8, .06, .62, DARK); [P.box(T(0, -1.86, 1.0 + k * .16), .7, .04, .06, MET) for k in range(3)]; [lathe(P, 0, 0, 0, [(0, 0)], CREAM, 3) if False else P.box(T(s * .36, -1.86, 1.52), .2, .08, .2, rgb('#FFE9A8'), 1, .03) for s in (-1, 1)]; P.box(T(.36, -1.1, 1.6), .13, .13, .95, DARK, .9, .03); P.box(T(0, .35, 1.6), .5, .06, .06, DARK)
+    P.box(T(0, 1.2, 1.25), .75, .6, .18, DARK); P.box(T(0, 1.5, 1.25), .75, .14, .75, DARK); P.box(T(0, -1.82, .9), .8, .06, .62, DARK); [P.box(T(0, -1.86, 1.0 + k * .16), .7, .04, .06, MET) for k in range(3)]; [P.box(T(s * .36, -1.86, 1.52), .2, .08, .2, rgb('#FFE9A8'), 1, .03) for s in (-1, 1)]; P.box(T(.36, -1.1, 1.6), .13, .13, .95, DARK, .9, .03); P.box(T(0, .35, 1.6), .5, .06, .06, DARK)
     for x, y, r, w in ((.98, .95, .95, .44), (-.98, .95, .95, .44), (.76, -1.45, .56, .32), (-.76, -1.45, .56, .32)):
         n = 14; M = T(x, y, r, 0, 0, math.pi / 2); rg = lambda q, z, l=0: [M @ Vector(((q + l) * math.cos(6.28319 * k / n), (q + l) * math.sin(6.28319 * k / n), z)) for k in range(n)]; A = [rg(r * .55, -w / 2), rg(r, -w / 2), rg(r, w / 2), rg(r * .55, w / 2)]
         [P.q(p, (TYRE, mix(TYRE, W1, .12))[i % 2], a=.5) for i in range(1, 2) for k in range(n) for p in ([A[1][k], A[1][(k + 1) % n], A[2][(k + 1) % n], A[2][k]],)]; P.q(rg(r, w / 2), TYRE, a=.5); P.q(rg(r, -w / 2)[::-1], TYRE, a=.5); P.q(rg(r * .56, w / 2 + .03), YEL, a=.3); P.q(rg(r * .56, -w / 2 - .03)[::-1], YEL, a=.3); P.q(rg(r * .2, w / 2 + .05), DARK, a=.2); P.q(rg(r * .2, -w / 2 - .05)[::-1], DARK, a=.2); E = [rg(r, -w / 2 - .05, .06), rg(r, w / 2 + .05, .06)]; P.rings(E, ink=1); P.hull(E[1]); P.hull(E[0][::-1])
@@ -135,7 +145,7 @@ def tent():   # بيت شعر 6.4×5×2.7 مفتوح من الأمام بحزا�
     return P, 2.7
 def fence():   # وحدة سياج بطول مترين
     P = Piece(); [(P.box(T(x, 0, 0), w, w, 1.42, WOOD2, .9, .05), P.box(T(x, 0, 1.42), w - .02, w - .02, .12, WOOD, .2)) for x, w in ((-1, .22), (1, .205))]
-    for z, q in ((.36, .03), (.86, -.04)): M = T(0, -.06, z, 0, 0, q * .5); P.box(M, 2.05, .09, .2, W1, 1, .04, lambda k: strip('tin', 0, .1) if False else None, True); P.f[-6:] = [(p, vary(WOOD, .06), None, 0, a) for p, c, u, s, a in P.f[-6:]]
+    for z, q in ((.36, .03), (.86, -.04)): M = T(0, -.06, z, 0, 0, q * .5); P.box(M, 2.05, .09, .2, W1, 1, .04, None, True); P.f[-6:] = [(p, vary(WOOD, .06), None, 0, a) for p, c, u, s, a in P.f[-6:]]
     return P, 1.5
 def mudwall(far=0):   # وحدة سور طين 6.1×1.9 بشرفات
     P = Piece(); L, h, d = 6.1, 1.55, .66; clad(P, 0, 0, 0, L, d, .65, 'mud', .5, 1, W1, 0, .98); clad(P, 0, 0, .65, L, d * .95, .9, 'naj', .25, 1, W1, 0, .98, MUDL, 1, .05, .95); e = lambda z, l: [Vector((u * L / 2, v * (d / 2 + l), z)) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; A, B = e(0, .08), e(h + .07, .08); [P.hull([A[k], A[(k + 1) % 4], B[(k + 1) % 4], B[k]]) for k in (0, 2)]; P.hull(B)
@@ -159,7 +169,7 @@ def dune():
     P = Piece(); n = 12; r = random.Random(4); J = [r.uniform(.85, 1.15) for _ in range(n)]; A = [[Vector((13 * q * J[k] * math.cos(6.28319 * k / n) + (1 - q) * 3, 6 * q * J[k] * math.sin(6.28319 * k / n), z)) for k in range(n)] for q, z in ((1, 0), (.8, 1.9), (.5, 3.8), (.16, 4.9))]; P.rings(A, [rgb('#E3C083'), rgb('#EBCB92'), rgb('#F1D8A4')], None, 1); P.q(A[-1], rgb('#F1D8A4'), None, 1); return P, 5
 def pieces():
     for q in (0, 1): R.seed(12); bake('tow%d' % q, *ptower(q), 1.0, True, .8)
-    R.seed(2); bake('link', *link(), .4, False, .4)
+    bake('gtow', *gtower(), 1.2, True, .7); R.seed(2); bake('link', *link(), .4, False, .4)
     for q in (0, 1): R.seed(4); bake('home%d' % q, *home(q), 1.2, True, .85)
     R.seed(5); bake('barn', *barn(), 1.4, True, .7); bake('roof', *roof(), 1.2, False, .6); bake('green', *green(), .6, True, .7); bake('trac', *tractor(), .8, True, .8); bake('post', *post(), .9, True, .8); bake('tent', *tent(), 1.0, True, .7); bake('fence', *fence(), .5, True, .7)
     for q in (0, 1): R.seed(8); bake('mud%d' % q, *mudwall(q), .9, True, .8)

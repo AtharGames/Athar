@@ -57,12 +57,12 @@ def palm(far=0, H=4.4):   # نخلة: جذع بكرب، وسعف مقوّس بأ
     A = []
     for i in range(seg): A += [rg(i / seg), rg((i + 1) / seg - .012, 0 if far else .035)] if not far else [rg(i / seg)]
     A.append(rg(1)); P.rings(A, W1, lambda i, k: strip('bark', (i // (1 if far else 2)) * .37 + k * .2, .45, (i % 3) / 3, (i % 3) / 3 + .33) if i % 2 == 0 or far else strip('bark', 1, .2, .3, .34), 1); P.rings([rg(i / 3, .055) for i in range(4)], ink=1)
-    top = Vector((bx(1), 0, H)); N = 9 if far else 13; m = 3 if far else 5
+    top = Vector((bx(1), 0, H)); N = 9 if far else 12; m = 3 if far else 5
     for f in range(N):
         a = 6.28319 * f / N + R.uniform(-.1, .1); up = (.62, .3, -.02)[f % 3] + R.uniform(-.06, .06); L = (2.0, 2.15, 1.9)[f % 3]; d = Vector((math.cos(a), math.sin(a), 0)); s = Vector((-math.sin(a), math.cos(a), 0)); c0 = (G2, G3, mix(G2, G1, .5))[f % 3]
         sp = lambda t: top + d * (L * t * (1 - .12 * t)) + Vector((0, 0, L * (up * t * 1.7 - (.62 + up * .75) * t * t)))
         for i in range(m):
-            t0, t1 = i / m, (i + 1) / m; A0, A1 = sp(t0), sp(t1); w = .62 * math.sin(math.pi * min(1, .2 + t0 * .82)) ** .7 * (1.05 if far else 1); c = vary(mix(c0, G4, .12 + .3 * t0), .05)
+            t0, t1 = i / m, (i + 1) / m; A0, A1 = sp(t0), sp(t1); w = .5 * math.sin(math.pi * min(1, .2 + t0 * .82)) ** .7 * (1.05 if far else 1); c = vary(mix(c0, G4, .12 + .3 * t0), .05)
             for g in (-1, 1):
                 tip = A1 + (A1 - A0) * (.15 if far else .4) + s * g * w + Vector((0, 0, -w * .42)); q = [A0, tip, A1]; e = (tip - A0).normalized() * .045 + s * g * .012; nn = (tip - A0).cross(A1 - A0).normalized(); dn = nn * (-.018 if nn.z > 0 else .018); q = q if g < 0 else q[::-1]; P.q(q, c, a=.5); P.q([v + dn * 2 for v in q[::-1]], mix(c, G1, .28), a=.3)
                 if not far: M = [A0 - d * .02 + dn, tip + e + dn, A1 + d * .05 + dn]; M = M if g < 0 else M[::-1]; P.q(M, None); P.q(M[::-1], None)
@@ -95,13 +95,13 @@ def blade(P, x, y, a, h, w, lean, c, c2):   # ورقة عشب: وجهان
     d = Vector((math.cos(a), math.sin(a), 0)); s = Vector((-math.sin(a), math.cos(a), 0)) * w; o = Vector((x, y, -.02)); m = o + d * lean * .35 + Vector((0, 0, h * .6)); t = o + d * lean + Vector((0, 0, h)); P.q([o - s, o + s, m + s * .7, m - s * .7][::-1], c, a=.35); P.q([m - s * .7, m + s * .7, t][::-1], c2, a=.2); P.q([o - s, o + s, t], mix(c, G1, .4), a=.35)
 def tuft():   # خصلة عشب
     P = Piece(); [blade(P, math.cos(a) * .07, math.sin(a) * .07, a, h, .045, .17, mix(G2, G3, k % 2 * .6), G4) for k, (a, h) in enumerate(((.2, .34), (1.5, .46), (2.7, .3), (3.9, .42), (5.2, .36)))]; return P, .5
-def flower(c):   # زهرتان وأوراق
+def flower(c, c2=None):   # زهرتان وأوراق. c2 لون الثانية
     P = Piece(); [blade(P, math.cos(a) * .06, math.sin(a) * .06, a, h, .05, .2, G2, G3) for a, h in ((.6, .26), (2.8, .22), (4.6, .28))]
-    for x, y, h, r, a in ((0, 0, .56, .17, .5), (.2, .13, .36, .12, .35)): P.box(T(x, y, -.02), .035, .035, h, G2, .8); bloom(P, T(x, y, h, .6, a), r, c, 5, 1)
+    for x, y, h, r, a in ((0, 0, .56, .17, .5), (.2, .13, .36, .12, .35)): P.box(T(x, y, -.02), .035, .035, h, G2, .8); bloom(P, T(x, y, h, .6, a), r, c2 if x and c2 else c, 5, 1)
     return P, .7
-def bush(c):   # حوض زهور كثيف للحدائق
+def bush(c, c2):   # حوض زهور كثيف للحدائق بلونين وأبيض، قطعة واحدة لنداء رسم واحد
     P = Piece(); blob(P, 0, 0, .2, .5, .46, .3, 7, 3, 'trim', ink=.05)
-    for k in range(7): a = 6.283 * k / 7; q = .36 if k else 0; bloom(P, T(q * math.cos(a), q * math.sin(a), .43 if k else .52, a + 1.57, .5 if k else 0), .11, c if k % 3 else CREAM)
+    for k in range(7): a = 6.283 * k / 7; q = .36 if k else 0; bloom(P, T(q * math.cos(a), q * math.sin(a), .43 if k else .52, a + 1.57, .5 if k else 0), .11, (CREAM, c, c2)[k % 3])
     return P, .6
 def wheat(far=0):   # حزمة قمح: سيقان وسنابل مائلة. ارتفاعها كما كان فتغطي من يدخلها
     P = Piece(); Y1, Y2, Y3 = rgb('#C99430'), rgb('#E2B244'), rgb('#F6D36B'); r = random.Random(3); N = 5 if far else 10
@@ -134,6 +134,6 @@ def fountain(far=0):   # نافورة: حوض مثمّن بحزام نجوم، �
 def pieces():
     R.seed(3); bake('palm0', *palm(), 1.2, True, .8); R.seed(3); bake('palm1', *palm(1), 1.2, True, .8); R.seed(9); bake('tree0', *tree(), 1.0, True, .8); R.seed(9); bake('tree1', *tree(1), 1.0, True, .8)
     R.seed(5); bake('hedge0', *hedge(), .7, True, .9); R.seed(5); bake('hedge1', *hedge(1), .7, True, .9); R.seed(6); bake('sap0', *sapling(), .6, True, .8); R.seed(6); bake('sap1', *sapling(1), .6, True, .8)
-    R.seed(7); bake('tuft', *tuft(), .3); [(R.seed(8), bake('flo' + str(k), *flower(c), .3)) for k, c in enumerate((rgb('#F0604A'), rgb('#F7C94B'), rgb('#F49AB1')))]; [(R.seed(8), bake('bush' + str(k), *bush(c), .4)) for k, c in enumerate((rgb('#F49AB1'), rgb('#F7C94B')))]
+    R.seed(7); bake('tuft', *tuft(), .3); [(R.seed(8), bake('flo' + str(k), *flower(c), .3)) for k, c in enumerate((rgb('#F0604A'), rgb('#F7C94B')))]; bake('flo2', *flower(rgb('#F49AB1'), rgb('#F7C94B')), .3); R.seed(8); bake('bush', *bush(rgb('#F49AB1'), rgb('#F7C94B')), .4)
     bake('wheat0', *wheat(), .9, True, .9); bake('wheat1', *wheat(1), .9, True, .9); bake('pond0', *pond(), .7); bake('pond1', *pond(1), .7); bake('fount0', *fountain(), .8, True, .8); bake('fount1', *fountain(1), .8, True, .8)
 if __name__ == '__main__': run('nature', sheet, pieces)

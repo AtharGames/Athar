@@ -1,17 +1,19 @@
 """قطع بلندر: python3 khabsa/tests/kit.py   (الخادم على 8124، بلا محاكي)
-حجم كل حزمة، ولا تُطلب إلا داخل عالمها، وإن انقطعت أو تلفت أو تأخرت أو كان المتصفح قديمًا يظهر الشكل القديم وتكمل الجولة."""
+حجم كل حزمة ومجموع حزم كل عالم، ولا يُطلب إلا ما يخص العالم نفسه وعند دخوله، وإن انقطعت أو تلفت أو تأخرت أو كان المتصفح قديمًا يظهر الشكل القديم وتكمل الجولة."""
 import asyncio,sys,os,glob
 D=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,D)
 from lib import *
 KB=400
+WORLD={'thalj':['rijal'],'thalj.1':['nature','imam'],'habsha':['nature','dilam'],'habsha.1':['nature','imam'],'golf':['dilam']} # حزم كل عالم
 OPEN="""async (gs)=>{const n=gs.split('.')[0],p={};for(let i=0;i<4;i++)p['b'+i]={n:'ل'+i,av:'0000',j:i,on:true,b:i>0};const s=Core.next(Core.start(Core.lobby('b0',3,0,'قطع',gs),p,0,true),p,{},0);s.t0=0;const z=document.createElement('div');z.style.cssText='position:fixed;inset:0;z-index:999';z.innerHTML='<div id="fld"></div>';document.body.append(z);
  const t0=Date.now();Realm.play({s,p,a:{},w:{},me:'b0',tv:false,now:()=>20000+Date.now()-t0,boss:()=>false,onTimeout(){},live:()=>true,put(){},submit(){},share:()=>Promise.resolve(true)},z,Core.list[n].T.R);for(let i=0;i<300&&!(Realm.cur&&Realm.cur.V);i++)await new Promise(r=>setTimeout(r,50));if(!Realm.cur||!Realm.cur.V)return null;
  const wait=Date.now()-t0;await new Promise(r=>setTimeout(r,900));let k=0,m=0;Realm.cur.V.S.scene.traverse(o=>{if(o.isMesh){m++;if(o.material&&String(o.material.name).startsWith('kit-'))k++}});return {k,m,wait}}"""
 async def main():
     for f in glob.glob(D+'/../kits/*.bin'): z=os.path.getsize(f)/1024; ok(z<KB,f'{os.path.basename(f)} حجمها {z:.0f} كيلوبايت (الحد {KB})')
+    for w,n in WORLD.items(): z=sum(os.path.getsize(f'{D}/../kits/{k}.bin') for k in n)/1024; ok(z<KB,f'{w}: مجموع حزمه {z:.0f} كيلوبايت (الحد {KB})')
     async with async_playwright() as pw:
         b=await launch(pw)
-        async def run(name,gs,mode,kit,ask,old=False):
+        async def run(name,gs,mode,kit,old=False):
             x=await new(b,name); Q=[]
             async def h(r):
                 if mode=='cut': await r.abort()
@@ -21,9 +23,9 @@ async def main():
             await x.c.route('**/kits/*.bin*',h); x.c.on('request',lambda r:Q.append(r.url) if '/kits/' in r.url else None)
             if old: await x.c.add_init_script('delete window.DecompressionStream')
             await x.open(); home=len(Q); r=await x.p.evaluate(OPEN,gs)
-            ok(home==0,name+': لا تُحمّل في الرئيسية'); ok(bool(r) and r['m']>20,f'{name}: العالم يفتح {r}'); ok(bool(r) and (r['k']>0)==kit,name+(': القطع ظاهرة' if kit else ': الشكل القديم')); ok((len(Q)>0)==ask,f'{name}: طلبات الحزمة {len(Q)}'); await x.c.close()
-        await run('سليم','thalj','ok',True,True); await run('مقطوع','thalj','cut',False,True); await run('تالف','thalj','bad',False,True); await run('بطيء','thalj','slow',False,True); await run('متصفح قديم','thalj','ok',False,True,True)
-        await run('سكن الجامعة','thalj.1','ok',False,False); await run('حبشة','habsha','ok',False,False)
+            ok(home==0,name+': لا تُحمّل في الرئيسية'); ok(bool(r) and r['m']>20,f'{name}: العالم يفتح {r}'); ok(bool(r) and (r['k']>0)==kit,name+(': القطع ظاهرة' if kit else ': الشكل القديم')); S=sorted({q.split('/kits/')[1].split('.bin')[0] for q in Q}); ok(S==sorted(WORLD[gs]),f'{name}: طلب حزم عالمه فقط {S}'); w=r and r['wait']; ok(bool(r) and w<(9000 if mode=='slow' else 60000),f'{name}: مدة الفتح {w}'); await x.c.close()
+        for gs in ('thalj','thalj.1','habsha','habsha.1'): await run('سليم '+gs,gs,'ok',True); await run('مقطوع '+gs,gs,'cut',False)
+        await run('تالف','habsha','bad',False); await run('بطيء','thalj','slow',False); await run('متصفح قديم','habsha.1','ok',False,True)
         # الشرح بالقطع وبدونها: يتحرك مشهده بلا أخطاء
         for name,cut in (('الشرح',False),('الشرح بلا قطع',True)):
             x=await new(b,name); await x.c.route('**/kits/*.bin*',lambda r: r.abort() if cut else r.continue_()); await x.open(); n=len(errs)

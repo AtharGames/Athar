@@ -128,7 +128,7 @@ def clad(P, x, y, z, w, d, h, n, off=0, k=1., c=W1, ink=0, tap=1., top=None, a=1
     if top: P.f[-1] = (P.f[-1][0], top, None, 0, a)
     if ink: l = ink; e = lambda q, zz, g=0: [Vector((x + u * (w / 2 * q + g), y + v * (d / 2 * q + g), z + zz)) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; E = [e(1, 0, l), e(tap, h + l, l)]; P.rings(E, ink=1); P.hull(E[-1])
 def beam(P, a, b, r, c, ink=0, end=1, aw=1.):   # عود بين نقطتين
-    a, b = Vector(a), Vector(b); d = (b - a).normalized(); u = d.cross(Vector((0, 0, 1))); u = (u if u.length > .1 else d.orthogonal()).normalized() * r; v = d.cross(u).normalized() * r; sq = lambda o, k=1.: [o - u * k - v * k, o + u * k - v * k, o + u * k + v * k, o - u * k + v * k]; A, B = sq(a), sq(b); P.rings([A, B][::-1] if False else [A, B], [c], sm=0, ao=aw); end and P.q(B, mix(c, W1, .25), a=aw)
+    a, b = Vector(a), Vector(b); d = (b - a).normalized(); u = d.cross(Vector((0, 0, 1))); u = (u if u.length > .1 else d.orthogonal()).normalized() * r; v = d.cross(u).normalized() * r; sq = lambda o, k=1.: [o - u * k - v * k, o + u * k - v * k, o + u * k + v * k, o - u * k + v * k]; A, B = sq(a), sq(b); P.rings([A, B], [c], sm=0, ao=aw); end and P.q(B, mix(c, W1, .25), a=aw)
     if ink: k = 1 + ink / r; C = sq(b + d * ink, k); P.rings([sq(a, k), C], ink=1); P.hull(C)
 def run(name, sheet, pieces):   # القطع كلها: اللوحة ثم الخبز ثم الملف
     t = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); S = sheet(); os.environ.get('NOSHEET') or shoot(S); R.seed(21); pieces(); write(name)
