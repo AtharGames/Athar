@@ -110,6 +110,15 @@ def _(b):
 def _(b):
     p = P(b, 'beijing'); p.click('#startBtn'); p.wait(1500); p.click('#modalCard [data-act="ok"]'); p.wait(600); t = p.q.text_content('#turnTitle')
     p.click('#accuseBtn'); p.wait(700); p.click('#modalCard [data-no]'); p.wait(900); eq((p.q.text_content('#turnTitle'), p.q.is_enabled('#spinBtn')), (t, True), 'صاحب الدور وزر السحب'); return p
+@case('beijing', 'زر الاتهام مع بداية القضية لا يعلّق اللعبة')
+def _(b):
+    p = P(b, 'beijing'); p.click('#startBtn'); p.wait(150); p.q.evaluate("document.querySelector('#accuseBtn').click()"); p.wait(1300)
+    p.click('#modalCard [data-act="ok"]'); p.wait(700); eq(p.q.is_enabled('#spinBtn'), True, 'زر السحب'); return p
+@case('beijing', 'نافذة تُفتح وقت خروج السابقة لا تختفي')
+def _(b):
+    p = P(b, 'beijing'); p.click('#startBtn'); p.wait(1500); p.click('#modalCard [data-act="ok"]'); p.wait(600); p.click('#screen-game .sus'); p.wait(500)
+    p.q.evaluate("document.querySelector('.zoom-card [data-act=ok]').click(); setTimeout(() => document.querySelector('#accuseBtn').click(), 40)"); p.wait(900)
+    eq(p.q.is_visible('.accuse-card [data-no]'), True, 'نافذة الاتهام'); return p
 @case('sahm', 'تحديث الصفحة وسط التداول يحفظ المشتريات')
 def _(b):
     p = P(b, 'sahm'); p.put('athar-sahm-cfg', {'luck': False}); p.again(); p.click('#startBtn'); p.click('[data-act="direct"]'); p.click('[data-act="buy"][data-i="0"]'); p.click('#sheetOk'); p.wait(200)
