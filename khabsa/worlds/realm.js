@@ -77,7 +77,7 @@ body.tv .w-chip{top:130px;font-size:44px}body.tv .w-map{width:230px;height:230px
     const { T, C } = K, F = host.querySelector('.field'), q = (s) => F.querySelector(s), pops = q('.pops'), chip = q('.w-chip'), mapC = q('.w-map'), cnt = q('.w-cnt'), S = K.stage(q('.layer'), { theme: o.theme, fov: 54, reach: 26, groundY: -.05 }), still = K.still, add = (x) => { S.add(x); return x; };
     S.scene.fog.near = 46; S.scene.fog.far = 96; S.cam.far = 130;
     // أرض العالم في خامة واحدة، ونسخة مصغّرة منها للخريطة
-    const PX = 2048, W = M.S * 2 + 12, U = PX / W, X = (v) => (v + W / 2) * U, tex = K.canvasTex(PX, PX, (x) => { x.lineJoin = x.lineCap = 'round'; o.paint(x, X, U, W); }), gm = K.mat('#fff').gradientMap, land = new T.Mesh(new T.PlaneGeometry(W, W), new T.MeshToonMaterial({ map: tex, gradientMap: gm })); land.rotation.x = -Math.PI / 2; land.receiveShadow = true; add(land);
+    const PX = 2048, W = M.S * 2 + 12, U = PX / W, X = (v) => (v + W / 2) * U, tex = K.canvasTex(PX, PX, (x) => { x.lineJoin = x.lineCap = 'round'; o.paint(x, X, U, W); }), gm = K.mat('#fff').gradientMap, land = new T.Mesh(new T.PlaneGeometry(W, W), K.naqsh(new T.MeshToonMaterial({ map: tex, gradientMap: gm }))); land.rotation.x = -Math.PI / 2; land.receiveShadow = true; add(land);
     const small = document.createElement('canvas'); small.width = small.height = 172; small.getContext('2d').drawImage(tex.image, 0, 0, 172, 172); (o.marks || (() => {}))(small.getContext('2d'), (v) => (v + W / 2) / W * 172, 172 / W);
     /* نسخ كثيرة من قطعة واحدة، ولا يُرسم إلا القريب أمام الكاميرا. cut للأشجار: مربع المسافة التي تختفي دونها */
     const sets = [], M4 = new T.Matrix4(), QN = new T.Quaternion(), UP = new T.Vector3(0, 1, 0), P3 = new T.Vector3(), S3 = new T.Vector3();

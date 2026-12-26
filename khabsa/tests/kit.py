@@ -34,6 +34,13 @@ async def main():
             x=await new(b,name); Q=[]; await x.c.route('**/kits/*.bin*',(lambda r: r.abort()) if cut else (lambda r: r.continue_())); x.c.on('request',lambda r: Q.append(r.url) if '/kits/' in r.url else None); await x.open(); n=len(errs)
             r=await x.p.evaluate(GOLF,hole); await x.p.wait_for_timeout(2500); k=await x.p.evaluate("()=>window.__kit||0")
             ok(bool(r) and hole in r,f'{name}: {r}'); ok((len(Q)>0)==bool(ask) and all('dilam' in q for q in Q),f'{name}: طلبات {len(Q)}'); ok((k>0)==bool(ask and not cut),name+(': الأبراج الجديدة' if ask and not cut else ': بلا قطع')); ok(not [e for e in errs[n:] if '3d' in e],name+' بلا أخطاء'); await x.c.close()
+        # نقش الأسطح (img/naqsh.webp): لا يُحمّل في الرئيسية ولا مع «رسم خفيف»، ومع انقطاعه تبقى الأسطح ملساء واللعبة تعمل، وألوان الأرض لا تتغير في المتوسط
+        z=os.path.getsize(D+'/../img/naqsh.webp')/1024; ok(z<200,f'naqsh.webp حجمه {z:.0f} كيلوبايت (الحد 200)')
+        for name,cut,low,want in (('نقش سليم',0,0,1),('نقش مقطوع',1,0,1),('نقش مع رسم خفيف',0,1,0)):
+            x=await new(b,name); Q=[]; x.c.on('request',lambda r: Q.append(r.url) if 'naqsh' in r.url else None)
+            if cut: await x.c.route('**/naqsh.webp*',lambda r: r.abort())
+            if low: await x.c.add_init_script("localStorage.setItem('khabsa-low','1')")
+            await x.open(); h=len(Q); r=await x.p.evaluate(OPEN,'habsha'); ok(h==0,name+': لا يُحمّل في الرئيسية'); ok(len(Q)==want,f'{name}: طلبات {len(Q)}'); k=await x.p.evaluate("()=>W3.load().then(K=>K.NQ.u.uNk.value)"); ok(bool(r) and k==(1 if want and not cut else 0),f'{name}: النقش {"ظاهر" if k else "مطفأ"} والعالم يفتح'); await x.c.close()
         # الشرح بالقطع وبدونها: يتحرك مشهده بلا أخطاء
         for name,cut,g in (('شرح ثلج مويه',False,'thalj'),('شرحه بلا قطع',True,'thalj'),('شرح حبشة',False,'habsha'),('شرحها بلا قطع',True,'habsha')):
             x=await new(b,name); await x.c.route('**/kits/*.bin*',lambda r: r.abort() if cut else r.continue_()); await x.open(); n=len(errs)
