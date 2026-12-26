@@ -210,7 +210,7 @@
         const q = this.mv[i].m, B = M[i].box, dx = px - q[9], dy = py - q[10], dz = pz - q[11];
         const lx = q[0] * dx + q[3] * dy + q[6] * dz, ly = q[1] * dx + q[4] * dy + q[7] * dz, lz = q[2] * dx + q[5] * dy + q[8] * dz;
         if (lx < B[0] || lx > B[3] || ly < B[1] || ly > B[4] || lz < B[2] || lz > B[5]) continue;
-        const was = cP; tris(M[i].T, null, 0, M[i].T.n, lx, ly, lz); if (M[i].posts.length) posts(M[i].posts, lx, ly, lz);
+        const was = cP, h = M[i].grid; if (h) { const u = Math.floor((lx - h.x) / h.c), v = Math.floor((ly - h.y) / h.c); if (u >= 0 && v >= 0 && u < h.w && v < h.h) tris(M[i].T, h.list, h.at[v * h.w + u], h.at[v * h.w + u + 1], lx, ly, lz); } else tris(M[i].T, null, 0, M[i].T.n, lx, ly, lz); if (M[i].posts.length) posts(M[i].posts, lx, ly, lz);
         if (cP > was) { const nx = cX, ny = cY, nz = cZ, x = cQx, y = cQy, z = cQz; who = i;
           cX = q[0] * nx + q[1] * ny + q[2] * nz; cY = q[3] * nx + q[4] * ny + q[5] * nz; cZ = q[6] * nx + q[7] * ny + q[8] * nz;
           cQx = q[0] * x + q[1] * y + q[2] * z + q[9]; cQy = q[3] * x + q[4] * y + q[5] * z + q[10]; cQz = q[6] * x + q[7] * y + q[8] * z + q[11]; }
