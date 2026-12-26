@@ -6,6 +6,9 @@
       الغرفة التي فيها حركة لا تنام أبدًا، والخروج من الغرفة يحرر المكان بعد ثوانٍ.
    ٣) رسالة الازدحام: نفرّق بين ازدحام اللعبة وانقطاع النت، ونعيد المحاولة تلقائيًا.
       (مكتبة Firebase إذا رفضها الخادم تتوقف نهائيًا، فنبني اتصالًا جديدًا في كل محاولة.)
+   ٤) App Check: يثبت للخادم أن الطلب من موقعنا. يعمل وحده إذا كان في firebase-config.js للعبة
+      appCheckSiteKey (و appCheckProvider: 'enterprise')، ولا شيء يتغير بدونه. إذا حجبت الشبكة خدمة
+      التحقق ندخل بلا إثبات بدل أن تتعلق المكتبة. خطوات التفعيل: docs/APP-CHECK.md
 
    const L = AtharNet.link({ app, conf, root, name, auth, mock })
      app   اسم تطبيق Firebase      root  بادئة المسارات      name  اسم اللعبة في الرسائل
@@ -16,7 +19,7 @@
    L.onStatus(cb(on, idle)) L.offset(cb)  L.each(fn) عند كل اتصال  L.presence(path, on, off)
    quiet: عملية في الخلفية لا تعرض رسالة ازدحام.   bg: نبضة لا تُحسب حركة في الغرفة.
 
-   للاختبار على الجهاز فقط: ?fbemu=127.0.0.1:9000 و &nt=hide:3000,idle:6000 (بالمللي ثانية)
+   للاختبار على الجهاز فقط: ?fbemu=127.0.0.1:9000 و &nt=hide:3000,idle:6000 (بالمللي ثانية) و &ac=1 (App Check وهمي في الاختبار)
    الاختبار: python3 tests/crowd.py
    ========================================================= */
 window.AtharNet = (() => {
@@ -30,7 +33,8 @@ window.AtharNet = (() => {
     hint: 2500,       // «نوصّلك…»
     busy: 8000,       // ما اتصلنا: نعرف السبب ونقوله
     lost: 12e3,       // انقطاع في وسط الغرفة
-    retry: 10e3       // بين المحاولات، ويزيد قليلًا كل مرة
+    retry: 10e3,      // بين المحاولات، ويزيد قليلًا كل مرة
+    badge: 5000       // أقصى انتظار لإثبات App Check
   };
   if (DEV) (params.get('nt') || '').split(',').forEach((x) => { const [k, v] = x.split(':'); if (k in T && +v > 0) T[k] = +v; });
   const TS = Object.freeze({ '.sv': 'timestamp' });
@@ -42,6 +46,20 @@ window.AtharNet = (() => {
   // المكتبة تُحمَّل مرة واحدة، وتحميلها لا يفتح اتصالًا
   let lib = null;
   const load = () => lib || (lib = Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-database.js')]).catch((e) => { lib = null; throw e; }));
+
+  // حذف التطبيق ومعه إطار التحقق، وإلا رفض reCAPTCHA أن يُركّب من جديد وتعلّقت المحاولة التالية
+  async function wipe(A, app) { const id = 'fire_app_check_' + app.name; try { await A.deleteApp(app); } catch { /* تجاهل */ } const e = document.getElementById(id); if (e) e.remove(); }
+  // إثبات App Check قبل الاتصال: 'ok' أو 'bad' (رُفض) أو 'stuck' (خدمة التحقق محجوبة، والمكتبة تنتظرها بلا نهاية)
+  const script = (conf) => fetch('https://www.google.com/recaptcha/' + (conf.appCheckProvider === 'enterprise' ? 'enterprise' : 'api') + '.js', { mode: 'no-cors' });
+  async function badge(app, conf) {
+    try {
+      const C = await import(SDK + 'firebase-app-check.js'), ent = conf.appCheckProvider === 'enterprise', key = conf.appCheckSiteKey;
+     
+      const c = C.initializeAppCheck(app, { provider: ent ? new C.ReCaptchaEnterpriseProvider(key) : new C.ReCaptchaV3Provider(key), isTokenAutoRefreshEnabled: true });
+      const stuck = new Promise((r) => { setTimeout(r, T.badge, 'stuck'); script(conf).catch(() => r('stuck')); });
+      return await Promise.race([C.getToken(c).then(() => 'ok', () => 'bad'), stuck]);
+    } catch (e) { console.warn('[athar-net] app-check', e && e.message); return 'bad'; }
+  }
 
   /* =========================== الحركة =========================== */
   const links = new Set();
@@ -75,7 +93,7 @@ window.AtharNet = (() => {
   /* =========================== الاتصال =========================== */
   function link(o) {
     let ctx = null, gen = 0, building = false, on = false, met = false; // met: اتصلنا داخل هذه الغرفة من قبل
-    let mode = 'rest', since = 0, tries = 0, why = '', nextAt = 0, checking = false, slow = false, tried = 0, off = 0, n = 0;
+    let mode = 'rest', since = 0, tries = 0, why = '', nextAt = 0, checking = false, slow = false, tried = 0, off = 0, n = 0, proof = '';
     const subs = new Set(), jobs = new Set(), stats = new Set(), offs = new Set(), eachs = new Set(), seats = new Map();
     const call = (f, ...a) => { try { f(...a); } catch (e) { console.error(e); } };
     const idle = () => mode === 'rest';
@@ -86,7 +104,13 @@ window.AtharNet = (() => {
       const g = ++gen; building = true;
       try {
         const [A, D] = await load(); if (g !== gen) return;
-        const app = A.getApps().find((a) => a.name === o.app) || A.initializeApp(o.conf, o.app), c = { A, D, app, was: false };
+        const init = () => A.getApps().find((a) => a.name === o.app) || A.initializeApp(o.conf, o.app);
+        let app = init();
+        if (vouch) {
+          proof = await badge(app, o.conf); if (g !== gen) return;
+          if (proof === 'stuck') { await wipe(A, app); if (g !== gen) return; app = init(); }
+        }
+        const c = { A, D, app, was: false };
         if (o.auth && !(EMU && o.mock)) c.uid = await o.auth(A, app, SDK);
         if (g !== gen) return;
         c.db = D.getDatabase(app);
@@ -104,7 +128,7 @@ window.AtharNet = (() => {
       const c = ctx; ctx = null; gen++; building = true;
       subs.forEach((s) => { s.off = null; });
       if (on) flip(false);
-      if (c) { try { await c.A.deleteApp(c.app); } catch { /* تجاهل */ } }
+      if (c) await wipe(c.A, c.app);
       if (mode === 'up') build(); else building = false;
     }
     const attach = (s) => { s.off = s.make(ctx.D, ctx.db); };
@@ -180,7 +204,7 @@ window.AtharNet = (() => {
       _wake: wake, _asleep: () => mode === 'sleep',
       _again() { nextAt = 0; again(); },
       _left: () => (Date.now() - tried < 3000 ? 0 : Math.max(0, Math.ceil((nextAt - Date.now()) / 1000))),
-      _canQuit: () => !subs.size,
+      _canQuit: () => !subs.size, _proof: () => proof,
       _quit() { const l = [...jobs]; jobs.clear(); UI.close(api); const e = Object.assign(new Error('athar-net: cancelled'), { code: 'cancelled' }); mode = 'rest'; rebuild(); l.forEach((j) => j.rej(e)); tell(); }
     };
 
@@ -221,7 +245,8 @@ window.AtharNet = (() => {
     }
 
     // نجهّز المكتبة مع أول لمسة في الصفحة، فيكون الدخول سريعًا (تحميلها لا يفتح اتصالًا)
-    const warm = () => { load().catch(() => {}); removeEventListener('pointerdown', warm); removeEventListener('focusin', warm); };
+    const vouch = !!o.conf.appCheckSiteKey && (!DEV || !!params.get('ac'));
+    const warm = () => { load().catch(() => {}); if (vouch) { import(SDK + 'firebase-app-check.js').catch(() => {}); script(o.conf).catch(() => {}); } removeEventListener('pointerdown', warm); removeEventListener('focusin', warm); };
     addEventListener('pointerdown', warm, { passive: true }); addEventListener('focusin', warm);
     links.add(api);
     return api;
@@ -290,9 +315,10 @@ button.an-pill{cursor:pointer}
         pill(l, k, why === 'busy' ? `زحمة… ${room ? 'نرجّعكم' : 'ندخّلك'} أول ما يفضى مكان` : 'النت مقطوع… نكمّل أول ما يرجع', () => { mini = false; big = true; show(l, why, room); }); return;
       }
       const again = ['جرّب الحين', () => { l._again(); beat(l); }], out = l._canQuit() ? ['لا، هوّنت', () => l._quit()] : ['خلّني هنا', () => { mini = true; show(l, why, room); }], nm = esc(l.name || 'اللعبة'), btns = { count: true, list: [again, out] };
+      const hint = /bad|stuck/.test(l._proof()) ? ' ولو طوّلت، جرّب متصفحًا أو شبكة ثانية.' : ''; // قد يكون المنع من App Check لا من الزحمة
       if (why === 'net') box(l, k, 'net', 'النت مقطوع عندك', room ? 'غرفتكم ونقاطكم محفوظة، ونكمّل أول ما يرجع.' : 'شيّك على الواي فاي أو البيانات، ونكمّل أول ما يرجع.', btns);
-      else if (room) box(l, k, 'busy', 'زحمة… وغرفتكم محفوظة', `الأماكن في «${nm}» ممتلئة الحين. خلّوا الصفحة مفتوحة، ونرجّعكم أول ما يفضى مكان.`, btns);
-      else box(l, k, 'busy', 'يا ساتر، زحمة!', `كل الأماكن في «${nm}» ممتلئة الحين. خلّ الصفحة مفتوحة، وندخّلك أول ما يفضى مكان.`, btns,
+      else if (room) box(l, k, 'busy', 'زحمة… وغرفتكم محفوظة', `الأماكن في «${nm}» ممتلئة الحين. خلّوا الصفحة مفتوحة، ونرجّعكم أول ما يفضى مكان.${hint}`, btns);
+      else box(l, k, 'busy', 'يا ساتر، زحمة!', `كل الأماكن في «${nm}» ممتلئة الحين. خلّ الصفحة مفتوحة، وندخّلك أول ما يفضى مكان.${hint}`, btns,
         `<div class="an-alt"><b>وعلى ما يفضى، هذي ما تحتاج غرفة:</b><div>${ALT.map(([h, t, s]) => `<a href="${HOME + h}">${t}<small>${s}</small></a>`).join('')}</div></div>`);
     }
     return {
