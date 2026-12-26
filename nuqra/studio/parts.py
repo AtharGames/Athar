@@ -43,6 +43,16 @@ def palm(h=3.2, seed=0, mat='trunk', leaf='leaf', dates='dates', n=11, size=1.0,
         for i in range(4): a = TAU * i / 4 + seed; p = top + Vector((cos(a) * .2, sin(a) * .2, -.12)) * size; m.join(tube([top, p + Vector((cos(a) * .08, sin(a) * .08, .06)) * size, p + Vector((cos(a) * .1, sin(a) * .1, -.18)) * size], .05 * size, 6, dates, taper=lambda t: .35 + 1.5 * t))
     return m
 
+def crag(r, seed, sub=4, mats=('granite', 'granite2'), planes=9, soft=.16, cracks=2, flat=1.0, rough=.05, top=None):
+    """كتلة جرانيت: تقاطع مستويات بحواف مدوّرة، وشقوق غائرة بلون أغمق. كلها من شكل واحد مغلق"""
+    rn = random.Random(seed); D = []
+    for k in range(planes): z = rn.uniform(-.55, 1); a = rn.uniform(0, TAU); q = math.sqrt(max(0, 1 - z * z)); D.append((Vector((q * cos(a), q * sin(a), z)), rn.uniform(.74, 1.0)))
+    C = [(Vector((rn.gauss(0, 1), rn.gauss(0, 1), rn.gauss(0, .5))).normalized(), rn.uniform(-.35, .35)) for _ in range(cracks)]; bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=1); o = Vector((seed * 3.1, seed * 1.7, seed)); dark = {}
+    for v in bm.verts:
+        n = v.co.normalized(); s_ = sum(math.exp(-d / max(n.dot(p), .08) / soft) for p, d in D); q = min(1.12, -soft * math.log(s_ + 1e-12) + soft * .55); q += rough * noise.noise(n * 2.4 + o) + rough * .5 * noise.noise(n * 6 + o); g = max(math.exp(-((n * q).dot(c) - e) ** 2 / .0055) for c, e in C) if C else 0; dark[v.index] = g; w = n * (q - .11 * g) * r; w.z *= flat; v.co = w
+    m = Mesh(); m.v = [tuple(v.co) for v in bm.verts]
+    for f in bm.faces: m.f.append(tuple(v.index for v in f.verts)); g = sum(dark[v.index] for v in f.verts) / len(f.verts); m.m.append(mats[1] if f.normal.z < -.3 else top if top and f.normal.z > .82 else mats[0])
+    bm.free(); return m
 CURB = [(-.08, -.36), (-.08, .2), (-.055, .245), (.055, .245), (.08, .2), (.08, -.36)]
 def flag(h=1.7, color='flag'):
     m = tube([(0, 0, 0), (0, 0, h)], .022, 8, 'pole'); v = []; f = []; n = 8

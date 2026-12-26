@@ -78,6 +78,14 @@ class Hole:
         if 'd' in E: skirt(P[-1], up)
         if th: m.add([(p[0], p[1], p[2] - th) for p in v], [t[::-1] for t in f], side)
         return s
+    def mound(s, a, mat='lane', n=28, k=6, ring='gold'):
+        """مطب بيضوي مرسوم على المسار: من ارتفاعات التصادم نفسها، وحدّه بيضوي لا مربع"""
+        P = a['P']; R0, C0 = len(P), len(P[0]); p00, p10, p01 = Vector(P[0][0]), Vector(P[-1][0]), Vector(P[0][-1]); X, Y = p10 - p00, p01 - p00; m = s.fix if a['g'] < 0 else s.mv[a['g']]
+        def at(u, v): i, j = min(R0 - 2, max(0, int(u * (R0 - 1)))), min(C0 - 2, max(0, int(v * (C0 - 1)))); a_, b_ = u * (R0 - 1) - i, v * (C0 - 1) - j; return (P[i][j][2] * (1 - a_) + P[i + 1][j][2] * a_) * (1 - b_) + (P[i][j + 1][2] * (1 - a_) + P[i + 1][j + 1][2] * a_) * b_
+        V = []; 
+        for r in range(k + 1):
+            for q in range(n): t = r / k; u, v = .5 + .5 * t * cos(TAU * q / n), .5 + .5 * t * sin(TAU * q / n); w = p00 + X * u + Y * v; V.append((w.x, w.y, at(u, v) + (.004 if r < k else .001)))
+        up = X.x * Y.y - X.y * Y.x > 0; F = [((r * n + q, (r + 1) * n + q, (r + 1) * n + (q + 1) % n, r * n + (q + 1) % n) if up else (r * n + q, r * n + (q + 1) % n, (r + 1) * n + (q + 1) % n, (r + 1) * n + q)) for r in range(k) for q in range(n)]; m.add(V, F, mat); [m.add([(x, y, z + .003) for r in (t, t - .06) for q in range(n) for u, v in [(.5 + .5 * r * cos(TAU * q / n), .5 + .5 * r * sin(TAU * q / n))] for x, y, z in [((p00 + X * u + Y * v).x, (p00 + X * u + Y * v).y, at(u, v) + .004)]], [((q, (q + 1) % n, n + (q + 1) % n, n + q) if up else (q, n + q, n + (q + 1) % n, (q + 1) % n)) for q in range(n)], ring) for t in (.97, .66)] if ring else None; return s
     def slab(s, a, top, side='wood', th=.12, lines=None):
         """أرضية مستوية أو مائلة بسماكة، من شكل التصادم مباشرة (للقطع المتحركة والعلية)"""
         z = plane(a['z']); m = s.fix if a['g'] < 0 else s.mv[a['g']]; c = s.h['cup']; P = Polygon(ccw(a['pts']), a['holes']); hit = a['g'] < 0 and P.contains(Point(c[0], c[1])) and abs(z(c[0], c[1]) - c[2]) < .05

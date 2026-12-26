@@ -22,14 +22,14 @@ for j, a in enumerate(h.arts(t='post', skin='athfiya')):
 commit('nar', 1.8)
 
 # ٢) الأسوار الثلاثة: أنصاف سور طين بشرفات بيضاء، تغوص في شق ظاهر
-h = H[ID['aswar']]; h.lanes().rims().tee(); [h.deck(a, top='dune', edge='') for a in h.arts(skin='dune')]
+h = H[ID['aswar']]; h.lanes().rims().tee(); [h.mound(a) for a in h.arts(skin='dune')]
 for y in (3.4, 6.4, 9.4): h.dec.join(sweep([(.125, .003), (-.125, .003)], [(-1.42, y, 0), (1.42, y, 0)], 'cup'))
 for a in h.arts(t='wall', skin='sur'):
     (x0, y, _), (x1, _, _) = a['pts'][0][:3], a['pts'][-1][:3]; m = h.mv[a['g']]; x0, x1 = min(x0, x1), max(x0, x1); m.join(box(x0, y - .1, -.03, x1, y + .1, .3, 'mud')); m.join(box(x0 - .006, y - .112, .05, x1 + .006, y + .112, .1, 'red')); m.join(merlons([(x0, y), (x1, y)], .3, .31, .18, 'mud', 'jass', w=.24, h=.09))
     for sg in (-1, 1): [m.join(tri_open(.13, .12, .02), T(lerp(x0, x1, t), y + sg * .102, .14, rz=0 if sg < 0 else pi)) for t in (.18, .5, .82)]
 commit('aswar', 1.8)
 
-# ٣) المبيّت: صندوق أرز مرصّع بالنحاس، وغرفة داخله، وسطح بيت طين
+# ٧) المبيّت: صندوق أرز مرصّع بالنحاس، وغرفة داخله، وسطح بيت طين
 h = H[ID['mubayyat']]; h.lanes(('lane',), tags=('yard',)).tee(); h.rims(skins=('wall',)); [h.planks(a, legs=None) for a in h.arts(skin='plank')]; Q = Mesh()
 cx0, cx1, cy0, cy1 = -1.46, .32, 6.48, 7.72; Q.join(box(cx0, cy0, GZ, cx1, cy1, .98, 'cedar2')); Q.join(box(cx0 - .06, cy0 - .06, .96, cx1 + .06, cy1 + .06, 1.03, 'cedar'))
 for x in (cx0, cx1): [Q.join(box(x - .07, y - .07, GZ, x + .07, y + .07, 1.0, 'gold')) for y in (cy0, cy1)]
@@ -91,7 +91,7 @@ for a in h.arts(t='patch', skin='track'):
     h.deck(a); M_ = a['mid']; L_ = [(Vector(p) + Vector((0, 0, .0))) for p in M_]; P_ = a['P']; k = len(P_[0]) // 2
     for s_ in (-1, 1): # أثر الكفرات على وسط المسار
         v = []; [v.extend([Vector(r[k]).lerp(Vector(r[k + s_]), .30) + Vector((0, 0, .004)), Vector(r[k]).lerp(Vector(r[k + s_]), .42) + Vector((0, 0, .004))]) for r in P_]; n = len(P_); h.dec.add([tuple(p) for p in v], [((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) if s_ < 0 else (2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1)) for i in range(n - 1)], 'path')
-for a in h.arts(t='patch', skin='dune'): h.deck(a, top='dune', side='ped') if a.get('kind') else h.deck(a, top='dune', edge='')
+for a in h.arts(t='patch', skin='dune'): h.deck(a, top='dune', side='ped') if a.get('kind') else h.mound(a)
 def car(c, c2): # سيارة رالي: طولها على المحور x
     m = Mesh(); m.join(prism([(-.42, .1), (.42, .1), (.42, .2), (.2, .235), (.1, .34), (-.2, .34), (-.28, .235), (-.42, .235)], -.19, .19, c), Matrix.Rotation(pi / 2, 4, 'X')); m.join(prism([(.185, .235), (.095, .325), (-.19, .325), (-.255, .235)], -.196, .196, 'dark'), Matrix.Rotation(pi / 2, 4, 'X')); m.join(box(-.19, -.17, .335, .1, .17, .36, c2)); m.join(box(-.43, -.2, .12, .43, .2, .16, c2))
     for x in (-.27, .27):
@@ -113,7 +113,7 @@ for a in h.arts(t='block', skin='tyres'): # جدار كفرات قبل الحف�
     x0, y0, x1, y1 = bbox(a['pts']); [Q.join(lathe([(.08, 0), (.16, .0), (.178, .05), (.178, .11), (.16, .158), (.08, .158), (.08, 0)], 16, 'tyre' if (k + j) % 2 else 'white', cap=False), T(lerp(x0 + .17, x1 - .17, k / 3), (y0 + y1) / 2, j * .16)) for k in range(4) for j in range(2)]
 h.fix.join(Q); commit('rally', 1.6)
 
-# ٥) المهراس: جرن جرانيت، ويده تصعد وتنزل
+# ٣) المهراس: جرن جرانيت، ويده تصعد وتنزل
 h = H[ID['mihras']]; h.lanes(('lane',)).rims().tee(); [h.deck(a, top=lambda x, y, z: 'granite3' if z > -.3 or math.hypot(x, y - 7) < 1.0 else 'granite', edge='') for a in h.arts(t='patch', skin='granite')]
 for a in h.arts(t='floor', skin='granite'): h.slab(a, 'granite3', 'granite', .05)
 h.dec.join(lathe([(2.31, .004), (2.25, -.002)], 48, 'gold', cap=False), T(0, 7, 0)); h.fix.join(lathe([(2.33, -.02), (2.33, -.9), (.01, -.9)], 44, 'ped', cap=False), T(0, 7, 0))
@@ -124,7 +124,7 @@ Q = Mesh() # حبال قهوة وفناجين وهاون صغير عند طرف 
 for k, (x, y, r_) in enumerate(((-3.6, 1.2, .34), (-3.0, .5, .26), (3.4, 1.0, .3))): Q.join(lathe([(r_ * .45, 0), (r_ * .9, r_ * .5), (r_, r_ * 1.1), (r_ * .88, r_ * 1.12), (r_ * .75, r_ * .6), (.003, r_ * .4, 'dark')], 18, ('white', 'white', 'granite3')[k], cap=False), T(x, y, GZ)); Q.join(lathe([(r_ * .985, r_ * .82), (r_ * 1.01, r_ * .92), (r_ * 1.0, r_ * 1.0)], 18, 'red', cap=False), T(x, y, GZ))
 h.fix.join(Q); commit('mihras', 1.7)
 
-# ٦) صخرة جبة: وجهها مقعّر أملس، وظهرها صخر منقوش
+# ٥) صخرة جبة: وجهها مقعّر أملس، وظهرها صخر منقوش
 h = H[ID['jubbah']]; h.lanes().rims().tee(); [h.deck(a) for a in h.arts(t='patch', skin='track')]; [h.deck(a, top='dune') for a in h.arts(t='patch', skin='dune')]
 CAMEL = [[(-.5, 0), (-.46, .34), (-.4, .42), (-.2, .46), (-.08, .66), (.06, .64), (.16, .46), (.3, .44), (.42, .62), (.46, .82), (.6, .84), (.64, .78)], [(-.3, .42), (-.34, .0)], [(.2, .44), (.18, 0)], [(.3, .42), (.34, 0)]]; IBEX = [[(-.3, 0), (-.28, .26), (.16, .28), (.18, 0)], [(-.2, .26), (-.16, 0)], [(.08, .26), (.04, 0)], [(.16, .28), (.28, .44), (.36, .4)], [(.28, .44), (.16, .7), (-.02, .74), (-.12, .64)]]
 def carve(m, art, M, s=1, mat='jass', w=.022): # نقش محفور بخطوط
@@ -141,15 +141,15 @@ for k in range(len(lv) - 1):
 t_ = 2 * (len(lv) - 1) * n; f += [(t_ + i, t_ + n + i, t_ + n + i + 1, t_ + i + 1) for i in range(n - 1)]; mt += ['granite3'] * (n - 1); m.add(v, f, mt)
 arw = [(lerp(1.02, 1.02, 0), 0)]; [m.join(rock(.16, k + 9, 2, 'granite', .25, .7), T(*(PT[i] + (PT[i] - c_).normalized() * .16 + Vector((0, 0, .5))))) for k, i in enumerate((2, 5, 8))]
 for a in h.arts(t='block', skin='rock'): h.fix.join(prism(ccw(a['pts']), 0, .3, 'granite2')); ce = Vector((sum(p[0] for p in a['pts']) / 4, sum(p[1] for p in a['pts']) / 4, .34)); [h.fix.join(rock(.3, k + 20, 3, 'granite2', .2, .55), T(ce.x + (k - 1) * .46 * cos(math.radians(28)), ce.y + (k - 1) * .46 * sin(math.radians(28)), .3)) for k in range(3)]
-Q = Mesh(); SL = rock(2.0, 31, 4, 'granite2', .16, .95, .7); SL.v = [(x * 1.35, max(-.42, y * .36), z) for x, y, z in SL.v]; Q.join(SL, T(1.8, 12.9, 1.25)) # لوح النقوش خلف الحفرة
+Q = Mesh(); SL = rock(2.0, 31, 4, 'granite2', .16, .95, .7); SL.v = [(x * 1.35, max(-.42, y * .36), z) for x, y, z in SL.v]; Q.join(SL, T(3.1, 13.4, 1.25)) # لوح النقوش خلف الحفرة
 h.fix.join(Q); k_ = Mesh(); bv = BVHTree.FromPolygons([Vector(v) for v in SL.v], SL.f)
 def onrock(art, x, z, s): # يلصق النقش على وجه الصخرة
     g = Mesh(); carve(g, art, T(x, -3, z), s, 'jass', .05); w = []
     for q in g.v: h_ = bv.ray_cast(Vector((q[0], -3, q[2])), Vector((0, 1, 0))); w.append((q[0], (h_[0].y if h_[0] is not None else 0) - .03, q[2]))
     g.v = w; k_.join(g)
-onrock(CAMEL, -1.1, -.2, .95); onrock(CAMEL, .35, -.75, .8); onrock(IBEX, 1.25, .1, .9); onrock(IBEX, .2, .75, .75); onrock(IBEX, -1.55, .85, .6); h.fix.join(k_, T(1.8, 12.9, 1.25)); commit('jubbah', 1.5)
+onrock(CAMEL, -1.1, -.2, .95); onrock(CAMEL, .35, -.75, .8); onrock(IBEX, 1.25, .1, .9); onrock(IBEX, .2, .75, .75); onrock(IBEX, -1.55, .85, .6); h.fix.join(k_, T(3.1, 13.4, 1.25)); commit('jubbah', 1.5)
 
-# ٧) المنجنيق: برج خشب وذراع، وسطح قلعة
+# ٦) المنجنيق: برج خشب وذراع، وسطح قلعة
 h = H[ID['manjaniq']]; h.lanes().rims(skins=('wall',)).tee(); [h.deck(a) for a in h.arts(t='patch', skin='track')]; Q = Mesh(); rf = h.arts(t='floor', tag='roof')[0]; x0, y0, x1, y1 = bbox(rf['pts']); h.slab(rf, 'lane', 'mud', .16)
 Q.join(prism([(x0 - .1, y0 - .1), (x1 + .1, y0 - .1), (x1 + .1, y1 + .1), (x0 - .1, y1 + .1)], GZ, 1.36, 'mud')); Q.join(box(x0 - .14, y0 - .14, 1.02, x1 + .14, y1 + .14, 1.1, 'jass')); [Q.join(tri_open(.26, .38, .06), T(x, y0 - .105, .3)) for x in (-1.9, -.65, .65, 1.9)]; [Q.join(tri_open(.26, .38, .06), T(x1 + .105, y, .3, rz=pi / 2)) for y in (8.3, 9.6, 10.9, 12.2)]
 Q.join(sweep([(.1, -.6), (.1, 0), (-.1, 0), (-.1, -.6)], [(x1 + .26, y0 + .3, 1.5), (x1 + .26, y1 + .26, 1.5), (x0 - .26, y1 + .26, 1.5), (x0 - .26, 9.6, 1.5)], 'mud')); Q.join(merlons([(x1 + .26, y0 + .3), (x1 + .26, y1 + .26), (x0 - .26, y1 + .26), (x0 - .26, 9.6)], 1.5, .5, .18, 'mud', 'jass', w=.32, h=.2))
@@ -199,26 +199,26 @@ for k in range(8): A = TAU * k / 8; p = [(cos(A - .2) * .42, sin(A - .2) * .42),
 commit('airif', 1.5)
 
 # ============ الجبل والنفود ============
-RIDGE = [(-12.2, -1.2, 3.0, 2.9), (-12.6, 4.6, 5.0, 3.4), (-12.2, 11.2, 6.0, 3.6), (-10.2, 18.2, 6.6, 4.2), (-3.4, 21.6, 7.4, 4.2), (4.4, 21.2, 6.4, 4.0), (9.0, 18.0, 4.4, 2.6)]
+RIDGE = [(-11.4, -2.4, 3.2, 2.7), (-11.8, 4.4, 5.2, 3.2), (-12.0, 11.2, 6.4, 3.5), (-10.4, 18.0, 7.0, 4.0), (-3.6, 21.4, 7.8, 4.2), (4.2, 21.4, 6.6, 3.8)]
 def softbox(x, y, x0, y0, x1, y1, f): d = math.hypot(max(x0 - x, 0, x - x1), max(y0 - y, 0, y - y1)); return 1 - sm(0, f, d)
 def dune(x, y, cx, cy, h_, wid, ang): # كثيب هلالي: ظهر طويل ووجه حاد
     c, s = cos(ang), sin(ang); u = (x - cx) * c + (y - cy) * s; v = -(x - cx) * s + (y - cy) * c; u += .16 * v * v / wid; return h_ * math.exp(-(v / wid) ** 2) * (sm(-3.4 * h_, 0, u) if u < 0 else 1 - sm(0, 1.5 * h_, u))
-DUNES = [(27.6, -14.6, 2.6, 5.2, .5), (28.6, -21.6, 1.7, 3.6, .9), (10.8, -15.4, 1.5, 3.4, 1.1), (11.2, -21.6, .9, 2.4, .4), (-27.6, -12.2, 2.0, 4.4, 2.5), (-24.4, -20.6, 1.4, 3.4, 2.2), (-9.4, -20.6, .7, 2.2, .3), (29.2, 14.4, 1.6, 3.6, .2)]
+DUNES = [(27.6, -14.6, 2.6, 5.2, .5), (28.6, -21.6, 1.7, 3.6, .9), (11.6, -11.6, 1.2, 2.8, 1.1), (11.4, -21.8, .8, 2.0, .4), (-27.8, -11.8, 1.8, 4.0, 2.5), (-25.4, -20.8, 1.4, 3.4, 2.2), (-10.2, -14.4, 1.0, 2.6, .5), (28.0, 15.6, 1.8, 4.0, .2)]
 def natural(x, y):
     z = -.46 + .1 * noise.noise(Vector((x * .16, y * .16, 3))) + .05 * noise.noise(Vector((x * .5, y * .5, 7)))
     z += max([dune(x, y, *d) for d in DUNES] + [0]) + .035 * sin((x * .8 + y * .6) * 2.6 + 1.2 * sin(x * .5)) * (1 if x > 24 or x < -22 or 9 < x < 13 else .3)
-    for x0, y0, x1, y1, h_, f in ((-26, -3.4, -15.5, 24, 1.54, 3.2), (13.4, -2.6, 28, 9.4, 1.54, 3.0), (11, 11.6, 22.4, 21.6, 1.74, 3.0)): z = smax(z, -.46 + (h_ + .46) * softbox(x, y, x0, y0, x1, y1, f))
+    for x0, y0, x1, y1, h_, f in ((-26.4, -4.2, -14.6, 5.6, 2.14, 3.2), (-25, 8, -16, 22.6, 2.74, 3.0), (13.4, -2.6, 28, 9, 1.54, 3.0), (11.4, 10, 20.4, 24, 2.14, 2.8)): z = smax(z, -.46 + (h_ + .46) * softbox(x, y, x0, y0, x1, y1, f))
     z = smax(z, -.46 + 4.8 * softbox(x, y, -6.6, -1.2, 6.6, 14.8, 6.6), .8)
     for cx, cy, h_, r in RIDGE: d = math.hypot(x - cx, y - cy) / r; z = smax(z, -.46 + (h_ + .46) * math.exp(-d * d), 1.0)
     return z
 def dig(x, y):
     p = H[ID['airif']].M.inverted() @ Vector((x, y, 0)); q = H[ID['mihras']].M.inverted() @ Vector((x, y, 0)); return .9 * (1 - sm(4.6, 5.3, max(abs(p.x), abs(p.y)))) + .7 * (1 - sm(2.4, 3.0, math.hypot(q.x, q.y - 7)))
 OUT = super_(32.4, 26.8, 4, .035, 2.0, 132); L = Land(H, OUT, natural, {ID['mamsha']: -.46 - 1.3}, rings=52, dig=dig, blend=1.9); W.put('base', L.mesh, None, 1); W.size['base'] = 1024; W.put('base', L.sides(('s1', 's2', 's3', 's2', 's4'), (.7, 1.8, 2.5, 3.8, 5.1), 3), None, .45)
-rocks = Mesh(); BIG = [(-12.4, -.6, 2.2, 1.15), (-13.6, 3.6, 2.6, 1.35), (-11.2, 6.6, 2.5, 1.5), (-13.0, 10.4, 2.8, 1.3), (-11.4, 14.6, 2.7, 1.55), (-12.4, 18.8, 2.6, 1.2), (-8.4, 19.6, 3.0, 1.55), (-4.6, 21.8, 2.9, 1.75), (-.6, 20.6, 2.6, 1.5), (3.6, 21.6, 2.9, 1.5), (7.6, 20.2, 2.4, 1.45), (9.4, 17.0, 1.9, 1.3), (-9.6, 2.6, 1.7, 1.2), (-9.4, 15.4, 2.0, 1.5)]
+rocks = Mesh(); BIG = [(-11.2, -2.6, 2.1, 1.15), (-11.6, 2.4, 2.4, 1.35), (-10.6, 6.6, 2.4, 1.5), (-12.4, 10.4, 2.7, 1.35), (-11.4, 14.6, 2.7, 1.55), (-12.2, 18.8, 2.5, 1.25), (-8.4, 19.6, 3.0, 1.55), (-4.6, 21.8, 2.9, 1.75), (-.6, 20.6, 2.6, 1.5), (3.6, 21.6, 2.9, 1.5), (7.4, 21.4, 2.3, 1.45), (7.6, 18.2, 1.6, 1.3), (-9.6, 2.6, 1.7, 1.2), (-9.4, 15.4, 2.0, 1.5)]
 RB = []
 for i, (x, y, r, k) in enumerate(BIG):
     if not L.clear(x, y, r * .82): r *= .72
-    z = L.z(x, y); rocks.join(rock(r, i * 3 + 2, 4, ('granite', 'granite3', 'granite')[i % 3], .2, k, .75), T(x, y, z + r * .12, rz=i * 1.3)); RB.append((x, y, r))
+    z = L.z(x, y); rocks.join(crag(r * 1.12, i * 3 + 2, 4, planes=8 + i % 4, cracks=3, flat=k * .92), T(x, y, z + r * .06, rz=i * 1.3)); RB.append((x, y, r))
 r2 = random.Random(5); n = 0; tries = 0
 while n < 92 and tries < 9000:
     tries += 1; x, y = r2.uniform(-31, 31), r2.uniform(-25.5, 25.5)
@@ -227,7 +227,7 @@ while n < 92 and tries < 9000:
     if sl < .13 and r2.random() > (.05 if z > .6 else .012): continue
     r = r2.uniform(.42, 1.25) * (1.15 if z > 2 else .9)
     if not L.clear(x, y, r * .92 + .12) or any(math.hypot(x - a, y - b) < (r + c) * .66 for a, b, c in RB): continue
-    RB.append((x, y, r)); n += 1; rocks.join(rock(r, n * 2 + 1, 3, ('granite', 'granite', 'granite3', 'granite2')[n % 4], .24, r2.uniform(.78, 1.1), .85), T(x, y, z + r * r2.uniform(-.1, .25), rz=n))
+    RB.append((x, y, r)); n += 1; rocks.join(crag(r * 1.08, n * 2 + 1, 3, (('granite', 'granite2'), ('granite', 'granite2'), ('granite3', 'granite2'), ('granite2', 'granite2'))[n % 4], planes=7 + n % 4, cracks=1 + n % 2, flat=r2.uniform(.72, 1.05)), T(x, y, z + r * r2.uniform(-.1, .25), rz=n))
 W.put('rocks', rocks, None, 1)
 
 # ============ النبات والبيوت وبيت الشعر ============
@@ -235,12 +235,15 @@ def talh(seed=0, h_=1.9): # طلح: جذع متفرع ومظلة مسطحة
     r = random.Random(seed); m = Mesh(); top = []
     for k in range(3):
         a = TAU * k / 3 + r.uniform(-.4, .4); e = Vector((cos(a) * r.uniform(.5, .85), sin(a) * r.uniform(.5, .85), h_ * r.uniform(.84, 1.0))); m.join(tube([(0, 0, -.1), (cos(a) * .1, sin(a) * .1, h_ * .34), tuple(e * .62 + Vector((0, 0, h_ * .1))), tuple(e)], .085, 6, 'trunk', taper=lambda t: 1.15 - .7 * t)); top.append(e)
-    for k, e in enumerate(top + [Vector((0, 0, h_ * 1.04))]): m.join(rock(r.uniform(.66, .9), seed * 5 + k, 2, 'leaf' if k % 2 else 'leaf2', .3, .3, 1.6), T(e.x, e.y, e.z + .08))
+    for k, e in enumerate(top + [Vector((0, 0, h_ * 1.04))]):
+        R_ = r.uniform(.66, .86); m.join(rock(R_ * .8, seed * 5 + k, 2, 'leaf2', .25, .2, 1.6), T(e.x, e.y, e.z + .04))
+        for q in range(26): # أغصان ريشية تكسر الحافة
+            a = TAU * q / 13 + r.uniform(-.2, .2); lay = q // 13; d = R_ * (r.uniform(.72, 1.0) if lay == 0 else r.uniform(.12, .66)); c = Vector((e.x + cos(a) * d, e.y + sin(a) * d, e.z + .06 + (.1 if lay else 0) + r.uniform(-.02, .05))); o = Vector((cos(a), sin(a), r.uniform(.05, .5) if lay == 0 else r.uniform(.5, 1.1))).normalized(); sd = o.cross(Vector((0, 0, 1))).normalized(); L_ = r.uniform(.2, .32); w = r.uniform(.09, .14); m.add([c - o * L_ * .4, c + sd * w + o * L_ * .2, c + o * L_, c - sd * w + o * L_ * .2, c + Vector((0, 0, .05)) + o * L_ * .25], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], 'leaf' if q % 3 else 'leaf2')
     return m
 def arfaj(): m = Mesh(); r = random.Random(3); [m.join(rock(r.uniform(.16, .27), i, 2, 'bloom' if i % 2 else 'leaf', .3, .9), T(r.uniform(-.22, .22), r.uniform(-.22, .22), .13)) for i in range(5)]; return m
 for k, a in (('talhA', talh(1)), ('talhB', talh(2, 2.4)), ('talhC', talh(4, 1.5))): W.proto(k, a, .5)
-W.proto('arfaj', arfaj(), .3); W.proto('stone', rock(.3, 5, 2, 'granite', .3, .75)); W.proto('stone2', rock(.3, 8, 2, 'granite3', .3, .8))
-TL = [(-9.6, -13.2), (-10.2, -9.4), (-7.8, -17.4), (1.0, -14.6), (1.8, -10.4), (9.6, -11.0), (11.4, -7.2), (12.4, -18.6), (-20.2, -9.6), (-22.6, -15.2), (-19.8, -21.8), (25.6, -5.4), (28.6, 1.6), (28.2, 8.8), (24.6, 12.2), (24.4, 17.6), (-26.8, 3.6), (-27.4, 9.4), (-26.4, 16.8), (-15.4, -3.4), (10.8, 1.4), (10.2, 6.4), (-9.6, -23.4), (1.4, -23.6), (26.6, -23.2), (12.6, 10.6), (22.8, 21.4), (-9.0, -3.8)]
+W.proto('arfaj', arfaj(), .3); W.proto('stone', crag(.3, 5, 2, cracks=0, flat=.8)); W.proto('stone2', crag(.3, 8, 2, ('granite3', 'granite3'), cracks=0, flat=.8))
+TL = [(-10.4, -19.6), (-10.8, -9.4), (-9.0, -23.6), (.2, -14.6), (.6, -9.2), (-1.6, -22.4), (10.6, -16.4), (11.4, -7.0), (12.6, -23.6), (-20.6, -9.6), (-22.6, -14.6), (-20.2, -21.8), (25.8, -5.6), (28.6, 1.6), (28.4, 8.8), (24.0, 12.4), (23.2, 18.4), (-28.6, 1.6), (-27.4, 8.6), (-26.0, 17.6), (-14.8, -7.2), (10.6, 1.4), (10.2, 6.6), (9.0, 12.4), (26.4, -23.2), (22.2, 22.0), (-9.4, -4.4), (-16.2, 6.8), (4.4, -6.6)]
 for i, (x, y) in enumerate(TL):
     if L.clear(x, y, .7) and all(math.hypot(x - a, y - b) > r + .4 for a, b, r in RB): W.inst(('talhA', 'talhB', 'talhC')[i % 3], x, y, L.z(x, y) - .03, i * 1.9, rnd.uniform(.9, 1.2), rnd.uniform(-1, 1))
 c_ = 0
@@ -260,7 +263,7 @@ def house(x, y, w, d, hh, rz=0, door=True, seed=0, tower=0):
         m.join(tri_open(.2, .28, .05), T(s_ * w / 2 * 1.0 + s_ * .012, 0, hh * .56, rz=s_ * pi / 2))
     if seed % 2: m.join(box(-w * .3, -d / 2 - .02, hh * .52, -w * .3 + .16, -d / 2 + .02, hh * .52 + .2, 'glow'))
     W.put('base', m, M_, .9)
-house(-20.6, -17.6, 2.4, 2.2, 1.7, .3, seed=1); house(-22.8, -12.4, 2.8, 2.2, 2.1, .5, seed=2); house(-19.6, -13.0, 1.9, 1.9, 1.5, -.2, seed=3); house(-9.6, -11.2, 2.0, 1.8, 1.5, -.35, seed=4) if L.clear(-9.6, -11.2, 1.2) else None; house(-25.6, -16.8, 2.2, 2.0, 1.6, .7, seed=5)
+house(-21.6, -18.2, 2.4, 2.2, 1.7, .4, seed=1); house(-24.6, -14.2, 2.8, 2.2, 2.1, .6, seed=2); house(-26.6, 12.6, 2.2, 2.6, 1.9, .1, seed=3); house(-26.0, 20.4, 2.4, 2.0, 1.6, .5, seed=5); house(-14.9, 11.6, 1.9, 1.9, 1.5, -.3, seed=4) if L.clear(-14.9, 11.6, 1.2) else None
 # برج القلعة الكبير خلف الحفرة الأخيرة، وسوره
 zt = L.z(-3.4, 15.6); BT = Mesh(); BT.join(lathe([(1.9, -1.2), (1.62, 2.6), (1.5, 4.6)], 4, 'mud', cap=True), T(0, 0, 0, rz=pi / 4)); BT.join(lathe([(1.66, 3.5), (1.66, 3.62)], 4, 'jass', cap=False), T(0, 0, 0, rz=pi / 4)); BT.join(merlons([(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)], 4.6, .5, .17, 'mud', 'jass', closed=True, w=.32, h=.2)); [BT.join(tri_open(.28, .42, .06), T(0, 0, 0, rz=r) @ T(q, -(1.62 * .7071 - .05), z)) for r in (0, pi / 2, 1.5 * pi) for q, z in ((-.4, 1.4), (.4, 1.4), (0, 2.4))]; BT.join(box(-.2, -1.22, 2.95, .2, -1.05, 3.3, 'glow')); W.put('base', BT, T(-3.4, 16.4, zt), .9); W.put('base', flag(1.9, 'red'), T(-3.4, 16.4, zt + 4.6), .5) if False else None
 WL = Mesh()
@@ -277,11 +280,11 @@ def tent(x, y, rz): # بيت شعر: سقف منسوج مخطط وأروقة
     for u in (-1, -.33, .33, 1):
         for s_ in (-1, 1): p = (u * L_ / 2 * 1.05, s_ * D_ / 2, .55 if abs(u) == 1 else .6); m.join(tube([(p[0], p[1], 0), p], .03, 5, 'wood')); m.join(tube([p, (p[0] * 1.12, p[1] * 1.75, .0)], .014, 4, 'white'))
     m.join(box(-1.5, .95, .0, 1.5, 1.05, .8, 'tent')); m.join(box(-1.5, .93, .3, 1.5, .96, .42, 'red')); m.join(box(-1.3, -.7, .0, 1.3, .8, .03, 'red')); m.join(box(-1.2, -.6, .025, 1.2, .7, .035, 'rim')); [m.join(box(q - .3, .5, .03, q + .3, .82, .2, 'white' if k % 2 else 'gold')) for k, q in enumerate((-.9, 0, .9))]; W.put('base', m, T(x, y, L.z(x, y) - .02, rz=rz), .9)
-tent(-8.2, -14.6, -.5)
+tent(-10.6, -13.0, -.35)
 def dallah(s): # دلة قهوة ذهبية كبيرة
     m = lathe([(.42, 0), (.46, .06), (.4, .16), (.5, .5), (.52, .72), (.36, 1.02), (.2, 1.2), (.19, 1.3), (.3, 1.5), (.33, 1.56), (.27, 1.6), (.2, 1.74), (.08, 1.84), (.05, 1.96), (.09, 2.02), (.03, 2.12), (.003, 2.16)], 28, 'gold', cap=False); m.join(tube([(.34, 0, 1.02), (.62, 0, 1.14), (.86, 0, 1.44), (1.04, 0, 1.5)], .1, 9, 'gold', taper=lambda t: 1.35 - .8 * t)); m.join(tube([(-.28, 0, 1.46), (-.7, 0, 1.4), (-.78, 0, 1.0), (-.66, 0, .62), (-.48, 0, .52)], .055, 8, 'gold')); m.join(lathe([(.505, .6), (.53, .64), (.505, .68)], 28, 'red', cap=False)); m.join(lathe([(.21, 1.2), (.235, 1.24), (.21, 1.28)], 28, 'red', cap=False)); q = Mesh(); q.join(m, Matrix.Diagonal((s, s, s, 1))); return q
-W.put('base', dallah(1.05), T(-8.4, -11.4, L.z(-8.4, -11.4) - .03, rz=-2.3), 1.1) if L.clear(-8.4, -11.4, .5) else None
-for x, y in ((-7.5, -12.5), (-7.2, -11.9), (-8.0, -12.9)): W.put('base', lathe([(.1, 0), (.17, .06), (.2, .24), (.18, .25), (.15, .1), (.003, .07, 'dark')], 14, 'white', cap=False), T(x, y, L.z(x, y)), .8)
-for k, c in enumerate(([(-2, -8.6), (-1.4, -6.4), (.2, -4.2), (.4, -1.6)], [(7.4, -8.6), (10.6, -6.0), (14.8, -4.6), (16.8, -4.2)], [(-13.6, -7.4), (-16.0, -6.2), (-18.4, -5.4), (-20.0, -4.8)], [(-20.2, 5.4), (-20.0, 7.0), (-19.6, 8.0)], [(18.4, 9.4), (17.0, 11.0), (14.0, 12.0)], [(-10.6, -16.8), (-7.0, -15.8), (-6.6, -20.4), (-5.8, -23.2)], [(8.2, -20.4), (11.6, -18.0), (13.0, -21.0)])): L.trail(W, c, .5, k + 1)
+W.put('base', dallah(1.05), T(-19.6, -12.4, L.z(-19.6, -12.4) - .03, rz=-.7), 1.1)
+for x, y in ((-18.6, -13.3), (-18.9, -13.9), (-19.6, -14.1)): W.put('base', lathe([(.1, 0), (.17, .06), (.2, .24), (.18, .25), (.15, .1), (.003, .07, 'dark')], 14, 'white', cap=False), T(x, y, L.z(x, y)), .8)
+for k, c in enumerate(([(-15.4, -9.4), (-12.6, -9.8), (-9.4, -12.4), (-8.0, -18.6), (-6.8, -23.4)], [(-4.6, -9.0), (-1.4, -10.4), (.4, -14.0), (1.8, -19.6), (3.0, -22.0)], [(5.0, -9.2), (9.6, -9.0), (11.8, -14.2), (13.2, -21.0)], [(15.4, -7.6), (13.8, -6.0), (15.0, -4.4), (16.8, -3.8)], [(24.6, 9.0), (21.4, 9.6), (18.4, 9.6)], [(-19.6, 8.4), (-20.6, 7.2), (-21.6, 5.4)], [(-14.4, -5.4), (-9.0, -6.2), (-3.4, -4.4), (-.4, -1.6)], [(2.0, -8.4), (1.0, -5.2), (.2, -1.6)])): L.trail(W, c, .62, k + 1, mat=None)
 B = Mesh(); B.join(lathe([(.01, -8.6), (41, -8.6), (42.4, -7.8), (42.4, -6.6), (41.6, -5.8), (40, -5.62), (31, -5.62), (30.8, -5.56), (.01, -5.56)], 96, 'wheel', cap=False)); W.put('base', B, None, .1)
 if __name__ == '__main__': W.run()

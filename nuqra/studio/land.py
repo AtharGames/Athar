@@ -41,13 +41,13 @@ class Land:
             for k in range(n): t = k / n; P.append(.5 * ((2 * b_) + (c - a) * t + (2 * a - 5 * b_ + 4 * c - d) * t * t + (3 * b_ - a - 3 * c + d) * t ** 3))
         run = []
         def out():
-            if len(run) > 1: m = Mesh(); m.add([Vector((v.x, v.y, s.z(v.x, v.y) + .012)) for q_ in run for v in q_], [(j * 4 + e, j * 4 + e + 1, j * 4 + e + 5, j * 4 + e + 4) for j in range(len(run) - 1) for e in range(3)], mat); W.decal(chunk, m)
+            if len(run) > 1 and mat: m = Mesh(); m.add([Vector((v.x, v.y, s.z(v.x, v.y) + .012)) for q_ in run for v in q_], [(j * 4 + e, j * 4 + e + 1, j * 4 + e + 5, j * 4 + e + 4) for j in range(len(run) - 1) for e in range(3)], mat); W.decal(chunk, m)
             run.clear()
         for i in range(len(P) - 1):
             d = (P[i + 1] - P[i]).normalized(); s_ = Vector((-d.y, d.x, 0)); k = w * (.8 + .25 * sin(i * .9 + seed) + .12 * sin(i * 2.3)); ok = s.clear(P[i].x, P[i].y, .3 + w)
             if ok: run.append([P[i] + s_ * k, P[i] + s_ * k * .5, P[i] - s_ * k * .5, P[i] - s_ * k])
             else: out()
-            if ok and stone and r.random() < .5: e = r.choice((-1, 1)); v = P[i] + s_ * e * k * r.uniform(1.0, 1.25); W.inst(stone, v.x, v.y, s.z(v.x, v.y), r.uniform(0, 6), r.uniform(.22, .55), r.uniform(-1, 1), 1)
+            for e in ((-1, 1) if not mat else (r.choice((-1, 1)),)) if ok and stone and r.random() < (.85 if not mat else .5) else (): v = P[i] + s_ * e * k * r.uniform(1.0, 1.25); W.inst(stone, v.x, v.y, s.z(v.x, v.y), r.uniform(0, 6), r.uniform(.3, .62) if not mat else r.uniform(.22, .55), r.uniform(-1, 1), 1)
         out()
 def merlons(pts, z, step=.46, t=.16, mat='mud', cap='jass', closed=False, w=.3, h=.17):
     """شرفات مدرّجة على رأس الجدار، وطرفها جص أبيض"""
