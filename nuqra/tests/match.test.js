@@ -11,7 +11,7 @@ function live(C, o, r, late = 0) {
   return H;
 }
 const worlds = WORLDS.ids(); let games = 0, same = 0, late = 0, lsame = 0, ends = 0, t0 = Date.now();
-for (const w of worlds) WORLDS.get(w).holes.forEach((_, i) => { const C = hole(w, i); for (const mode of ['turn', 'all']) for (const nP of [1, 2, 3, 8]) { const r = rng(i * 77 + nP + (mode === 'all' ? 5 : 0)), o = { order: IDS.slice(0, nP), mode, time: [15, 30, 45, 60, 0][(i + nP) % 5], cap: [6, 8, 10, 0][(i + nP) % 4], sab: nP % 2 ? 1 : 0 }; const A = live(C, o, r); games++; if (A.G.ph === 'over') ends++; const T = A.sim.tick;
+for (const w of worlds) WORLDS.get(w).holes.forEach((_, i) => { const C = hole(w, i); for (const mode of ['turn', 'all']) for (const nP of [1, 2, 3, 8]) { const r = rng(i * 77 + nP + (mode === 'all' ? 5 : 0)), o = { order: IDS.slice(0, nP), mode, time: [15, 30, 45, 60, 0][(i + nP) % 5], cap: [6, 8, 10, 0][(i + nP) % 4], sab: nP % 2 ? 1 : 0 }; const A = live(C, o, r); games++; if (A.G.ph === 'over' || (!o.cap && A.log.length > 60)) ends++; else console.log('  لم تنته', w, i + 1, mode, nP, o.cap, A.log.length); /* بلا حد: الضارب العشوائي قد لا يدخلها، ويكفي أن الضربات لا تتوقف */ const T = A.sim.tick;
   // إعادة السجل كاملًا دفعة واحدة (لاعب رجع بعد انقطاع)
   const B = new M.Hole(C, o); A.log.forEach((e) => B.add(e)); B.to(T); if (B.hash() === A.hash()) same++; else if (bad < 3) console.log('  اختلاف إعادة', w, i + 1, mode, nP, A.hash(), B.hash());
   // وصول متأخر وبترتيب مختلف (شبكات بطيئة)

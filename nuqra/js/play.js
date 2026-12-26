@@ -46,10 +46,10 @@ window.Play = (() => {
     /* ---------- أحداث الفيزياء → صوت وشكل ---------- */
     function events() {
       const H = st.H, ev = H.sim.ev, sd = window.Snd; for (const [t, e, i, a] of ev) { if (t <= st.evT) continue; const b = H.sim.balls[i], p = b ? worldOf([b.x, b.y, b.z]) : null, near = i === subject() ? 1 : 0.55;
-        if (e === 'hit') { sd.play('putt', (0.35 + a / 1000 * 0.75) * near, 1.12 - a / 4000); burst(p, 5, [1, 0.95, 0.85], 0.5, 0.05); st.kick = a / 1000; }
-        else if (e === 'knock') { const v = (a % 100) / 10, m = Math.floor(a / 100); sd.play(m === 4 ? 'wood2' : m === 7 ? 'press' : 'putt', clamp(v / 7, 0.08, 0.9) * near, m === 7 ? 1.5 : 0.78 + v * 0.03); if (v > 2.4) burst(p, 4, [1, 0.92, 0.8], v * 0.12, 0.04); }
-        else if (e === 'clack') { sd.play('cup', clamp((a % 100) / 60, 0.15, 1), 1.5); burst(p, 8, [1, 0.85, 0.4], 1, 0.05); ui.bump(i, Math.floor(a / 100)); }
-        else if (e === 'in') { sd.play('cup', 1, 0.86); setTimeout(() => sd.play('cup', 0.5, 0.7), 130); const c = worldOf(st.C.cup); ring(c, [1, 0.8, 0.3]); confetti(c, i); setTimeout(() => ui.holed(i), 250); }
+        if (e === 'hit') { sd.strike('hit', a / 1000, near); burst(p, 5, [1, 0.95, 0.85], 0.5, 0.05); st.kick = a / 1000; }
+        else if (e === 'knock') { const v = (a % 100) / 10, m = Math.floor(a / 100); if (m >= 5 && m !== 7) sd.strike('wall', v / 6, near); else if (m === 4) sd.strike('plank', v / 6, near); else if (m === 7) { sd.strike('plank', v / 7, near * 0.8); sd.play('press', 0.8 * near, 1.5); } else sd.play('putt', clamp(v / 6, 0.1, 0.8) * near, 0.8); if (v > 2.4) burst(p, 4, [1, 0.92, 0.8], v * 0.12, 0.04); }
+        else if (e === 'clack') { sd.strike('wall', (a % 100) / 60, 1); burst(p, 8, [1, 0.85, 0.4], 1, 0.05); ui.bump(i, Math.floor(a / 100)); }
+        else if (e === 'in') { sd.strike('hole'); const c = worldOf(st.C.cup); ring(c, [1, 0.8, 0.3]); confetti(c, i); setTimeout(() => ui.holed(i), 250); }
         else if (e === 'out') { if (a === 1 || a === 3) { sd.play('splash', near); splash(p); } else if (a === 2) { sd.play('sand', 0.8 * near); burst(p, 14, [0.86, 0.66, 0.45], 1.2, 0.09); } ui.fell(i, a); }
         else if (e === 'back') { sd.play('flip', 0.5); ring(p, [0.4, 0.9, 1]); } else if (e === 'gate') { sd.play('creak', 0.5, 1.4); if (i === subject()) irisTo(); if (st.C.gates[a].birds !== false && st.C.def.birds) flock(worldOf(st.C.def.birds)); } else if (e === 'exit') { sd.play('flip', 0.7, 0.8); burst(p, 10, [1, 0.86, 0.5], 1, 0.06); if (i === subject()) { aimYaw([b.x, b.y, b.z], true); cam.f = p.slice(); st.off[i] = [0, 0, 0]; } }
         else if (e === 'shift') { sd.play('creak', 0.35, 0.9); sd.play('wood1', 0.5, 0.7); setTimeout(() => sd.play('press', 0.5, 0.8), 760); movers(); ui.shift(); } }

@@ -7,7 +7,7 @@ h = (N / 'index.html').read_text()
 for f in ('athar.css', 'athar-explain.css', 'athar-explain.js', 'athar-feel.js', 'athar-feel.css', 'athar-stay.js', 'athar-net.js', 'athar-mark.png', 'athar-mark-reversed.png'):
     if (ROOT / 'assets' / f).exists(): shutil.copy(ROOT / 'assets' / f, A / f)
 shutil.copytree(ROOT / 'assets/sounds/ui', A / 'sounds/ui', ignore=shutil.ignore_patterns('*.md')); shutil.copy(ROOT / 'assets/sounds/winner-cheer.mp3', A / 'sounds/winner-cheer.mp3')
-for d in ('js', 'img', 'sounds', 'worlds'): shutil.copytree(N / d, OUT / d, ignore=shutil.ignore_patterns('*.md', 'share.jpg'))
+for d in ('js', 'img', 'sounds', 'worlds'): shutil.copytree(N / d, OUT / d, ignore=shutil.ignore_patterns('*.md', '*.py', 'share.jpg'))
 for f in ('style.css', 'look.json', 'explain.js', 'firebase-config.js'): shutil.copy(N / f, OUT / f)
 for p in list((OUT / 'worlds').rglob('*.nq')): p.with_suffix('.json').write_text(json.dumps({'b': base64.b64encode(p.read_bytes()).decode()})); p.unlink() # صفحة المعاينة لا تعطي الزائر إلا أنواعًا معروفة
 v = OUT / 'js/view.js'; t = v.read_text(); k = "await (await get(name + '.nq')).arrayBuffer()"; assert k in t; v.write_text(t.replace(k, "Uint8Array.from(atob((await (await get(name + '.json')).json()).b), (c) => c.charCodeAt(0)).buffer"))

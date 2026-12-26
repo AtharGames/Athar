@@ -4,8 +4,9 @@
 
 | الملف | متى يُسمع | المصدر |
 |---|---|---|
-| `putt.mp3` | ضرب الكرة وارتدادها | [cup on table.wav](https://freesound.org/people/atlaslives/sounds/96185) by atlaslives |
-| `cup.mp3` | دخول الحفرة، وصدم كرتين | [Cup set Down](https://freesound.org/people/aldenroth2/sounds/272022) by aldenroth2 |
+| `hit.mp3`، `wall.mp3`، `plank.mp3`، `hole.mp3` | الإطلاق، والجدار، والخشب، ودخول الحفرة | يصنعها `make.py` من `putt` و`cup` و`wood1` و`wood2` أدناه، مع جسم منخفض مولّد، ويطبع الفرق عن الخلفية بالديسيبل |
+| `putt.mp3` | هبوط الكرة على الأرض | [cup on table.wav](https://freesound.org/people/atlaslives/sounds/96185) by atlaslives |
+| `cup.mp3` | الواجهة | [Cup set Down](https://freesound.org/people/aldenroth2/sounds/272022) by aldenroth2 |
 | `wood1.mp3`، `wood2.mp3` | الخشب، والعد | [hit-tap-strike-cardboard-box-13-times.wav](https://freesound.org/people/newagesoup/sounds/364932) by newagesoup |
 | `splash.mp3` | السقوط في الماء | [Water_Spill.wav](https://freesound.org/people/Galbenshire/sounds/464577) by Galbenshire |
 | `pour.mp3` | الأحواض | [Water pouring into glass.aif](https://freesound.org/people/carroll27/sounds/151895) by carroll27 |
