@@ -37,8 +37,15 @@ async def main():
         # الشرح بالقطع وبدونها: يتحرك مشهده بلا أخطاء
         for name,cut,g in (('شرح ثلج مويه',False,'thalj'),('شرحه بلا قطع',True,'thalj'),('شرح حبشة',False,'habsha'),('شرحها بلا قطع',True,'habsha')):
             x=await new(b,name); await x.c.route('**/kits/*.bin*',lambda r: r.abort() if cut else r.continue_()); await x.open(); n=len(errs)
-            await x.p.evaluate("(g)=>{const d=document.createElement('div');d.id='dm9';d.style.cssText='position:fixed;inset:0;z-index:999;background:#fff';document.body.append(d);Core.list[g].demo(d,'0000',(ms,f)=>setTimeout(f,ms))}",g); await x.p.wait_for_timeout(5200)
+            await x.p.evaluate("(g)=>{const d=document.createElement('div');d.id='dm9';d.style.cssText='position:fixed;inset:0;z-index:999;background:#fff';document.body.append(d);Core.list[g].demo(d,'0000',(ms,f)=>setTimeout(f,ms),'61',true)}",g); await x.p.wait_for_timeout(5200)
             ok(await x.p.evaluate("()=>!!document.querySelector('#dm9 canvas')") and not [e for e in errs[n:] if '[khabsa]' in e or 'Error' in e],name+' يعمل'); await x.p.screenshot(path=f'/tmp/kit-demo-{g}-{int(cut)}.png'); await x.c.close()
+        # اللعبة كاملة من «لحالك»: الشرح ثم الجولة، ولا يصل اللاعب إلا حزم مكانه. وصفحة القواعد لا تحمّل شيئًا
+        for gs in ('thalj','thalj.1','habsha','habsha.1'):
+            n,_,at=gs.partition('.'); x=await new(b,'كاملة '+gs); Q=[]; x.c.on('request',lambda r: Q.append(r.url.split('/kits/')[1].split('.bin')[0]) if '/kits/' in r.url else None); await x.open(f'&only={n}'+(f'&at={at}' if at else ''))
+            await x.p.evaluate("(g)=>{const d=document.createElement('div');d.id='rl';document.body.append(d);Core.list[g].demo(d,'02',(ms,f)=>setTimeout(f,ms),'61')}",n); await x.p.wait_for_timeout(1500); ok(not Q,f'كاملة {gs}: القواعد بلا تحميل {Q}'); await x.p.evaluate("(g)=>{Core.list[g].ui.stop();document.querySelector('#rl').remove()}",n)
+            await x.p.click('#solo')
+            if await x.p.locator('#nm').count(): await x.p.fill('#nm','تجربة'); await x.p.click('#ok')
+            await x.p.wait_for_timeout(2500); await x.p.click('#sk'); await x.p.wait_for_function('Realm.cur&&Realm.cur.V',timeout=30000); await x.p.wait_for_timeout(800); ok(sorted(set(Q))==sorted(WORLD[gs]),f'كاملة {gs}: حزم مكانه فقط {sorted(set(Q))}'); await x.c.close()
         E=[e for e in errs if ' ' in e and not any(w in e for w in('GPU','ReadPixels','404','ERR_FAILED','GL Driver'))]; print('أخطاء:',E[:5]); print('الخلاصة:','نجحت' if not bad and not E else bad); await b.close()
 asyncio.run(main())
 sys.exit(1 if bad else 0)
