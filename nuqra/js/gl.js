@@ -174,17 +174,48 @@ void main() {
   // شبح الحالة القادمة: خطوط مائلة تمشي على شكل القطعة
   const GHOF = `${HEAD}${FRAME}in vec3 vP; in vec3 vN; out vec4 o; uniform vec4 uC; void main() { vec3 V = normalize(uEye.xyz - vP); float f = pow(1. - abs(dot(normalize(vN), V)), 1.5), s = smoothstep(.35, .5, fract((vP.x + vP.y + vP.z * 1.4) * 2.2 - uK.x * .5)) * smoothstep(.95, .8, fract((vP.x + vP.y + vP.z * 1.4) * 2.2 - uK.x * .5)); o = vec4(uC.rgb, uC.a * (.20 + .5 * f + .38 * s)); }`;
 
+  /* العلم: سارية مخططة وقماش يرفرف ورقم الحفرة. aF: u, v, الجزء (0 قماش، 1 سارية، 2 رأس), زاوية */
+  const FLAGV = `${HEAD}
+#ifdef DEPTH
+uniform mat4 uL;
+#else
+${FRAME}
+#endif
+layout(location=0) in vec4 aF; uniform vec4 uF, uG; uniform float uE; out vec3 vP; out vec3 vN; out vec3 vF;
+void main() { float u = aF.x, v = aF.y, a = aF.w; vec3 p, n; const float H = 1.62; vF = aF.xyz;
+  if (aF.z < .5) { float L = .68, W = .44, t = uG.y, m = uG.w; vec2 d = vec2(cos(uG.z), sin(uG.z)), s = vec2(-d.y, d.x); float e = pow(max(u, .0001), .8), q = 6.4 * u - 5.4 * t + .9 * v, r = 2.1 * q + 1.3, w = m * e * (.085 * sin(q) + .03 * sin(r)), wu = m * (e * (.085 * 6.4 * cos(q) + .03 * 13.4 * cos(r)) + .8 * pow(max(u, .03), -.2) * (.085 * sin(q) + .03 * sin(r))), wv = m * e * (.085 * .9 * cos(q) + .03 * 1.9 * cos(r)), k = 1. - .16 * u, y = (v - .5) * W * k;
+    p = vec3(d * (.012 + u * L * (1. - .05 * m)) + s * w, H - .05 - W * .5 - y - .05 * u * u); n = normalize(cross(vec3(d * L + s * wu, .16 * (v - .5) * W - .1 * u), vec3(s * wv, -W * k))); }
+  else if (aF.z < 1.5) { p = vec3(vec2(cos(a), sin(a)) * .0185, mix(-.2, H + uE, v)); n = vec3(cos(a), sin(a), 0.); }
+  else { float b = (v - .5) * 3.14159; n = vec3(cos(a) * cos(b), sin(a) * cos(b), sin(b)); p = n * .046 + vec3(0., 0., H + .03); }
+  p.z += uG.x + (aF.z == 1. ? 0. : uE); p = uF.xyz + p * uF.w; vP = p; vN = n;
+#ifdef DEPTH
+  gl_Position = uL * vec4(p, 1.);
+#else
+  gl_Position = uVP * vec4(p, 1.);
+#endif
+}`;
+  const FLAGF = `${HEAD}
+#ifdef DEPTH
+in vec3 vP; void main() {}
+#else
+${FRAME}${SKY}${SHADOW}in vec3 vP; in vec3 vN; in vec3 vF; out vec4 o; uniform vec3 uC, uC2; uniform sampler2D uNum; uniform float uFa;
+void main() { if (grain(floor(gl_FragCoord.xy)) > uFa) discard; vec3 N = normalize(vN), V = normalize(uEye.xyz - vP), c; float g = .25, tr = 0.;
+  if (vF.z < .5) { if (dot(N, V) < 0.) N = -N; vec2 q = vF.xy; float z = abs(fract(q.y * 5.) - .5) * 2.; c = mix(uC, uC2, smoothstep(.012, -.012, q.x - .07 - .055 * z)); c = mix(c, uC2, smoothstep(.955, .965, q.x)); vec2 n = (q - vec2(.2, .03)) / vec2(.74, .94); if (!gl_FrontFacing) n.x = 1. - n.x; if (n.x > 0. && n.x < 1. && n.y > 0. && n.y < 1.) c = mix(c, uC2, texture(uNum, n).a); c *= .96 + .04 * sin(q.x * 190.) * sin(q.y * 130.); tr = .6; }
+  else if (vF.z < 1.5) { c = mix(uC2, uC, step(.5, fract(vF.y * 4.5))); g = .8; } else { c = vec3(.90, .44, .06); g = .95; }
+  float sh = shade(uShS, uSs, vP + N * .05, 1.4), sun = max(dot(N, uSun.xyz), 0.) * sh; vec3 col = c * (mix(uA1.rgb, uA0.rgb, N.z * .5 + .5) * 1.05 + uSunC.rgb * (sun + max(dot(-N, uSun.xyz), 0.) * tr * sh)); vec3 H = normalize(uSun.xyz + V); col += uSunC.rgb * sun * pow(max(dot(N, H), 0.), mix(20., 240., g)) * g * g * .8 + envc(reflect(-V, N)) * (.03 + .5 * pow(1. - max(dot(N, V), 0.), 5.)) * g;
+  float dist = length(uEye.xyz - vP), f = 1. - exp(-max(dist - uFog.x, 0.) * uFog.y); col = mix(col, skyc(-V * vec3(1., 1., .6)), f * .85); o = vec4(tone(col), 1.); }
+#endif`;
   function create(canvas, o = {}) {
     const gl = canvas.getContext('webgl2', { antialias: o.aa !== false, alpha: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.keep }); if (!gl) return null;
     const progs = {}, FB = gl.createBuffer(); gl.bindBuffer(gl.UNIFORM_BUFFER, FB); gl.bufferData(gl.UNIFORM_BUFFER, 368, gl.DYNAMIC_DRAW); gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, FB);
     function sh(t, s) { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); return q; }
     // برنامج بخيارات: prog('lit', ['LM'])
-    const SRC = { lit: [LITV, LITF], depth: [DEPV, DEPF], water: [WATV, WATF], bg: [BGV, BGF], ball: [BALV, BALF], fx: [FXV, FXF], ghost: [LITV, GHOF] };
+    const SRC = { lit: [LITV, LITF], depth: [DEPV, DEPF], water: [WATV, WATF], bg: [BGV, BGF], ball: [BALV, BALF], fx: [FXV, FXF], ghost: [LITV, GHOF], flag: [FLAGV, FLAGF] };
     function prog(n, d = []) {
       const k = n + d.join(); if (progs[k]) return progs[k]; const def = d.map((x) => `#define ${x}\n`).join(''), cut = (s) => s.replace(HEAD, HEAD + def), p = gl.createProgram(), a = sh(gl.VERTEX_SHADER, cut(SRC[n][0])), b = sh(gl.FRAGMENT_SHADER, cut(SRC[n][1])); gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p);
       if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(k + ': ' + (gl.getShaderInfoLog(a) || '') + (gl.getShaderInfoLog(b) || '') + gl.getProgramInfoLog(p));
       const bi = gl.getUniformBlockIndex(p, 'Frame'); if (bi !== gl.INVALID_INDEX) gl.uniformBlockBinding(p, bi, 0); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const q = gl.getActiveUniform(p, i); u[q.name] = gl.getUniformLocation(p, q.name); }
-      gl.useProgram(p); [['uPal', 0], ['uDet', 1], ['uInd', 2], ['uSunM', 3], ['uShD', 4], ['uShS', 5]].forEach(([s, i]) => { if (u[s]) gl.uniform1i(u[s], i); }); return (progs[k] = { p, u });
+      gl.useProgram(p); [['uPal', 0], ['uDet', 1], ['uInd', 2], ['uSunM', 3], ['uShD', 4], ['uShS', 5], ['uNum', 6]].forEach(([s, i]) => { if (u[s]) gl.uniform1i(u[s], i); }); return (progs[k] = { p, u });
     }
     const send = (f) => { const A = new Float32Array(92); A.set(f.vp, 0); A.set(f.eye, 16); A.set(f.sun, 20); A.set(f.sunC, 24); A.set(f.top, 28); A.set(f.hor, 32); A.set(f.gnd, 36); A.set(f.sh, 40); A.set(f.ss, 56); A.set(f.k, 72); A.set(f.fog, 76); A.set(f.cut || [0, 0, 0, 0], 80); A.set(f.a0, 84); A.set(f.a1, 88); gl.bindBuffer(gl.UNIFORM_BUFFER, FB); gl.bufferData(gl.UNIFORM_BUFFER, A, gl.DYNAMIC_DRAW); };
     const tex = (i, t, k = gl.TEXTURE_2D) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(k, t); };

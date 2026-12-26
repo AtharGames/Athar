@@ -1,11 +1,17 @@
 # أصوات نُقرة
 
-تسجيلات حقيقية برخصة CC0، بلا موسيقى ولا آلات. صوت تدحرج الكرة يولَّد في المتصفح من ضجيج مرشّح (`js/snd.js`).
+تسجيلات حقيقية برخصة CC0، بلا موسيقى ولا آلات. المقاطع الخام في `studio/sound/`، ويبنيها `make.py` ويقيسها كما تخرج من سماعة جوال. مستوى كل صوت في `SET` بأول `js/snd.js`.
 
 | الملف | متى يُسمع | المصدر |
 |---|---|---|
-| `hit.mp3`، `wall.mp3`، `plank.mp3`، `hole.mp3` | الإطلاق، والجدار، والخشب، ودخول الحفرة | يصنعها `make.py` من `putt` و`cup` و`wood1` و`wood2` أدناه، مع جسم منخفض مولّد، ويطبع الفرق عن الخلفية بالديسيبل |
-| `putt.mp3` | هبوط الكرة على الأرض | [cup on table.wav](https://freesound.org/people/atlaslives/sounds/96185) by atlaslives |
+| `hita` و`hitb` و`hitc` | ضربة خفيفة ومتوسطة وقوية (نسختان لكل واحدة) | يبنيها `make.py` من [putt.wav](https://freesound.org/people/170129/sounds/408260/) (170129) و[Golf 1.wav](https://freesound.org/people/zolopher/sounds/75203/) (zolopher)، ومعها خشب وخزف من Kenney |
+| `hole` | دخول الحفرة | [Minigolf putt, right into the hole!](https://freesound.org/s/512505/) (pfranzen)، ومعه صفيح وخشب من Kenney |
+| `wall` و`clack` | الحافة المزجّجة، وكرة بكرة | خزف [FSD50K](https://zenodo.org/records/4060432) (القسم CC0، عبر الحزمة game-sound-effects 0.2.6) وزجاج ثقيل من Kenney |
+| `wood` و`stone` و`bump` و`land` | الخشب، والصخر، والمطاط، والهبوط على الأرض | [Kenney Impact Sounds](https://kenney.nl/assets/impact-sounds) |
+| `rolla` و`rollw` | تدحرج الكرة على المزجّج وعلى الخشب | حلقتان يصنعهما `make.py` من طقّات السطح نفسه |
+| `claps` و`cheer` | تصفيق هادئ لكل حفرة، وأعلى لمن نقص عن المقرر | تصفيق OpenGameArt (CC0، عبر الحزمة نفسها)، و[SFX Kit](https://github.com/wyzowl/sfx-kit) (CC0) |
+| `tick` | تدرّج القوة عند السحب | [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) |
+| `putt.mp3` | احتياط | [cup on table.wav](https://freesound.org/people/atlaslives/sounds/96185) by atlaslives |
 | `cup.mp3` | الواجهة | [Cup set Down](https://freesound.org/people/aldenroth2/sounds/272022) by aldenroth2 |
 | `wood1.mp3`، `wood2.mp3` | الخشب، والعد | [hit-tap-strike-cardboard-box-13-times.wav](https://freesound.org/people/newagesoup/sounds/364932) by newagesoup |
 | `splash.mp3` | السقوط في الماء | [Water_Spill.wav](https://freesound.org/people/Galbenshire/sounds/464577) by Galbenshire |

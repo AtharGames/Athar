@@ -1,27 +1,41 @@
-"""نُقرة | يصنع أصوات الضربة والجدار والخشب والحفرة من تسجيلات CC0 نفسها، مع جسم منخفض مولّد (ضجيج ونزول نغمة قصير) حتى تُسمع قوية في سماعة الجوال.
-python3 nuqra/sounds/make.py  ثم يطبع فرق كل صوت عن الخلفية بالديسيبل كما يُسمع في اللعبة."""
-import subprocess, numpy as np, pathlib, re
-H = pathlib.Path(__file__).resolve().parent; SR = 32000; r = np.random.default_rng(4)
-def load(n): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', str(H / f'{n}.mp3'), '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout, np.float32).copy()
-def rate(a, k): i = np.arange(0, len(a) - 1, k); return np.interp(i, np.arange(len(a)), a).astype(np.float32)
-def body(f0, f1, d, g=1): t = np.arange(int(d * 2.2 * SR)) / SR; f = f1 + (f0 - f1) * np.exp(-t / (d * .35)); return g * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / (d * .42)) * np.minimum(1, t / .0015)
-def snap(d, g=1, lo=.35): n = int(d * 3 * SR); x = r.normal(size=n); y = np.zeros(n); q = 0
-def noise(d, g=1, k=.5):
-    n = int(d * 3 * SR); x = r.normal(size=n); y = np.empty(n); q = 0.
-    for i in range(n): q += k * (x[i] - q); y[i] = q
-    return g * y * np.exp(-np.arange(n) / SR / d)
-def mixd(L, T):
+"""نُقرة | يبني أصوات اللعب من تسجيلات حقيقية برخصة CC0 (studio/sound): ضرب كرة قولف، وسقوطها في الحفرة، وخزف، وخشب، وصفيح.
+python3 nuqra/sounds/make.py          يصنع الملفات، ثم يطبع قياس كل صوت كما يخرج من سماعة جوال (لا تسمع ما دون 350 هرتز تقريبًا)
+لماذا هكذا: قسنا تسجيلات قولف حقيقية وأصوات ثلاث ألعاب مفتوحة المصدر، فوجدنا الضربة تخمد في 20 مث، ونصف طاقتها فوق 1500 هرتز،
+وسقوط الكرة 13 طقّة متناقصة في 1.3 ثانية. وكانت أصواتنا الأولى منخفضة (90٪ تحت 250 هرتز) فتضيع في الجوال."""
+import subprocess, numpy as np, pathlib
+H = pathlib.Path(__file__).resolve().parent; SRC = H.parent / 'studio/sound'; SR = 32000; rnd = np.random.default_rng(7)
+def load(n):
+    f = next(SRC.glob(n + '.*')); a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', str(f), '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout, np.float32).astype(float)
+    e = np.abs(a) > np.abs(a).max() * .06; i = max(0, int(e.argmax()) - 24); return a[i:] / np.abs(a).max() # من أول لحظة للصوت
+def rate(a, k): i = np.arange(0, len(a) - 1, k); return np.interp(i, np.arange(len(a)), a)
+def band(a, lo=0, hi=1e9, n=2): f = np.fft.rfftfreq(len(a) + 2048, 1 / SR); g = 1 / np.sqrt(1 + (lo / np.maximum(f, 1)) ** (2 * n)) / np.sqrt(1 + (f / hi) ** (2 * n)); return np.fft.irfft(np.fft.rfft(a, len(a) + 2048) * g)[:len(a)]
+def cut(a, t, f=.03): n = min(len(a), int(t * SR)); a = a[:n].copy(); q = min(n, int(f * SR)); a[-q:] *= np.cos(np.linspace(0, np.pi / 2, q)) ** 2; return a
+def mix(T, *L):
     o = np.zeros(int(T * SR))
-    for t, a in L: i = int(t * SR); m = min(len(a), len(o) - i); o[i:i + m] += a[:m]
-    f = int(.02 * SR); o[-f:] *= np.linspace(1, 0, f); return o
-def save(n, o, top=.89, drive=1.6): # تشبّع خفيف يرفع الجسم دون قص
-    o = np.tanh(o / np.abs(o).max() * drive) / np.tanh(drive) * top; subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-i', '-', '-b:a', '72k', str(H / f'{n}.mp3')], input=o.astype(np.float32).tobytes(), check=True); return o
+    for t, a, g in L: i = int(t * SR); m = min(len(a), len(o) - i); o[i:i + m] += a[:m] * g
+    return cut(o, T, .02)
+def loud(a, w=.05): n = int(w * SR); e = np.convolve(a * a, np.ones(n) / n, 'full'); return 10 * np.log10(e.max() + 1e-12)
+phone = lambda a: band(a, 350, 14000)
+def save(n, a, L=-14, top=.95, kb=80): # يوحّد علوّه كما يسمعه الجوال، ثم حدّ ناعم للقمم
+    a = a * 10 ** ((L - loud(phone(a))) / 20); p = np.abs(a); a = np.where(p > .7, np.sign(a) * (.7 + (top - .7) * np.tanh((p - .7) / (top - .7))), a)
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-i', '-', '-b:a', f'{kb}k', str(H / f'{n}.mp3')], input=a.astype(np.float32).tobytes(), check=True); OUT.append((n, a)); return a
+OUT = []
+def loop(ker, T, dens, seed, turn=10): # تدحرج: آلاف الطقّات الصغيرة بصوت السطح نفسه، في حلقة بلا قطع
+    r = np.random.default_rng(seed); n = int(T * SR); x = np.zeros(n); k = int(dens * T); np.add.at(x, r.integers(0, n, k), r.lognormal(0, .75, k) * r.choice((-1, 1), k)); t = np.arange(n) / n; x *= 1 + .28 * np.sin(2 * np.pi * turn * t) + .16 * np.sin(2 * np.pi * (turn * 2) * t + 1) + .12 * np.sin(2 * np.pi * 3 * t); q = np.zeros(n); q[:len(ker)] = ker[:n]; return np.fft.irfft(np.fft.rfft(x) * np.fft.rfft(q), n)
 if __name__ == '__main__':
-    putt, cup, w1, w2 = load('putt'), load('cup'), load('wood1'), load('wood2')
-    save('hit', mixd([(0, putt * 1.1), (0, body(420, 190, .075, .62)), (0, body(210, 95, .11, .5)), (0, noise(.006, .5, .8))], .34)) # إطلاق الكرة
-    save('wall', mixd([(0, cup * 1.0), (0, rate(putt, 1.25) * .7), (0, body(640, 330, .05, .5)), (0, body(260, 140, .07, .35))], .32)) # خزف بخزف
-    save('plank', mixd([(0, w1 * 1.1), (0, rate(w2, .82) * .6), (0, body(300, 150, .085, .75)), (0, body(520, 300, .04, .3))], .34)) # خشب
-    c = lambda k, g: rate(cup, k) * g; save('hole', mixd([(0, rate(putt, .8) * .8), (0, body(330, 120, .13, .8)), (.075, c(.86, 1.0)), (.075, body(240, 110, .09, .55)), (.165, c(.98, .62)), (.235, c(1.1, .42)), (.285, c(1.2, .26)), (.32, c(1.28, .16))], .74), drive=1.9) # دخول الحفرة: سقوط ثم ارتجاج داخلها
-    js = (H.parent / 'js/snd.js').read_text(); A = float(re.search(r'BED = ([\d.]+)', js)[1]); lv = lambda a: 20 * np.log10(max(np.sqrt((a[i:i + 1600] ** 2).mean()) for i in range(0, max(1, len(a) - 1600), 200)) + 1e-9); bed = lv(load('birds')) + 20 * np.log10(A); print(f'الخلفية (أعلى تغريدة) {bed:.1f} ديسيبل')
-    G = dict(re.findall(r"(\w+): \[([\d.]+),", re.search(r'LV = \{(.*?)\};', js, re.S)[1]))
-    for n, t in (('hit', 'الإطلاق'), ('wall', 'الجدار'), ('plank', 'الخشب'), ('hole', 'دخول الحفرة')): x = lv(load(n)); lo = float(G[n]); print(f'{t}: أهدأ ضربة أعلى من الخلفية بـ {x + 20 * np.log10(lo) - bed:.0f}، وأقواها بـ {x + 20 * np.log10(float(re.search(n + r": \[[\d.]+, ([\d.]+)", js)[1])) - bed:.0f} ديسيبل')
+    P, D, C, PO = band(load('golf-putt'), 210), band(load('golf-click'), 900, 9500), load('golf-cup'), cut(load('porcelain-1'), .095)
+    GH = [band(load(f'impactGlass_heavy_00{i}'), 330, n=3) for i in range(4)]; GL = [load(f'impactGlass_light_00{i}') for i in range(4)]; GE = [band(load(f'impactGeneric_light_00{i}'), 240) for i in range(4)]; WL = [band(load(f'impactWood_light_00{i}'), 170) for i in range(4)]; WM = [band(load(f'impactWood_medium_00{i}'), 150) for i in range(4)]; TN = [band(load(f'impactTin_medium_00{i}'), 260) for i in (0, 2)]; PL = [band(load(f'impactPlate_light_00{i}'), 220) for i in (0, 2)]; SF = [load(f'impactSoft_medium_00{i}') for i in (0, 2)]; FC = [band(load(f'footstep_concrete_00{i}'), 260) for i in (0, 2)]
+    for i in range(2): # المضرب والكرة: خفيفة، ومتوسطة، وقوية
+        k = 1 + .05 * (i - .5); save(f'hita{i}', mix(.2, (0, rate(P, k), 1), (0, rate(GE[i], k), .3), (.001, rate(D, 1.1), .12)))
+        save(f'hitb{i}', mix(.24, (0, rate(P, k * .97), 1), (0, rate(GH[i], k * .92), .42), (.001, D, .42), (0, WM[i], .35))); save(f'hitc{i}', mix(.3, (0, rate(P, k * .93), 1), (0, rate(GH[i + 2], k * .84), .5), (.001, rate(D, .95), .95), (0, rate(WM[i + 1], .86), .8)))
+    for i, k in enumerate((1, 1.07, .94, 1.13)): # حافة مزجّجة: طقّة خزف
+        save(f'wall{i}', mix(.22, (0, rate(GH[i], k * .96), 1), (0, rate(PO, k * .92), .8), (0, rate(GL[i], k), .34), (0, GE[i], .22)))
+        save(f'wood{i}', mix(.24, (0, rate(WL[i], k * 1.05), 1), (0, rate(WM[i], k), .85), (0, rate(GE[i], .8), .3), (0, rate(D, 1.2), .22)))
+    for i in range(2): save(f'bump{i}', mix(.3, (0, rate(TN[i], 1.06 - .1 * i), 1), (0, PL[i], .55), (0, D, .16))); save(f'stone{i}', mix(.2, (0, rate(GE[i], .92), 1), (0, FC[i], .5), (0, rate(PO, .8), .22))); save(f'land{i}', mix(.16, (0, rate(GE[i + 2], .85), .9), (0, SF[i], .5)))
+    for i, k in enumerate((1.42, 1.55, 1.34)): save(f'clack{i}', mix(.16, (0, rate(GH[i], k), 1), (0, rate(PO, k * .82), .75), (0, rate(D, 1.15), .3))) # كرة بكرة
+    save('hole', mix(1.36, (0, C, 1.5), (0, rate(TN[0], .92), .3), (0, WM[1], .3), (.05, rate(TN[1], 1), .2), (.12, rate(TN[0], 1.08), .14), (.265, rate(TN[1], 1.12), .08)), -11.5, kb=96) # سقوط حقيقي في حفرة قولف مصغّر، ومعه جسم الكأس
+    A = load('applause-1'); a = A[int(1.2 * SR):int(4.1 * SR)].copy(); f = int(.18 * SR); a[:f] *= np.linspace(0, 1, f); save('claps', cut(a, 2.9, 1.7), -16, kb=64)
+    B = load('celebration-applause-big'); save('cheer', mix(3.6, (0, load('celebration-popper'), .55), (.08, cut(B, 3.5, 1.6), 1)), -14, kb=72); save('tick', cut(load('tick_002'), .06, .02), -18)
+    lane = mix(.05, (0, GE[0], .7), (0, rate(PO, .9), .35), (0, rate(P, 1.1), .3)); wood = mix(.07, (0, WL[0], .8), (0, WM[1], .5), (0, rate(D, 1.3), .08)); save('rolla', loop(band(lane, 260), 1.6, 520, 1), -20, kb=72); save('rollw', loop(band(wood, 180), 1.6, 330, 2, 9), -20, kb=72)
+    for n, a in OUT:
+        s = np.abs(np.fft.rfft(a[:int(.09 * SR)], 16384)) ** 2; f = np.fft.rfftfreq(16384, 1 / SR); print(f'{n:8s} مدة {len(a) / SR:.2f}  للجوال {loud(phone(a)):6.1f}  منخفض {s[f < 250].sum() / s.sum() * 100:3.0f}٪ وسط {s[(f >= 250) & (f < 1500)].sum() / s.sum() * 100:3.0f}٪ عالٍ {s[f >= 1500].sum() / s.sum() * 100:3.0f}٪')

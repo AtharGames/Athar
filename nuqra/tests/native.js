@@ -10,7 +10,7 @@ function flat(C) {
   o.push(C.K, ...C.tee, ...C.cup, C.low, ...C.box); T(C.T); const D = (g) => { o.push(g.x, g.y, g.c, g.w, g.h); g.at.forEach((v) => o.push(v)); g.list.forEach((v) => o.push(v)); }; D(C.grid); Q(C.posts);
   o.push(C.movers.length); C.movers.forEach((m) => { o.push(+m.live, +m.state, ...m.axis, ...m.piv); if (m.rot === undefined) o.push(0); else { o.push(1); V(m.rot); } if (!m.mov) o.push(0); else { o.push(1, ...m.mov); V(m.by); } if (!m.orb) o.push(0); else { o.push(1, ...m.orb.u, ...m.orb.v); V(m.orb.a); } T(m.T); Q(m.posts); o.push(...m.box, ...m.reach); if (m.grid) { o.push(1); D(m.grid); } else o.push(0); });
   o.push(C.pools.length); C.pools.forEach((p) => { S(p); V(p.z); o.push(p.lo === undefined ? -999 : p.lo, p.top); }); o.push(C.winds.length); C.winds.forEach((w) => { S(w); o.push(w.a[0], w.a[1], w.a[2] || 0, w.z0, w.z1); if (w.on === undefined) o.push(0); else { o.push(1); V(w.on); } });
-  o.push(C.belts.length); C.belts.forEach((b) => { o.push(...b.v); if (b.on === undefined) o.push(0); else { o.push(1); V(b.on); } }); o.push(C.gates.length); C.gates.forEach((q) => { o.push(q.x, q.y, q.z, q.r, q.t, ...q.out, ...q.d, q.v0, q.v1, q.k === undefined ? 0.8 : q.k); if (q.open === undefined) o.push(0); else { o.push(1); V(q.open); } });
+  o.push(C.belts.length); C.belts.forEach((b) => { o.push(...b.v); if (b.on === undefined) o.push(0); else { o.push(1); V(b.on); } }); o.push(C.gates.length); C.gates.forEach((q) => { o.push(q.x, q.y, q.z, q.r, q.t, ...q.out, ...q.d, q.v0, q.v1, q.k === undefined ? 0.8 : q.k, q.per || 0, q.ph || 0); if (q.open === undefined) o.push(0); else { o.push(1); V(q.open); } });
   return Float64Array.from(o);
 }
 class Native {

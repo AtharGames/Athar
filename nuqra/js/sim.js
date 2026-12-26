@@ -156,6 +156,7 @@
     /* ---------- حالة العالم ---------- */
     // ينتقل إلى الحالة التالية (في وضع الضربات)
     shift(to) { this.S.from = this.S.k; this.S.k = to % this.C.K; this.S.t0 = this.tick; this.say('shift', this.S.k); }
+    held(b) { for (const q of this.C.gates) if (q.per) { const x = b.x - q.x, y = b.y - q.y, z = b.z - q.z; if (x * x + y * y + z * z < q.r * q.r) return true; } return false; }
     moving() { return this.tick < this.S.t0 + TRANS + 1; }
     sync() { // وضع الساعة: الحالة من رقم النبضة وحده
       const n = Math.floor(this.tick / this.clock), K = this.C.K;
@@ -254,7 +255,7 @@
       for (; it < 6; it++) {
         cP = 1e-9; cI = -1; const who = this.near(b.x, b.y, b.z, it && cn >= 0 ? 2 : 3);
         if (cP <= 1e-9) break;
-        const nx = cX, ny = cY, nz = cZ, M = MAT[cM], tri = cI; let sx = 0, sy = 0, sz = 0;
+        const nx = cX, ny = cY, nz = cZ, M = MAT[cM], tri = cI; if (nz > 0.6) b.fm = cM; /* للصوت فقط */ let sx = 0, sy = 0, sz = 0;
         if (who >= 0) { // سرعة سطح القطعة المتحركة عند نقطة التلامس
           const q = this.mv[who]; if (q.go) { const m = q.m, p = q.p, dx = cQx - m[9], dy = cQy - m[10], dz = cQz - m[11], lx = m[0] * dx + m[3] * dy + m[6] * dz, ly = m[1] * dx + m[4] * dy + m[7] * dz, lz = m[2] * dx + m[5] * dy + m[8] * dz;
             sx = (cQx - (p[0] * lx + p[1] * ly + p[2] * lz + p[9])) / DT; sy = (cQy - (p[3] * lx + p[4] * ly + p[5] * lz + p[10])) / DT; sz = (cQz - (p[6] * lx + p[7] * ly + p[8] * lz + p[11])) / DT; }
@@ -319,7 +320,7 @@
             if (x * x + y * y + z * z < q.r * q.r && (q.open === undefined || val(q.open, this.tick, this.S) > 0.5)) { const v = Math.sqrt(b.vx * b.vx + b.vy * b.vy + b.vz * b.vz); b.m = 4; b.pt = k; b.t = 0; b.wx = v; gone = true; this.say('gate', i, k); break; } }
           if (gone) continue;
           if (!still) b.t++;
-          if (b.g === 2) { if (b.rest < REST) b.rest++; } else b.rest = 0;
+          if (b.g === 2) { if (b.rest < (this.held(b) ? REST - 1 : REST)) b.rest++; } else b.rest = 0; // الكرة في كفّ المنجنيق تنتظر الرمية ولا تُعد ساكنة
           if (b.t > FORCE && b.rest < REST) { b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0; if (b.g) b.rest = REST; else { this.out(b, i, 2); continue; } }
           if (b.g && b.on < 0 && this.tick % 6 === 0 && !still) this.mark(b);
           if (b.rest === REST && !still && b.on < 0) this.mark(b);
@@ -327,7 +328,7 @@
           if (++b.t >= OUT) { const p = this.free(b.sx, b.sy, b.sz, i); b.m = 1; b.x = p[0]; b.y = p[1]; b.z = p[2]; b.t = 0; b.rest = 0; b.on = -1; b.hot = 0; b.cool = 0; this.say('back', i); }
         } else if (b.m === 4) {
           const q = C.gates[b.pt];
-          if (++b.t >= q.t) { const o = q.out, v = b.wx * (q.k === undefined ? 0.8 : q.k), w = v < q.v0 ? q.v0 : v > q.v1 ? q.v1 : v; b.m = 1; b.x = o[0]; b.y = o[1]; b.z = o[2]; b.vx = q.d[0] * w; b.vy = q.d[1] * w; b.vz = q.d[2] * w; b.wx = -b.vy / R; b.wy = b.vx / R; b.wz = 0; b.t = 0; b.rest = 0; b.cool = 24; this.say('exit', i, b.pt); }
+          b.t++; if (q.per ? b.t > 8 && this.tick % q.per === q.ph : b.t >= q.t) { const o = q.out, v = b.wx * (q.k === undefined ? 0.8 : q.k), w = v < q.v0 ? q.v0 : v > q.v1 ? q.v1 : v; b.m = 1; b.x = o[0]; b.y = o[1]; b.z = o[2]; b.vx = q.d[0] * w; b.vy = q.d[1] * w; b.vz = q.d[2] * w; b.wx = -b.vy / R; b.wy = b.vx / R; b.wz = 0; b.t = 0; b.rest = 0; b.cool = 24; this.say('exit', i, b.pt); }
         }
       }
     }

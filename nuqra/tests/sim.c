@@ -32,7 +32,7 @@ typedef struct { int poly, n; double x, y, r, *p; } Shape;
 typedef struct { Shape s; Val z; double lo, top; } Pool;
 typedef struct { Shape s; double a[3], z0, z1; int on; Val f; } Wind;
 typedef struct { double v[2]; int on; Val f; } Belt;
-typedef struct { double x, y, z, r, t, out[3], d[3], v0, v1, k; int op; Val open; } Gate;
+typedef struct { double x, y, z, r, t, out[3], d[3], v0, v1, k; int per, ph; int op; Val open; } Gate;
 typedef struct { int K; double tee[3], cup[3], low, box[4]; Tris T; double gx, gy, gc; int gw, gh, *at, *list; int np; Post *P; int nm; Mover *M; int nl; Pool *L; int nw; Wind *W; int nb; Belt *B; int ng; Gate *Q; } Course;
 typedef struct { int m, on, rest, t, pt, cool, hot, g, why; double x, y, z, vx, vy, vz, wx, wy, wz, sx, sy, sz; } Ball;
 typedef struct { double m[12], p[12]; int go, set; } MV;
@@ -166,6 +166,7 @@ static void mark(Sim *S, Ball *b) {
   for (int k = 0; k < C->nm; k++) { const double *B = C->M[k].reach; if (b->x > B[0] && b->x < B[2] && b->y > B[1] && b->y < B[3]) return; }
   b->sx = b->x; b->sy = b->y; b->sz = b->z;
 }
+static int held(const Course *C, const Ball *b) { for (int k = 0; k < C->ng; k++) { const Gate *q = C->Q + k; if (q->per) { double x = b->x - q->x, y = b->y - q->y, z = b->z - q->z; if (x * x + y * y + z * z < q->r * q->r) return 1; } } return 0; }
 static void step(Sim *S) {
   const Course *C = S->C; S->tick++; if (S->clock) { int n = S->tick / S->clock, K = C->K; S->k = n % K; S->from = n ? (n + K - 1) % K : 0; S->t0 = n ? n * S->clock : -9999; }
   int n = S->n; Ball *B = S->b;
@@ -178,11 +179,11 @@ static void step(Sim *S) {
       if (wet(S, b->x, b->y, b->z, S->tick)) { out_(b, b->rest >= REST ? 3 : 1); continue; }
       if (b->z < C->low || b->x < C->box[0] || b->x > C->box[2] || b->y < C->box[1] || b->y > C->box[3]) { out_(b, 2); continue; }
       int gone = 0; if (!b->cool) for (int k = 0; k < C->ng; k++) { const Gate *q = C->Q + k; double x = b->x - q->x, y = b->y - q->y, z = b->z - q->z; if (x * x + y * y + z * z < q->r * q->r && (!q->op || val(&q->open, S->tick, S) > 0.5)) { double v = sqrt(b->vx * b->vx + b->vy * b->vy + b->vz * b->vz); b->m = 4; b->pt = k; b->t = 0; b->wx = v; gone = 1; break; } }
-      if (gone) continue; if (!still) b->t++; if (b->g == 2) { if (b->rest < REST) b->rest++; } else b->rest = 0;
+      if (gone) continue; if (!still) b->t++; if (b->g == 2) { if (b->rest < (held(C, b) ? REST - 1 : REST)) b->rest++; } else b->rest = 0;
       if (b->t > FORCE && b->rest < REST) { b->vx = b->vy = b->vz = b->wx = b->wy = b->wz = 0; if (b->g) b->rest = REST; else { out_(b, 2); continue; } }
       if (b->g && b->on < 0 && S->tick % 6 == 0 && !still) mark(S, b); if (b->rest == REST && !still && b->on < 0) mark(S, b);
     } else if (b->m == 3) { if (++b->t >= OUTT) { double p[3]; freeAt(S, b->sx, b->sy, b->sz, i, p); b->m = 1; b->x = p[0]; b->y = p[1]; b->z = p[2]; b->t = 0; b->rest = 0; b->on = -1; b->hot = 0; b->cool = 0; }
-    } else if (b->m == 4) { const Gate *q = C->Q + b->pt; if (++b->t >= q->t) { double v = b->wx * q->k, w = v < q->v0 ? q->v0 : v > q->v1 ? q->v1 : v; b->m = 1; b->x = q->out[0]; b->y = q->out[1]; b->z = q->out[2]; b->vx = q->d[0] * w; b->vy = q->d[1] * w; b->vz = q->d[2] * w; b->wx = -b->vy / R; b->wy = b->vx / R; b->wz = 0; b->t = 0; b->rest = 0; b->cool = 24; } } }
+    } else if (b->m == 4) { const Gate *q = C->Q + b->pt; b->t++; if (q->per ? b->t > 8 && S->tick % q->per == q->ph : b->t >= q->t) { double v = b->wx * q->k, w = v < q->v0 ? q->v0 : v > q->v1 ? q->v1 : v; b->m = 1; b->x = q->out[0]; b->y = q->out[1]; b->z = q->out[2]; b->vx = q->d[0] * w; b->vy = q->d[1] * w; b->vz = q->d[2] * w; b->wx = -b->vy / R; b->wy = b->vx / R; b->wz = 0; b->t = 0; b->rest = 0; b->cool = 24; } } }
 }
 static void strike(Sim *S, int i, double a, double pw) { Ball *b = S->b + i;
   if (b->m == 0) { double p[3]; const double *T = S->C->tee; freeAt(S, T[0], T[1], T[2] + R, i, p); b->m = 1; b->x = p[0]; b->y = p[1]; b->z = p[2]; b->vx = b->vy = b->vz = b->wx = b->wy = b->wz = 0; b->rest = REST; b->sx = p[0]; b->sy = p[1]; b->sz = p[2]; b->on = -1; }
@@ -228,7 +229,7 @@ static void rdS(Shape *s) { s->poly = (int)nx(); if (s->poly) { s->n = (int)nx()
 static void load(const double *d) { P_ = d; memset(&C, 0, sizeof C); C.K = (int)nx(); nv(C.tee, 3); nv(C.cup, 3); C.low = nx(); nv(C.box, 4); rdT(&C.T); C.gx = nx(); C.gy = nx(); C.gc = nx(); C.gw = (int)nx(); C.gh = (int)nx(); int m = C.gw * C.gh; C.at = malloc(4 * (m + 1)); for (int i = 0; i <= m; i++) C.at[i] = (int)nx(); C.list = malloc(4 * (C.at[m] + 1)); for (int i = 0; i < C.at[m]; i++) C.list[i] = (int)nx(); C.P = rdP(&C.np);
   C.nm = (int)nx(); C.M = calloc(C.nm + 1, sizeof(Mover)); for (int i = 0; i < C.nm; i++) { Mover *q = C.M + i; q->live = (int)nx(); q->state = (int)nx(); nv(q->ax, 3); nv(q->piv, 3); if ((q->hr = (int)nx())) rdV(&q->rot); if ((q->hm = (int)nx())) { nv(q->mov, 3); rdV(&q->by); } if ((q->ho = (int)nx())) { nv(q->u, 3); nv(q->w, 3); rdV(&q->a); } rdT(&q->T); q->P = rdP(&q->np); nv(q->box, 6); nv(q->reach, 4); if ((q->hg = (int)nx())) { q->gx = nx(); q->gy = nx(); q->gc = nx(); q->gw = (int)nx(); q->gh = (int)nx(); int k = q->gw * q->gh; q->at = malloc(4 * (k + 1)); for (int j = 0; j <= k; j++) q->at[j] = (int)nx(); q->list = malloc(4 * (q->at[k] + 1)); for (int j = 0; j < q->at[k]; j++) q->list[j] = (int)nx(); } }
   C.nl = (int)nx(); C.L = calloc(C.nl + 1, sizeof(Pool)); for (int i = 0; i < C.nl; i++) { rdS(&C.L[i].s); rdV(&C.L[i].z); C.L[i].lo = nx(); C.L[i].top = nx(); } C.nw = (int)nx(); C.W = calloc(C.nw + 1, sizeof(Wind)); for (int i = 0; i < C.nw; i++) { rdS(&C.W[i].s); nv(C.W[i].a, 3); C.W[i].z0 = nx(); C.W[i].z1 = nx(); if ((C.W[i].on = (int)nx())) rdV(&C.W[i].f); }
-  C.nb = (int)nx(); C.B = calloc(C.nb + 1, sizeof(Belt)); for (int i = 0; i < C.nb; i++) { nv(C.B[i].v, 2); if ((C.B[i].on = (int)nx())) rdV(&C.B[i].f); } C.ng = (int)nx(); C.Q = calloc(C.ng + 1, sizeof(Gate)); for (int i = 0; i < C.ng; i++) { Gate *g = C.Q + i; g->x = nx(); g->y = nx(); g->z = nx(); g->r = nx(); g->t = nx(); nv(g->out, 3); nv(g->d, 3); g->v0 = nx(); g->v1 = nx(); g->k = nx(); if ((g->op = (int)nx())) rdV(&g->open); } }
+  C.nb = (int)nx(); C.B = calloc(C.nb + 1, sizeof(Belt)); for (int i = 0; i < C.nb; i++) { nv(C.B[i].v, 2); if ((C.B[i].on = (int)nx())) rdV(&C.B[i].f); } C.ng = (int)nx(); C.Q = calloc(C.ng + 1, sizeof(Gate)); for (int i = 0; i < C.ng; i++) { Gate *g = C.Q + i; g->x = nx(); g->y = nx(); g->z = nx(); g->r = nx(); g->t = nx(); nv(g->out, 3); nv(g->d, 3); g->v0 = nx(); g->v1 = nx(); g->k = nx(); g->per = (int)nx(); g->ph = (int)nx(); if ((g->op = (int)nx())) rdV(&g->open); } }
 
 static double *inb, *oub; static int N; static volatile int cur; static pthread_mutex_t mx = PTHREAD_MUTEX_INITIALIZER;
 static void *work(void *u) { Sim *S = malloc(sizeof(Sim)); for (;;) { pthread_mutex_lock(&mx); int a = cur; cur += 32; pthread_mutex_unlock(&mx); if (a >= N) break; for (int i = a; i < a + 32 && i < N; i++) shoot(S, inb + i * IN, oub + i * OU); } free(S); return u; }
