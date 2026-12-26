@@ -35,6 +35,7 @@
     theme: (E, M) => (campus(M) ? Imam.theme(E) : Object.assign({}, E.themes.ahsa, { ground: '#D8C08A', bounce: '#dfe0a4' })),
     // المكان من اختيار القائد: «habsha.1» في gs = سكن جامعة الإمام، وغيره مزرعة الدلم
     map: (s) => { const n = Core.actOf(s).length; return Core.opt(s, 'habsha') === 1 ? Imam.map(s.seed + s.gm, Imam.size(n, true), true) : Farm.map(s.seed + s.gm, n); },
+    load: (M) => Promise.all([Green.load(), Kit.load(campus(M) ? 'imam' : 'dilam')]),
     paint(M, x, X, U, W) { // تربة ومزارع وطرق
       if (campus(M)) return Imam.paint(M, x, X, U, W);
       const r = Core.rng('soil'), el = (a, b, w, d, c) => { x.fillStyle = c; x.beginPath(); x.ellipse(X(a), X(b), w * U, d * U, 0, 0, 7); x.fill(); }, box = (q, c, m = 0, e = 1.2) => { x.fillStyle = c; x.beginPath(); x.roundRect(X(q.x - q.w / 2 - m), X(q.z - q.d / 2 - m), (q.w + m * 2) * U, (q.d + m * 2) * U, e * U); x.fill(); }, S = M.S, A = M.at;
@@ -50,15 +51,20 @@
     build(V, X) {
       const after = () => { X.beasts = M.npc.map((a) => ({ id: 'n' + a.i, a, make: () => X.skin(a.k) })); X.bk = {}; X.skin = (k) => { const b = X.bk[k] || (X.bk[k] = K.bake(K.lod(X.O[k]))); const g = new K.T.Group(); g.add(b.clone()); return g; }; X.pg = pings(X.s.d); X.pi = X.pg.filter((t) => t < X.now()).length; X.stars = {}; };
       const { K, E, M, S } = V; if (campus(M)) { X.O = Imam.build(V, X, true); return after(); }
-      const A = M.at, O = X.O = Farm.kit(K, E), stat = (o, x, z, ry = 0, y = 0) => { const b = K.bake(o); b.position.set(x, y, z); b.rotation.y = ry; return V.add(b); };
-      // ثابت المعالم
-      stat(O.barn(), A.barn[0], A.barn[1]); X.roof = [[M.zone.find((z) => z.k === 'barn'), stat(O.barnRoof(), A.barn[0], A.barn[1])]]; M.zone.filter((z) => z.k === 'green').forEach((z) => { stat(O.green(), z.x, z.z); X.roof.push([z, stat(O.greenRoof(), z.x, z.z)]); });
-      const tw = stat(E.tent(6.4, 2.7, 5), A.tent[0], A.tent[1]); X.roof.push([M.zone.find((z) => z.k === 'tent'), tw]); const rug = K.box(5, .04, 3.8, '#B5453B', 0); rug.position.set(A.tent[0], .05, A.tent[1]); V.add(rug); stat(E.clayHouse(8, 3.6, 6), A.house[0], A.house[1], Math.PI); stat(O.tank(), A.tank[0], A.tank[1]); stat(O.tractor(), A.tractor[0], A.tractor[1]); stat(O.post(), A.post[0], A.post[1]); stat(O.well(), A.well[0], A.well[1]);
-      A.towers.forEach(([x, z]) => stat(E.pigeonTower(2.1, 7.4), x, z)); A.board.forEach((p) => V.veil(stat(p.k === 'exit' ? E.exitSign({ name: ['الدلم', 'DILAM'] }) : E.overSign({ span: 7, k: .8, exit: ['د', 'D'], road: ['95', 'شمال'], name: ['الدلم', 'الخرج'], en: ['DILAM', 'KHARJ'], km: '1.35' }), p.x, p.z, p.ry), p.x, p.z, 3.4)); const sg = K.label('الشرطة', { h: .8, bg: '#F7C94B' }); sg.position.set(A.post[0], 4.4, A.post[1] + 1.8); V.add(sg);
+      const A = M.at, O = X.O = Farm.kit(K, E), Q = Kit.get(K, 'dilam'), G = Kit.get(K, 'nature'), stat = (o, x, z, ry = 0, y = 0) => { const b = K.bake(o); b.position.set(x, y, z); b.rotation.y = ry; return V.add(b); }, rug = K.box(5, .04, 3.8, '#B5453B', 0);
+      // المشترك بين الشكلين: اللوحات والأغراض، وغطاء البيوت المحمية الشفاف
+      X.roof = M.zone.filter((z) => z.k === 'green').map((z) => [z, stat(O.greenRoof(), z.x, z.z)]); rug.position.set(A.tent[0], .05, A.tent[1]); V.add(rug);
+      A.board.forEach((p) => V.veil(stat(p.k === 'exit' ? E.exitSign({ name: ['الدلم', 'DILAM'] }) : E.overSign({ span: 7, k: .8, exit: ['د', 'D'], road: ['95', 'شمال'], name: ['الدلم', 'الخرج'], en: ['DILAM', 'KHARJ'], km: '1.35' }), p.x, p.z, p.ry), p.x, p.z, 3.4)); const sg = K.label('الشرطة', { h: .8, bg: '#F7C94B' }); sg.position.set(A.post[0], 4.4, A.post[1] + 1.8); V.add(sg);
+      const by = {}; M.prop.forEach((p) => (by[p.k] = by[p.k] || []).push(p)); Object.keys(by).forEach((k) => V.many(O[k], by[k], 58));
+      const tr = Core.rng('tf'), tf = []; for (let i = 0; i < 260; i++) { const a = (tr() - .5) * M.S * 1.96, b = (tr() - .5) * M.S * 1.96; if (M.free(a, b, .8) && !Farm.zoneAt(M, a, b)) tf.push({ x: a, z: b, ry: tr() * 6, s: 1.2 }); }
+      if (Q && G) { Farm.scene(V, X, Q, G, tf); return after(); }
+      // الشكل القديم: يظهر إن لم تصل قطع بلندر
+      stat(O.barn(), A.barn[0], A.barn[1]); X.roof.push([M.zone.find((z) => z.k === 'barn'), stat(O.barnRoof(), A.barn[0], A.barn[1])]); M.zone.filter((z) => z.k === 'green').forEach((z) => stat(O.green(), z.x, z.z));
+      X.roof.push([M.zone.find((z) => z.k === 'tent'), stat(E.tent(6.4, 2.7, 5), A.tent[0], A.tent[1])]); stat(E.clayHouse(8, 3.6, 6), A.house[0], A.house[1], Math.PI); stat(O.tank(), A.tank[0], A.tank[1]); stat(O.tractor(), A.tractor[0], A.tractor[1]); stat(O.post(), A.post[0], A.post[1]); stat(O.well(), A.well[0], A.well[1]); A.towers.forEach(([x, z]) => stat(E.pigeonTower(2.1, 7.4), x, z));
       { const g = new K.T.Group(); A.fence.forEach((f) => { const o = O.fence(f.l); o.position.set(f.x, 0, f.z); if (f.v) o.rotation.y = Math.PI / 2; g.add(o); }); V.add(K.bake(g)); }
-      const by = {}; M.prop.forEach((p) => (by[p.k] = by[p.k] || []).push(p)); Object.keys(by).forEach((k) => V.many(O[k], by[k], 58)); [3.8, 4.8].forEach((h, i) => V.many(() => E.palm(h), A.palm.filter((_, j) => j % 2 === i), 78, 40));
+      [3.8, 4.8].forEach((h, i) => V.many(() => E.palm(h), A.palm.filter((_, j) => j % 2 === i), 78, 40));
       const r = Core.rng('wh'), wh = []; M.zone.filter((z) => z.k === 'wheat').forEach((z) => { for (let a = z.x - z.w / 2 + .7; a < z.x + z.w / 2 - .4; a += 1.25) for (let b = z.z - z.d / 2 + .7; b < z.z + z.d / 2 - .4; b += 1.25) wh.push({ x: a + (r() - .5) * .5, z: b + (r() - .5) * .5, ry: r() * 6.28, s: .95 + r() * .25 }); }); V.many(O.wheat, wh, 42);
-      const tf = []; for (let i = 0; i < 260; i++) { const a = (r() - .5) * M.S * 1.96, b = (r() - .5) * M.S * 1.96; if (M.free(a, b, .8) && !Farm.zoneAt(M, a, b)) tf.push({ x: a, z: b, ry: r() * 6, s: 1.2 }); } V.many(() => K.tuft(), tf, 34); V.many(() => K.flower(K.C.yel), tf.filter((_, i) => i % 5 === 0).map((p) => ({ x: p.x + .5, z: p.z + .4 })), 30);
+      V.many(() => K.tuft(), tf, 34); V.many(() => K.flower(K.C.yel), tf.filter((_, i) => i % 5 === 0).map((p) => ({ x: p.x + .5, z: p.z + .4 })), 30);
       // سور العالم وما وراءه
       const wl = []; for (let i = -M.S; i < M.S; i += 6) [[i + 3, -M.S - .6, 0], [i + 3, M.S + .6, 0], [-M.S - .6, i + 3, Math.PI / 2], [M.S + .6, i + 3, Math.PI / 2]].forEach(([x, z, ry]) => wl.push({ x, z, ry })); V.many(() => E.wall(6.1, 1.9, .7), wl, 90); const far = new K.T.Group(); for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283, d = M.S * 1.32 + 14 + (i % 3) * 5, o = i % 4 === 0 ? E.cliff(16, 7, 4) : i % 4 === 2 ? E.dune(26, 5, 12, '#E3C083') : E.palm(6.5); if (i % 4 === 0) o.rotation.y = Math.atan2(-Math.sin(a), -Math.cos(a)); o.position.set(Math.sin(a) * d, 0, Math.cos(a) * d); far.add(o); } V.add(K.bake(far));
       after();
@@ -98,6 +104,7 @@
     frame(X, t, dt, ts) {
       const V = X.V, st = X.st, me = X.me, B = X.B, cop = me && st.cop[me], M = X.M, jl = me && held(st, me), pal = me && !cop && !jl ? X.ids.filter((i) => i !== me && held(st, i)) : []; if (B && me) rescue(X, me, B, t); pal.forEach((i) => { const p = X.at(i); if (Math.hypot(p.x - B.x, p.z - B.z) > 8) V.point('j' + i, p.x, p.z, '#F0705A', ts + .1); });
       X.beasts.forEach((b) => { const p = Farm.beast(M, b.a, t); if (Math.hypot(p.x - V.cam.x, p.z - V.cam.z) > 62) return; V.actor({ id: b.id, x: p.x, z: p.z, a: b.a.k === 'camel' ? p.a - Math.PI / 2 : p.a, v: p.v, key: b.a.k, make: b.make, bob: b.a.k === 'camel' ? .25 : .6 }, ts, dt); });
+      if (X.water) X.water(ts, V.S.cam, V.cam.yaw);
       const e = X.eye; if (campus(M)) Imam.lift(X, e, V.S.cam.position); else X.roof.forEach(([z, g]) => { g.visible = !(Math.abs(e.x - z.x) < z.w / 2 + .4 && Math.abs(e.z - z.z) < z.d / 2 + .4); });
       const mz = B && zone(X); V.tip.visible = !!mz; if (mz) V.tip.position.set(B.x, 3.3 + Math.sin(ts * 5) * .15, B.z);
       if (me) { X.hit.show(!!cop && t >= HIDE); X.wear.show(!cop && !st.over && !jl); if (cop) { X.hit.cool(((X.mem['g' + me] || 0) - t) / SWING); const q = t >= HIDE && (X.tq = ts - (X.tt || 0) > .1 ? (X.tt = ts, R.target(X, me, B)) : X.tq); X.hit.say(q && q.to && shown(st, q.to, t) ? 'امسكه' : 'اضرب', q && q.to && shown(st, q.to, t) ? 'grab' : 'hit'); } else X.wear.cool(shown(st, me, t) ? 1 - (t - st.rev[me]) / REV : 0); X.cover.hidden = !(cop && t < HIDE); if (!X.cover.hidden) { const n = Math.ceil((HIDE - t) / 1000) + ''; if (X.cn !== n) { X.cn = n; X.cover.querySelector('b').textContent = n; Snd.play('tap1', .5); } } }

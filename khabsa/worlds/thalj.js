@@ -79,7 +79,7 @@
 
   const R = {
     theme: (E, M) => (campus(M) ? Imam.theme(E) : E.themes.asir), map,
-    load: (M) => (campus(M) ? null : Kit.load('rijal')),
+    load: (M) => (campus(M) ? Promise.all([Green.load(), Kit.load('imam')]) : Kit.load('rijal')),
     paint(M, x, X, U, W) {
       if (campus(M)) return Imam.paint(M, x, X, U, W);
       const r = Core.rng('as'), S = M.S, el = (a, b, w, d, c) => { x.fillStyle = c; x.beginPath(); x.ellipse(X(a), X(b), w * U, d * U, 0, 0, 7); x.fill(); }; x.fillStyle = '#7DBB66'; x.fillRect(0, 0, W * U, W * U);
@@ -115,7 +115,7 @@
       if (a.fr[i] !== undefined && b.fr[i] === undefined && b.safe[i] !== a.safe[i]) { const e = V.ear(p.x, p.z); V.S.puff(p.x, 1.4, p.z, ['#4DB2E3', '#8AD3F0', '#fff'], 22, 5); Snd.play('splash', me ? .9 : Math.max(.15, e.v), 1.1, me ? 0 : e.p); if (me) { V.shout(pick(SAY.free), 'gold', 1300); buzz(40); } else if (by === X.me) V.shout(pick(SAY.save), 'gold', 1200); } }); if (b.over && !a.over) { V.shout('تثلّج الكل!', 'gold', 2400); Snd.play('win', .6); } },
     look(X, id, q, t) { const st = X.st, me = id === X.me, av = (X.c.p[id] || {}).av || '00', ice = st.ice[id], fr = frozen(X, id), k = ice ? 'ice' : fr ? 'fr' : 'w', o = { key: k, make: () => X.make(av, k), name: me ? '' : X.name(id), col: ice ? '#E9FAFF' : fr ? '#B9C6CE' : '#8CC9F7', top: fr ? 3 : 2.8, mood: fr ? 'dizzy' : ice ? 'sly' : t < (st.safe[id] === undefined ? -1e9 : st.safe[id]) + SAFE ? 'happy' : 'idle' }; if (fr) o.anim = 'ice'; else if (ice && t < HEAD) o.mood = 'sleep'; const h = X.mem[id]; if (!fr && h && h.v > 9 && Math.random() < .25 && X.V.S.puff) X.V.S.puff(q.x, .3, q.z, ['#fff'], 1, 1.5); return o; },
     frame(X, t, dt, ts) {
-      if (X.smoke) X.smoke(ts); const V = X.V, st = X.st, me = X.me, B = X.B, ice = me && st.ice[me], fr = me && frozen(X, me); if (B) touch(X, me, B, t); R.tick(X, t); if (X.roof) Imam.lift(X, V.cam, V.S.cam.position);
+      if (X.smoke) X.smoke(ts); if (X.water) X.water(ts, X.V.S.cam, X.V.cam.yaw); const V = X.V, st = X.st, me = X.me, B = X.B, ice = me && st.ice[me], fr = me && frozen(X, me); if (B) touch(X, me, B, t); R.tick(X, t); if (X.roof) Imam.lift(X, V.cam, V.S.cam.position);
       if (X.dashB) { X.dashB.show(!fr && !(ice && t < HEAD)); const d = X.mem['d' + me]; X.dashB.cool(d === undefined ? 0 : 1 - (t - d) / REST); }
       const mates = !ice && me ? st.w.filter((i) => i !== me && frozen(X, i)).map((i) => [i, X.at(i)]).sort((a, b) => Math.hypot(a[1].x - B.x, a[1].z - B.z) - Math.hypot(b[1].x - B.x, b[1].z - B.z)) : []; if (mates.length && !fr) mates.slice(0, 2).forEach(([i, p]) => { if (Math.hypot(p.x - B.x, p.z - B.z) > 9) V.point('f' + i, p.x, p.z, '#8AD3F0', ts + .1); });
       if (ice && t > HEAD) { let b = null, d = 1e9; st.w.forEach((i) => { if (frozen(X, i)) return; const p = X.at(i), q = Math.hypot(p.x - B.x, p.z - B.z); if (q < d) { d = q; b = p; } }); if (b && d > 13) V.point('n', b.x, b.z, '#F7C94B', ts + .1); }
