@@ -11,6 +11,6 @@ const fs = require('fs'), path = require('path'), [tmp, out] = process.argv.slic
     f.head.meshes.push({ n: m.n, kind: m.kind, hole: m.hole, mv: m.mv, sway: m.sway, lo: m.lo.map((v) => +v.toFixed(4)), hi: m.hi.map((v) => +v.toFixed(4)), ex: +m.ex.toFixed(5), vc: n, ic: ib.length, v: put(V), i: put(I) });
   }
   if (files.base) { const f = files.base, b = raw.subarray(H.ins[0], H.ins[0] + H.ins[1]); f.head.ins = [f.off, b.length, H.inst]; f.blobs.push(b); f.off += b.length; Object.assign(f.head, { id: H.id, lmax: H.lmax, sun: H.sun }); }
-  let tot = 0; for (const [k, f] of Object.entries(files)) { let h = Buffer.from(JSON.stringify(f.head)); h = Buffer.concat([h, Buffer.alloc((4 - (h.length % 4)) % 4, 32)]); const b = Buffer.concat([Buffer.from('NQ01'), Buffer.from(Uint32Array.of(h.length).buffer), h, ...f.blobs]); fs.writeFileSync(path.join(out, k + '.nq'), b); tot += b.length; }
+  let tot = 0; for (const [k, f] of Object.entries(files)) { let h = Buffer.from(JSON.stringify(f.head)); h = Buffer.concat([h, Buffer.alloc((4 - (h.length % 4)) % 4, 32)]); const b = Buffer.concat([Buffer.from('NQ01'), Buffer.from(Uint32Array.of(h.length).buffer), h, ...f.blobs]); const q = require('./zip.js').zip(b); fs.writeFileSync(path.join(out, k + '.nq'), q); tot += q.length; }
   let img = 0; fs.readdirSync(out).forEach((f) => { if (f.endsWith('.webp')) img += fs.statSync(path.join(out, f)).size; }); console.log(`المجسمات ${(tot / 1024).toFixed(0)} ك.ب، والإضاءة ${(img / 1024).toFixed(0)} ك.ب، المجموع ${((tot + img) / 1048576).toFixed(2)} م.ب`);
 })();

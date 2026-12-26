@@ -40,7 +40,7 @@ window.View = (() => {
     /* ---------- التحميل ---------- */
     const get = (f) => fetch(`${root}worlds/${S.wid}/${f}?v=${VER}`).then((r) => { if (!r.ok) throw new Error(f + ' ' + r.status); return r; });
     async function nq(name, wid) {
-      const b = await (await get(name + '.nq')).arrayBuffer(); await window.MeshoptDecoder.ready; if (S.wid !== wid || gone.v) return null; const n = new Uint32Array(b, 4, 1)[0], H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), base = 8 + n;
+      const b = await window.Unzip.open(await (await get(name + '.nq')).arrayBuffer()); await window.MeshoptDecoder.ready; if (S.wid !== wid || gone.v) return null; const n = new Uint32Array(b, 4, 1)[0], H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), base = 8 + n;
       H.meshes.forEach((m) => { const vb = new Uint8Array(m.vc * 20), big = m.vc > 65535, ib = big ? new Uint32Array(m.ic) : new Uint16Array(m.ic); window.MeshoptDecoder.decodeVertexBuffer(vb, m.vc, 20, new Uint8Array(b, base + m.v[0], m.v[1])); window.MeshoptDecoder.decodeIndexBuffer(new Uint8Array(ib.buffer), m.ic, big ? 4 : 2, new Uint8Array(b, base + m.i[0], m.i[1])); mesh(m, vb, ib, big); });
       if (H.ins) instances(H, new Float32Array(b.slice(base + H.ins[0], base + H.ins[0] + H.ins[1]))); if (H.lmax) S.lmax = H.lmax; S.stS = -1; return H;
     }
