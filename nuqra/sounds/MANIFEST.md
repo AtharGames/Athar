@@ -8,7 +8,7 @@
 | `hole` | دخول الحفرة | [Minigolf putt, right into the hole!](https://freesound.org/s/512505/) (pfranzen)، ومعه صفيح وخشب من Kenney |
 | `wall` و`clack` | الحافة المزجّجة، وكرة بكرة | خزف [FSD50K](https://zenodo.org/records/4060432) (القسم CC0، عبر الحزمة game-sound-effects 0.2.6) وزجاج ثقيل من Kenney |
 | `wood` و`stone` و`bump` و`land` | الخشب، والصخر، والمطاط، والهبوط على الأرض | [Kenney Impact Sounds](https://kenney.nl/assets/impact-sounds) |
-| `rolla` و`rollw` | تدحرج الكرة على المزجّج وعلى الخشب | حلقتان يصنعهما `make.py` من طقّات السطح نفسه |
+| `rolla` و`rollw` | تدحرج الكرة على المزجّج وعلى الخشب | همس ناعم متصل يصنعه `make.py`، بلا طقّات ولا نبض (طلب صاحب المشروع) |
 | `claps` و`cheer` | تصفيق هادئ لكل حفرة، وأعلى لمن نقص عن المقرر | تصفيق OpenGameArt (CC0، عبر الحزمة نفسها)، و[SFX Kit](https://github.com/wyzowl/sfx-kit) (CC0) |
 | `tick` | تدرّج القوة عند السحب | [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) |
 | `putt.mp3` | احتياط | [cup on table.wav](https://freesound.org/people/atlaslives/sounds/96185) by atlaslives |

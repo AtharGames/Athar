@@ -20,8 +20,10 @@ def save(n, a, L=-14, top=.95, kb=80): # يوحّد علوّه كما يسمعه
     a = a * 10 ** ((L - loud(phone(a))) / 20); p = np.abs(a); a = np.where(p > .7, np.sign(a) * (.7 + (top - .7) * np.tanh((p - .7) / (top - .7))), a)
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-i', '-', '-b:a', f'{kb}k', str(H / f'{n}.mp3')], input=a.astype(np.float32).tobytes(), check=True); OUT.append((n, a)); return a
 OUT = []
-def loop(ker, T, dens, seed, turn=10): # تدحرج: آلاف الطقّات الصغيرة بصوت السطح نفسه، في حلقة بلا قطع
-    r = np.random.default_rng(seed); n = int(T * SR); x = np.zeros(n); k = int(dens * T); np.add.at(x, r.integers(0, n, k), r.lognormal(0, .75, k) * r.choice((-1, 1), k)); t = np.arange(n) / n; x *= 1 + .28 * np.sin(2 * np.pi * turn * t) + .16 * np.sin(2 * np.pi * (turn * 2) * t + 1) + .12 * np.sin(2 * np.pi * 3 * t); q = np.zeros(n); q[:len(ker)] = ker[:n]; return np.fft.irfft(np.fft.rfft(x) * np.fft.rfft(q), n)
+def glide(T, P, seed): # تدحرج: همس ناعم متصل بلا طقّات ولا نبض، في حلقة بلا قطع. P: [(تردد الذروة، عرضها، قوتها)]
+    r = np.random.default_rng(seed); n = int(T * SR); f = np.fft.rfftfreq(n, 1 / SR); g = sum(k * np.exp(-.5 * (np.log2(np.maximum(f, 1) / c) / w) ** 2) for c, w, k in P); a = np.fft.irfft(g * np.exp(2j * np.pi * r.random(len(f))), n)
+    for _ in range(3): m = int(.03 * SR); e = np.sqrt(np.fft.irfft(np.fft.rfft(a * a) * np.fft.rfft(np.r_[np.ones(m) / m, np.zeros(n - m)]), n).clip(1e-12)); a = a / np.roll(e, -m // 2) # علوّ ثابت: لا يعلو ويهبط
+    return np.r_[a, a[:int(.4 * SR)]] # يعيد أوله في آخره: اللعبة تكرر 3.2 ث من داخله، فلا يُسمع فراغ ترميز mp3
 if __name__ == '__main__':
     P, D, C, PO = band(load('golf-putt'), 210), band(load('golf-click'), 900, 9500), load('golf-cup'), cut(load('porcelain-1'), .095)
     GH = [band(load(f'impactGlass_heavy_00{i}'), 330, n=3) for i in range(4)]; GL = [load(f'impactGlass_light_00{i}') for i in range(4)]; GE = [band(load(f'impactGeneric_light_00{i}'), 240) for i in range(4)]; WL = [band(load(f'impactWood_light_00{i}'), 170) for i in range(4)]; WM = [band(load(f'impactWood_medium_00{i}'), 150) for i in range(4)]; TN = [band(load(f'impactTin_medium_00{i}'), 260) for i in (0, 2)]; PL = [band(load(f'impactPlate_light_00{i}'), 220) for i in (0, 2)]; SF = [load(f'impactSoft_medium_00{i}') for i in (0, 2)]; FC = [band(load(f'footstep_concrete_00{i}'), 260) for i in (0, 2)]
@@ -36,6 +38,6 @@ if __name__ == '__main__':
     save('hole', mix(1.36, (0, C, 1.5), (0, rate(TN[0], .92), .3), (0, WM[1], .3), (.05, rate(TN[1], 1), .2), (.12, rate(TN[0], 1.08), .14), (.265, rate(TN[1], 1.12), .08)), -11.5, kb=96) # سقوط حقيقي في حفرة قولف مصغّر، ومعه جسم الكأس
     A = load('applause-1'); a = A[int(1.2 * SR):int(4.1 * SR)].copy(); f = int(.18 * SR); a[:f] *= np.linspace(0, 1, f); save('claps', cut(a, 2.9, 1.7), -16, kb=64)
     B = load('celebration-applause-big'); save('cheer', mix(3.6, (0, load('celebration-popper'), .55), (.08, cut(B, 3.5, 1.6), 1)), -14, kb=72); save('tick', cut(load('tick_002'), .06, .02), -18)
-    lane = mix(.05, (0, GE[0], .7), (0, rate(PO, .9), .35), (0, rate(P, 1.1), .3)); wood = mix(.07, (0, WL[0], .8), (0, WM[1], .5), (0, rate(D, 1.3), .08)); save('rolla', loop(band(lane, 260), 1.6, 520, 1), -20, kb=72); save('rollw', loop(band(wood, 180), 1.6, 330, 2, 9), -20, kb=72)
+    save('rolla', glide(3.2, [(520, .95, 1), (1500, .8, .22)], 1), -27, kb=56); save('rollw', glide(3.2, [(300, .8, 1), (760, .7, .4)], 2), -26, kb=56)
     for n, a in OUT:
         s = np.abs(np.fft.rfft(a[:int(.09 * SR)], 16384)) ** 2; f = np.fft.rfftfreq(16384, 1 / SR); print(f'{n:8s} مدة {len(a) / SR:.2f}  للجوال {loud(phone(a)):6.1f}  منخفض {s[f < 250].sum() / s.sum() * 100:3.0f}٪ وسط {s[(f >= 250) & (f < 1500)].sum() / s.sum() * 100:3.0f}٪ عالٍ {s[f >= 1500].sum() / s.sum() * 100:3.0f}٪')
