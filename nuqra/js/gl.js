@@ -19,11 +19,12 @@ window.GL = (() => {
 
   /* ---------- المظلّلات ---------- */
   const HEAD = '#version 300 es\nprecision highp float; precision highp int; precision highp sampler2DShadow; precision mediump sampler2DArray;\n';
-  const FRAME = `layout(std140) uniform Frame { mat4 uVP; vec4 uEye; vec4 uSun; vec4 uSunC; vec4 uTop; vec4 uHor; vec4 uGnd; mat4 uSh; mat4 uSs; vec4 uK; vec4 uFog; vec4 uCut; };\n`; // uK: زمن، نقوش، ظل، تعريض. uFog: مدى، كثافة، تعتيم الأطراف، سطوع البوابات
+  const FRAME = `layout(std140) uniform Frame { mat4 uVP; vec4 uEye; vec4 uSun; vec4 uSunC; vec4 uTop; vec4 uHor; vec4 uGnd; mat4 uSh; mat4 uSs; vec4 uK; vec4 uFog; vec4 uCut; vec4 uA0; vec4 uA1; };\n`; // uK: زمن، نقوش، ظل، تعريض. uFog: مدى، كثافة، تعتيم الأطراف، سطوع البوابات
   // سماء الورشة: تدرج، ونافذة ضوء ناعمة تنعكس على الطلاء
   const SKY = `
 vec3 skyc(vec3 r) { float h = r.z; vec3 c = mix(uHor.rgb, uTop.rgb, smoothstep(0.0, .75, h)); return mix(c, uGnd.rgb, smoothstep(.02, -.35, h)); }
 vec3 envc(vec3 r) { vec3 c = skyc(r); vec3 a = normalize(uSun.xyz + vec3(0., 0., .35)), u = normalize(cross(a, vec3(0., 0., 1.))), w = cross(u, a); float d = dot(r, a); vec2 q = vec2(dot(r, u), dot(r, w)) / max(d, .01); float box = d > 0. ? smoothstep(.34, .24, abs(q.x)) * smoothstep(.46, .34, abs(q.y)) : 0.; float bar = smoothstep(.0, .025, abs(q.x)) * smoothstep(.0, .03, abs(q.y - .04)); return c + uSunC.rgb * box * bar * 1.7; }
+float bayer(vec2 p) { ivec2 q = ivec2(p) & 3; int m[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5); return (float(m[q.y * 4 + q.x]) + .5) / 16.; }
 float grain(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 vec3 tone(vec3 c) { c *= uK.w; float x = min(c.r, min(c.g, c.b)), o = x < .08 ? x - 6.25 * x * x : .04; c -= o; float p = max(c.r, max(c.g, c.b)); const float s = .72; if (p > s) { float d = 1. - s, n = 1. - d * d / (p + d - s); c *= n / p; float g = 1. - 1. / (.15 * (p - n) + 1.); c = mix(c, vec3(n), g); } return pow(max(c, 0.), vec3(1. / 2.2)); }\n`;
   const SHADOW = `uniform sampler2DShadow uShD; uniform sampler2DShadow uShS;
@@ -66,7 +67,7 @@ void main() {
   if (grain(floor(gl_FragCoord.xy)) > uFade) discard;
 #endif
   vec3 N = normalize(vN), V = normalize(uEye.xyz - vP); float dist = length(uEye.xyz - vP);
-  if (uCut.w > .01) { vec3 ab = uCut.xyz - uEye.xyz; float L = length(ab); ab /= L; vec3 q = vP - uEye.xyz; float s = dot(q, ab); if (s < L - .55) { float r = length(q - ab * s), R = mix(.35, .85, clamp(s / L, 0., 1.)) * uCut.w; if (r < R && grain(floor(gl_FragCoord.xy * .5)) > smoothstep(.62, 1., r / R) * .9) discard; } }
+  if (uCut.w > .01) { vec3 ab = uCut.xyz - uEye.xyz; float L = length(ab); ab /= L; vec3 q = vP - uEye.xyz; float s = dot(q, ab); if (s < L - .55 && vP.z > uCut.z + .22) { float r = length(q - ab * s), R = mix(.35, .85, clamp(s / L, 0., 1.)) * uCut.w; if (r < R && bayer(gl_FragCoord.xy) > smoothstep(.7, 1., r / R)) discard; } }
   vec3 d = vec3(.5); float near = uK.y * smoothstep(34., 12., dist); if (near > .01) d = mix(d, texture(uDet, vU).rgb, near);
   float l = (d.r - .5) * 2. * vG.y, e = smoothstep(.12, .75, vE.a + l * .22); vec3 c = mix(vC.rgb * (1. + l * .6), vE.rgb, e * .85);
   vec3 dx = dFdx(vP), dy = dFdy(vP); vec2 ux = dFdx(vU.xy), uy = dFdy(vU.xy); float dt = ux.x * uy.y - ux.y * uy.x; vec3 B = N;
@@ -74,9 +75,9 @@ void main() {
 #ifdef LM
   vec3 ind = pow(texture(uInd, vL).rgb, vec3(2.2)) * uMax; float sun = pow(texture(uSunM, vL).r, 1.6); ind *= 1. + (dot(B, N) - 1.) * 1.5; sun *= clamp(1. + (dot(B, uSun.xyz) - dot(N, uSun.xyz)) * 1.4, 0., 1.6);
 #else
-  float ao = vA.x; vec3 ind = mix(uGnd.rgb * .55, uHor.rgb * .55 + uTop.rgb * .32, B.z * .5 + .5) * ao * vA.z; float nl = max(dot(B, uSun.xyz), 0.), sun = nl * vA.y;
+  float ao = vA.x; vec3 ind = mix(uA1.rgb, uA0.rgb, B.z * .5 + .5) * ao * vA.z; float nl = max(dot(B, uSun.xyz), 0.), sun = nl * vA.y;
 #ifdef INST
-  sun = (nl * .8 + .2 * max(dot(-B, uSun.xyz), 0.)) * vA.y * smoothstep(.0, .55, ao);
+  ind = mix(uA1.rgb * 1.25, uA0.rgb * 1.08, B.z * .5 + .5) * mix(.42, 1., ao) * vA.z; float bk = max(dot(-B, uSun.xyz), 0.); sun = (nl * .85 + .5 * bk) * vA.y * smoothstep(-.05, .32, ao); c *= mix(vec3(1.), vec3(1.25, 1.18, .72), min(bk * 1.4, 1.) * step(.5, vG.x));
 #endif
 #ifdef MOVER
   sun *= shade(uShS, uSs, vP + N * .03, 1.4);
@@ -163,7 +164,7 @@ void main() {
   vec3 N = normalize(vN), V = normalize(uEye.xyz - vP), q = normalize(vO); W = clamp(length(fwidth(q)) * .62, .0015, .2); C = pow(uC.rgb, vec3(2.2)); float s = uC.r + uC.g + uC.b, wh = step(2.75, s), bk = step(s, .75); E = mix(vec3(.96, .93, .86), vec3(.03, .09, .30), wh); E = mix(E, vec3(.98, .80, .42), bk); K = mix(C * .20, vec3(.10, .13, .22), wh);
   vec3 c, c1; float g, g1, fine = smoothstep(.11, .03, W), h = pat(q, c, g); vec3 u = normalize(abs(q.z) < .9 ? cross(q, vec3(0., 0., 1.)) : cross(q, vec3(1., 0., 0.))), v = cross(q, u); float e = max(W * .8, .006), hu = pat(normalize(q + u * e), c1, g1), hv = pat(normalize(q + v * e), c1, g1); vec3 nq = normalize(q - (u * (hu - h) + v * (hv - h)) / e * .034 * fine); N = normalize(mix(N, normalize(mat3(uM) * nq), .95));
   vec3 G = normalize(vN); float sun = max(dot(N, uSun.xyz), 0.) * smoothstep(-.05, .12, dot(G, uSun.xyz)) * shade(uShS, uSs, vP + G * .05, 1.4) * (uK.z > .5 ? shade(uShD, uSh, vP + G * .05, 1.6) : 1.);
-  vec3 L = mix(uGnd.rgb * .5, uHor.rgb * .55 + uTop.rgb * .32, N.z * .5 + .5) * mix(1., .45 + .55 * smoothstep(-1., .4, G.z), uAo) + uSunC.rgb * sun; vec3 col = c * L; float F = (.045 + .8 * pow(1. - max(dot(N, V), 0.), 5.)) * mix(.25, 1., min(g, 1.)); col += envc(reflect(-V, N)) * F * mix(.35, 1., min(g, 1.)); vec3 H = normalize(uSun.xyz + V); col += uSunC.rgb * pow(max(dot(N, H), 0.), mix(24., 520., min(g, 1.))) * mix(.05, 1.6, min(g, 1.)) * step(.001, sun); col = mix(col, C * 1.3, uC.a); o = vec4(tone(col), 1.);
+  vec3 L = mix(uA1.rgb * .9, uA0.rgb, N.z * .5 + .5) * mix(1., .45 + .55 * smoothstep(-1., .4, G.z), uAo) + uSunC.rgb * sun; vec3 col = c * L; float F = (.045 + .8 * pow(1. - max(dot(N, V), 0.), 5.)) * mix(.25, 1., min(g, 1.)); col += envc(reflect(-V, N)) * F * mix(.35, 1., min(g, 1.)); vec3 H = normalize(uSun.xyz + V); col += uSunC.rgb * pow(max(dot(N, H), 0.), mix(24., 520., min(g, 1.))) * mix(.05, 1.6, min(g, 1.)) * step(.001, sun); col = mix(col, C * 1.3, uC.a); o = vec4(tone(col), 1.);
 }`;
   // أشكال شفافة مضيئة: خط التصويب، وحلقات، وبوابات، وظل التلامس. aP موضع، aC لون وشفافية، aT إحداثيات داخلية ونوع
   const FXV = `${HEAD}${FRAME}layout(location=0) in vec3 aP; layout(location=1) in vec4 aC; layout(location=2) in vec3 aT; out vec4 vC; out vec3 vT; void main() { vC = aC; vT = aT; gl_Position = uVP * vec4(aP, 1.); }`;
@@ -175,7 +176,7 @@ void main() {
 
   function create(canvas, o = {}) {
     const gl = canvas.getContext('webgl2', { antialias: o.aa !== false, alpha: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.keep }); if (!gl) return null;
-    const progs = {}, FB = gl.createBuffer(); gl.bindBuffer(gl.UNIFORM_BUFFER, FB); gl.bufferData(gl.UNIFORM_BUFFER, 336, gl.DYNAMIC_DRAW); gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, FB);
+    const progs = {}, FB = gl.createBuffer(); gl.bindBuffer(gl.UNIFORM_BUFFER, FB); gl.bufferData(gl.UNIFORM_BUFFER, 368, gl.DYNAMIC_DRAW); gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, FB);
     function sh(t, s) { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); return q; }
     // برنامج بخيارات: prog('lit', ['LM'])
     const SRC = { lit: [LITV, LITF], depth: [DEPV, DEPF], water: [WATV, WATF], bg: [BGV, BGF], ball: [BALV, BALF], fx: [FXV, FXF], ghost: [LITV, GHOF] };
@@ -185,7 +186,7 @@ void main() {
       const bi = gl.getUniformBlockIndex(p, 'Frame'); if (bi !== gl.INVALID_INDEX) gl.uniformBlockBinding(p, bi, 0); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const q = gl.getActiveUniform(p, i); u[q.name] = gl.getUniformLocation(p, q.name); }
       gl.useProgram(p); [['uPal', 0], ['uDet', 1], ['uInd', 2], ['uSunM', 3], ['uShD', 4], ['uShS', 5]].forEach(([s, i]) => { if (u[s]) gl.uniform1i(u[s], i); }); return (progs[k] = { p, u });
     }
-    const send = (f) => { const A = new Float32Array(84); A.set(f.vp, 0); A.set(f.eye, 16); A.set(f.sun, 20); A.set(f.sunC, 24); A.set(f.top, 28); A.set(f.hor, 32); A.set(f.gnd, 36); A.set(f.sh, 40); A.set(f.ss, 56); A.set(f.k, 72); A.set(f.fog, 76); A.set(f.cut || [0, 0, 0, 0], 80); gl.bindBuffer(gl.UNIFORM_BUFFER, FB); gl.bufferData(gl.UNIFORM_BUFFER, A, gl.DYNAMIC_DRAW); };
+    const send = (f) => { const A = new Float32Array(92); A.set(f.vp, 0); A.set(f.eye, 16); A.set(f.sun, 20); A.set(f.sunC, 24); A.set(f.top, 28); A.set(f.hor, 32); A.set(f.gnd, 36); A.set(f.sh, 40); A.set(f.ss, 56); A.set(f.k, 72); A.set(f.fog, 76); A.set(f.cut || [0, 0, 0, 0], 80); A.set(f.a0, 84); A.set(f.a1, 88); gl.bindBuffer(gl.UNIFORM_BUFFER, FB); gl.bufferData(gl.UNIFORM_BUFFER, A, gl.DYNAMIC_DRAW); };
     const tex = (i, t, k = gl.TEXTURE_2D) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(k, t); };
     function image(img, { mip = true, one = false } = {}) { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); if (one) gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, img); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img); if (mip) gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
     function pixel(r, g, b) { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([r, g, b, 255])); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); return t; }

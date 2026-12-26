@@ -43,7 +43,7 @@ class World:
         for o in s.po.values(): o.hide_render = True
         s.mo = []
         for h, i, m in s.mv: o = m.obj(f'm_{h}_{i}', 'movers'); H = s.D['holes'][h]; o.matrix_world = T(*H['at'], rz=math.radians(H['rot'])); o.hide_render = True; s.mo.append(o)
-        sk = s.L['sky']; sky(sk[0], sk[1], s.L['amb'], sk[2]); q = s.L['sun']; s.sun = sun(q['az'], q['el'], q['color'], q['power'], q['soft'])
+        sk = s.L.get('light', s.L['sky']); sky(sk[0], sk[1], s.L['amb'], sk[2]); q = s.L['sun']; s.sun = sun(q['az'], q['el'], q['color'], q['power'], q['soft'])
         # يستثنى من الإضاءة: القطع المتحركة، والنسخ الأصلية
         c = s.scene.cycles; c.max_bounces = 4; c.diffuse_bounces = 3; c.glossy_bounces = 0; c.transmission_bounces = 0; c.use_denoising = False; c.use_adaptive_sampling = False
         s.scene.view_settings.view_transform = 'Standard'
@@ -116,7 +116,7 @@ class World:
         return out
 
     def run(s, out=None):
-        t0 = time.time(); out = pathlib.Path(out or ROOT / 'worlds' / s.id); out.mkdir(parents=True, exist_ok=True); tmp = pathlib.Path(f'/tmp/raw_{s.id}'); tmp.mkdir(exist_ok=True)
+        t0 = time.time(); out = pathlib.Path(out or os.environ.get('OUT') or ROOT / 'worlds' / s.id); out.mkdir(parents=True, exist_ok=True); tmp = pathlib.Path(f'/tmp/raw_{s.id}' + ('_q' if QUICK else '')); tmp.mkdir(exist_ok=True)
         for k, m in s.ch.items(): # الكثافة والأجزاء تُحفظ كصفات على الأوجه
             d = s.area[k]; m.dens = d + [1] * (len(m.f) - len(d))
         s.build(); say = lambda *a: print(f'[{time.time() - t0:.0f}s]', *a, flush=True); say('مثلثات', {k: sum(len(p.vertices) - 2 for p in o.data.polygons) for k, o in s.o.items()}, 'نسخ', len(s.ins)); meshes = []

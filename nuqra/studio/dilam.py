@@ -66,13 +66,13 @@ for k in range(13):
     z = .62 + k * .84; I.join(lathe([(4.32, z - .06), (3.84, z - .055), (3.8, z), (3.84, z + .055), (4.32, z + .06)], 40, 'mud', cap=False))
     if k < 12:
         for j in range(30): a = TAU * (j + .5 * (k % 2)) / 30; c, s_ = cos(a), sin(a); I.join(box(3.82, -.055, z + .05, 4.32, .055, z + .8, 'mud'), T(0, 0, 0, rz=a))
-I.join(lathe([(3.86, .62), (3.86, -.05)], 40, 'mud', cap=False)); I.join(lathe([(3.84, 11.35), (3.8, 11.5), (4.1, 11.6), (4.6, 11.4)], 40, 'mud', cap=False))
+I.join(lathe([(3.84, -.08), (4.35, -.08), (4.35, .66), (3.84, .66), (3.84, -.08)], 40, 'mud', cap=False)); I.join(lathe([(3.84, 11.35), (3.8, 11.5), (4.1, 11.6), (4.6, 11.4)], 40, 'mud', cap=False))
 I.join(prism([(3.92 * cos(TAU * i / 44), 3.92 * sin(TAU * i / 44)) for i in range(44)], -.2, 0, 'straw')); 
 for k in range(9): a = rnd.uniform(0, TAU); z = 4.6 + k * .72; I.join(tube([(4.1 * cos(a), 4.1 * sin(a), z), (4.1 * cos(a + 2.6), 4.1 * sin(a + 2.6), z + rnd.uniform(-.2, .3))], .085, 8, 'wood'))
 W.put('h3in', I, h.M @ T(cx, 0, 0), 1); J = Hole(W.D['holes'][2]); [J.planks(a, legs=None, step=.3, th=.09) for a in J.arts(skin='ledge')]
 for a in J.arts(skin='ledge'): # حافة داخلية ودعائم
     P_ = a['P']; [J.fix.join(tube([tuple(Vector(P_[i][0]) + Vector((0, 0, -.16))), tuple(Vector(P_[i][-1]) + (Vector(P_[i][-1]) - Vector(P_[i][0])) * .35 + Vector((0, 0, -.7)))], .045, 6, 'wood')) for i in range(2, len(P_) - 8, 4)]
-W.put('h3in', J.fix, h.M, 2); W.size['h3in'] = 1024; L_ = h.M @ Vector((cx, 0, 10.5)); q_ = area(tuple(L_), tuple(h.M @ Vector((cx + .6, .4, 0))), 5, '#FFE3B0', 900); W.lamps.append(q_)
+W.put('h3in', J.fix, h.M, 2); W.size['h3in'] = 1024; L_ = h.M @ Vector((cx, 0, 10.5)); q_ = area(tuple(L_), tuple(h.M @ Vector((cx + .6, .4, 0))), 5, '#FFE6BC', 2600); W.lamps.append(q_)
 b = h.mv[1]; [Hole.planks(h, dict(P=[[(cx - 2.36 + 4.66 * t, .34, 2.52 - .606 * t), (cx - 2.36 + 4.66 * t, -.34, 2.52 - .606 * t)] for t in [i / 8 for i in range(9)]], g=1), 'wood2', None, .3, .09, .02)]
 h.rims(skins=('wall',), mat='wood', inlay=None, g=1, d=.02); W.put('h3', h.fix, h.M, 1.8); W.decal('h3', h.dec, h.M); [W.mover(2, k, m) for k, m in enumerate(h.mv)]
 
@@ -112,11 +112,11 @@ def field(x0, y0, x1, y1, crop, kind, step=.62, rot=0):
         if kind == 'row': L = [(x0 + .35 + (x1 - x0 - .7) * j / 14, y + .03 * sin(j * 2 + i), GZ + .08) for j in range(15)]; W.put('base', sweep([(.2, 0), (.17, .15), (.06, .24), (-.06, .24), (-.17, .15), (-.2, 0)], L, crop), None, .6)
         else:
             k = int((x1 - x0 - .6) / step)
-            for j in range(k + 1): W.inst(kind, x0 + .35 + j * step + rnd.uniform(-.05, .05), y + rnd.uniform(-.05, .05), GZ + .08, rnd.uniform(0, 6), rnd.uniform(.85, 1.15), rnd.uniform(-1, 1), 1)
-def tuft(n=7, h=.52):
+            for j in range(k + 1): W.inst(kind, x0 + .35 + j * step + rnd.uniform(-.05, .05), y + rnd.uniform(-.05, .05), GZ + .08, rnd.uniform(0, 6), rnd.uniform(.95, 1.25), rnd.uniform(-1, 1), 1)
+def tuft(n=5, h=.62):
     m = Mesh(); r = random.Random(4)
-    for i in range(n): # سنبلة: ساق وحبّة ممتلئة
-        a = TAU * i / n; l = h * r.uniform(.85, 1.12); d = Vector((cos(a), sin(a), 0)); b0 = d * .05; tip = d * (.15 + .06 * (i % 2)) + Vector((0, 0, l)); m.join(tube([b0, b0.lerp(tip, .6), tip], .016, 4, 'crop4', cap=False)); m.join(tube([b0.lerp(tip, .55), b0.lerp(tip, .8), tip, tip + d * .04 + Vector((0, 0, .1))], .05, 5, 'crop3', cap=False, taper=lambda t: (.5, 1.15, .95, .1)[round(t * 3)]))
+    for i in range(n): # سنبلة: ساق رفيعة (شريحتان) وحبّة ممتلئة
+        a = TAU * i / n + .3; l = h * r.uniform(.8, 1.1); d = Vector((cos(a), sin(a), 0)); s = Vector((-sin(a), cos(a), 0)) * .022; b0 = d * .05; tip = d * (.17 + .07 * (i % 2)) + Vector((0, 0, l)); m.add([b0 - s, b0 + s, tip + s * .6, tip - s * .6], [(0, 1, 2, 3)], 'crop4'); m.join(tube([b0.lerp(tip, .5), b0.lerp(tip, .74), tip, tip + d * .05 + Vector((0, 0, .12))], .066, 4, 'crop3', cap=False, taper=lambda t: (.45, 1.15, .95, .08)[round(t * 3)]))
     return m
 def cabbage():
     m = Mesh()
@@ -130,8 +130,8 @@ def bush():
     m = Mesh(); r = random.Random(8); [m.join(rock(r.uniform(.2, .34), i, 1, 'leaf2' if i % 2 else 'leaf', .25, .85), T(r.uniform(-.25, .25), r.uniform(-.25, .25), .16 + r.uniform(0, .14))) for i in range(5)]; return m
 for k, a in (('palmA', palm(3.5, 1)), ('palmB', palm(2.8, 2, leaf='leaf2')), ('palmC', palm(4.3, 3, n=12))): W.proto(k, a, 1)
 W.proto('wheat', tuft(), 1); W.proto('cabbage', cabbage(), .25); W.proto('pumpkin', pumpkin()); W.proto('jar', jar()); W.proto('bush', bush(), .3); W.proto('stone', rock(.3, 5, 1, 'sand', .3, .7))
-field(-30, 0.2, -11, 5.2, 'crop', 'row'); field(-6.8, -24.6, 3.6, -22.6, 'crop3', 'wheat'); field(5, -24, 14, -17, 'crop4', 'cabbage', .7); field(16.5, -24, 29.5, -18.4, 'crop3', 'wheat', .66); field(17, -1.2, 29.6, 5.4, 'crop2', 'row'); field(10, -15.5, 15.4, -8.6, 'crop', 'pumpkin', .78)
-field(-30, 8.5, -12, 15, 'crop4', 'cabbage', .72); field(-30, 17, -12, 24, 'crop3', 'wheat', .66); field(-6.8, 9.6, 9.6, 14.6, 'crop', 'row'); field(12, 9.4, 29.6, 16, 'crop3', 'wheat', .68); field(-6.8, 17, 9.6, 24.2, 'crop2', 'row'); field(12, 18, 29.6, 24.2, 'crop4', 'cabbage', .74)
+field(-30, 0.2, -11, 5.2, 'crop', 'row'); field(-6.8, -24.6, 3.6, -22.6, 'crop3', 'wheat', .7); field(5, -24, 14, -17, 'crop4', 'cabbage', .7); field(16.5, -24, 29.5, -18.4, 'crop3', 'wheat', .8); field(17, -1.2, 29.6, 5.4, 'crop2', 'row'); field(10, -15.5, 15.4, -8.6, 'crop', 'pumpkin', .78)
+field(-30, 8.5, -12, 15, 'crop4', 'cabbage', .84); field(-30, 17, -12, 24, 'crop3', 'wheat', .8); field(-6.8, 9.6, 9.6, 14.6, 'crop', 'row'); field(12, 9.4, 29.6, 16, 'crop3', 'wheat', .82); field(-6.8, 17, 9.6, 24.2, 'crop2', 'row'); field(12, 18, 29.6, 24.2, 'crop4', 'cabbage', .86)
 def palms(L):
     for i, (x, y) in enumerate(L):
         if clear((x, y), .5): W.inst(('palmA', 'palmB', 'palmC')[i % 3], x, y, GZ - .02, i * 1.7, rnd.uniform(.92, 1.15), rnd.uniform(-1, 1)); W.put('base', lathe([(.55, 0), (.5, .1), (.4, .11), (.34, .03)], 14, 'mud', cap=False), T(x, y, GZ), .6)
@@ -140,6 +140,21 @@ for x, y, k in ((-2.6, -8.2, 1), (-2.2, -7.5, .8), (4.2, -2.1, 1.1), (4.9, -2.3,
 for i in range(46):
     x, y = rnd.uniform(-29, 29), rnd.uniform(-24, 24)
     if clear((x, y), .4) and not canal.buffer(.5).contains(Point(x, y)) and (9.8 < x < 30 and -16 < y < -2 or -28 < x < -11 and -24 < y < -4 or -7 < x < 8 and -20 < y < -4): W.inst('bush' if i % 3 else 'stone', x, y, GZ, i, rnd.uniform(.7, 1.3), rnd.uniform(-1, 1))
+# ممرات تراب بين الحفر، وحصى على أطرافها
+def trail(ctrl, w=.62, seed=0):
+    r = random.Random(seed); P = []; n = 9
+    for i in range(len(ctrl) - 1):
+        a, b_, c, d = (Vector((*ctrl[max(0, min(len(ctrl) - 1, i + q))], 0)) for q in (-1, 0, 1, 2))
+        for k in range(n): t = k / n; P.append(.5 * ((2 * b_) + (c - a) * t + (2 * a - 5 * b_ + 4 * c - d) * t * t + (3 * b_ - a - 3 * c + d) * t ** 3))
+    L = []; run = []
+    for i in range(len(P) - 1):
+        d = (P[i + 1] - P[i]).normalized(); s_ = Vector((-d.y, d.x, 0)); k = w * (.8 + .25 * sin(i * .9 + seed) + .12 * sin(i * 2.3)); q = [P[i] + s_ * k, P[i] + s_ * k * .5, P[i] - s_ * k * .5, P[i] - s_ * k]; ok = clear(P[i], .75 + w) and not canal.buffer(.75).contains(Point(P[i].x, P[i].y))
+        if ok: run.append(q)
+        if (not ok or i == len(P) - 2) and len(run) > 1:
+            m = Mesh(); m.add([Vector((v.x, v.y, GZ + .006)) for q_ in run for v in q_], [(j * 4 + e, j * 4 + e + 1, j * 4 + e + 5, j * 4 + e + 4) for j in range(len(run) - 1) for e in range(3)], 'sand'); W.decal('base', m); run = []
+        if not ok: run = []
+        if ok and r.random() < .5: e = r.choice((-1, 1)); v = P[i] + s_ * e * k * r.uniform(1.0, 1.25); W.inst('stone', v.x, v.y, GZ, r.uniform(0, 6), r.uniform(.22, .55), r.uniform(-1, 1), 1)
+trail([(9, -22.6), (4.5, -19.4), (1.6, -18.2), (-1.2, -17.2), (-2.6, -13.4), (-3.1, -9.6), (-4.6, -5)], .6, 1); trail([(2.8, -9.4), (6, -8.2), (8.6, -6.6), (12.8, -3.6), (20, -3), (30, -4.2)], .62, 2); trail([(-12, -17.6), (-14.4, -15.6), (-14.2, -11), (-13.4, -6.6), (-17.6, -4.2), (-24, -4.6), (-30, -4)], .55, 3); trail([(9, -16.4), (6.4, -12.6), (6.6, -8.6)], .5, 4)
 # طاولة الفخّار: العالم كله قطعة على دولابه
 B = Mesh(); B.join(lathe([(.01, -8.4), (40, -8.4), (41.4, -7.6), (41.4, -6.4), (40.6, -5.6), (39, -5.42), (30, -5.42), (29.8, -5.36), (.01, -5.36)], 96, 'wheel', cap=False)); W.put('base', B, None, .1)
 if __name__ == '__main__': W.run()

@@ -1,0 +1,170 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "nuqra": {
+      "$room": {
+        ".read": "$room.matches(/^[a-p][a-p][a-p][a-p]$/)",
+        ".write": "$room.matches(/^[a-p][a-p][a-p][a-p]$/) && !newData.exists() && data.child('s/at').val() < now - 7200000",
+        "s": {
+          ".write": "$room.matches(/^[a-p][a-p][a-p][a-p]$/) && newData.exists() && ((!data.exists() && newData.child('v').val() === 1) || newData.child('v').val() === data.child('v').val() + 1)",
+          ".validate": "newData.hasChildren(['v', 'ph', 'g', 'k', 't0', 'at', 'host', 'seed', 'set'])",
+          "v": {
+            ".validate": "newData.isNumber()"
+          },
+          "ph": {
+            ".validate": "newData.isString() && newData.val().matches(/^(lobby|play|board|end)$/)"
+          },
+          "g": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+          },
+          "k": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 60"
+          },
+          "t0": {
+            ".validate": "newData.val() === now || newData.val() === data.val()"
+          },
+          "at": {
+            ".validate": "newData.val() === now"
+          },
+          "host": {
+            ".validate": "newData.isString() && newData.val().length === 8"
+          },
+          "seed": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12"
+          },
+          "set": {
+            ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 900"
+          },
+          "ids": {
+            ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 80"
+          },
+          "ord": {
+            ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 80"
+          },
+          "tie": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
+          },
+          "th": {
+            ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 16"
+          },
+          "sc": {
+            "$pid": {
+              ".validate": "$pid.matches(/^[a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9]$/) && newData.isString() && newData.val().length <= 160"
+            }
+          },
+          "tb": {
+            "$pid": {
+              ".validate": "$pid.matches(/^[a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9]$/) && newData.isString() && newData.val().length <= 40"
+            }
+          },
+          "$x": {
+            ".validate": false
+          }
+        },
+        "p": {
+          "$pid": {
+            ".write": "$room.matches(/^[a-p][a-p][a-p][a-p]$/) && $pid.matches(/^[a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9]$/) && root.child('nuqra/' + $room + '/s').exists()",
+            ".validate": "newData.hasChildren(['n', 'c', 'd', 'j'])",
+            "n": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 14"
+            },
+            "c": {
+              ".validate": "newData.isString() && newData.val().matches(/^#[0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F]$/)"
+            },
+            "d": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 12"
+            },
+            "j": {
+              ".validate": "newData.isNumber() && (newData.val() === now || newData.val() === data.val())"
+            },
+            "$x": {
+              ".validate": false
+            }
+          }
+        },
+        "on": {
+          "$pid": {
+            ".write": "$room.matches(/^[a-p][a-p][a-p][a-p]$/) && $pid.matches(/^[a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9]$/) && root.child('nuqra/' + $room + '/s').exists()",
+            ".validate": "newData.isBoolean()"
+          }
+        },
+        "a": {
+          "$pid": {
+            ".write": "$room.matches(/^[a-p][a-p][a-p][a-p]$/) && $pid.matches(/^[a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9]$/) && root.child('nuqra/' + $room + '/s').exists()",
+            ".validate": "newData.hasChildren(['a', 'w'])",
+            "a": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 16383"
+            },
+            "w": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
+            },
+            "$x": {
+              ".validate": false
+            }
+          }
+        },
+        "c": {
+          "$pid": {
+            ".write": "$room.matches(/^[a-p][a-p][a-p][a-p]$/) && $pid.matches(/^[a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9]$/) && root.child('nuqra/' + $room + '/s').exists()",
+            ".validate": "newData.hasChildren(['i', 't'])",
+            "i": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "$x": {
+              ".validate": false
+            }
+          }
+        },
+        "l": {
+          "$h": {
+            "$pid": {
+              "$n": {
+                ".write": "$room.matches(/^[a-p][a-p][a-p][a-p]$/) && $pid.matches(/^[a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9]$/) && !data.exists() && newData.exists() && root.child('nuqra/' + $room + '/s').exists()",
+                ".validate": "$n.matches(/^[0-9]+$/) && $h.matches(/^[0-9]+_[0-9]+$/) && newData.hasChildren(['t', 'a', 'w'])",
+                "t": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999999"
+                },
+                "a": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 16383"
+                },
+                "w": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
+                },
+                "$x": {
+                  ".validate": false
+                }
+              }
+            }
+          }
+        },
+        "e": {
+          "$h": {
+            "$n": {
+              ".write": "$room.matches(/^[a-p][a-p][a-p][a-p]$/) && !data.exists() && newData.exists() && root.child('nuqra/' + $room + '/s').exists()",
+              ".validate": "$n.matches(/^[0-9]+$/) && $h.matches(/^[0-9]+_[0-9]+$/) && newData.hasChildren(['t', 'p', 'on'])",
+              "t": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999999"
+              },
+              "p": {
+                ".validate": "newData.isString() && newData.val().length === 8"
+              },
+              "on": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+              },
+              "$x": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "$x": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

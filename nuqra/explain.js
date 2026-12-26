@@ -1,0 +1,14 @@
+/* شرح نُقرة المتحرك: ثلاث لقطات من اللعب، بالمحرّك المشترك assets/athar-explain.js. يُفتح من «كيف نلعب؟» فقط، فاللعبة تعلّم أول ضربة في الملعب نفسه */
+(() => {
+  'use strict';
+  const ball = (x, y, c, id = 'b', r = 11) => `<g id="${id}" style="transition:translate .7s cubic-bezier(.2,.7,.3,1)"><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#34170E" stroke-width="3"/><path d="M${x - 5} ${y - 4}q3-4 7-3" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>`;
+  const lane = (x) => `<svg viewBox="0 0 360 230" style="width:360px;height:230px"><rect x="36" y="18" width="288" height="196" rx="24" fill="#C4703F"/><rect x="60" y="34" width="240" height="164" rx="16" fill="#F8EEDC" stroke="#1B55B5" stroke-width="10"/>${x}</svg>`, cup = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="17" ry="13" fill="#3A1710"/><path d="M${x} ${y}V${y - 58}" stroke="#34170E" stroke-width="4"/><path d="M${x + 2} ${y - 58}l26 9-26 10z" fill="#E8452F"/>`;
+  AtharExplain.scene({
+    id: 'nuqra', title: 'نُقرة', quiet: true, plain: true, who: ['النماء', 'الإخاء'], go: 'فهمت', sum: [['↙', 'اسحب للخلف ثم أفلت'], ['◆', 'كل ضربة تغيّر العالم'], ['★', 'أقل ضربات يفوز']],
+    async run(s) {
+      s.cap('اسحب للخلف ثم أفلت'); s.set(lane(`${cup(250, 100)}<path id="ln" d="M112 152L186 122" stroke="#16A3A0" stroke-width="6" stroke-dasharray="3 11" stroke-linecap="round" style="opacity:0"/>${ball(112, 152, '#E8554E')}`)); await s.w(600); await s.tap('#b', { sound: 'tap1' }); s.on('#ln'); const l = document.querySelector('#ln'); if (l) l.style.opacity = 1; await s.w(900); const b = document.querySelector('#b'); if (b) b.style.translate = '74px -30px'; s.snd('cup'); await s.w(900); s.pts(0, 'قريبة!'); await s.w(700);
+      s.cap('كل ضربة تغيّر العالم'); s.set(lane(`${cup(262, 92)}<g id="g1" style="transition:translate .5s"><rect x="176" y="40" width="16" height="70" rx="5" fill="#1B55B5"/></g><g id="g2" style="transition:translate .5s"><rect x="176" y="122" width="16" height="70" rx="5" fill="#1B55B5" opacity=".25"/></g>${ball(112, 78, '#1FA971')}`)); await s.w(700); const g = (q, y, o) => { const e = document.querySelector(q); if (e) { e.style.translate = `0 ${y}px`; const r = e.querySelector('rect'); if (r) r.setAttribute('opacity', o); } }; g('#g1', -4, 0.25); g('#g2', 0, 1); s.snd('door'); await s.w(700); const c = document.querySelector('#b'); if (c) c.style.translate = '112px 6px'; s.snd('cup'); await s.w(900); s.pts(1, 'مرّت!'); await s.w(700);
+      s.cap('اضرب كرة صاحبك فتبعدها'); s.set(lane(`${cup(262, 92)}${ball(228, 104, '#E8554E', 'r')}${ball(112, 140, '#1FA971')}`)); await s.w(600); const a = document.querySelector('#b'), r = document.querySelector('#r'); if (a) a.style.translate = '96px -30px'; await s.w(380); s.snd('tap2'); if (r) r.style.translate = '26px 68px'; s.shake(); s.mood(0, 3); s.mood(1, 2); await s.w(1300);
+    }
+  });
+})();
