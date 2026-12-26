@@ -1,5 +1,5 @@
 # قرية رجال ألمع لعالم «ثلج مويه»: القطع كلها تُبنى وتُخبز في بلندر، وتخرج ملفًا واحدًا rijal.bin تقرؤه worlds/kit.js
-#   pip install --break-system-packages bpy   ثم   python3 khabsa/kits/rijal.py [مجلد الإخراج]      (بلا برنامج بلندر ولا كرت شاشة، نحو أربع دقائق)
+#   pip install --break-system-packages bpy   ثم   python3 khabsa/kits/rijal.py [مجلد الإخراج]      (بلا برنامج بلندر ولا كرت شاشة، نحو دقيقتين)
 #   QUICK=1 عينات قليلة للتجربة السريعة
 # الفكرة: الحجر والمرو والنوافذ تُبنى مجسّمة مرة واحدة وتُصوَّر من فوق إلى لوحة ألوان واحدة 1024 (atlas)، والقطع نفسها قليلة المثلثات وتلبس منها.
 #   لكل قطعة نسخة قريبة name0 ونسخة بعيدة خفيفة name1، والظل يُخبز على رؤوسها.
@@ -396,8 +396,8 @@ if __name__ == '__main__':
     for n, f in (('a', houseA), ('b', houseB), ('c', houseC)):
         for q in (0, 1): R.seed(31 + ord(n)); bake(n + str(q), *f(q), 1.1)
     R.seed(4); bake('tree0', *juniper(), 1.0, lod=('tree1', .4))
-    R.seed(6); bake('speck', *speck(), 1.0); bake('wall0', *drywall(2, 1.15, .7, 0, 2), .7); bake('wall1', *drywall(2, 1.15, .7, 1), .7); bake('edge0', *drywall(4.1, 1.7, .8, 0, 4), .9); bake('edge1', *drywall(4.1, 1.7, .8, 1), .9)
-    bake('well0', *well(), .7, lod=('well1', .4)); bake('rock0', *rock(0), .9); bake('rock1', *rock(1), .9); bake('stall0', *stall(), .8, True, .7); bake('stall1', *stall(1), .8, True, .7); bake('terr', *terrace(), 2.2, True, .8); bake('ridge', *ridge(), .25, True, .7); write()
+    R.seed(6); bake('speck', *speck(), 1.0); bake('wall0', *drywall(2, 1.15, .7, 0, 2), .7); bake('edge0', *drywall(4.1, 1.7, .8, 0, 4), .9); bake('edge1', *drywall(4.1, 1.7, .8, 1), .9)
+    bake('well0', *well(), .7, lod=('well1', .4)); bake('rock0', *rock(0), .9); bake('stall0', *stall(), .8, True, .7); bake('stall1', *stall(1), .8, True, .7); bake('terr', *terrace(), 2.2, True, .8); bake('ridge', *ridge(), .25, True, .7); write()
     if os.environ.get('BLEND'):
         [bpy.data.objects.remove(o) for o in list(bpy.data.objects)]; [bpy.context.scene.collection.objects.link(bpy.data.objects.new(m.name, m)) for m in bpy.data.meshes if m.name.startswith('SM_')]; bpy.ops.wm.save_as_mainfile(filepath=os.environ['BLEND'])
     print('الوقت', round(time.time() - t), 'ث')
