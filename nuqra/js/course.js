@@ -100,9 +100,9 @@
       if (o.wall !== false) { // حواف على الأضلاع غير المفتوحة، موصولة ببعضها
         const n = p.length, hOf = (i) => (p[i][2] === 'o' ? 0 : typeof p[i][2] === 'number' ? p[i][2] : typeof o.wall === 'number' ? o.wall : H), out = shiftLine(p.map((q) => [q[0], q[1], zf(q[0], q[1])]), -TH / 2, true);
         const runs = []; let all = true; for (let i = 0; i < n; i++) if (hOf(i) !== hOf(0)) all = false;
-        if (all) { if (hOf(0)) this.wall(out.map((q, i) => [q[0], q[1], zf(p[i][0], p[i][1])]), { h: hOf(0), closed: true, mat: o.wmat, skin: o.wskin }); }
+        if (all) { if (hOf(0)) this.wall(out.map((q, i) => [q[0], q[1], zf(p[i][0], p[i][1])]), { h: hOf(0), closed: true, mat: o.wmat, skin: o.wskin, inn: 1 }); }
         else { let st = 0; while (hOf(st) === hOf((st + n - 1) % n)) st++; for (let i = 0; i < n;) { const h = hOf((st + i) % n), run = [(st + i) % n]; while (i < n && hOf((st + i) % n) === h) { i++; run.push((st + i) % n); } if (h) runs.push([h, run]); }
-          runs.forEach(([h, run]) => { const pt = run.map((j, k) => { const q = p[j]; if (k && k < run.length - 1) return [out[j][0], out[j][1], zf(q[0], q[1])]; const e = k ? run[k - 1] : j, a = p[e], b = p[(e + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy); return [q[0] + dy / l * TH / 2, q[1] - dx / l * TH / 2, zf(q[0], q[1])]; }); this.wall(pt, { h, mat: o.wmat, skin: o.wskin }); }); }
+          runs.forEach(([h, run]) => { const pt = run.map((j, k) => { const q = p[j]; if (k && k < run.length - 1) return [out[j][0], out[j][1], zf(q[0], q[1])]; const e = k ? run[k - 1] : j, a = p[e], b = p[(e + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy); return [q[0] + dy / l * TH / 2, q[1] - dx / l * TH / 2, zf(q[0], q[1])]; }); this.wall(pt, { h, mat: o.wmat, skin: o.wskin, inn: 1 }); }); }
       }
       return this;
     }
@@ -114,7 +114,7 @@
         this.quad(T(r[i], z0 - dn), T(r[j], z1 - dn), T(r[j], z1 + h), T(r[i], z0 + h), mat); this.quad(T(l[j], z1 - dn), T(l[i], z0 - dn), T(l[i], z0 + h), T(l[j], z1 + h), mat);
         this.quad(T(r[i], z0 + h), T(r[j], z1 + h), T(p[j], z1 + h + rise), T(p[i], z0 + h + rise), mat); this.quad(T(p[i], z0 + h + rise), T(p[j], z1 + h + rise), T(l[j], z1 + h), T(l[i], z0 + h), mat); }
       if (!c) for (const [i, a, b] of [[0, l, r], [n - 1, r, l]]) { const zz = p[i][2]; this.quad([a[i][0], a[i][1], zz - dn], [b[i][0], b[i][1], zz - dn], [b[i][0], b[i][1], zz + h], [a[i][0], a[i][1], zz + h], mat); this.tri([a[i][0], a[i][1], zz + h], [b[i][0], b[i][1], zz + h], [p[i][0], p[i][1], zz + h + rise], mat); }
-      if (o.art !== false) this.note({ t: 'wall', pts: p, h, th: t, closed: c, mat, skin: o.skin || mat, down: dn, tag: o.tag }); return this;
+      if (o.art !== false) this.note({ t: 'wall', pts: p, h, th: t, closed: c, mat, skin: o.skin || mat, down: dn, tag: o.tag, inn: o.inn || 0 }); return this;
     }
     /* شبكة سطح حر: fn(u, v) → [x, y, z] */
     patch(fn, nu, nv, o = {}) {
@@ -131,7 +131,7 @@
       const nr = p.map((q, i) => { const a = p[Math.max(0, i - 1)], b = p[Math.min(n, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy); return [-dy / l, dx / l]; });
       const at = (i, v) => { const h = W(k.s[i] / k.len) / 2, d = (v - 0.5) * 2 * h; return [p[i][0] + nr[i][0] * d, p[i][1] + nr[i][1] * d, p[i][2] + bank(k.s[i] / k.len) * d]; };
       this.patch((u, v) => at(Math.round(u * n), v), n, o.nv || (o.bank ? 4 : 1), o); const a = this.art[this.art.length - 1]; a.kind = 'path'; a.mid = p.map((q) => q.slice());
-      const wl = o.wall === undefined ? 'lr' : o.wall, side = (v, s) => { const L = p.map((_, i) => { const q = at(i, v), d = s * TH / 2; return [q[0] + nr[i][0] * d, q[1] + nr[i][1] * d, q[2]]; }); let run = [], u = (i) => k.s[i] / k.len; const cut = o.gap && o.gap[s > 0 ? 'l' : 'r']; const push = () => { if (run.length > 1) this.wall(run, { h: o.h, mat: o.wmat, skin: o.wskin }); run = []; }; L.forEach((q, i) => { if (cut && cut.some(([x, y]) => u(i) > x && u(i) < y)) push(); else run.push(q); }); push(); };
+      const wl = o.wall === undefined ? 'lr' : o.wall, side = (v, s) => { const L = p.map((_, i) => { const q = at(i, v), d = s * TH / 2; return [q[0] + nr[i][0] * d, q[1] + nr[i][1] * d, q[2]]; }); let run = [], u = (i) => k.s[i] / k.len; const cut = o.gap && o.gap[s > 0 ? 'l' : 'r']; const push = () => { if (run.length > 1) this.wall(run, { h: o.h, mat: o.wmat, skin: o.wskin, inn: -s }); run = []; }; L.forEach((q, i) => { if (cut && cut.some(([x, y]) => u(i) > x && u(i) < y)) push(); else run.push(q); }); push(); };
       if (wl.includes('l')) side(1, 1); if (wl.includes('r')) side(0, -1); return this;
     }
     // مطب مستطيل فوق أرضية: محوره w عرضًا و d عمقًا

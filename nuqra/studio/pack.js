@@ -1,0 +1,16 @@
+/* نُقرة | يضغط المجسمات بـ meshoptimizer (رخصة MIT) ويقسمها: base.nq للأرض والمعالم، و h<رقم>.nq لكل حفرة */
+const fs = require('fs'), path = require('path'), [tmp, out] = process.argv.slice(2);
+(async () => {
+  const mo = await import(process.env.MESHOPT || '/tmp/npm/node_modules/meshoptimizer/index.js'), { MeshoptEncoder: E } = mo; await E.ready;
+  const H = JSON.parse(fs.readFileSync(path.join(tmp, 'raw.json'))), raw = fs.readFileSync(path.join(tmp, 'raw.bin')), files = {};
+  const at = (m) => (m.kind === 'chunk' ? (/^h\d/.test(m.n) ? m.n.split('_')[0] : 'base') : m.kind === 'mover' ? 'h' + (m.hole + 1) : 'base');
+  for (const m of H.meshes) {
+    let vb = new Uint8Array(raw.subarray(m.v[0], m.v[0] + m.v[1])), ib = new Uint32Array(raw.buffer.slice(raw.byteOffset + m.i[0], raw.byteOffset + m.i[0] + m.i[1]));
+    const [remap, n] = E.reorderMesh(ib, true, true), nv = new Uint8Array(n * 20); for (let i = 0; i < remap.length; i++) if (remap[i] !== 0xffffffff) nv.set(vb.subarray(i * 20, i * 20 + 20), remap[i] * 20);
+    const V = E.encodeVertexBuffer(nv, n, 20), I = E.encodeIndexBuffer(new Uint8Array(ib.buffer), ib.length, 4), f = (files[at(m)] = files[at(m)] || { head: { meshes: [] }, blobs: [], off: 0 }), put = (b) => { const o = f.off; f.blobs.push(b); f.off += b.length; return [o, b.length]; };
+    f.head.meshes.push({ n: m.n, kind: m.kind, hole: m.hole, mv: m.mv, sway: m.sway, lo: m.lo.map((v) => +v.toFixed(4)), hi: m.hi.map((v) => +v.toFixed(4)), ex: +m.ex.toFixed(5), vc: n, ic: ib.length, v: put(V), i: put(I) });
+  }
+  if (files.base) { const f = files.base, b = raw.subarray(H.ins[0], H.ins[0] + H.ins[1]); f.head.ins = [f.off, b.length, H.inst]; f.blobs.push(b); f.off += b.length; Object.assign(f.head, { id: H.id, lmax: H.lmax, sun: H.sun }); }
+  let tot = 0; for (const [k, f] of Object.entries(files)) { let h = Buffer.from(JSON.stringify(f.head)); h = Buffer.concat([h, Buffer.alloc((4 - (h.length % 4)) % 4, 32)]); const b = Buffer.concat([Buffer.from('NQ01'), Buffer.from(Uint32Array.of(h.length).buffer), h, ...f.blobs]); fs.writeFileSync(path.join(out, k + '.nq'), b); tot += b.length; }
+  let img = 0; fs.readdirSync(out).forEach((f) => { if (f.endsWith('.webp')) img += fs.statSync(path.join(out, f)).size; }); console.log(`المجسمات ${(tot / 1024).toFixed(0)} ك.ب، والإضاءة ${(img / 1024).toFixed(0)} ك.ب، المجموع ${((tot + img) / 1048576).toFixed(2)} م.ب`);
+})();

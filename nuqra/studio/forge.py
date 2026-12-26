@@ -12,7 +12,7 @@ def mix(a, b, t): return tuple(lerp(x, y, t) for x, y in zip(a, b))
 
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.unit_settings.system = 'NONE'; return s
+    s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.unit_settings.system = 'NONE'; s.tool_settings.use_uv_select_sync = True; return s
 def coll(name):
     c = bpy.data.collections.get(name)
     if not c: c = bpy.data.collections.new(name); bpy.context.scene.collection.children.link(c)
@@ -20,19 +20,21 @@ def coll(name):
 
 class Mesh:
     """يجمع رؤوسًا وأوجهًا بخاماتها ثم يخرج مجسمًا واحدًا"""
-    def __init__(s): s.v, s.f, s.m = [], [], []
+    def __init__(s): s.v, s.f, s.m, s.p = [], [], [], []
     def add(s, v, f, mat, M=None):
         o = len(s.v); s.v += [tuple(M @ Vector(p)) for p in v] if M else [tuple(p) for p in v]
         s.f += [tuple(i + o for i in q) for q in f]; s.m += (list(mat) if isinstance(mat, (list, tuple)) else [mat] * len(f)); return s
-    def join(s, o, M=None): return s.add(o.v, o.f, o.m, M)
+    def join(s, o, M=None):
+        n = len(s.f); k = (max(s.p) + 1) if s.p else 0; s.p += [k] * (n - len(s.p)) if n > len(s.p) else []; k += n > 0; s.add(o.v, o.f, o.m, M); s.p += [k + (o.p[i] if i < len(o.p) else 0) for i in range(len(o.f))]; return s
     def obj(s, name, col='scene', smooth=30, bevel=0, seg=2, mats=None, limit=35):
         me = bpy.data.meshes.new(name); names = []
         for k in s.m:
             if k not in names: names.append(k)
-        me.from_pydata(s.v, [], s.f); me.update()
+        me.from_pydata(s.v, [], s.f); me.update(); L = len(s.p); q = me.attributes.new('part', 'INT', 'FACE'); q.data.foreach_set('value', s.p + [(s.p[-1] + 1) if L else 0] * (len(s.f) - L))
+        if getattr(s, 'dens', None): q = me.attributes.new('dens', 'FLOAT', 'FACE'); q.data.foreach_set('value', (s.dens + [1] * len(s.f))[:len(s.f)])
         for k in names: me.materials.append((mats or MAT)(k))
         idx = {k: i for i, k in enumerate(names)}; me.polygons.foreach_set('material_index', [idx[k] for k in s.m])
-        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bad = [f for f in bm.faces if f.calc_area() < 2e-7]; bmesh.ops.delete(bm, geom=bad, context='FACES_ONLY') if bad else None; bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         if bevel:
             e = [x for x in bm.edges if len(x.link_faces) == 2 and x.calc_face_angle(0) > math.radians(limit)]
             bmesh.ops.bevel(bm, geom=e, offset=bevel, segments=seg, profile=.5, affect='EDGES', clamp_overlap=True, material=-1)

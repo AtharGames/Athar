@@ -1,0 +1,137 @@
+"""نُقرة | خط الإنتاج: مجسمات العالم ← فرد الإضاءة ← خبزها في Cycles ← ملفات صغيرة للجوال.
+كل عالم ملف (dilam.py …) يملأ World ثم ينادي run(). QUICK=1 تجربة سريعة بإضاءة خشنة."""
+from forge import *; import numpy as np, subprocess, sys, time
+from mathutils.bvhtree import BVHTree
+LOOK = json.loads((ROOT / 'look.json').read_text()); QUICK = bool(os.environ.get('QUICK')); ONLY = os.environ.get('ONLY', '').split(',') if os.environ.get('ONLY') else None
+LMAX = 1.7; GRAIN = {'wood', 'straw', 'leaf'}
+class World:
+    def __init__(s, wid):
+        s.id = wid; s.L = LOOK['worlds'][wid]; s.names = [k for k in s.L['mats'] if k != '_']; s.idx = {k: i for i, k in enumerate(s.names)}; s.ch = {}; s.size = {}; s.pr = {}; s.ins = []; s.mv = []; s.area = {}; s.lamps = []; s.dc = {}
+        js = f'/tmp/{wid}.json'; subprocess.run(['node', str(HERE / 'export.js'), wid, js], check=True); s.D = json.load(open(js)); s.scene = reset()
+        for k in s.names: c = s.L['mats'][k]; material(k, c[0], .8, emit=c[6] if len(c) > 6 else 0)
+    def chunk(s, name, size=1024, dens=1): s.size.setdefault(name, size); return s.ch.setdefault(name, Mesh())
+    def put(s, name, mesh, M=None, dens=1): m = s.chunk(name); n = len(m.f); m.join(mesh, M); d = s.area.setdefault(name, []); d += [1] * (n - len(d)); d += [dens] * len(mesh.f) # dens: دقة الظل في هذه القطعة
+    def decal(s, name, mesh, M=None): s.dc.setdefault(name, Mesh()).join(mesh, M) # زخرفة ملتصقة بالسطح: لا ترمي ظلًا، وتأخذ ضوء ما تحتها
+    def stick(s, name):
+        o = s.dc[name].obj('d_' + name, 'decals'); o.hide_render = True; b = s.o[name].data; b.calc_loop_triangles(); V = [v.co.copy() for v in b.vertices]; L = [tuple(t.vertices) for t in b.loop_triangles]; LL = [tuple(t.loops) for t in b.loop_triangles]; T_ = BVHTree.FromPolygons(V, L, all_triangles=True); uv = b.uv_layers['lm'].data; me = o.data; U = me.uv_layers.new(name='lm'); from mathutils.geometry import barycentric_transform as bt
+        for f in me.polygons:
+            c = f.center; n = f.normal; h = T_.ray_cast(c + n * .003, -n, .2)
+            if h[0] is None: h = T_.find_nearest(c)
+            a, b_, d = (V[i] for i in L[h[2]]); q = [Vector((*uv[i].uv, 0)) for i in LL[h[2]]]
+            for li in f.loop_indices: p = me.vertices[me.loops[li].vertex_index].co; r = bt(p, a, b_, d, *q); U.data[li].uv = (r.x, r.y)
+        return o
+    def proto(s, name, mesh, sway=0): s.pr[name] = (mesh, sway)
+    def inst(s, name, x, y, z=0, rz=0, k=1, tint=0, far=0): s.ins.append((name, x, y, z, rz, k, tint, far))
+    def mover(s, hole, i, mesh): s.mv.append((hole, i, mesh))
+    def water(s, shapes, z, band=.26, mat='teal'):
+        """سطح ماء مستوٍ: ao = البعد عن الضفة (0 عندها، 1 في الوسط) لترسم اللعبة الرغوة"""
+        from mathutils.geometry import tessellate_polygon
+        v, a, f = s.wt = getattr(s, 'wt', ([], [], []))
+        def fill(L, val): # L: حلقات، وval قيمة كل حلقة
+            tri = tessellate_polygon([[Vector((*p, 0)) for p in l] for l in L]); fl = [(p, q) for l, q in zip(L, val) for p in l]; o = len(v); v.extend([(p[0], p[1], z) for p, _ in fl]); a.extend([q for _, q in fl])
+            for t in tri: A = (fl[t[1]][0][0] - fl[t[0]][0][0]) * (fl[t[2]][0][1] - fl[t[0]][0][1]) - (fl[t[1]][0][1] - fl[t[0]][0][1]) * (fl[t[2]][0][0] - fl[t[0]][0][0]); f.append(tuple(o + i for i in (t if A > 0 else (t[0], t[2], t[1]))))
+        for g in (shapes.geoms if hasattr(shapes, 'geoms') else [shapes]):
+            ring = lambda r: [p[:2] for p in list(r.coords)[:-1]]; inn = g.buffer(-band, join_style=2); inn = [q for q in (inn.geoms if hasattr(inn, 'geoms') else [inn]) if not q.is_empty]
+            fill([ring(g.exterior)] + [ring(h) for h in g.interiors] + [ring(q.exterior) for q in inn], [0] * (1 + len(g.interiors)) + [1] * len(inn)); [fill([ring(q.exterior)] + [ring(h) for h in q.interiors], [1] * (1 + len(q.interiors))) for q in inn]
+
+    # ---------- مشهد بلندر ----------
+    def build(s):
+        s.o = {}
+        for k, m in s.ch.items(): s.o[k] = m.obj('c_' + k, 'chunks')
+        s.po = {k: m.obj('p_' + k, 'protos', smooth=40) for k, (m, _) in s.pr.items()}; s.io = []
+        for (n, x, y, z, rz, k, *_r) in s.ins: o = bpy.data.objects.new('i', s.po[n].data); coll('insts').objects.link(o); o.matrix_world = T(x, y, z, rz, k); s.io.append(o)
+        for o in s.po.values(): o.hide_render = True
+        s.mo = []
+        for h, i, m in s.mv: o = m.obj(f'm_{h}_{i}', 'movers'); H = s.D['holes'][h]; o.matrix_world = T(*H['at'], rz=math.radians(H['rot'])); o.hide_render = True; s.mo.append(o)
+        sk = s.L['sky']; sky(sk[0], sk[1], s.L['amb'], sk[2]); q = s.L['sun']; s.sun = sun(q['az'], q['el'], q['color'], q['power'], q['soft'])
+        # يستثنى من الإضاءة: القطع المتحركة، والنسخ الأصلية
+        c = s.scene.cycles; c.max_bounces = 4; c.diffuse_bounces = 3; c.glossy_bounces = 0; c.transmission_bounces = 0; c.use_denoising = False; c.use_adaptive_sampling = False
+        s.scene.view_settings.view_transform = 'Standard'
+    def sundir(s): q = s.L['sun']; az, el = math.radians(q['az']), math.radians(q['el']); return Vector((sin(az) * cos(el), -cos(az) * cos(el), sin(el)))
+
+    # ---------- فرد الإضاءة ----------
+    def unwrap(s, name):
+        o = s.o[name]; me = o.data; vl = bpy.context.view_layer; [x.select_set(False) for x in bpy.context.selected_objects]; o.select_set(True); vl.objects.active = o
+        uv = me.uv_layers.new(name='lm'); me.uv_layers.active = uv
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.uv.smart_project(angle_limit=math.radians(50), island_margin=0, area_weight=.3, correct_aspect=False, scale_to_bounds=False); bpy.ops.uv.average_islands_scale(); bpy.ops.object.mode_set(mode='OBJECT')
+        # كثافة أعلى للمسار، وأقل لما لا يُرى من قريب
+        d = me.attributes.get('dens'); n = len(me.loops); a = np.empty(n * 2, np.float32); me.uv_layers['lm'].data.foreach_get('uv', a); a = a.reshape(-1, 2)
+        if d: fd = np.empty(len(me.polygons), np.float32); d.data.foreach_get('value', fd); lt = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get('loop_total', lt); a *= np.repeat(fd, lt)[:, None]
+        me.uv_layers['lm'].data.foreach_set('uv', a.ravel()); S = s.size[name] // (2 if QUICK else 1)
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method='ADD', margin=1.6 / S, shape_method='AABB'); bpy.ops.object.mode_set(mode='OBJECT')
+    def bake(s, name, spp):
+        o = s.o[name]; S = s.size[name] // (2 if QUICK else 1); out = []; vl = bpy.context.view_layer; [x.select_set(False) for x in bpy.context.selected_objects]; o.select_set(True); vl.objects.active = o; W = s.scene.world.node_tree.nodes['Background']
+        for kind, n in (('all', spp), ('sun', max(4, spp // 8))):
+            im = bpy.data.images.new(f'{name}_{kind}', S, S, alpha=False, float_buffer=True); im.colorspace_settings.name = 'Non-Color'
+            for sl in o.material_slots:
+                nt = sl.material.node_tree; t = nt.nodes.get('bk') or nt.nodes.new('ShaderNodeTexImage'); t.name = 'bk'; t.image = im; nt.nodes.active = t; t.select = True
+            s.scene.cycles.samples = n; W.inputs[1].default_value = 0 if kind == 'sun' else s.L['amb']; hid = [l for l in s.lamps if kind == 'sun']; [setattr(l, 'hide_render', True) for l in hid]
+            bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT'} if kind == 'sun' else {'DIRECT', 'INDIRECT'}, target='IMAGE_TEXTURES', use_clear=True, margin=3, margin_type='EXTEND', uv_layer='lm'); [setattr(l, 'hide_render', False) for l in hid]
+            a = np.empty(S * S * 4, np.float32); im.pixels.foreach_get(a); out.append(a.reshape(S, S, 4)[::-1, :, :3].copy()); bpy.data.images.remove(im)
+        W.inputs[1].default_value = s.L['amb']; return out
+    # تنعيم الضجيج داخل كل جزيرة: ترشيح ثنائي بالجيران المتقاربين
+    @staticmethod
+    def clean(a, it=2, k=.18):
+        import cv2; b = np.log1p(np.maximum(a, 0) * 4).astype(np.float32)
+        for i in range(it): b = cv2.bilateralFilter(b, 5, k, 1.6 + i)
+        return np.expm1(b) / 4
+
+    # ---------- تصدير ----------
+    def arrays(s, o, lm=True, ao=None):
+        me = o.data; me.calc_loop_triangles(); nl = len(me.loops); nv = len(me.vertices); nf = len(me.polygons); g = lambda c, k, n, t=np.float32: (lambda a: (c.foreach_get(k, a), a)[1])(np.empty(n, t))
+        co = g(me.vertices, 'co', nv * 3).reshape(-1, 3); lv = g(me.loops, 'vertex_index', nl, np.int32); no = np.empty(nl * 3, np.float32); me.corner_normals.foreach_get('vector', no); no = no.reshape(-1, 3); fn = g(me.polygons, 'normal', nf * 3).reshape(-1, 3); fm = g(me.polygons, 'material_index', nf, np.int32); ft = g(me.polygons, 'loop_total', nf, np.int32); lf = np.repeat(np.arange(nf), ft)
+        slot = np.array([s.idx[x.material.name] for x in o.material_slots] or [0]); mat = slot[fm[lf]]
+        # حواف بارزة: كم ينثني السطح عند كل رأس
+        ev = g(me.edges, 'vertices', len(me.edges) * 2, np.int32).reshape(-1, 2); le = g(me.loops, 'edge_index', nl, np.int32); od = np.argsort(le, kind='stable'); ce = np.bincount(le, minlength=len(ev)); st = np.concatenate([[0], np.cumsum(ce)[:-1]]); two = np.where(ce == 2)[0]; f1 = lf[od[st[two]]]; f2 = lf[od[st[two] + 1]]; fc = g(me.polygons, 'center', nf * 3).reshape(-1, 3) if hasattr(me.polygons[0], 'center') else None
+        cosv = np.clip((fn[f1] * fn[f2]).sum(1), -1, 1); conv = ((fc[f2] - fc[f1]) * fn[f1]).sum(1) < -1e-6; an = np.where(conv, np.arccos(cosv), 0); w = np.zeros(nv, np.float32); np.maximum.at(w, ev[two, 0], an); np.maximum.at(w, ev[two, 1], an); w = np.clip((w - .25) / .8, 0, 1)
+        # نقش السطح: إسقاط على أقرب محور، ومع العروق للخشب والسعف
+        P = co[lv]; ax = np.abs(fn[lf]).argmax(1); uv0 = np.where((ax == 2)[:, None], P[:, [0, 1]], np.where((ax == 0)[:, None], P[:, [1, 2]], P[:, [0, 2]])); pa = me.attributes.get('part'); det = [s.L['mats'][x.material.name][3] for x in o.material_slots]; gr = np.array([d in GRAIN for d in det] or [0])[fm]
+        if pa and gr.any():
+            fp = np.empty(nf, np.int32); pa.data.foreach_get('value', fp); lp = fp[lf]; lg = gr[lf]; q = np.where(lg)[0]; q = q[np.argsort(lp[q], kind='stable')]; b = np.concatenate([[0], np.where(np.diff(lp[q]))[0] + 1, [len(q)]])
+            for i in range(len(b) - 1):
+                k = q[b[i]:b[i + 1]]; X = P[k] - P[k].mean(0); C = X.T @ X; d = np.linalg.eigh(C)[1][:, 2]; d = d / (np.linalg.norm(d) + 1e-9); n = fn[lf[k]]; v = np.cross(n, d); v /= np.linalg.norm(v, axis=1)[:, None] + 1e-6; uv0[k] = np.stack([X @ d + lp[k] * .37, (X * v).sum(1) + lp[k] * .61], 1)
+        lo, hi = co.min(0), co.max(0); ex = max(.0015 * 65535, float((hi - lo).max()) * 1.0001); q = np.round((P - lo) / ex * 65535).astype(np.int64)
+        n1 = no / (np.abs(no).sum(1)[:, None] + 1e-9); oc = np.where(n1[:, 2:3] < 0, (1 - np.abs(n1[:, [1, 0]])) * np.where(n1[:, :2] >= 0, 1, -1), n1[:, :2]); oc = np.round(oc * 127).astype(np.int64)
+        u0 = (np.round(uv0 * 64) * 8).astype(np.int64); u0 -= np.round(u0.mean(0) / 16384).astype(np.int64) * 16384; u0 = ((u0 + 32768) % 65536) - 32768
+        if lm: a = np.empty(nl * 2, np.float32); me.uv_layers['lm'].data.foreach_get('uv', a); a = a.reshape(-1, 2); a[:, 1] = 1 - a[:, 1]; u1 = np.minimum(np.round(np.clip(a, 0, 1) * 4096) * 16, 65535).astype(np.int64)
+        else: u1 = np.zeros((nl, 2), np.int64)
+        A = np.round((ao[lv] if ao is not None else np.ones(nl)) * 255).astype(np.int64); row = np.concatenate([q, mat[:, None], oc, np.round(w[lv] * 255).astype(np.int64)[:, None], A[:, None], u0, u1], 1); uq, inv = np.unique(row, axis=0, return_inverse=True); inv = inv.ravel()
+        tr = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get('loops', tr); ix = inv[tr].astype(np.uint32); V = len(uq); buf = np.zeros((V, 20), np.uint8)
+        buf[:, 0:6] = uq[:, 0:3].astype('<u2').view(np.uint8).reshape(V, 6); buf[:, 6] = uq[:, 3]; buf[:, 7] = uq[:, 7]; buf[:, 8:10] = uq[:, 4:6].astype(np.int8).view(np.uint8).reshape(V, 2); buf[:, 10] = uq[:, 6]; buf[:, 12:16] = uq[:, 8:10].astype('<i2').view(np.uint8).reshape(V, 4); buf[:, 16:20] = uq[:, 10:12].astype('<u2').view(np.uint8).reshape(V, 4)
+        return dict(lo=[float(x) for x in lo], ex=float(ex), vb=buf, ib=ix, hi=[float(x) for x in hi])
+    def aobake(s, o, others=True):
+        """عتمة الزوايا على الرؤوس (للقطع المتحركة والمكررة)"""
+        me = o.data; a = me.color_attributes.new('ao', 'FLOAT_COLOR', 'POINT'); me.color_attributes.active_color = a; [x.select_set(False) for x in bpy.context.selected_objects]; was = o.hide_render; o.hide_render = False; o.hide_set(False); o.select_set(True); bpy.context.view_layer.objects.active = o; s.scene.cycles.samples = 24 if QUICK else 96; s.scene.world.light_settings.distance = 1.6
+        bpy.ops.object.bake(type='AO', target='VERTEX_COLORS'); o.hide_render = was; b = np.empty(len(me.vertices) * 4, np.float32); a.data.foreach_get('color', b); return np.clip(b.reshape(-1, 4)[:, 0], 0, 1)
+    def lit(s):
+        """ضوء كل نسخة مكررة: كم ترى من الشمس، وكم ترى من السماء"""
+        V, F = [], []
+        for o in list(s.o.values()) + s.io: M = np.array(o.matrix_world); me = o.data; c = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', c); c = c.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]; b = len(V); V += c.tolist(); me.calc_loop_triangles(); t = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get('vertices', t); F += (t.reshape(-1, 3) + b).tolist()
+        T_ = BVHTree.FromPolygons(V, F, all_triangles=True); sd = s.sundir(); out = []; dirs = [Vector((cos(TAU * i / 7 + j) * cos(e), sin(TAU * i / 7 + j) * cos(e), sin(e))) for j, e in enumerate((.35, .9)) for i in range(7)] + [Vector((0, 0, 1))]
+        for (n, x, y, z, rz, k, *_r), o in zip(s.ins, s.io):
+            bb = o.data.vertices; h = max(v.co.z for v in bb) * k if len(bb) < 4000 else 2 * k; sv = 0; sk_ = 0
+            for q in (.35, .7, 1.02): p = Vector((x, y, z + h * q)) + sd * (.35 * k + .1); sv += T_.ray_cast(p, sd)[0] is None
+            p = Vector((x, y, z + h * 1.02 + .05)); sk_ = sum(T_.ray_cast(p, d)[0] is None for d in dirs) / len(dirs); out.append((sv / 3, .35 + .65 * sk_))
+        return out
+
+    def run(s, out=None):
+        t0 = time.time(); out = pathlib.Path(out or ROOT / 'worlds' / s.id); out.mkdir(parents=True, exist_ok=True); tmp = pathlib.Path(f'/tmp/raw_{s.id}'); tmp.mkdir(exist_ok=True)
+        for k, m in s.ch.items(): # الكثافة والأجزاء تُحفظ كصفات على الأوجه
+            d = s.area[k]; m.dens = d + [1] * (len(m.f) - len(d))
+        s.build(); say = lambda *a: print(f'[{time.time() - t0:.0f}s]', *a, flush=True); say('مثلثات', {k: sum(len(p.vertices) - 2 for p in o.data.polygons) for k, o in s.o.items()}, 'نسخ', len(s.ins)); meshes = []
+        import cv2
+        for k in s.o:
+            if ONLY and k not in ONLY and (tmp / f'{k}.npz').exists(): continue
+            s.unwrap(k); al, su = s.bake(k, 24 if QUICK else 160); ind = np.maximum(al - su, 0); ind = s.clean(ind, 3 if QUICK else 2, .3 if QUICK else .16); sm = su.max(2) / (s.L['sun']['power'] / pi * max(hexc(s.L['sun']['color']))); S = ind.shape[0]
+            lum = np.clip(ind / LMAX, 0, 1) ** (1 / 2.2); im = (cv2.resize(lum, (S // 2, S // 2), interpolation=cv2.INTER_AREA) * 255 + .5).astype(np.uint8); sn = (np.clip(sm, 0, 1) ** (1 / 1.6) * 255 + .5).astype(np.uint8)
+            cv2.imwrite(str(out / f'{k}_i.webp'), im[:, :, ::-1], [cv2.IMWRITE_WEBP_QUALITY, 82]); cv2.imwrite(str(out / f'{k}_s.webp'), sn, [cv2.IMWRITE_WEBP_QUALITY, 72]); a = s.arrays(s.o[k]); np.savez(tmp / f'{k}.npz', **{q: np.array(v) for q, v in a.items()}); ([np.savez(tmp / f'{k}_d.npz', **{q: np.array(v) for q, v in s.arrays(s.stick(k)).items()})] if k in s.dc else 0); say('خُبز', k, S, 'رؤوس', len(a['vb']), 'مثلثات', len(a['ib']) // 3)
+        for k in [q for k in s.o for q in ([k, k + '_d'] if k in s.dc else [k])]: z = np.load(tmp / f'{k}.npz'); meshes.append(dict(n=k, kind='chunk', a={q: z[q] for q in z.files}))
+        for (h, i, m), o in zip(s.mv, s.mo): meshes.append(dict(n=f'm{h}_{i}', kind='mover', hole=h, mv=i, a=s.arrays(o, False, s.aobake(o))))
+        for k, o in s.po.items(): meshes.append(dict(n=k, kind='proto', sway=s.pr[k][1], a=s.arrays(o, False, s.aobake(o)))); o.hide_render = True
+        if getattr(s, 'wt', None): m = Mesh(); m.add(s.wt[0], s.wt[2], 'teal'); v = np.array(s.wt[0]); lo = v.min(0); ex = .0015 * 65535; buf = np.zeros((len(v), 20), np.uint8); buf[:, 0:6] = np.round((v - lo) / .0015).astype('<u2').view(np.uint8).reshape(-1, 6); buf[:, 7] = np.array(s.wt[1]) * 255; buf[:, 8:10] = 0; meshes.append(dict(n='water', kind='water', a=dict(lo=lo, hi=v.max(0), ex=ex, vb=buf, ib=np.array(s.wt[2], np.uint32).ravel())))
+        li = s.lit(); names = list(s.po); I = np.array([[names.index(q[0]), *q[1:8], a, b] for q, (a, b) in zip(s.ins, li)], np.float32) if s.ins else np.zeros((0, 10), np.float32)
+        raw = open(tmp / 'raw.bin', 'wb'); H = dict(id=s.id, lmax=LMAX, sun=[*s.sundir()], meshes=[], inst=len(I)); off = 0
+        def w(b): nonlocal off; raw.write(b); o = off; off += len(b); return [o, len(b)]
+        for m in meshes: a = m['a']; H['meshes'].append(dict(n=m['n'], kind=m['kind'], hole=m.get('hole'), mv=m.get('mv'), sway=m.get('sway', 0), lo=[float(x) for x in a['lo']], hi=[float(x) for x in a['hi']], ex=float(a['ex']), v=w(a['vb'].tobytes()), i=w(a['ib'].astype('<u4').tobytes())))
+        H['ins'] = w(I.astype('<f4').tobytes()); raw.close(); (tmp / 'raw.json').write_text(json.dumps(H)); subprocess.run(['node', str(HERE / 'pack.js'), str(tmp), str(out)], check=True); say('تم')

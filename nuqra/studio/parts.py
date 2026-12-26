@@ -1,32 +1,26 @@
 """نُقرة | قطع مشتركة بين العوالم: برج الحمام، والنخلة، والحافة، والعَلَم…"""
 from forge import *
 
-def tower(h=5.4, r=1.0, seed=0, holes=True, n=28, mat='mud', dark='dark', pot='pot', wood='wood', cap=False):
-    """برج حمام الدلم: مخروط طيني محدّب، وفتحات فخار في مثلثات ومعيّنات، وأعواد خشب ناتئة (من صور الأبراج الحقيقية)"""
-    rnd = random.Random(seed); prof = []
-    R = lambda t: r * (1 - .40 * t ** 1.25 - .02 * sin(t * 9 + seed)) # جدار يميل للداخل
-    for i in range(13): t = i / 12; prof.append((R(t), h * t))
-    prof += [(R(1) * .93, h + .07), (R(1) * .78, h + .06), (R(1) * .74, h - .25), (.02, h - .32, dark)]
+def tower(h=5.4, r=1.0, seed=0, n=22, mat='mud', dark='dark', pot='pot', wood='wood', cap=False, faces=(0, pi / 2, pi, 1.5 * pi), sticks=5):
+    """برج حمام الدلم: مخروط طيني محدّب، وفتحات فخار في مثلثات ومعيّنات، وأعواد خشب ناتئة (من صور الأبراج الحقيقية).
+    faces: زوايا الجهات التي تحمل الفتحات (لا نرسم ما لا يراه أحد)"""
+    rnd = random.Random(seed); R = lambda t: r * (1 - .40 * t ** 1.25 - .02 * sin(t * 9 + seed)); prof = [(R(i / 9), h * i / 9) for i in range(10)] + [(R(1) * .93, h + .07), (R(1) * .78, h + .06), (R(1) * .74, h - .25), (.02, h - .32, dark)]
     m = lathe(prof, n, mat, cap=False)
-    def at(a, z): t = z / h; q = R(t); return (q * cos(a), q * sin(a), z)
-    def hole(a, z, s=.085):
-        t = z / h; q = R(t); sl = (R(min(1, t + .02)) - R(t - .02)) / (.04 * h); nv = Vector((cos(a), sin(a), -sl)).normalized(); p = Vector((q * cos(a), q * sin(a), z)); Q_ = nv.to_track_quat('Z', 'Y').to_matrix().to_4x4(); M = Matrix.Translation(p) @ Q_
-        m.join(lathe([(s * 1.32, -.03), (s * 1.22, .022), (s, .026), (s * .9, .008), (s * .86, .006, dark), (.001, .006, dark)], 8, pot, cap=False), M)
-    if holes:
-        for f in range(4):
-            a0 = TAU * f / 4 + .4 + seed * .7; dz = .27; da = .2
-            for band, z0 in ((0, h * .24), (1, h * .55)):
-                if (f + band + seed) % 2: rows = [3, 2, 1] if band else [1, 2, 3, 2, 1]
-                else: rows = [2, 3, 2, 3] if band else [1, 2, 3]
-                for i, k in enumerate(rows):
-                    z = z0 + i * dz * .92; q = da / (R(z / h) / r)
-                    for j in range(k): hole(a0 + (j - (k - 1) / 2) * q, z)
-    for ring in range(7):
-        z = h * (.16 + .13 * ring); k = 6
-        for j in range(k):
-            a = TAU * (j + (ring % 2) * .5) / k + seed; L = .2 + rnd.random() * .16; p = Vector(at(a, z)); d = Vector((cos(a), sin(a), rnd.uniform(-.06, .06)))
-            m.join(tube([p - d * .1, p + d * L], .028, 6, wood))
-    if cap: m.join(lathe([(R(1) * 1.02, h + .02), (R(1) * .55, h + .32), (.03, h + .62)], 14, 'white', cap=False)); m.join(tube([(0, 0, h + .5), (0, 0, h + .95)], .02, 6, wood))
+    def at(a, z): q = R(z / h); return (q * cos(a), q * sin(a), z)
+    def hole(a, z, s=.092):
+        t = z / h; q = R(t); sl = (R(min(1, t + .02)) - R(t - .02)) / (.04 * h); nv = Vector((cos(a), sin(a), -sl)).normalized(); M = Matrix.Translation((q * cos(a), q * sin(a), z)) @ nv.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+        m.join(lathe([(s * 1.3, -.02), (s * 1.12, .026), (s * .84, .012, dark), (.001, .010, dark)], 7, pot, cap=False), M)
+    for f, a0 in enumerate(faces):
+        da = .205
+        for band, z0 in ((0, h * .23), (1, h * .54)):
+            rows = ([3, 2, 1] if band else [1, 2, 3, 2, 1]) if (f + band + seed) % 2 else ([1, 2, 3, 4] if band else [1, 2, 3])
+            for i, k in enumerate(rows):
+                z = z0 + i * .25; q = da / (R(z / h) / r)
+                for j in range(k): hole(a0 + (j - (k - 1) / 2) * q, z)
+    for ring in range(6):
+        z = h * (.17 + .148 * ring)
+        for j in range(sticks): a = TAU * (j + (ring % 2) * .5) / sticks + seed; L = .2 + rnd.random() * .16; p = Vector(at(a, z)); d = Vector((cos(a), sin(a), rnd.uniform(-.06, .06))); m.join(tube([p - d * .05, p + d * L], .03, 5, wood))
+    if cap: m.join(lathe([(R(1) * 1.02, h + .02), (R(1) * .55, h + .32), (.03, h + .62)], 14, 'white', cap=False)); m.join(tube([(0, 0, h + .5), (0, 0, h + .95)], .02, 5, wood))
     return m
 
 def palm(h=3.2, seed=0, mat='trunk', leaf='leaf', dates='dates', n=11, size=1.0, detail=5):
@@ -41,7 +35,7 @@ def palm(h=3.2, seed=0, mat='trunk', leaf='leaf', dates='dates', n=11, size=1.0,
             if lay and i % 2: continue
             a = TAU * (i + lay * .5) / n + rnd.uniform(-.12, .12); L = ln * size * rnd.uniform(.9, 1.1); e = el + rnd.uniform(-.1, .1); d = Vector((cos(a), sin(a), 0)); s = Vector((-sin(a), cos(a), 0)); v = []; f = []
             for j in range(detail + 1):
-                t = j / detail; ang = e - 1.75 * t; c = top + d * (L * (sin(e) - sin(ang)) / 1.75 * 1.15 + .02) + Vector((0, 0, L * (cos(ang) - cos(e)) / 1.75 * 1.0 + .04)); w = .30 * size * (sin(pi * min(1, t * .86 + .13)) ** .8) + .012; up = Vector((0, 0, 1)) * cos(ang) - d * sin(ang)
+                t = j / detail; ang = e - 1.75 * t; c = top + d * (L * (sin(e) - sin(ang)) / 1.75 * 1.15 + .02) + Vector((0, 0, L * (cos(ang) - cos(e)) / 1.75 * 1.0 + .04)); w = .27 * size * (sin(pi * min(1, t * .84 + .15)) ** .8) + .012; up = Vector((0, 0, 1)) * cos(ang) - d * sin(ang)
                 v += [c + s * w - up * w * .55, c + up * .02, c - s * w - up * w * .55]
             for j in range(detail): q = j * 3; f += [(q, q + 3, q + 4, q + 1), (q + 1, q + 4, q + 5, q + 2)]
             m.add(v, f, leaf)
