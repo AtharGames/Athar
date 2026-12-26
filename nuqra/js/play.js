@@ -9,13 +9,13 @@ window.Play = (() => {
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function create(view, ui, look) {
-    const canvas = view.canvas, fx = new window.View.Fx(16000), st = { ses: null, H: null, C: null, T: 0, al: 0, prev: [], cur: [], rot: [], off: [], hid: [], evT: -1, parts: [], aim: null, sel: -1, wide: 0, wideTo: 0, intro: null, cam: null, inside: false, t: 0, last: 0, on: false, title: false, birds: null, others: {}, ghost: null, remote: {}, iris: 0, kick: 0, pulse: 0, dirty: true };
+    const canvas = view.canvas, fx = new window.View.Fx(16000), st = { ses: null, H: null, C: null, T: 0, al: 0, prev: [], cur: [], rot: [], off: [], hid: [], evT: -1, hits: {}, parts: [], aim: null, sel: -1, wide: 0, wideTo: 0, intro: null, cam: null, inside: false, t: 0, last: 0, on: false, title: false, birds: null, others: {}, ghost: null, remote: {}, iris: 0, kick: 0, pulse: 0, dirty: true };
     const cam = (st.cam = { f: [0, 0, 0], yaw: Math.PI / 2, pitch: 0.56, dist: 4.2, fov: 50, dy: Math.PI / 2, dp: 0.56, dd: 4.2, df: [0, 0, 0], free: 0 });
     const worldOf = (p) => { const q = M.pt(view.S.H[st.i].m, p); return [q[0], q[1], q[2]]; }, rotW = () => view.S.H[st.i].rot, isIn = (p) => p[0] > 30;
 
     /* ---------- حفرة جديدة ---------- */
     function hole(C, i, H, ses, back) {
-      Object.assign(st, { C, i, H, ses, prev: [], cur: [], rot: H.order.map(I3), off: H.order.map(() => [0, 0, 0]), hid: H.order.map(() => ({ m: 0, t: 0 })), evT: H.sim.tick, parts: [], aim: null, sel: -1, inside: false, on: true, title: false, birds: st.birds, remote: {}, ended: false, seen: -1, watch: -1, dirty: true });
+      Object.assign(st, { C, i, H, ses, prev: [], cur: [], rot: H.order.map(I3), off: H.order.map(() => [0, 0, 0]), hid: H.order.map(() => ({ m: 0, t: 0 })), evT: H.sim.tick, hits: {}, parts: [], aim: null, sel: -1, inside: false, on: true, title: false, birds: st.birds, remote: {}, ended: false, seen: -1, watch: -1, dirty: true });
       st.ghost = new S.Sim(C, { clock: H.all && C.K > 1 ? H.o.clock || 480 : 0, sab: H.sim.sab, log: false }); snap(); st.prev = st.cur.map((p) => p.slice()); const tee = [C.tee[0], C.tee[1], C.tee[2] + R]; cam.f = worldOf(tee); cam.df = cam.f.slice(); aimYaw(tee, true); cam.pitch = cam.dp; cam.dist = cam.dd;
       st.flag = { l: 0 }; st.inAt = undefined; st.road = roadOf(C); st.intro = calm() || back ? null : { t: 0, d: C.len > 10 ? 4.8 : 2.7 }; if (!st.intro) ui.ready(); st.wide = st.wideTo = 0;
     }
@@ -57,7 +57,7 @@ window.Play = (() => {
 
     /* ---------- أحداث الفيزياء → صوت وشكل ---------- */
     function events() {
-      const H = st.H, ev = H.sim.ev, sd = window.Snd; for (const [t, e, i, a] of ev) { if (t <= st.evT) continue; const b = H.sim.balls[i], p = b ? worldOf([b.x, b.y, b.z]) : null, near = i === subject() ? 1 : 0.55;
+      const H = st.H, ev = H.sim.ev, sd = window.Snd; for (const [t, e, i, a] of ev) { if (e === 'hit') { const q = i + ':' + t, old = st.hits[q] || t < st.evT - 90; st.hits[q] = 1; if (old) continue; } else if (t <= st.evT) continue; /* الضربة تُسجَّل على لحظة مضت، فنميّزها بصاحبها ولحظتها لا بوقتها */ const b = H.sim.balls[i], p = b ? worldOf([b.x, b.y, b.z]) : null, near = i === subject() ? 1 : 0.55;
         const pan = p ? panOf(p) : 0, mine = st.ses.mine(i);
         if (e === 'hit') { sd.strike('hit', a / 1000, near, pan); if (mine) sd.buzz(8 + Math.round(a / 60)); burst(p, 5, [1, 0.95, 0.85], 0.5, 0.05); st.kick = a / 1000; }
         else if (e === 'knock') { const v = (a % 100) / 10, m = Math.floor(a / 100); sd.strike({ 4: 'wood', 5: 'wall', 6: 'stone', 7: 'bump', 8: 'stone' }[m] || 'land', (v - 0.8) / 6, near, pan); if (mine && m > 3 && v > 2) sd.buzz(6); if (v > 2.4) burst(p, 4, [1, 0.92, 0.8], v * 0.12, 0.04); }
