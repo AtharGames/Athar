@@ -387,7 +387,7 @@
     demo() {
       const g = Core.game(A.s), av = A.me ? P()[A.me].av : P()[Core.online(A.p)[0]].av, other = P()[Core.online(A.p).find((i) => i !== A.me && (!vsOn() || P()[i].tm !== myside()))] || { av: '61' }, c = ctx();
       paint('play', `<div class="top"><button class="ic" data-quit aria-label="اطلع">${I.x}</button><span class="tag">${g.name}</span>${mute()}</div><div id="hd" class="col"></div>${vsOn() && g.vs ? `<p class="vtip">${Cast.badge(0)}<span>${g.vs.tip}</span>${Cast.badge(1)}</p>` : ''}${A.tv ? '' : '<button class="btn push" id="sk">تخطّ، فاهمها</button>'}`); W3.who = names();
-      curtain(g.name); g.demo($('#hd'), av, c.later, other.av);
+      curtain(g.name); g.demo($('#hd'), av, c.later, other.av, !!g.world && !Core.opt(A.s, g.id)); // الأخير: حمّل قطع المكان الأول لأن الجولة فيه
       const k = $('#sk'); if (!k) return;
       const wait = () => { k.disabled = true; k.textContent = 'ننتظر البقية…'; };
       if (A.p[A.me].rd === Core.tag(A.s)) wait();
