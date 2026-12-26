@@ -19,7 +19,7 @@ window.GL = (() => {
 
   /* ---------- المظلّلات ---------- */
   const HEAD = '#version 300 es\nprecision highp float; precision highp int; precision highp sampler2DShadow; precision mediump sampler2DArray;\n';
-  const FRAME = `layout(std140) uniform Frame { mat4 uVP; vec4 uEye; vec4 uSun; vec4 uSunC; vec4 uTop; vec4 uHor; vec4 uGnd; mat4 uSh; mat4 uSs; vec4 uK; vec4 uFog; };\n`; // uK: زمن، نقوش، ظل، تعريض. uFog: مدى، كثافة، تعتيم الأطراف، سطوع البوابات
+  const FRAME = `layout(std140) uniform Frame { mat4 uVP; vec4 uEye; vec4 uSun; vec4 uSunC; vec4 uTop; vec4 uHor; vec4 uGnd; mat4 uSh; mat4 uSs; vec4 uK; vec4 uFog; vec4 uCut; };\n`; // uK: زمن، نقوش، ظل، تعريض. uFog: مدى، كثافة، تعتيم الأطراف، سطوع البوابات
   // سماء الورشة: تدرج، ونافذة ضوء ناعمة تنعكس على الطلاء
   const SKY = `
 vec3 skyc(vec3 r) { float h = r.z; vec3 c = mix(uHor.rgb, uTop.rgb, smoothstep(0.0, .75, h)); return mix(c, uGnd.rgb, smoothstep(.02, -.35, h)); }
@@ -66,6 +66,7 @@ void main() {
   if (grain(floor(gl_FragCoord.xy)) > uFade) discard;
 #endif
   vec3 N = normalize(vN), V = normalize(uEye.xyz - vP); float dist = length(uEye.xyz - vP);
+  if (uCut.w > .01) { vec3 ab = uCut.xyz - uEye.xyz; float L = length(ab); ab /= L; vec3 q = vP - uEye.xyz; float s = dot(q, ab); if (s < L - .55) { float r = length(q - ab * s), R = mix(.35, .85, clamp(s / L, 0., 1.)) * uCut.w; if (r < R && grain(floor(gl_FragCoord.xy * .5)) > smoothstep(.62, 1., r / R) * .9) discard; } }
   vec3 d = vec3(.5); float near = uK.y * smoothstep(34., 12., dist); if (near > .01) d = mix(d, texture(uDet, vU).rgb, near);
   float l = (d.r - .5) * 2. * vG.y, e = smoothstep(.12, .75, vE.a + l * .22); vec3 c = mix(vC.rgb * (1. + l * .6), vE.rgb, e * .85);
   vec3 dx = dFdx(vP), dy = dFdy(vP); vec2 ux = dFdx(vU.xy), uy = dFdy(vU.xy); float dt = ux.x * uy.y - ux.y * uy.x; vec3 B = N;
@@ -107,9 +108,63 @@ void main() { float t = uK.x; vec2 p = vP.xy - uFlow * t; vec2 g = rip(p, t); ve
   const BGF = `${HEAD}${FRAME}${SKY}in vec2 vQ; out vec4 o; uniform mat4 uInv; void main() { vec4 a = uInv * vec4(vQ, 1., 1.); vec3 r = normalize(a.xyz / a.w - uEye.xyz); vec3 c = skyc(r); float s = max(dot(r, uSun.xyz), 0.); c += uSunC.rgb * (pow(s, 6.) * .10 + pow(s, 90.) * .18); float a1 = atan(r.y, r.x); c *= 1. + .035 * sin(a1 * 3. + 1.) * smoothstep(.5, .0, abs(r.z)); o = vec4(tone(c) + (grain(gl_FragCoord.xy) - .5) / 255., 1.); }`;
   // الكرة: خزف أبيض بحزام ونجمتين بلون اللاعب
   const BALV = `${HEAD}${FRAME}layout(location=0) in vec3 aP; uniform mat4 uM; out vec3 vP; out vec3 vN; out vec3 vO; void main() { vO = aP; vec4 p = uM * vec4(aP, 1.); vP = p.xyz; vN = normalize(mat3(uM) * aP); gl_Position = uVP * p; }`;
-  const BALF = `${HEAD}${FRAME}${SKY}${SHADOW}in vec3 vP; in vec3 vN; in vec3 vO; out vec4 o; uniform vec4 uC; uniform float uAo; void main() { vec3 N = normalize(vN), V = normalize(uEye.xyz - vP), q = normalize(vO); float w = fwidth(q.x) * 1.2 + .004; float band = 1. - smoothstep(.30 - w, .30 + w, abs(q.x)); float line = (1. - smoothstep(.028, .028 + w, abs(abs(q.x) - .40))); float a = atan(q.y, q.z), rr = acos(min(abs(q.x), 1.)); float st = .34 + .13 * cos(a * 8.); float star = 1. - smoothstep(st - w, st + w, rr);
-  vec3 W = vec3(.97, .95, .90), C = pow(uC.rgb, vec3(2.2)); float whitey = step(2.7, uC.r + uC.g + uC.b); vec3 K = mix(C, vec3(.05, .16, .42), whitey); vec3 c = mix(W, K, clamp(band + line + star, 0., 1.)); float sun = max(dot(N, uSun.xyz), 0.) * shade(uShS, uSs, vP + N * .05, 1.4) * (uK.z > .5 ? shade(uShD, uSh, vP + N * .05, 1.6) : 1.);
-  vec3 L = mix(uGnd.rgb * .5, uHor.rgb * .55 + uTop.rgb * .32, N.z * .5 + .5) * mix(1., .45 + .55 * smoothstep(-1., .4, N.z), uAo) + uSunC.rgb * sun; vec3 col = c * L; float F = .05 + .8 * pow(1. - max(dot(N, V), 0.), 5.); col += envc(reflect(-V, N)) * F; vec3 H = normalize(uSun.xyz + V); col += uSunC.rgb * pow(max(dot(N, H), 0.), 500.) * 1.6 * step(.001, sun); col = mix(col, C * 1.3, uC.a); o = vec4(tone(col), 1.); }`;
+  /* ---------- الكرة ----------
+     لون اللاعب C، ومعه لون ثانٍ E ودرجة غامقة K. النقش D محفور على السطح (ارتفاع h يغيّر الإضاءة) ويدور مع الكرة. نصف القطر واحد دائمًا.
+     كل نقش يُبنى برنامجه حين يُحتاج إليه فقط، فلا يتأخر الدخول. */
+  const BALF = `${HEAD}${FRAME}${SKY}${SHADOW}in vec3 vP; in vec3 vN; in vec3 vO; out vec4 o; uniform mat4 uM; uniform vec4 uC; uniform float uAo;
+#ifndef D
+#define D 1
+#endif
+const float PI = 3.14159265, TAU = 6.2831853; float W; vec3 C, E, K;
+float aa(float d) { return 1. - smoothstep(-W, W, d); }
+float ln(float d, float w) { return 1. - smoothstep(w - W, w + W, abs(d)); }
+float h1(float n) { return fract(sin(n * 127.1 + 3.7) * 43758.5453); }
+vec3 h3(vec3 p) { p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6))); return fract(sin(p) * 43758.5453); }
+float ns(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); vec2 e = vec2(0., 1.); return mix(mix(mix(h3(i).x, h3(i + e.yxx).x, f.x), mix(h3(i + e.xyx).x, h3(i + e.yyx).x, f.x), f.y), mix(mix(h3(i + e.xxy).x, h3(i + e.yxy).x, f.x), mix(h3(i + e.xyy).x, h3(i + e.yyy).x, f.x), f.y), f.z); }
+// طيّ الكرة إلى ركن واحد من عشريني الوجوه: منه الغمزات وكرة القدم
+const vec3 F3 = vec3(0., .3568221, .9341724), V5 = vec3(.5257311, 0., .8506508), E1 = vec3(.866025, -.467085, .178411), E2 = vec3(-.5, -.809017, .309017);
+vec3 ico(vec3 p) { for (int i = 0; i < 5; i++) { p.xy = abs(p.xy); p -= 2. * min(0., dot(p, E2)) * E2; } return p; }
+vec2 lat(vec3 q, float n) { q = ico(q); vec3 p = q / dot(q, F3) - F3; float s = 1.323169 / n, a = (.763932 - dot(p, E1)) / (.8660254 * s), b = dot(p, E2) / (.5 * s); vec2 f = floor(vec2(a + b, a - b) * .5), r = vec2(9.); for (int k = 0; k < 4; k++) { vec2 g = f + vec2(float(k & 1), float(k >> 1)); vec3 c = F3 + E1 * (.763932 - (g.x + g.y) * .8660254 * s) + E2 * (g.x - g.y) * .5 * s; float l = 1. / length(c), d = length(q - c * l); if (d < r.x) r = vec2(d, s * l * sqrt(l)); } return r; }
+// خلايا غير منتظمة: x بُعد الحافة، y رقم الخلية
+vec2 cell(vec3 x) { vec3 n = floor(x), f = x - n, mr = vec3(0.), mg = vec3(0.); float md = 9.; for (int k = -1; k <= 1; k++) for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec3 g = vec3(i, j, k), r = g + .15 + .7 * h3(n + g) - f; float d = dot(r, r); if (d < md) { md = d; mr = r; mg = g; } } float e = 9.; for (int k = -1; k <= 1; k++) for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec3 g = mg + vec3(i, j, k), r = g + .15 + .7 * h3(n + g) - f; if (dot(mr - r, mr - r) > 1e-4) e = min(e, dot(.5 * (mr + r), normalize(r - mr))); } return vec2(e, h3(n + mg + .5).y); }
+float star8(vec2 p) { p = abs(p); return min(max(p.x, p.y), (p.x + p.y) * .7071); }
+// يعيد الارتفاع، ويكتب اللون واللمعان
+float pat(vec3 q, out vec3 c, out float g) {
+  float x = q.x, la = asin(clamp(x, -1., 1.)), lo = atan(q.y, q.z), cs = max(cos(la), .02), h = 0.; g = 1.; c = C;
+#if D == 1 // حلقة
+  float t = abs(la), d = t - .235, m = aa(d); c = mix(c, E, m); h -= ln(d, .012) * .5; c = mix(c, K, ln(d, .014)); float n = 14., a = (fract(lo * n / TAU) - .5) * TAU / n * cs, dm = abs(a) + t * .92 - .145; c = mix(c, C, aa(dm) * m); c = mix(c, E, aa(dm + .075) * m); h += aa(dm) * m * .35; c = mix(c, E, ln(t - .33, .022)); h -= ln(t - .33, .022) * .3;
+  float r = acos(min(abs(x), 1.)); vec2 p = r * vec2(cos(lo), sin(lo)); float s = star8(p) - .27; c = mix(c, E, aa(s)); h += aa(s) * .4; float s2 = star8(p * mat2(.9239, -.3827, .3827, .9239)) - .15; c = mix(c, C, aa(s2)); c = mix(c, K, aa(r - .055)); c = mix(c, E, ln(r - .62, .014));
+#elif D == 2 // قولف
+  vec2 l = lat(q, 5.); float r = l.y * .455, u = clamp(l.x / r, 0., 1.); h = -sqrt(max(1. - u * u * .96, 0.)) * 1.5 * smoothstep(1., .9, u) ; float in1 = smoothstep(1., .7, u); c = mix(C, C * .74, in1 * .55); c = mix(c, mix(C, vec3(1.), .35), smoothstep(.86, 1., u) * .45); float e = abs(x); c = mix(c, E, ln(e, .035) * (1. - in1 * .25));
+#elif D == 3 // زخرفة
+  vec3 b = abs(q); vec3 f = b.x > b.y && b.x > b.z ? vec3(q.y, q.z, b.x) : b.y > b.z ? vec3(q.z, q.x, b.y) : vec3(q.x, q.y, b.z); vec2 p = atan(f.xy / f.z) * 4. / PI, k = fract(p) - .5; float s = star8(k), d = s - .335; float w2 = W; W *= 1.3; c = mix(E, C, aa(d)); c = mix(c, K, ln(s - .345, .012)); h += aa(d) * .5; float i1 = star8(k * mat2(.9239, -.3827, .3827, .9239)) - .2; c = mix(c, E, ln(i1, .016)); h -= ln(i1, .016) * .4; float i2 = length(k) - .085; c = mix(c, E, aa(i2)); vec2 k2 = fract(p + .5) - .5; float cr = star8(k2) - .085; c = mix(c, C, aa(cr)); h -= ln(s - .345, .02) * .7; W = w2;
+#elif D == 4 // سدو
+  float t = abs(la), n = 12., a = abs(fract(lo * n / TAU) - .5) * 2., th = sin(la * 105.) * .5 + .5; c = C; float bd = aa(t - .30); c = mix(c, K, bd); float dm = a * .27 + t - .27; float px = W * .8; c = mix(c, E, smoothstep(px, -px, dm) * bd); c = mix(c, C, smoothstep(px, -px, dm + .075) * bd); c = mix(c, K, smoothstep(px, -px, dm + .17) * bd); c = mix(c, E, ln(t - .325, .022)); float z = clamp((t - .36) / .2, 0., 1.), a2 = abs(fract(lo * 20. / TAU) - .5) * 2.; float zg = aa(t - .56) * (1. - aa(t - .36)); c = mix(c, mix(E, C, smoothstep(-.07 - W * 4., .07 + W * 4., a2 - z)), zg); c = mix(c, K, ln(t - .58, .018)); c = mix(c, E, ln(t - .68, .016)); c = mix(c, K, ln(t - .86, .03)); c = mix(c, E, ln(t - .95, .016)); h = th * .28 + sin(lo * 90. * floor(cs * 4. + 1.) / 4.) * .10; c *= .86 + .14 * th; g = .12;
+#elif D == 5 // خوص
+  float n = 17., r = (la / PI + .5) * n, ri = floor(r), rf = r - ri, lc = (ri + .5) / n * PI - PI * .5, m = max(3., floor(cos(lc) * 58.)), a = lo / TAU * m + (rf - .5) * .55, ai = floor(a), af = a - ai; float cr = sin(rf * PI), st = sqrt(max(0., 1. - pow(af * 2. - 1., 2.))); h = cr * 1.5 + st * .55 * cr; float u = abs(fract((ai + .5) / m * 9.) - .5) * 2., v = abs(ri - 8.); float on = v < .5 ? step(.34, abs(fract((ai + .5) / m * 18.) - .5) * 2.) : v < 4.5 ? step(u, 1.02 - v * .24) : v < 5.5 ? 0. : 1.; vec3 straw = vec3(.80, .60, .33); c = mix(straw * mix(.86, 1.1, h1(ai + ri * 31.)), C * mix(.84, 1.12, h1(ai * 1.7 + ri * 17.)), on); c *= mix(.34, 1., smoothstep(0., .34, cr)) * mix(.62, 1., smoothstep(.0, .45, st)); g = .16;
+#elif D == 6 // فخّار مزجّج
+  float sg = lo / TAU * 11., i = floor(sg), f = fract(sg) - .5, L = -.62 + .62 * h1(i + 2.), wd = .30 + .12 * h1(i + 9.), edge = -.02 + .05 * sin(lo * 3. + 1.), dr = max(abs(f) - wd * .5, 0.), low = f * f; float dp = min(la - edge, max(edge - .1 - la, -9.)); float fd = length(vec2(f * TAU / 11. * cs, min(la - (L * .8), 0.))) - .085; float gl = min(-(la - edge), fd); { float q1 = fd, q2 = -(la - edge), kk = .09, hh = clamp(.5 + .5 * (q2 - q1) / kk, 0., 1.); gl = mix(q2, q1, hh) - kk * hh * (1. - hh); } float m = aa(gl); vec3 clay = vec3(.62, .27, .13) * (.86 + .2 * ns(q * 22.)); float ring = sin(la * 46. + ns(q * 3.) * 2.); vec2 ck = cell(q * 5.); c = mix(clay * (.9 + .1 * ring), mix(C, C * 1.25, smoothstep(.3, 1., la)) * (.92 + .16 * ns(q * vec3(3., 7., 7.))), m); c = mix(c, C * .45, ln(ck.x, .006) * m * .55); c = mix(c, K, ln(gl, .012) * .35); h = m * 1.2 * smoothstep(.0, -.07, gl) + (1. - m) * ring * .35; g = mix(.05, 1.25, m); float rr = acos(min(abs(x), 1.)); c = mix(c, E, ln(rr - .34, .025) * m);
+#elif D == 7 // فسيفساء
+  vec2 k = cell(q * 2.7 + 4.); float d = .055 - k.x; float m = aa(d * .7); float r = k.y; vec3 t = r < .62 ? C * mix(.72, 1.22, r / .62) : r < .86 ? E * mix(.86, 1., (r - .62) * 4.) : K * 1.1; c = mix(vec3(.74, .69, .60) * .62, t, m); h = smoothstep(.03, .16, k.x) * 1.5; g = m;
+#elif D == 8 // رخام
+  vec3 w = q * 2.1; float n1 = ns(w + 3.), n2 = ns(w * 2. + n1 * 2.2 + 7.), n3 = ns(w * 4.3 + n2 * 2. + 1.); float v = q.x * 2.6 + n1 * 3.1 + n2 * 1.5 + n3 * .5, s = abs(fract(v) - .5) * 2.; c = mix(C * .62, C * 1.12, n2); c = mix(c, E, smoothstep(.62, .92, s) * .92); c = mix(c, K, smoothstep(.16, .02, s) * .7); float vein = abs(fract(v * .5 + n3 * .35) - .5); c = mix(c, vec3(.88, .56, .16), smoothstep(.022 + W, .004, vein) * .95); g = 1.35;
+#elif D == 9 // كرة قدم
+  vec3 f = ico(q); vec3 pn = normalize(V5 / 2.3274 - F3 / 2.2673); float s = dot(f, pn), sm = s > 0. ? s : min(f.y, -s); c = mix(C, E, aa(-s)); if (uC.r + uC.g + uC.b > 2.75) c = mix(vec3(.93), K, aa(-s)); h = smoothstep(.0, .075, sm) * 1.6; c *= mix(.28, 1., smoothstep(.004, .022 + W, sm)); float st = ln(sm - .036, .004 + W * .4) * step(.5, fract((f.y + f.z * .6 + f.x * .8) * 34.)); c = mix(c, c * .62, st * .8); vec2 l = lat(q, 26.); h += smoothstep(1., .2, l.x / (l.y * .5)) * .12; g = .55;
+#elif D == 10 // كرة سلة
+  float e = abs(q.y), s = min(min(e, abs(q.x)), abs(acos(min(abs(q.x), 1.)) - .80)); vec2 l = lat(q, 17.); float b = smoothstep(1., .35, l.x / (l.y * .5)), m = smoothstep(.040 + W, .040 - W, s); c = mix(C * mix(.78, 1.08, b), K * .55, m); h = b * .42 * (1. - m) + smoothstep(.0, .07, s) * 1.7; g = .28;
+#elif D == 11 // حبحب
+  float n = ns(q * 7.), n2 = ns(q * 17.), a = lo / TAU * 9. + (n - .5) * .34 + (n2 - .5) * .16, s = abs(fract(a) - .5) * 2.; float wd = .46 + (ns(vec3(la * 6., floor(a) * 7., 2.)) - .5) * .42; float m = smoothstep(.05 + W * 3., -.05 - W * 3., s - wd); vec3 lt = mix(C, vec3(1.), .30), dk = K * 1.25; c = mix(lt * (.92 + .16 * n2), dk * (.8 + .5 * n2), m); c = mix(c, lt * .85, ln(s - .02, .02) * m * .6 * n); float r = acos(min(abs(x), 1.)); c = mix(c, vec3(.52, .44, .18), aa(r - .13)); h = -ln(r - .13, .03) * .6 + aa(r - .06) * .9 + (1. - m) * .12; g = .9;
+#else // دوّامة
+  float a = fract((lo / TAU) * 5. + la * 1.15 * sign(1.) ), s = abs(a - .5) * 2. * cs; float m = aa((abs(a - .5) * 2. - .56) * cs * .62); c = mix(E, C, m); c = mix(c, K, ln((abs(a - .5) * 2. - .56) * cs * .62, .013)); float th2 = ln((abs(a - .5) * 2. - .86) * cs * .62, .018); c = mix(c, C, th2 * (1. - m)); h = m * .7 * smoothstep(0., .5, .56 - abs(a - .5) * 2.) ; float r = acos(min(abs(x), 1.)); c = mix(c, E, aa(r - .16)); c = mix(c, K, ln(r - .16, .014)); c = mix(c, C, aa(r - .075)); g = 1.2;
+#endif
+  return h;
+}
+void main() {
+  vec3 N = normalize(vN), V = normalize(uEye.xyz - vP), q = normalize(vO); W = clamp(length(fwidth(q)) * .62, .0015, .2); C = pow(uC.rgb, vec3(2.2)); float s = uC.r + uC.g + uC.b, wh = step(2.75, s), bk = step(s, .75); E = mix(vec3(.96, .93, .86), vec3(.03, .09, .30), wh); E = mix(E, vec3(.98, .80, .42), bk); K = mix(C * .20, vec3(.10, .13, .22), wh);
+  vec3 c, c1; float g, g1, fine = smoothstep(.11, .03, W), h = pat(q, c, g); vec3 u = normalize(abs(q.z) < .9 ? cross(q, vec3(0., 0., 1.)) : cross(q, vec3(1., 0., 0.))), v = cross(q, u); float e = max(W * .8, .006), hu = pat(normalize(q + u * e), c1, g1), hv = pat(normalize(q + v * e), c1, g1); vec3 nq = normalize(q - (u * (hu - h) + v * (hv - h)) / e * .034 * fine); N = normalize(mix(N, normalize(mat3(uM) * nq), .95));
+  vec3 G = normalize(vN); float sun = max(dot(N, uSun.xyz), 0.) * smoothstep(-.05, .12, dot(G, uSun.xyz)) * shade(uShS, uSs, vP + G * .05, 1.4) * (uK.z > .5 ? shade(uShD, uSh, vP + G * .05, 1.6) : 1.);
+  vec3 L = mix(uGnd.rgb * .5, uHor.rgb * .55 + uTop.rgb * .32, N.z * .5 + .5) * mix(1., .45 + .55 * smoothstep(-1., .4, G.z), uAo) + uSunC.rgb * sun; vec3 col = c * L; float F = (.045 + .8 * pow(1. - max(dot(N, V), 0.), 5.)) * mix(.25, 1., min(g, 1.)); col += envc(reflect(-V, N)) * F * mix(.35, 1., min(g, 1.)); vec3 H = normalize(uSun.xyz + V); col += uSunC.rgb * pow(max(dot(N, H), 0.), mix(24., 520., min(g, 1.))) * mix(.05, 1.6, min(g, 1.)) * step(.001, sun); col = mix(col, C * 1.3, uC.a); o = vec4(tone(col), 1.);
+}`;
   // أشكال شفافة مضيئة: خط التصويب، وحلقات، وبوابات، وظل التلامس. aP موضع، aC لون وشفافية، aT إحداثيات داخلية ونوع
   const FXV = `${HEAD}${FRAME}layout(location=0) in vec3 aP; layout(location=1) in vec4 aC; layout(location=2) in vec3 aT; out vec4 vC; out vec3 vT; void main() { vC = aC; vT = aT; gl_Position = uVP * vec4(aP, 1.); }`;
   const FXF = `${HEAD}${FRAME}in vec4 vC; in vec3 vT; out vec4 o; void main() { float a = vC.a; vec3 c = vC.rgb; float r = length(vT.xy); int k = int(vT.z + .5);
@@ -120,7 +175,7 @@ void main() { float t = uK.x; vec2 p = vP.xy - uFlow * t; vec2 g = rip(p, t); ve
 
   function create(canvas, o = {}) {
     const gl = canvas.getContext('webgl2', { antialias: o.aa !== false, alpha: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.keep }); if (!gl) return null;
-    const progs = {}, FB = gl.createBuffer(); gl.bindBuffer(gl.UNIFORM_BUFFER, FB); gl.bufferData(gl.UNIFORM_BUFFER, 320, gl.DYNAMIC_DRAW); gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, FB);
+    const progs = {}, FB = gl.createBuffer(); gl.bindBuffer(gl.UNIFORM_BUFFER, FB); gl.bufferData(gl.UNIFORM_BUFFER, 336, gl.DYNAMIC_DRAW); gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, FB);
     function sh(t, s) { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); return q; }
     // برنامج بخيارات: prog('lit', ['LM'])
     const SRC = { lit: [LITV, LITF], depth: [DEPV, DEPF], water: [WATV, WATF], bg: [BGV, BGF], ball: [BALV, BALF], fx: [FXV, FXF], ghost: [LITV, GHOF] };
@@ -130,7 +185,7 @@ void main() { float t = uK.x; vec2 p = vP.xy - uFlow * t; vec2 g = rip(p, t); ve
       const bi = gl.getUniformBlockIndex(p, 'Frame'); if (bi !== gl.INVALID_INDEX) gl.uniformBlockBinding(p, bi, 0); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const q = gl.getActiveUniform(p, i); u[q.name] = gl.getUniformLocation(p, q.name); }
       gl.useProgram(p); [['uPal', 0], ['uDet', 1], ['uInd', 2], ['uSunM', 3], ['uShD', 4], ['uShS', 5]].forEach(([s, i]) => { if (u[s]) gl.uniform1i(u[s], i); }); return (progs[k] = { p, u });
     }
-    const send = (f) => { const A = new Float32Array(80); A.set(f.vp, 0); A.set(f.eye, 16); A.set(f.sun, 20); A.set(f.sunC, 24); A.set(f.top, 28); A.set(f.hor, 32); A.set(f.gnd, 36); A.set(f.sh, 40); A.set(f.ss, 56); A.set(f.k, 72); A.set(f.fog, 76); gl.bindBuffer(gl.UNIFORM_BUFFER, FB); gl.bufferData(gl.UNIFORM_BUFFER, A, gl.DYNAMIC_DRAW); };
+    const send = (f) => { const A = new Float32Array(84); A.set(f.vp, 0); A.set(f.eye, 16); A.set(f.sun, 20); A.set(f.sunC, 24); A.set(f.top, 28); A.set(f.hor, 32); A.set(f.gnd, 36); A.set(f.sh, 40); A.set(f.ss, 56); A.set(f.k, 72); A.set(f.fog, 76); A.set(f.cut || [0, 0, 0, 0], 80); gl.bindBuffer(gl.UNIFORM_BUFFER, FB); gl.bufferData(gl.UNIFORM_BUFFER, A, gl.DYNAMIC_DRAW); };
     const tex = (i, t, k = gl.TEXTURE_2D) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(k, t); };
     function image(img, { mip = true, one = false } = {}) { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); if (one) gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, img); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img); if (mip) gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
     function pixel(r, g, b) { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([r, g, b, 255])); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); return t; }

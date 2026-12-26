@@ -309,7 +309,7 @@
           if (!(b.x === b.x && b.z === b.z)) { this.out(b, i, 2); continue; }
           const still = b.rest >= REST && b.on < 0;
           if (b.cool) b.cool--;
-          if (still && !this.busy && !C.pools.length) continue;
+          if (still) { b.t = 0; if (!this.busy && !C.pools.length) continue; }
           const c = C.cup, dx = b.x - c[0], dy = b.y - c[1];
           if (b.z < c[2] - 0.02 && b.z > c[2] - DEEP - 0.1 && dx * dx + dy * dy < CUP * CUP) { b.m = 2; b.t = 0; this.say('in', i); continue; }
           if (this.wet(b.x, b.y, b.z, this.tick)) { this.out(b, i, b.rest >= REST ? 3 : 1); continue; }
@@ -318,7 +318,7 @@
           if (!b.cool) for (let k = 0; k < C.gates.length; k++) { const q = C.gates[k], x = b.x - q.x, y = b.y - q.y, z = b.z - q.z;
             if (x * x + y * y + z * z < q.r * q.r && (q.open === undefined || val(q.open, this.tick, this.S) > 0.5)) { const v = Math.sqrt(b.vx * b.vx + b.vy * b.vy + b.vz * b.vz); b.m = 4; b.pt = k; b.t = 0; b.wx = v; gone = true; this.say('gate', i, k); break; } }
           if (gone) continue;
-          b.t++;
+          if (!still) b.t++;
           if (b.g === 2) { if (b.rest < REST) b.rest++; } else b.rest = 0;
           if (b.t > FORCE && b.rest < REST) { b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0; if (b.g) b.rest = REST; else { this.out(b, i, 2); continue; } }
           if (b.g && b.on < 0 && this.tick % 6 === 0 && !still) this.mark(b);
@@ -339,6 +339,10 @@
       for (let k = 0; k < C.movers.length; k++) { const B = C.movers[k].reach; if (B && b.x > B[0] && b.x < B[2] && b.y > B[1] && b.y < B[3]) return; } // لا نرجعه إلى طريق قطعة متحركة
       b.sx = b.x; b.sy = b.y; b.sz = b.z;
     }
+    // قفز إلى نبضة لاحقة دون حساب ما بينها: يصح فقط حين asleep()، والنتيجة كأننا مررنا بها كلها
+    asleep() { if (this.moving()) return false; for (const b of this.balls) { if (b.m === 3 || b.m === 4) return false; if (b.m !== 1) continue; if (b.rest < REST || b.on >= 0) return false; for (const w of this.C.winds) if (inside(w, b.x, b.y)) return false; for (const p of this.C.pools) if (isLive(p.z) && inside(p, b.x, b.y)) return false; for (const m of this.C.movers) if (m.live) { const B = m.reach; if (b.x > B[0] - 0.2 && b.x < B[2] + 0.2 && b.y > B[1] - 0.2 && b.y < B[3] + 0.2) return false; } } return true; }
+    jump(t) { this.tick = t; this.settle(); }
+    settle() { this.mv.forEach((q, i) => { pose(this.C.movers[i], this.tick - 1 / SUB, this.S, q.p); pose(this.C.movers[i], this.tick, this.S, q.m); q.go = true; q.set = -1; }); this.busy = true; }
     quiet() { // هل سكن كل شيء؟
       for (const b of this.balls) if (b.m === 3 || b.m === 4 || (b.m === 1 && b.rest < REST)) return false;
       return !this.moving();
@@ -347,8 +351,7 @@
     /* ---------- حفظ واسترجاع ---------- */
     save() { return { tick: this.tick, S: { k: this.S.k, from: this.S.from, t0: this.S.t0 }, b: this.balls.map((b) => { const o = {}; for (const k of KEYS) o[k] = b[k]; return o; }) }; }
     load(s) {
-      this.tick = s.tick; Object.assign(this.S, s.S); this.balls = s.b.map((b) => Object.assign(newBall(), b)); this.ev.length = 0;
-      this.mv.forEach((q, i) => { pose(this.C.movers[i], this.tick - 1 / SUB, this.S, q.p); pose(this.C.movers[i], this.tick, this.S, q.m); q.go = true; q.set = -1; }); this.busy = true; return this;
+      this.tick = s.tick; Object.assign(this.S, s.S); this.balls = s.b.map((b) => Object.assign(newBall(), b)); this.ev.length = 0; this.settle(); return this;
     }
     hash() { let h = 2166136261; for (const b of this.balls) for (const v of [b.m, b.x, b.y, b.z]) { const q = Math.round(v * 65536) | 0; h = Math.imul(h ^ (q & 0xffff), 16777619); h = Math.imul(h ^ (q >>> 16), 16777619); } return h >>> 0; }
   }

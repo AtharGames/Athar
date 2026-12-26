@@ -173,12 +173,12 @@ static void step(Sim *S) {
     if (S->sab) for (int i = 0; i < n; i++) { Ball *a = B + i; if (a->m != 1) continue; for (int j = i + 1; j < n; j++) { Ball *b = B + j; if (b->m != 1) continue; double dx = b->x - a->x, dy = b->y - a->y, dz = b->z - a->z, d2 = dx * dx + dy * dy + dz * dz; if (d2 >= 4 * R * R || d2 < 1e-12) continue;
       double d = sqrt(d2), nx = dx / d, ny = dy / d, nz = dz / d, p = (2 * R - d) / 2; a->x -= nx * p; a->y -= ny * p; a->z -= nz * p; b->x += nx * p; b->y += ny * p; b->z += nz * p; double v = (b->vx - a->vx) * nx + (b->vy - a->vy) * ny + (b->vz - a->vz) * nz; if (v < 0) { double k = -v * 0.96; a->vx -= nx * k; a->vy -= ny * k; a->vz -= nz * k; b->vx += nx * k; b->vy += ny * k; b->vz += nz * k; } a->rest = b->rest = 0; } } }
   for (int i = 0; i < n; i++) { Ball *b = B + i;
-    if (b->m == 1) { if (!(b->x == b->x && b->z == b->z)) { out_(b, 2); continue; } int still = b->rest >= REST && b->on < 0; if (b->cool) b->cool--; if (still && !S->busy && !C->nl) continue; double dx = b->x - C->cup[0], dy = b->y - C->cup[1];
+    if (b->m == 1) { if (!(b->x == b->x && b->z == b->z)) { out_(b, 2); continue; } int still = b->rest >= REST && b->on < 0; if (b->cool) b->cool--; if (still) { b->t = 0; if (!S->busy && !C->nl) continue; } double dx = b->x - C->cup[0], dy = b->y - C->cup[1];
       if (b->z < C->cup[2] - 0.02 && b->z > C->cup[2] - DEEP - 0.1 && dx * dx + dy * dy < CUP * CUP) { b->m = 2; b->t = 0; continue; }
       if (wet(S, b->x, b->y, b->z, S->tick)) { out_(b, b->rest >= REST ? 3 : 1); continue; }
       if (b->z < C->low || b->x < C->box[0] || b->x > C->box[2] || b->y < C->box[1] || b->y > C->box[3]) { out_(b, 2); continue; }
       int gone = 0; if (!b->cool) for (int k = 0; k < C->ng; k++) { const Gate *q = C->Q + k; double x = b->x - q->x, y = b->y - q->y, z = b->z - q->z; if (x * x + y * y + z * z < q->r * q->r && (!q->op || val(&q->open, S->tick, S) > 0.5)) { double v = sqrt(b->vx * b->vx + b->vy * b->vy + b->vz * b->vz); b->m = 4; b->pt = k; b->t = 0; b->wx = v; gone = 1; break; } }
-      if (gone) continue; b->t++; if (b->g == 2) { if (b->rest < REST) b->rest++; } else b->rest = 0;
+      if (gone) continue; if (!still) b->t++; if (b->g == 2) { if (b->rest < REST) b->rest++; } else b->rest = 0;
       if (b->t > FORCE && b->rest < REST) { b->vx = b->vy = b->vz = b->wx = b->wy = b->wz = 0; if (b->g) b->rest = REST; else { out_(b, 2); continue; } }
       if (b->g && b->on < 0 && S->tick % 6 == 0 && !still) mark(S, b); if (b->rest == REST && !still && b->on < 0) mark(S, b);
     } else if (b->m == 3) { if (++b->t >= OUTT) { double p[3]; freeAt(S, b->sx, b->sy, b->sz, i, p); b->m = 1; b->x = p[0]; b->y = p[1]; b->z = p[2]; b->t = 0; b->rest = 0; b->on = -1; b->hot = 0; b->cool = 0; }
