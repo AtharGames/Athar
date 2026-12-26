@@ -92,7 +92,7 @@ body.tv .climb .cgau{bottom:16px;width:22px;left:18px;top:22px}body.tv .cgau i{w
 
     // التل: عشب بدرجتين وخصل، ثم سطح القمة
     const grass = K.canvasTex(512, 512, (x) => { x.fillStyle = '#7CC957'; x.fillRect(0, 0, 512, 512); x.fillStyle = '#86D160'; for (let i = 0; i < 4; i++) { x.beginPath(); x.moveTo(0, i * 128); for (let a = 0; a <= 512; a += 16) x.lineTo(a, i * 128 + Math.sin(a / 512 * 6.283 * 2) * 9); for (let a = 512; a >= 0; a -= 16) x.lineTo(a, i * 128 + 64 + Math.sin(a / 512 * 6.283 * 2) * 9); x.fill(); } x.strokeStyle = '#5DAF43'; x.lineWidth = 5; x.lineCap = 'round'; const r = Core.rng('grass'); for (let i = 0; i < 26; i++) { const a = 20 + r() * 470, b = 30 + r() * 450; x.beginPath(); x.moveTo(a - 9, b - 9); x.lineTo(a, b); x.lineTo(a + 9, b - 10); x.moveTo(a, b); x.lineTo(a, b - 15); x.stroke(); } });
-    grass.wrapS = grass.wrapT = T.RepeatWrapping; const toon = (map) => new T.MeshToonMaterial({ map, gradientMap: K.mat('#fff').gradientMap });
+    grass.wrapS = grass.wrapT = T.RepeatWrapping; const toon = (map) => K.naqsh(new T.MeshToonMaterial({ map, gradientMap: K.mat('#fff').gradientMap }));
     const len = Math.hypot(YT, (N - .5) * RUN), gA = grass.clone(); gA.needsUpdate = true; gA.repeat.set(12, (len + 2) / 7);
     const hill = plane(84, len + 2, toon(gA)); hill.rotation.x = -Math.PI / 2 + TH; const hz = (z) => onHill(z); hill.position.set(0, (hz(ZT) + hz(0)) / 2 - .8 * Math.sin(TH), ZT / 2 + .8 * Math.cos(TH)); S.add(hill);
     const gB = grass.clone(); gB.needsUpdate = true; gB.repeat.set(12, 6); const top = plane(84, 42, toon(gB)); top.rotation.x = -Math.PI / 2; top.position.set(0, YT - .02, ZT - 21); S.add(top);

@@ -17,6 +17,9 @@ window.Kit = (() => {
   const load = (n) => jobs[n] || (jobs[n] = open(n).catch((e) => { delete jobs[n]; throw e; }));
   const get = (K, n) => { const p = packs[n]; return p ? p.Q || (p.Q = build(K, p, n)) : null; };
 
+  // نقش الأسطح على القطع (K.NQ في world3d.js): الطين للون الطين، والصخر للحجر الداكن، ولياسة خفيفة على جدران الجامعة. باقي الألوان ملساء
+  const TINT = (l, k, lo, hi) => `{vec3 c=diffuseColor.rgb;float q=c.r/(c.g+.001),w=c.g/(c.b+.001);if(c.r>.05&&q>${lo}&&q<${hi}&&w>1.12)diffuseColor.rgb=nqW(c,${l},vLp,normalize(vLn),${k});}`;
+  const SKIN = { dilam: TINT('5.', '.6', '1.2', '2.6'), rijal: TINT('6.', '.5', '1.1', '2.1'), imam: TINT('5.', '.34', '1.02', '2.2') };
   function build(K, p, n) {
     const T = K.T, g = {}, h = {}, C = new T.Color(), attr = (a, k, z) => new T.BufferAttribute(a, k, !!z);
     Object.keys(p.H.p).forEach((id) => {
@@ -28,7 +31,7 @@ window.Kit = (() => {
     const tex = new T.Texture(p.img); tex.colorSpace = T.SRGBColorSpace; tex.flipY = false; tex.anisotropy = 4; tex.needsUpdate = true;
     // خامة البيئة نفسها من world3d.js، ومعها اللوحة وحبر الحد. الظل من الوجه الأمامي حتى لا يرمي غلاف الحد ظله على القطعة
     const mat = K.mat('#ffffff', { vertexColors: true, name: 'kit-' + n }), was = mat.onBeforeCompile, ink = { value: new T.Color(K.INK) }; mat.map = tex; mat.shadowSide = 0; mat.userData.keep = true;
-    mat.onBeforeCompile = (s) => { was(s); s.uniforms.uInk = ink; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uInk;').replace('#include <opaque_fragment>', 'if(vColor.r<-.01)outgoingLight=uInk;\n#include <opaque_fragment>'); }; mat.customProgramCacheKey = () => 'envkit';
+    mat.onBeforeCompile = (s) => { was(s); s.uniforms.uInk = ink; s.fragmentShader = s.fragmentShader.replace('/*kit*/', SKIN[n] || '').replace('#include <common>', '#include <common>\nuniform vec3 uInk;').replace('#include <opaque_fragment>', 'if(vColor.r<-.01)outgoingLight=uInk;\n#include <opaque_fragment>'); }; mat.customProgramCacheKey = () => 'envkit' + n;
     // دمج قطع ثابتة في هندسة واحدة مع حفظ ألوانها
     const merge = (list) => {
       const V = list.reduce((s, q) => s + q.g.attributes.position.count, 0), I = list.reduce((s, q) => s + q.g.index.count, 0), P = new Float32Array(V * 3), N = new Float32Array(V * 3), c = new Float32Array(V * 3), U = new Float32Array(V * 2), X = new Uint32Array(I), v = new T.Vector3(); let a = 0, b = 0;
