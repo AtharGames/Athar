@@ -223,7 +223,7 @@ for i, mt in enumerate(('s1', 's2', 's3', 's2', 's4')):
 bank = [(.16, -.02), (.14, .1), (.05, .17), (-.05, .17), (-.13, .1), (-.16, -.02)]
 def clear(p, r=.0, tall=0): return LAND.free(p[0], p[1], .3 + r, tall) and FOOT.distance(Point(p[0], p[1])) > r + .1 and all(not Polygon(ccw(a['pts'])).buffer(.34 + r).contains(Point(*(h.M.inverted() @ Vector((p[0], p[1], 0)))[:2])) for h in H for a in h.h['art'] if a['t'] == 'floor' and a['g'] == -1 and abs(a['pts'][0][0]) < 30)
 for ex, ho in rings(canal.buffer(.16, join_style=2).intersection(slab.buffer(-.02))):
-    L = [(lerp(a[0], b_[0], t / max(1, int(math.dist(a, b_) / .8))), lerp(a[1], b_[1], t / max(1, int(math.dist(a, b_) / .8)))) for a, b_ in zip(ex, ex[1:] + ex[:1]) for t in range(max(1, int(math.dist(a, b_) / .8)))]; run = []
+    L = [(lerp(a[0], b_[0], t / max(1, int(math.dist(a, b_) / 1.3))), lerp(a[1], b_[1], t / max(1, int(math.dist(a, b_) / 1.3)))) for a, b_ in zip(ex, ex[1:] + ex[:1]) for t in range(max(1, int(math.dist(a, b_) / 1.3)))]; run = []
     for p in L + L[:1]:
         ok = clear(p) and abs(p[0]) < X1 - .3 and abs(p[1]) < Y1 - .3
         if ok: run.append((p[0] + .05 * sin(p[1] * 1.3), p[1] + .05 * sin(p[0] * 1.7), GZ))
@@ -242,7 +242,7 @@ def field(x0, y0, x1, y1, crop, kind, step=.62, rot=0):
     m = prism(rr(x0, y0, x1, y1, .3, 3), GZ - .05, GZ + .09, 'soil2'); W.put('base', m, None, .7); W.put('base', sweep([(.13, 0), (.1, .16), (-.1, .16), (-.13, 0)], [(*p, GZ) for p in rr(x0 - .12, y0 - .12, x1 + .12, y1 + .12, .4, 3)], 'mud', closed=True), None, .6); n = int((y1 - y0 - .5) / step)
     for i in range(n + 1):
         y = y0 + .35 + i * step
-        if kind == 'row': L = [(x0 + .35 + (x1 - x0 - .7) * j / 14, y + .03 * sin(j * 2 + i), GZ + .08) for j in range(15)]; W.put('base', sweep([(.2, 0), (.17, .15), (.06, .24), (-.06, .24), (-.17, .15), (-.2, 0)], L, crop), None, .6)
+        if kind == 'row': sg = max(3, round((x1 - x0) / 1.6)); L = [(x0 + .35 + (x1 - x0 - .7) * j / sg, y + .03 * sin(j * 2 + i), GZ + .08) for j in range(sg + 1)]; W.put('base', sweep([(.2, 0), (.17, .15), (.06, .24), (-.06, .24), (-.17, .15), (-.2, 0)], L, crop), None, .6)
         else:
             k = int((x1 - x0 - .6) / step)
             for j in range(k + 1): x = x0 + .35 + j * step; W.inst(kind, x + rnd.uniform(-.05, .05), y + rnd.uniform(-.05, .05), GZ + .08, rnd.uniform(0, 6), rnd.uniform(.95, 1.25), rnd.uniform(-1, 1), 1) if clear((x, y), .1) else None
@@ -269,7 +269,7 @@ field(-43.4, -37, -33, -27, 'crop3', 'wheat', .86); field(-43.4, -25, -29.6, -17
 field(33, 10, 43.4, 17, 'crop3', 'wheat', .84); field(22.6, 23, 37.6, 29.4, 'crop', 'row'); field(-41.6, 7, -30.4, 14, 'crop3', 'wheat', .86); field(49.6, -28, 53.6, 20, 'crop2', 'row'); field(30.6, -4.6, 43, 4.4, 'crop', 'pumpkin', .95)
 def palms(L):
     for i, (x, y) in enumerate(L):
-        if clear((x, y), .5, 2.1) and not canal.buffer(.3).contains(Point(x, y)) and slab.buffer(-1).contains(Point(x, y)): W.inst(('palmA', 'palmB', 'palmC')[i % 3], x, y, GZ - .02, i * 1.7, rnd.uniform(.92, 1.15), rnd.uniform(-1, 1)); W.put('base', lathe([(.55, 0), (.5, .1), (.4, .11), (.34, .03)], 14, 'mud', cap=False), T(x, y, GZ), .6)
+        if clear((x, y), .5, 2.1) and not canal.buffer(.3).contains(Point(x, y)) and slab.buffer(-1).contains(Point(x, y)): W.inst(('palmA', 'palmB', 'palmC')[i % 3], x, y, GZ - .02, i * 1.7, rnd.uniform(.92, 1.15), rnd.uniform(-1, 1)); W.put('base', lathe([(.55, 0), (.48, .11), (.36, .03)], 9, 'mud', cap=False), T(x, y, GZ), .6)
 palms([(-10.7, y) for y in (-24, -16.2, -12.4, -9, -5.6, 7, 12, 17, 21.6)] + [(-7.1, y) for y in (-17, -13.2, -9.6, -5.4, 7.9, 12.6, 18.4)] + [(x, 5.6) for x in (9.6, 13.4, 17.4)] + [(x, 8.4) for x in (5.2, 9.6, 20.4, 26.6)] + [(-29, -22.5), (-28.8, -17.6), (-29, -11), (-27.6, -6.2), (-15.2, -23.6), (-13.2, -5.6), (9.8, -8.4), (9.4, -2.6), (13.2, -1.6), (18.8, -2.4), (4.6, -11.4), (29.6, -7.6), (29.6, 3.4), (3.2, 19.6), (14.8, 20.4), (-29.6, 8), (-28.6, 20.6), (-14.6, 8.4)])
 palms([(-40.6 + 2.9 * a + .5 * (b % 2), 17 + 2.9 * b) for a in range(4) for b in range(6)] + [(-50.4 + 3 * a, -46.6 + 3 * b) for a in range(7) for b in range(3)] + [(x, 38.6) for x in range(-50, 52, 6)] + [(x, -47.4) for x in range(16, 52, 5)] + [(-53, y) for y in range(-6, 36, 6)] + [(-10.9, y) for y in range(-46, 38, 5)] + [(-7, y) for y in range(-45, 38, 6)] + [(x, 5.3) for x in range(30, 54, 5)] + [(x, 8.7) for x in range(32, 54, 6)] + [(x, -1.2) for x in range(-52, -31, 5)] + [(x, -4.4) for x in range(-50, -12, 6)]
   + [(17, -33), (19.4, -45), (32, -45.6), (2.6, -27), (-4.4, -27.6), (4.8, -25.4), (-26.4, -31), (-28, -24.6), (-14.6, -29), (43.4, -5), (36, 20.4), (32.6, 34.6), (22, 34.8), (11.6, 28.4), (-14, 29), (-20, 29), (-35, 35), (-26, 36.4), (-39, 4), (-34, -8), (-28, -11), (-34, -14)])

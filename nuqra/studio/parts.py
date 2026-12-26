@@ -9,7 +9,7 @@ def tower(h=5.4, r=1.0, seed=0, n=22, mat='mud', dark='dark', pot='pot', wood='w
     def at(a, z): q = R(z / h); return (q * cos(a), q * sin(a), z)
     def hole(a, z, s=.092):
         t = z / h; q = R(t); sl = (R(min(1, t + .02)) - R(t - .02)) / (.04 * h); nv = Vector((cos(a), sin(a), -sl)).normalized(); M = Matrix.Translation((q * cos(a), q * sin(a), z)) @ nv.to_track_quat('Z', 'Y').to_matrix().to_4x4()
-        m.join(lathe([(s * 1.3, -.02), (s * 1.12, .026), (s * .84, .012, dark), (.001, .010, dark)], 7, pot, cap=False), M)
+        m.join(lathe([(s * 1.32, -.02), (s * 1.0, .024, dark), (.001, .008, dark)], 6, pot, cap=False), M)
     for f, a0 in enumerate(faces):
         da = .205
         for band, z0 in ((0, h * .23), (1, h * .54)):
@@ -19,7 +19,7 @@ def tower(h=5.4, r=1.0, seed=0, n=22, mat='mud', dark='dark', pot='pot', wood='w
                 for j in range(k): hole(a0 + (j - (k - 1) / 2) * q, z)
     for ring in range(6):
         z = h * (.17 + .148 * ring)
-        for j in range(sticks): a = TAU * (j + (ring % 2) * .5) / sticks + seed; L = .2 + rnd.random() * .16; p = Vector(at(a, z)); d = Vector((cos(a), sin(a), rnd.uniform(-.06, .06))); m.join(tube([p - d * .05, p + d * L], .03, 5, wood))
+        for j in range(sticks): a = TAU * (j + (ring % 2) * .5) / sticks + seed; L = .2 + rnd.random() * .16; p = Vector(at(a, z)); d = Vector((cos(a), sin(a), rnd.uniform(-.06, .06))); m.join(tube([p - d * .05, p + d * L], .032, 4, wood))
     if cap: m.join(lathe([(R(1) * 1.02, h + .02), (R(1) * .55, h + .32), (.03, h + .62)], 14, 'white', cap=False)); m.join(tube([(0, 0, h + .5), (0, 0, h + .95)], .02, 5, wood))
     return m
 

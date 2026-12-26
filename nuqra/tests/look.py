@@ -10,7 +10,7 @@ def look(world, nums, out='/tmp/look', port=8137, tier=4, sizes=(('m', 390, 844)
             for k, w, h in sizes:
                 c = b.new_context(viewport={'width': w, 'height': h}, has_touch=w < 700, is_mobile=w < 700); pg = c.new_page(); pg.set_default_timeout(240000); pg.on('pageerror', lambda e: ER.append(str(e)[:500])); pg.goto(f'{base}/nuqra/?tier={tier}', wait_until='domcontentloaded'); pg.wait_for_function('window.NQctx&&document.querySelector("#gl").classList.contains("on")')
                 for n in nums:
-                    pg.evaluate('''(h)=>{const c=NQctx;c.hands=0;const s={...c.set,w:h.split('.')[0],pick:[h],time:0,cap:0};c.start('solo',['me'],{me:{n:'محمد',c:'#F2453D',d:9}},s,'x')}''', f'{world}.{n}'); pg.wait_for_function('window.NQ&&NQ.H&&NQctx.play.canHit()>=0'); pg.wait_for_timeout(2600 if w < 700 else 3600); f = f'{out}/{world}{n}_{k}.jpg'; pg.screenshot(path=f, type='jpeg', quality=88); F.setdefault(k, []).append(f)
+                    pg.evaluate('''(h)=>{const c=NQctx;c.hands=0;const s={...c.set,w:h.split('.')[0],pick:[h],time:0,cap:0};c.start('solo',['me'],{me:{n:'محمد',c:'#F2453D',d:9}},s,'x')}''', f'{world}.{n}'); pg.wait_for_function('window.NQ&&NQ.H&&NQctx.play.canHit()>=0'); pg.wait_for_timeout(1500); f = f'{out}/{world}{n}_{k}.jpg'; pg.screenshot(path=f, type='jpeg', quality=88); F.setdefault(k, []).append(f)
                     if wide and n == nums[0]: pg.evaluate('NQctx.play.wide(true)'); pg.wait_for_timeout(4200); f = f'{out}/{world}_wide_{k}.jpg'; pg.screenshot(path=f, type='jpeg', quality=90); pg.evaluate('NQctx.play.wide(false)'); pg.wait_for_timeout(300)
                 c.close()
             b.close()

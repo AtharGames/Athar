@@ -88,7 +88,7 @@ class Journey:
         m.join(tube([(c - f * base).to_tuple()[:2] + (s.G + .3,), (c + f * base).to_tuple()[:2] + (s.G + .3,)], .04, 6, L['iron']))
         if H > 2.2: t = .5; [m.join(tube([tuple((c - f * lerp(base, .1, t)).to_tuple()[:2]) + (lerp(s.G + .3, z1, t),), tuple((c + f * lerp(base, .1, t)).to_tuple()[:2]) + (lerp(s.G + .3, z1, t),)], .03, 5, L['iron']))]
         for e in (-1, 1):
-            q = c + f * e * base; W_ = lathe([(.07, -.05), (.24, -.06), (.31, -.05), (.32, 0), (.31, .05), (.24, .06), (.07, .05)], 14, L['belt'], cap=False); W_.join(lathe([(.004, -.07), (.1, -.065), (.1, .065), (.004, .07)], 8, L['hot'], cap=False)); m.join(W_, Matrix.Translation((q.x, q.y, s.G + .31)) @ Matrix.Rotation(math.atan2(u.y, u.x), 4, 'Z') @ Matrix.Rotation(pi / 2, 4, 'Y'))
+            q = c + f * e * base; W_ = lathe([(.06, -.05), (.27, -.06), (.32, 0), (.27, .06), (.06, .05)], 11, L['belt'], cap=False); W_.join(lathe([(.004, -.07), (.1, -.06), (.1, .06), (.004, .07)], 6, L['hot'], cap=False)); m.join(W_, Matrix.Translation((q.x, q.y, s.G + .31)) @ Matrix.Rotation(math.atan2(u.y, u.x), 4, 'Z') @ Matrix.Rotation(pi / 2, 4, 'Y'))
     def span_truss(s, P, D, q0, q1): # جمالون: وتر سفلي مقوّس وأعواد
         m = s.fix; n = max(4, 2 * round((q1 - q0) / 1.5)); lo = []
         for j in range(n + 1): t = j / n; c, u, f = s.at(P, D, lerp(q0, q1, t)); lo.append((c - UP * (.32 + .42 * sin(pi * t)), c, u))
