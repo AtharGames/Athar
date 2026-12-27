@@ -9,9 +9,9 @@ PALMG = [[(0, 0), (.02, .55)]] + [[(.02, .55), (.02 + .2 * cos(a), .55 + .16 * s
 def ribbon(m, art, M, s=1, mat='jass', w=.03): # رسم بخطوط على لوح مستوٍ (المستوى س ع)
     for L in art:
         for p, q in zip(L, L[1:]): a, b_ = Vector((p[0] * s, 0, p[1] * s)), Vector((q[0] * s, 0, q[1] * s)); d = (b_ - a).normalized() * w * .5; n = Vector((-d.z, 0, d.x)); m.add([tuple(M @ v) for v in (a - d - n, b_ + d - n, b_ + d + n, a - d + n)], [(0, 1, 2, 3)], mat)
-def glyphs(size, seed, arts, body='rock4', ink='rock3', w=.06):
+def glyphs(size, seed, arts, body='rock4', ink='rock3', w=.06, thick=.42, foot=False):
     """لوح صخر واقف عليه نقوش. arts: [(رسم، س، ع، حجم)]، ووجهه إلى ‎-ص"""
-    G = rock(size, seed, 3, body, .16, .95, .7); G.v = [(x * 1.45, max(-.24 * size, y * .42), z) for x, y, z in G.v]; bv = BVHTree.FromPolygons([Vector(v) for v in G.v], G.f); K = Mesh()
+    G = rock(size, seed, 3, body, .16, .95, .7); zr = max(abs(v[2]) for v in G.v); G.v = [(x * k, y * k, z) for x, y, z in G.v for k in [min(2.2, 1 / max(.05, math.sqrt(max(0, 1 - (z / zr) ** 2)))) if foot and z < 0 else 1]]; G.v = [(x * 1.45, max(-.24 * size, y * thick), z) for x, y, z in G.v]; bv = BVHTree.FromPolygons([Vector(v) for v in G.v], G.f); K = Mesh()
     for art, x, z, s in arts:
         g = Mesh(); ribbon(g, art, T(x, -9, z), s, ink, w); g.v = [(q[0], ((h[0].y if (h := bv.ray_cast(Vector((q[0], -9, q[2])), Vector((0, 1, 0))))[0] is not None else 0)) - .03, q[2]) for q in g.v]; K.join(g)
     m = Mesh(); m.join(G, T(0, 0, size * .55)); m.join(K, T(0, 0, size * .55)); return m

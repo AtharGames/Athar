@@ -30,9 +30,10 @@ class Land:
     def z(s, x, y): h = s.bvh.ray_cast(Vector((x, y, 60)), Vector((0, 0, -1))); return h[0].z if h[0] is not None else -.46
     def nz(s, x, y): h = s.bvh.ray_cast(Vector((x, y, 60)), Vector((0, 0, -1))); return h[1].z if h[0] is not None else 1
     def clear(s, x, y, r=.5): return s.poly.buffer(-.4).contains(Point(x, y)) and all(g.distance(Point(x, y)) > r for g, _ in s.foot)
-    def sides(s, mats, depths, seed=0, tuck=.0):
-        """جوانب اللوح: طبقات متموجة. mats من أعلى إلى أسفل، وdepths أعماقها تحت أخفض حافة"""
-        m = Mesh(); n = len(s.edge); lo = min(p[2] for p in s.edge); f = lambda k, i: s.edge[i][2] if k == 0 else (lambda x, y: lo - depths[k - 1] + (0 if k == len(mats) else .22 * sin(x * .22 + k * 1.7 + seed) + .17 * sin(y * .31 + k) + .1 * sin(x * .7 - y * .4 + k)) + (s.edge[i][2] - lo) * max(0, .55 - .22 * k))(s.edge[i][0], s.edge[i][1])
+    def sides(s, mats, depths, seed=0, tuck=.0, lo=None):
+        """جوانب اللوح: طبقات متموجة. mats من أعلى إلى أسفل، وdepths أعماقها تحت أخفض حافة. lo: ارتفاع يُحسب منه إن قطع الحافةَ وادٍ عميق"""
+        m = Mesh(); n = len(s.edge); cutd = lo is not None; lo = min(p[2] for p in s.edge) if lo is None else lo; f0 = lambda k, i: s.edge[i][2] if k == 0 else (lambda x, y: lo - depths[k - 1] + (0 if k == len(mats) else .22 * sin(x * .22 + k * 1.7 + seed) + .17 * sin(y * .31 + k) + .1 * sin(x * .7 - y * .4 + k)) + (s.edge[i][2] - lo) * max(0, .55 - .22 * k))(s.edge[i][0], s.edge[i][1])
+        f = (lambda k, i: min(f0(k, i), s.edge[i][2] - .16 * k)) if cutd else f0
         for k, mt in enumerate(mats): q = 1 - .003 * k - tuck * k; g = Mesh(); g.v = [(p[0] * q, p[1] * q, f(k + 1, i)) for i, p in enumerate(s.edge)] + [(p[0] * q, p[1] * q, f(k, i) + (.05 if k else 0)) for i, p in enumerate(s.edge)]; g.f = [(j, (j + 1) % n, (j + 1) % n + n, j + n) for j in range(n)]; g.m = [mt] * n; m.join(g)
         return m
     def trail(s, W, ctrl, w=.55, seed=0, mat='path', stone='stone', chunk='base', bed=()):

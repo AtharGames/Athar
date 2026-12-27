@@ -29,6 +29,17 @@ def brighten(im, sn):
     """ضوء الأرض: ما بلغ العتمة (تحت الحفر، وشقوق حواف الأودية) يُملأ بلون ما حوله"""
     import cv2; m = im.max(2); dk = cv2.dilate((m < .42 * np.median(m)).astype(np.uint8), np.ones((5, 5), np.uint8)); d2 = cv2.resize(dk, sn.shape[::-1], interpolation=cv2.INTER_NEAREST); return cv2.inpaint(im, dk, 4, cv2.INPAINT_TELEA), cv2.inpaint(sn, d2, 4, cv2.INPAINT_TELEA)
 
+def fine(m, step=.36):
+    """يقسّم الأشرطة المرسومة الطويلة قطعًا قصيرة، فتأخذ كل قطعة ضوء البلاطة التي تحتها هي، لا ضوء بلاطة واحدة على طولها"""
+    n = Mesh(); n.v = list(m.v)
+    for i, f in enumerate(m.f):
+        p = m.p[i] if i < len(m.p) else 0; q = [Vector(m.v[k]) for k in f]; nu = nv = 1
+        if len(f) == 4: nu = math.ceil(max((q[1] - q[0]).length, (q[2] - q[3]).length) / step); nv = math.ceil(max((q[2] - q[1]).length, (q[3] - q[0]).length) / step)
+        if nu * nv < 2: n.f.append(tuple(f)); n.m.append(m.m[i]); n.p.append(p); continue
+        o = len(n.v); n.v += [tuple(q[0].lerp(q[1], a / nu).lerp(q[3].lerp(q[2], a / nu), b / nv)) for b in range(nv + 1) for a in range(nu + 1)]; w = nu + 1
+        for b in range(nv):
+            for a in range(nu): k = o + b * w + a; n.f.append((k, k + 1, k + w + 1, k + w)); n.m.append(m.m[i]); n.p.append(p)
+    return n
 class World:
     def __init__(s, wid):
         s.id = wid; s.L = LOOK['worlds'][wid]; s.names = [k for k in s.L['mats'] if k != '_']; s.idx = {k + t: i for i, k in enumerate(s.names) for t in ('', '~')}; # الاسم~ : الخامة نفسها بلا ظل
@@ -43,7 +54,7 @@ class World:
         s.dc.setdefault(name, Mesh()).join(n)
     def stick(s, name, z):
         """ضوء الزخرفة من الملف المخبوز نفسه (z)، فتتغيّر الزخارف دون إعادة الخبز"""
-        o = s.dc[name].obj('d_' + name, 'decals'); o.hide_render = True; vb = z['vb']; q = vb[:, 0:6].copy().view('<u2').reshape(-1, 3).astype(np.float64) / 65535 * float(z['ex']) + np.array(z['lo']); uv = vb[:, 16:20].copy().view('<u2').reshape(-1, 2) / 65536.; V = [Vector(p) for p in q.tolist()]; L = z['ib'].reshape(-1, 3).tolist(); T_ = BVHTree.FromPolygons(V, L, all_triangles=True); me = o.data; U = me.uv_layers.new(name='lm'); from mathutils.geometry import barycentric_transform as bt
+        o = fine(s.dc[name]).obj('d_' + name, 'decals'); o.hide_render = True; vb = z['vb']; q = vb[:, 0:6].copy().view('<u2').reshape(-1, 3).astype(np.float64) / 65535 * float(z['ex']) + np.array(z['lo']); uv = vb[:, 16:20].copy().view('<u2').reshape(-1, 2) / 65536.; V = [Vector(p) for p in q.tolist()]; L = z['ib'].reshape(-1, 3).tolist(); T_ = BVHTree.FromPolygons(V, L, all_triangles=True); me = o.data; U = me.uv_layers.new(name='lm'); from mathutils.geometry import barycentric_transform as bt
         for f in me.polygons:
             c = f.center; n = f.normal; h = T_.ray_cast(c + n * .003, -n, .2)
             if h[0] is None: h = T_.find_nearest(c)
@@ -181,12 +192,20 @@ class World:
         bpy.ops.object.bake(type='AO', target='VERTEX_COLORS'); o.hide_render = was; b = np.empty(len(me.vertices) * 4, np.float32); a.data.foreach_get('color', b); return np.clip(b.reshape(-1, 4)[:, 0], 0, 1)
     def lit(s):
         """ضوء كل نسخة مكررة: كم ترى من الشمس، وكم ترى من السماء"""
-        V, F = [], []
-        for o in [o for k, o in s.o.items() if not k.endswith('in')] + s.io: M = np.array(o.matrix_world); me = o.data; c = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', c); c = c.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]; b = len(V); V += c.tolist(); me.calc_loop_triangles(); t = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get('vertices', t); F += (t.reshape(-1, 3) + b).tolist()
-        T_ = BVHTree.FromPolygons(V, F, all_triangles=True); sd = s.sundir(); out = []; dirs = [Vector((cos(TAU * i / 7 + j) * cos(e), sin(TAU * i / 7 + j) * cos(e), sin(e))) for j, e in enumerate((.35, .9)) for i in range(7)] + [Vector((0, 0, 1))]
-        for (n, x, y, z, rz, k, *_r), o in zip(s.ins, s.io):
+        V, F = [], []; at = [] # at: من أي وجه إلى أي وجه تقع كل نسخة
+        for o in [o for k, o in s.o.items() if not k.endswith('in')] + s.io: f0 = len(F); M = np.array(o.matrix_world); me = o.data; c = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', c); c = c.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]; b = len(V); V += c.tolist(); me.calc_loop_triangles(); t = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get('vertices', t); F += (t.reshape(-1, 3) + b).tolist(); at.append((f0, len(F)))
+        at = at[-len(s.io):] if s.io else []; T_ = BVHTree.FromPolygons(V, F, all_triangles=True); sd = s.sundir(); out = []; dirs = [Vector((cos(TAU * i / 7 + j) * cos(e), sin(TAU * i / 7 + j) * cos(e), sin(e))) for j, e in enumerate((.35, .9)) for i in range(7)] + [Vector((0, 0, 1))]
+        def free(p, own, soft): # ترى الشمس؟ جسمها هي لا يحجبها عن نفسها (تظليله في اتجاه وجهه)، وورق الشجر يخفّف قليلًا
+            w = 1.
+            for _ in range(14):
+                q = T_.ray_cast(p, sd)
+                if q[0] is None: return max(w, .55)
+                if not own[0] <= q[2] < own[1]: return 0.
+                p = q[0] + sd * .02; w *= .9 if soft else 1.
+            return .55
+        for (n, x, y, z, rz, k, *_r), o, own in zip(s.ins, s.io, at):
             bb = o.data.vertices; h = max(v.co.z for v in bb) * k if len(bb) < 4000 else 2 * k; sv = 0; sk_ = 0
-            for q in (.35, .7, 1.02): p = Vector((x, y, z + h * q)) + sd * (.35 * k + .1); sv += T_.ray_cast(p, sd)[0] is None
+            for q in (.35, .7, 1.02): p = Vector((x, y, z + h * q)) + sd * (.35 * k + .1); sv += free(p, own, s.pr[n][1] > 0)
             p = Vector((x, y, z + h * 1.02 + .05)); sk_ = sum(T_.ray_cast(p, d)[0] is None for d in dirs) / len(dirs); out.append((sv / 3, .35 + .65 * sk_))
         return out
 
@@ -214,7 +233,7 @@ class World:
         for (h, i, m), o in zip(s.mv, s.mo): meshes.append(dict(n=f'm{h}_{i}', kind='mover', hole=h, mv=i, a=s.arrays(o, False, None if getattr(m, 'noao', 0) else iso(o))))
         [setattr(o, 'hide_render', True) for o in list(s.o.values()) + s.io] # النسخ الأصلية تُظلَّل وحدها
         for k, o in s.po.items(): meshes.append(dict(n=k, kind='proto', sway=s.pr[k][1], a=s.arrays(o, False, s.aobake(o)))); o.hide_render = True
-        if getattr(s, 'wt', None): m = Mesh(); m.add(s.wt[0], s.wt[2], 'teal'); v = np.array(s.wt[0]); lo = v.min(0); ex = .0015 * 65535; buf = np.zeros((len(v), 20), np.uint8); buf[:, 0:6] = np.round((v - lo) / .0015).astype('<u2').view(np.uint8).reshape(-1, 6); buf[:, 7] = np.array(s.wt[1]) * 255; buf[:, 8:10] = 0; meshes.append(dict(n='water', kind='water', a=dict(lo=lo, hi=v.max(0), ex=ex, vb=buf, ib=np.array(s.wt[2], np.uint32).ravel())))
+        if getattr(s, 'wt', None): m = Mesh(); m.add(s.wt[0], s.wt[2], 'teal'); v = np.array(s.wt[0]); lo = v.min(0); ex = max(.0015 * 65535, float((v.max(0) - lo).max()) * 1.0001); buf = np.zeros((len(v), 20), np.uint8); buf[:, 0:6] = np.round((v - lo) / ex * 65535).astype('<u2').view(np.uint8).reshape(-1, 6); buf[:, 7] = np.array(s.wt[1]) * 255; buf[:, 8:10] = 0; meshes.append(dict(n='water', kind='water', a=dict(lo=lo, hi=v.max(0), ex=ex, vb=buf, ib=np.array(s.wt[2], np.uint32).ravel())))
         li = s.lit(); names = list(s.po); I = np.array([[names.index(q[0]), *q[1:8], a, b] for q, (a, b) in zip(s.ins, li)], np.float32) if s.ins else np.zeros((0, 10), np.float32)
         raw = open(tmp / 'raw.bin', 'wb'); H = dict(id=s.id, grain=[s.L['mats'][k][3] in GRAIN for k in s.names], lmax=LMAX, sun=[*s.sundir()], meshes=[], inst=len(I)); off = 0
         def w(b): nonlocal off; raw.write(b); o = off; off += len(b); return [o, len(b)]

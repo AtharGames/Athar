@@ -156,6 +156,10 @@ sa = h.arts(t='floor', skin='sath')[0]; h.slab(sa, 'lane', 'terr2', .1); Q.join(
 for k, (g, z) in enumerate(((20, .1), (70, 1.36), (110, .3), (150, .5), (190, .7), (215, 1.36), (330, 1.36), (300, 1.36), (240, .55), (200, .35))): a_ = math.radians(g); window(Q, T(X + 1.785 * cos(a_), Y + 1.785 * sin(a_), z, rz=a_ + pi / 2), .17, .27)
 for s_ in (-1, 1): Q.join(box(s_ * .47 - .06, Y - 1.95, 0, s_ * .47 + .06, Y - 1.72, .78, 'quartz')) # باب الحصن
 Q.join(tube([(.47 * cos(t), Y - 1.84, .74 + .3 * sin(t)) for t in [pi * i / 10 for i in range(11)]], .07, 7, 'quartz')); Q.join(box(-.42, Y - 1.8, 0, .42, Y - 1.74, .95, 'dark')); h.dec.join(sweep([(.05, .003), (-.05, .003)], [(-.4, 4.6, 0), (.4, 4.6, 0)], 'gold')) if False else None
+for a in h.arts(t='wall', skin='babh'): # باب الحصن: ألواح خشب بمسامير، ينزل في الأرض
+    m = h.mv[a['g']]; y = a['pts'][0][1]
+    for j in range(5): xa = X - .43 + .172 * j; m.join(box(xa + .006, y - .035, 0, xa + .166, y + .035, .52 + .05 * (1 - abs(j - 2) / 2), 'wood2' if j % 2 else 'wood'))
+    for zz in (.12, .4): m.join(box(X - .43, y - .052, zz, X + .43, y + .04, zz + .06, 'gold')); [m.join(lathe([(.022, 0), (.02, .012), (.004, .02)], 7, 'dark', cap=False), T(X - .344 + .172 * j, y - .05, zz + .03, rx=pi / 2)) for j in range(5)]
 for a in h.arts(t='patch', skin='jisr'): h.planks(a, 'wood2', None, .22, .06, .02); P = a['P']; [h.mv[a['g']].join(tube([tuple(Vector(r[s_]) + Vector((0, 0, .015))) for r in P], .03, 5, 'teal')) for s_ in (0, -1)]
 for g in (6, 124, 178): a_ = math.radians(g); Q.join(tube([(X + 3.02 * cos(a_), Y + 3.02 * sin(a_), GZ - .6), (X + 3.02 * cos(a_), Y + 3.02 * sin(a_), (.76 if g < 20 else 1.2 if g < 150 else 1.6) - .28)], .1, 7, 'terr'))
 h.fix.join(Q)

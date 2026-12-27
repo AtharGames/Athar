@@ -179,6 +179,11 @@ def draw(s):
         elif k == 'tall': h.fix, q = m, h.fix; h.mound(a, L.get('tall', L['slide']), ring=L['mark']); h.fix = q
         elif k == 'saha': court(s, a); deco(s, a)
         elif k == 'buqa': buqa(s, a)
+        elif k == 'jura': # ثلاثة أسهم تكبر نحو الحافة: من هنا تطير الكرة
+            p, f = Vector(a['p']), Vector((*a['d'], 0)); n = Vector((-f.y, f.x, 0))
+            for i in range(3):
+                c = p + f * (.44 * i) + Vector((0, 0, .004)); w = .26 + .07 * i
+                for e in (-1, 1): V = [c + f * .12, c + f * .32, c + n * (w * e), c + n * (w * e) - f * .2]; d.add([tuple(q) for q in V], [(0, 1, 2, 3)] if e < 0 else [(3, 2, 1, 0)], L.get('mark', 'inlay'))
     for i in range(len(h.mt)): # المتحركات
         A = [a for a in s.my if a['g'] == i]
         if not A: continue
@@ -231,11 +236,13 @@ def cells(a, U, kind='check', step=1.25): # رقعة أرض الساحة: (مض�
             for j in range(-1, int(l / dy) + 2):
                 cx, cy = i * dx, j * dy + (dy / 2 if i % 2 else 0); yield from out([(cx + r * cos(TAU * k / 6), cy + r * sin(TAU * k / 6)) for k in range(6)], 1 if (j + (i % 2 and 2) + (i // 2) * 0) % 3 == 0 else 0)
     elif kind == 'ring': # حلقات حول الوسط
-        c = l / 2; r1 = math.hypot(w / 2, c) if not a.get('round') else max(w, l) / 2 + .2; st = 1.3; k = 0; r = 0; yield from out([(.75 * cos(TAU * q / 24), c + .75 * sin(TAU * q / 24)) for q in range(24)], 1); r = .75
-        while r < r1:
-            n = 2 * max(3, round(r * 2.2 + 1.5)); e = min(r + st, r1 + .3); m = 3
-            for q in range(n): A = [TAU * (q + t / m) / n for t in range(m + 1)]; yield from out([(e * cos(x), c + e * sin(x)) for x in A] + [(r * cos(x), c + r * sin(x)) for x in A[::-1]], q + k)
-            r += st; k += 1
+        c = l / 2; r1 = math.hypot(w / 2, c) if not a.get('round') else max(w, l) / 2 + .2; st = 1.3; k = 0; r = .75; ng = lambda r, n: Polygon([(r * cos(TAU * q / n), c + r * sin(TAU * q / n)) for q in range(n)]); B = ng(r, 24); yield from out(list(B.exterior.coords)[:-1], 1)
+        while r < r1: # كل حلقة تُقطع بحد الحلقة التي داخلها نفسه، فلا يبقى بينهما شق
+            n = 2 * max(3, round(r * 2.2 + 1.5)); e = min(r + st, r1 + .3); B2 = ng(e, n * 3)
+            for q in range(n):
+                A = [TAU * (q + t / 3) / n for t in range(4)]; g = Polygon([(0, c)] + [(e * 1.3 * cos(x), c + e * 1.3 * sin(x)) for x in A]).intersection(B2).difference(B)
+                for ex, _ in rings(g): yield from out(ex, q + k)
+            B = B2; r += st; k += 1
     elif kind == 'frame': # سجادة: إطار، ثم معيّنات صغيرة على حافتها، ووسط مربعات
         b = 1.05; X0, X1, Y0, Y1 = -w / 2, w / 2, 0, l; from shapely.geometry import box as sbox; from shapely.affinity import affine_transform as af; I = sbox(X0 + b, Y0 + b, X1 - b, Y1 - b); G = lambda P: af(P, [X.x, Y.x, X.y, Y.y, o.x, o.y])
         for ex, ho in rings(G(sbox(X0, Y0, X1, Y1).difference(I)).intersection(U)): yield ex, ho, C[1]

@@ -111,9 +111,9 @@ class Journey:
     def leg_stone(s, c, u, f, k): # عمود حجر بطبقات
         z1 = c.z - .28; g = s.G - .02; H = z1 - g; n = max(2, round(H / .42)); mt = s.L.get('stones', ('s1', 's2', 's3')); s.fix.join(lathe([(.56 - .1 * j / n + (.02 if j % 2 else 0), g + H * j / n, mt[j % len(mt)]) for j in range(n)] + [(.6, z1 - .06, mt[0]), (.6, z1, mt[0])], 4, mt[0], cap=False), T(c.x, c.y, 0, rz=math.atan2(u.y, u.x) + pi / 4))
     span_stone = span_arch
-    def vent(s, m, x, y, z, a, k=.075): # فتحات مثلثة صغيرة
+    def vent(s, m, x, y, z, a, k=.075, mat=None): # فتحات مثلثة صغيرة
         n = Vector((cos(a), sin(a), 0)); t = Vector((-n.y, n.x, 0)); c = Vector((x, y, z)) + n * .004
-        for dx, dz in ((-1, 0), (1, 0), (0, 1.7)): p = c + t * dx * k * 1.2 + UP * dz * k * 1.2; q = [p - t * k * .8, p + t * k * .8, p + UP * k * 1.35]; m.add([tuple(v - n * .03) for v in q] + [tuple(v + n * .016) for v in q], [(0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5), (3, 4, 5)] if (q[1] - q[0]).cross(q[2] - q[0]).dot(n) > 0 else [(1, 0, 3, 4), (2, 1, 4, 5), (0, 2, 5, 3), (4, 3, 5)], s.L['dark'])
+        for dx, dz in ((-1, 0), (1, 0), (0, 1.7)): p = c + t * dx * k * 1.2 + UP * dz * k * 1.2; q = [p - t * k * .8, p + t * k * .8, p + UP * k * 1.35]; m.add([tuple(v - n * .03) for v in q] + [tuple(v + n * .016) for v in q], [(0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5), (3, 4, 5)] if (q[1] - q[0]).cross(q[2] - q[0]).dot(n) > 0 else [(1, 0, 3, 4), (2, 1, 4, 5), (0, 2, 5, 3), (4, 3, 5)], mat or s.L['dark'])
 
     # ---------- المنصات وبيوتها ----------
     def floors(s):
@@ -128,6 +128,8 @@ class Journey:
                 ot = unary_union([Polygon(q['pts']) for q in s.my if q['t'] == 'floor' and q['g'] < 0 and q.get('tag') == tg and q is not a]); O = O.difference(ot); s.fix.join(prism(pts, a['z']['z'] - .95, a['z']['z'] - .012, L['wall2'], L['wall2'], a['holes'])); s.riser(a, pts, [q for q in s.my if q['t'] == 'floor' and q['g'] < 0 and q.get('tag') == tg and q is not a and q['z']['z'] < a['z']['z'] - .05])
             cb = L['wall2'] if tg.startswith('saha') else L['body']
             for ex, ho in rings(O): s.fix.join(prism(ex, lambda x, y: z(x, y) - .34, lambda x, y: z(x, y) - (.012 if tg.startswith('saha') else .06), cb, cb, ho))
+            if tg.startswith('saha'): # حافة فتحات الماء تصل إلى وجه البلاط، فلا يبقى تحته شق أسود
+                for ring in a['holes']: r_ = ccw([p[:2] for p in ring]); n_ = len(r_); zt = a['z']['z']; s.fix.add([(x, y, zt - .03) for x, y in r_] + [(x, y, zt) for x, y in r_], [(j, n_ + j, n_ + (j + 1) % n_, (j + 1) % n_) for j in range(n_)], cb)
             zc = min(z(p[0], p[1]) for p in pts)
             if a.get('tag') == 'mastaba': s.fix.join(prism(pts, zc - .56, lambda x, y: z(x, y) - .052, L['wall2'], L['wall2'])); continue
             if str(a.get('tag') or '').startswith('saha'): sah.setdefault((a['tag'], round(zc, 2)), []).append((a, pts, zc)); continue
@@ -215,7 +217,7 @@ class Journey:
             if H > 2.5: # صف فُرَج عالٍ
                 for q in range(max(1, int(ln / 1.1))):
                     M_ = F((q + .5) / max(1, int(ln / 1.1)), .66)
-                    for dx, dz in ((-.1, 0), (.1, 0), (0, .16)): m.join(Mesh().add([(-.07, -.014, 0), (.07, -.014, 0), (0, -.014, .125), (-.07, .02, 0), (.07, .02, 0), (0, .02, .125)], [(0, 1, 2), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], L['dark']), M_ @ Matrix.Translation((dx, 0, dz)))
+                    for dx, dz in ((-.1, 0), (.1, 0), (0, .16)): m.join(Mesh().add([(-.07, -.014, 0), (.07, -.014, 0), (0, -.014, .125), (-.07, .02, 0), (.07, .02, 0), (0, .02, .125)], [(0, 1, 2), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], L.get('furja', L['dark'])), M_ @ Matrix.Translation((dx, 0, dz)))
             if H > 1.5 and w_ < 2: M_ = F(.12, 1 - .28 / H); m.join(tube([(0, .1, 0), (0, -.42, -.05)], .055, 6, L['beam']), M_)
     def on_burj(s, pts, zt, H, n):
         """برج مدوّر كأبراج الحمام: المنصة سطحه"""
