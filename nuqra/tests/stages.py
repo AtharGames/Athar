@@ -9,9 +9,9 @@ def run(world, nums, out, phone=True, tier=3, port=8141):
         with sync_playwright() as p:
             b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=shot.ARGS); c = b.new_context(viewport={'width': w, 'height': h}, has_touch=phone, is_mobile=phone); pg = c.new_page(); pg.set_default_timeout(240000); pg.on('pageerror', lambda e: ER.append(str(e)[:400])); pg.goto(f'{base}/nuqra/?tier={tier}', wait_until='domcontentloaded'); pg.wait_for_function('window.NQctx&&document.querySelector("#gl").classList.contains("on")'); pg.add_style_tag(content='#zone,#say{display:none!important}')
             for n in nums:
-                pg.evaluate('''(h)=>{const c=NQctx;c.hands=0;const s={...c.set,w:h.split('.')[0],pick:[h],time:0,cap:0};c.start('solo',['me'],{me:{n:'محمد',c:'#F2453D',d:9}},s,'x')}''', f'{world}.{n}'); pg.wait_for_function('window.NQ&&NQ.H&&NQctx.play.canHit()>=0'); pg.wait_for_timeout(900); F[n] = []
+                pg.evaluate('''(h)=>{const c=NQctx;c.hands=0;const s={...c.set,w:h.split('.')[0],pick:[h],time:0,cap:0};c.start('solo',['me'],{me:{n:'محمد',c:'#F2453D',d:9}},s,'x')}''', f'{world}.{n}'); pg.wait_for_function('window.NQ&&NQ.H&&NQctx.play.canHit()>=0'); pg.wait_for_timeout(3600); F[n] = []
                 f = f'{out}/{world}{n}_0.jpg'; pg.screenshot(path=f, type='jpeg', quality=86); F[n].append(f)
-                for q, _ in enumerate(pg.evaluate(PUT)): nm = pg.evaluate(PUT, q); pg.wait_for_timeout(1500); f = f'{out}/{world}{n}_{nm}.jpg'; pg.screenshot(path=f, type='jpeg', quality=86); F[n].append(f)
+                for q, _ in enumerate(pg.evaluate(PUT)): nm = pg.evaluate(PUT, q); pg.wait_for_timeout(3400); f = f'{out}/{world}{n}_{nm}.jpg'; pg.screenshot(path=f, type='jpeg', quality=86); F[n].append(f)
                 print(n, len(F[n]), flush=True)
             c.close(); b.close()
     finally: srv.terminate()

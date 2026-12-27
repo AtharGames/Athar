@@ -251,8 +251,11 @@ def one(hid, a, m, C_):
 def lamps(j, hid): # فوانيس الدرب: في منتصف كل حافة طويلة، تتدلى فوق طرف المنصة
     h = j.h; old = h.fix; h.fix = Mesh(); C_ = [Polygon(p).centroid for _, p, _ in j.pads]
     for a in j.my:
-        if a['t'] != 'wall' or a['skin'] != 'wall' or a['g'] >= 0 or a['closed'] or len(a['pts']) > 14: continue
-        q = LineString([p[:2] for p in a['pts']])
+        if a['t'] != 'wall' or a['skin'] != 'wall' or a['g'] >= 0: continue
+        q = LineString([p[:2] for p in a['pts'] + ([a['pts'][0]] if a['closed'] else [])])
+        if a['closed'] or len(a['pts']) > 14: # ساحة مدوّرة: فوانيس على محيطها
+            if q.length > 14: [one(hid, a, q.interpolate((k + .5) / 7, normalized=True), C_) for k in range(7)]
+            continue
         if q.length < 1.7: continue
         for u in ((.2, .8) if q.length > 6 else (.5,)): one(hid, a, q.interpolate(u, normalized=True), C_)
     W.put(f'h{j.i + 1}', h.fix, h.M, 1); h.fix = old

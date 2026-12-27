@@ -8,11 +8,11 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=shot.ARGS); c = b.new_context(viewport={'width': W, 'height': H}, has_touch=not desk, is_mobile=not desk); pg = c.new_page(); pg.set_default_timeout(240000); er = []; pg.on('pageerror', lambda e: er.append(str(e)[:300]))
         pg.goto(f'{base}/nuqra/?tier=2', wait_until='domcontentloaded'); pg.wait_for_function('window.NQctx&&document.querySelector("#gl").classList.contains("on")')
-        pg.evaluate('''(h)=>{const c=NQctx;c.hands=0;const s={...c.set,w:h.split('.')[0],pick:[h],time:0,cap:0};c.start('solo',['me'],{me:{n:'محمد',c:'#F2453D',d:9}},s,'x')}''', hole); pg.wait_for_function('window.NQ&&NQ.H&&NQctx.play.canHit()>=0'); pg.wait_for_timeout(1200)
+        pg.evaluate('''(h)=>{const c=NQctx;c.hands=0;const s={...c.set,w:h.split('.')[0],pick:[h],time:0,cap:0};c.start('solo',['me'],{me:{n:'محمد',c:'#F2453D',d:9}},s,'x')}''', hole); pg.wait_for_function('window.NQ&&NQ.H&&NQctx.play.canHit()>=0'); pg.wait_for_timeout(3800)
         snap = lambda: cv2.imdecode(np.frombuffer(pg.screenshot(type='jpeg', quality=80), np.uint8), 1); where = lambda: pg.evaluate('(()=>{const b=NQctx.G.H.sim.balls[0];return [b.m,+b.x.toFixed(1),+b.y.toFixed(1),+b.z.toFixed(1)]})()')
         for dx, dy in drags:
             if pg.evaluate('NQctx.play.canHit()') < 0: break
-            x, y = W / 2, H * .65; pg.mouse.move(x, y); pg.mouse.down(); [pg.mouse.move(x + dx * k / 6, y + dy * k / 6) for k in range(1, 7)]; pg.wait_for_timeout(300); row = [snap()]; pg.mouse.up()
+            x, y = pg.evaluate('NQctx.play.spot().slice(0,2)'); pg.mouse.move(x, y); pg.mouse.down(); [pg.mouse.move(x + dx * k / 6, y + dy * k / 6) for k in range(1, 7)]; pg.wait_for_timeout(300); row = [snap()]; pg.mouse.up()
             for k in range(6): pg.wait_for_timeout(260 + 170 * k); row.append(snap())
             try: pg.wait_for_function('NQctx.play.canHit()>=0||NQctx.G.H.sim.balls[0].m===2', timeout=40000)
             except Exception: pass

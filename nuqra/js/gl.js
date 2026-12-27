@@ -58,7 +58,7 @@ void main() {
 }`;
   const LITF = `${HEAD}${FRAME}${SKY}${SHADOW}
 in vec3 vP; in vec3 vN; in vec4 vC; in vec4 vE; in vec3 vU; in vec4 vG; in vec2 vL; in vec3 vA; in vec3 vO; in vec3 vM; out vec4 o;
-uniform sampler2DArray uDet;
+uniform sampler2DArray uDet; uniform float uDim; // حفرة غير التي نلعبها: تخفت وتبرد حتى لا تختلط بساحتنا
 #ifdef LM
 uniform sampler2D uInd, uSunM; uniform float uMax;
 #endif
@@ -98,6 +98,7 @@ void main() {
   if (uFog.z > .001) sun *= 1. - uFog.z * cloud(vP.xy);
   vec3 L = ind + uSunC.rgb * sun, col = c * L; float nv = max(dot(B, V), 0.), g = vG.x * (1. - e * .6), oc = clamp(dot(L, vec3(.33)) * 1.5, 0., 1.), F = .045 + .75 * pow(1. - nv, 5.);
   col += envc(reflect(-V, B)) * F * g * g * oc; vec3 H = normalize(uSun.xyz + V); float nh = max(dot(B, H), 0.); col += uSunC.rgb * sun * (pow(nh, mix(24., 420., g)) * mix(.05, 1.1, g * g)); col += c * vG.z * 3.;
+  if (uDim > .001) col = mix(col, mix(vec3(dot(col, vec3(.3, .55, .15))), uGnd.rgb * .5 + uHor.rgb * .2, .35), uDim * .42) * (1. - uDim * .36);
   float f = 1. - exp(-max(dist - uFog.x, 0.) * uFog.y); col = mix(col, skyc(-V * vec3(1., 1., .6)), f * .85); o = vec4(tone(col), 1.);
 }`;
   const DEPV = `${HEAD}layout(location=0) in vec3 aP;
