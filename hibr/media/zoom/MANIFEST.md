@@ -44,3 +44,4 @@
 | `shell` | [iNaturalist](https://pd12m.s3.us-west-2.amazonaws.com/images/d541acd7-b4b6-5302-96ea-2c33b8c57627.jpeg) | f4e1939262202b36c042139b3435c211 |
 | `bee` | [iNaturalist](https://pd12m.s3.us-west-2.amazonaws.com/images/97ae2bee-837b-5e5b-9178-00483d7800b8.jpeg) | de1f50063916b20893652375a625b594 |
 | `rope` | [Wikimedia Commons](https://pd12m.s3.us-west-2.amazonaws.com/images/fdb57558-04f2-5d75-9636-6383f84522b6.jpeg) | 1f9623051e6e47f79d519636c0724c00 |
+| `rose` | [PD12M](https://pd12m.s3.us-west-2.amazonaws.com/images/29e07ea9-4264-5523-ac81-5a86241b2b6d.jpeg) | هي صورة `pic/p24` |

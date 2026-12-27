@@ -26,7 +26,7 @@ window.HibrCats.add('supermarket', [[{"t":"logo","q":"منتجات أي علام
 {"t":"logo","q":"منتجات أي علامة تحمل هذا الشعار؟","m":"logos/supermarket25","r":"logos/supermarket25f","o":["دوف","نيفيا","لوكس","فازلين"]},
 {"t":"logo","q":"منتجات أي علامة تحمل هذا الشعار؟","m":"logos/supermarket26","r":"logos/supermarket26f","o":["نيفيا","دوف","فازلين","جونسون"]},
 {"t":"logo","q":"هذا جزء من الشعار فقط، فلمن هو؟","m":"logos/supermarket29","r":"logos/supermarket29f","o":["فيمتو","كوكاكولا","راني","سن توب"]}],
-[{"t":"logo","q":"منتجات أي علامة تحمل هذا الشعار؟","m":"logos/supermarket27","r":"logos/supermarket27f","o":["السعودية","المراعي","نادك","الصافي"]},
+[{"t":"logo","q":"منتجات أي علامة تحمل هذا الشعار؟","m":"logos/supermarket27","r":"logos/supermarket27f","o":["سدافكو","صافولا","نادك","الصافي"]},
 {"t":"logo","q":"منتجات أي علامة تحمل هذا الشعار؟","m":"logos/supermarket28","r":"logos/supermarket28f","o":["لوزين","ديمه","فوشيه","يامي"]},
 {"t":"logo","q":"منتجات أي علامة تحمل هذا الشعار؟","m":"logos/supermarket30","r":"logos/supermarket30f","o":["كي دي دي","كي دي كاو","المراعي","ندى"]},
 {"t":"logo","q":"منتجات أي علامة تحمل هذا الشعار؟","m":"logos/supermarket31","r":"logos/supermarket31f","o":["ديلمونتي","هاينز","أمريكانا","لونا"]},

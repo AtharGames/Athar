@@ -24,7 +24,7 @@ const C = {}; const add = (id, l, x) => { (C[id] = C[id] || [[], [], []])[+l].pu
 // ---------- الشعارات الحقيقية والصور ----------
 for (const x of JSON.parse(fs.readFileSync(path.join(S, 'logos.json'), 'utf8'))) add(x.cat, x.lv, { t: 'logo', q: x.q, m: x.m, r: x.r || undefined, o: x.o });
 for (const x of JSON.parse(fs.readFileSync(path.join(S, 'pics.json'), 'utf8'))) add(x.cat, x.lv, { t: 'img', q: x.q, m: x.m, o: x.o });
-for (const l of lines('rebus.txt')) { const p = l.split('|'); add('rebus', p[0], { t: 'rebus', q: 'اجمعوا الصورتين… وش الكلمة؟', m: p[1], o: p.slice(2, 6) }); }
+for (const l of lines('rebus.txt')) { const p = l.split('|'); add('rebus', p[0], { t: 'rebus', q: 'اجمعوا الصور… وش الكلمة؟', m: p[1], o: p.slice(2, 6) }); }
 for (const l of lines('sound.txt')) { const p = l.split('|'); add('sound', p[0], { t: 'snd', q: 'وش هذا الصوت؟', m: p[1], o: p.slice(2, 6) }); }
 // ---------- تحدي الصور: القطع تُنطق فتصير الجواب، ونطقها يُطابق مع الجواب حرفًا حرفًا ----------
 { const MD = path.join(H, 'media'), AD = path.join(H, '../assets/art'), sq = (t) => t.replace(/[\u064B-\u0652\u0640\s!؟]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ت').replace(/ى/g, 'ي').replace(/[ءئؤ]/g, '');
@@ -45,14 +45,15 @@ for (const l of lines('sound.txt')) { const p = l.split('|'); add('sound', p[0],
   } }
 lines('rev.txt').forEach((l, i) => { const p = l.split('|'); add('rev', p[0], { t: 'rev', q: 'الكلمة مقلوبة… وش أصلها؟', m: 'r' + String(i).padStart(2, '0'), o: [p[1], ...p.slice(3, 6)] }); });
 if (fs.existsSync(path.join(S, 'zoom.txt'))) for (const l of lines('zoom.txt')) { const p = l.split('|'); add('zoom', p[0], { t: 'zoom', q: 'قرّبنا الصورة كثير… وش هذا؟', m: p[1], o: p.slice(2, 6) }); }
-const FIX = { 'الإنفطار': 'الانفطار', 'الإنشقاق': 'الانشقاق', 'النبإ': 'النبأ', 'الانسان': 'الإنسان' }; Q.forEach((s) => { s.name = FIX[s.name] || s.name; });
+const FIX = { 'ابراهيم': 'إبراهيم', 'الإنفطار': 'الانفطار', 'الإنشقاق': 'الانشقاق', 'النبإ': 'النبأ', 'الانسان': 'الإنسان' }; Q.forEach((s) => { s.name = FIX[s.name] || s.name; });
 const SUR = Object.fromEntries(Q.map((s) => [s.id, s]));
 lines('qari.txt').forEach((l) => { const p = l.split('|'), [, s, a, b] = p[6].match(/^(\d+):(\d+)(?:-(\d+))?$/); if (!fs.existsSync(path.join(H, `media/qari/${p[1]}.mp3`))) throw Error('تلاوة ناقصة: ' + p[1]); add('qari', p[0], { t: 'qari', q: 'من القارئ؟', m: p[1], o: p.slice(2, 6), c: `سورة ${SUR[+s].name}، ${b ? `الآيات ${ar(a)}–${ar(b)}` : `الآية ${ar(a)}`}` }); });
 
 // ---------- حروف: من بنك «أسئلة الحروف» نفسه ----------
 global.window = {}; require(path.join(H, '../hex/abjad.js'));
+const LFX = JSON.parse(fs.readFileSync(path.join(S, 'letters_fix.json'), 'utf8'));   // أسئلة حروف أصلحها التدقيق قبل بنك الحروف المشترك
 const AB = {}; Object.entries(window.HEX_ABJAD).forEach(([k, v]) => v.forEach((x) => { AB[x[0].replace('ABJAD-', '')] = [k, x]; }));
-for (const l of lines('letters.txt')) { const [lv, ...ids] = l.split(' '); ids.forEach((id) => { const [k, x] = AB[id]; add('letters', lv, { t: 'let', l: k, q: x[1].replace(/\s+؟/g, '؟').replace(/؟+$/, '؟').replace(/\s*\(\s*/g, ' (').trim(), o: [x[2].replace(/\s*\(\d+\)\s*آية/, '').trim()] }); }); }
+for (const l of lines('letters.txt')) { const [lv, ...ids] = l.split(' '); ids.forEach((id) => { const [k, y] = AB[id], x = LFX[id] ? [y[0], ...LFX[id]] : y; add('letters', lv, { t: 'let', l: k, q: x[1].replace(/\s+؟/g, '؟').replace(/؟+$/, '؟').replace(/\s*\(\s*/g, ' (').trim(), o: [x[2].replace(/\s*\(\d+\)\s*آية/, '').trim()] }); }); }
 
 // ---------- دول ----------
 const W = require('./src/countries.js').map((x) => ({ iso: x.i, n: x.n, cap: x.c, reg: x.r, f: x.f, c: x.k, m: x.m }));

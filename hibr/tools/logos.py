@@ -61,6 +61,7 @@ def main():
         if l[0] == '@': cat = l[1:]; continue
         if l[0] == '?': q = l[1:].strip(); continue
         p = l.split('|'); c[cat] = c.get(cat, -1) + 1; n = f'{cat}{c[cat]:02d}'
+        if l[0] == '-': continue   # سؤال سُحب بعد التدقيق: رقمه محجوز
         try:
             im = clean(src(p[1])); op = p[6] if len(p) > 6 else ''; part = op[:1] == '~'; hide = '!' in op; op = op.lstrip('~!')
             save(ops(im.copy(), op), n); full = op and not hide and save(im, n + 'f')
