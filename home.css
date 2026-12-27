@@ -452,17 +452,10 @@ a.game-card:is(:hover,.seen) .art-khabsa .bx{animation:khabsaBox 2.8s ease-out i
 @keyframes khabsaBall{0%,12%{transform:none; opacity:1;} 46%{transform:translate(29px,-10px) scale(.86); opacity:1;} 50%,92%{transform:translate(32px,-10px) scale(.7); opacity:0;} 93%{transform:none; opacity:0;} 100%{transform:none; opacity:1;}}
 @keyframes khabsaBox{0%,46%,72%,100%{transform:none;} 52%{transform:scale(1.07,.92);} 60%{transform:scale(.96,1.05);}}
 @media (prefers-reduced-motion: reduce){ .art-khabsa .fg,a.game-card:is(:hover,.seen) .art-khabsa :is(.ba,.bx){animation:none;} }
-/* ---------- نُقرة: ساحة من فخّار على دولاب، والكرة تقفز فوق البالات إلى الحفرة ---------- */
-.art-nuqra{background:linear-gradient(#7CC9C6, #A9DDD3);}
-.art-nuqra svg{width:100%; height:100%; display:block;}
-.art-nuqra .d1{fill:#8A4A35;} .art-nuqra .d2{fill:#5F2E20;} .art-nuqra .s1{fill:#D88A4E;} .art-nuqra .s2{fill:#B96A37;} .art-nuqra .fl{fill:#FFF8E6;} .art-nuqra .ck{fill:#CFE7AE;}
-.art-nuqra .rm{fill:none; stroke:#1557C2; stroke-width:4; stroke-linejoin:round;} .art-nuqra .hl{fill:#2B1710;} .art-nuqra .pl{fill:none; stroke:#5F2E20; stroke-width:2; stroke-linecap:round;} .art-nuqra .cl{fill:#E23B34;}
-.art-nuqra .w1{fill:#E3AE3F;} .art-nuqra .w2{fill:#F6D272;} .art-nuqra .tk{fill:none; stroke:#C24A2C; stroke-width:1.3;} .art-nuqra .bb{fill:#fff; stroke:#E23B34; stroke-width:2;} .art-nuqra .bs{fill:none; stroke:#E23B34; stroke-width:1.5;}
-.art-nuqra .fg{transform-origin:83.9px 31.4px; animation:nuqraFlag 1.8s ease-in-out infinite;}
-a.game-card:is(:hover,.seen) .art-nuqra .ba{animation:nuqraBall 3s infinite;}
-@keyframes nuqraFlag{50%{transform:skewX(-4deg);}}
-@keyframes nuqraBall{0%,14%{transform:none; opacity:1; animation-timing-function:cubic-bezier(.2,.7,.5,1);} 34%{transform:translate(4.3px,-31px); opacity:1; animation-timing-function:cubic-bezier(.5,0,.8,.5);} 50%{transform:translate(7.8px,-24.2px); opacity:1;} 56%,92%{transform:translate(7.8px,-21.2px) scale(.6); opacity:0;} 93%{transform:none; opacity:0;} 100%{transform:none; opacity:1;}}
-@media (prefers-reduced-motion: reduce){ .art-nuqra .fg,a.game-card:is(:hover,.seen) .art-nuqra .ba{animation:none;} }
+/* ---------- نُقرة: صورة من داخل اللعبة، والعالم مجسم على طاولة ---------- */
+.art-nuqra{position:relative; overflow:hidden; background:#D98F55;}
+.art-nuqra img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+a.game-card:is(:hover,.seen) .art-nuqra img{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
 /* ---------- خفايا بكين: فانوس يتأرجح وعدسة تتبع الأثر ---------- */
 .art-beijing{background:radial-gradient(circle at 50% 44%, #5A1A1C, #1B0F14 78%);}
 .art-beijing svg{width:100%; height:100%; display:block;}
