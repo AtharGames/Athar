@@ -128,9 +128,20 @@ class Journey:
             if a.get('tag') in skip or n in skip: continue
             s.G = min(s.gz(p[0], p[1]) for p in pts)
             if a['skin'] == 'qimrim' or a.get('tag') == 'qimout': s.stilts(pts, z, a['skin'] == 'qimrim'); continue
-            H = z - .3 - s.G; k = (kinds or {}).get(n, s.L['house'])
+            H = z - .3 - s.G; k = (kinds or {}).get(n, s.L['house']); U = s.R.beneath([s.h.M @ Vector((p[0], p[1], 0)) for p in pts], z + s.h.h['at'][2]) if s.R else None
+            if U: s.on_open(pts, z - .3, H, n, U); continue # مسار يمر تحت المنصة: نفتح تحتها بدل بيت يسدّه
             if H < .75: s.fix.join(prism(rings(Polygon(pts).buffer(.13, join_style=2))[0][0], s.G, z - .3, s.L['plinth'], s.L['plinth'])); s.foot.append(Polygon(pts).buffer(.2)); continue
             getattr(s, 'on_' + k)(pts, z - .3, H, n)
+    R = None # طرق العالم كله (Roads تضع نفسها هنا)
+    def on_open(s, pts, zt, H, n, U):
+        """منصة على أعمدة متفرقة، والمسار الأسفل يمر بينها"""
+        L = s.L; k = L['house']; c1 = s.hull(pts, -.14); E = Polygon(c1).exterior; m = max(4, round(E.length / 1.3)); g = s.G - .03; s.foot.append(Polygon(c1).buffer(.3))
+        for j in range(m):
+            p = E.interpolate((j + .5) / m, normalized=True); w = s.h.M @ Vector((p.x, p.y, 0))
+            if U.distance(Point(w.x, w.y)) < .36: continue
+            if k == 'dakka': s.low.join(tube([(p.x, p.y, g), (p.x, p.y, zt)], .1, 7, L['beam'], cap=False))
+            elif k in ('column', 'rock', 'terr'): s.low.join(s.strata(p.x, p.y, g, zt, .3 + .02 * H, 9, s.i * 5 + j, s.L.get('stones') if k == 'terr' else None if k == 'column' else s.L.get('rock', ('granite', 'granite2'))))
+            else: s.low.join(lathe([(.3 + .02 * H, g), (.26, g + H * .62), (.24, zt - .3), (.4, zt - .07), (.4, zt)], 4 if k == 'bayt' else 10, L['wall'], cap=False), T(p.x, p.y, 0, rz=pi / 4 + math.atan2(p.y - Polygon(c1).centroid.y, p.x - Polygon(c1).centroid.x)))
     def stilts(s, pts, z, ring): # قوائم حول القمع حتى يُرى جوفه
         P = Polygon(pts).buffer(.02); q = P.exterior; n = 6 if ring else 4
         for j in range(n): p = q.interpolate((j + .5) / n, normalized=True); s.G = s.gz(p.x, p.y); s.fix.join(tube([(p.x, p.y, s.G - .04), (p.x, p.y, z - .3)], .085, 7, s.L['beam'], cap=False)); s.fix.join(lathe([(.17, s.G), (.13, s.G + .16), (.09, s.G + .18)], 8, s.L['under'], cap=False), T(p.x, p.y, 0))
@@ -287,7 +298,7 @@ def s_dir(P, i): A, B = (Vector(P[i - 1][0]) + Vector(P[i - 1][-1])) / 2, (Vecto
 class Roads:
     """أين الحفر والمسارات في العالم: حتى لا يخترقها عمود، ولا تُزرع نخلة في طريق"""
     def __init__(s, H):
-        s.fl, s.tk = [], []
+        Journey.R = s; s.fl, s.tk = [], []
         for h in H:
             g = lambda L: Polygon([tuple((h.M @ Vector((p[0], p[1], 0)))[:2]) for p in L]).buffer(0)
             for a in h.h['art'] + h.trip:
@@ -298,6 +309,8 @@ class Roads:
                 elif a['t'] == 'patch' and abs(a['P'][0][0][0]) < 45: q = g([r[0] for r in a['P']] + [r[-1] for r in a['P']][::-1]); s.fl.append((q, 0, False)) if not q.is_empty else None
         s.low = unary_union([q for q, z, t in s.fl] + [q for q, z in s.tk if z < .9]); s.high = unary_union([q for q, z in s.tk] + [q.buffer(1) for q, z, t in s.fl if t])
     def block(s, x, y, z): p = Point(x, y); return any(q.distance(p) < .5 for q, zz, t in s.fl if t or zz < z) or any(q.distance(p) < .45 for q, zz in s.tk if zz < z - .1)
+    def beneath(s, P, z): # المسارات التي تمر تحت منصة، أو None
+        q = Polygon([(p.x, p.y) for p in P]).buffer(-.08); U = [t for t, zz in s.tk if zz < z - .7 and t.intersects(q)]; return unary_union(U) if U else None
     def points(s, step=.7):
         """نقاط على كل مسار ومنصة وارتفاعها، حتى تُحفر الأرض حولها: [[س، ص، ع]]"""
         o = []
