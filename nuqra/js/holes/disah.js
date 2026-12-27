@@ -109,5 +109,6 @@
       b.tee(0, 0).cup(0, 11.4);
     } });
 
-  W.add({ id: 'disah', wide: { f: [0, -1, 1], dist: 118 }, name: 'الديسة', place: 'وادي الديسة، جنوب تبوك', line: 'أعمدة صخر حمراء ونخيل على مجرى الوادي', amb: 'canyon', space: 'canyon', holes });
+  W.add({ id: 'disah', wide: { f: [0, -1, 1], dist: 118 }, name: 'الديسة', place: 'وادي الديسة، جنوب تبوك', line: 'أعمدة صخر حمراء ونخيل على مجرى الوادي', amb: 'canyon', space: 'canyon', holes,
+    life: [{ k: 'soar', c: [-2, 16, 20], r: 17, n: 4, s: 0.85, keep: 1 }, { k: 'soar', c: [30, -10, 15], r: 9, n: 2, s: 0.7 }, { k: 'mist', c: [-24.6, 4.8, 2.9], w: 1.1, d: 1.7, h: 2.4, n: 14, keep: 1 }, { k: 'doves', c: [-16, -34, 5], r: 7, n: 8 }, { k: 'dust', dir: [0.2, -0.98], n: 8, col: [1, 0.9, 0.76] }] });
 })();

@@ -120,5 +120,6 @@
       b.tee(0, 0).cup(0, Y + 0.2, 3 * h);
     } });
 
-  W.add({ id: 'fayfa', wide: { f: [0, -1, 1], dist: 118 }, name: 'فيفا', place: 'جبال فيفا، جازان', line: 'مدرّجات وحصون فوق السحاب، من الليل إلى الفجر', amb: 'crickets', night: true, holes });
+  W.add({ id: 'fayfa', wide: { f: [0, -1, 1], dist: 118 }, name: 'فيفا', place: 'جبال فيفا، جازان', line: 'مدرّجات وحصون فوق السحاب، من الليل إلى الفجر', amb: 'crickets', night: true, holes,
+    life: [{ k: 'rise', box: 1, c: [-2, 4, 5], w: 26, h: 30, n: 18, s: 0.24, col: [1, 0.74, 0.36], sp: 0.03, dr: 3, keep: 1 }, { k: 'flies', c: [-10, -14, 0.6], r: 24, h: 3, n: 36 }, { k: 'flies', c: [6, 8, 4], r: 18, h: 4, n: 26 }] });
 })();

@@ -140,13 +140,13 @@ class World:
         s.build(); say = lambda *a: print(f'[{time.time() - t0:.0f}s]', *a, flush=True); say('مثلثات', {k: sum(len(p.vertices) - 2 for p in o.data.polygons) for k, o in s.o.items()}, 'نسخ', len(s.ins)); meshes = []
         import cv2, shutil; mk = s.mark(); sf = tmp / 'done.json'; dn = json.loads(sf.read_text()) if sf.exists() else {}; s.only()
         for k in s.o:
-            ok = (tmp / f'{k}.npz').exists() and (tmp / f'{k}_i.webp').exists()
+            ok = (tmp / f'{k}.npz').exists() and (tmp / f'{k}_i.png').exists()
             if ok and (dn.get(k) == mk or (ONLY and k not in ONLY)): say('جاهز', k); continue
             s.only(k if k in s.own else None)
             s.unwrap(k); al, su = s.bake(k, 24 if QUICK else 36); ind = np.maximum(al - su, 0); ind = s.clean(ind, 3 if QUICK else 2, .3 if QUICK else .16); sm = su.max(2) / (s.L['sun']['power'] / pi * max(hexc(s.L['sun']['color']))); S = ind.shape[0]
             lum = np.clip(ind / LMAX, 0, 1) ** (1 / 2.2); im = (cv2.resize(lum, (S // 2, S // 2), interpolation=cv2.INTER_AREA) * 255 + .5).astype(np.uint8); sn = (np.clip(sm, 0, 1) ** (1 / 1.6) * 255 + .5).astype(np.uint8)
             if k == 'base': dk = (cv2.dilate((im.max(2) < 34).astype(np.uint8), np.ones((3, 3), np.uint8))); im = cv2.inpaint(im, dk, 4, cv2.INPAINT_TELEA); dk2 = cv2.resize(dk, (S, S), interpolation=cv2.INTER_NEAREST); sn = cv2.inpaint(sn, dk2, 4, cv2.INPAINT_TELEA) # تحت الحفر عتمة تامة، فنكمل لون الأرض حتى لا تظهر بقعة سوداء قبل تحميل الحفرة
-            cv2.imwrite(str(tmp / f'{k}_i.webp'), im[:, :, ::-1], [cv2.IMWRITE_WEBP_QUALITY, 82]); cv2.imwrite(str(tmp / f'{k}_s.webp'), sn, [cv2.IMWRITE_WEBP_QUALITY, 72]); a = s.arrays(s.o[k]); np.savez(tmp / f'{k}.npz', **{q: np.array(v) for q, v in a.items()}); dn[k] = mk; sf.write_text(json.dumps(dn)); say('خُبز', k, S, 'رؤوس', len(a['vb']), 'مثلثات', len(a['ib']) // 3)
+            cv2.imwrite(str(tmp / f'{k}_i.png'), im[:, :, ::-1]); cv2.imwrite(str(tmp / f'{k}_s.png'), sn); a = s.arrays(s.o[k]); np.savez(tmp / f'{k}.npz', **{q: np.array(v) for q, v in a.items()}); dn[k] = mk; sf.write_text(json.dumps(dn)); say('خُبز', k, S, 'رؤوس', len(a['vb']), 'مثلثات', len(a['ib']) // 3)
         for k in s.dc: np.savez(tmp / f'{k}_d.npz', **{q: np.array(v) for q, v in s.arrays(s.stick(k, np.load(tmp / f'{k}.npz'))).items()})
         for k in [q for k in s.o for q in ([k, k + '_d'] if k in s.dc else [k])]: z = np.load(tmp / f'{k}.npz'); meshes.append(dict(n=k, kind='chunk', a={q: z[q] for q in z.files}))
         def iso(o): s.only(s.room(sum((o.matrix_world @ Vector(c) for c in o.bound_box), Vector()) / 8)); return s.aobake(o) # القطعة تُظلَّل بما حولها في مكانها
@@ -155,7 +155,7 @@ class World:
         for k, o in s.po.items(): meshes.append(dict(n=k, kind='proto', sway=s.pr[k][1], a=s.arrays(o, False, s.aobake(o)))); o.hide_render = True
         if getattr(s, 'wt', None): m = Mesh(); m.add(s.wt[0], s.wt[2], 'teal'); v = np.array(s.wt[0]); lo = v.min(0); ex = .0015 * 65535; buf = np.zeros((len(v), 20), np.uint8); buf[:, 0:6] = np.round((v - lo) / .0015).astype('<u2').view(np.uint8).reshape(-1, 6); buf[:, 7] = np.array(s.wt[1]) * 255; buf[:, 8:10] = 0; meshes.append(dict(n='water', kind='water', a=dict(lo=lo, hi=v.max(0), ex=ex, vb=buf, ib=np.array(s.wt[2], np.uint32).ravel())))
         li = s.lit(); names = list(s.po); I = np.array([[names.index(q[0]), *q[1:8], a, b] for q, (a, b) in zip(s.ins, li)], np.float32) if s.ins else np.zeros((0, 10), np.float32)
-        raw = open(tmp / 'raw.bin', 'wb'); H = dict(id=s.id, lmax=LMAX, sun=[*s.sundir()], meshes=[], inst=len(I)); off = 0
+        raw = open(tmp / 'raw.bin', 'wb'); H = dict(id=s.id, grain=[s.L['mats'][k][3] in GRAIN for k in s.names], lmax=LMAX, sun=[*s.sundir()], meshes=[], inst=len(I)); off = 0
         def w(b): nonlocal off; raw.write(b); o = off; off += len(b); return [o, len(b)]
         for m in meshes: a = m['a']; H['meshes'].append(dict(n=m['n'], kind=m['kind'], hole=m.get('hole'), mv=m.get('mv'), sway=m.get('sway', 0), lo=[float(x) for x in a['lo']], hi=[float(x) for x in a['hi']], ex=float(a['ex']), v=w(a['vb'].tobytes()), i=w(a['ib'].astype('<u4').tobytes())))
-        H['ins'] = w(I.astype('<f4').tobytes()); raw.close(); [shutil.copy(tmp / f'{k}_{q}.webp', out / f'{k}_{q}.webp') for k in s.o for q in 'is']; (tmp / 'raw.json').write_text(json.dumps(H)); subprocess.run(['node', str(HERE / 'pack.js'), str(tmp), str(out)], check=True); say('تم')
+        H['ins'] = w(I.astype('<f4').tobytes()); raw.close(); [cv2.imwrite(str(out / f'{k}_{q}.webp'), cv2.imread(str(tmp / f'{k}_{q}.png'), cv2.IMREAD_UNCHANGED), [cv2.IMWRITE_WEBP_QUALITY, (74 if q == 'i' else 56 if k == 'base' else 62)]) for k in s.o for q in 'is']; (tmp / 'raw.json').write_text(json.dumps(H)); subprocess.run(['node', str(HERE / 'pack.js'), str(tmp), str(out)], check=True); say('تم')

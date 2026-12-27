@@ -6,6 +6,9 @@ const fs = require('fs'), path = require('path'), [tmp, out] = process.argv.slic
   const at = (m) => (m.kind === 'chunk' ? (/^h\d/.test(m.n) ? m.n.split('_')[0] : 'base') : m.kind === 'mover' ? 'h' + (m.hole + 1) : 'base');
   for (const m of H.meshes) {
     let vb = new Uint8Array(raw.subarray(m.v[0], m.v[0] + m.v[1])), ib = new Uint32Array(raw.buffer.slice(raw.byteOffset + m.i[0], raw.byteOffset + m.i[0] + m.i[1]));
+    if (H.grain) { // نقش الطين والحجر يحسبه المظلّل من موضع السطح، فلا نحفظ إحداثياته إلا للخشب والسعف والورق (عروقها تتبع شكل القطعة)
+      vb = vb.slice(); const c = vb.length / 20, seen = new Map(), re = new Uint32Array(c), keep = []; for (let i = 0; i < c; i++) { const o = i * 20; if (!H.grain[vb[o + 6]]) vb.fill(0, o + 12, o + 16); const k = Buffer.from(vb.buffer, vb.byteOffset + o, 20).toString('latin1'); let q = seen.get(k); if (q === undefined) { q = keep.length; seen.set(k, q); keep.push(i); } re[i] = q; }
+      const t = new Uint8Array(keep.length * 20); keep.forEach((i, j) => t.set(vb.subarray(i * 20, i * 20 + 20), j * 20)); vb = t; ib = ib.map((i) => re[i]); }
     const [remap, n] = E.reorderMesh(ib, true, true), nv = new Uint8Array(n * 20); for (let i = 0; i < remap.length; i++) if (remap[i] !== 0xffffffff) nv.set(vb.subarray(i * 20, i * 20 + 20), remap[i] * 20);
     const V = E.encodeVertexBuffer(nv, n, 20), I = E.encodeIndexBuffer(new Uint8Array(ib.buffer), ib.length, 4), f = (files[at(m)] = files[at(m)] || { head: { meshes: [] }, blobs: [], off: 0 }), put = (b) => { const o = f.off; f.blobs.push(b); f.off += b.length; return [o, b.length]; };
     f.head.meshes.push({ n: m.n, kind: m.kind, hole: m.hole, mv: m.mv, sway: m.sway, lo: m.lo.map((v) => +v.toFixed(4)), hi: m.hi.map((v) => +v.toFixed(4)), ex: +m.ex.toFixed(5), vc: n, ic: ib.length, v: put(V), i: put(I) });

@@ -41,9 +41,9 @@ layout(location=5) in vec4 iA; layout(location=6) in vec4 iB; layout(location=7)
 // النخلة أو الشجرة التي تقف بين العين والهدف تختفي كلها
 float clr(vec3 T, vec3 P, float r, float h) { vec2 D = T.xy - uEye.xy; float l = max(length(D), .01), t = dot(P.xy - uEye.xy, D) / (l * l); if (t < -r / l || t > 1. - .1 / l) return 1.; vec3 q = mix(uEye.xyz, T, clamp(t, 0., 1.)); return max(smoothstep(-.1, .35, length(P.xy - q.xy) - r), smoothstep(.0, -.5, P.z + h + .2 - q.z)); }
 #endif
-out vec3 vP; out vec3 vN; out vec4 vC; out vec4 vE; out vec3 vU; out vec4 vG; out vec2 vL; out vec3 vA;
+out vec3 vP; out vec3 vN; out vec4 vC; out vec4 vE; out vec3 vU; out vec4 vG; out vec2 vL; out vec3 vA; out vec3 vO; out vec3 vM;
 void main() {
-  vec3 p = uQ.xyz + aP * uQ.w; vec2 o = aN.xy / 127.; vec3 n = vec3(o, 1. - abs(o.x) - abs(o.y)); if (n.z < 0.) n.xy = (1. - abs(n.yx)) * vec2(n.x >= 0. ? 1. : -1., n.y >= 0. ? 1. : -1.); n = normalize(n);
+  vec3 p = uQ.xyz + aP * uQ.w; vO = p; vec2 o = aN.xy / 127.; vec3 n = vec3(o, 1. - abs(o.x) - abs(o.y)); if (n.z < 0.) n.xy = (1. - abs(n.yx)) * vec2(n.x >= 0. ? 1. : -1., n.y >= 0. ? 1. : -1.); n = normalize(n); vM = n;
   ivec2 m = ivec2(int(aM.x + .5), 0); vec4 c = texelFetch(uPal, m, 0), e = texelFetch(uPal, m + ivec2(0, 1), 0), g = texelFetch(uPal, m + ivec2(0, 2), 0);
   c.rgb = pow(c.rgb, vec3(2.2)); e.rgb = pow(e.rgb, vec3(2.2)); vA = vec3(aM.y / 255., 1., 1.);
 #ifdef INST
@@ -53,10 +53,10 @@ void main() {
 #ifdef MOVER
   p = (uM * vec4(p, 1.)).xyz; n = mat3(uM) * n;
 #endif
-  vP = p; vN = n; vC = c; vE = vec4(e.rgb, aN.z / 255. * e.a); vU = vec3(aU / 512. * g.y * 8., floor(g.x * 255. + .5)); vG = vec4(c.a, g.z, g.w, 0.); vL = aL; gl_Position = uVP * vec4(p, 1.);
+  vP = p; vN = n; vC = c; vE = vec4(e.rgb, aN.z / 255. * e.a); float gr = texelFetch(uPal, m + ivec2(0, 3), 0).r; vU = vec3(gr > .5 ? aU / 512. * g.y * 8. : vec2(g.y * 8.), floor(g.x * 255. + .5)); vG = vec4(c.a, g.z, g.w, 1. - gr); vL = aL; gl_Position = uVP * vec4(p, 1.);
 }`;
   const LITF = `${HEAD}${FRAME}${SKY}${SHADOW}
-in vec3 vP; in vec3 vN; in vec4 vC; in vec4 vE; in vec3 vU; in vec4 vG; in vec2 vL; in vec3 vA; out vec4 o;
+in vec3 vP; in vec3 vN; in vec4 vC; in vec4 vE; in vec3 vU; in vec4 vG; in vec2 vL; in vec3 vA; in vec3 vO; in vec3 vM; out vec4 o;
 uniform sampler2DArray uDet;
 #ifdef LM
 uniform sampler2D uInd, uSunM; uniform float uMax;
@@ -76,9 +76,11 @@ void main() {
 #endif
   vec3 N = normalize(vN), V = normalize(uEye.xyz - vP); float dist = length(uEye.xyz - vP);
   if (uCut.w > .01) { vec3 ab = uCut.xyz - uEye.xyz; float L = length(ab); ab /= L; vec3 q = vP - uEye.xyz; float s = dot(q, ab); if (s < L - .55 && vP.z > uCut.z + (vN.z > .72 ? .95 : .22)) { float r = length(q - ab * s), R = mix(.35, .85, clamp(s / L, 0., 1.)) * uCut.w; if (r < R && bayer(gl_FragCoord.xy) > smoothstep(.7, 1., r / R)) discard; } }
-  vec3 d = vec3(.5); float near = uK.y * smoothstep(34., 12., dist); if (near > .01) d = mix(d, texture(uDet, vU).rgb, near);
+  // النقش: للخشب والورق إحداثيات محفوظة، ولغيرهما إسقاط من موضع السطح على أقرب محور
+  vec3 gu = vU, ox = dFdx(vO), oy = dFdy(vO); vec2 ux = dFdx(vU.xy), uy = dFdy(vU.xy); if (vG.w > .5) { vec3 a = abs(vM); float k = vU.x; if (a.z >= a.x && a.z >= a.y) { gu.xy = vO.xy * k; ux = ox.xy * k; uy = oy.xy * k; } else if (a.x >= a.y) { gu.xy = vO.yz * k; ux = ox.yz * k; uy = oy.yz * k; } else { gu.xy = vO.xz * k; ux = ox.xz * k; uy = oy.xz * k; } }
+  vec3 d = vec3(.5); float near = uK.y * smoothstep(34., 12., dist); if (near > .01) d = mix(d, textureGrad(uDet, gu, ux, uy).rgb, near);
   float l = (d.r - .5) * 2. * vG.y, e = smoothstep(.12, .75, vE.a + l * .22); vec3 c = mix(vC.rgb * (1. + l * .6), vE.rgb, e * .85);
-  vec3 dx = dFdx(vP), dy = dFdy(vP); vec2 ux = dFdx(vU.xy), uy = dFdy(vU.xy); float dt = ux.x * uy.y - ux.y * uy.x; vec3 B = N;
+  vec3 dx = dFdx(vP), dy = dFdy(vP); float dt = ux.x * uy.y - ux.y * uy.x; vec3 B = N;
   if (near > .01 && abs(dt) > 1e-9) { vec3 t = (dx * uy.y - dy * ux.y) / dt, b = (dy * ux.x - dx * uy.x) / dt; B = normalize(N - (normalize(t) * (d.g - .5) + normalize(b) * (d.b - .5)) * vG.y * 1.1); }
 #ifdef LM
   vec3 ind = pow(texture(uInd, vL).rgb, vec3(2.2)) * uMax; float sun = pow(texture(uSunM, vL).r, 1.6); ind *= (1. + (dot(B, N) - 1.) * 1.5) * vec3(1. + uTop.w, 1. + uHor.w, 1. + uGnd.w); sun *= clamp(1. + (dot(B, uSun.xyz) - dot(N, uSun.xyz)) * 1.4, 0., 1.6);
