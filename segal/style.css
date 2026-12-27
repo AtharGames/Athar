@@ -973,7 +973,7 @@ body.play main{padding:.625rem .75rem 1.375rem;}
 .pg-body .pin-pic img{max-height:8.125rem;}
 .pg-body .pin-q .q-big{font-size:1.15rem;}
 .pg-body .pin-hint{font-size:.88rem;}
-.pr-rev{display:grid; grid-template-columns:1.6fr 1fr; gap:1rem; width:100%; align-items:start;}
+.pr-pin{display:grid; grid-template-columns:1.6fr 1fr; gap:1rem; width:100%; align-items:start;}
 .pr-map svg{display:block; width:100%; height:auto;}
 .pr-side{display:flex; flex-direction:column; gap:.75rem; min-width:0;}
 .pr-place{display:flex; align-items:center; gap:.625rem; justify-content:center; font-size:1.35rem;}
@@ -1001,8 +1001,8 @@ body.play main{padding:.625rem .75rem 1.375rem;}
 .pr-line{stroke-dasharray:8 6; animation:prLine .6s ease-out both;}
 @keyframes prLine{0%{opacity:0}100%{opacity:.9}}
 .pr-list .empty{opacity:.7; text-align:center; padding:1rem;}
-@media (max-width:760px){.pr-rev{grid-template-columns:1fr;}}
-.pg-body .pr-rev{grid-template-columns:1fr;}
+@media (max-width:760px){.pr-pin{grid-template-columns:1fr;}}
+.pg-body .pr-pin{grid-template-columns:1fr;}
 @media (prefers-reduced-motion: reduce){.pr-row,.pr-row.wait,.pr-row.win,.pr-crown,.pr-drop,.pr-pop,.pr-line,.pin-hint{animation:none !important;}}
 
 /* ---------- اقتراحات الفريق (القائد يعتمد) ---------- */

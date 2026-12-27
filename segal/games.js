@@ -325,10 +325,10 @@ window.FZ_GAMES = (() => {
     const rows = Object.keys(rv.ans || {}).map((tid) => { const a = rv.ans[tid]; const [lat, lon] = String(a.v).split(',').map(Number); return Object.assign({ tid, lat, lon }, a); })
       .filter((r) => !isNaN(r.lat)).sort((a, b) => b.err - a.err);
     const n = rows.length, myU = mine && mine.unit;
-    el.innerHTML = `<div class="pr-rev"><div class="map-wrap pr-map">${game.map(c.d.m)}</div>
+    el.innerHTML = `<div class="pr-pin"><div class="map-wrap pr-map">${game.map(c.d.m)}</div>
       <div class="pr-side"><div class="pr-place">${c.d.img ? `<img src="img/pin/${esc(c.d.img)}.jpg" alt="">` : '<i>📍</i>'}<b>${esc(c.d.p)}</b></div>
       <ol class="pr-list">${n ? '' : '<li class="empty">ما ثبّت أحد دبوسه</li>'}</ol></div></div>`;
-    const root = $('.pr-rev', el), svg = $('svg.map', root), g = $('.pins', svg), list = $('.pr-list', root);
+    const root = $('.pr-pin', el), svg = $('svg.map', root), g = $('.pins', svg), list = $('.pr-list', root);
     const alive = () => root.isConnected;
     const wait = (ms) => new Promise((r) => setTimeout(r, window.FZ.reduced() ? Math.min(ms, 80) : ms));
     const NS = 'http://www.w3.org/2000/svg';
