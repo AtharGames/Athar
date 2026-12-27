@@ -1,6 +1,6 @@
 """صور المشاركة (واتساب وتويتر): python3 tools/share-images.py [لعبة ...]
 يركّب لكل لعبة صورة ١٢٠٠×٦٣٠ من رسمة بطاقتها في الرئيسية وألوان ثيمها، ويحفظها في <اللعبة>/img/share.jpg،
-ويكتب وسوم المعاينة في رأس صفحتها إن لم تكن موجودة. يحتاج: pip install playwright ومتصفح Chrome."""
+ويكتب وسوم المعاينة والشعار والرابط الأصلي لنتائج البحث في رأس صفحتها إن لم تكن موجودة. يحتاج: pip install playwright ومتصفح Chrome."""
 import asyncio, functools, http.server, pathlib, re, sys, threading, html
 from playwright.async_api import async_playwright
 R = pathlib.Path(__file__).resolve().parent.parent
@@ -30,7 +30,13 @@ VARS = """()=>{const s=getComputedStyle(document.documentElement),g=k=>s.getProp
 def tags(g, name, desc):
     u, i = f'{SITE}{g}/', f'{SITE}{g}/img/share.jpg?v=2'
     t, d = html.escape(f'{name} | أثَر للألعاب'), html.escape(desc)
-    return f'''<!-- معاينة الرابط في واتساب وتويتر: الصورة من tools/share-images.py -->
+    return f'''<meta name="robots" content="max-image-preview:large">
+<link rel="canonical" href="{u}">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<link rel="icon" type="image/svg+xml" href="../assets/athar-icon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- معاينة الرابط في واتساب وتويتر: الصورة من tools/share-images.py -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="أثَر للألعاب">
 <meta property="og:locale" content="ar_SA">

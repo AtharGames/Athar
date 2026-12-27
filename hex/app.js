@@ -62,6 +62,7 @@
   const OLD = {"#1FA971": "#2FB51D", "#E59A1C": "#FF7A1F", "#E8554E": "#F23B4E", "#8257E5": "#2F7BFF", "#E0559B": "#FF4FA3", "#0FA3B1": "#00B8C8"};
   cfg.teams.forEach((t) => { if (OLD[t.color]) { if (t.name === 'البنفسجي') t.name = 'الأزرق'; t.color = OLD[t.color]; } });
   const saveCfg = () => store.set(CFG_KEY, cfg);
+  const PAGE_TITLE = document.title; // عنوان نتائج البحث، يبقى حتى يكتب المقدّم اسمه
   const titleName = () => (cfg.name || '').trim() || 'أثَر';
   let G = null; // المباراة الحالية
   const saveGame = () => { if (G) store.set(GAME_KEY, G); };
@@ -111,7 +112,7 @@
     const n = titleName();
     [el.titleName, el.gName].forEach((x) => { if (x.textContent !== n) { x.textContent = n; if (animate) M.word(x); } });
     el.brandSub.textContent = 'مع ' + n;
-    document.title = `حروف مع ${n} | أثَر للألعاب`;
+    document.title = (cfg.name || '').trim() ? `حروف مع ${n} | أثَر للألعاب` : PAGE_TITLE;
   }
   let nameTimer = 0;
   el.nameIn.value = cfg.name || '';
