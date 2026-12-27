@@ -19,7 +19,7 @@ window.GL = (() => {
 
   /* ---------- المظلّلات ---------- */
   const HEAD = '#version 300 es\nprecision highp float; precision highp int; precision highp sampler2DShadow; precision mediump sampler2DArray;\n';
-  const FRAME = `layout(std140) uniform Frame { mat4 uVP; vec4 uEye; vec4 uSun; vec4 uSunC; vec4 uTop; vec4 uHor; vec4 uGnd; mat4 uSh; mat4 uSs; vec4 uK; vec4 uFog; vec4 uCut; vec4 uA0; vec4 uA1; vec4 uCup; };\n`; // uK: زمن، نقوش، ظل، تعريض. uFog: مدى، كثافة، تعتيم الأطراف، سطوع البوابات
+  const FRAME = `layout(std140) uniform Frame { mat4 uVP; vec4 uEye; vec4 uSun; vec4 uSunC; vec4 uTop; vec4 uHor; vec4 uGnd; mat4 uSh; mat4 uSs; vec4 uK; vec4 uFog; vec4 uCut; vec4 uA0; vec4 uA1; vec4 uCup; };\n`; // uK: زمن، نقوش، ظل، تعريض. uFog: مدى، كثافة، ظل الغيم
   // سماء الورشة: تدرج، ونافذة ضوء ناعمة تنعكس على الطلاء
   const SKY = `
 vec3 skyc(vec3 r) { float h = r.z; vec3 c = mix(uHor.rgb, uTop.rgb, smoothstep(0.0, .75, h)); return mix(c, uGnd.rgb, smoothstep(.02, -.35, h)); }
@@ -27,7 +27,8 @@ vec3 envc(vec3 r) { vec3 c = skyc(r); vec3 a = normalize(uSun.xyz + vec3(0., 0.,
 float bayer(vec2 p) { ivec2 q = ivec2(p) & 3; int m[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5); return (float(m[q.y * 4 + q.x]) + .5) / 16.; }
 float grain(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 vec3 tone(vec3 c) { c *= uK.w; float x = min(c.r, min(c.g, c.b)), o = x < .08 ? x - 6.25 * x * x : .04; c -= o; float p = max(c.r, max(c.g, c.b)); const float s = .72; if (p > s) { float d = 1. - s, n = 1. - d * d / (p + d - s); c *= n / p; float g = 1. - 1. / (.15 * (p - n) + 1.); c = mix(c, vec3(n), g); } return pow(max(c, 0.), vec3(1. / 2.2)); }\n`;
-  const SHADOW = `uniform sampler2DShadow uShD; uniform sampler2DShadow uShS;
+  const SHADOW = `float cloud(vec2 p) { p = p * .082 + vec2(uK.x * .034, uK.x * .015); float a = sin(p.x + 1.7 * sin(p.y * .61 + .4)) * sin(p.y * 1.13 + 1.3 * sin(p.x * .53 + 2.1)) + .22 * sin(p.x * 2.9 + p.y * 2.1); return smoothstep(.12, .72, a); } // ظل الغيم يمشي على الأرض
+uniform sampler2DShadow uShD; uniform sampler2DShadow uShS;
 float tap(sampler2DShadow t, vec3 q, float r) { vec2 k = vec2(r) / vec2(textureSize(t, 0)); return (texture(t, q + vec3(-k.x, -k.y * .4, 0.)) + texture(t, q + vec3(k.x * .4, -k.y, 0.)) + texture(t, q + vec3(k.x, k.y * .4, 0.)) + texture(t, q + vec3(-k.x * .4, k.y, 0.))) * .25; }
 float shade(sampler2DShadow t, mat4 m, vec3 p, float r) { vec3 q = (m * vec4(p, 1.)).xyz * .5 + .5; if (q.x < .01 || q.y < .01 || q.x > .99 || q.y > .99 || q.z > .999) return 1.; return tap(t, q, r); }\n`;
   const LITV = `${HEAD}${FRAME}
@@ -94,6 +95,7 @@ void main() {
 #endif
 #endif
   if (uK.z > .5 && sun > .004) sun *= shade(uShD, uSh, vP + N * .012, 1.6);
+  if (uFog.z > .001) sun *= 1. - uFog.z * cloud(vP.xy);
   vec3 L = ind + uSunC.rgb * sun, col = c * L; float nv = max(dot(B, V), 0.), g = vG.x * (1. - e * .6), oc = clamp(dot(L, vec3(.33)) * 1.5, 0., 1.), F = .045 + .75 * pow(1. - nv, 5.);
   col += envc(reflect(-V, B)) * F * g * g * oc; vec3 H = normalize(uSun.xyz + V); float nh = max(dot(B, H), 0.); col += uSunC.rgb * sun * (pow(nh, mix(24., 420., g)) * mix(.05, 1.1, g * g)); col += c * vG.z * 3.;
   float f = 1. - exp(-max(dist - uFog.x, 0.) * uFog.y); col = mix(col, skyc(-V * vec3(1., 1., .6)), f * .85); o = vec4(tone(col), 1.);
@@ -116,7 +118,7 @@ float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); v
 float puff(vec2 p, float t) { float a = vn(p * .34 + vec2(t * .020, t * .012)), b = vn(p * .83 - vec2(t * .026, -t * .015) + a * 1.6), c = vn(p * 2.1 + vec2(-t * .03, t * .02) + b * 1.3); return a * .5 + b * .33 + c * .17; }
 void main() { float t = uK.x; if (uRun.w < -.5) { vec2 q = vP.xy; float h = puff(q, t), gx = puff(q + vec2(.22, 0.), t) - h, gy = puff(q + vec2(0., .22), t) - h; vec3 N = normalize(vec3(-gx * 3.4, -gy * 3.4, 1.)); float w = smoothstep(.0, .55, vD + (h - .5) * .7), l = dot(N, uSun.xyz) * .5 + .5, dist = length(uEye.xyz - vP); if (bayer(gl_FragCoord.xy) > w * 1.35) discard;
     vec3 c = mix(uW1, uW0, smoothstep(.22, .74, h)), col = c * (uHor.rgb * .62 + uTop.rgb * .5 + uSunC.rgb * (.30 + .75 * l * l)) + uW2 * pow(max(h - .42, 0.) * 1.9, 2.) * (uSunC.rgb * .55 + uHor.rgb * .25); float fg = 1. - exp(-max(dist - uFog.x, 0.) * uFog.y); vec3 V = normalize(uEye.xyz - vP); o = vec4(tone(mix(col, skyc(-V * vec3(1., 1., .6)), fg * .7)), 1.); return; }
-  vec2 p = vP.xy - uFlow * t - uRun.xy * uRun.z; vec2 g = rip(p, t); vec3 N = normalize(vec3(-g * .10, 1.)), V = normalize(uEye.xyz - vP); float nv = max(dot(N, V), 0.), e = 1. - vD; float sh = uK.z > .5 ? shade(uShD, uSh, vP, 2.) : 1.;
+  vec2 p = vP.xy - uFlow * t - uRun.xy * uRun.z; vec2 g = rip(p, t); vec3 N = normalize(vec3(-g * .10, 1.)), V = normalize(uEye.xyz - vP); float nv = max(dot(N, V), 0.), e = 1. - vD; float sh = (uK.z > .5 ? shade(uShD, uSh, vP, 2.) : 1.) * (1. - uFog.z * cloud(vP.xy));
   vec3 c = mix(uW0, uW1, clamp(.25 + .75 * vD + g.x * .12, 0., 1.)); vec3 L = uHor.rgb * .55 + uTop.rgb * .25 + uSunC.rgb * .62 * sh; vec3 col = c * L; float F = .04 + .72 * pow(1. - nv, 4.); col = mix(col, skyc(reflect(-V, N)), F); vec3 H = normalize(uSun.xyz + V); col += uSunC.rgb * pow(max(dot(N, H), 0.), 340.) * 2.2 * sh;
   float f = smoothstep(.55, 1.05, e + .16 * sin(p.x * 5. + t * 1.4) * sin(p.y * 4.3 - t) + .1 * g.y); float r = smoothstep(.045, .0, abs(fract(e * 1.35 - t * .16 + .06 * sin(p.x * 3. + p.y * 2.)) - .5) - .012) * smoothstep(.35, .8, e); col = mix(col, uW2 * L * 1.05, clamp(f * .8 + r * .35, 0., 1.)); if (uRun.w > 0.) { float v = dot(vP.xy, vec2(-uRun.y, uRun.x)), u = dot(vP.xy, uRun.xy) - uRun.z, k = sin(v * 15. + 1.8 * sin(u * .8 + v * 2.6)) * sin(u * 1.9 + v * 4.3 + 1.2 * sin(v * 6.1)); col = mix(col, uW2 * L * mix(vec3(.80, .93, .93), vec3(1.05), smoothstep(.35, .9, k)), uRun.w * (.42 + .58 * smoothstep(.42, .86, k))); } float dist = length(uEye.xyz - vP), fg = 1. - exp(-max(dist - uFog.x, 0.) * uFog.y); col = mix(col, skyc(-V * vec3(1., 1., .6)), fg * .85); o = vec4(tone(col), 1.); }`;
   const BGV = `${HEAD}out vec2 vQ; void main() { vQ = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.); gl_Position = vec4(vQ, .99999, 1.); }`;
