@@ -38,7 +38,9 @@ if __name__ == '__main__':
         save(f'wood{i}', mix(.24, (0, rate(WL[i], k * 1.05), 1), (0, rate(WM[i], k), .85), (0, rate(GE[i], .8), .3), (0, rate(D, 1.2), .22)))
     for i in range(2): save(f'bump{i}', mix(.3, (0, rate(TN[i], 1.06 - .1 * i), 1), (0, PL[i], .55), (0, D, .16))); save(f'stone{i}', mix(.2, (0, rate(GE[i], .92), 1), (0, FC[i], .5), (0, rate(PO, .8), .22))); save(f'land{i}', mix(.16, (0, rate(GE[i + 2], .85), .9), (0, SF[i], .5)))
     for i, k in enumerate((1.42, 1.55, 1.34)): save(f'clack{i}', mix(.16, (0, rate(GH[i], k), 1), (0, rate(PO, k * .82), .75), (0, rate(D, 1.15), .3))) # كرة بكرة
-    save('hole', mix(1.36, (0, C, 1.5), (0, rate(TN[0], .92), .3), (0, WM[1], .3), (.05, rate(TN[1], 1), .2), (.12, rate(TN[0], 1.08), .14), (.265, rate(TN[1], 1.12), .08)), -11.5, kb=96) # سقوط حقيقي في حفرة قولف مصغّر، ومعه جسم الكأس
+    CU, WB = cut(load('cup-set-down'), .16, .06), cut(load('impactWood_light_001'), .16, .06); L_, t_, d_, v_ = [], 0., .158, 1. # الكرة تتقافز داخل الكأس: ثماني طقّات تتقارب وتخفت. النموذج السامع كان يسمع الخليط السابق ضفدعًا، ويسمع هذا طرقًا وتقافزًا
+    for i in range(8): L_.append((t_, rate(WB if i % 2 else CU, (1.47 if i % 2 else 1.07) * (1 + .03 * i)), v_)); t_ += d_; d_ *= .74; v_ *= .74
+    save('hole', mix(1.1, *L_), -11.5, kb=96)
     A = load('applause-1'); a = A[int(1.2 * SR):int(4.1 * SR)].copy(); f = int(.18 * SR); a[:f] *= np.linspace(0, 1, f); save('claps', cut(a, 2.9, 1.7), -16, kb=64)
     B = load('celebration-applause-big'); save('cheer', mix(3.6, (0, load('celebration-popper'), .55), (.08, cut(B, 3.5, 1.6), 1)), -14, kb=72)
     save('shot', launch(5), -13) # نبيطة قوية. غيّر الرقم لاختيار غيرها، وكلها مسموعة في studio/sound/launch
