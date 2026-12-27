@@ -220,6 +220,9 @@ HL = dict(slide='slide', arrow='white', trim='jass', body='mud', under='mud2', s
 STY = dict(nar=dict(carry='stone', stones=('granite', 'granite3', 'granite2'), house='rock'), aswar=dict(carry='arch', house='bayt'), mihras=dict(carry='wood', house='bayt'), rally=dict(carry='wood', house='dakka'), jubbah=dict(carry='stone', stones=('s1', 's2', 's3'), house='rock'), manjaniq=dict(carry='wood', house='rock'), mubayyat=dict(carry='arch', house='rock'), mamsha=dict(carry='arch', house='bayt'), airif=dict(carry='stone', stones=('granite', 'granite3', 'granite2'), house='rock', step=4.2))
 JR = [Journey(W, h, i, {**HL, **STY[h.h['id']]}, 5, L.z) for i, h in enumerate(H)]; [j.build(ROADS.block) for j in JR]
 FOOT = unary_union([Polygon([tuple((j.h.M @ Vector((x, y, 0)))[:2]) for x, y in f.exterior.coords]) for j in JR for f in j.foot]); _clear = L.clear
+SET = dict(camp=(-30.5, 33.0, 7.4), bivouac=(41.6, -22.0, 7.6), oasis=(2.4, 29.0, 6.8), qishla=(-39.6, -27.4, 8.2), arch=(44.0, 27.6, 5.6), town=(-36.4, -2.4, 7.0), glyph=(35.6, 6.0, 6.2), wells=(-16.6, -35.6, 5.6)) # مخيّم، واستراحة رالي، وواحة، وقصر القشلة، وقوس صخر، وقرية، ونقوش، وبئر
+def level(cx, cy, r): return sorted(L.z(cx + r * .6 * cos(TAU * k / 12), cy + r * .6 * sin(TAU * k / 12)) for k in range(12))[6]
+FOOT = unary_union([FOOT] + [Point(x, y).buffer(r) for x, y, r in SET.values()])
 def clear(x, y, r=.5, tall=1.6): return _clear(x, y, r) and FOOT.distance(Point(x, y)) > r and ROADS.free(x, y, r + .3, tall + r * .5)
 L.clear = clear; W.put('base', L.sides(('s1', 's2', 's3', 's2', 's4'), (.7, 1.8, 2.5, 3.8, 5.1), 3), None, .45)
 rocks = Mesh(); BIG = [(-11.2, -2.6, 2.1, 1.15), (-11.6, 2.4, 2.4, 1.35), (-10.6, 6.6, 2.4, 1.5), (-12.4, 10.4, 2.7, 1.35), (-11.4, 14.6, 2.7, 1.55), (-12.2, 18.8, 2.5, 1.25), (-8.4, 19.6, 3.0, 1.55), (-4.6, 21.8, 2.9, 1.75), (-.6, 20.6, 2.6, 1.5), (3.6, 21.6, 2.9, 1.5), (7.4, 21.4, 2.3, 1.45), (7.6, 18.2, 1.6, 1.3), (-9.6, 2.6, 1.7, 1.2), (-9.4, 15.4, 2.0, 1.5)]
@@ -286,6 +289,7 @@ for i in range(2600):
     z = L.z(x, y); flat = L.nz(x, y) > .9
     if flat and i % 3 == 0 and z < 1.8: W.inst('arfaj', x, y, z, i, rnd.uniform(.7, 1.25), rnd.uniform(-1, 1), 1); c_ += 1
     elif i % 3: W.inst('stone' if i % 2 else 'stone2', x, y, z, i, rnd.uniform(.5, 1.7) if not flat else rnd.uniform(.4, 1.1), rnd.uniform(-1, 1), 1); c_ += 1
+CH = ['base']
 def house(x, y, w, d, hh, rz=0, door=True, seed=0, tower=0):
     M_ = T(x, y, L.z(x, y) - .12, rz=rz); m = Mesh(); P = [(-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)]; m.join(prism([(a * 1.05, b * 1.05) for a, b in P], 0, .22, 'mud2')); q = Mesh(); q.v = [(a * 1.04, b * 1.04, .2) for a, b in P] + [(a * .97, b * .97, hh) for a, b in P]; q.f = [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)]; q.m = ['mud'] * 5; m.join(q)
     e = .05; W_ = [(a * .97 - (e if a > 0 else -e), b * .97 - (e if b > 0 else -e)) for a, b in P]; m.join(sweep([(.09, -.02), (.09, .16), (-.09, .16), (-.09, -.02)], [(a, b, hh) for a, b in W_], 'mud', closed=True)); m.join(merlons(W_, hh + .16, .42, .16, 'mud', 'jass', closed=True, w=.26, h=.13)); m.join(sweep([(.03, 0), (.03, .07), (-.03, .07), (-.03, 0)], [(a * 1.0, b * 1.0, hh - .14) for a, b in P], 'jass', closed=True))
@@ -294,7 +298,7 @@ def house(x, y, w, d, hh, rz=0, door=True, seed=0, tower=0):
         if w > 1.7: m.join(tri_open(.2, .28, .05), T(s_ * w * .33, -d / 2 * 1.0 - .012, hh * .56))
         m.join(tri_open(.2, .28, .05), T(s_ * w / 2 * 1.0 + s_ * .012, 0, hh * .56, rz=s_ * pi / 2))
     if seed % 2: m.join(box(-w * .3, -d / 2 - .02, hh * .52, -w * .3 + .16, -d / 2 + .02, hh * .52 + .2, 'glow'))
-    W.put('base', m, M_, .9)
+    W.put(CH[0], m, M_, .9)
 house(-21.6, -18.2, 2.4, 2.2, 1.7, .4, seed=1); house(-24.6, -14.2, 2.8, 2.2, 2.1, .6, seed=2); house(-26.6, 12.6, 2.2, 2.6, 1.9, .1, seed=3); house(-26.0, 20.4, 2.4, 2.0, 1.6, .5, seed=5); house(-14.9, 11.6, 1.9, 1.9, 1.5, -.3, seed=4) if L.clear(-14.9, 11.6, 1.2) else None
 # برج القلعة الكبير خلف الحفرة الأخيرة، وسوره
 zt = L.z(-3.4, 15.6); BT = Mesh(); BT.join(lathe([(1.9, -1.2), (1.62, 2.6), (1.5, 4.6)], 4, 'mud', cap=True), T(0, 0, 0, rz=pi / 4)); BT.join(lathe([(1.66, 3.5), (1.66, 3.62)], 4, 'jass', cap=False), T(0, 0, 0, rz=pi / 4)); BT.join(merlons([(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)], 4.6, .5, .17, 'mud', 'jass', closed=True, w=.32, h=.2)); [BT.join(tri_open(.28, .42, .06), T(0, 0, 0, rz=r) @ T(q, -(1.62 * .7071 - .05), z)) for r in (0, pi / 2, 1.5 * pi) for q, z in ((-.4, 1.4), (.4, 1.4), (0, 2.4))]; BT.join(box(-.2, -1.22, 2.95, .2, -1.05, 3.3, 'glow')); W.put('base', BT, T(-3.4, 16.4, zt), .9); W.put('base', flag(1.9, 'red'), T(-3.4, 16.4, zt + 4.6), .5) if False else None
@@ -311,12 +315,59 @@ def tent(x, y, rz): # بيت شعر: سقف منسوج مخطط وأروقة
     for u in (-.66, 0, .66): m.join(tube([(u * L_ / 2, 0, 0), (u * L_ / 2, 0, 1.52)], .04, 6, 'wood'))
     for u in (-1, -.33, .33, 1):
         for s_ in (-1, 1): p = (u * L_ / 2 * 1.05, s_ * D_ / 2, .55 if abs(u) == 1 else .6); m.join(tube([(p[0], p[1], 0), p], .03, 5, 'wood')); m.join(tube([p, (p[0] * 1.12, p[1] * 1.75, .0)], .014, 4, 'white'))
-    m.join(box(-1.5, .95, .0, 1.5, 1.05, .8, 'tent')); m.join(box(-1.5, .93, .3, 1.5, .96, .42, 'red')); m.join(box(-1.3, -.7, .0, 1.3, .8, .03, 'red')); m.join(box(-1.2, -.6, .025, 1.2, .7, .035, 'rim')); [m.join(box(q - .3, .5, .03, q + .3, .82, .2, 'white' if k % 2 else 'gold')) for k, q in enumerate((-.9, 0, .9))]; W.put('base', m, T(x, y, L.z(x, y) - .02, rz=rz), .9)
+    m.join(box(-1.5, .95, .0, 1.5, 1.05, .8, 'tent')); m.join(box(-1.5, .93, .3, 1.5, .96, .42, 'red')); m.join(box(-1.3, -.7, .0, 1.3, .8, .03, 'red')); m.join(box(-1.2, -.6, .025, 1.2, .7, .035, 'rim')); [m.join(box(q - .3, .5, .03, q + .3, .82, .2, 'white' if k % 2 else 'gold')) for k, q in enumerate((-.9, 0, .9))]; W.put(CH[0], m, T(x, y, L.z(x, y) - .02, rz=rz), .9)
 tent(-10.6, -13.0, -.35)
 def dallah(s): # دلة قهوة ذهبية كبيرة
     m = lathe([(.42, 0), (.46, .06), (.4, .16), (.5, .5), (.52, .72), (.36, 1.02), (.2, 1.2), (.19, 1.3), (.3, 1.5), (.33, 1.56), (.27, 1.6), (.2, 1.74), (.08, 1.84), (.05, 1.96), (.09, 2.02), (.03, 2.12), (.003, 2.16)], 28, 'gold', cap=False); m.join(tube([(.34, 0, 1.02), (.62, 0, 1.14), (.86, 0, 1.44), (1.04, 0, 1.5)], .1, 9, 'gold', taper=lambda t: 1.35 - .8 * t)); m.join(tube([(-.28, 0, 1.46), (-.7, 0, 1.4), (-.78, 0, 1.0), (-.66, 0, .62), (-.48, 0, .52)], .055, 8, 'gold')); m.join(lathe([(.505, .6), (.53, .64), (.505, .68)], 28, 'red', cap=False)); m.join(lathe([(.21, 1.2), (.235, 1.24), (.21, 1.28)], 28, 'red', cap=False)); q = Mesh(); q.join(m, Matrix.Diagonal((s, s, s, 1))); return q
 W.put('base', dallah(1.05), T(-19.6, -12.4, L.z(-19.6, -12.4) - .03, rz=-.7), 1.1)
 for x, y in ((-18.6, -13.3), (-18.9, -13.9), (-19.6, -14.1)): W.put('base', lathe([(.1, 0), (.17, .06), (.2, .24), (.18, .25), (.15, .1), (.003, .07, 'dark')], 14, 'white', cap=False), T(x, y, L.z(x, y)), .8)
 for k, c in enumerate(([(-15.4, -9.4), (-12.6, -9.8), (-9.4, -12.4), (-8.0, -18.6), (-6.8, -23.4)], [(-4.6, -9.0), (-1.4, -10.4), (.4, -14.0), (1.8, -19.6), (3.0, -22.0)], [(5.0, -9.2), (9.6, -9.0), (11.8, -14.2), (13.2, -21.0)], [(15.4, -7.6), (13.8, -6.0), (15.0, -4.4), (16.8, -3.8)], [(24.6, 9.0), (21.4, 9.6), (18.4, 9.6)], [(-19.6, 8.4), (-20.6, 7.2), (-21.6, 5.4)], [(-14.4, -5.4), (-9.0, -6.2), (-3.4, -4.4), (-.4, -1.6)], [(2.0, -8.4), (1.0, -5.2), (.2, -1.6)])): L.trail(W, c, .62, k + 1, mat=None)
+# ============ مشاهد العالم الكبير ============
+CH[0] = 'dar'; W.size['dar'] = 1024; D_ = Mesh(); rn = random.Random(12)
+# المخيّم: بيوت شعر في قوس حول نار، ودلة، وشداد وقِرب
+cx, cy, _ = SET['camp']
+for a_ in (.35, 1.3, 2.25, 3.2): tent(cx + 4.6 * cos(a_), cy + 4.2 * sin(a_), a_ - pi / 2)
+z0 = L.z(cx, cy); [D_.join(rock(.17, k, 1, 'basalt', .3, .8), T(cx + .62 * cos(TAU * k / 9), cy + .62 * sin(TAU * k / 9), z0 + .04)) for k in range(9)]; D_.join(lathe([(.5, .05), (.004, .16)], 12, 'ember', cap=False), T(cx, cy, z0)); [D_.join(tube([(cx + .5 * cos(a), cy + .5 * sin(a), z0 + .06), (cx - .14 * cos(a), cy - .14 * sin(a), z0 + .42)], .05, 6, 'wood')) for a in (0, 1.26, 2.5, 3.8, 5.0)]
+D_.join(dallah(.42), T(cx + 1.2, cy - .5, z0)); D_.join(dallah(.3), T(cx + 1.55, cy - .1, z0, rz=1)); [D_.join(prism([(q[0] * 1.1, q[1] * .7) for q in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 0, .04, 'red', 'red'), T(cx + 2.1 * cos(a), cy + 2.1 * sin(a), L.z(cx + 2.1 * cos(a), cy + 2.1 * sin(a)) + .01, rz=a + pi / 2)) for a in (-.5, -1.5, -2.5)]; [D_.join(box(-.95, -.55, .045, .95, .55, .052, 'white'), T(cx + 2.1 * cos(a), cy + 2.1 * sin(a), L.z(cx + 2.1 * cos(a), cy + 2.1 * sin(a)) + .01, rz=a + pi / 2)) for a in (-.5, -1.5, -2.5)]
+# استراحة الرالي: بوابة شطرنجية، وسيارات، وكفرات، وأعلام، وآثار عجلات
+cx, cy, _ = SET['bivouac']; zg = lambda x, y: L.z(x, y)
+for k, (dx, dy, a_, c, c2) in enumerate(((-2.6, .4, .5, 'red', 'white'), (-.2, 1.9, .9, 'teal', 'gold'), (2.4, 1.6, 1.3, 'gold', 'red'), (3.6, -1.6, 2.6, 'white', 'teal'))): m = Mesh(); m.join(car(c, c2), Matrix.Diagonal((2.1, 2.1, 2.1, 1))); D_.join(m, T(cx + dx, cy + dy, zg(cx + dx, cy + dy) + .02, rz=a_))
+gx, gy = cx - 1.0, cy - 4.2; e_ = .006; gz = max(zg(gx - 2.6, gy), zg(gx + 2.6, gy)); [D_.join(box(-.3, -.3, -1.2, .3, .3, 3.1, 'rim'), T(gx + q, gy, gz)) for q in (-2.6, 2.6)]; D_.join(box(-2.9, -.2, 2.5, 2.9, .2, 3.4, 'white'), T(gx, gy, gz)); [D_.join(box(-2.9 + .3625 * i, -.225, 2.5 + .3 * j, -2.9 + .3625 * (i + 1), .225, 2.5 + .3 * (j + 1) + e_, "red"), T(gx, gy, gz)) for i in range(16) for j in range(3) if (i + j) % 2]
+for k in range(10): q = Vector((gx + (-1) ** k * (2.6 + rn.uniform(.5, 1.6)), gy + rn.uniform(-.8, 1.2), 0)); D_.join(lathe([(.16, -.13), (.33, -.15), (.4, -.07), (.4, .07), (.33, .15), (.16, .13), (.16, -.13)], 14, ('tyre', 'white', 'red')[k % 3], cap=False), T(q.x, q.y, zg(q.x, q.y) + .14 + .28 * (k % 2)))
+for a_ in (.2, 1.1, 2.0, 3.0): q = (cx + 5.4 * cos(a_), cy + 5.0 * sin(a_)); z = zg(*q); D_.join(tube([(*q, z - .1), (*q, z + 2.6)], .04, 6, 'wood')); D_.join(prism([(0, 1.7), (1.1, 2.1), (0, 2.5)], -.02, .02, 'red' if a_ < 1.5 else 'teal'), T(q[0], q[1], z, rx=pi / 2))
+def ruts(P, w=.52, g=.13): # آثار عجلات طويلة على الرمل
+    N = 40; C = []
+    for i in range(N + 1): t = i / N * (len(P) - 1); k = min(int(t), len(P) - 2); u = t - k; a, b, c, d = (Vector((*P[max(0, min(len(P) - 1, k + q))], 0)) for q in (-1, 0, 1, 2)); C.append(.5 * ((2 * b) + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3))
+    for sd in (-1, 1):
+        run = []
+        for i in range(N + 1):
+            d = (C[min(N, i + 1)] - C[max(0, i - 1)]).normalized(); s_ = Vector((-d.y, d.x, 0)); a, b = C[i] + s_ * (sd * w - g), C[i] + s_ * (sd * w + g)
+            if ROADS.low.distance(Point(C[i].x, C[i].y)) > 1.3 and L.poly.buffer(-1).contains(Point(C[i].x, C[i].y)) and _clear(C[i].x, C[i].y, .9): run.append((a, b))
+            if (len(run) and (i == N or not (ROADS.low.distance(Point(C[i].x, C[i].y)) > 1.3))) and len(run) > 1: m = Mesh(); m.add([Vector((v.x, v.y, L.z(v.x, v.y) + .014)) for q in run for v in q], [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2) for j in range(len(run) - 1)], 'path'); W.decal('base', m); run = []
+ruts([(gx, gy - 4), (gx, gy), (cx - .6, cy + 1), (40, -12), (43.4, -3), (42, 8), (44, 18)]); ruts([(gx - 1, gy - 1.4), (34, -27), (26, -34), (17, -37.4), (8, -39.6)]); ruts([(cx, cy + 3), (47, -14), (49, -6)])
+# الواحة: بركة بحافة صخر، ونخيل، وبيتان
+cx, cy, _ = SET['oasis']; zc = level(cx, cy, 5); PN = [(cx + 3.0 * (1 + .16 * sin(3 * a + 1)) * cos(a), cy - .3 + 2.0 * (1 + .14 * sin(2 * a)) * sin(a)) for a in [TAU * k / 26 for k in range(26)]]; W.water(Polygon(PN), zc + .17, .3); D_.join(prism(ccw(PN), zc - .9, zc + .02, 'granite2', 'granite2')); D_.join(sweep([(.34, -.7), (.3, .16), (.1, .3), (-.16, .28), (-.2, -.1)], [(*p, zc) for p in PN], 'granite3', closed=True))
+for k, a in (('nakhA', palm(3.6, 1, leaf='leaf2', dates='bloom')), ('nakhB', palm(2.8, 2, leaf='leaf', dates='bloom'))): W.proto(k, a, 1)
+for k in range(15): a_ = TAU * k / 15 + rn.uniform(-.1, .1); q = rn.uniform(4.0, 5.8); x, y = cx + q * cos(a_), cy + q * .86 * sin(a_); W.inst('nakhA' if k % 3 else 'nakhB', x, y, L.z(x, y) - .04, k * 1.7, rn.uniform(.85, 1.2), rn.uniform(-1, 1))
+for k in range(26): a_ = rn.uniform(0, TAU); q = rn.uniform(3.3, 6.2); x, y = cx + q * cos(a_), cy + q * .84 * sin(a_); W.inst('arfaj', x, y, L.z(x, y), k, rn.uniform(.6, 1.1), rn.uniform(-1, 1), 1)
+# قصر القشلة: حصن طين بأبراجه وشرفاته البيضاء
+cx, cy, _ = SET['qishla']; zq = min(L.z(cx + dx * 5.6, cy + dy * 4.4) for dx in (-1, 0, 1) for dy in (-1, 0, 1)) - .1; zt_ = max(L.z(cx + dx * 5.2, cy + dy * 4.0) for dx in (-1, 0, 1) for dy in (-1, 0, 1)); QH = Mesh(); X_, Y_ = 5.4, 4.1; hw = zt_ - zq + 2.3; PL_ = [(-X_, -Y_), (X_, -Y_), (X_, Y_), (-X_, Y_)]
+QH.join(prism(PL_, 0, zt_ - zq + .06, 'mud2', 'path')); QH.join(mudwall(PL_, 0, hw, .42, closed=True)); QH.join(merlons(PL_, hw, .52, .22, 'mud', 'jass', closed=True, w=.34, h=.2)); QH.join(sweep([(.25, 0), (.25, .1), (-.25, .1), (-.25, 0)], [(*p, hw - .42) for p in PL_], 'jass', closed=True))
+for x, y in PL_ + [(0, Y_), (-X_, 0), (X_, 0)]: QH.join(keep(None, .92, hw + 1.5), T(x, y, 0))
+[QH.join(tri_open(.26, .4, .06), T(x, -Y_ - .32, zt_ - zq + .9)) for x in (-4.0, -3.1, -2.2, 2.2, 3.1, 4.0)]; [QH.join(tri_open(.26, .4, .06), T(sg * (X_ + .32), y, zt_ - zq + .9, rz=sg * pi / 2)) for sg in (-1, 1) for y in (-2.6, -1.7, 1.7, 2.6)]
+QH.join(box(-1.25, -Y_ - .62, 0, 1.25, -Y_ + .3, hw + .5, 'mud')); QH.join(merlons([(-1.05, -Y_ - .42), (1.05, -Y_ - .42)], hw + .5, .42, .2, 'mud', 'jass', w=.28, h=.17)); QH.join(box(-.72, -Y_ - .68, zt_ - zq - .3, .72, -Y_ - .5, zt_ - zq + 1.75, 'wood')); QH.join(tube([(-.82, -Y_ - .64, 0), (-.82, -Y_ - .64, zt_ - zq + 1.85), (.82, -Y_ - .64, zt_ - zq + 1.85), (.82, -Y_ - .64, 0)], .08, 6, 'jass')); [QH.join(box(-.72, -Y_ - .72, zt_ - zq + v, .72, -Y_ - .5, zt_ - zq + v + .08, 'gold')) for v in (.4, 1.2)]
+QH.join(box(-X_ + .5, Y_ - 1.7, zt_ - zq, X_ - .5, Y_ - .3, zt_ - zq + 1.25, 'mud')); [QH.join(box(x - .3, Y_ - 1.76, zt_ - zq, x + .3, Y_ - 1.66, zt_ - zq + .9, 'dark')) for x in (-3.6, -2.2, -.8, .8, 2.2, 3.6)]; D_.join(QH, T(cx, cy, zq))
+for x, y in ((cx - 3.6, cy - 6.6), (cx + 3.4, cy - 6.7), (cx + 6.9, cy - 2.4), (cx - 7.2, cy + 1.2)): W.inst('nakhB', x, y, L.z(x, y) - .04, x, 1.05, .2)
+# قوس الجرانيت: صخرتان بينهما عتبة طبيعية
+cx, cy, _ = SET['arch']; za = L.z(cx, cy) - .3
+for k, (dx, dy, r_, f_, dz) in enumerate(((-2.7, 0, 1.75, 1.75, .9), (2.6, .2, 1.95, 1.6, .9), (0, .1, 1.5, .5, 4.05), (-1.5, .1, 1.2, .8, 3.5), (1.5, 0, 1.25, .75, 3.6), (-4.4, -1.2, .9, .9, .2), (4.3, 1.3, 1.1, .85, .3), (3.9, -1.9, .7, .9, .1))): D_.join(crag(1, 71 + k * 3, 3 if k < 3 else 2, ('granite', 'granite2') if k % 3 else ('granite3', 'granite2'), planes=8, cracks=2), T(cx + dx, cy + dy, za + dz, rz=k) @ Matrix.Diagonal((r_ * (1.35 if k == 2 else 1), r_, r_ * f_, 1)))
+# القرية: بيوت متجاورة وسور قصير
+cx, cy, _ = SET['town']; [house(cx + dx, cy + dy, w, d, h_, a_, seed=k) for k, (dx, dy, w, d, h_, a_) in enumerate(((-3.6, 2.2, 3.2, 2.6, 2.3, .1), (.2, 3.0, 2.6, 2.4, 1.8, -.12), (3.8, 1.6, 2.8, 3.0, 2.6, -.4), (-4.2, -1.8, 2.4, 2.8, 1.7, .3), (3.4, -2.6, 2.6, 2.2, 1.9, -.2)))]; zz = level(cx, cy, 5) - .4; D_.join(mudwall([(cx - 1.8, cy - 4.6), (cx + .6, cy - 5.0)], zz, 1.2, .26)); [W.inst('nakhA' if k % 2 else 'nakhB', x, y, L.z(x, y) - .04, k, 1, 0) for k, (x, y) in enumerate(((cx - 1.4, cy + .2), (cx + .9, cy - 1.0), (cx - 1.9, cy - 3.0)))]
+# جبل النقوش: لوح صخر عليه جِمال ووعول كنقوش جبة والشويمس
+cx, cy, _ = SET['glyph']; zp = L.z(cx, cy); G_ = rock(3.2, 47, 4, 'granite2', .16, .95, .7); G_.v = [(x * 1.5, max(-.7, y * .42), z) for x, y, z in G_.v]; bv = BVHTree.FromPolygons([Vector(v) for v in G_.v], G_.f); k_ = Mesh(); [onrock(*q) for q in ((CAMEL, -2.6, -.2, 1.5), (CAMEL, .2, -1.0, 1.35), (IBEX, 2.4, -.1, 1.5), (IBEX, -.4, 1.2, 1.2), (IBEX, 1.6, 1.5, .9), (CAMEL, -1.6, 1.4, .9))]; D_.join(G_, T(cx, cy + 1.2, zp + 1.7)); D_.join(k_, T(cx, cy + 1.2, zp + 1.7)); [D_.join(crag(q, 90 + k, 2, ('granite', 'granite2'), cracks=1), T(cx + dx, cy + dy, zp + q * .2)) for k, (dx, dy, q) in enumerate(((-4.8, 1.6, 1.3), (4.9, 1.9, 1.5), (-3.6, -1.8, .55), (3.2, -2.2, .7), (4.6, -1.0, .5)))]
+# البئر: فوهة حجر وبكرة، وحوضان، وخيمتان
+cx, cy, _ = SET['wells']; zw = L.z(cx, cy); D_.join(lathe([(1.25, -.4), (1.2, .5), (1.05, .62), (.86, .6), (.84, -.2), (.01, -.2, 'dark')], 18, 'granite3', cap=False), T(cx, cy, zw)); [D_.join(tube([(cx + q * 1.15, cy, zw), (cx + q * .5, cy, zw + 2.3)], .09, 7, 'trunk')) for q in (-1, 1)]; D_.join(tube([(cx - .75, cy, zw + 2.2), (cx + .75, cy, zw + 2.2)], .07, 7, 'wood')); D_.join(lathe([(.1, -.08), (.3, -.08), (.24, 0), (.3, .08), (.1, .08)], 14, 'wood2', cap=False), T(cx, cy, zw + 2.2, ry=pi / 2)); D_.join(tube([(cx, cy - .3, zw + 2.2), (cx, cy - .3, zw + .5)], .02, 4, 'white'))
+for q in (-1, 1): D_.join(box(-.9, -.35, -.3, .9, .35, .42, 'granite3'), T(cx + q * 2.6, cy - .8, zw, rz=q * .3)); D_.join(box(-.76, -.22, .3, .76, .22, .435, 'teal'), T(cx + q * 2.6, cy - .8, zw, rz=q * .3))
+tent(cx - 2.6, cy + 2.8, .25); tent(cx + 2.4, cy + 3.0, -.3); W.put('dar', D_, None, 1); CH[0] = 'base'
 B = Mesh(); B.join(lathe([(.01, -9.6), (74, -9.6), (76.4, -8.4), (76.4, -6.8), (75.2, -5.9), (72.6, -5.62), (52, -5.62), (51.8, -5.56), (.01, -5.56)], 120, 'wheel', cap=False)); W.put('base', B, T(0, YC, 0), .06)
 if __name__ == '__main__': W.run()
