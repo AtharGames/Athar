@@ -23,7 +23,7 @@ def husn(r=1.0, h=2.6, seed=0, tiers=2, door=True, n=20):
     if door: m.join(box(-.2, -r * 1.05, -.02, .2, -r * .8, .62, 'wood')); [m.join(box(x - .03, -r * 1.07, -.02, x + .03, -r * .8, .68, 'quartz')) for x in (-.22, .22)]; m.join(box(-.25, -r * 1.07, .62, .25, -r * .8, .7, 'quartz'))
     return m
 def lantern_body(s=1.0): # فانوس سداسي: زجاج مضيء وإطار ذهبي
-    m = lathe([(.05, 0), (.14, .0), (.15, .035)], 6, 'gold'); m.join(lathe([(.115, .035), (.135, .2), (.1, .34)], 6, 'lamp', cap=False)); m.join(lathe([(.15, .33), (.17, .36), (.06, .47), (.02, .5), (.02, .56)], 6, 'gold')); [m.join(tube([(.145 * cos(a), .145 * sin(a), .03), (.16 * cos(a), .16 * sin(a), .2), (.125 * cos(a), .125 * sin(a), .345)], .012, 4, 'gold')) for a in [TAU * i / 6 for i in range(6)]]; q = Mesh(); q.join(m, Matrix.Diagonal((s, s, s, 1))); return q
+    m = lathe([(.05, 0), (.14, .0), (.15, .035)], 6, 'gold'); m.join(lathe([(.115, .035), (.135, .2), (.1, .34)], 6, 'lamp', cap=False)); m.join(lathe([(.15, .33), (.17, .36), (.06, .47), (.02, .5), (.02, .56)], 6, 'gold')); [m.join(tube([(.152 * cos(a), .152 * sin(a), .03), (.138 * cos(a), .138 * sin(a), .345)], .015, 3, 'gold', cap=False)) for a in [TAU * i / 6 for i in range(6)]]; q = Mesh(); q.join(m, Matrix.Diagonal((s, s, s, 1))); return q
 LAMPS = []
 def lantern(hid, x, y, z0=0, h_=1.5, dx=.38, dy=0, pw=24, post=True):
     """عمود خشب وفانوس معلّق، ونوره مخبوز على المسار. بإحداثيات الحفرة"""
@@ -205,7 +205,7 @@ class Terr:
         while z > low: z -= step
         while z < top + .01:
             g = [U.buffer((zt - z) * rn_ + (.12 * sin(zt * 3 + z * 2)), join_style=1, quad_segs=4) for U, zt, _, rn_ in s.src if zt >= z - .05]; cut = [F.buffer(margin * .82, join_style=1, quad_segs=4) for _, zt, F, _r in s.src if F is not None and zt < z - .05] + ([unary_union([q for q, zz in roads.tk if zz - .8 < z] + [q for q, zz, t in roads.fl if t and zz - .8 < z]).buffer(1.35, join_style=1, quad_segs=3)] if roads else [])
-            if g: R = unary_union(g); R = R.difference(unary_union(cut)) if cut else R; R = R.buffer(-.35, join_style=1).buffer(.35, join_style=1, quad_segs=4).simplify(.11); s.lv.append((z, R))
+            if g: R = unary_union(g); R = R.difference(unary_union(cut)) if cut else R; R = R.buffer(-.35, join_style=1).buffer(.35, join_style=1, quad_segs=4).simplify(.17); s.lv.append((z, R))
             z += step
         s.lv = [(z, R) for z, R in s.lv if not R.is_empty]; s.pads = [(zt, U) for U, zt, F, rn_ in s.src if rn_ > .5]; s.step = step
     def z(s, x, y):
@@ -227,7 +227,7 @@ class Terr:
                 for l in RS:
                     for i in range(len(l)): j = (i + 1) % len(l); m.f.append((o + b + i, o + b + j, o + b + j + N, o + b + i + N)); m.m.append('terr')
                     b += len(l)
-                for l in RS: lip.join(sweep([(.012, .0), (.012, .03), (-.12, .034)], [(p[0], p[1], z1) for p in l], 'quartz' if seed % 4 == 0 else 'terr2', closed=True)) if len(l) > 3 else None
+                for l in RS: lip.join(sweep([(.014, .012), (-.12, .034)], [(p[0], p[1], z1) for p in l], 'quartz' if seed % 4 == 0 else 'terr2', closed=True)) if len(l) > 3 else None
         for i, (z, R) in enumerate(s.lv): layer_(R, z - s.step - .1, z, i)
         for i, (z, U) in enumerate(s.pads):
             if min(abs(z - q) for q, _ in s.lv) > .06: layer_(U, z - s.step - .1, z, i + 1)

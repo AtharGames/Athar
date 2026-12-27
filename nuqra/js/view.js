@@ -70,7 +70,7 @@ window.View = (() => {
     /* يجهّز العالم. first رقم الحفرة الأولى. يعود الوعد حين تكفي الملفات لأول ضربة */
     function world(id, first = 0) {
       if (S.wid === id) { S.first = first; return hole(first); } if (S.wid) clear(); S.wid = id; S.first = first; S.load = {}; S.D = window.Worlds.get(id); palette(look.worlds[id]); S.H = S.D.holes.map((h) => ({ m: M.place(h.at, (h.rot || 0) * rad), at: h.at, rot: (h.rot || 0) * rad }));
-      const p = hole(first), b = part('base'); p.then(() => b).then(() => details().catch(() => {})).then(async () => { const o = S.D.holes[first].at, far = (h) => Math.hypot(h.at[0] - o[0], h.at[1] - o[1]); for (const i of S.D.holes.map((_, k) => k).sort((x, y) => far(S.D.holes[x]) - far(S.D.holes[y]))) if (S.wid === id) await hole(i).catch(() => {}); }); // الجيران أولًا لأنهم في الصورة S.base = b; return p;
+      const p = hole(first), b = part('base'); p.then(() => b).then(() => details().catch(() => {})).then(async () => { const o = S.D.holes[first].at, far = (h) => Math.hypot(h.at[0] - o[0], h.at[1] - o[1]); for (const i of S.D.holes.map((_, k) => k).sort((x, y) => far(S.D.holes[x]) - far(S.D.holes[y]))) if (S.wid === id) await hole(i).catch(() => {}); }); /* الجيران أولًا لأنهم في الصورة */ S.base = b; return p;
     }
     const part = (n) => S.load[n] || (S.load[n] = (async () => { const w = S.wid; const g = nq(n, w); await Promise.all([g, g.then(() => light(n, w))]); })().catch((e) => { delete S.load[n]; throw e; }));
     const hole = (i) => { const d = S.D.holes[i], x = 'h' + (i + 1); return Promise.all([part(x), ...(d.inner ? [part(x + 'in')] : []), ...(d.lid ? [part(x + 'x').catch(() => 0)] : [])]); };

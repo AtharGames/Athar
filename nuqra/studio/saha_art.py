@@ -10,6 +10,9 @@ def cbox(L, w, h, c, mat, z=0, end=None): # صندوق مشطوف الحواف،
     for x, q in X: m.v += [(x, y * q, z + h / 2 + (v - h / 2) * (q + .06 if q < 1 else 1)) for y, v in pr]
     for i in range(3): m.f += [(i * n + j, (i + 1) * n + j, (i + 1) * n + (j + 1) % n, i * n + (j + 1) % n)[::-1] for j in range(n)]; m.m += [mat] * n
     m.f += [tuple(range(n)), tuple(range(3 * n, 4 * n))[::-1]]; m.m += [end or mat] * 2; return m
+def stone(L, w, h, c, mat): # حجر صغير خفيف: شطف من أعلاه فقط، ومن جهتيه (عشرون مثلثًا بدل ستين)
+    pr = [(w / 2, 0), (w / 2, h - c), (w / 2 - c, h), (-w / 2 + c, h), (-w / 2, h - c), (-w / 2, 0)]; m = Mesh(); m.v = [(x, y * q, z) for x, q in ((0, .92), (L, .92)) for y, z in pr]; m.v = [((x + (c * .5 if z > h - c * .5 else 0) * (1 if i < 6 else -1)), y, z) for i, (x, y, z) in enumerate(m.v)]
+    m.f = [(j, 6 + j, 6 + j + 1, j + 1)[::-1] for j in range(5)] + [tuple(range(6)), tuple(range(6, 12))[::-1]]; m.m = [mat] * 7; return m
 def w_bale(m, P, h, t, r, L): # بالات تبن مصفوفة، وعلى كل واحدة حبلان
     for a, b, ln, rz in segs(P):
         n = max(1, round(ln / .92)); q = ln / n
@@ -33,10 +36,10 @@ def courses(m, P, h, t, r, mats, step, k, top=None, amp=.02): # صفوف حجر:
         M0 = Matrix.Translation(a) @ Matrix.Rotation(rz, 4, 'Z')
         for j in range(k):
             n = max(1, round(ln / step)); o = .5 * (j % 2) / n; X = [0] + [min(1, max(0, (i + 1) / n - o + r.uniform(-.12, .12) / n)) for i in range(n)] + [1]; X = sorted(set(round(x, 4) for x in X)); X = [x for i, x in enumerate(X) if i in (0, len(X) - 1) or (x * ln > .08 and (1 - x) * ln > .08)]
-            for x0, x1 in zip(X, X[1:]): m.join(cbox((x1 - x0) * ln - .012, t * (1.02 - .06 * j) + r.uniform(-amp, amp), h / k - .008, .026, mats[r.randrange(len(mats))]), M0 @ T(x0 * ln + .006, r.uniform(-amp, amp) * .5, h * j / k))
+            for x0, x1 in zip(X, X[1:]): m.join((stone if step < .4 else cbox)((x1 - x0) * ln - .014, t * (1.02 - .06 * j) + r.uniform(-amp, amp), h / k - .008, .026, mats[r.randrange(len(mats))]), M0 @ T(x0 * ln + .007, r.uniform(-amp, amp) * .5, h * j / k))
         if top: m.join(cbox(ln + .04, t * .86, .06, .02, top), M0 @ T(-.02, 0, h - .005))
 def w_stone(m, P, h, t, r, L): courses(m, P, h - .05, t, r, L.get('rock', ('granite', 'granite2', 'granite3')), .46, 2, L['trim'])
-def w_dry(m, P, h, t, r, L): courses(m, P, h - .04, t, r, L.get('stones', ('terr', 'terr2')), .3, 3, L.get('trim', 'quartz'), .03)
+def w_dry(m, P, h, t, r, L): courses(m, P, h - .04, t, r, L.get('stones', ('terr', 'terr2')), .34, 3, L.get('trim', 'quartz'), .03)
 def w_strata(m, P, h, t, r, L): # حجر رملي: ثلاث طبقات بألوان الوادي
     mt = L.get('strata', ('rock4', 'rock1', 'rock3')); z = -.02
     for q, w, c in ((.3, 1.08, mt[0]), (.36, .96, mt[1]), (.12, 1.1, mt[2]), (.22, .9, mt[1])): hh = h * q; m.join(sweep([(t / 2 * w, z), (t / 2 * w * 1.02, z + hh * .6), (t / 2 * w * .95, z + hh), (-t / 2 * w * .95, z + hh), (-t / 2 * w * 1.02, z + hh * .6), (-t / 2 * w, z)], P, c)); z += hh
@@ -65,7 +68,7 @@ def w_sadu(m, P, h, t, r, L): # مساند مجلس بنقش السدو
             M_ = M0 @ T(q * i + .012); m.join(cbox(q - .024, t + .02, h, .085, c[0]), M_)
             for u, w, k in ((.1, .05, c[1]), (.17, .03, c[2]), (.5, .12, c[1]), (.83, .03, c[2]), (.9, .05, c[1])): m.join(cbox(q * w, t + .034, h + .012, .086, k), M_ @ T(q * (u - w / 2), 0, -.004))
 def k_crate(m, M_, w, d, h, r, L): # صندوق خشب مفتوح فيه ثمر
-    for z in range(3): z0 = h * (z / 3 + .02); z1 = h * ((z + 1) / 3 - .02); [m.join(box(-w / 2, s * d / 2 - .02, z0, w / 2, s * d / 2 + .02, z1, L['beam2'] if z % 2 else L['beam']), M_) for s in (-1, 1)]; [m.join(box(s * w / 2 - .02, -d / 2, z0, s * w / 2 + .02, d / 2, z1, L['beam2'] if z % 2 else L['beam']), M_) for s in (-1, 1)]
+    for z in range(2): z0 = h * (z / 2 + .02); z1 = h * ((z + 1) / 2 - .03); [m.join(box(-w / 2, s * d / 2 - .02, z0, w / 2, s * d / 2 + .02, z1, L['beam2'] if z % 2 else L['beam']), M_) for s in (-1, 1)]; [m.join(box(s * w / 2 - .02, -d / 2, z0, s * w / 2 + .02, d / 2, z1, L['beam2'] if z % 2 else L['beam']), M_) for s in (-1, 1)]
     [m.join(box(sx * w / 2 - .035, sy * d / 2 - .035, -.02, sx * w / 2 + .035, sy * d / 2 + .035, h + .01, L['beam']), M_) for sx in (-1, 1) for sy in (-1, 1)]; m.join(box(-w / 2, -d / 2, h * .62, w / 2, d / 2, h * .66, L['beam']), M_); nx, ny = max(2, round(w / .2)), max(1, round(d / .2)); c = r.choice(L.get('fruit', ('dates', 'red', 'gold')))
     [m.join(rock(.1, i * 7 + j, 1, c, .12, .8), M_ @ T(-w / 2 + w * (i + .5) / nx, -d / 2 + d * (j + .5) / ny, h * .74)) for i in range(nx) for j in range(ny)]
 def k_bale(m, M_, w, d, h, r, L): w_bale(m, [tuple(M_ @ Vector((-w / 2, 0, 0))), tuple(M_ @ Vector((w / 2, 0, 0)))], h, d - .05, r, L)

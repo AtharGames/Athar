@@ -8,9 +8,9 @@ def webp(f, a, q): # أبطأ ضغطًا وأصغر حجمًا
     from PIL import Image
     Image.fromarray(a if a.ndim == 2 else a[:, :, 2::-1]).convert('RGB').save(str(f), 'WEBP', quality=q, method=6)
 
-def brighten(im, sn, t=62):
+def brighten(im, sn):
     """ضوء الأرض: ما بلغ العتمة (تحت الحفر، وشقوق حواف الأودية) يُملأ بلون ما حوله"""
-    import cv2; dk = cv2.dilate((im.max(2) < t).astype(np.uint8), np.ones((5, 5), np.uint8)); d2 = cv2.resize(dk, sn.shape[::-1], interpolation=cv2.INTER_NEAREST); return cv2.inpaint(im, dk, 4, cv2.INPAINT_TELEA), cv2.inpaint(sn, d2, 4, cv2.INPAINT_TELEA)
+    import cv2; m = im.max(2); dk = cv2.dilate((m < .42 * np.median(m)).astype(np.uint8), np.ones((5, 5), np.uint8)); d2 = cv2.resize(dk, sn.shape[::-1], interpolation=cv2.INTER_NEAREST); return cv2.inpaint(im, dk, 4, cv2.INPAINT_TELEA), cv2.inpaint(sn, d2, 4, cv2.INPAINT_TELEA)
 
 class World:
     def __init__(s, wid):
