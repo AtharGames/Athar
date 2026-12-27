@@ -1,0 +1,30 @@
+/* 9 · وصّل الموية — سواقي الأفلاج: تحفر المجرى بإصبعك والماء يمشي وراك */
+Show.reg('9', {
+  T: 10, cut: [0, 3.5, 6.9],
+  stage: (E) => ({ theme: { ...E.themes.najd, ground: '#E2BE82', b: '#EBCB95', dust: '#EBCB95' } }),
+  cam: [{ p: [0, 13, 10.4], l: [0, .2, .1], p2: [.2, 12.6, 9.8], l2: [.1, .2, .2], fov: 38 }, { p: [-1.8, 7.6, 13], l: [.9, 1.5, 1.4], p2: [-.8, 6.6, 13.6], l2: [.8, 2.3, 1.4], fov: 38 }, { p: [12.6, 6.6, 12.6], l: [12, 1, 1.2], p2: [11.8, 7.4, 12], l2: [12, .9, 1.2], fov: 38, e: 'io' }],
+  hand(t, P) { if (!P.path || t < .35 || t > 3.45) return null; const p = P.path.getPoint(P.U(t)); return { p: [p.x, .1, p.z], d: t > .6 && t < 3.3 }; },
+  pops: [{ t: [4.75, 6.7], s: 'ارتوت!', c: 'grn', at: [28, 20], r: -5 }, { t: [7.9, 9.8], s: 'غرّقت نفسك!', c: 'red', at: [50, 19], r: 4 }],
+  cues: [[.6, 'slide', .4], [1.5, 'slide', .4], [2.4, 'slide', .4], [1, 'splash', .25], [4.5, 'splash', .5], [4.75, 'pop', .8], [5.2, 'win', .4], [7.7, 'splash', .8]],
+  build(P) {
+    const { K, T, C, E, L, k, on, put, box, cyl, ball, PI, cl, mix } = P, Q = Props(P), U = P.U = (t) => k(t, [[.6, 0], [3.3, 1, 'io']]); P.light({ pos: [-8, 18, 9], fog: [50, 120] });
+    const V = (l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, .02, z))), path = P.path = V([[0, -3.6], [.2, -2.4], [1.5, -1.5], [1.6, -.3], [.1, .4], [-.3, 1.5], [1, 2.3], [2.3, 3]]), X2 = 12, bad = V([[X2, -3.6], [X2 - .4, -2.2], [X2 - 1.8, -1.2], [X2 - 1.9, .2], [X2 - .9, 1.2], [X2, 2]]);
+    // حوضان: ترابهما أغمق، وحدّهما طين، وعين الماء في الرأس، ونخل ينتظر
+    const plot = (x) => { put(box(8.4, .06, 10.4, '#D3A567', .07), x, .0, -.1); [[-4.3, 0, .34, 10.9], [4.3, 0, .34, 10.9]].forEach(([a, b, w, d]) => put(K.rbox(w, .5, d, L.clay2, .14), x + a, .2, b - .1)); [[-5.45], [5.25]].forEach(([z]) => put(K.rbox(8.9, .5, .34, L.clay2, .14), x, .2, z)); for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283; if (Math.abs(a - PI / 2) < .3) continue; const q = ball(.3, i % 2 ? C.stone : '#A9B4B9', .06); q.scale.y = .8; put(P.group(q), x + Math.cos(a) * 1.05, .18, -3.95 + Math.sin(a) * .85); } const w = new T.Mesh(new T.CircleGeometry(1, 28), K.wet(new T.MeshBasicMaterial({ color: '#3FB3D6' }))); w.rotation.x = -PI / 2; w.scale.y = .82; w.position.set(x, .1, -3.95); P.S.add(w); [[-1.2, -1.4, .62], [.6, -.9, .0], [2.7, .7, .66], [-1.7, 1.4, .7], [1.05, 1.15, .42]].forEach(([a, b, r], i) => r && put(E.rock(r, '#B5A48A'), x + a, 0, b, i)); [[-3.4, -4.2], [3.3, -4], [-3.5, .2]].forEach(([a, b]) => put(E.shrub('#A8B05A'), x + a, 0, b, a)); };
+    plot(0); plot(X2); [[-7.6, -6, 6.6], [-6.4, -9, 7.6], [6, -8.6, 7], [6.1, 2, 5.6], [18.6, -5, 7], [16.4, -9, 6.6], [9.4, -8.4, 7.4], [-7.4, 3, 6]].forEach(([x, z, h]) => put(E.palm(h), x, 0, z)); put(E.clayHouse(4.6, 3, 3.6), 1.4, 0, -10.4); put(E.wall(40, 1.7, .5), 5, 0, -13.6); put(E.well(), -5.9, 0, -2.4);
+    // المجرى: حفرة وماء، يظهران بقدر ما رُسم
+    const strip = (c, r, m, y, sy) => { const g = new T.TubeGeometry(c, 90, r, 10), n = g.index.count, q = new T.Mesh(g, m); q.scale.y = sy; q.position.y = y; P.S.add(q); return (u) => { q.visible = u > .01; g.setDrawRange(0, Math.floor(n * cl(u) / 60) * 60); }; }, wetM = () => { const m = K.wet(new T.MeshBasicMaterial({ color: '#46B7DB' })); return m; };
+    const lane = (c) => { const a = strip(c, .56, P.flat(C.ink), .0, .16), b = strip(c, .5, K.mat('#B98549'), .02, .17), w = strip(c, .34, wetM(), .07, .2); return (u, v) => { a(u); b(u); w(v); }; }, L1 = lane(path), L2 = lane(bad);
+    // النخلات: ذابلة ثم تكبر
+    const pal = [-2.6, 2.6].map((x) => { const g = P.dyn(E.palm(3.6), x, 0, 3.4); const rg = P.dyn(cyl(.75, .75, .06, '#8A5A33', 20, .06), x, .06, 3.4); rg.o = g; return g; }), pal2 = [-2.6, 2.6].map((x) => P.dyn(E.palm(3.6), X2 + x, 0, 3.4)); void pal2;
+    const me = P.man(AV.me, { x: .2, z: 4.05, s: .92, name: 'أنت', me: 1, ry: -.2 }), red = P.man(AV.a, { s: .92 }), bt = P.dyn(K.openBox(1.7, .9, 1.7)), pool = new T.Mesh(new T.CircleGeometry(1, 40), wetM()), pi = new T.Mesh(new T.CircleGeometry(1.05, 40), P.flat(C.ink)); [pi, pool].forEach((m, i) => { m.rotation.x = -PI / 2; m.position.set(X2, .1 + i * .03, 3); P.S.add(m); m.k = i ? 1 : 1.05; });
+    const dates = Array.from({ length: 7 }, (_, i) => P.dyn(ball(.19, L.date, .05))); P.burst({ t0: 4.75, at: [2.5, 2.4, 3.4], cols: ['#72B955', C.yel, '#4E9B47'], n: 24, pw: 4.2 }); P.burst({ t0: 7.7, at: [X2, .6, 3], cols: ['#8ADCF7', '#E9FBFF', '#4DB2E3'], n: 26, pw: 4.4, drop: 1, size: 1.4 });
+    return { draw(t) {
+      L1(U(t), k(t, [[.95, 0], [3.5, .78, 'lin'], [4.6, 1, 'lin']])); L2(1, k(t, [[5.5, .5], [7.7, 1, 'lin']]));
+      const g = k(t, [[4.7, 0], [5.3, 1, 'boing']]); pal[1].scale.setScalar(.42 + g * .72); pal[1].rotation.z = .34 * (1 - cl(g)); pal[0].scale.setScalar(.42); pal[0].rotation.z = -.34; pal2.forEach((p, i) => { p.scale.setScalar(.42); p.rotation.z = i ? .34 : -.34; });
+      dates.forEach((d, i) => { const t0 = 5 + i * .13, u = t - t0, x = 2.1 + (i * .37 % 1.1), z = 3.6 + (i * .53 % .9); d.visible = u > 0 && t < 6.95; d.position.set(x, Math.max(.2, 3.6 - 6.5 * u * u) + (u > .72 ? Math.abs(Math.sin((u - .72) * 9)) * .3 * Math.max(0, 1.1 - u) : 0), z); });
+      me.mood(t < 3.4 ? 'think' : t < 4.7 ? 'idle' : 'happy').anim(t > 4.75 && t < 7 ? 'cheer' : 'idle'); me.position.x = k(t, [[3.5, .2], [4.4, .5]]);
+      const r = k(t, [[7.5, 0], [8.6, 2.7, 'out']]); [pool, pi].forEach((m) => { m.visible = r > .02; m.scale.set(Math.max(.01, r * 1.25), Math.max(.01, Math.min(1.75, r * .8)), 1); }); const fl = k(t, [[7.6, 0], [8.2, 1]]), sp = t > 7.9 ? (t - 7.9) * 1.5 : 0; bt.position.set(X2 + Math.sin(sp) * .5 * fl, .05 + fl * (.24 + Math.sin(t * 4) * .1), 3 + Math.cos(sp) * .3 * fl); bt.rotation.set(Math.sin(t * 3) * .1 * fl, sp, Math.cos(t * 3.3) * .1 * fl); red.to(bt.position.x, bt.position.y + .28, bt.position.z, sp * .35); red.rotation.z = Math.sin(t * 3) * .1 * fl; red.mood(t < 7.6 ? 'happy' : t < 8.4 ? 'shock' : 'dizzy').anim(t > 7.7 ? 'fall' : 'idle');
+    } };
+  }
+});

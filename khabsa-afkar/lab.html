@@ -1,0 +1,4 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>مختبر</title><link rel="stylesheet" href="page.css"><style>body{margin:0;background:#000}.field{position:fixed!important;inset:0;width:auto!important;height:auto!important;aspect-ratio:auto!important;border:0!important}</style></head><body><div class="field"></div>
+<script src="k/cast.js"></script><script src="k/hero.js"></script><script src="k/world3d.js"></script><script src="k/land.js"></script><script src="show.js"></script><script src="props.js"></script><script src="av.js"></script>
+<script>const id=new URLSearchParams(location.search).get('id');const s=document.createElement('script');s.src='scenes/'+id.padStart(2,'0')+'.js';s.onload=()=>{window.A=Show.open(document.querySelector('.field'),id,{fail(){window.BAD=1}});A.at(0)};document.body.append(s);window.TRI=()=>{const i=A.P.S.renderer.info.render;return [i.triangles,i.calls]}</script></body></html>
