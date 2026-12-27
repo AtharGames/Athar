@@ -124,7 +124,7 @@
     build(b) {
       const o = { under: true, th: 0.3 }, I = [0, 8.2], L = 38; b.floor([[-1.3, -1], [1.3, -1], [1.3, 2.8], [0.66, 2.8, 'o'], [-0.66, 2.8], [-1.3, 2.8], [-1.3, 2.2, 'o'], [-1.3, 1]], Object.assign({ tag: 'start' }, o));
       b.mover('jisr1', { mov: [1, 0, 0], by: { sin: 0.42, off: 0, per: 270, ph: 0.1 } }, (m) => m.floor(rect(-0.62, 2.84, 0.62, 6.86), { under: true, th: 0.14, wall: false, mat: 'wood', skin: 'jisr' }));
-      b.floor(circle(I[0], I[1], 1.34, 24), Object.assign({ tag: 'isle', wall: false }, o)); const w = (a0, a1) => b.wall(arc(I[0], I[1], 1.42, a0, a1, Math.max(2, Math.round((a1 - a0) / 12))), { h: 0.24 }); w(150, 235); w(-55, 30);
+      b.floor(circle(I[0], I[1], 1.34, 24), Object.assign({ tag: 'isle', wall: false, mat: 'slow' }, o)); /* عشب الجزيرة يمسك الكرة، فلا تطير من فوقها */ const w = (a0, a1) => b.wall(arc(I[0], I[1], 1.42, a0, a1, Math.max(2, Math.round((a1 - a0) / 12))), { h: 0.24 }); w(150, 235); w(-55, 30);
       b.mover('jisr2', { axis: 'z', piv: [I[0], I[1], 0], rot: { st: [L * D, 0, -L * D], dur: 72 } }, (m) => m.floor(rect(-0.6, 9.52, 0.6, 12.42), { z: -0.01, under: true, th: 0.14, wall: false, mat: 'wood', skin: 'jisr' }));
       const A = []; for (let a = 34; a <= 146; a += 8) A.push([I[0] + 4.1 * cos(a * D), I[1] + 4.1 * sin(a * D), 'o']); const B = []; for (let a = 146; a >= 34; a -= 8) B.push([I[0] + 6.1 * cos(a * D), I[1] + 6.1 * sin(a * D)]);
       b.floor([...A, ...B], Object.assign({ tag: 'arc', wall: false }, o)); b.wall(arc(I[0], I[1], 6.18, 32, 149, 14), { h: 0.24 }); b.wall([[I[0] + 4.3 * cos(33 * D), I[1] + 4.3 * sin(33 * D)], [I[0] + 6.1 * cos(33 * D), I[1] + 6.1 * sin(33 * D)]], { h: 0.24 });

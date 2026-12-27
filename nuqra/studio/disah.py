@@ -228,6 +228,11 @@ def bridge(a, m, rail=True): # جسر ألواح وحبال: كل ما فيه ي
         if rail:
             sag = lambda t: .62 - .2 * (4 * t * (1 - t)); L = [(x + s_ * (.16 + .05 * 4 * t * (1 - t)), lerp(y0, y1, t), sag(t)) for t in [i / 10 for i in range(11)]]; m.join(tube(L, .028, 6, 'rope')); [m.join(tube([(x + s_ * .03, p[1], -.08), p], .013, 4, 'rope')) for p in L[1:-1]]
 a1, a2 = h.arts(t='floor', skin='jisr'); bridge(a1, h.mv[a1['g']]); bridge(a2, h.mv[a2['g']]); [h.mv[a2['g']].join(box(-.6, y, -.004, .6, y + .05, .004, 'teal')) for y in (9.6, 12.28)]; [h.mv[a1['g']].join(box(-.62, y, -.004, .62, y + .05, .004, 'teal')) for y in (2.92, 6.72)]
+_g = random.Random(12); _R = [1.29 + .035 * sin(q * 5) + .02 * sin(q * 11) for q in [TAU * k / 40 for k in range(40)]] # عشب قصير على الجزيرة: يمسك الكرة، ولونه يقول ذلك
+Q.add([(_R[k] * cos(TAU * k / 40), 8.2 + _R[k] * sin(TAU * k / 40), .003) for k in range(40)] + [((_R[k] - .07) * cos(TAU * k / 40), 8.2 + (_R[k] - .07) * sin(TAU * k / 40), .014) for k in range(40)], [(k, (k + 1) % 40, 40 + (k + 1) % 40, 40 + k) for k in range(40)] + [tuple(range(40, 80))], 'moss')
+for _ in range(34): # خصل قصيرة على الحافة لا تحجب الكرة
+    a_ = _g.uniform(0, TAU); q_ = _g.uniform(.86, 1.2); x_, y_ = q_ * cos(a_), 8.2 + q_ * sin(a_); w_ = _g.uniform(0, TAU)
+    for e_ in (0, 2.1, 4.2): t_ = Vector((cos(w_ + e_), sin(w_ + e_), 0)); c_ = Vector((x_, y_, .01)); n_ = Vector((-t_.y, t_.x, 0)); Q.add([tuple(c_ + n_ * .017), tuple(c_ - n_ * .017), tuple(c_ + t_ * .05 + Vector((0, 0, _g.uniform(.05, .085))))], [(0, 1, 2), (2, 1, 0)], 'grass')
 for x, y in ((-1.02, 2.62), (1.02, 2.62)): logs(Q, [(x, y, -.3), (x, y, .92)], .085); Q.join(lathe([(.1, 0), (.105, .05), (.004, .1)], 9, 'red', cap=False), T(x, y, .9))
 for a_ in (-118, -62): x, y = 1.2 * cos(math.radians(a_)), 8.2 + 1.2 * sin(math.radians(a_)); logs(Q, [(x * 1.12, y, -.3), (x * 1.12, y, .86)], .075); Q.join(lathe([(.09, 0), (.095, .05), (.004, .1)], 9, 'red', cap=False), T(x * 1.12, y, .84))
 Q.join(lathe([(1.3, .003), (1.24, .003)], 40, 'inlay', cap=False), T(0, 8.2, 0)) if False else h.dec.join(lathe([(1.2, .003), (1.14, .003)], 40, 'inlay', cap=False), T(0, 8.2, 0))
