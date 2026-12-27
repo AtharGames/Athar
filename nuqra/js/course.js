@@ -26,7 +26,8 @@
     for (const h of hs) { // جسر من أقصى يمين الفتحة إلى أقرب رأس مرئي
       let k = 0; h.forEach((p, i) => { if (p[0] > h[k][0]) k = i; }); const m = h[k]; let best = -1, bd = 1e9;
       const cross = (a, b, c, d) => { const f = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); return f(a, b, c) * f(a, b, d) < -1e-12 && f(c, d, a) * f(c, d, b) < -1e-12; };
-      P2.forEach((q, i) => { const d = (q[0] - m[0]) ** 2 + (q[1] - m[1]) ** 2; if (d >= bd) return; for (let j = 0; j < P2.length; j++) if (cross(m, q, P2[j], P2[(j + 1) % P2.length])) return; for (const g of hs) for (let j = 0; j < g.length; j++) if (cross(m, q, g[j], g[(j + 1) % g.length])) return; best = i; bd = d; });
+      const L3 = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      P2.forEach((q, i) => { const d = (q[0] - m[0]) ** 2 + (q[1] - m[1]) ** 2; if (d >= bd) return; const e = P2[(i + P2.length - 1) % P2.length], n = P2[(i + 1) % P2.length], s1 = L3(e, q, m) > 0, s2 = L3(q, n, m) > 0; if (L3(e, q, n) > 0 ? !(s1 && s2) : !(s1 || s2)) return; /* الرأس المكرر: خذ الوجه الذي يرى الفتحة */ for (let j = 0; j < P2.length; j++) if (cross(m, q, P2[j], P2[(j + 1) % P2.length])) return; for (const g of hs) for (let j = 0; j < g.length; j++) if (cross(m, q, g[j], g[(j + 1) % g.length])) return; best = i; bd = d; });
       if (best < 0) throw new Error('فتحة بلا جسر');
       P2 = [...P2.slice(0, best + 1), ...h.slice(k), ...h.slice(0, k + 1), P2[best], ...P2.slice(best + 1)];
     }

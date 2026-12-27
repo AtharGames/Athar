@@ -127,7 +127,7 @@ class Journey:
             cb = L['wall2'] if tg.startswith('saha') else L['body']
             for ex, ho in rings(O): s.fix.join(prism(ex, lambda x, y: z(x, y) - .34, lambda x, y: z(x, y) - (.012 if tg.startswith('saha') else .06), cb, cb, ho))
             zc = min(z(p[0], p[1]) for p in pts)
-            if a.get('tag') == 'mastaba': continue
+            if a.get('tag') == 'mastaba': s.fix.join(prism(pts, zc - .56, lambda x, y: z(x, y) - .052, L['wall2'], L['wall2'])); continue
             if str(a.get('tag') or '').startswith('saha'): sah.setdefault(a['tag'], []).append((a, pts, zc)); continue
             s.pads.append((a, pts, zc))
         for k, A in sah.items(): # شرائح الساحة الواحدة قاعدتها واحدة، ولو قطعتها السواقي
@@ -145,12 +145,14 @@ class Journey:
             getattr(s, 'on_' + k)(pts, z - .3, H, n)
     def court(s, pts, z, n, k):
         """قاعدة الساحة الكبيرة: تحت أحواضها، وحولها جدار يغلق جانبها"""
-        P = Polygon(pts); O = P.buffer(.17, join_style=2); W_ = [q for q in s.my if q.get('kind') == 'hawd' and q.get('sunk') and Polygon([p[:2] for p in q['pts']]).buffer(-.05).intersects(P)]; zt = z - (.95 if W_ else .3)
+        P = Polygon(pts); hw = [(q['sunk'], Polygon([p[:2] for p in q['pts']])) for q in s.my if q.get('kind') == 'hawd' and q.get('sunk')]; hw = [(k_, q) for k_, q in hw if q.buffer(-.05).intersects(P)]; W_ = [q for k_, q in hw if k_ == 1]; OP = unary_union([q.buffer(.02) for k_, q in hw if k_ == 2]) if any(k_ == 2 for k_, _ in hw) else None; O = P.buffer(.17, join_style=2); zt = z - (.95 if W_ else .3)
+        if OP: O = O.difference(OP.buffer(.2, join_style=2).difference(P).union(OP)) # المجرى الحقيقي يمر من تحت الساحة، فتنقسم القاعدة على جانبيه
         if W_: [s.fix.join(prism(e, zt, z - .32, s.L['wall2'], s.L['wall2'], ho)) for e, ho in rings(O.difference(O.buffer(-.4, join_style=2)))]
         H = zt - s.G; U = s.R.beneath([s.h.M @ Vector((p[0], p[1], 0)) for p in pts], z + s.h.h['at'][2]) if s.R else None
-        if U: s.on_open(pts, zt, H, n, U)
-        elif H < .75: s.fix.join(prism(rings(P.buffer(.13, join_style=2))[0][0], min(s.G, zt - .1), zt, s.L['wall2'], s.L['wall2'])); s.foot.append(P.buffer(.25))
-        else: getattr(s, 'on_' + k)(pts, zt, H, n)
+        for ex, _ in rings(P.difference(OP)) if OP else [(pts, [])]:
+            if U: s.on_open(ex, zt, H, n, U)
+            elif H < .75: s.fix.join(prism(rings(Polygon(ex).buffer(.13 if not OP else .06, join_style=2))[0][0], min(s.G, zt - .1), zt, s.L['wall2'], s.L['wall2'])); s.foot.append(Polygon(ex).buffer(.25))
+            else: getattr(s, 'on_' + k)(ex, zt, H, n)
     R = None # طرق العالم كله (Roads تضع نفسها هنا)
     def on_open(s, pts, zt, H, n, U):
         """منصة على أعمدة متفرقة، والمسار الأسفل يمر بينها"""
@@ -298,6 +300,7 @@ class Journey:
         w = 2 * k; m.add(v, [(i * w + j, ((i + 1) % n) * w + j, ((i + 1) % n) * w + (j + 1) % w, i * w + (j + 1) % w) for i in range(n) for j in range(w)], [(L['cool'] if (i // 3 + j) % 4 == 0 else L.get('bowl', L['lane'])) if j < k - 1 else L['body'] for i in range(n) for j in range(w)]) # حلزون ملوّن
         R = sorted(((Vector((p[0], p[1], 0)) - ctr).length, p[2]) for p in P[0]); r0, z0 = R[0]; m.join(lathe([(r0 + .07, z0 - .1), (r0 + .1, z0 - .2), (r0 + .04, z0 - .24), (r0, z0 - .2), (r0, z0)], 24, L['gold'], cap=False), T(ctr.x, ctr.y, 0))
     def basin(s, a): # حوض ماء بحافة، على قوائم إن كان معلقًا
+        if a.get('sunk') == 2: return # هنا يجري مجرى العالم نفسه
         L = s.L; P = Polygon(ccw([p[:2] for p in a['pts']])); z = a['z']; O = P.buffer(.14, join_style=2); m = s.fix
         for ex, ho in rings(O.difference(P)): m.join(prism(ex, z - .3, z + .14, L['cool'], L['cool'], ho))
         for ex, _ in rings(O.buffer(-.01)): m.join(prism(ex, z - .42, z - .3, L['under'], L['cool']))

@@ -29,7 +29,7 @@
     // مطب عريض فوق الأرض
     hump(u0, v0, u1, v1, h = 0.16) { this.b.patch((a, c) => this.q(u0 + (u1 - u0) * c, v0 + (v1 - v0) * a, 0.002 + h * (0.5 - 0.5 * dcos(TAU * a))), 10, 1, { th: 0, skin: 'mawj' }); return this; }
     // ماء داخل الساحة: فتحة في الأرض وتحتها حوض
-    pool(P2, o = {}) { const L = P2.length === 4 && typeof P2[0] === 'number' ? this.rc(...P2) : P2.map(([u, v]) => this.q(u, v).slice(0, 2)), z = this.z - 0.42; if (!o.cut) this.holes.push(L); this.b.pool(L, { z, skin: 'hawd' }); this.b.prop('hawd', { pts: L, z, sunk: 1 }); return this; }
+    pool(P2, o = {}) { const L = P2.length === 4 && typeof P2[0] === 'number' ? this.rc(...P2) : P2.map(([u, v]) => this.q(u, v).slice(0, 2)), z = this.z - 0.42; if (!o.cut) this.holes.push(L); this.b.pool(L, { z: o.open || z, skin: o.open ? 'canal' : 'hawd' }); this.b.prop('hawd', { pts: L, z: o.open || z, sunk: o.open ? 2 : 1 }); return this; }
     // جسر ثابت: ألواح على طول ص (أو س إن كان across). rail حواف جانبية
     bridge(u0, v0, u1, v1, o = {}) { const L = o.across ? [[u0, v1], [u0, v0], [u1, v0], [u1, v1]] : [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]; this.b.floor(L.map(([u, v]) => this.q(u, v).slice(0, 2)), { z: this.flat(o.dz || 0), wall: false, mat: 'wood', skin: 'sirat', th: 0.16, tag: 'sirat' }); if (o.rail) for (const e of o.across ? [[[u0, v0 - 0.06], [u1, v0 - 0.06]], [[u0, v1 + 0.06], [u1, v1 + 0.06]]] : [[[u0 - 0.06, v0], [u0 - 0.06, v1]], [[u1 + 0.06, v0], [u1 + 0.06, v1]]]) this.b.wall(e.map(([u, v]) => this.q(u, v)), { h: 0.24, t: 0.12, down: 0.16, skin: 'sayaj' }); return this; }
     // باب ينزل في الأرض: open(k) مفتوح في الحالة k؟
@@ -109,16 +109,20 @@
     route(way) { const W = way && way.length ? way : [[]]; return [[...this.mid, ...W[0]], ...W.slice(1)]; }
 
     /* ---------- الأماكن ---------- */
-    /* ساحة كبيرة: tee [س، ص] إن كانت أول الحفرة، وإلا in موضع الباب السفلي. out [جهة t/l/r/b، موضع]
-       way الطريق الآمن، cut [[ص0، ص1] …] قنوات ماء تقطعها كلها، rim ارتفاع سورها */
+    /* ساحة كبيرة: tee [س، ص] إن كانت أول الحفرة، وإلا in موضع الباب السفلي (وبعد النفق لا باب لها). out [جهة t/l/r/b، موضع]
+       way الطريق الآمن، rim ارتفاع سورها، cut [[ص0، ص1، {open}] …] قنوات ماء تقطعها كلها
+       part [[س0، ص0، س1، ص1، 'أضلاع مفتوحة'] …] أرضيات مرسومة باليد بدل القنوات، والماء بينها wet [[س0، ص0، س1، ص1، {open}] …] */
     saha(W, L, o, fn) {
-      const b = this.b, X = W / 2, ui = o.in || 0, k = this.k, q = (u, v, dz) => this.p(u - ui, v, dz), z = q(0, 0)[2], a = new Saha(this, q, W, L), rim = o.rim || 0.42, [sd, at] = o.out, E = { t: [at, L, 0, 1], b: [at, 0, 0, -1], l: [-X, at, -1, 0], r: [X, at, 1, 0] }[sd], n0 = b.art.length;
+      const b = this.b, X = W / 2, ui = o.in || 0, k = this.k, q = (u, v, dz) => this.p(u - ui, v, dz), z = q(0, 0)[2], a = new Saha(this, q, W, L), rim = o.rim || 0.42, [sd, at] = o.out, E = { t: [at, L, 0, 1], b: [at, 0, 0, -1], l: [-X, at, -1, 0], r: [X, at, 1, 0] }[sd], n0 = b.art.length, first = this.shut && !!o.tee, piped = this.shut && !o.tee;
       const door = (u, v, du, dv) => b.doors.push([...q(u - dv * HW, v + du * HW).slice(0, 2), ...q(u + dv * HW, v - du * HW).slice(0, 2)]); door(...E);
-      if (this.shut) { this.tee = q(o.tee[0], o.tee[1]); this.mark(this.tee); } else { door(ui, 0, 0, 1); this.stops.push([...q(ui, 1), 2.2]); }
-      const cut = (o.cut || []).slice().sort((x, y) => x[0] - y[0]); cut.forEach(([v0, v1]) => { a.pool([-X, v0, X, v1], { cut: 1 }); for (const s of [-1, 1]) b.wall([q(s * (X + 0.08), v0), q(s * (X + 0.08), v1)], { h: rim, down: 0.7, skin: 'wall' }); });
-      fn(a); const V = [0, ...cut.flat(), L], inside = (P2, v0, v1) => { let s = 0; P2.forEach((p) => { s += this.back(p)[1] / P2.length; }); return s > v0 && s < v1; }; this.saN = (this.saN || 0) + 1;
-      for (let i = 0; i < V.length; i += 2) { const v0 = V[i], v1 = V[i + 1], P2 = o.poly && V.length === 2 ? o.poly.map(([u, v]) => q(u, v).slice(0, 2)) : [[-X, v0, i ? 'o' : 0], [X, v0], [X, v1, i + 2 < V.length ? 'o' : 0], [-X, v1]].map(([u, v, f]) => [...q(u, v).slice(0, 2), ...(f ? [f] : [])]); b.floor(P2, { z: this.plane(), holes: a.holes.filter((h) => inside(h, v0, v1)), wall: rim, tag: 'saha' + this.saN }); }
-      b.prop('saha', { o: q(0, 0), x: this.d(1, 0), y: this.d(0, 1), W, L, n: this.saN }); let l = 0, e = this.shut ? o.tee : [ui, 0]; for (const p of [...(o.way || []), [E[0], E[1]]]) { l += hyp(p[0] - e[0], p[1] - e[1]); e = p; if (p !== o.way && !(p[0] === E[0] && p[1] === E[1])) this.mark(q(p[0], p[1], p[2] || 0)); }
+      if (first) { this.tee = q(o.tee[0], o.tee[1]); this.mark(this.tee); } else { if (!piped) door(ui, 0, 0, 1); this.stops.push([...q(ui, piped ? 0.9 : 1), 2.2]); }
+      const wet = [...(o.cut || []).map(([v0, v1, e]) => [-X, v0, X, v1, e]), ...(o.wet || [])], on = (x, y) => Math.abs(x - y) < 1e-6;
+      wet.forEach(([u0, v0, u1, v1, e]) => { a.pool([u0, v0, u1, v1], Object.assign({ cut: 1 }, e)); const w = (P2) => b.wall(P2.map(([u, v]) => q(u, v)), { h: rim, down: 0.7, skin: 'wall' }), g = 0.08; if (on(u0, -X)) w([[-X - g, v0], [-X - g, v1]]); if (on(u1, X)) w([[X + g, v0], [X + g, v1]]); if (on(v0, 0)) w([[u0, -g], [u1, -g]]); if (on(v1, L)) w([[u0, L + g], [u1, L + g]]); });
+      fn(a); const V = [0, ...(o.cut || []).slice().sort((x, y) => x[0] - y[0]).flatMap((c) => c.slice(0, 2)), L], part = o.part || V.filter((_, i) => i % 2 === 0).map((v0, i, A) => [-X, v0, X, V[i * 2 + 1], (i ? 'b' : '') + (i < A.length - 1 ? 't' : '')]);
+      const inside = (P2, c) => { let u = 0, v = 0; P2.forEach((p) => { const e = this.back(p); u += (e[0] + ui) / P2.length; v += e[1] / P2.length; }); return u > c[0] && u < c[2] && v > c[1] && v < c[3]; }; this.saN = (this.saN || 0) + 1;
+      if (o.poly) b.floor(o.poly.map(([u, v]) => q(u, v).slice(0, 2)), { z: this.plane(), holes: a.holes, wall: rim, tag: 'saha' + this.saN });
+      else for (const c of part) b.floor([[c[0], c[1]], [c[2], c[1]], [c[2], c[3]], [c[0], c[3]]].map(([u, v], i) => [...q(u, v).slice(0, 2), ...((c[4] || '').includes('brtl'[i]) ? ['o'] : [])]), { z: this.plane(), holes: a.holes.filter((h) => inside(h, c)), wall: rim, tag: 'saha' + this.saN });
+      b.prop('saha', { o: q(0, 0), x: this.d(1, 0), y: this.d(0, 1), W, L, n: this.saN, piped: piped ? 1 : 0 }); let l = 0, e = first ? o.tee : [ui, piped ? 0.6 : 0]; if (piped) this.mark(q(ui, 0.6)); for (const p of o.way || []) { l += hyp(p[0] - e[0], p[1] - e[1]); e = p; this.mark(q(p[0], p[1], p[2] || 0)); } l += hyp(E[0] - e[0], E[1] - e[1]);
       for (const g of b.art.slice(n0)) if (g.g === -1) { if (g.t === 'wall') { const P2 = g.closed ? [...g.pts, g.pts[0]] : g.pts; for (let i = 1; i < P2.length; i++) this.bars.push([P2[i - 1][0], P2[i - 1][1], P2[i][0], P2[i][1], z]); } else if (g.t === 'block') g.pts.forEach((p, i) => { const e2 = g.pts[(i + 1) % g.pts.length]; this.bars.push([p[0], p[1], e2[0], e2[1], z]); }); }
       const w = this.w(E[0] - ui, E[1]), f = [k.fy * E[2] + k.fx * E[3], k.fy * E[3] - k.fx * E[2]]; this.k = { x: w[0], y: w[1], z: w[2], fx: f[0], fy: f[1] }; this.shut = false; this.n++; this.len += l; return this.mark();
     }
@@ -174,7 +178,7 @@
     // نفق: تدخل هنا وتخرج في مكان آخر من العالم
     nafaq(x, y, z, dir, o = {}) {
       this.pad(3.4, { w: 2.6, mouth: 0.66 }); const f = this.d(0, 1), g = Object.assign({ at: this.p(0, 3.12, 0.1), r: 0.56, t: 78, v0: 2.6, v1: 4.4, k: 0.8, name: this.name('nafaq'), birds: false, area: [f[0], f[1]], face: [-f[0], -f[1]], gr: 0.44, far: true }, o.gate);
-      this.b.prop('nafaq', { p: this.p(0, 3.4), d: f, way: 'in' }); this.mark(this.p(0, 3)); this.len += 3.4; this.start(x, y, z, dir); const e = this.d(0, 1); g.out = this.p(0, 0.55, 0.1); g.d = e; this.b.gate(g); this.b.prop('nafaq', { p: this.p(0, 0), d: e, way: 'out' }); this.n++; return this.mark();
+      this.b.prop('nafaq', { p: this.p(0, 3.4), d: f, way: 'in' }); this.mark(this.p(0, 3)); this.len += 3.4; const tee = this.tee; this.start(x, y, z, dir); this.tee = tee; const e = this.d(0, 1); g.out = this.p(0, 0.55, 0.1); g.d = e; this.b.gate(g); this.b.prop('nafaq', { p: this.p(0, 0), d: e, way: 'out', into: o.into ? 1 : 0 }); this.n++; return o.into ? this : this.mark(); // into: يخرج من سور الساحة التالية
     }
     // حوض ماء تحت الجسور والقفزات
     hawd(L, o = {}) { if (o.water === false) return; const z = this.p(0, 0, -0.5)[2], q = this.poly(L); this.b.pool(q, { z, skin: 'hawd' }); this.b.prop('hawd', { pts: q, z }); }
