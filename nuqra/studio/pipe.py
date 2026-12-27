@@ -4,6 +4,10 @@ from forge import *; import numpy as np, subprocess, sys, time
 from mathutils.bvhtree import BVHTree
 LOOK = json.loads((ROOT / 'look.json').read_text()); QUICK = bool(os.environ.get('QUICK')); ONLY = os.environ.get('ONLY', '').split(',') if os.environ.get('ONLY') else None
 LMAX = 1.7; GRAIN = {'wood', 'straw', 'leaf'}
+def webp(f, a, q): # أبطأ ضغطًا وأصغر حجمًا
+    from PIL import Image
+    Image.fromarray(a if a.ndim == 2 else a[:, :, 2::-1]).convert('RGB').save(str(f), 'WEBP', quality=q, method=6)
+
 class World:
     def __init__(s, wid):
         s.id = wid; s.L = LOOK['worlds'][wid]; s.names = [k for k in s.L['mats'] if k != '_']; s.idx = {k: i for i, k in enumerate(s.names)}; s.ch = {}; s.size = {}; s.pr = {}; s.ins = []; s.mv = []; s.area = {}; s.lamps = []; s.dc = {}
@@ -158,4 +162,4 @@ class World:
         raw = open(tmp / 'raw.bin', 'wb'); H = dict(id=s.id, grain=[s.L['mats'][k][3] in GRAIN for k in s.names], lmax=LMAX, sun=[*s.sundir()], meshes=[], inst=len(I)); off = 0
         def w(b): nonlocal off; raw.write(b); o = off; off += len(b); return [o, len(b)]
         for m in meshes: a = m['a']; H['meshes'].append(dict(n=m['n'], kind=m['kind'], hole=m.get('hole'), mv=m.get('mv'), sway=m.get('sway', 0), lo=[float(x) for x in a['lo']], hi=[float(x) for x in a['hi']], ex=float(a['ex']), v=w(a['vb'].tobytes()), i=w(a['ib'].astype('<u4').tobytes())))
-        H['ins'] = w(I.astype('<f4').tobytes()); raw.close(); [cv2.imwrite(str(out / f'{k}_{q}.webp'), cv2.imread(str(tmp / f'{k}_{q}.png'), cv2.IMREAD_UNCHANGED), [cv2.IMWRITE_WEBP_QUALITY, (74 if q == 'i' else 56 if k == 'base' else 62)]) for k in s.o for q in 'is']; (tmp / 'raw.json').write_text(json.dumps(H)); subprocess.run(['node', str(HERE / 'pack.js'), str(tmp), str(out)], check=True); say('تم')
+        H['ins'] = w(I.astype('<f4').tobytes()); raw.close(); [webp(out / f'{k}_{q}.webp', cv2.imread(str(tmp / f'{k}_{q}.png'), cv2.IMREAD_UNCHANGED), 72 if q == 'i' else 50 if k == 'base' else 56) for k in s.o for q in 'is']; (tmp / 'raw.json').write_text(json.dumps(H)); subprocess.run(['node', str(HERE / 'pack.js'), str(tmp), str(out)], check=True); say('تم')
