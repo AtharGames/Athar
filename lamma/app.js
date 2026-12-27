@@ -10,6 +10,7 @@
   'use strict';
   const U = window.LUI, { $, $$, ar, en, esc, sleep, ls, ss, snd, av, toast, M, C, K, W, hash, pick } = U, Net = window.LammaNet, TS = Net.TS, G = window.LammaGames;
   const S = window.AtharSound || { on: false, toggle: () => false, winner() {} };
+  const PAGE_TITLE = document.title; // عنوان نتائج البحث، يرجع في قائمة الألعاب
   const stage = $('#stage'), strip = $('#strip'), Q = new URLSearchParams(location.search), TV = Q.get('tv') === '1';
   const LIST = ['barra', 'hirba', 'shakh', 'kamml', 'habka'].map((k) => G[k]).filter(Boolean);
   const DEF = { R: 5, q: 1, tq: 0, tv: 45, tw: 15, td: 45, ts: 15, kd: 60, kg: 25, kr: 1, lv: '12', cats: W.cats.map((c) => c.id).join(','), hc: 'hbk,a11,a13,a14,a15,a16,a17,a18', hl: '012', hk: 45, hd: 0, pts: { ...K.PTS, m: 3, a: 2, s: 2, l: 1 } };
@@ -75,7 +76,7 @@
 
   // قائمة لَمّة: الخمس في مكان واحد، وخانة الرمز لمن عنده غرفة
   function menu(msg) {
-    reset('menu'); goto({}); if (window.AtharExplain) window.AtharExplain.close(); homeG = G.barra; $('#gameName').textContent = 'لَمّة'; $('#roomChip').textContent = 'خمس ألعاب برمز واحد'; document.title = 'لَمّة | أثَر للألعاب'; shownG = ''; paint(); document.body.classList.add('menu');
+    reset('menu'); goto({}); if (window.AtharExplain) window.AtharExplain.close(); homeG = G.barra; $('#gameName').textContent = 'لَمّة'; $('#roomChip').textContent = 'خمس ألعاب برمز واحد'; document.title = PAGE_TITLE; shownG = ''; paint(); document.body.classList.add('menu');
     swap({
       html: `<section class="scene"><div class="fireside"><div><h1>لَمّة</h1><p class="tagline">غرفة وحدة وخمس ألعاب، والنقاط تتجمّع لآخر الليلة.</p></div><div class="ring" aria-hidden="true">${[['100', 0], ['471', 6], ['532', 1], ['760', 2]].map(([a, m]) => `<span class="av">${C.svg(a, m)}</span>`).join('')}${G.barra.wait()}</div></div>
         <nav class="lamma" aria-label="ألعاب لَمّة">${LIST.map((g) => `<a class="lg ${g.id}" href="?g=${g.id}" data-g="${g.id}"><span class="pic">${g.pic ? g.pic() : g.wait()}</span><span class="tx"><b>${g.n}</b><small>${g.s}</small><i>من ${ar(g.min)} إلى ${ar(g.max)}</i></span></a>`).join('')}</nav>
