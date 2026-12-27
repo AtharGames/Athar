@@ -1,6 +1,7 @@
 """نُقرة | يرسم الرحلات الطويلة فوق أشكال js/rihla.js: المسار وما يحمله، ومنصات الأماكن وبيوتها، وقطع كل مكان.
 كل عالم يمرّر أسلوبه: Journey(W, H[i], i, look). والأبعاد كلها من التصادم نفسه، فلا يختلف الشكل عن اللعب."""
 from course_art import *
+import saha_art
 UP = Vector((0, 0, 1))
 LOOK = dict(rim='rim', lane='lane', slide='slide', arrow='white', body='mud', under='mud2', beam='wood', beam2='wood2', iron='metal', wall='mud2', wall2='mud', trim='white', dark='dark', hot='red', cool='teal', mark='inlay', gold='gold', plinth='ped', belt='tyre', carry='arch', house='bayt', step=3.4)
 def dp(V, tol): # تبسيط خط (دوغلاس-بيوكر) في أي عدد من الأبعاد: أرقام النقاط الباقية
@@ -116,22 +117,40 @@ class Journey:
 
     # ---------- المنصات وبيوتها ----------
     def floors(s):
-        h = s.h; L = s.L
+        h = s.h; L = s.L; sah = {}
         for a in s.my:
             if a['t'] != 'floor' or a['g'] >= 0 or a.get('skin') not in ('lane', 'qimrim'): continue
-            z = plane(a['z']); pts = ccw(a['pts']); top = L.get('ring', L['lane']) if a['skin'] == 'qimrim' else L['lane']; s.fix.join(prism(pts, lambda x, y: z(x, y) - .05, z, top, top, a['holes'])); O = Polygon(pts, a['holes']).buffer(.17, join_style=2)
-            for ex, ho in rings(O): s.fix.join(prism(ex, lambda x, y: z(x, y) - .34, lambda x, y: z(x, y) - .06, L['body'], L['body'], ho))
-            zc = min(z(p[0], p[1]) for p in pts); s.pads.append((a, pts, zc))
+            z = plane(a['z']); pts = ccw(a['pts']); top = L.get('ring', L['lane']) if a['skin'] == 'qimrim' else L['lane']; tg = str(a.get('tag') or '')
+            if tg.startswith('saha'): pr = next(q for q in s.my if q.get('kind') == 'saha' and f"saha{q['n']}" == tg); [saha_art.face(s.fix, ex, ho, a['z']['z'], mt) for ex, ho, mt in saha_art.cells(pr, Polygon(pts, a['holes']))]
+            else: s.fix.join(prism(pts, lambda x, y: z(x, y) - .05, z, top, top, a['holes']))
+            O = Polygon(pts, a['holes']).buffer(.17, join_style=2)
+            cb = L['wall2'] if tg.startswith('saha') else L['body']
+            for ex, ho in rings(O): s.fix.join(prism(ex, lambda x, y: z(x, y) - .34, lambda x, y: z(x, y) - (.012 if tg.startswith('saha') else .06), cb, cb, ho))
+            zc = min(z(p[0], p[1]) for p in pts)
+            if a.get('tag') == 'mastaba': continue
+            if str(a.get('tag') or '').startswith('saha'): sah.setdefault(a['tag'], []).append((a, pts, zc)); continue
+            s.pads.append((a, pts, zc))
+        for k, A in sah.items(): # شرائح الساحة الواحدة قاعدتها واحدة، ولو قطعتها السواقي
+            U = unary_union([Polygon(p).buffer(1.2, join_style=2) for _, p, _ in A]).buffer(-1.2, join_style=2); s.pads.append(({**A[0][0], 'saha': 1}, ccw([tuple(p) for p in list(U.exterior.coords)[:-1]]), A[0][2]))
     def house(s, skip=(), kinds=None):
         """تحت كل منصة شيء يحملها: بيت طين إن كانت عالية، وقاعدة إن كانت منخفضة"""
         for n, (a, pts, z) in enumerate(s.pads):
             if a.get('tag') in skip or n in skip: continue
             s.G = min(s.gz(p[0], p[1]) for p in pts)
+            if a.get('saha'): s.court(pts, z, n, (kinds or {}).get(n, s.L.get('court', 'bayt'))); continue
             if a['skin'] == 'qimrim' or a.get('tag') == 'qimout': s.stilts(pts, z, a['skin'] == 'qimrim'); continue
             H = z - .3 - s.G; k = (kinds or {}).get(n, s.L['house']); U = s.R.beneath([s.h.M @ Vector((p[0], p[1], 0)) for p in pts], z + s.h.h['at'][2]) if s.R else None
             if U: s.on_open(pts, z - .3, H, n, U); continue # مسار يمر تحت المنصة: نفتح تحتها بدل بيت يسدّه
             if H < .75: s.fix.join(prism(rings(Polygon(pts).buffer(.13, join_style=2))[0][0], s.G, z - .3, s.L['plinth'], s.L['plinth'])); s.foot.append(Polygon(pts).buffer(.2)); continue
             getattr(s, 'on_' + k)(pts, z - .3, H, n)
+    def court(s, pts, z, n, k):
+        """قاعدة الساحة الكبيرة: تحت أحواضها، وحولها جدار يغلق جانبها"""
+        P = Polygon(pts); O = P.buffer(.17, join_style=2); W_ = [q for q in s.my if q.get('kind') == 'hawd' and q.get('sunk') and Polygon([p[:2] for p in q['pts']]).buffer(-.05).intersects(P)]; zt = z - (.95 if W_ else .3)
+        if W_: [s.fix.join(prism(e, zt, z - .32, s.L['wall2'], s.L['wall2'], ho)) for e, ho in rings(O.difference(O.buffer(-.4, join_style=2)))]
+        H = zt - s.G; U = s.R.beneath([s.h.M @ Vector((p[0], p[1], 0)) for p in pts], z + s.h.h['at'][2]) if s.R else None
+        if U: s.on_open(pts, zt, H, n, U)
+        elif H < .75: s.fix.join(prism(rings(P.buffer(.13, join_style=2))[0][0], min(s.G, zt - .1), zt, s.L['wall2'], s.L['wall2'])); s.foot.append(P.buffer(.25))
+        else: getattr(s, 'on_' + k)(pts, zt, H, n)
     R = None # طرق العالم كله (Roads تضع نفسها هنا)
     def on_open(s, pts, zt, H, n, U):
         """منصة على أعمدة متفرقة، والمسار الأسفل يمر بينها"""
@@ -223,11 +242,11 @@ class Journey:
             elif k == 'qim': s.funnel(a)
             elif k == 'sirat' and a['t'] == 'floor':
                 P_ = a['pts']; z = plane(a['z']); q = [Vector((*p, z(*p))) for p in P_]; n = 8; h.planks(dict(P=[[tuple(q[0].lerp(q[3], t)), tuple(q[1].lerp(q[2], t))] for t in [i / n for i in range(n + 1)]], g=-1), L['beam2'], L['beam'], .24, .06, .02)
-            elif k == 'plank': h.planks(a, L['beam2'], L['beam'])
+            elif k == 'plank': h.planks(a, L['beam2'], L['beam']); s.wedge(a) if a.get('tag') == 'ramp' else None
             elif k == 'belt': s.conveyor(a)
             elif k == 'hawd': s.basin(a)
             elif k == 'nafaq': s.tunnel(a)
-        g = {}
+        saha_art.draw(s); g = {}
         for a in s.my:
             if a['g'] >= 0: g.setdefault(a['g'], []).append(a)
         for i, A in g.items():
@@ -235,6 +254,10 @@ class Journey:
             if k == 'rbab': s.shutter(q, A[0])
             elif k == 'rotor': s.rotor(q, A)
             elif k == 'bandul': s.pendulum(q, A[0])
+    def wedge(s, a): # جانبا المقفز ومؤخرته مغلقة، وشريط أحمر على حافته
+        P = a['P']; z0 = min(p[2] for r in P for p in r); L = s.L; m = s.fix; A = [Vector(r[0]) for r in P]; B = [Vector(r[-1]) for r in P]; low = lambda v: (v.x, v.y, z0 - .01); d = UP * -.06; c = sum(A + B, Vector()) / (2 * len(A))
+        for S in (A, B): v = [tuple(p + d) for p in S] + [low(p) for p in S]; k = len(S); q = [(i, i + 1, k + i + 1, k + i) for i in range(k - 1)]; n = (Vector(v[1]) - Vector(v[0])).cross(Vector(v[k]) - Vector(v[0])); m.add(v, q if n.dot(S[0] - c) > 0 else [t[::-1] for t in q], L['hot'])
+        v = [tuple(A[-1] + d), tuple(B[-1] + d), low(B[-1]), low(A[-1])]; n = (Vector(v[1]) - Vector(v[0])).cross(Vector(v[3]) - Vector(v[0])); m.add(v, [(0, 1, 2, 3) if n.dot(A[-1] - c) > 0 else (3, 2, 1, 0)], L['beam'])
     def stripe(s, a): # خط لامع على قمة كل موجة
         P = a['P']; n = len(P); j = max(range(n), key=lambda i: P[i][0][2]); A, B = Vector(P[j][0]), Vector(P[j][-1]); f = (Vector(P[min(n - 1, j + 1)][0]) - Vector(P[j - 1][0])).normalized() * .05; q = [A - f, B - f, B + f, A + f]; z = UP * .006; s.dec.add([tuple(p + z) for p in q], [(0, 1, 2, 3)], s.L['mark'])
     def shutter(s, q, a): # باب ينزل في الأرض: ألواح ومقبض
@@ -278,6 +301,7 @@ class Journey:
         L = s.L; P = Polygon(ccw([p[:2] for p in a['pts']])); z = a['z']; O = P.buffer(.14, join_style=2); m = s.fix
         for ex, ho in rings(O.difference(P)): m.join(prism(ex, z - .3, z + .14, L['cool'], L['cool'], ho))
         for ex, _ in rings(O.buffer(-.01)): m.join(prism(ex, z - .42, z - .3, L['under'], L['cool']))
+        if a.get('sunk'): return
         for p in list(P.exterior.coords)[:-1]:
             s.G = s.gz(p[0], p[1])
             if z - .42 - s.G > .5: m.join(tube([(p[0], p[1], s.G - .04), (p[0], p[1], z - .4)], .09, 7, L['beam'], cap=False))
