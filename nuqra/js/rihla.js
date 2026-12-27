@@ -93,17 +93,17 @@
     }
     // جسر ضيّق بلا حواف فوق الماء، وبجانبه درب آمن أطول
     sirat(o = {}) {
-      const L = o.len || 4.6, s = o.side || -1, B = 2.3 + L, b = this.b, key = s < 0 ? 'l' : 'r', h = 0.34, z = this.p(0, 0)[2]; this.pad(2.3, { w: 3, xw: h + 0.02, t: 0.3, [key]: [[0.7, 1.8]] });
+      const L = o.len || 4.6, s = o.side || -1, B = 2.3 + L, b = this.b, key = s < 0 ? 'l' : 'r', h = 0.42, z = this.p(0, 0)[2]; this.pad(2.3, { w: 3, xw: h + 0.02, t: 0.3, [key]: [[0.7, 1.8]] });
       b.floor(this.poly([[-h, 2.32], [h, 2.32], [h, B - 0.02], [-h, B - 0.02]]), { z, wall: false, mat: 'wood', skin: 'sirat', th: 0.16, tag: 'sirat' });
       const q = [[-h - 0.02, B, 'o'], [h + 0.02, B], [1.5, B + 0.3]]; if (s > 0) q.push([1.5, B + 0.5, 'o'], [1.5, B + 1.6]); q.push([1.5, B + 1.8], [HW, B + 3.2, 'o'], [-HW, B + 3.2], [-1.5, B + 1.8]); if (s < 0) q.push([-1.5, B + 1.6, 'o'], [-1.5, B + 0.5]); q.push([-1.5, B + 0.3]); b.floor(this.poly(q), { z: this.plane(), tag: 'r' + this.n });
-      b.path([[s * 1.5, 1.25], [s * 2.95, 1.25], [s * 2.95, B + 1.05], [s * 1.5, B + 1.05]].map((e) => [...this.p(...e), 0.7]), { w: 1.1, skin: 'track', th: 0.24, mat: 'slow' }); this.hawd([[-1.45, 2.36], [1.45, 2.36], [1.45, B - 0.04], [-1.45, B - 0.04]], o); return this.step(B + 3.2);
+      b.path([[s * 1.5, 1.25], [s * 2.95, 1.25], [s * 2.95, B + 1.05], [s * 1.5, B + 1.05]].map((e) => [...this.p(...e), 0.7]), { w: 1.1, skin: 'track', th: 0.24 }); this.hawd([[-1.45, 2.36], [1.45, 2.36], [1.45, B - 0.04], [-1.45, B - 0.04]], o); return this.step(B + 3.2);
     }
     // قفزة فوق الماء إلى منصة أخفض، وبجانبها درب آمن
     qafza(o = {}) {
       const g = o.gap || 1.9, s = o.side || 1, key = s < 0 ? 'l' : 'r', A = 3.95 + g, b = this.b, dz = -0.22; this.pad(2.3, { w: 3, t: 0.4, [key]: [[0.75, 1.85]] });
       b.path([[0, 2.3, 0], [0, 3.05, 0.09], [0, 3.92, 0.42]].map((e) => this.p(...e)), { w: 1.5, soft: 0.3, mat: 'wood', skin: 'plank', h: 0.2 }); this.hawd([[-1.65, 3.96], [1.65, 3.96], [1.65, A - 0.04], [-1.65, A - 0.04]], o);
       const q = [[-1.7, A, 'o'], [1.7, A]]; if (s > 0) q.push([1.7, A + 0.8, 'o'], [1.7, A + 1.9]); q.push([1.7, A + 2.9], [HW, A + 4.6, 'o'], [-HW, A + 4.6], [-1.7, A + 2.9]); if (s < 0) q.push([-1.7, A + 1.9, 'o'], [-1.7, A + 0.8]); b.floor(this.poly(q), { z: this.plane(dz), tag: 'r' + this.n });
-      b.path([[s * 1.5, 1.3, 0], [s * 3.05, 1.3, 0], [s * 3.05, A + 1.35, dz], [s * 1.7, A + 1.35, dz]].map((e) => [...this.p(...e), 0.7]), { w: 1.1, skin: 'track', th: 0.24, mat: 'slow' }); return this.step(A + 4.6, dz);
+      b.path([[s * 1.5, 1.3, 0], [s * 3.05, 1.3, 0], [s * 3.05, A + 1.35, dz], [s * 1.7, A + 1.35, dz]].map((e) => [...this.p(...e), 0.7]), { w: 1.1, skin: 'track', th: 0.24 }); return this.step(A + 4.6, dz);
     }
     // مهبّ: جانب مفتوح على الماء، والهواء ينقلب بعد كل ضربة
     mahabb(o = {}) {

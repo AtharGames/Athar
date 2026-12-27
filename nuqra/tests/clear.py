@@ -15,14 +15,14 @@ for k, o in W.o.items():
 for (n, *_), o in zip(W.ins, W.io): add(o, n)
 T = BVHTree.FromPolygons(V, F); out = collections.OrderedDict()
 for h, s, x, y, z, dx, dy in road:
-    for e in (0, .38, -.38):
+    for e in (0, .38, -.38, .58, -.58):
         p = Vector((x - dy * e, y + dx * e, z + .16)); hits = []
-        a = T.ray_cast(p, Vector((0, 0, 1)), .75); hits.append(('فوق', a)) if a[0] else None
-        b = T.ray_cast(p + Vector((0, 0, .1)), Vector((dx, dy, 0)), .34) if not e else (None,); hits.append(('أمام', b)) if b[0] else None
+        a = T.ray_cast(p, Vector((0, 0, 1)), .75) if abs(e) < .5 else (None,); hits.append(('فوق', a)) if a[0] else None
+        b = T.ray_cast(p + Vector((0, 0, .1)), Vector((dx, dy, 0)), .36); hits.append(('أمام', b)) if b[0] else None
         for w, q in hits:
-            n, m = N[q[2]]; key = (h, n, m, w); r = out.setdefault(key, [s, s, 0]); r[0] = min(r[0], s); r[1] = max(r[1], s); r[2] += 1
+            n, m = N[q[2]]; key = (h, n, m, w); r = out.setdefault(key, [s, s, 0, tuple(round(v, 1) for v in q[0])]); r[0] = min(r[0], s); r[1] = max(r[1], s); r[2] += 1
 bad = 0
-for (h, n, m, w), (a, b, c) in sorted(out.items()):
+for (h, n, m, w), (a, b, c, at) in sorted(out.items()):
     if c < 2 and n == f'h{h}': continue
-    own = n == f'h{h}'; bad += not own; print('✗' if not own else '·', f'{wd} {h} عند {a}–{b} م: {n} ({m}) {w}، {c} نقطة')
+    own = n == f'h{h}'; bad += not own; print('✗' if not own else '·', f'{wd} {h} عند {a}–{b} م: {n} ({m}) {w}، {c} نقطة' + ('' if own else f' عند {at}'))
 print('لا شيء غريب على الطريق' if not bad else f'{bad} قطعة غريبة على الطريق')

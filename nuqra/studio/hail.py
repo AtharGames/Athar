@@ -141,13 +141,13 @@ for k in range(len(lv) - 1):
 t_ = 2 * (len(lv) - 1) * n; f += [(t_ + i, t_ + n + i, t_ + n + i + 1, t_ + i + 1) for i in range(n - 1)]; mt += ['granite3'] * (n - 1); m.add(v, f, mt)
 arw = [(lerp(1.02, 1.02, 0), 0)]; [m.join(rock(.16, k + 9, 2, 'granite', .25, .7), T(*(PT[i] + (PT[i] - c_).normalized() * .16 + Vector((0, 0, .5))))) for k, i in enumerate((2, 5, 8))]
 for a in h.arts(t='block', skin='rock'): h.fix.join(prism(ccw(a['pts']), 0, .3, 'granite2')); ce = Vector((sum(p[0] for p in a['pts']) / 4, sum(p[1] for p in a['pts']) / 4, .34)); [h.fix.join(rock(.3, k + 20, 3, 'granite2', .2, .55), T(ce.x + (k - 1) * .46 * cos(math.radians(28)), ce.y + (k - 1) * .46 * sin(math.radians(28)), .3)) for k in range(3)]
-Q = Mesh(); SL = rock(2.0, 31, 4, 'granite2', .16, .95, .7); SL.v = [(x * 1.35, max(-.42, y * .36), z) for x, y, z in SL.v]; Q.join(SL, T(3.1, 13.4, 1.25)) # لوح النقوش خلف الحفرة
+Q = Mesh(); SL = rock(2.0, 31, 4, 'granite2', .16, .95, .7); SL.v = [(x * 1.35, max(-.42, y * .36), z) for x, y, z in SL.v]; SP = T(-4.6, 9.2, 1.05, rz=.5) @ Matrix.Scale(.8, 4); Q.join(SL, SP) # لوح نقوش بجانب الحفرة، بعيدًا عن طريق الحفرة ٧
 h.fix.join(Q); k_ = Mesh(); bv = BVHTree.FromPolygons([Vector(v) for v in SL.v], SL.f)
 def onrock(art, x, z, s): # يلصق النقش على وجه الصخرة
     g = Mesh(); carve(g, art, T(x, -3, z), s, 'jass', .05); w = []
     for q in g.v: h_ = bv.ray_cast(Vector((q[0], -3, q[2])), Vector((0, 1, 0))); w.append((q[0], (h_[0].y if h_[0] is not None else 0) - .03, q[2]))
     g.v = w; k_.join(g)
-onrock(CAMEL, -1.1, -.2, .95); onrock(CAMEL, .35, -.75, .8); onrock(IBEX, 1.25, .1, .9); onrock(IBEX, .2, .75, .75); onrock(IBEX, -1.55, .85, .6); h.fix.join(k_, T(3.1, 13.4, 1.25)); commit('jubbah', 1.5)
+onrock(CAMEL, -1.1, -.2, .95); onrock(CAMEL, .35, -.75, .8); onrock(IBEX, 1.25, .1, .9); onrock(IBEX, .2, .75, .75); onrock(IBEX, -1.55, .85, .6); h.fix.join(k_, SP); commit('jubbah', 1.5)
 
 # ٦) المنجنيق: برج خشب وذراع، وسطح قلعة
 h = H[ID['manjaniq']]; h.lanes().rims(skins=('wall',)).tee(); [h.deck(a) for a in h.arts(t='patch', skin='track')]; Q = Mesh(); rf = h.arts(t='floor', tag='roof')[0]; x0, y0, x1, y1 = bbox(rf['pts']); h.slab(rf, 'lane', 'mud', .16)
@@ -250,6 +250,7 @@ while n < 70 and tries < 9000:
     r = r2.uniform(.42, 1.25) * (1.15 if z > 2 else .9)
     if not L.clear(x, y, r * .92 + .12) or any(math.hypot(x - a, y - b) < (r + c) * .66 for a, b, c in RB): continue
     RB.append((x, y, r)); n += 1; rocks.join(crag(r * 1.08, n * 2 + 1, 2, (('granite', 'granite2'), ('granite', 'granite2'), ('granite3', 'granite2'), ('granite2', 'granite2'))[n % 4], planes=7 + n % 4, cracks=1 + n % 2, flat=r2.uniform(.72, 1.05)), T(x, y, z + r * r2.uniform(-.1, .25), rz=n))
+rocks.v = [(x, y, min(z, 4.5)) if abs(x) < 6.46 and -.8 < y < 14.46 else (x, y, z) for x, y, z in rocks.v] # لا صخرة تطلع من أرض القلعة
 W.put('rocks', rocks, None, 1)
 
 # ============ النبات والبيوت وبيت الشعر ============
