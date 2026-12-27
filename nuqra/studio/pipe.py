@@ -249,4 +249,7 @@ class World:
         raw = open(tmp / 'raw.bin', 'wb'); H = dict(id=s.id, grain=[s.L['mats'][k][3] in GRAIN for k in s.names], lmax=LMAX, sun=[*s.sundir()], meshes=[], inst=len(I)); off = 0
         def w(b): nonlocal off; raw.write(b); o = off; off += len(b); return [o, len(b)]
         for m in meshes: a = m['a']; H['meshes'].append(dict(n=m['n'], kind=m['kind'], hole=m.get('hole'), mv=m.get('mv'), sway=m.get('sway', 0), lo=[float(x) for x in a['lo']], hi=[float(x) for x in a['hi']], ex=float(a['ex']), v=w(a['vb'].tobytes()), i=w(a['ib'].astype('<u4').tobytes())))
-        H['ins'] = w(I.astype('<f4').tobytes()); raw.close(); [webp(out / f'{k}_{q}.webp', half(cv2.imread(str(tmp / f'{k}_{q}.png'), cv2.IMREAD_UNCHANGED), q == 's' and s.L.get('night')), 62 if q == 'i' or s.L.get('night') else 38) for k in s.o for q in 'is']; (tmp / 'raw.json').write_text(json.dumps(H)); subprocess.run(['node', str(HERE / 'pack.js'), str(tmp), str(out)], check=True); say('تم')
+        H['ins'] = w(I.astype('<f4').tobytes()); raw.close(); [webp(out / f'{k}_{q}.webp', half(cv2.imread(str(tmp / f'{k}_{q}.png'), cv2.IMREAD_UNCHANGED), q == 's' and s.L.get('night')), 62 if q == 'i' or s.L.get('night') else 38) for k in s.o for q in 'is']; (tmp / 'raw.json').write_text(json.dumps(H)); subprocess.run(['node', str(HERE / 'pack.js'), str(tmp), str(out)], check=True)
+        try: r_ = subprocess.run([sys.executable, str(HERE / 'zop.py'), str(out)], capture_output=True, text=True); say(r_.stdout.strip() or r_.stderr.strip()[-200:])
+        except OSError as e: say('بلا ضغط إضافي', e)
+        say('تم', f"{sum(f.stat().st_size for f in out.iterdir()) / 1048576:.2f} م.ب")
