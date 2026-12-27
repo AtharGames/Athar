@@ -8,13 +8,15 @@
   'use strict';
   const { Sim, TPS, REST } = P, KEEP = 900, EVERY = 20, SKIP = 90; // مدة حفظ اللقطات، وتباعدها، ومهلة الغائب قبل تخطيه
   const DEF = { w: 'dilam', n: 3, pick: null, mode: 'turn', time: 30, cap: 8, sab: 1 }; // الافتراضي: 3 حفر، 30 ثانية، 8 ضربات، والتخريب مفعّل
+  // الحد يتبع طول الحفرة: لا يقل عن المقرر وزيادة (٦: ضربة، ٨: ضربتان، ١٠: ثلاث)، فلا يُخرج أحدًا من حفرة طويلة قبل أن يصل
+  const capOf = (cap, par) => (cap ? Math.max(cap, par + cap / 2 - 2) : 0);
   const CLOCK = 8 * TPS; // «الكل معًا»: العالم يتغيّر كل 8 ثوانٍ
 
   /* حال اللاعب fin: 0 يلعب، 1 دخلت، 2 تجاوز الحد. الطور ph: 'aim' يصوّب، 'roll' الكرة تمشي، 'shift' العالم يتغيّر، 'over' انتهت الحفرة */
   class Hole {
     /* o: { order:[معرّفات], mode, time (ثوانٍ أو 0), cap (أو 0), sab, clock, away:{} } */
     constructor(C, o) {
-      this.C = C; this.o = Object.assign({ mode: 'turn', time: 30, cap: 8, sab: 1 }, o); this.order = o.order.slice(); this.n = this.order.length; this.all = this.o.mode === 'all'; this.log = []; this.sounds = [];
+      this.C = C; this.o = Object.assign({ mode: 'turn', time: 30, cap: 8, sab: 1 }, o); this.cap = capOf(this.o.cap, C.par); this.order = o.order.slice(); this.n = this.order.length; this.all = this.o.mode === 'all'; this.log = []; this.sounds = [];
       this.sim = new Sim(C, { clock: this.all && C.K > 1 ? o.clock || CLOCK : 0, sab: !!this.o.sab }); for (let i = 0; i < this.n; i++) this.sim.add();
       this.G = { ph: 'aim', cur: 0, t0: 0, end: 0, str: this.order.map(() => 0), fin: this.order.map(() => 0), out: this.order.map(() => 0), go: this.order.map(() => 0), dl: this.order.map(() => 0), away: this.order.map(() => 0), adv: 1, last: -1, li: 0, by: this.order.map(() => -1) };
       if (this.all) this.G.dl.fill(this.time()); else this.begin(0); this.snaps = [this.shot()];
@@ -54,7 +56,7 @@
       else if (G.ph === 'shift' && s.quiet() && T - G.t0 > 4) { this.ins(); const j = this.next(i); if (j < 0 || this.active().every((q) => G.away[q])) this.over(); else this.begin(j); }
       s.step(); if (G.ph !== 'over') this.ins();
     }
-    capped(i) { const G = this.G; if (!G.fin[i] && this.o.cap && G.str[i] >= this.o.cap) { G.fin[i] = 2; G.out[i] = this.sim.tick; this.sim.balls[i].m = 0; } }
+    capped(i) { const G = this.G; if (!G.fin[i] && this.cap && G.str[i] >= this.cap) { G.fin[i] = 2; G.out[i] = this.sim.tick; this.sim.balls[i].m = 0; } }
     stepAll(T) {
       const G = this.G, s = this.sim; s.step(); this.ins();
       for (let i = 0; i < this.n; i++) { if (G.fin[i]) continue; const b = s.balls[i], still = b.m === 0 || (b.m === 1 && b.rest >= REST); if (!still) { G.dl[i] = 1e9; continue; } if (G.dl[i] === 1e9) { this.capped(i); if (G.fin[i]) continue; G.dl[i] = T + this.time(); } if (!G.away[i] && T >= G.dl[i]) { G.str[i]++; this.sounds.push(['late', i]); G.dl[i] = T + this.time(); this.capped(i); } }
@@ -62,7 +64,7 @@
     }
     over() { const G = this.G; G.ph = 'over'; G.end = this.sim.tick; }
     // نتيجة اللاعب في الحفرة: من لم يكملها يأخذ الحد زائد واحد (وبلا حد: أسوأ نتيجة زائد واحد)
-    score(i) { const G = this.G; if (G.fin[i] === 1) return G.str[i]; if (this.o.cap) return this.o.cap + 1; let m = 0; for (let j = 0; j < this.n; j++) m = Math.max(m, G.str[j]); return m + 1; }
+    score(i) { const G = this.G; if (G.fin[i] === 1) return G.str[i]; if (this.cap) return this.cap + 1; let m = 0; for (let j = 0; j < this.n; j++) m = Math.max(m, G.str[j]); return m + 1; }
     scores() { const o = {}; this.order.forEach((p, i) => { o[p] = this.score(i); }); return o; }
 
     /* ---------- الزمن ---------- */
@@ -96,7 +98,7 @@
 
   /* المدة التقريبية بالدقائق. الأرقام من قياس اللاعب الآلي: متوسط الضربات لكل حفرة، وزمن تصويب ومشي وتغيّر */
   function minutes(set, players, holes, W) {
-    const cap = set.cap || 12, T = set.time || 40; let sec = 0; holes.forEach((h) => { const [w, i] = h.split('.'), H = W.get(w).holes[i - 1], avg = Math.min(cap, (H.avg || H.par + 0.4) * 1.25), aim = Math.min(T, 9); sec += set.mode === 'all' ? avg * (aim + 5) + 14 : players * avg * (aim * 0.8 + 6.2) + 12; if (H.pre) sec += set.mode === 'all' ? 13 : players * 7 + 3; }); // الرحلة الطويلة: تدحرج أطول وتحليق في البداية return Math.max(1, Math.round(sec / 60));
+    const T = set.time || 40; let sec = 0; holes.forEach((h) => { const [w, i] = h.split('.'), H = W.get(w).holes[i - 1], avg = Math.min(capOf(set.cap, H.par) || 14, (H.avg || H.par + 0.4) * 1.25), aim = Math.min(T, 9); sec += set.mode === 'all' ? avg * (aim + 5) + 14 : players * avg * (aim * 0.8 + 6.2) + 12; if (H.pre) sec += set.mode === 'all' ? 13 : players * 7 + 3; }); // الرحلة الطويلة: تدحرج أطول وتحليق في البداية return Math.max(1, Math.round(sec / 60));
   }
-  return { Hole, DEF, CLOCK, SKIP, course, playoff, rank, leaders, total, minutes, rnd };
+  return { Hole, DEF, CLOCK, SKIP, capOf, course, playoff, rank, leaders, total, minutes, rnd };
 });
