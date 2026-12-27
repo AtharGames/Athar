@@ -189,12 +189,59 @@ def face(m, ex, ho, z, mat): # وجه مستوٍ بفتحاته، ووجهه إ�
     F = []
     for t in tessellate_polygon([[Vector((p[0], p[1], 0)) for p in l] for l in RS]): a, b, c = (fl[i] for i in t); k = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); F.append(tuple(t) if k > 0 else (t[0], t[2], t[1])) if abs(k) > 1e-7 else None
     m.add([(p[0], p[1], z) for p in fl], F, mat)
-def cells(a, U, step=1.25): # رقعة مربعات الساحة: (مضلع، فتحاته، لونه)
-    o = Vector(a['o']); X, Y = Vector((*a['x'], 0)), Vector((*a['y'], 0)); w, l = a['W'], a['L']; nx, ny = max(2, round(w / step)), max(2, round(l / step)); V = lambda u, v: tuple(round(c, 5) for c in (o + X * u + Y * v)[:2])
-    for i in range(nx):
+# نقش أرض كل ساحة (بمعرّف الحفرة، ساحة بعد ساحة): لكل ساحة أرضها، بلونين من ألوان العالم نفسه
+NAQSH = dict(saqiya='check', pivot='band', towers='brick', basins='dia', sawani='check ring', houses='band check', barn='brick', qantara='dia check', ain='frame band',
+    nar='ring', aswar='brick', mihras='dia', rally='check', jubbah='tri', mubayyat='band check', manjaniq='brick ring', mamsha='check dia', airif='tri brick frame',
+    maabar='tri', sayl='band', jalameed='ring', mizan='check', ballur='hex', amidah='frame dia', shallal='band check', muallaq='tri brick', infiraj='dia frame check',
+    madraj='band', sallah='dia', finjan='brick', khaliyah='hex', ghuyum='check band', fawanis='frame tri', hisn='ring dia', qurs='check brick', qimmah='tri band frame')
+def cells(a, U, kind='check', step=1.25): # رقعة أرض الساحة: (مضلع، فتحاته، لونه)
+    o = Vector(a['o']); X, Y = Vector((*a['x'], 0)), Vector((*a['y'], 0)); w, l = a['W'], a['L']; V = lambda u, v: tuple(round(c, 5) for c in (o + X * u + Y * v)[:2]); C = ('court', 'court2')
+    def out(P, k): # P بإحداثيات الساحة
+        c = Polygon([V(u, v) for u, v in P]).intersection(U)
+        for ex, ho in rings(c): yield ex, ho, C[k % 2]
+    if kind == 'dia': # معيّنات
+        q = step * 1.02; R = lambda i, j: ((i - j) * q * .7071, (i + j) * q * .7071); n = int((w + l) / q) + 2
+        for i in range(-n, n):
+            for j in range(-n, n):
+                P = [R(i, j), R(i + 1, j), R(i + 1, j + 1), R(i, j + 1)]
+                if max(p[0] for p in P) > -w / 2 and min(p[0] for p in P) < w / 2 and max(p[1] for p in P) > 0 and min(p[1] for p in P) < l: yield from out(P, i + j)
+    elif kind == 'brick': # طوب متداخل
+        ny = max(2, round(l / 1.1)); bw = 2.2; h = l / ny
         for j in range(ny):
-            c = Polygon([V(-w / 2 + w * (i + e) / nx, l * (j + f) / ny) for e, f in ((0, 0), (1, 0), (1, 1), (0, 1))]).intersection(U)
-            for ex, ho in rings(c): yield ex, ho, 'court2' if (i + j) % 2 else 'court'
+            u = -w / 2 - (bw / 2 if j % 2 else 0); k = 0
+            while u < w / 2: yield from out([(max(u, -w / 2), j * h), (min(u + bw, w / 2), j * h), (min(u + bw, w / 2), (j + 1) * h), (max(u, -w / 2), (j + 1) * h)], k + j // 2); u += bw; k += 1
+    elif kind == 'band': # أشرطة بعرض الساحة
+        n = max(3, round(l / 1.05)); n += 1 - n % 2
+        for j in range(n): yield from out([(-w / 2, l * j / n), (w / 2, l * j / n), (w / 2, l * (j + 1) / n), (-w / 2, l * (j + 1) / n)], j)
+    elif kind == 'tri': # مثلثات
+        n = max(3, round(l / 1.35)); h = l / n; b = 1.6; m = int(w / b) + 2
+        for j in range(n):
+            for i in range(-m, m):
+                u = i * b + (b / 2 if j % 2 else 0); yield from out([(u, j * h), (u + b, j * h), (u + b / 2, (j + 1) * h)], 0); yield from out([(u + b, j * h), (u + b * 1.5, (j + 1) * h), (u + b / 2, (j + 1) * h)], 1)
+    elif kind == 'hex': # خلايا
+        r = .82; dx, dy = r * 1.5, r * 1.7320508
+        for i in range(-int(w / dx) - 1, int(w / dx) + 2):
+            for j in range(-1, int(l / dy) + 2):
+                cx, cy = i * dx, j * dy + (dy / 2 if i % 2 else 0); yield from out([(cx + r * cos(TAU * k / 6), cy + r * sin(TAU * k / 6)) for k in range(6)], 1 if (j + (i % 2 and 2) + (i // 2) * 0) % 3 == 0 else 0)
+    elif kind == 'ring': # حلقات حول الوسط
+        c = l / 2; r1 = math.hypot(w / 2, c) if not a.get('round') else max(w, l) / 2 + .2; st = 1.3; k = 0; r = 0; yield from out([(.75 * cos(TAU * q / 24), c + .75 * sin(TAU * q / 24)) for q in range(24)], 1); r = .75
+        while r < r1:
+            n = 2 * max(3, round(r * 2.2 + 1.5)); e = min(r + st, r1 + .3); m = 3
+            for q in range(n): A = [TAU * (q + t / m) / n for t in range(m + 1)]; yield from out([(e * cos(x), c + e * sin(x)) for x in A] + [(r * cos(x), c + r * sin(x)) for x in A[::-1]], q + k)
+            r += st; k += 1
+    elif kind == 'frame': # سجادة: إطار، ثم معيّنات صغيرة على حافتها، ووسط مربعات
+        b = 1.05; X0, X1, Y0, Y1 = -w / 2, w / 2, 0, l; from shapely.geometry import box as sbox; from shapely.affinity import affine_transform as af; I = sbox(X0 + b, Y0 + b, X1 - b, Y1 - b); G = lambda P: af(P, [X.x, Y.x, X.y, Y.y, o.x, o.y])
+        for ex, ho in rings(G(sbox(X0, Y0, X1, Y1).difference(I)).intersection(U)): yield ex, ho, 'court2'
+        T_ = []; sp = .95
+        for (x0, y0, x1, y1, nx_, ny_) in ((X0 + b, Y0 + b, X1 - b, Y0 + b, 0, 1), (X1 - b, Y0 + b, X1 - b, Y1 - b, -1, 0), (X1 - b, Y1 - b, X0 + b, Y1 - b, 0, -1), (X0 + b, Y1 - b, X0 + b, Y0 + b, 1, 0)):
+            L_ = math.hypot(x1 - x0, y1 - y0); n = max(2, round(L_ / sp)); [T_.append(Polygon([(lerp(x0, x1, q / n), lerp(y0, y1, q / n)), (lerp(x0, x1, (q + 1) / n), lerp(y0, y1, (q + 1) / n)), (lerp(x0, x1, (q + .5) / n) + nx_ * .5, lerp(y0, y1, (q + .5) / n) + ny_ * .5)])) for q in range(n)]
+        TT = unary_union(T_).buffer(0); M_ = Polygon([(0, l / 2 - 2.3), (2.3, l / 2), (0, l / 2 + 2.3), (-2.3, l / 2)]); m_ = Polygon([(0, l / 2 - 1.35), (1.35, l / 2), (0, l / 2 + 1.35), (-1.35, l / 2)])
+        for P, c in ((TT, 'court2'), (M_.difference(m_), 'court2'), (m_.union(I.difference(TT).difference(M_)), 'court')):
+            for ex, ho in rings(G(P.intersection(I)).intersection(U)): yield ex, ho, c
+    else:
+        nx, ny = max(2, round(w / step)), max(2, round(l / step))
+        for i in range(nx):
+            for j in range(ny): yield from out([(-w / 2 + w * (i + e) / nx, l * (j + f) / ny) for e, f in ((0, 0), (1, 0), (1, 1), (0, 1))], i + j)
 def court(s, a):
     """زوايا الساحة: أعمدة صغيرة برؤوس ذهبية"""
     L = s.L; o = Vector(a['o']); X, Y = Vector((*a['x'], 0)), Vector((*a['y'], 0)); w, l = a['W'], a['L']; V = lambda u, v: tuple((o + X * u + Y * v)[:2]); lv = a.get('lev') or [[0, 0]]; dz = lambda v: [h for q, h in lv if v >= q - .2][-1] - lv[0][1]

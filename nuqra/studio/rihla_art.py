@@ -121,7 +121,7 @@ class Journey:
         for a in s.my:
             if a['t'] != 'floor' or a['g'] >= 0 or a.get('skin') not in ('lane', 'qimrim'): continue
             z = plane(a['z']); pts = ccw(a['pts']); top = L.get('ring', L['lane']) if a['skin'] == 'qimrim' else 'court' if a.get('tag') == 'mastaba' else L['lane']; tg = str(a.get('tag') or '')
-            if tg.startswith('saha'): pr = next(q for q in s.my if q.get('kind') == 'saha' and f"saha{q['n']}" == tg); [saha_art.face(s.fix, ex, ho, a['z']['z'], mt) for ex, ho, mt in saha_art.cells(pr, Polygon(pts, a['holes']))]
+            if tg.startswith('saha'): pr = next(q for q in s.my if q.get('kind') == 'saha' and f"saha{q['n']}" == tg); [saha_art.face(s.fix, ex, ho, a['z']['z'], mt) for ex, ho, mt in saha_art.cells(pr, Polygon(pts, a['holes']), (saha_art.NAQSH.get(s.h.h['id'], 'check').split() * 3)[pr['n'] - 1])]
             else: s.fix.join(prism(pts, lambda x, y: z(x, y) - .05, z, top, top, a['holes']))
             O = Polygon(pts, a['holes']).buffer(.17, join_style=2)
             if tg.startswith('saha') and pr.get('lev'): # مدرّجات: الحافة بين درجتين وجهها ظاهر، وعليها خط
