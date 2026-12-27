@@ -115,4 +115,5 @@ body:has(#finale:not([hidden])) .hud-top, body:has(#finale:not([hidden])) #turn,
 #toflag[hidden] { display: none; }
 #toflag svg { width: 1.05rem; height: 1.05rem; }
 #toflag i { position: absolute; inset: 0; } #toflag.at i { transform: rotate(90deg) !important; }
+#toflag.exit { --flag: #1C9A5B; } #toflag.exit svg { display: none; }
 #toflag i::after { content: ""; position: absolute; left: 100%; top: 50%; margin: -.32rem 0 0 .12rem; border: .32rem solid transparent; border-left: .46rem solid var(--flag, #E23B34); border-right: 0; filter: drop-shadow(0 0 .08rem #fff); }

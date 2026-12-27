@@ -63,12 +63,19 @@
     }
     return K[0][1];
   }
+  // زاوية تتغيّر مع الحالة: تلف من الجهة الأقصر دائمًا، كما يبيّنها السهم
+  function ang(v, t, S) {
+    if (typeof v === 'number' || !v.st) return val(v, t, S);
+    const b = v.st[S.k]; let d = b - v.st[S.from]; if (d === 0) return b;
+    if (d > PI) d -= TAU; else if (d < -PI) d += TAU;
+    return b - d * (1 - ease((t - S.t0 - (v.d0 || 0)) / (v.dur || TRANS - (v.d0 || 0))));
+  }
   const isLive = (v) => v !== undefined && typeof v !== 'number' && !v.st; // يتغيّر مع الوقت
   const isState = (v) => v !== undefined && typeof v !== 'number' && !!v.st;
 
   // مصفوفة 3×4 للقطعة المتحركة عند النبضة t (كسرية للرسم)
   function pose(m, t, S, o) {
-    const a = m.rot === undefined ? 0 : val(m.rot, t, S), p = m.piv;
+    const a = m.rot === undefined ? 0 : ang(m.rot, t, S), p = m.piv;
     let tx = 0, ty = 0, tz = 0;
     if (m.mov) { const s = val(m.by, t, S); tx = m.mov[0] * s; ty = m.mov[1] * s; tz = m.mov[2] * s; }
     if (m.orb) { const w = val(m.orb.a, t, S), c = dcos(w), s = dsin(w); tx += m.orb.u[0] * c + m.orb.v[0] * s; ty += m.orb.u[1] * c + m.orb.v[1] * s; tz += m.orb.u[2] * c + m.orb.v[2] * s; }

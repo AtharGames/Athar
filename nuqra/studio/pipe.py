@@ -10,15 +10,28 @@ def webp(f, a, q): # أبطأ ضغطًا وأصغر حجمًا
 
 def half(a, on): # ظلال القمر ناعمة أصلًا: نصف الدقة يكفيها، والملف ثلثه
     import cv2; return cv2.resize(a, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA) if on else a
+def flood(a, m, dark=False):
+    """يملأ ما بين جزر الإضاءة: نقطتان بلون أقرب جزيرة فلا يتسرب سواد إلى حواف الأوجه، وما وراءهما تدرّج ناعم يصغر به الملف. dark: وراءهما ظل تام (لصور الشمس، وهو فيها أصغر)"""
+    import cv2; from scipy import ndimage
+    if m.all() or not m.any(): return a
+    d, i = ndimage.distance_transform_edt(~m, return_indices=True)
+    if dark: return np.where((d <= 3.2) if a.ndim == 2 else (d <= 3.2)[:, :, None], a[i[0], i[1]], 0).astype(a.dtype)
+    f = a.astype(np.float32); w = m.astype(np.float32); L_ = [(f * (w if f.ndim == 2 else w[:, :, None]), w)]
+    while min(L_[-1][1].shape) > 2: c, w = L_[-1]; z = (max(1, w.shape[1] // 2), max(1, w.shape[0] // 2)); L_.append((cv2.resize(c, z, interpolation=cv2.INTER_AREA), cv2.resize(w, z, interpolation=cv2.INTER_AREA)))
+    o = None
+    for c, w in L_[::-1]:
+        q = w if c.ndim == 2 else w[:, :, None]; v = c / np.maximum(q, 1e-4); up = v if o is None else cv2.resize(o, w.shape[::-1], interpolation=cv2.INTER_LINEAR); k = np.clip(q * 4, 0, 1); o = v * k + up * (1 - k)
+    n = f[i[0], i[1]]; r = np.where((d <= 2.6) if f.ndim == 2 else (d <= 2.6)[:, :, None], n, o); r = np.where(m if f.ndim == 2 else m[:, :, None], f, r); return r.astype(a.dtype) if a.dtype != np.uint8 else np.clip(r + .5, 0, 255).astype(np.uint8)
 def brighten(im, sn):
     """ضوء الأرض: ما بلغ العتمة (تحت الحفر، وشقوق حواف الأودية) يُملأ بلون ما حوله"""
     import cv2; m = im.max(2); dk = cv2.dilate((m < .42 * np.median(m)).astype(np.uint8), np.ones((5, 5), np.uint8)); d2 = cv2.resize(dk, sn.shape[::-1], interpolation=cv2.INTER_NEAREST); return cv2.inpaint(im, dk, 4, cv2.INPAINT_TELEA), cv2.inpaint(sn, d2, 4, cv2.INPAINT_TELEA)
 
 class World:
     def __init__(s, wid):
-        s.id = wid; s.L = LOOK['worlds'][wid]; s.names = [k for k in s.L['mats'] if k != '_']; s.idx = {k: i for i, k in enumerate(s.names)}; s.ch = {}; s.size = {}; s.pr = {}; s.ins = []; s.mv = []; s.area = {}; s.lamps = []; s.dc = {}
+        s.id = wid; s.L = LOOK['worlds'][wid]; s.names = [k for k in s.L['mats'] if k != '_']; s.idx = {k + t: i for i, k in enumerate(s.names) for t in ('', '~')}; # الاسم~ : الخامة نفسها بلا ظل
+        s.ch = {}; s.size = {}; s.pr = {}; s.ins = []; s.mv = []; s.area = {}; s.lamps = []; s.dc = {}
         js = f'/tmp/{wid}.json'; subprocess.run(['node', str(HERE / 'export.js'), wid, js], check=True); s.D = json.load(open(js)); s.scene = reset()
-        for k in s.names: c = s.L['mats'][k]; material(k, c[0], .8, emit=c[6] if len(c) > 6 else 0)
+        for k in s.names: c = s.L['mats'][k]; material(k, c[0], .8, emit=c[6] if len(c) > 6 else 0); thru(k + '~', k)
     def chunk(s, name, size=1024, dens=1): s.size.setdefault(name, size); return s.ch.setdefault(name, Mesh())
     def put(s, name, mesh, M=None, dens=1): m = s.chunk(name); n = len(m.f); m.join(mesh, M); d = s.area.setdefault(name, []); d += [1] * (n - len(d)); d += [dens] * len(mesh.f) # dens: دقة الظل في هذه القطعة
     def decal(s, name, mesh, M=None): s.dc.setdefault(name, Mesh()).join(mesh, M) # زخرفة ملتصقة بالسطح: لا ترمي ظلًا، وتأخذ ضوء ما تحتها
@@ -149,7 +162,7 @@ class World:
         ev = g(me.edges, 'vertices', len(me.edges) * 2, np.int32).reshape(-1, 2); le = g(me.loops, 'edge_index', nl, np.int32); od = np.argsort(le, kind='stable'); ce = np.bincount(le, minlength=len(ev)); st = np.concatenate([[0], np.cumsum(ce)[:-1]]); two = np.where(ce == 2)[0]; f1 = lf[od[st[two]]]; f2 = lf[od[st[two] + 1]]; fc = g(me.polygons, 'center', nf * 3).reshape(-1, 3) if hasattr(me.polygons[0], 'center') else None
         cosv = np.clip((fn[f1] * fn[f2]).sum(1), -1, 1); conv = ((fc[f2] - fc[f1]) * fn[f1]).sum(1) < -1e-6; an = np.where(conv, np.arccos(cosv), 0); w = np.zeros(nv, np.float32); np.maximum.at(w, ev[two, 0], an); np.maximum.at(w, ev[two, 1], an); w = np.clip((w - .25) / .8, 0, 1)
         # نقش السطح: إسقاط على أقرب محور، ومع العروق للخشب والسعف
-        P = co[lv]; ax = np.abs(fn[lf]).argmax(1); uv0 = np.where((ax == 2)[:, None], P[:, [0, 1]], np.where((ax == 0)[:, None], P[:, [1, 2]], P[:, [0, 2]])); pa = me.attributes.get('part'); det = [s.L['mats'][x.material.name][3] for x in o.material_slots]; gr = np.array([d in GRAIN for d in det] or [0])[fm]
+        P = co[lv]; ax = np.abs(fn[lf]).argmax(1); uv0 = np.where((ax == 2)[:, None], P[:, [0, 1]], np.where((ax == 0)[:, None], P[:, [1, 2]], P[:, [0, 2]])); pa = me.attributes.get('part'); det = [s.L['mats'][x.material.name.rstrip('~')][3] for x in o.material_slots]; gr = np.array([d in GRAIN for d in det] or [0])[fm]
         if pa and gr.any():
             fp = np.empty(nf, np.int32); pa.data.foreach_get('value', fp); lp = fp[lf]; lg = gr[lf]; q = np.where(lg)[0]; q = q[np.argsort(lp[q], kind='stable')]; b = np.concatenate([[0], np.where(np.diff(lp[q]))[0] + 1, [len(q)]])
             for i in range(len(b) - 1):
@@ -192,7 +205,7 @@ class World:
             ok = (tmp / f'{k}.npz').exists() and (tmp / f'{k}_i.png').exists()
             if ok and (dn.get(k) == mk[k] or (ONLY and k not in ONLY)): say('جاهز', k); continue
             s.only(k if k in s.own else None)
-            s.unwrap(k); al, su = s.bake(k, 24 if QUICK else 36); ind = np.maximum(al - su, 0); ind = s.clean(ind, 3 if QUICK else 2, .3 if QUICK else .16); sm = su.max(2) / (s.L['sun']['power'] / pi * max(hexc(s.L['sun']['color']))); S = ind.shape[0]
+            s.unwrap(k); al, su = s.bake(k, 24 if QUICK else 36); mk_ = al.max(2) > 0; al, su = flood(al, mk_), flood(su, mk_, True); ind = np.maximum(al - su, 0); ind = s.clean(ind, 3 if QUICK else 2, .3 if QUICK else .16); sm = su.max(2) / (s.L['sun']['power'] / pi * max(hexc(s.L['sun']['color']))); S = ind.shape[0]
             lum = np.clip(ind / LMAX, 0, 1) ** (1 / 2.2); im = (cv2.resize(lum, (S // 2, S // 2), interpolation=cv2.INTER_AREA) * 255 + .5).astype(np.uint8); sn = (np.clip(sm, 0, 1) ** (1 / 1.6) * 255 + .5).astype(np.uint8)
             if k == 'base': im, sn = brighten(im, sn) # تحت الحفر وعند حواف الأودية عتمة تامة، فنكمل لون الأرض حتى لا تظهر بقع سوداء
             cv2.imwrite(str(tmp / f'{k}_i.png'), im[:, :, ::-1]); cv2.imwrite(str(tmp / f'{k}_s.png'), sn); a = s.arrays(s.o[k]); np.savez(tmp / f'{k}.npz', **{q: np.array(v) for q, v in a.items()}); dn[k] = mk[k]; sf.write_text(json.dumps(dn)); say('خُبز', k, S, 'رؤوس', len(a['vb']), 'مثلثات', len(a['ib']) // 3)
@@ -207,4 +220,4 @@ class World:
         raw = open(tmp / 'raw.bin', 'wb'); H = dict(id=s.id, grain=[s.L['mats'][k][3] in GRAIN for k in s.names], lmax=LMAX, sun=[*s.sundir()], meshes=[], inst=len(I)); off = 0
         def w(b): nonlocal off; raw.write(b); o = off; off += len(b); return [o, len(b)]
         for m in meshes: a = m['a']; H['meshes'].append(dict(n=m['n'], kind=m['kind'], hole=m.get('hole'), mv=m.get('mv'), sway=m.get('sway', 0), lo=[float(x) for x in a['lo']], hi=[float(x) for x in a['hi']], ex=float(a['ex']), v=w(a['vb'].tobytes()), i=w(a['ib'].astype('<u4').tobytes())))
-        H['ins'] = w(I.astype('<f4').tobytes()); raw.close(); [webp(out / f'{k}_{q}.webp', half(cv2.imread(str(tmp / f'{k}_{q}.png'), cv2.IMREAD_UNCHANGED), q == 's' and s.L.get('night')), 62 if q == 'i' or s.L.get('night') else 40 if k == 'base' else 42) for k in s.o for q in 'is']; (tmp / 'raw.json').write_text(json.dumps(H)); subprocess.run(['node', str(HERE / 'pack.js'), str(tmp), str(out)], check=True); say('تم')
+        H['ins'] = w(I.astype('<f4').tobytes()); raw.close(); [webp(out / f'{k}_{q}.webp', half(cv2.imread(str(tmp / f'{k}_{q}.png'), cv2.IMREAD_UNCHANGED), q == 's' and s.L.get('night')), 62 if q == 'i' or s.L.get('night') else 38) for k in s.o for q in 'is']; (tmp / 'raw.json').write_text(json.dumps(H)); subprocess.run(['node', str(HERE / 'pack.js'), str(tmp), str(out)], check=True); say('تم')

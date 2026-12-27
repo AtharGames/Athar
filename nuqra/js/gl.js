@@ -189,6 +189,8 @@ void main() {
   if (k == 1) a *= 1. - smoothstep(.75, 1., r); else if (k == 2) { float d = fract(vT.x - uK.x * 1.6); a *= smoothstep(.0, .12, d) * smoothstep(.62, .5, d) * (1. - smoothstep(.7, 1., abs(vT.y))); } else if (k == 3) a *= smoothstep(1., .92, r) * smoothstep(.74, .82, r); else if (k == 4) { float s = atan(vT.y, vT.x); float w = .5 + .5 * sin(s * 3. - uK.x * 2.6 + r * 9.); c = mix(c, vec3(1.), w * .5 * (1. - r)); a *= smoothstep(1., .8, r) * (.55 + .45 * w); } else if (k == 5) { r = max(r, .0); a *= exp(-r * r * 3.2) - .04; } else if (k == 6) { vec2 q = abs(vT.xy); a *= smoothstep(1., .9, max(q.x, q.y)); }
   if (a < .004) discard; o = vec4(c, a); }`;
   // شبح الحالة القادمة: خطوط مائلة تمشي على شكل القطعة
+  // الكرة حين يحجبها جدار: طيف بلونها من ورائه
+  const XRAF = `${HEAD}${FRAME}in vec3 vP; in vec3 vN; in vec3 vO; out vec4 o; uniform vec4 uC; void main() { float f = 1. - abs(dot(normalize(vN), normalize(uEye.xyz - vP))); o = vec4(mix(uC.rgb, vec3(1.), .18 + .3 * f), .34 + .5 * f); }`;
   const GHOF = `${HEAD}${FRAME}in vec3 vP; in vec3 vN; out vec4 o; uniform vec4 uC; void main() { vec3 V = normalize(uEye.xyz - vP); float f = pow(1. - abs(dot(normalize(vN), V)), 1.5), s = smoothstep(.35, .5, fract((vP.x + vP.y + vP.z * 1.4) * 2.2 - uK.x * .5)) * smoothstep(.95, .8, fract((vP.x + vP.y + vP.z * 1.4) * 2.2 - uK.x * .5)); o = vec4(uC.rgb, uC.a * (.20 + .5 * f + .38 * s)); }`;
 
   /* العلم: سارية مخططة وقماش يرفرف ورقم الحفرة. aF: u, v, الجزء (0 قماش، 1 سارية، 2 رأس), زاوية */
@@ -244,7 +246,7 @@ void main() { vec3 c = texture(uSc, vU).rgb;
     const progs = {}, FB = gl.createBuffer(); gl.bindBuffer(gl.UNIFORM_BUFFER, FB); gl.bufferData(gl.UNIFORM_BUFFER, 384, gl.DYNAMIC_DRAW); gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, FB);
     function sh(t, s) { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); return q; }
     // برنامج بخيارات: prog('lit', ['LM'])
-    const SRC = { lit: [LITV, LITF], depth: [DEPV, DEPF], water: [WATV, WATF], bg: [BGV, BGF], ball: [BALV, BALF], fx: [FXV, FXF], ghost: [LITV, GHOF], flag: [FLAGV, FLAGF], post: [POSV, POSF] };
+    const SRC = { lit: [LITV, LITF], depth: [DEPV, DEPF], water: [WATV, WATF], bg: [BGV, BGF], ball: [BALV, BALF], fx: [FXV, FXF], ghost: [LITV, GHOF], xray: [BALV, XRAF], flag: [FLAGV, FLAGF], post: [POSV, POSF] };
     function prog(n, d = []) {
       const k = n + d.join(); if (progs[k]) return progs[k]; const def = d.map((x) => `#define ${x}\n`).join(''), cut = (s) => s.replace(HEAD, HEAD + def), p = gl.createProgram(), a = sh(gl.VERTEX_SHADER, cut(SRC[n][0])), b = sh(gl.FRAGMENT_SHADER, cut(SRC[n][1])); gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p);
       if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(k + ': ' + (gl.getShaderInfoLog(a) || '') + (gl.getShaderInfoLog(b) || '') + gl.getProgramInfoLog(p));

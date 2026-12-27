@@ -28,8 +28,8 @@
 
     /* ---------- الأدوار ---------- */
     begin(i) { const G = this.G, a = this.active(), K = this.C.K; G.cur = i; G.ph = 'aim'; G.t0 = this.sim.tick; G.last = -1; if (!G.go[i]) this.sim.place(i); // تظهر كرته عند البداية، ولا تُحسب في الملعب حتى يضربها
-      // بعد ضربته كم خطوة تتقدم الحالة؟ واحدة، إلا إن كان كل لاعب سيرى الحالة نفسها دائمًا فاثنتان عند نهاية الدورة
-      const after = this.next(i); G.adv = K > 2 && a.length > 1 && a.length % K === 0 && after >= 0 && after <= i ? 2 : 1; }
+      // بعد ضربته كم خطوة تتقدم الحالة؟ واحدة، إلا إن كان بين عدد اللاعبين وعدد الحالات قاسم مشترك (فيرى اللاعب بعض الحالات دون بعض دائمًا) فاثنتان عند نهاية الدورة. وفي حفر الحالتين تعني اثنتان: لا يتغيّر شيء هذه المرة
+      const after = this.next(i); G.adv = [2, 3].some((p) => K % p === 0 && a.length % p === 0) && after >= 0 && after <= i ? 2 : 1; }
     next(i) { for (let k = 1; k <= this.n; k++) { const j = (i + k) % this.n; if (!this.G.fin[j] && !this.G.away[j]) return j; } for (let k = 1; k <= this.n; k++) { const j = (i + k) % this.n; if (!this.G.fin[j]) return j; } return -1; }
     // حالة العالم بعد الضربة القادمة (يراها اللاعب قبل أن يضرب)
     upcoming() { const S = this.sim.S, K = this.C.K; return this.all ? (S.k + 1) % K : (S.k + this.G.adv) % K; }
@@ -42,7 +42,7 @@
       if (this.all) this.stepAll(T); else this.stepTurn(T);
     }
     take(e) {
-      const G = this.G, i = this.order.indexOf(e.p), s = this.sim; if (i < 0) return; if (e.k === 'away') { G.away[i] = e.on ? 0 : 1; if (!this.all && G.ph === 'aim' && G.cur === i) G.t0 = s.tick; return; } if (G.fin[i]) return;
+      const G = this.G, i = this.order.indexOf(e.p), s = this.sim; if (i < 0) return; if (e.k === 'away') { G.away[i] = e.on ? 0 : 1; if (this.all) { if (e.on && G.dl[i] < 1e9) G.dl[i] = s.tick + this.time(); } else if (G.ph === 'aim' && G.cur === i) G.t0 = s.tick; return; } // من رجع بدأت مهلته من جديد if (G.fin[i]) return;
       const b = s.balls[i]; if (this.all ? !(b.m === 0 || (b.m === 1 && b.rest >= REST)) : !(G.ph === 'aim' && G.cur === i)) return; // ضربة في غير وقتها لا تُحسب
       if (!s.strike(i, e.a, e.w)) return; G.go[i] = 1; G.str[i]++; G.away[i] = 0; if (this.all) G.dl[i] = 1e9; else { G.ph = 'roll'; G.last = i; }
     }
@@ -51,7 +51,7 @@
       const G = this.G, s = this.sim, i = G.cur;
       if (G.ph === 'aim') {
         const lim = G.away[i] ? SKIP : this.time();
-        if (T - G.t0 >= lim) { if (!G.go[i]) s.balls[i].m = 0; if (!G.away[i]) { G.str[i]++; this.sounds.push(['late', i]); this.capped(i); s.shift(s.S.k + G.adv); G.ph = 'shift'; } else { const j = this.next(i); if (j >= 0) this.begin(j); } }
+        if (T - G.t0 >= lim) { if (!G.go[i]) s.balls[i].m = 0; if (!G.away[i]) { G.str[i]++; this.sounds.push(['late', i]); this.capped(i); s.shift(s.S.k + G.adv); G.ph = 'shift'; } else { const j = this.next(i); if (j < 0 || this.active().every((q) => G.away[q])) this.over(); else this.begin(j); } }
       } else if (G.ph === 'roll') { if (s.quiet()) { this.ins(); this.capped(i); if (this.C.K > 1 && this.active().length) s.shift(s.S.k + G.adv); G.ph = 'shift'; G.t0 = T; } }
       else if (G.ph === 'shift' && s.quiet() && T - G.t0 > 4) { this.ins(); const j = this.next(i); if (j < 0 || this.active().every((q) => G.away[q])) this.over(); else this.begin(j); }
       s.step(); if (G.ph !== 'over') this.ins();
@@ -98,7 +98,7 @@
 
   /* المدة التقريبية بالدقائق. الأرقام من قياس اللاعب الآلي: متوسط الضربات لكل حفرة، وزمن تصويب ومشي وتغيّر */
   function minutes(set, players, holes, W) {
-    const T = set.time || 40; let sec = 0; holes.forEach((h) => { const [w, i] = h.split('.'), H = W.get(w).holes[i - 1], avg = Math.min(capOf(set.cap, H.par) || 14, (H.avg || H.par + 0.4) * 1.25), aim = Math.min(T, 9); sec += set.mode === 'all' ? avg * (aim + 5) + 14 : players * avg * (aim * 0.8 + 6.2) + 12; if (H.pre) sec += set.mode === 'all' ? 13 : players * 7 + 3; }); // الرحلة الطويلة: تدحرج أطول وتحليق في البداية
+    const T = set.time || 60; let sec = 0; holes.forEach((h) => { const [w, i] = h.split('.'), H = W.get(w).holes[i - 1], avg = Math.min(capOf(set.cap, H.par) || 14, (H.avg || H.par + 0.4) * 1.25), aim = Math.min(T, 6 + T / 10); sec += set.mode === 'all' ? avg * (aim + 5) + 14 : players * avg * (aim * 0.8 + 6.2) + 12; if (H.pre) sec += set.mode === 'all' ? 13 : players * 7 + 3; }); // الرحلة الطويلة: تدحرج أطول وتحليق في البداية
     return Math.max(1, Math.round(sec / 60));
   }
   return { Hole, DEF, CLOCK, SKIP, capOf, course, playoff, rank, leaders, total, minutes, rnd };

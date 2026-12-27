@@ -133,9 +133,15 @@ def rock(r, seed, sub=2, mat='rock', amp=.35, flat=.8, freq=1.1):
 _mk = {}
 def MAT(name):
     if name in bpy.data.materials: return bpy.data.materials[name]
-    f = _mk.get(name); m = bpy.data.materials.new(name); m.use_nodes = True
+    f = _mk.get(name) or _mk.get(name.rstrip('~')); m = bpy.data.materials.new(name); m.use_nodes = True
     if f: f(m)
     return m
+def thru(name, of):
+    """الخامة نفسها لكن الظل يمر منها: للفوانيس وأعمدتها، فلا يقع ظلها لطخة على الملعب"""
+    def mk(m):
+        _mk[of](m); nt = m.node_tree; N = nt.nodes; L = nt.links; o = next(n for n in N if n.type == 'OUTPUT_MATERIAL'); src = o.inputs['Surface'].links[0].from_socket; mx = N.new('ShaderNodeMixShader'); lp = N.new('ShaderNodeLightPath'); tr = N.new('ShaderNodeBsdfTransparent')
+        L.new(lp.outputs['Is Shadow Ray'], mx.inputs[0]); L.new(src, mx.inputs[1]); L.new(tr.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], o.inputs['Surface'])
+    _mk[name] = mk
 def material(name, color, rough=.6, coat=0, coat_rough=.08, bump=0, scale=8, vary=.0, edge=None, metal=0, emit=0, sss=0, sheen=0, tex=None):
     """خامة بلون ونقش خفيف. edge: لون الحواف البارزة (الطلاء يرقّ عندها فيظهر الطين)"""
     def mk(m):

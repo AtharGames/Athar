@@ -146,7 +146,9 @@ def p_fanus(m, x, y, z, r, h, L): # عمود فانوس
 def c_sallah(m, w, d, h, L, r): # سلّة خوص على عجل
     k_basket(m, T(0, 0, .1), w * .98, d * 1.1, h * .9, r, L); [wheel(m, x, s * d * .42, .1, .1, .04, L) for x in (-w * .28, w * .28) for s in (-1, 1)]
 def c_fanus(m, w, d, h, L, r): # فانوس كبير على قاعدة تنزلق
-    m.join(lathe([(w * .5, .02), (w * .5, .12), (w * .42, .17), (w * .3, .2), (.004, .2)], 12, L['beam'], cap=False)); fanus(m, T(0, 0, .18), min(w, d) / .3 * .95, L)
+    k = min(w, d); m.join(lathe([(w * .5, .02), (w * .5, .12), (w * .42, .17), (.004, .17)], 14, L['beam'], cap=False)) # زجاجه أسطوانة واحدة متصلة، بلا ألواح تشبه العيون
+    m.join(lathe([(k * .4, .17), (k * .43, .2), (k * .36, .24, 'glow'), (k * .4, .24 + k * .34, 'glow'), (k * .36, .24 + k * .68, 'glow'), (k * .45, .25 + k * .7, L['hot']), (k * .4, .25 + k * .82, L['hot']), (k * .16, .25 + k * 1.0, L['hot']), (k * .1, .25 + k * 1.08, L['gold']), (.004, .25 + k * 1.14, L['gold'])], 16, L['gold'], cap=False))
+    [m.join(lathe([(q * k + .004, z_ - .012), (q * k + .016, z_), (q * k + .004, z_ + .012)], 16, L['gold'], cap=False)) for q, z_ in ((.385, .24 + k * .17), (.4, .24 + k * .34), (.385, .24 + k * .51))]
 def m_sakhra(m, P, z, h, r, L): # كتلة جبل: طبقات حجر متعرّجة تضيق إلى الأعلى
     mt = L.get('mass', L.get('strata', ('rock4', 'rock1', 'rock3', 'rock2', 'rock1'))); Q = Polygon(ccw(P)); H = h * 1.7; n = 6; z0 = z - .03; sm_ = Q.buffer(-.12, join_style=2).buffer(.1, quad_segs=2)
     zs = [0]; [zs.append(zs[-1] + (1 + r.uniform(-.35, .35)) / n) for _ in range(n)]; zs = [q / zs[-1] for q in zs]
@@ -274,12 +276,13 @@ def buqa(s, a):
         base(L.get('soil', 'path'), L.get('rock', ('s1',))[0], .06); RK = L.get('rock', ('s1', 's2')); [lump(x, y, r.uniform(.045, .1), r.uniform(.012, .022), r.choice(RK), r.choice((5, 6))) for x, y in pts(int(A * 26))]
     elif k == 'tuhlub': # طحلب بأزهار صغيرة
         base('moss', 'leaf', .05); [lump(x, y, r.uniform(.06, .14), r.uniform(.014, .024), r.choice(('moss', 'leaf', 'leaf3', 'moss')), 6) for x, y in pts(int(A * 20))]; [lump(x, y, .022, .03, r.choice(('white', 'bloom')), 5) for x, y in pts(int(A * 3))]
-    elif k == 'bunn': # حبوب بن تجف على حصير
-        base('rope', 'wood2', .07); q = P.buffer(-.13); o = P.centroid; n = 0
-        for j in range(int((y1 - y0) / .13) + 1):
-            for i in range(int((x1 - x0) / .125) + 1):
-                x, y = x0 + i * .125 + (.062 if j % 2 else 0) + r.uniform(-.022, .022), y0 + j * .13 + r.uniform(-.022, .022)
-                if q.contains(Point(x, y)) and r.random() < .86: lump(x, y, r.uniform(.042, .054), .024, 'red' if r.random() < .62 else r.choice(('bloom2', 'qahwa', 'leaf3')), 5)
+    elif k == 'bunn': # منشر البن: حصير مستطيل فيه ثلاثة أحواض، من الثمر الأحمر إلى الحب الجاف، في سطور مستقيمة
+        O = Vector(a['pts'][0][:2]); X = Vector(a['pts'][1][:2]) - O; Y = Vector(a['pts'][3][:2]) - O; W_, L_ = X.length, Y.length; X /= W_; Y /= L_; at = lambda u, v: tuple(O + X * u + Y * v); base('rope', 'wood2', .06); m3 = W_ / 3
+        for i in (1, 2): q = [at(i * m3 - .03, .06), at(i * m3 + .03, .06), at(i * m3 + .03, L_ - .06), at(i * m3 - .03, L_ - .06)]; face(m, q, [], z + .012, 'wood2')
+        for b in range(3):
+            c = ('red', 'karaz', 'qahwa')[b]; nu, nv = int((m3 - .16) / .118), int((L_ - .2) / .15)
+            for i in range(nu + 1):
+                for j in range(nv + 1): lump(*at(b * m3 + .08 + (m3 - .16) * i / nu + r.uniform(-.008, .008), .1 + (L_ - .2) * j / nv + r.uniform(-.008, .008)), (.047, .043, .039)[b], .024, c, 5)
     elif k == 'ballur': # بلّور مصقول: كِسر كبيرة لامعة بينها عروق فاتحة
         from shapely.ops import voronoi_diagram; from shapely.geometry import MultiPoint
         base('white', 'crystal2', .06); V = [(p.x, p.y) for p in (P.exterior.interpolate(i / 7, normalized=True) for i in range(7))]; c = P.centroid; G = voronoi_diagram(MultiPoint([(c.x + (x - c.x) * f + r.uniform(-.2, .2), c.y + (y - c.y) * f + r.uniform(-.2, .2)) for f in (.3, .78) for x, y in V]), envelope=P.buffer(1))

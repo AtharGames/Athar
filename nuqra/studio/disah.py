@@ -141,12 +141,15 @@ bm = bmesh.new(); vs = [bm.verts.new((x, y + 7.0, z + .42)) for x, y, z in G.v];
 for v in bm.verts:
     if v.co.y < 5.92: v.co.y = 5.92
 kill = [f for f in bm.faces if f.calc_center_median().y < 5.96 and math.hypot(f.calc_center_median().x, (f.calc_center_median().z - .3)) < R_ + .06]; bmesh.ops.delete(bm, geom=kill, context='FACES_ONLY'); bm.verts.index_update(); Q.add([tuple(v.co) for v in bm.verts], [tuple(v.index for v in f.verts) for f in bm.faces], 'rock4'); bm.free()
-Q.join(lathe([(.86, .0), (.74, .1), (.62, .14)], 26, 'rock3', cap=False), T(0, 5.98, .3, rx=pi / 2)); Q.join(lathe([(.62, .14, 'crystal2'), (.55, -.1, 'crystal2'), (.6, -.5, 'cave2'), (.004, -1.0, 'cave2')], 26, 'cave2', cap=False), T(0, 5.98, .3, rx=pi / 2))
-for i in range(22): a = TAU * i / 22; q = Vector((cos(a), 0, sin(a))); p = Vector((0, 5.86 + .06 * (i % 3), .3)) + q * (.7 + .05 * (i % 2)); (cluster(Q, p, -q * .55 + Vector((0, -.55, 0)), 2, .3, i) if p.z > -.02 and not (abs(p.x) < .46 and p.z < .45) else None)
-[cluster(Q, p, d, 4, s_, 40 + i) for i, (p, d, s_) in enumerate((((-1.25, 5.95, .1), (-.4, -.5, .7), .5), ((1.3, 5.98, .05), (.5, -.5, .6), .46), ((-.55, 6.6, 1.6), (-.3, -.2, 1), .5), ((.75, 6.9, 1.55), (.4, 0, 1), .62), ((.1, 7.4, 1.8), (0, 0, 1), .5)))]
+Q.join(lathe([(.62, .14, 'crystal2'), (.55, -.1, 'crystal2'), (.6, -.5, 'cave2'), (.004, -1.0, 'cave2')], 26, 'cave2', cap=False), T(0, 5.98, .3, rx=pi / 2))
+# مدخل حجري: عضادتان مائلتان وعتبة فوقهما. والبلّور عنقودان في جهة واحدة، فلا يشبه المدخل فمًا بأسنان
+def slab_(w, d, h_, seed, mat): # لوح صخر غير منتظم
+    rn = random.Random(seed); m = Mesh(); V = [(x * w / 2 * rn.uniform(.8, 1.06), y * d / 2 * rn.uniform(.8, 1.06), z * h_ + (rn.uniform(-.05, .05) * h_ if z else 0)) for z in (0, .5, 1) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; F = [(k * 4 + i, k * 4 + (i + 1) % 4, k * 4 + 4 + (i + 1) % 4, k * 4 + 4 + i) for k in range(2) for i in range(4)] + [(8, 9, 10, 11)]; return m.add(V, F, mat)
+Q.join(slab_(.4, .5, 1.36, 3, 'rock3'), T(-.72, 6.02, -.42, ry=.07)); Q.join(slab_(.46, .5, 1.3, 8, 'rock3'), T(.74, 6.02, -.42, ry=-.05)); Q.join(slab_(.42, .56, 2.05, 14, 'rock2'), T(-1.06, 6.0, .96, ry=pi / 2 - .05))
+[cluster(Q, p, d, n_, s_, 40 + i) for i, (p, d, n_, s_) in enumerate((((1.42, 6.0, .02), (.35, -.35, 1), 6, .74), ((1.0, 6.5, 1.35), (.7, -.1, 1), 5, .66), ((-1.5, 6.15, -.05), (-.6, -.3, .8), 3, .36)))]
 for a in h.arts(t='wall', skin='qishr'): # لوحا بلّور ينزاحان
-    x0, x1 = sorted((a['pts'][0][0], a['pts'][-1][0])); y = a['pts'][0][1]; m = h.mv[a['g']]; m.join(box(x0, y - .1, 0, x1, y + .1, .16, 'rock4')); n = 6; s_ = 1 if x0 > 0 else -1
-    for k in range(n): x = lerp(x0 + .1, x1 - .1, k / (n - 1)); m.join(shard(.105, .34 + .07 * ((k * 5) % 3) + (.1 if (k == 0) == (s_ > 0) and k in (0, n - 1) else 0), ('crystal2', 'crystal')[k % 2]), T(x, y, .12, rx=.08 * (-1) ** k))
+    x0, x1 = sorted((a['pts'][0][0], a['pts'][-1][0])); y = a['pts'][0][1]; m = h.mv[a['g']]; m.join(box(x0, y - .1, 0, x1, y + .1, .3, 'rock4')); m.join(box(x0 - .01, y - .115, .3, x1 + .01, y + .115, .37, 'rock3')); s_ = 1 if x0 > 0 else -1; e = x0 if s_ > 0 else x1 # جدار صخر منخفض، والبلّور عند طرف الفتحة وحده فيدل عليها
+    for dx, r_, l_, c, t_ in ((.1, .115, .66, 'crystal2', .1), (.27, .085, .42, 'crystal', -.16), (.9, .07, .24, 'crystal2', .3)): m.join(shard(r_, l_, c), T(e + s_ * dx, y, .3, ry=t_ * s_))
 h.dec.join(sweep([(.11, .003), (-.11, .003)], [(-1.48, 4.5, 0), (1.48, 4.5, 0)], 'cup'))
 lg = h.arts(t='floor', tag='ledge')[0]; h.slab(lg, 'lane', 'rock3', .1); Q.join(mesa(lg['pts'], GZ - .2, 1.1, 21, WZ, .26, .15, 'rock3', .16, .5, .36))
 for x, y, r_, s_ in ((-2.75, 12.9, .5, 3), (2.8, 12.7, .6, 6), (2.95, 9.2, .42, 11)): Q.join(boulder(r_, s_, .8, 3), T(x, y, 1.12))

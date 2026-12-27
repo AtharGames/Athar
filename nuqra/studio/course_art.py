@@ -23,12 +23,12 @@ class Hole:
         for a in s.h['art']:
             if a['t'] != 'floor' or a['g'] != -1 or a['skin'] not in skins or (tags and a.get('tag') not in tags): continue
             z = plane(a['z']); P = Polygon(ccw(a['pts']), a['holes'])
-            if P.contains(Point(c[0], c[1])) and abs(z(c[0], c[1]) - c[2]) < .05: P = P.difference(Point(c[0], c[1]).buffer(CUP, 24)); s.cup()
+            if P.contains(Point(c[0], c[1])) and abs(z(c[0], c[1]) - c[2]) < .05: P = P.difference(Point(c[0], c[1]).buffer(CUP + .046, 24)); s.cup() # الأرض تبدأ من تحت الطوق الذهبي، فلا يعتم ما حوله
             for ex, ho in rings(P): s.fix.join(prism(ex, lambda x, y: z(x, y) - .05, z, top, top, ho))
             if ped: by.setdefault(json.dumps(a['z'], sort_keys=True), []).append(Polygon(ccw(a['pts']), a['holes']))
         for zk, L in by.items():
             zq = plane(json.loads(zk)); up1 = lambda x, y: zq(x, y) - .05; up2 = lambda x, y: zq(x, y) - .012
-            U = unary_union([p.buffer(.004) for p in L]).buffer(.172, join_style=1, quad_segs=3).simplify(.004); g = s.ground if base is None else base
+            U = unary_union([p.buffer(.004) for p in L]).buffer(.172, join_style=1, quad_segs=3).simplify(.004); U = U.difference(Point(c[0], c[1]).buffer(CUP + .02, 24)) if U.contains(Point(c[0], c[1])) and abs(zq(c[0], c[1]) - c[2]) < .05 else U; g = s.ground if base is None else base
             for ex, ho in rings(U):
                 s.fix.join(prism(ex, up1, up2, ped, ped, ho)); q = rings(Polygon(ex, ho).buffer(-.035)); [s.fix.join(prism(e, g, up1, ped, ped, hh)) for e, hh in q]
         return s
@@ -91,6 +91,6 @@ class Hole:
     def slab(s, a, top, side='wood', th=.12, lines=None):
         """أرضية مستوية أو مائلة بسماكة، من شكل التصادم مباشرة (للقطع المتحركة والعلية)"""
         z = plane(a['z']); m = s.fix if a['g'] < 0 else s.mv[a['g']]; c = s.h['cup']; P = Polygon(ccw(a['pts']), a['holes']); hit = a['g'] < 0 and P.contains(Point(c[0], c[1])) and abs(z(c[0], c[1]) - c[2]) < .05
-        if hit: P = P.difference(Point(c[0], c[1]).buffer(CUP, 24)); s.cup()
+        if hit: P = P.difference(Point(c[0], c[1]).buffer(CUP + .046, 24)); s.cup() # الأرض تبدأ من تحت الطوق الذهبي، فلا يعتم ما حوله
         for ex, ho in rings(P): m.join(prism(ex, lambda x, y: z(x, y) - th, z, side, top, ho))
         return s

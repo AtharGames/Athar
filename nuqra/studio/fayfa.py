@@ -29,7 +29,8 @@ def lantern(hid, x, y, z0=0, h_=1.5, dx=.38, dy=0, pw=24, post=True):
     """عمود خشب وفانوس معلّق، ونوره مخبوز على المسار. بإحداثيات الحفرة"""
     hh = H[ID[hid]]; m = Mesh(); a = math.atan2(dy, dx)
     if post: m.join(tube([(x, y, z0 - .7), (x, y, z0 + h_)], .05, 7, 'wood')); m.join(tube([(x, y, z0 + h_ - .04), (x + dx * 1.1, y + dy * 1.1, z0 + h_ + .02)], .032, 6, 'wood')); m.join(tube([(x, y, z0 + h_ - .36), (x + dx * .62, y + dy * .62, z0 + h_ - .02)], .022, 5, 'wood'))
-    m.join(tube([(x + dx, y + dy, z0 + h_), (x + dx, y + dy, z0 + h_ - .1)], .01, 4, 'rope')); m.join(lantern_body(.9), T(x + dx, y + dy, z0 + h_ - .6)); hh.fix.join(m); LAMPS.append((hid, x + dx * 1.25, y + dy * 1.25, z0 + h_ - .62, pw))
+    m.join(tube([(x + dx, y + dy, z0 + h_), (x + dx, y + dy, z0 + h_ - .1)], .01, 4, 'rope')); m.join(lantern_body(.9), T(x + dx, y + dy, z0 + h_ - .6)); m.m = [k + '~' for k in m.m]; hh.fix.join(m); # بلا ظل، فلا تقع لطخة على الملعب
+    LAMPS.append((hid, x + dx * 1.25, y + dy * 1.25, z0 + h_ - .62, pw))
 def puffs(m, x, y, z, r, seed, k=7, flat=.62, mat='cloud'): # كتلة سحاب من كرات متداخلة
     rn = random.Random(seed)
     for i in range(k): a = TAU * i / k + rn.uniform(-.3, .3); q = r * rn.uniform(.45, .8); s = r * rn.uniform(.42, .62); m.join(rock(s, seed + i, 2, mat, .07, flat), T(x + q * cos(a), y + q * sin(a), z + rn.uniform(-.05, .1) * r))
@@ -128,7 +129,7 @@ h.fix.join(Q); lantern('khaliyah', -1.75, .3, dx=.36); lantern('khaliyah', -2.35
 # ٥) الغيوم: سحابتان تحملان الكرة
 h = H[ID['ghuyum']]; h.lanes().rims().tee(); [h.deck(a) for a in h.arts(t='patch', skin='track')]; Q = Mesh()
 for i, a in enumerate(h.arts(t='floor', skin='sahab')):
-    m = h.mv[a['g']]; P = a['pts']; cx, cy = sum(p[0] for p in P) / len(P), sum(p[1] for p in P) / len(P); m.join(lathe([(1.14, .02), (1.02, -.02), (.86, -.055), (.72, -.07), (.004, -.07)][::-1], 30, 'cloud', cap=False), T(cx, cy, 0)); rn = random.Random(i + 5)
+    m = h.mv[a['g']]; P = a['pts']; cx, cy = sum(p[0] for p in P) / len(P), sum(p[1] for p in P) / len(P); m.join(lathe([(1.14, .02), (1.02, -.02), (.86, -.055), (.72, -.07), (.004, -.07)], 30, 'cloud', cap=False), T(cx, cy, 0)); rn = random.Random(i + 5)
     for k in range(9): t = TAU * k / 9 + i; s = rn.uniform(.36, .47); m.join(rock(s, k + i * 20, 2, 'cloud', .06, .74), T(cx + 1.17 * cos(t), cy + 1.17 * sin(t), .06 - s * .74))
     for k in range(6): t = TAU * k / 6 + .3; m.join(rock(.46, k + 90 + i, 2, 'cloud2', .06, .6), T(cx + .62 * cos(t), cy + .62 * sin(t), -.42))
     m.join(lathe([(.66, -.064), (.6, -.064)], 28, 'teal', cap=False), T(cx, cy, 0))
@@ -184,7 +185,7 @@ def ringart(m, ra, rb, z, mat, seed): # حلقة مدرّج: سطح مسار، �
         for r_ in range(2): t = TAU * (k + .5 * r_ + rn.uniform(-.1, .1)) / n; m.join(box(-.17, -.02, 0, .17, .035, .14, 'terr' if rn.random() > .35 else 'terr2'), T(ra * cos(t), Y + ra * sin(t), z - hh + .02 + r_ * .16, rz=t - pi / 2)) if rn.random() > .18 else None
 for nme, ra, rb, z, sd in (('halqa1', 4.3, 2.95, hh, 3), ('halqa2', 2.95, 1.65, 2 * hh, 8)):
     a = h.arts(t='floor', skin=nme)[0]; ringart(h.mv[a['g']], ra, rb, z, 'terr', sd); [h.mv[a['g']].join(lathe([(q + .03, z + .003), (q - .03, z + .003)], 56, 'inlay', cap=False), T(0, Y, 0)) for q in ((ra + rb) / 2,)]
-a = h.arts(t='floor', skin='qimmah')[0]; c_ = h.h['cup']; h.fix.join(prism([(1.51 * cos(TAU * i / 40), Y + 1.51 * sin(TAU * i / 40)) for i in range(40)], 3 * hh - .1, 3 * hh, 'terr', 'lane', [[(c_[0] + CUP * cos(TAU * i / 24), c_[1] + CUP * sin(TAU * i / 24)) for i in range(24)]])); h.cup(); ringart(Q, 1.65, 1.57, 3 * hh, 'terr', 12); [h.dec.join(lathe([(q, 3 * hh + .003), (q - .05, 3 * hh + .003)], 36, mt, cap=False), T(c_[0], c_[1], 0)) for q, mt in ((.5, 'gold'), (.75, 'inlay'))]
+a = h.arts(t='floor', skin='qimmah')[0]; c_ = h.h['cup']; h.fix.join(prism([(1.51 * cos(TAU * i / 40), Y + 1.51 * sin(TAU * i / 40)) for i in range(40)], 3 * hh - .1, 3 * hh, 'terr', 'lane', [[(c_[0] + (CUP + .046) * cos(TAU * i / 24), c_[1] + (CUP + .046) * sin(TAU * i / 24)) for i in range(24)]])); h.cup(); ringart(Q, 1.65, 1.57, 3 * hh, 'terr', 12); [h.dec.join(lathe([(q, 3 * hh + .003), (q - .05, 3 * hh + .003)], 36, mt, cap=False), T(c_[0], c_[1], 0)) for q, mt in ((.5, 'gold'), (.75, 'inlay'))]
 for sk in ('matla', 'matla0'):
     for a in h.arts(t='patch', skin=sk):
         m = h.fix if a['g'] < 0 else h.mv[a['g']]; P = a['P']; z0 = min(p[2] for r in P for p in r); h.deck(a, top='wood2', side='wood', base=z0); [m.join(tube([tuple(Vector(r[s_]) + Vector((0, 0, .012))) for r in P], .032, 6, 'red' if sk == 'matla0' else 'teal')) for s_ in (0, -1)]

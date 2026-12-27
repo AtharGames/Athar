@@ -51,8 +51,12 @@ static double val(const Val *v, double t, const Sim *S) {
   for (int i = v->n - 1; i >= 0; i--) if (u >= v->v[2 * i]) { double nt = i + 1 < v->n ? v->v[2 * i + 2] : v->per, b = i + 1 < v->n ? v->v[2 * i + 3] : v->v[1], a = v->v[2 * i + 1]; return a == b ? a : a + (b - a) * ease((u - v->v[2 * i]) / (nt - v->v[2 * i])); }
   return v->v[1];
 }
+static double ang(const Val *v, double t, const Sim *S) { // تلف من الجهة الأقصر
+  if (v->ty != 1) return val(v, t, S); double b = v->v[S->k], d = b - v->v[S->from]; if (d == 0) return b;
+  if (d > PI) d -= TAU; else if (d < -PI) d += TAU; return b - d * (1 - ease((t - S->t0 - v->d0) / v->dur));
+}
 static void pose(const Mover *m, double t, const Sim *S, double *o) {
-  double a = m->hr ? val(&m->rot, t, S) : 0; const double *p = m->piv; double tx = 0, ty = 0, tz = 0;
+  double a = m->hr ? ang(&m->rot, t, S) : 0; const double *p = m->piv; double tx = 0, ty = 0, tz = 0;
   if (m->hm) { double s = val(&m->by, t, S); tx = m->mov[0] * s; ty = m->mov[1] * s; tz = m->mov[2] * s; }
   if (m->ho) { double w = val(&m->a, t, S), c = dcos(w), s = dsin(w); tx += m->u[0] * c + m->w[0] * s; ty += m->u[1] * c + m->w[1] * s; tz += m->u[2] * c + m->w[2] * s; }
   if (a == 0) { o[0] = 1; o[1] = 0; o[2] = 0; o[3] = 0; o[4] = 1; o[5] = 0; o[6] = 0; o[7] = 0; o[8] = 1; o[9] = tx; o[10] = ty; o[11] = tz; return; }
