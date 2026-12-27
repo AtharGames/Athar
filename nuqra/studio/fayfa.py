@@ -1,7 +1,7 @@
 """نُقرة | العالم الرابع: جبال فيفا. python3 studio/fayfa.py  (QUICK=1 للتجربة، ONLY=h1,base لإعادة خبز جزء)
 الواقع: المدرّجات الخضراء بجدرانها الحجرية، والحصون الأسطوانية وخطوط المرو البيضاء عليها، والبن، والسحاب تحت القمم، والتلفريك الذي يحمل البضائع.
 والتقدير: توزيعها على جزر في بحر سحاب، والسحاب الذي يحمل الكرة، والجبل الذي يلف، وكل ما بداخل الفنجان."""
-import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0] if '/' in __file__ else '.')
+import collections, sys; sys.path.insert(0, __file__.rsplit('/', 1)[0] if '/' in __file__ else '.')
 from land import *; from rihla_art import *
 W = World('fayfa'); H = [Hole(h) for h in W.D['holes']]; GZ = -.46; rnd = random.Random(44); ID = {h.h['id']: i for i, h in enumerate(H)}; CL = -1.9 # مستوى السحاب
 def commit(k, dens=1.7):
@@ -233,15 +233,14 @@ class Terr:
             if min(abs(z - q) for q, _ in s.lv) > .06: layer_(U, z - s.step - .1, z, i + 1)
 EXTRA = [(-24.6, 11.6, 2.4, 5.6), (-14.2, 16.6, 2.6, 7.4), (-26.4, 20.4, 2.2, 3.4), (13.8, 18.4, 2.6, 7.8), (11.8, 8.4, 1.9, 5.0), (-13.2, 5.8, 1.8, 3.8), (23.6, -19.4, 2.3, 1.7), (28.6, -10.6, 1.8, 2.6), (-28.6, -18.4, 1.7, 1.2), (28.8, 23.0, 2.0, 5.2), (11.6, -5.4, 1.5, 2.6), (-12.6, -5.2, 1.5, 2.4), (-6.0, 25.0, 1.8, 6.4), (8.0, 25.4, 1.7, 6.0)]
 ROADS = Roads(H); YC = -1; AL = unary_union([ROADS.low, ROADS.high])
-def nudge(x, y, r, z): # نزيح القمة عن الدروب إلى أقرب مكان خالٍ
-    for d in range(0, 26):
-        for k in range(1 if not d else 16): p = Point(x + d * .5 * cos(TAU * k / 16), y + d * .5 * sin(TAU * k / 16)); 
-        for k in range(1 if not d else 16):
-            p = Point(x + d * .5 * cos(TAU * k / 16), y + d * .5 * sin(TAU * k / 16))
-            if AL.distance(p) > r + 1.5: return (round(p.x, 2), round(p.y, 2), r, z)
-    return (x, y, r, z)
+def nudge(x, y, r, z): # نزيح القمة عن الدروب والساحات إلى أقرب مكان خالٍ، وإن لم نجد تركناها
+    for q in (1, .72):
+        for d in range(0, 26):
+            for k in range(1 if not d else 16):
+                p = Point(x + d * .5 * cos(TAU * k / 16), y + d * .5 * sin(TAU * k / 16))
+                if AL.distance(p) > r * q + 1.5: return (round(p.x, 2), round(p.y, 2), round(r * q, 2), z)
 FARX = [(-40, 6, 2.6, 8.6), (-38, 28, 2.8, 10.4), (-28, -30, 2.2, 3.4), (-34, -22, 2.4, 5.0), (30, 8, 2.4, 6.4), (36, 26, 2.8, 9.4), (28, 34, 2.4, 8.8), (22, 30, 2.0, 6.2), (3, 32, 2.4, 9.0), (-3, 36, 2.0, 11.0), (-26, 28, 2.2, 9.6), (36, -22, 2.2, 3.8), (22, -42, 2.0, 2.6), (-40, -34, 2.2, 3.0), (50, 32, 2.4, 8.0), (-51, 44, 2.4, 13.0), (50, -8, 2.2, 5.0), (-52, 34, 2.2, 11.4)]
-EXTRA = [nudge(*q) for q in EXTRA]; NEAR = len(EXTRA); EXTRA += [nudge(*q) for q in FARX]
+EXTRA = [e for e in (nudge(*q) for q in EXTRA) if e]; NEAR = len(EXTRA); EXTRA += [e for e in (nudge(*q) for q in FARX) if e]
 L = Terr(H, EXTRA, roads=ROADS)
 FL_ = dict(slide='slide', arrow='white', body='terr2', under='terr', wall='house', wall2='house2', trim='quartz', dark='dark', plinth='terr', cool='teal', beam='wood', beam2='wood2', stones=('terr', 'terr2'), bowl='porcelain', hajiz='dry', rock=('terr', 'terr2'), stone='house2', soil='terr', wax='wax', wax2='wax2', honey='honey', berry='red', flower='bloom', flowers=('bloom', 'bloom2', 'white'), porcelain='porcelain', qahwa='qahwa', fruit=('red', 'gold', 'bloom2'), jar='honey', belt='dark', scrub='leaf2', mass=('terr', 'terr2'), iron='metal') # الرحلات: حصون أسطوانية ومدرجات حجر
 STY = dict(madraj=dict(carry='stone', house='terr'), sallah=dict(carry='wood', house='dakka'), finjan=dict(carry='stone', house='burj'), khaliyah=dict(carry='wood', house='burj'), ghuyum=dict(carry='stone', house='burj', step=4), fawanis=dict(carry='wood', house='burj', step=4.4), hisn=dict(carry='stone', house='burj', step=4), qurs=dict(carry='wood', house='burj', step=5), qimmah=dict(carry='stone', house='burj', step=4.6))
@@ -270,7 +269,7 @@ HS = Mesh(); HB = []
 def fort(x, y, r, hh, seed, tiers=2, rz=0): z = L.z(x, y); HS.join(husn(r, hh, seed, tiers), T(x, y, z, rz=rz)); HB.append((x, y, r * 1.15))
 for i, (x, y, r, z) in enumerate(EXTRA): fort(x, y, min(1.25, r * .5), (3.0, 3.8, 2.4, 4.2, 2.8, 2.5, 2.6, 2.3, 2.0, 2.8, 2.1, 2.2, 2.6, 2.4)[i % 14], i + 1, 2 if i % 4 else 3 if i in (0,) else 2, rz=.5 * i)
 for k, (x, y, r, hh) in enumerate(((-22.6, 13.4, .7, 1.7), (-16.0, 15.2, .75, 2.0), (15.6, 17.2, .8, 2.0), (25.2, -20.6, .7, 1.6), (22.2, -18.0, .6, 1.4), (12.6, 20.2, .7, 1.8))):
-    if L.z(x, y) > -1: fort(x, y, r, hh, 30 + k, 1, rz=k * 1.1)
+    if L.z(x, y) > -1 and AL.distance(Point(x, y)) > r * 1.3 + .5: fort(x, y, r, hh, 30 + k, 1, rz=k * 1.1)
 W.put('house', HS, None, 1); W.size['house'] = 1024
 
 # ---------- النبات: بن وزهور وأشجار على الدرجات ----------
@@ -306,6 +305,14 @@ for k in range(34): a_ = TAU * k / 34 + .2; r_ = rnd.uniform(58, 70); W.inst('sa
 # ---------- حبال فوانيس صغيرة بين الحصون، وجسر معلّق ----------
 def festoon(a, b, n=9, sag=.9):
     a, b = Vector(a), Vector(b); P = [a.lerp(b, i / 14) + Vector((0, 0, -sag * 4 * (i / 14) * (1 - i / 14))) for i in range(15)]; m = tube([tuple(p) for p in P], .014, 4, 'rope'); [m.join(lathe([(.02, .02), (.07, -.03), (.07, -.12), (.02, -.17)], 7, 'lamp' if i % 2 else 'glow'), Matrix.Translation(P[1 + round(i * 12 / (n - 1))])) for i in range(n)]; W.put('house', m, None, .4)
-tip = lambda i, f=.62: (EXTRA[i][0], EXTRA[i][1], EXTRA[i][3] + (3.0, 3.8, 2.4, 4.2, 2.8, 2.5, 2.6, 2.3, 2.0, 2.8, 2.1, 2.2, 2.6, 2.4)[i] * f)
-festoon(tip(4), tip(3), 11, 1.6); festoon(tip(5), tip(1), 11, 1.6); festoon(tip(0), tip(1), 11, 1.4); festoon(tip(11), tip(5), 11, 1.4); festoon(tip(10), tip(4), 11, 1.4)
+HH = (3.0, 3.8, 2.4, 4.2, 2.8, 2.5, 2.6, 2.3, 2.0, 2.8, 2.1, 2.2, 2.6, 2.4); tip = lambda i: Vector((EXTRA[i][0], EXTRA[i][1], EXTRA[i][3] + HH[i % 14] * .62))
+def high(a, b, sag): # هل يمر الحبل عاليًا فوق كل ساحة ودرب تحته؟
+    for i in range(1, 14):
+        t = i / 14; p = a.lerp(b, t); z = p.z - sag * 4 * t * (1 - t) - .2; q = Point(p.x, p.y)
+        if any(g.distance(q) < .7 and z - zz < 3.2 for g, zz in [(g, zz) for g, zz, _ in ROADS.fl] + ROADS.tk): return False
+    return True
+PR = sorted(((tip(i) - tip(j)).length, i, j) for i in range(len(EXTRA)) for j in range(i) if 7 < (tip(i) - tip(j)).length < 24); US = collections.Counter(); NF = 0
+for d, i, j in PR: # حبال فوانيس بين الحصون المتقاربة
+    if NF < 7 and US[i] < 2 and US[j] < 2 and high(tip(i), tip(j), d * .1): festoon(tip(i), tip(j), 11, d * .1); US[i] += 1; US[j] += 1; NF += 1
+print('حبال الفوانيس', NF)
 if __name__ == '__main__': W.run()
