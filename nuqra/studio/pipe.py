@@ -143,7 +143,7 @@ class World:
             ok = (tmp / f'{k}.npz').exists() and (tmp / f'{k}_i.webp').exists()
             if ok and (dn.get(k) == mk or (ONLY and k not in ONLY)): say('جاهز', k); continue
             s.only(k if k in s.own else None)
-            s.unwrap(k); al, su = s.bake(k, 24 if QUICK else 56); ind = np.maximum(al - su, 0); ind = s.clean(ind, 3 if QUICK else 2, .3 if QUICK else .16); sm = su.max(2) / (s.L['sun']['power'] / pi * max(hexc(s.L['sun']['color']))); S = ind.shape[0]
+            s.unwrap(k); al, su = s.bake(k, 24 if QUICK else 36); ind = np.maximum(al - su, 0); ind = s.clean(ind, 3 if QUICK else 2, .3 if QUICK else .16); sm = su.max(2) / (s.L['sun']['power'] / pi * max(hexc(s.L['sun']['color']))); S = ind.shape[0]
             lum = np.clip(ind / LMAX, 0, 1) ** (1 / 2.2); im = (cv2.resize(lum, (S // 2, S // 2), interpolation=cv2.INTER_AREA) * 255 + .5).astype(np.uint8); sn = (np.clip(sm, 0, 1) ** (1 / 1.6) * 255 + .5).astype(np.uint8)
             if k == 'base': dk = (cv2.dilate((im.max(2) < 34).astype(np.uint8), np.ones((3, 3), np.uint8))); im = cv2.inpaint(im, dk, 4, cv2.INPAINT_TELEA); dk2 = cv2.resize(dk, (S, S), interpolation=cv2.INTER_NEAREST); sn = cv2.inpaint(sn, dk2, 4, cv2.INPAINT_TELEA) # تحت الحفر عتمة تامة، فنكمل لون الأرض حتى لا تظهر بقعة سوداء قبل تحميل الحفرة
             cv2.imwrite(str(tmp / f'{k}_i.webp'), im[:, :, ::-1], [cv2.IMWRITE_WEBP_QUALITY, 82]); cv2.imwrite(str(tmp / f'{k}_s.webp'), sn, [cv2.IMWRITE_WEBP_QUALITY, 72]); a = s.arrays(s.o[k]); np.savez(tmp / f'{k}.npz', **{q: np.array(v) for q, v in a.items()}); dn[k] = mk; sf.write_text(json.dumps(dn)); say('خُبز', k, S, 'رؤوس', len(a['vb']), 'مثلثات', len(a['ib']) // 3)

@@ -26,9 +26,9 @@ function shoot(C, o) {
 async function random(w, i, N) {
   const C = hole(w, i), X = new Native(C), out = { hole: i + 1, id: C.id, n: 0, bad: {}, in: 0, wet: 0, long: 0, ex: [] }, r = rng(7 + i * 131);
   // الكرة التي وقفت بعد ضربة في حالة تبدأ ضربتها التالية من الحالة التي بعدها، كما في اللعب
-  const pools = Array.from({ length: C.K }, () => [{ p: null }]), left = Array(C.K).fill(N);
+  const pools = Array.from({ length: C.K }, () => [{ p: null }]), left = Array(C.K).fill(N), T = trail(C), seeds = T ? [...C.way.flat().map((q) => [q[0], q[1], (q[2] || 0) + R + 0.004]).map((q) => ({ p: q, safe: [C.tee[0], C.tee[1], C.tee[2] + R] })), ...T.seeds] : []; // في الحفر الطويلة تبدأ أربع ضربات من كل عشر من نقاط الطريق كله، فيُفحص المكان الأخير كما تُفحص البداية
   while (left.some((n) => n > 0)) for (let k = 0; k < C.K; k++) { if (left[k] <= 0) continue; const pool = pools[k], next = pools[(k + 1) % C.K], m = Math.min(left[k], pool.length < 60 ? 100 : 500); left[k] -= m;
-    const shots = Array.from({ length: m }, () => { const f = pool[Math.floor(r() * pool.length)]; return { from: f.p, safe: f.safe, k, t0: Math.floor(r() * 2400), a: Math.floor(r() * 16384), pw: Math.floor(120 + r() * 881), watch: true }; }); const res = await X.batch(shots);
+    const shots = Array.from({ length: m }, () => { const L = seeds.length && r() < 0.4 ? seeds : pool, f = L[Math.floor(r() * L.length)]; return { from: f.p, safe: f.safe, k, t0: Math.floor(r() * 2400), a: Math.floor(r() * 16384), pw: Math.floor(120 + r() * 881), watch: true }; }); const res = await X.batch(shots);
     res.forEach((q, j) => { out.n++; if (q.in) out.in++; if (q.wet) out.wet++; if (q.n > out.long) out.long = q.n; if (q.bad) { const t = BAD(C, q.bad); out.bad[t] = (out.bad[t] || 0) + 1; if (out.ex.length < 6) out.ex.push([t, shots[j]]); } else if (!q.in && q.on < 0) { if (next.length < 300) next.push({ p: q.p, safe: q.safe }); else next[Math.floor(r() * 300)] = { p: q.p, safe: q.safe }; } }); }
   X.close(); return out;
 }
