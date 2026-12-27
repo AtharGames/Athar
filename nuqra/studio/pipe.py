@@ -1,6 +1,6 @@
 """نُقرة | خط الإنتاج: مجسمات العالم ← فرد الإضاءة ← خبزها في Cycles ← ملفات صغيرة للجوال.
 كل عالم ملف (dilam.py …) يملأ World ثم ينادي run(). QUICK=1 تجربة سريعة بإضاءة خشنة."""
-from forge import *; import numpy as np, subprocess, sys, time
+from forge import *; import numpy as np, subprocess, sys, time, re
 from mathutils.bvhtree import BVHTree
 LOOK = json.loads((ROOT / 'look.json').read_text()); QUICK = bool(os.environ.get('QUICK')); ONLY = os.environ.get('ONLY', '').split(',') if os.environ.get('ONLY') else None
 LMAX = 1.7; GRAIN = {'wood', 'straw', 'leaf'}
@@ -54,6 +54,37 @@ class World:
         # يستثنى من الإضاءة: القطع المتحركة، والنسخ الأصلية
         c = s.scene.cycles; c.max_bounces = 4; c.diffuse_bounces = 3; c.glossy_bounces = 0; c.transmission_bounces = 0; c.use_denoising = False; c.use_adaptive_sampling = False
         s.scene.view_settings.view_transform = 'Standard'
+    def prune(s, far=6, cut=True):
+        """يحذف الأوجه التي لا تُرى من أي مكان فوق الأرض: قاع الصناديق، وما التصق بالجدار، وما بين الألواح. الملف أخف، ودقة الظل تذهب إلى ما يُرى.
+        الشعاع يخرج من الوجه نحو كل موضع ممكن للكاميرا، ولا يحجبه إلا سطح وجهه إليها. الغرف الداخلية والأسقف التي تُرفع مستثناة"""
+        import bmesh; V, F = [], []; KS = [k for k in s.o if not re.search(r'(in|x)$', k)]; n0 = n1 = 0
+        for k in KS: b = len(V); me = s.o[k].data; V += [tuple(v.co) for v in me.vertices]; F += [tuple(b + i for i in p.vertices) for p in me.polygons]
+        T_ = BVHTree.FromPolygons(V, F); ry = lambda el, az: Vector((cos(az) * cos(el), sin(az) * cos(el), sin(el))); A = [ry(e, TAU * (i / 8 + j * .06)) for j, e in enumerate((.55, 1.1, .16, 1.45)) for i in range(8)]; r = random.Random(3); B = [ry(r.uniform(.1, 1.5), r.uniform(0, TAU)) for _ in range(56)]
+        def free(p, d):
+            q = p; left = far
+            for _ in range(5):
+                h = T_.ray_cast(q, d, left)
+                if h[0] is None: return True
+                if h[1].dot(d) > 0: return False # سطح يقابل الكاميرا فيحجب
+                left -= h[3] + .002; q = h[0] + d * .002
+                if left <= 0: return True
+            return False
+        for k in KS:
+            me = s.o[k].data; dead = []; vs = me.vertices; me.calc_loop_triangles(); tr = {}
+            for t in me.loop_triangles: tr.setdefault(t.polygon_index, []).append(t)
+            for p in me.polygons:
+                n = p.normal; c = p.center + n * .002; P = [c] + [c.lerp(vs[i].co + n * .002, .84) for i in list(p.vertices)[:6]]
+                for t in tr[p.index] if p.area > .06 else (): # السطح الكبير قد يظهر منه طرف: نقاط أكثر بقدر مساحته
+                    a, b, e = (vs[i].co for i in t.vertices)
+                    for i in range(min(260, int(t.area * 22) + 1)): u, v = (i * .754878 + .3) % 1, (i * .569840 + .7) % 1; u, v = (u, v) if u + v < 1 else (1 - u, 1 - v); P.append(a + (b - a) * u + (e - a) * v + n * .002)
+                ok = n.z > -.985 and (any(free(c, d) for d in A if n.dot(d) > .03) or any(free(q, d) for q in P[1:] for d in A[:24] if n.dot(d) > .03) or any(free(q, d) for q in P[:3] for d in B if n.dot(d) > .03))
+                if not ok: dead.append(p.index)
+            if k == 'base': # الأرض: ما لامس مربعًا ظاهرًا يبقى، فلا تنفتح شقوق عند أسفل الجدران
+                gone = set(dead); keep = {i for p in me.polygons if p.index not in gone for i in p.vertices}; dead = [i for i in dead if not any(v in keep for v in me.polygons[i].vertices)]
+            n0 += len(me.polygons); n1 += len(dead)
+            s.gone = {**getattr(s, 'gone', {}), k: dead}
+            if dead and cut: bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.faces[i] for i in dead], context='FACES'); bm.to_mesh(me); bm.free(); me.update()
+        return n0, n1
     def sundir(s): q = s.L['sun']; az, el = math.radians(q['az']), math.radians(q['el']); return Vector((sin(az) * cos(el), -cos(az) * cos(el), sin(el)))
 
     def only(s, room=None):
@@ -145,7 +176,7 @@ class World:
         t0 = time.time(); out = pathlib.Path(out or os.environ.get('OUT') or ROOT / 'worlds' / s.id); out.mkdir(parents=True, exist_ok=True); tmp = pathlib.Path(f'/tmp/raw_{s.id}' + ('_q' if QUICK else '')); tmp.mkdir(exist_ok=True)
         for k, m in s.ch.items(): # الكثافة والأجزاء تُحفظ كصفات على الأوجه
             d = s.area[k]; m.dens = d + [1] * (len(m.f) - len(d))
-        s.build(); say = lambda *a: print(f'[{time.time() - t0:.0f}s]', *a, flush=True); say('مثلثات', {k: sum(len(p.vertices) - 2 for p in o.data.polygons) for k, o in s.o.items()}, 'نسخ', len(s.ins)); meshes = []
+        s.build(); hid = s.prune() if not os.environ.get('CHECK') else 0; say = lambda *a: print(f'[{time.time() - t0:.0f}s]', *a, flush=True); say('مثلثات', {k: sum(len(p.vertices) - 2 for p in o.data.polygons) for k, o in s.o.items()}, 'نسخ', len(s.ins), 'أوجه لا تُرى حُذفت', hid); meshes = []
         # خامة غير موجودة في look.json تُكشف هنا في ثانية، لا بعد دقائق من الخبز
         lost = {x.material.name for o in [*s.o.values(), *s.mo, *s.po.values()] for x in o.material_slots if x.material.name not in s.idx}
         if lost: raise SystemExit(f'خامات ليست في look.json: {sorted(lost)}')
@@ -170,4 +201,4 @@ class World:
         raw = open(tmp / 'raw.bin', 'wb'); H = dict(id=s.id, grain=[s.L['mats'][k][3] in GRAIN for k in s.names], lmax=LMAX, sun=[*s.sundir()], meshes=[], inst=len(I)); off = 0
         def w(b): nonlocal off; raw.write(b); o = off; off += len(b); return [o, len(b)]
         for m in meshes: a = m['a']; H['meshes'].append(dict(n=m['n'], kind=m['kind'], hole=m.get('hole'), mv=m.get('mv'), sway=m.get('sway', 0), lo=[float(x) for x in a['lo']], hi=[float(x) for x in a['hi']], ex=float(a['ex']), v=w(a['vb'].tobytes()), i=w(a['ib'].astype('<u4').tobytes())))
-        H['ins'] = w(I.astype('<f4').tobytes()); raw.close(); [webp(out / f'{k}_{q}.webp', cv2.imread(str(tmp / f'{k}_{q}.png'), cv2.IMREAD_UNCHANGED), 72 if q == 'i' else 50 if k == 'base' else 56) for k in s.o for q in 'is']; (tmp / 'raw.json').write_text(json.dumps(H)); subprocess.run(['node', str(HERE / 'pack.js'), str(tmp), str(out)], check=True); say('تم')
+        H['ins'] = w(I.astype('<f4').tobytes()); raw.close(); [webp(out / f'{k}_{q}.webp', cv2.imread(str(tmp / f'{k}_{q}.png'), cv2.IMREAD_UNCHANGED), 62 if q == 'i' else 40 if k == 'base' else 42) for k in s.o for q in 'is']; (tmp / 'raw.json').write_text(json.dumps(H)); subprocess.run(['node', str(HERE / 'pack.js'), str(tmp), str(out)], check=True); say('تم')
