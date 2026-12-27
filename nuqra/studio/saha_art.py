@@ -172,7 +172,7 @@ def draw(s):
         elif k == 'jazira2': ISLE.get(a.get('tag') or L.get('jazira', 'plant'), i_plant)(m, a['pts'], a['z'], a['h'], a.get('peak', .25), L)
         elif k == 'sayaj': w_fence(m, a['pts'], a['h'] - .02, a['th'], r, L)
         elif k == 'tall': h.fix, q = m, h.fix; h.mound(a, L.get('tall', L['slide']), ring=L['mark']); h.fix = q
-        elif k == 'saha': court(s, a)
+        elif k == 'saha': court(s, a); deco(s, a)
     for i in range(len(h.mt)): # المتحركات
         A = [a for a in s.my if a['g'] == i]
         if not A: continue
@@ -246,8 +246,47 @@ def cells(a, U, kind='check', step=1.25): # رقعة أرض الساحة: (مض�
 def court(s, a):
     """زوايا الساحة: أعمدة صغيرة برؤوس ذهبية"""
     L = s.L; o = Vector(a['o']); X, Y = Vector((*a['x'], 0)), Vector((*a['y'], 0)); w, l = a['W'], a['L']; V = lambda u, v: tuple((o + X * u + Y * v)[:2]); lv = a.get('lev') or [[0, 0]]; dz = lambda v: [h for q, h in lv if v >= q - .2][-1] - lv[0][1]
-    if a.get('round'): return
+    if a.get('round') or (ATRAF.get(s.h.h['id'], '-').split() + ['-'] * 3)[a['n'] - 1] == 'burj': return
     for u, v in ((-w / 2 - .08, -.08), (w / 2 + .08, -.08), (w / 2 + .08, l + .08), (-w / 2 - .08, l + .08)): z_ = o.z + dz(v); s.fix.join(lathe([(.17, z_ - .1), (.17, z_ + .44), (.2, z_ + .46), (.2, z_ + .52), (.1, z_ + .56, L['gold']), (.13, z_ + .64, L['gold']), (.1, z_ + .72, L['gold']), (.004, z_ + .78, L['gold'])], 12, L['rim'], cap=False), T(*V(u, v), 0))
+# ما حول كل ساحة: شرفة تخرج من سورها وعليها ما يدل على المكان، أو أبراج على أركانها. (ساحة بعد ساحة، و - بلا إضافة)
+ATRAF = dict(towers='burj', basins='sahar', sawani='tibn -', houses='sahar jarra', barn='tibn', qantara='jarra sahar', ain='souq sahar',
+    aswar='burj', mihras='souq', rally='atar', jubbah='-', mubayyat='- sahar', manjaniq='burj atar', mamsha='sahar burj', airif='- burj burj',
+    maabar='jarra', sayl='sahar', mizan='jarra', amidah='jarra burj', shallal='- sahar', muallaq='- jarra', infiraj='- souq sahar',
+    madraj='sahar', sallah='jarra', finjan='jarra', ghuyum='- jarra', fawanis='souq sahar', hisn='- burj', qurs='sahar jarra', qimmah='- - souq')
+def stall(L, r, c): # دكان: مظلة مخططة على أربع قوائم، وطاولة عليها بضاعة. ص إلى الخارج
+    m = Mesh(); w, d = 1.62, 1.0
+    for x in (-w / 2, w / 2): m.join(box(x - .035, .06, 0, x + .035, .13, 1.2, L['beam'])); m.join(box(x - .035, d - .1, 0, x + .035, d - .03, .96, L['beam']))
+    n = 7
+    for i in range(n): x0, x1 = -w / 2 - .1 + (w + .2) * i / n, -w / 2 - .1 + (w + .2) * (i + 1) / n; q = [(x0, -.06, 1.2), (x1, -.06, 1.2), (x1, d + .1, .96), (x0, d + .1, .96)]; m.add(q + [(x, y, z - .035) for x, y, z in q], [(0, 1, 2, 3), (7, 6, 5, 4), (4, 5, 1, 0), (6, 7, 3, 2), (5, 6, 2, 1), (7, 4, 0, 3)], c[i % 2]); m.add([(x0, -.075, 1.19), (x1, -.075, 1.19), ((x0 + x1) / 2, -.085, 1.03)], [(0, 2, 1), (0, 1, 2)], c[i % 2]) # وحاشية مثلثة
+    m.join(box(-w / 2 + .12, .3, 0, w / 2 - .12, d - .16, .4, L['beam2'])); m.join(box(-w / 2 + .06, .26, .4, w / 2 - .06, d - .12, .45, L['beam'])); F = L.get('fruit', ('red', 'gold'))
+    for i in range(4): k = r.choice(F); x = -w / 2 + .32 + i * (w - .64) / 3; [m.join(rock(.075, i * 5 + j, 1, k, .1, .9), T(x + .09 * cos(j * 2.1), .54 + .1 * sin(j * 2.1), .5 + (.07 if j == 3 else 0))) for j in range(4)]
+    return m
+def deco(s, a):
+    k = (ATRAF.get(s.h.h['id'], '-').split() + ['-'] * 3)[a['n'] - 1]
+    if k == '-' or a.get('round') or not s.R: return
+    L = s.L; o = Vector(a['o']); X, Y = Vector((*a['x'], 0)), Vector((*a['y'], 0)); w, l = a['W'], a['L']; V = lambda u, v: o + X * u + Y * v; lv = a.get('lev') or [[0, 0]]; dz = lambda v: [h for q, h in lv if max(0, v) >= q - .2][-1] - lv[0][1]; r = random.Random(a['n'] * 7 + len(s.h.h['id'])); fx = s.fix
+    WP = lambda P: Polygon([tuple((s.h.M @ Vector((p.x, p.y, 0)))[:2]) for p in P]); own = WP([V(-w / 2, 0), V(w / 2, 0), V(w / 2, l), V(-w / 2, l)]); oth = unary_union([s.R.low] + [q for q, z in s.R.tk]).difference(own.buffer(.3)) # بقية الحفر ودروبها
+    if k == 'burj': # أربعة أبراج صغيرة تحمل الأركان
+        for u, v in ((-w / 2 - .22, -.22), (w / 2 + .22, -.22), (w / 2 + .22, l + .22), (-w / 2 - .22, l + .22)):
+            P = V(u, v); q = s.h.M @ Vector((P.x, P.y, 0)); z_ = o.z + dz(v)
+            if oth.distance(Point(q.x, q.y)) < .55: continue
+            s.R.low = s.R.low.union(Point(q.x, q.y).buffer(.6)) # حتى لا تُزرع فيه نخلة أو صخرة
+            fx.join(lathe([(.1, z_ - 1.5), (.3, z_ - 1.1), (.5, z_ - .5), (.5, z_ + .0)], 16, L['wall'], cap=False), T(P.x, P.y, 0)); p_burj(fx, P.x, P.y, z_, .47, .78, L)
+        return
+    C = [(L['hot'], L['trim']), (L['cool'], L['trim']), (L['gold'], L['trim'])]; n = max(2, int((l - 1) // 2.3)); g = 0
+    for sd in (1, -1):
+        for i in range(n):
+            v = l * (i + .5) / n; u0 = w / 2 + .15; Q = [V(sd * u0, v - 1.0), V(sd * (u0 + 1.25), v - 1.0), V(sd * (u0 + 1.25), v + 1.0), V(sd * u0, v + 1.0)]
+            if WP(Q).buffer(.18).intersects(oth) or (k != 'souq' and (i + (sd < 0)) % 2): continue
+            s.R.low = s.R.low.union(WP(Q)); z_ = o.z + dz(v); P = V(sd * u0, v); D = X * sd; M_ = Matrix.Translation((P.x, P.y, z_)) @ Matrix.Rotation(math.atan2(D.y, D.x) - pi / 2, 4, 'Z'); g += 1
+            fx.join(box(-.98, -.02, -.14, .98, 1.22, 0, L['plinth']), M_); fx.join(box(-1.02, 1.18, -.17, 1.02, 1.27, .03, L['trim']), M_)
+            for x in (-.72, 0, .72): fx.join(Mesh().add([(x - .06, 0, -.14), (x + .06, 0, -.14), (x + .06, 0, -.8), (x - .06, 0, -.8), (x - .06, 1.05, -.14), (x + .06, 1.05, -.14)], [(0, 3, 4), (1, 5, 2), (3, 2, 5, 4)], L['beam']), M_) # كتائف تحمل الشرفة
+            if k == 'souq': fx.join(stall(L, r, C[(g - 1) % 3]), M_)
+            elif k == 'tibn': [k_bale(fx, M_ @ T(x, y, z, rz=q), .82, .5, .36, r, L) for x, y, z, q in ((-.46, .5, 0, .05), (.46, .56, 0, -.08), (.0, .52, .36, .03))]
+            elif k == 'jarra': [p_jar_at(fx, M_ @ T(x, y, 0), rr, hh, L) for x, y, rr, hh in ((-.55, .62, .27, .62), (.08, .5, .33, .8), (.62, .66, .23, .5))]
+            elif k == 'sahar': k_crate(fx, M_ @ T(-.45, .55, 0, rz=.1), .74, .5, .34, r, L); k_crate(fx, M_ @ T(-.4, .57, .36, rz=-.12), .62, .44, .3, r, L); k_basket(fx, M_ @ T(.5, .55, 0), .62, .62, .42, r, L)
+            elif k == 'atar': [fx.join(lathe([(.13, 0), (.27, 0), (.3, .035), (.3, .12), (.27, .155), (.13, .155), (.13, 0)], 14, ('tyre', 'white', 'red')[(j + q) % 3], cap=False), M_ @ T(x, .55, j * .155)) for q, (x, c_) in enumerate(((-.6, 4), (.0, 3), (.6, 5))) for j in range(c_)]
+def p_jar_at(m, M_, r, h, L): q = Mesh(); p_jar(q, 0, 0, 0, r, h, L); m.join(q, M_)
 def lift(s, q, a): # جسر يغوص ويطلع: ألواح، وأربعة أعمدة بحبال
     L = s.L; z = plane(a['z']); P = [Vector((*p, z(*p))) for p in a['pts']]; ln = (P[3] - P[0]).length; n = max(3, round(ln / .24)); s.h.mt[a['g']].join(prism(ccw([tuple(p[:2]) for p in P]), P[0].z - .16, P[0].z - .05, L['cool'], L['cool']))
     for i in range(n): t0, t1 = (i + .03) / n, (i + .97) / n; A = [P[0].lerp(P[3], t0), P[1].lerp(P[2], t0), P[1].lerp(P[2], t1), P[0].lerp(P[3], t1)]; q.add([tuple(v - UP * .06) for v in A] + [tuple(v) for v in A], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], L['trim'] if i in (0, n - 1) else L['beam2'] if i % 2 else L['beam'])

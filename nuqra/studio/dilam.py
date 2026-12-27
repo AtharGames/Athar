@@ -1,7 +1,7 @@
 """نُقرة | العالم الأول: الدلم. python3 studio/dilam.py  (QUICK=1 للتجربة، ONLY=h1,base لإعادة خبز جزء)
 الواقع: شكل الأبراج وفتحاتها وأعوادها وقاعدتها من صور الأبراج الحقيقية (14 برجًا). والتقدير: توزيع المزارع والسواقي وكل ما بداخل البرج."""
 import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0] if '/' in __file__ else '.')
-from pipe import *; from course_art import *; from rihla_art import *
+from pipe import *; from course_art import *; from rihla_art import *; from land import dolab
 W = World('dilam'); H = [Hole(h) for h in W.D['holes']]; GZ = -.46; WZ = -.56; rnd = random.Random(11)
 def rr(x0, y0, x1, y1, r, n=5): return [(cx + r * cos(a0 + pi / 2 * i / n), cy + r * sin(a0 + pi / 2 * i / n)) for cx, cy, a0 in ((x1 - r, y1 - r, 0), (x0 + r, y1 - r, pi / 2), (x0 + r, y0 + r, pi), (x1 - r, y0 + r, 1.5 * pi)) for i in range(n + 1)]
 def upright(m, y): return Mesh().add([(v[0], y - v[2], v[1]) for v in m.v], m.f, m.m) # (x, z, عمق) إلى جدار واقف وجهه للجنوب
