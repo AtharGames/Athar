@@ -17,7 +17,7 @@ window.Cast = (() => {
   const open = (av) => (/^[0-7][0-7]$/.test(av || '') ? '8' + av[1] + (av[0] >> 1) + (av[0] & 1) : av);
   const valid = (av) => /^([0-7][0-7][0-7][0-4]|8[0-7][0-3][01])$/.test(av || '');
   const shade = (h, f = 0.78) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
-  const part = (av, i) => +((av || '')[i] || 0) || 0;
+  const part = (av, i) => parseInt((av || '')[i] || 0, 36) || 0;
   /* الشخصيات الثمان، ونسختها المجسّمة في hero.js. لكل شكل: k(اللون، الظل) ما خلف الجسم، b الجسم، o غطاء رأسه الأصلي (ينزع إذا لبس غطاء من «الرأس»)
      الرأس دائرة مركزها (60، 52) ونصف قطرها 25، والوجه x y w z، وأعلى الرأس t ونصف عرضه h */
   const NAMES = ['الفارس', 'الرامي', 'الصقّار', 'البحّار', 'التاجر', 'الحدّاد', 'الراعي', 'الرحّالة', 'العباءة'];
@@ -53,36 +53,40 @@ window.Cast = (() => {
   ];
   // شعر يظهر تحت القبعة والطاقية
   const hair = `<path d="M35 51q-3-25 25-25t25 25l-5-6H40z" fill="${HAIR}" stroke-width="3"/>`;
-  // علامة الوجه: خلف الفم (لحية) أو فوق الوجه
+  /* علامة الوجه: خلف الفم (لحية) أو فوق الوجه. على الكرتون تبدو ملصوقة أو مرسومة بقلم، وهذه نكتتها:
+     الشنب ورق مقصوص بشريط لاصق، واللحية خربشة قلم، والنظارة مرسومة بخط مهزوز، والشمسية ملصق بحافة بيضاء */
   function mark(n, x, y, w) {
-    const L = x - w, R = x + w, HR = '#3A291C', p = (d, f = 'none', s = 3) => `<path d="${d}" fill="${f}" stroke="${INK}" stroke-width="${s}" stroke-linecap="round" stroke-linejoin="round"/>`;
-    return [[], ['', `<circle cx="${R + 7}" cy="${y + 15}" r="3.400" fill="${INK}"/>`],
-      ['', [[L - 8, 9], [L - 2, 13], [L - 9, 16], [R + 8, 9], [R + 2, 13], [R + 9, 16]].map(([a, b]) => `<circle cx="${a}" cy="${y + b}" r="1.900" fill="#8A4B2A"/>`).join('')],
-      ['', `<g transform="translate(${R + 6} ${y + 15}) rotate(-28)"><rect x="-10" y="-5" width="20" height="10" rx="5" fill="#F6D7B0" stroke="${INK}" stroke-width="2.500"/><path d="M-3.500-4.500v9M3.500-4.500v9" stroke="${INK}" stroke-width="1.800"/></g>`],
-      ['', `<g fill="#fff" fill-opacity=".38" stroke="${INK}" stroke-width="3.600"><circle cx="${L}" cy="${y}" r="12"/><circle cx="${R}" cy="${y}" r="12"/></g>` + p(`M${L + 12} ${y - 1}q${w - 12} -5 ${2 * w - 24} 0`, 'none', 3.600)],
-      ['', `<path d="M${L - 13} ${y - 9}H${R + 13}q1 19-${Math.max(11, w - 1)} 19-9 0-${Math.max(8, w - 6)}-10h-${4}q-2 10-${Math.max(8, w - 6)} 10-${Math.max(11, w - 1)} 0-${Math.max(11, w - 1)}-19z" fill="${INK}"/><path d="M${L - 6} ${y - 4}l6 0M${R - 5} ${y - 4}l6 0" stroke="#8FB7D8" stroke-width="3.500" stroke-linecap="round"/>`],
-      ['', `<path d="M${x} ${y + 7}q-7-4-14 2-3 3-7 1 3 8 12 7 6-1 9-5 3 4 9 5 9 1 12-7-4 2-7-1-7-6-14-2z" fill="${HR}" stroke="${INK}" stroke-width="1.500"/>`],
-      [`<path d="M${L - 9} ${y + 3}q-3 27 ${w + 9} 28 ${w + 12}-1 ${w + 9}-28-5 5-11 3.500Q${x + 8} ${y + 4} ${x} ${y + 8}q-8-4-${w - 2} -1.500-6 1.500-11-3.500zM${x - 12} ${y + 14}q12-4 24 0 0 11-12 11t-12-11z" fill="${HR}" fill-rule="evenodd" stroke="${INK}" stroke-width="1.500"/>`, '']][n] || [];
+    const L = x - w, R = x + w, HR = '#3A291C', p = (d, f = 'none', s = 3, c = INK) => `<path d="${d}" fill="${f}" stroke="${c}" stroke-width="${s}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    return [[], ['', `<circle cx="${R + 7}" cy="${y + 15}" r="3.300" fill="${INK}"/><circle cx="${R + 6.2}" cy="${y + 14}" r=".9" fill="#fff" opacity=".7"/>`],
+      ['', [[L - 8, 9], [L - 2, 13], [L - 9, 16], [R + 8, 9], [R + 2, 13], [R + 9, 16]].map(([a, b]) => `<circle cx="${a}" cy="${y + b}" r="1.900" fill="#7A3E20"/>`).join('')],
+      ['', `<g transform="translate(${R + 6} ${y + 15}) rotate(-28)"><rect x="-11" y="-5.500" width="22" height="11" rx="5.500" fill="#F6D7B0" stroke="${INK}" stroke-width="2.500"/><path d="M-4-5v10M4-5v10" stroke="${INK}" stroke-width="1.600"/><circle cx="-1.200" cy="-1" r=".9" fill="${INK}"/><circle cx="1.400" cy="1.300" r=".9" fill="${INK}"/></g>`],
+      ['', `<g fill="#fff" fill-opacity=".30" stroke="${INK}" stroke-width="3.200" stroke-linejoin="round">${[L, R].map((a) => `<path d="M${a - 12} ${y}q-.500-11.500 11.500-12 12.500 0 12.500 12 0 12-12 12.200-11.500 0-12-12.200z"/><path d="M${a - 10} ${y + 7.5}q4 5.500 11 5" fill="none" stroke-width="1.800"/>`).join('')}</g>` + p(`M${L + 12.5} ${y - 1}q${w - 12.5} -6 ${2 * w - 25} 0`, 'none', 3.200)],
+      ['', ((d) => `<path d="${d}" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="${d}" fill="#20303D" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`)(`M${L - 13} ${y - 9}H${R + 13}q1 20-${Math.max(11, w - 1)} 20-9 0-${Math.max(8, w - 6)}-11h-4q-2 11-${Math.max(8, w - 6)} 11-${Math.max(11, w - 1)} 0-${Math.max(11, w - 1)}-20z`) + `<path d="M${L - 7} ${y - 3.500}l7 0M${L - 6} ${y + 1}l3.500 0M${R - 6} ${y - 3.500}l7 0M${R - 5} ${y + 1}l3.500 0" stroke="#8FD0FA" stroke-width="3" stroke-linecap="round"/>`],
+      ['', ((d) => `<path d="${d}" transform="translate(1 1.800)" fill="${INK}" opacity=".25"/><path d="${d}" fill="${HR}" stroke="${INK}" stroke-width="1.500" stroke-linejoin="round"/>`)(`M${x} ${y + 7}q-7-4.500-14 2-3 3-7.500 .500 2.500 9 12.500 7.500 6-1 9-5 3 4 9 5 10 1.500 12.500-7.500-4.500 2.500-7.500-.500-7-6.500-14-2z`) + `<g transform="rotate(-4 ${x} ${y + 8})"><path d="M${x - 5.5} ${y + 4}h11l-1 2.500 1 2.500-1 2.500h-10l1-2.500-1-2.500z" fill="#F6E7C4" fill-opacity=".92" stroke="${INK}" stroke-width="1.300" stroke-linejoin="round"/></g>`],
+      [p(`M${L - 8} ${y + 4}q-1 22 ${w + 8} 24 ${w + 9}-2 ${w + 8}-24M${L - 5} ${y + 8}l5 5M${L - 4} ${y + 14}l7 6M${L + 1} ${y + 20}l7 5M${R + 5} ${y + 8}l-5 5M${R + 4} ${y + 14}l-7 6M${R - 1} ${y + 20}l-7 5M${x - 4} ${y + 23}l1 4M${x + 4} ${y + 23}l-1 4`, 'none', 2.900, HR) + `<path d="M${L - 8} ${y + 4}q-1 22 ${w + 8} 24 ${w + 9}-2 ${w + 8}-24-4 7-10 7-6-3-14-1-9-2-14 1-7 0-10-7z" fill="${HR}" opacity=".38"/>`, '']][n] || [];
   }
-  function face(m, x, y, w, z, mk = 0) {
-    if (mk > 7) return `<g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="60" cy="59" rx="31" ry="24" fill="${ABA}"/>${slit(mk - 8, 50, GOLD, SKIN[8])}</g>`; // كرة القولف: نقاب بلا ملامح
+  /* الوجه في طبقتين: العينان والحاجبان (تتحركان وترمشان في المجسّم)، ثم الفم والخدّان والعلامة. مرسوم بقلم عريض على الكرتون */
+  function parts(m, x, y, w, mk = 0) {
     const L = x - w, R = x + w, S = (d, k = 5) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${k}" stroke-linecap="round" stroke-linejoin="round"/>`;
-    const dot = (a, r = 6) => `<ellipse cx="${a}" cy="${y}" rx="${r}" ry="${r * 1.180}" fill="${INK}"/><circle cx="${a - r * .3}" cy="${y - r * .42}" r="${r * .34}" fill="#fff"/>`;
-    const ck = mk === 7 || mk === 3 ? '' : `<g fill="#F0705A" opacity=".42"><ellipse cx="${L - 6}" cy="${y + 12}" rx="5.500" ry="3.600"/><ellipse cx="${R + 6}" cy="${y + 12}" rx="5.500" ry="3.600"/></g>`;
-    const f = {
-      idle: () => ck + dot(L) + dot(R) + S(`M${x - 8} ${y + 14}q8 7 16 0`, 4.5),
-      sly: () => dot(L, 5.5) + dot(R, 5.5) + S(`M${L - 9} ${y - 13}l17 6M${R + 9} ${y - 13}l-17 6`) + S(`M${x - 10} ${y + 15}q13 6 21-5`),
-      happy: () => ck + S(`M${L - 7} ${y + 2}q7-11 14 0M${R - 7} ${y + 2}q7-11 14 0`) + `<path d="M${x - 12} ${y + 11}h24q-2 15-12 15t-12-15z" fill="${INK}"/><path d="M${x - 6} ${y + 22.5}q6-5 12 0-3 3-6 3t-6-3z" fill="#E8593F"/>`,
-      shock: () => `<g fill="#fff" stroke="${INK}" stroke-width="4"><circle cx="${L}" cy="${y - 2}" r="10"/><circle cx="${R}" cy="${y - 2}" r="10"/></g><circle cx="${L}" cy="${y - 2}" r="3.500" fill="${INK}"/><circle cx="${R}" cy="${y - 2}" r="3.500" fill="${INK}"/><ellipse cx="${x}" cy="${y + 20}" rx="6.500" ry="8" fill="${INK}"/>`,
-      dizzy: () => S(`M${L - 6} ${y - 6}l12 12M${L + 6} ${y - 6}l-12 12M${R - 6} ${y - 6}l12 12M${R + 6} ${y - 6}l-12 12`) + S(`M${x - 12} ${y + 19}q4-7 8 0t8 0 8 0`),
-      sour: () => S(`M${L - 8} ${y - 8}l13 8-13 8M${R + 8} ${y - 8}l-13 8 13 8`) + S(`M${x - 13} ${y + 20}q3.500-9 7-2t7 0 7-1 6 0`, 4.5) + `<path d="M${x - 5} ${y + 20}h10q1 11-5 11t-5-11z" fill="#E8593F" stroke="${INK}" stroke-width="3"/>`, // ملح في الحلق
-      wink: () => ck + dot(L) + S(`M${R - 7} ${y}q7-5 14 0`) + S(`M${x - 9} ${y + 13}q11 8 18-3`, 4.5),
-      angry: () => dot(L, 6) + dot(R, 6) + S(`M${L - 9} ${y - 18}l17 7M${R + 9} ${y - 18}l-17 7`, 5.5) + `<path d="M${x - 11} ${y + 13}h22v9h-22z" fill="#fff" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M${x - 4} ${y + 13}v9M${x + 4} ${y + 13}v9" stroke="${INK}" stroke-width="2"/>`,
-      think: () => dot(L + 3) + dot(R + 3) + S(`M${L - 6} ${y - 14}h13M${R - 6} ${y - 17}l14 3`) + S(`M${x - 5} ${y + 17}h11`),
-      sleep: () => S(`M${L - 7} ${y}q7 6 14 0M${R - 7} ${y}q7 6 14 0`) + `<circle cx="${x}" cy="${y + 17}" r="4" fill="${INK}"/>`
-    }, [bk = '', fr = ''] = mark(mk, x, y, w);
-    return `<g transform="translate(${x} ${y}) scale(${z}) translate(${-x} ${-y})">${bk}${(f[m] || f.idle)()}${fr}</g>`;
+    const dot = (a, r = 6.6) => `<ellipse cx="${a}" cy="${y}" rx="${r}" ry="${r * 1.200}" fill="${INK}"/><circle cx="${a - r * .30}" cy="${y - r * .44}" r="${r * .36}" fill="#fff"/><circle cx="${a + r * .34}" cy="${y + r * .46}" r="${r * .17}" fill="#fff" opacity=".85"/>`;
+    const curl = (a, k) => S(`M${a} ${y}c${2.4 * k}-2.500 ${4.6 * k} .500 ${3.4 * k} 3.200-1.500 3-${7 * k} 2.800-${8 * k}-1.200-${.6 * k}-5.500 ${4.4 * k}-9.200 ${9.8 * k}-7.200 ${4.4 * k} 1.800 ${5.8 * k} 6.600 ${4.6 * k} 10.400`, 3);
+    const ck = mk === 7 || mk === 3 ? '' : `<g fill="#F0604A" opacity=".40"><ellipse cx="${L - 7}" cy="${y + 12.5}" rx="6" ry="4"/><ellipse cx="${R + 7}" cy="${y + 12.5}" rx="6" ry="4"/></g><path d="M${L - 9.5} ${y + 14}l2-3M${L - 6} ${y + 14}l2-3M${R + 4.5} ${y + 14}l2-3M${R + 8} ${y + 14}l2-3" stroke="#C8412C" stroke-width="1.300" stroke-linecap="round" opacity=".55"/>`;
+    const [e, f] = ({
+      idle: () => [dot(L) + dot(R), ck + S(`M${x - 8} ${y + 14}q8 7.500 16 0`, 4.3)],
+      sly: () => [dot(L, 5.8) + dot(R, 5.8) + S(`M${L - 9} ${y - 12}l18 6.500M${R + 9} ${y - 12}l-18 6.500`), S(`M${x - 10} ${y + 15}q13 6.500 21-5`, 4.6) + `<path d="M${x + 3} ${y + 17.5}l5-3.600 .800 4.600z" fill="#fff" stroke="${INK}" stroke-width="1.600" stroke-linejoin="round"/>`],
+      happy: () => [S(`M${L - 7.5} ${y + 2.5}q7.500-13 15 0M${R - 7.5} ${y + 2.5}q7.500-13 15 0`), ck + `<path d="M${x - 12.5} ${y + 10.5}q12.500 3.500 25 0 .500 17-12.500 17t-12.500-17z" fill="${INK}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M${x - 10} ${y + 12.6}q10 2.200 20 0l-.600 3.400q-9.400 1.600-18.800 0z" fill="#fff"/><path d="M${x - 7} ${y + 23.8}q7-6 14 0-3 3-7 3t-7-3z" fill="#F0604A"/>`],
+      shock: () => [`<g fill="#fff" stroke="${INK}" stroke-width="3.800"><ellipse cx="${L}" cy="${y - 1}" rx="10" ry="11"/><ellipse cx="${R}" cy="${y - 1}" rx="10" ry="11"/></g><circle cx="${L}" cy="${y - 1}" r="3.600" fill="${INK}"/><circle cx="${R}" cy="${y - 1}" r="3.600" fill="${INK}"/>` + S(`M${L - 7} ${y - 17}q5-3.500 10-1.500M${R + 7} ${y - 17}q-5-3.500-10-1.500`, 3.6), `<ellipse cx="${x}" cy="${y + 19}" rx="6.500" ry="8" fill="${INK}"/><path d="M${x - 4} ${y + 23.500}q4-3.500 8 0-1.500 2.500-4 2.500t-4-2.500z" fill="#F0604A"/>`],
+      dizzy: () => [curl(L, 1) + curl(R, -1), S(`M${x - 13} ${y + 18}q3.500-7 7-1t7 0 6-.500`, 4.3) + `<path d="M${x + 1} ${y + 18.500}q5 1 7-1.500 3.500 9-1.500 10.500-5 .500-5.500-9z" fill="#F0604A" stroke="${INK}" stroke-width="2.600" stroke-linejoin="round"/>`],
+      sour: () => [S(`M${L - 8} ${y - 8}l13 8-13 8M${R + 8} ${y - 8}l-13 8 13 8`), S(`M${x - 13} ${y + 20}q3.500-9 7-2t7 0 7-1 6 0`, 4.5) + `<path d="M${x - 5} ${y + 20}h10q1 11-5 11t-5-11z" fill="#F0604A" stroke="${INK}" stroke-width="3"/>`], // ملح في الحلق
+      wink: () => [dot(L) + S(`M${R - 7.5} ${y + 1}q7.500-6.500 15 0`), ck + S(`M${x - 9} ${y + 13}q11 8.500 18-3`, 4.500)],
+      angry: () => [dot(L, 6) + dot(R, 6) + S(`M${L - 9.500} ${y - 16}l18.500 8M${R + 9.500} ${y - 16}l-18.500 8`, 5.500), `<path d="M${x - 11.500} ${y + 12}q11.500-3 23 0l-.500 10q-11-2.500-22 0z" fill="#fff" stroke="${INK}" stroke-width="3.800" stroke-linejoin="round"/><path d="M${x - 11} ${y + 16.500}q11-2.200 22 0M${x - 4} ${y + 11.500}v9.500M${x + 4} ${y + 11.500}v9.500" fill="none" stroke="${INK}" stroke-width="1.900"/>`],
+      think: () => [dot(L + 2) + dot(R + 2) + S(`M${L - 6} ${y - 13}h13M${R - 6} ${y - 16.500}l14 3`, 4.600), S(`M${x - 5} ${y + 17}q6-3 11 0`, 4.500)],
+      sleep: () => [S(`M${L - 7.500} ${y}q7.500 7 15 0M${R - 7.500} ${y}q7.500 7 15 0`) + S(`M${L - 4} ${y + 5.500}l-1 2.500M${L + 4} ${y + 5.500}l1 2.500M${R - 4} ${y + 5.500}l-1 2.500M${R + 4} ${y + 5.500}l1 2.500`, 2), ck + `<ellipse cx="${x}" cy="${y + 17}" rx="4" ry="4.600" fill="${INK}"/>`]
+    }[m] || (() => parts('idle', x, y, w, 9)))();
+    const [bk = '', fr = ''] = mk === 9 ? [] : mark(mk, x, y, w); return [e, bk + f + fr];
   }
+  const face2 = (m, x, y, w, mk = 0) => parts(m, x, y, w, mk);
+  function face(m, x, y, w, z, mk = 0) { const [e, f] = parts(m, x, y, w, mk); return `<g transform="translate(${x} ${y}) scale(${z}) translate(${-x} ${-y})">${e}${f}</g>`; }
 
   /* ---------- أغطية الرأس ---------- */
   const bez = (a, b, c, d, n = 10) => [...Array(n)].map((_, i) => { const t = i / n, u = 1 - t; return [0, 1].map((k) => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k]); });
@@ -144,5 +148,5 @@ window.Cast = (() => {
     { n: 'الصقور', c: 1, t: '#FF9D88', d: '#C5402F', ic: '<path d="M9 42C4 24 12 7 28 7c10 0 16 6 17 15 0 4-1 7-2 10l-5-5c-3 3-8 4-12 3l3 12z" fill="#E8593F"/><path d="M36 13c6 1 9 5 9 11 0 3-1 5-2 8l-5-5z" fill="#F7C94B"/><circle cx="29" cy="17" r="3.200" fill="#2B2118" stroke="none"/><path d="M21 11q8-3 14 2" fill="none"/>' },
     { n: 'الذيابة', c: 4, t: '#97D2F6', d: '#2C6FA3', ic: '<path d="M7 5l10 9h14L41 5l2 20-8 11-7 7h-8l-7-7-8-11z" fill="#6FB1E0"/><path d="M15 26l9 4 9-4-4 12-5 5-5-5z" fill="#FFF6E3"/><path d="M15 22l6 3M33 22l-6 3" fill="none"/><path d="M21 35h6l-3 4z" fill="#2B2118"/>' }];
   const badge = (t) => `<svg class="sdi" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2B2118" stroke-width="3.200" stroke-linejoin="round" stroke-linecap="round">${SIDE[t].ic}</g></svg>`;
-  return { svg, crate, face, hat, cap, uniq, SIDE, badge, COL, MARKS, HATS, VEILS, WRAPS, ABA, ABA2, isAba, pack, open, valid, mkOf, htOf, dye, part, n: CHAR.length, NAMES, SKIN };
+  return { svg, crate, face, face2, hat, cap, uniq, SIDE, badge, COL, MARKS, HATS, VEILS, WRAPS, ABA, ABA2, isAba, pack, open, valid, mkOf, htOf, dye, part, n: CHAR.length, NAMES, SKIN };
 })();

@@ -33,9 +33,9 @@ window.Show = (() => {
   }
 
   function open(field, id, o = {}) {
-    if (cur) cur.stop(); const D = SC[id]; let live = true, S = null, P = null, frozen = null, t0 = 0, last = -1, step = -1, late = null, draw = null, seen = 0;
+    if (cur) cur.stop(); const D = SC[id]; let live = true, S = null, P = null, frozen = null, t0 = 0, last = -1, step = -1, late = null, draw = null, seen = 0, warm = 0;
     const lay = document.createElement('div'), pops = document.createElement('div'), hand = document.createElement('div'); lay.className = 'layer'; pops.className = 'pops'; hand.className = 'hand'; hand.innerHTML = '<i></i>' + HAND; field.append(lay, pops, hand);
-    const api = cur = { id, get ok() { return seen > 0; }, get T() { return D.T; }, cut: D.cut, at(t) { frozen = t; seen = 0; }, play() { frozen = null; t0 = performance.now(); }, stop() { if (!live) return; live = false; if (S) S.stop(); [lay, pops, hand].forEach((e) => e.remove()); if (cur === api) { cur = null; if (o.off) o.off(); } } };
+    const api = cur = { id, get ok() { return seen > 0; }, get T() { return D.T; }, cut: D.cut, at(t) { frozen = t; seen = 0; warm = 1; }, play() { frozen = null; t0 = performance.now(); }, stop() { if (!live) return; live = false; if (S) S.stop(); [lay, pops, hand].forEach((e) => e.remove()); if (cur === api) { cur = null; if (o.off) o.off(); } } };
     const L = (D.pops || []).map((p) => { const e = document.createElement('div'); e.className = 'say ' + (p.c || ''); e.textContent = p.s; e.hidden = true; pops.append(e); return { ...p, e }; });
     const spot = (a) => (a.length === 3 ? S.toScreen(...a) : a);
     function frame(t) {
@@ -49,6 +49,7 @@ window.Show = (() => {
     Promise.all([W3.load(), document.fonts ? Promise.race([document.fonts.load('400 40px Lalezar', 'أنت'), new Promise((r) => setTimeout(r, 1500))]).catch(() => 0) : 0]).then(([K]) => { if (!live || !field.isConnected) return;
       const st = typeof D.stage === 'function' ? D.stage(Land(K)) : D.stage || {}; S = K.stage(lay, { fov: 34, reach: 16, ...st }); P = ctx(K, S); const r = D.build(P); if (typeof r === 'function') draw = r; else { draw = r.draw; late = r.late; } P.done(); api.P = P; t0 = performance.now();
       S.loop(() => { if (!live) return; if (!seen) t0 = performance.now(); let t = frozen === null ? (performance.now() - t0) / 1000 * (o.speed || 1) : frozen; if (frozen === null && t >= D.T) { t0 = performance.now(); last = -1; t = 0; if (o.end) o.end(); }
+        if (warm) { warm = 0; for (let q = Math.max(0, t - 1.4); q < t; q += .05) { frame(q); S.scene.updateMatrixWorld(); } }
         frame(t); if (frozen === null) { (D.cues || []).forEach((q) => { if (q[0] > last && q[0] <= t && window.Snd) Snd.play(q[1], q[2] === undefined ? .7 : q[2], q[3] || 1); }); last = t; } seen++; if (seen === 2 && o.ready) o.ready(); });
     }).catch((e) => { console.warn('[khabsa] 3d', e && e.message); if (o.fail) o.fail(); });
     return api;

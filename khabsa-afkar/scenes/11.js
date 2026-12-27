@@ -10,10 +10,10 @@ Show.reg('11', {
   build(P) {
     const { K, T, C, E, L, k, on, up, put, box, cyl, ball, rbox, PI, cl, mix } = P, Q = Props(P); P.light({ pos: [-8, 16, 13], fog: [44, 120] });
     // الدرج: يبدأ عند x=3، ست درجات. H ارتفاع الأرض مع تنعيم خطوة القدم
-    const SX = 3, DW = 1.25, DH = .62, NS = 6, H = (x) => { const u = cl((x - SX) / DW, 0, NS), i = Math.floor(u), f = u - i; return (i + (i < NS ? Show.EASE.io(cl((f - .62) / .38)) : 0)) * DH; };
+    const SX = 3, DW = 1.4, DH = .32, NS = 6, H = (x) => { const u = cl((x - SX) / DW, 0, NS), i = Math.floor(u), f = u - i; return (i + (i < NS ? Show.EASE.io(cl((f - .62) / .38)) : 0)) * DH; };
     for (let i = 0; i < NS; i++) { put(box(DW + 30 - i * DW, DH, 4.4, i % 2 ? '#EBDCBF' : '#E2CFAC', .06), SX + .62 * DW + i * DW + (DW + 30 - i * DW) / 2, (i + .5) * DH, -.5); }
     // بيوت ينبع: مرجان أبيض ورواشين خشب، والبحر من آخر الزقاق
-    [[-7.2, 4, 9, '#8A5A33'], [-2.6, 4.2, 7.4, '#3E9C93'], [2.2, 4.4, 10, '#8A5A33'], [7.4, 4.6, 8.6, '#A86E3A'], [12.6, 4.4, 11, '#3E9C93'], [17.4, 4.2, 9.6, '#8A5A33']].forEach(([x, w, h, c], i) => put(E.jeddahHouse(w, h, 3, c, i % 2 ? '#FFF6E3' : '#F6E7C8'), x, x > 4 ? (x > 9 ? 3.7 : 1.8) : 0, -5.4)); put(box(60, .2, .2, L.wood2, 0), 0, -.5, -4); [[-5, -3.4], [.2, -3.4]].forEach(([x, z]) => put(E.barrel(x < 0 ? '#4DB2E3' : L.wood), x, 0, z)); put(E.basket(), -4, 0, -3.2); put(Q.bulbs([-8, 6.4, -2.6], [6, 7.6, -2.6], 10, .9, ['#FFE48A', '#FF9E80', '#9BE3C8'])); put(K.crate(1.5, 1.2, 1.4), -4.9, 0, -1.6, .2); put(K.crate(1.1, .9, 1.1), -4.8, 1.2, -1.6, -.2); const OB = P.dyn(K.openBox(1.9, 1.15, 1.7), -.2, 0, .6);
+    [[-7.2, 4, 9, '#8A5A33'], [-2.6, 4.2, 7.4, '#3E9C93'], [2.2, 4.4, 10, '#8A5A33'], [7.4, 4.6, 8.6, '#A86E3A'], [12.6, 4.4, 11, '#3E9C93'], [17.4, 4.2, 9.6, '#8A5A33']].forEach(([x, w, h, c], i) => put(E.jeddahHouse(w, h, 3, c, i % 2 ? '#FFF6E3' : '#F6E7C8'), x, x > 4 ? (x > 9 ? 1.9 : .9) : 0, -5.4)); put(box(60, .2, .2, L.wood2, 0), 0, -.5, -4); [[-5, -3.4], [.2, -3.4]].forEach(([x, z]) => put(E.barrel(x < 0 ? '#4DB2E3' : L.wood), x, 0, z)); put(E.basket(), -4, 0, -3.2); put(Q.bulbs([-8, 6.4, -2.6], [6, 7.6, -2.6], 10, .9, ['#FFE48A', '#FF9E80', '#9BE3C8'])); put(K.crate(1.5, 1.2, 1.4), -4.9, 0, -1.6, .2); put(K.crate(1.1, .9, 1.1), -4.8, 1.2, -1.6, -.2); const OB = P.dyn(K.openBox(1.9, 1.15, 1.7), -.2, 0, .6);
     // الحركة: مكان منتصف الكنبة على المسار
     const X = (t) => k(t, [[0, -1.5], [3.3, .6, 'lin'], [3.31, 3.2], [6.7, 8.2, 'lin'], [7.1, 8.45, 'out']]), HL = 2.25; const D = Show.list['11'], my = (t) => { const x = X(t); return [x, (H(x - HL) + H(x + HL)) / 2]; }; D.C = my;
     // رفع كل طرف فوق ارتفاع الأرض تحته: المطلوب استواء، والخطأ مرئي
@@ -31,7 +31,7 @@ Show.reg('11', {
       if (!fall) { old.to(sx, sy, .3, 0); old.rotation.set(0, .5, PI / 2 * .82 + a); old.mood('sleep').anim('idle'); } else { const u = up(t, 7.8, .55, 'lin'), q = up(t, 8.35, .3, 'back'); old.to(mix(x - 2.5, bx.x, u), mix(sy, bx.y + .2, u) + Math.sin(u * PI) * .9 + (t > 8.35 ? P.hop(t, 8.35, .4, .5) : 0), mix(.3, bx.z, u), 0); old.rotation.set(0, .3 * q, (1 - u) * 1.3 - u * (1 - u) * 9); old.mood(t < 8.35 ? 'shock' : 'angry').anim(t > 8.5 ? 'wave' : 'fall'); }
       pil.position.set(x + Math.cos(a) * (1.4) - Math.sin(a) * .8, yc + e * .55 + Math.sin(a) * 1.4 + .62, .3); pil.rotation.z = a; zz.forEach((l, i) => { const v = (t * .7 + i * .33) % 1; l.visible = t < 7.7; l.position.set(sx - 1.1 + v * .5, sy + .75 + v * 1.1, .8); l.material.opacity = 1 - v; });
       lv.visible = t < 7.9; lv.position.set(x + .9, yc + 2.75, .2); lv.rotation.z = a * .6; const bx2 = cl(e * 2.6, 0, .68); bub.visible = e < .1; bur.visible = e >= .1; [bub, bur].forEach((b) => b.position.set(bx2, 0, .24));
-    }, late(t) { [[A, 1], [B, -1]].forEach(([m]) => { const p = m.h.parts; if (t < 8.4) { p.al.rotation.set(-1.75, 0, -.25); p.ar.rotation.set(-1.75, 0, .25); } }); } };
+    }, late(t) { [[A, 1], [B, -1]].forEach(([m]) => { const p = m.h.parts; if (t < 8.4) { const hi = m === A && t > 3.3; p.al.rotation.set(hi ? -.5 : -1.75, 0, hi ? -2.5 : -.25); p.ar.rotation.set(hi ? -.5 : -1.75, 0, hi ? 2.5 : .25); } }); } };
   }
 });
 function t11(t, l) { return l.some(([a, b]) => t >= a && t < b); }
