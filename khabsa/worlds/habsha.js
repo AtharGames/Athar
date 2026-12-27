@@ -30,14 +30,14 @@
   const zone = (c) => Farm.zoneAt(c.M, c.B.x, c.B.z);
   const SAY = { hit: ['انكشفت!', 'طااخ! دوّخك', 'لقاك!'], got: ['صرت شرطي!'], real: ['هذا حقيقي!', 'مسكين وش ذنبه!', 'مو هو!'], cat: ['مسكته!', 'كفو يا شرطي!', 'وقع في الفخ!'] };
 
-  const campus = (M) => M.env === window.Imam;
+  const land = (M) => Places.of(M); // مكان من worlds/places.js، أو null للمزرعة
   const R = {
-    theme: (E, M) => (campus(M) ? Imam.theme(E) : Object.assign({}, E.themes.ahsa, { ground: '#D8C08A', bounce: '#dfe0a4' })),
+    theme: (E, M) => (land(M) ? land(M).theme(E) : Object.assign({}, E.themes.ahsa, { ground: '#D8C08A', bounce: '#dfe0a4' })),
     // المكان من اختيار القائد: «habsha.1» في gs = سكن جامعة الإمام، وغيره مزرعة الدلم
-    map: (s) => { const n = Core.actOf(s).length; return Core.opt(s, 'habsha') === 1 ? Imam.map(s.seed + s.gm, Imam.size(n, true), true) : Farm.map(s.seed + s.gm, n); },
-    load: (M) => Promise.all([Green.load(), Kit.load(campus(M) ? 'imam' : 'dilam')]),
+    map: (s) => { const n = Core.actOf(s).length; const L = Places.at(Core.opt(s, 'habsha')); return L ? L.map(s.seed + s.gm, L.size(n, true), true) : Farm.map(s.seed + s.gm, n); },
+    load: (M) => (land(M) ? land(M).load() : Promise.all([Green.load(), Kit.load('dilam')])),
     paint(M, x, X, U, W) { // تربة ومزارع وطرق
-      if (campus(M)) return Imam.paint(M, x, X, U, W);
+      if (land(M)) return land(M).paint(M, x, X, U, W);
       const r = Core.rng('soil'), el = (a, b, w, d, c) => { x.fillStyle = c; x.beginPath(); x.ellipse(X(a), X(b), w * U, d * U, 0, 0, 7); x.fill(); }, box = (q, c, m = 0, e = 1.2) => { x.fillStyle = c; x.beginPath(); x.roundRect(X(q.x - q.w / 2 - m), X(q.z - q.d / 2 - m), (q.w + m * 2) * U, (q.d + m * 2) * U, e * U); x.fill(); }, S = M.S, A = M.at;
       x.fillStyle = '#9CCB62'; x.fillRect(0, 0, W * U, W * U); for (let i = 0; i < 70; i++) el((r() - .5) * W, (r() - .5) * W, 2 + r() * 6, 1.5 + r() * 4, i % 2 ? '#A8D46E' : '#90BF58');
       const road = (p) => { [['#B8935A', 4.4], ['#E6CB96', 3.6]].forEach(([c, w]) => { x.strokeStyle = c; x.lineWidth = w * U; x.beginPath(); p.forEach(([a, b], i) => (i ? x.lineTo(X(a), X(b)) : x.moveTo(X(a), X(b)))); x.stroke(); }); };
@@ -47,10 +47,10 @@
       A.palm.forEach((p) => el(p.x, p.z, 1.5, 1.5, '#B99258')); A.towers.forEach(([a, b]) => el(a, b, 3.4, 3.2, '#E9D2A0')); el(A.tent[0], A.tent[1], 5.6, 5, '#E9D2A0'); el(A.house[0], A.house[1], 7, 6, '#E9D2A0'); el(A.post[0], A.post[1] + 2, 5, 5, '#D7D2C6');
       x.strokeStyle = '#6E5231'; x.lineWidth = .5 * U; x.strokeRect(X(-S), X(-S), S * 2 * U, S * 2 * U);
     },
-    marks(M, x, P, k) { if (campus(M)) return Imam.marks(M, x, P, k); x.lineWidth = 2; x.strokeStyle = '#2B2118'; const b = (p, w, d, c) => { x.fillStyle = c; x.fillRect(P(p[0] - w / 2), P(p[1] - d / 2), w * k, d * k); x.strokeRect(P(p[0] - w / 2), P(p[1] - d / 2), w * k, d * k); }, A = M.at; b(A.barn, 15, 10, '#C65A43'); b(A.house, 8, 6, '#D9A66A'); b(A.tank, 8, 6, '#4DB2E3'); b(A.post, 5, 5, '#3E6FB8'); b(A.tent, 6, 5, '#3B322C'); A.towers.forEach((p) => { x.fillStyle = '#EBC791'; x.beginPath(); x.arc(P(p[0]), P(p[1]), 2.4 * k, 0, 7); x.fill(); x.stroke(); }); },
+    marks(M, x, P, k) { if (land(M)) return land(M).marks(M, x, P, k); x.lineWidth = 2; x.strokeStyle = '#2B2118'; const b = (p, w, d, c) => { x.fillStyle = c; x.fillRect(P(p[0] - w / 2), P(p[1] - d / 2), w * k, d * k); x.strokeRect(P(p[0] - w / 2), P(p[1] - d / 2), w * k, d * k); }, A = M.at; b(A.barn, 15, 10, '#C65A43'); b(A.house, 8, 6, '#D9A66A'); b(A.tank, 8, 6, '#4DB2E3'); b(A.post, 5, 5, '#3E6FB8'); b(A.tent, 6, 5, '#3B322C'); A.towers.forEach((p) => { x.fillStyle = '#EBC791'; x.beginPath(); x.arc(P(p[0]), P(p[1]), 2.4 * k, 0, 7); x.fill(); x.stroke(); }); },
     build(V, X) {
       const after = () => { X.beasts = M.npc.map((a) => ({ id: 'n' + a.i, a, make: () => X.skin(a.k) })); X.bk = {}; X.skin = (k) => { const b = X.bk[k] || (X.bk[k] = K.bake(K.lod(X.O[k]))); const g = new K.T.Group(); g.add(b.clone()); return g; }; X.pg = pings(X.s.d); X.pi = X.pg.filter((t) => t < X.now()).length; X.stars = {}; };
-      const { K, E, M, S } = V; if (campus(M)) { X.O = Imam.build(V, X, true); return after(); }
+      const { K, E, M, S } = V; if (land(M)) { X.O = land(M).build(V, X, true); return after(); }
       const A = M.at, O = X.O = Farm.kit(K, E), Q = Kit.get(K, 'dilam'), G = Kit.get(K, 'nature'), stat = (o, x, z, ry = 0, y = 0) => { const b = K.bake(o); b.position.set(x, y, z); b.rotation.y = ry; return V.add(b); }, rug = K.box(5, .04, 3.8, '#B5453B', 0);
       // المشترك بين الشكلين: اللوحات والأغراض، وغطاء البيوت المحمية الشفاف
       X.roof = M.zone.filter((z) => z.k === 'green').map((z) => [z, stat(O.greenRoof(), z.x, z.z)]); rug.position.set(A.tent[0], .05, A.tent[1]); V.add(rug);
@@ -105,7 +105,7 @@
       const V = X.V, st = X.st, me = X.me, B = X.B, cop = me && st.cop[me], M = X.M, jl = me && held(st, me), pal = me && !cop && !jl ? X.ids.filter((i) => i !== me && held(st, i)) : []; if (B && me) rescue(X, me, B, t); pal.forEach((i) => { const p = X.at(i); if (Math.hypot(p.x - B.x, p.z - B.z) > 8) V.point('j' + i, p.x, p.z, '#F0705A', ts + .1); });
       X.beasts.forEach((b) => { const p = Farm.beast(M, b.a, t); if (Math.hypot(p.x - V.cam.x, p.z - V.cam.z) > 62) return; V.actor({ id: b.id, x: p.x, z: p.z, a: b.a.k === 'camel' ? p.a - Math.PI / 2 : p.a, v: p.v, key: b.a.k, make: b.make, bob: b.a.k === 'camel' ? .25 : .6 }, ts, dt); });
       if (X.water) X.water(ts, V.S.cam, V.cam.yaw);
-      const e = X.eye; if (campus(M)) Imam.lift(X, e, V.S.cam.position); else X.roof.forEach(([z, g]) => { g.visible = !(Math.abs(e.x - z.x) < z.w / 2 + .4 && Math.abs(e.z - z.z) < z.d / 2 + .4); });
+      const e = X.eye; if (land(M)) land(M).lift(X, e, V.S.cam.position); else X.roof.forEach(([z, g]) => { g.visible = !(Math.abs(e.x - z.x) < z.w / 2 + .4 && Math.abs(e.z - z.z) < z.d / 2 + .4); });
       const mz = B && zone(X); V.tip.visible = !!mz; if (mz) V.tip.position.set(B.x, 3.3 + Math.sin(ts * 5) * .15, B.z);
       if (me) { X.hit.show(!!cop && t >= HIDE); X.wear.show(!cop && !st.over && !jl); if (cop) { X.hit.cool(((X.mem['g' + me] || 0) - t) / SWING); const q = t >= HIDE && (X.tq = ts - (X.tt || 0) > .1 ? (X.tt = ts, R.target(X, me, B)) : X.tq); X.hit.say(q && q.to && shown(st, q.to, t) ? 'امسكه' : 'اضرب', q && q.to && shown(st, q.to, t) ? 'grab' : 'hit'); } else X.wear.cool(shown(st, me, t) ? 1 - (t - st.rev[me]) / REV : 0); X.cover.hidden = !(cop && t < HIDE); if (!X.cover.hidden) { const n = Math.ceil((HIDE - t) / 1000) + ''; if (X.cn !== n) { X.cn = n; X.cover.querySelector('b').textContent = n; Snd.play('tap1', .5); } } }
       // الصفير: كل مختبئ يصفّر من مكانه، والشرطة ترى اتجاه الأقرب
@@ -126,7 +126,7 @@
         if (q) m.see = { x: q.x, z: q.z, t }; if (q && bd < 1.9 && t > (m.go || 0)) { B.a = Math.atan2(q.x - B.x, q.z - B.z); m.go = t + 950 + r() * 500; const h = R.strike(X, id, B); if (h && h.to) X.mem['s' + id] = t; return null; }
         if (m.see && t - m.see.t < 2500) { m.stop = 1.1; const v = Realm.go(m, B, M, m.see.x, m.see.z, t); if (v) return v; m.see = null; }
         if (X.heard && t > HIDE) { let h = null, hd = 1e9; Object.keys(X.heard).forEach((i) => { const p = X.heard[i]; if (st.cop[i] || t - p[2] > 14000 || (m.did || {})[i] === p[2]) return; const d = Math.hypot(p[0] - B.x, p[1] - B.z) * (1 + m.r * .5); if (d < hd) { hd = d; h = [i, p]; } }); if (h) { m.stop = 3; const v = Realm.go(m, B, M, h[1][0] + Math.sin(m.r * 9) * 3, h[1][1] + Math.cos(m.r * 9) * 3, t); if (v) return v; (m.did = m.did || {})[h[0]] = h[1][2]; } }
-        m.stop = 1.5; if (!m.to || t > m.tt) { const a = r() * 6.28, d = r() * M.S * .9; m.to = [Math.sin(a) * d, Math.cos(a) * d]; m.tt = t + 12000; if (campus(M) && r() < .15) { const z = r() < .6 ? pick(M.zone) : { x: pick(M.prop).x, z: pick(M.prop).z, w: 4, d: 4 }; m.to = [z.x + (r() - .5) * z.w * .6, z.z + (r() - .5) * z.d * .6]; } } const v = Realm.go(m, B, M, m.to[0], m.to[1], t); if (!v) m.to = null; return v; }
+        m.stop = 1.5; if (!m.to || t > m.tt) { const a = r() * 6.28, d = r() * M.S * .9; m.to = [Math.sin(a) * d, Math.cos(a) * d]; m.tt = t + 12000; if (land(M) && r() < .15) { const z = r() < .6 ? pick(M.zone) : { x: pick(M.prop).x, z: pick(M.prop).z, w: 4, d: 4 }; m.to = [z.x + (r() - .5) * z.w * .6, z.z + (r() - .5) * z.d * .6]; } } const v = Realm.go(m, B, M, m.to[0], m.to[1], t); if (!v) m.to = null; return v; }
       if (held(st, id)) { m.k = 0; m.way = null; return null; } rescue(X, id, B, t);
       // المختبئ: يختار مكانًا وشكلًا يناسبه
       let near = 99, cp = null; X.ids.forEach((i) => { if (st.cop[i]) { const p = X.real(i), d = Math.hypot(p.x - B.x, p.z - B.z); if (d < near) { near = d; cp = p; } } });
@@ -173,7 +173,7 @@
         const cx = u < 3 ? 1.6 : u < 5 ? lerp(1.6, -2, (u - 3) / 2) : lerp(-2, -.4, (u - 5.8) / .8), cz = u < 3 ? 2.2 : u < 5 ? lerp(2.2, -1, (u - 3) / 2) : lerp(-1, 1.7, (u - 5.8) / .8); cop.position.set(cx, 0, cz); cop.rotation.y = u < 3 ? 0 : u < 5 ? -2.2 : u < 5.8 ? .3 : 1.5; cop.anim(u < 3 ? 'idle' : u < 5 || (u > 5.8 && u < 6.6) ? 'run' : (u > 6.7 && u < 7.2) || (u > 7.6 && u < 8.1) ? 'swing' : 'idle').mood(u < 3 ? 'sleep' : 'sly'); [me, me2, cop].forEach((g) => g.tick(t)); });
     }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
   }
-  Core.reg({ id: 'habsha', world: true, places: [Farm.NAME, Imam.NAME], name: 'حبشة', sub: 'الغميضة في المزرعة', time, ui: UI, demo, demoTime: 11000, rank, STEPS, vs: { turn: true, gain: true, calm: true, tip: 'فريق شرطة وفريق مختبئ، وتتبادلون كل جولة. اللي ينمسك ينحبس، ولمسة خويه تفكّه', unit: 'من 10', score: share }, done: (x) => !!(x && x.f), badge: () => '',
+  Core.reg({ id: 'habsha', world: true, places: [Farm.NAME, ...Places.map((p) => p.NAME)], name: 'حبشة', sub: 'الغميضة في المزرعة', time, ui: UI, demo, demoTime: 11000, rank, STEPS, vs: { turn: true, gain: true, calm: true, tip: 'فريق شرطة وفريق مختبئ، وتتبادلون كل جولة. اللي ينمسك ينحبس، ولمسة خويه تفكّه', unit: 'من 10', score: share }, done: (x) => !!(x && x.f), badge: () => '',
     RULES: ['الشرطي يغمّض ويعدّ 20 ثانية، والباقون يختبئون بين الزرع وتحت السقوف', 'زر «تنكّر» يحوّلك شيئًا من المكان: خروف أو تبن في المزرعة، وقطة أو برادة في سكن الجامعة. تحرّك وأنت متنكّر على مهلك', 'ضربة العصا الإسفنج تكشفك وتدوّخك، والثانية تمسكك وتصير شرطي وتدوّر معهم', 'كل فترة يصفّر كل المختبئين، والصوت يدل الشرطة. وإن ضرب الشرطي حيوانًا حقيقيًا يدوخ', 'من لا يُمسك حتى آخر الوقت يفوز، وإن انمسك الكل فازت الشرطة. والشرطي يتغيّر كل جولة'],
     T: { cops, replay, pings, HIDE, R } });
 })();

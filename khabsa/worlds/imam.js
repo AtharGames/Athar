@@ -250,5 +250,6 @@ window.Imam = (() => {
   const theme = (E) => Object.assign({}, E.themes.najd, { ground: '#DFC38E', bounce: '#efdcae' });
   // قماش المظلة يختفي إذا كان بين الكاميرا e واللاعب a
   const lift = (X, a, e) => X.roof.forEach(([q, g]) => { g.visible = ![0, .3, .6, 1].some((k) => Math.abs(a.x + (e.x - a.x) * k - q.x) < q.w / 2 + .4 && Math.abs(a.z + (e.z - a.z) * k - q.z) < q.d / 2 + .4); });
-  return { NAME, SKINS, size, map, paint, marks, build, kit, theme, lift, AR, VOICE: { dove: 'wings' }, SOFT: 'الزرع يغطّيك', LOOK: 'الحي' };
+  const load = () => Promise.all([Green.load(), Kit.load('imam')]);
+  return { NAME, SKINS, size, map, load, paint, marks, build, kit, theme, lift, AR, VOICE: { dove: 'wings' }, SOFT: 'الزرع يغطّيك', LOOK: 'الحي' };
 })();
