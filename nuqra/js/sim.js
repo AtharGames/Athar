@@ -11,7 +11,7 @@
   const CUP = 0.215, DEEP = 0.34;              // نصف قطر الحفرة وعمقها
   const TRANS = 72;                            // مدة تغيّر العالم بالنبضات (1.2 ثانية)
   const TAU = 6.283185307179586, PI = 3.141592653589793;
-  const REST = 18, LONG = 13 * TPS, FORCE = 20 * TPS, OUT = 42; // نبضات السكون، ثم بداية التهدئة، ثم الإيقاف، ومدة الرجوع بعد السقوط
+  const REST = 18, LONG = 13 * TPS, FORCE = 7 * TPS, OUT = 42; // نبضات السكون، ثم بداية التهدئة (أطول في الحفر الطويلة: C.slow)، ثم الإيقاف بعدها، ومدة الرجوع بعد السقوط
 
   // خامات اللعب: e الارتداد، mu الاحتكاك، roll مقاومة التدحرج (من الجاذبية)
   const MAT = [
@@ -283,7 +283,7 @@
       if (it === 6) { cP = 1e-9; this.near(b.x, b.y, b.z); if (cP > 0.025) { b.hot += 2; if (b.hot > 8) { b.hot = 0; this.out(b, i, 4); return; } } else if (b.hot) b.hot--; } else if (b.hot) b.hot--; // انحشرت بين شيئين: ترجع بلا عقوبة
       b.g = 0;
       if (gm >= 0) { // مقاومة التدحرج بالنسبة إلى السطح الذي تحتها
-        let rl = MAT[gm].roll; if (b.t > LONG) rl += (b.t - LONG) * 0.002;
+        let rl = MAT[gm].roll; const lg = this.C.slow || LONG; if (b.t > lg) rl += (b.t - lg) * 0.002;
         const rx = b.vx - ux, ry = b.vy - uy, rz = b.vz - uz, v = Math.sqrt(rx * rx + ry * ry + rz * rz), d = rl * G * gz * DT, f = v > d ? 1 - d / v : 0;
         b.vx = ux + rx * f; b.vy = uy + ry * f; b.vz = uz + rz * f; b.wx *= f; b.wy *= f; b.wz *= f * 0.994; b.g = 1; b.on = gw;
         if (v * f < 0.03 && (gw >= 0 || (ux === 0 && uy === 0))) b.g = 2; // على سير متحرك لا تُحسب ساكنة
@@ -322,7 +322,7 @@
           if (gone) continue;
           if (!still) b.t++;
           if (b.g === 2) { if (b.rest < (this.held(b) ? REST - 1 : REST)) b.rest++; } else b.rest = 0; // الكرة في كفّ المنجنيق تنتظر الرمية ولا تُعد ساكنة
-          if (b.t > FORCE && b.rest < REST) { b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0; if (b.g) b.rest = REST; else { this.out(b, i, 2); continue; } }
+          if (b.t > (this.C.slow || LONG) + FORCE && b.rest < REST) { b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0; if (b.g) b.rest = REST; else { this.out(b, i, 2); continue; } }
           if (b.g && b.on < 0 && this.tick % 6 === 0 && !still) this.mark(b, true);
           if (b.rest === REST && !still && b.on < 0) this.mark(b);
         } else if (b.m === 3) {
