@@ -8,6 +8,8 @@ def webp(f, a, q): # أبطأ ضغطًا وأصغر حجمًا
     from PIL import Image
     Image.fromarray(a if a.ndim == 2 else a[:, :, 2::-1]).convert('RGB').save(str(f), 'WEBP', quality=q, method=6)
 
+def half(a, on): # ظلال القمر ناعمة أصلًا: نصف الدقة يكفيها، والملف ثلثه
+    import cv2; return cv2.resize(a, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA) if on else a
 def brighten(im, sn):
     """ضوء الأرض: ما بلغ العتمة (تحت الحفر، وشقوق حواف الأودية) يُملأ بلون ما حوله"""
     import cv2; m = im.max(2); dk = cv2.dilate((m < .42 * np.median(m)).astype(np.uint8), np.ones((5, 5), np.uint8)); d2 = cv2.resize(dk, sn.shape[::-1], interpolation=cv2.INTER_NEAREST); return cv2.inpaint(im, dk, 4, cv2.INPAINT_TELEA), cv2.inpaint(sn, d2, 4, cv2.INPAINT_TELEA)
@@ -205,4 +207,4 @@ class World:
         raw = open(tmp / 'raw.bin', 'wb'); H = dict(id=s.id, grain=[s.L['mats'][k][3] in GRAIN for k in s.names], lmax=LMAX, sun=[*s.sundir()], meshes=[], inst=len(I)); off = 0
         def w(b): nonlocal off; raw.write(b); o = off; off += len(b); return [o, len(b)]
         for m in meshes: a = m['a']; H['meshes'].append(dict(n=m['n'], kind=m['kind'], hole=m.get('hole'), mv=m.get('mv'), sway=m.get('sway', 0), lo=[float(x) for x in a['lo']], hi=[float(x) for x in a['hi']], ex=float(a['ex']), v=w(a['vb'].tobytes()), i=w(a['ib'].astype('<u4').tobytes())))
-        H['ins'] = w(I.astype('<f4').tobytes()); raw.close(); [webp(out / f'{k}_{q}.webp', cv2.imread(str(tmp / f'{k}_{q}.png'), cv2.IMREAD_UNCHANGED), 62 if q == 'i' else 40 if k == 'base' else 42) for k in s.o for q in 'is']; (tmp / 'raw.json').write_text(json.dumps(H)); subprocess.run(['node', str(HERE / 'pack.js'), str(tmp), str(out)], check=True); say('تم')
+        H['ins'] = w(I.astype('<f4').tobytes()); raw.close(); [webp(out / f'{k}_{q}.webp', half(cv2.imread(str(tmp / f'{k}_{q}.png'), cv2.IMREAD_UNCHANGED), q == 's' and s.L.get('night')), 62 if q == 'i' or s.L.get('night') else 40 if k == 'base' else 42) for k in s.o for q in 'is']; (tmp / 'raw.json').write_text(json.dumps(H)); subprocess.run(['node', str(HERE / 'pack.js'), str(tmp), str(out)], check=True); say('تم')
