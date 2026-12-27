@@ -210,7 +210,7 @@ JR = [Journey(W, H[i], i, STY[i], 7) for i in range(9)]; [j.build(LAND.block) fo
 FOOT = unary_union([Polygon([tuple((j.h.M @ Vector((x, y, 0)))[:2]) for x, y in f.exterior.coords]) for j in JR for f in j.foot])
 
 # ============ الأرض: لوح طين مقطوع، طبقاته ظاهرة من الجوانب ============
-X0, X1, Y0, Y1 = -55, 55, -49, 41; YC = (Y0 + Y1) / 2; base = rr(X0, Y0, X1, Y1, 5, 9); CAN = [Polygon([(-9.85, -70), (-8.05, -70), (-8.05, 70), (-9.85, 70)]), Polygon([(-9, 6.4), (70, 6.4), (70, 7.6), (-9, 7.6)]), Polygon([(-70, -3.4), (-9, -3.4), (-9, -2.2), (-70, -2.2)])]
+X0, X1, Y0, Y1 = -55, 55, -49, 46; YC = (Y0 + Y1) / 2; base = rr(X0, Y0, X1, Y1, 5, 9); CAN = [Polygon([(-9.85, -70), (-8.05, -70), (-8.05, 70), (-9.85, 70)]), Polygon([(-9, 6.4), (70, 6.4), (70, 7.6), (-9, 7.6)]), Polygon([(-70, -3.4), (-9, -3.4), (-9, -2.2), (-70, -2.2)])]
 canal = unary_union(CAN); slab = Polygon(base); PIT = [Polygon([tuple((H[4].M @ Vector((x, y, 0)))[:2]) for x, y in ((-1.44, 3.52), (1.44, 3.52), (1.44, 5.7), (-1.44, 5.7))]), Point(*(H[8].M @ Vector((0, 0, 0)))[:2]).buffer(4.16, 24)]; G = slab.difference(canal).difference(unary_union(PIT)); g = Mesh()
 def ground(g, G):
     for ex, ho in rings(G): m = prism(ex, GZ - .8, GZ, 'soil2', 'soil', ho); g.join(m)
@@ -237,8 +237,27 @@ for (x, y, ax) in ((-8.95, Y0 - .05, 0), (-8.95, Y1 + .05, 0), (X1 + .05, 7.0, 1
     for k in range(7): u = -.78 + k * .26 if not ax else -.52 + k * .173; L = rnd.uniform(.8, 3.6) * (1 - abs(k - 3) * .13); p = (x + u, y, WZ - .05) if not ax else (x, y + u, WZ - .05); dr.join(tube([(p[0], p[1], p[2] + .06), (p[0], p[1], p[2] - L * .5), (p[0], p[1], p[2] - L)], .13, 8, 'teal', taper=lambda t: .85 if t < .4 else .8 if t < .7 else 1.05))
 W.put('base', dr, None, .4)
 
+# ============ جال الدلم: حافة صخر بطبقاتها حول السهل من الشمال والجانبين ============
+def jal(cx, cy, w, d, h_, seed):
+    """كتلة من طبقات: جرف قائم ثم رفّ مائل، وتضيق كل طبقة عن التي تحتها"""
+    n = 24; o = Vector((seed * 1.73, seed * .91, 0)); k = max(2, round(h_ / 1.15)); R_ = []; mt = ('ped', 's2', 'mud', 'sand')
+    def ring(q, z, b=0.):
+        L = []
+        for i in range(n): a = TAU * i / n; c, s_ = cos(a), sin(a); e = (abs(c) ** 3.4 + abs(s_) ** 3.4) ** (-1 / 3.4); f_ = q * (1 + .17 * noise.noise(Vector((c * 1.9, s_ * 1.9, z * .22)) + o) + .08 * noise.noise(Vector((c * 5, s_ * 5, z * .5)) + o) - .05 * abs(sin(a * 4.5 + seed))) + b; L.append((cx + w / 2 * e * c * f_, cy + d / 2 * e * s_ * f_, GZ + z))
+        return L
+    for j in range(k): z0, z1 = h_ * j / k, h_ * (j + 1) / k; q = 1 - .36 * (j / max(1, k - 1)) ** 1.3; R_ += [(ring(q * 1.05, z0 - (.3 if j == 0 else 0)), mt[j % 4]), (ring(q, z0 + (z1 - z0) * .3), mt[j % 4]), (ring(q * 1.015, z0 + (z1 - z0) * .74), mt[(j + 1) % 4]), (ring(q * .95, z1), mt[(j + 1) % 4])]
+    m = Mesh(); m.v = [p for L, _ in R_ for p in L]; m.f = [(a * n + i, a * n + (i + 1) % n, (a + 1) * n + (i + 1) % n, (a + 1) * n + i) for a in range(len(R_) - 1) for i in range(n)]; m.m = [R_[a][1] for a in range(len(R_) - 1) for _ in range(n)]; t = (len(R_) - 1) * n; m.f.append(tuple(range(t, t + n))); m.m.append('sand'); return m, Polygon([p[:2] for p in R_[0][0]])
+JAL = []
+for i, (cx, cy, w, d, h_) in enumerate(((-49.8, 41.4, 9, 7.6, 6.4), (-39.6, 42.2, 12.6, 6.4, 4.4), (-27.6, 42.4, 12.4, 5.6, 3.2), (-16.4, 42.0, 11, 6.4, 5.0), (-2.2, 42.2, 9.6, 6.2, 3.9), (7.4, 41.8, 11, 6.8, 5.6), (18.8, 42.3, 12.6, 6.0, 3.6), (30.4, 42.0, 11.8, 6.4, 5.0), (41.2, 42.0, 11.6, 6.6, 6.0), (51.0, 39.6, 7.6, 11, 7.2), (52.2, 27.8, 5.2, 11, 4.4), (-52.2, 26.6, 5.2, 13, 5.0), (-52.4, 14.6, 4.8, 11.4, 3.2), (-52.6, 4.0, 4.4, 10, 4.2), (-52.4, -29.6, 4.6, 6.6, 2.2), (52.2, -45.0, 5.4, 6.4, 1.8))):
+    m, o_ = jal(cx, cy, w, d, h_, i + 3)
+    if LAND.low.distance(o_) < 1.0 or LAND.high.distance(o_) < .7 or FOOT.distance(o_) < .3 or canal.distance(o_) < .5: print('جال متروك', cx, cy, round(LAND.low.distance(o_), 1), round(canal.distance(o_), 1)); continue
+    W.put('base', m, None, .4); JAL.append(o_)
+FOOT = unary_union([FOOT] + JAL)
+
 # ============ المزارع ============
+FLD = []
 def field(x0, y0, x1, y1, crop, kind, step=.62, rot=0):
+    FLD.append(Polygon([(x0 - .3, y0 - .3), (x1 + .3, y0 - .3), (x1 + .3, y1 + .3), (x0 - .3, y1 + .3)]))
     m = prism(rr(x0, y0, x1, y1, .3, 3), GZ - .05, GZ + .09, 'soil2'); W.put('base', m, None, .7); W.put('base', sweep([(.13, 0), (.1, .16), (-.1, .16), (-.13, 0)], [(*p, GZ) for p in rr(x0 - .12, y0 - .12, x1 + .12, y1 + .12, .4, 3)], 'mud', closed=True), None, .6); n = int((y1 - y0 - .5) / step)
     for i in range(n + 1):
         y = y0 + .35 + i * step
@@ -267,11 +286,49 @@ field(-30, -1, -11, 5.4, 'crop', 'row'); field(5, -17.8, 10.2, -13, 'crop', 'pum
 field(20.4, 9.2, 30, 16.2, 'crop2', 'row'); field(4.4, 9.4, 9.8, 16, 'crop4', 'cabbage', .86); field(4.4, 18, 13.8, 24.4, 'crop3', 'wheat', .82); field(-30, 22.2, -11, 24.2, 'crop2', 'row'); field(-7, 21.4, 2.6, 24.6, 'crop', 'row')
 field(-43.4, -37, -33, -27, 'crop3', 'wheat', .86); field(-43.4, -25, -29.6, -17.6, 'crop', 'row'); field(-52, -25, -45.6, -9, 'crop4', 'cabbage', .92); field(-17.8, -47, -11.4, -37.4, 'crop', 'pumpkin', .95); field(-6.6, -47, 12, -38, 'crop4', 'row'); field(24, -36.6, 42, -32.4, 'crop3', 'wheat', .84)
 field(33, 10, 43.4, 17, 'crop3', 'wheat', .84); field(22.6, 23, 37.6, 29.4, 'crop', 'row'); field(-41.6, 7, -30.4, 14, 'crop3', 'wheat', .86); field(49.6, -28, 53.6, 20, 'crop2', 'row'); field(30.6, -4.6, 43, 4.4, 'crop', 'pumpkin', .95)
+FA = unary_union(FLD)
+def open_(p, r=.3, tall=0): return clear(p, r, tall) and FA.distance(Point(p)) > r and canal.distance(Point(p)) > r + .2 and slab.buffer(-1).contains(Point(p))
+def runs(L, step, r=.3, tall=0): # نقاط الخط الخالية، مقسومة حيث يعترضها شيء
+    ln = LineString(L); n = max(1, round(ln.length / step)); cur = []; out = []
+    for i in range(n + 1):
+        q = ln.interpolate(i / n, normalized=True)
+        if open_((q.x, q.y), r, tall): cur.append((q.x, q.y))
+        else: (out.append(cur) if len(cur) > 1 else None); cur = []
+    return out + ([cur] if len(cur) > 1 else [])
+def athl(seed, hh): # أثل: مصدّ ريح طويل كثيف حول المزارع
+    r = random.Random(seed); m = tube([(0, 0, -.1), (.05, .03, hh * .3), (.02, .06, hh * .62)], .12, 6, 'trunk', taper=lambda t: 1.3 - .7 * t, cap=False)
+    for i in range(5): a = TAU * i / 5 + seed; q = hh * (.16 if i < 4 else .19); m.join(rock(q, seed * 7 + i, 1, 'leaf2' if i % 2 else 'leaf', .3, 1.55, 1.7), T(hh * .13 * cos(a) * (i < 4), hh * .13 * sin(a) * (i < 4), hh * (.5 + .07 * (i % 3)) if i < 4 else hh * .78))
+    return m
+def shih(seed): # نبت بري قصير بين المزارع
+    r = random.Random(seed); m = Mesh()
+    for i in range(6): a = TAU * i / 6 + r.uniform(-.3, .3); d = Vector((cos(a), sin(a), 0)); s_ = Vector((-sin(a), cos(a), 0)) * .035; l = r.uniform(.16, .3); m.add([d * .02 - s_, d * .02 + s_, d * r.uniform(.12, .22) + UP * l], [(0, 1, 2), (2, 1, 0)], 'crop4' if i % 3 else 'straw')
+    return m
+W.proto('athlA', athl(1, 3.4), .35); W.proto('athlB', athl(5, 2.8), .35); W.proto('shihA', shih(1), .6); W.proto('shihB', shih(4), .6); ATH = []
+for q, L in enumerate(([(-53.6, -26), (-53.6, -7)], [(-43.6, -38.4), (-32.6, -38.4)], [(-29.0, -37), (-29.0, -26.4)], [(43.9, -36.8), (43.9, -31)], [(23.4, -37.6), (42.6, -37.6)], [(28.6, -31.0), (43, -31.0)], [(-42.6, 15.2), (-30, 15.2)], [(22, 30.6), (38, 30.6)], [(44.6, 9.6), (44.6, 17.4)], [(-30.6, 25.4), (-12, 25.4)], [(44.2, -7), (44.2, 5)], [(-18.8, -48), (-18.8, -37)], [(13, -47.4), (13, -38)], [(16.2, -31), (16.2, -21)])):
+    for run in runs(L, 1.75, .55, 1.9): [(W.inst('athlA' if (q + j) % 2 else 'athlB', x + rnd.uniform(-.2, .2), y + rnd.uniform(-.2, .2), GZ - .02, rnd.uniform(0, 6), rnd.uniform(.85, 1.2), rnd.uniform(-1, 1)), ATH.append(Point(x, y).buffer(.6))) for j, (x, y) in enumerate(run)]
+FOOT = unary_union([FOOT] + ATH)
+SR = [(.15, -.03), (.11, .46), (.06, .53), (-.06, .53), (-.11, .46), (-.15, -.03)]; SQ = Mesh() # أسوار طين قصيرة، وسواقٍ صغيرة تأخذ من المجرى إلى الحقول
+for L in ([(-44.4, -38), (-44.4, -16)], [(-32, -39), (-43.6, -39)], [(-29.4, 6.6), (-29.4, 14.6), (-42.4, 14.6)], [(19, 17.4), (31, 17.4), (31, 8.6)], [(21.6, 21.8), (39, 21.8), (39, 30)], [(-31, 20.8), (-12, 20.8)], [(27, -19.2), (44, -19.2)], [(16.6, -20.6), (28.2, -20.6)], [(-19, -36.2), (-10.8, -36.2)], [(32, 5.6), (44, 5.6)]):
+    for run in runs(L, 1.1, .3): SQ.join(sweep(SR, [(x + .04 * sin(y * 1.9), y + .04 * sin(x * 1.7), GZ) for x, y in run], 'mud2'))
+for L in ([(-7.6, 20.6), (3.4, 20.6)], [(-10.4, -26), (-28, -26)], [(-7.4, -36.4), (12.4, -36.4)], [(-10.4, 6.2), (-29.6, 6.2)], [(16, 8.6), (32, 8.6)], [(31.6, 18.4), (45, 18.4)], [(-10.4, 14.6), (-14.6, 14.6)], [(-10.4, -8), (-14, -8)]):
+    for run in runs(L, 1.2, .3):
+        P_ = [(x, y, GZ) for x, y in run]; [SQ.join(sweep([(e + .07, -.02), (e + .05, .17), (e - .05, .17), (e - .07, -.02)], P_, 'mud')) for e in (-.24, .24)]; SQ.join(sweep([(.18, .1), (-.18, .1)], P_, 'teal'))
+W.put('base', SQ, None, .5)
+for i in range(46): # رقع رمل فاتح تكسر استواء اللون
+    x, y = rnd.uniform(X0 + 3, X1 - 3), rnd.uniform(Y0 + 3, Y1 - 6); r_ = rnd.uniform(1.2, 3.4)
+    if not open_((x, y), r_ * .62): continue
+    f_ = lambda a: r_ * (1 + .35 * noise.noise(Vector((cos(a) * 1.6 + i, sin(a) * 1.6, i * .7)))); P_ = [(x + f_(a) * cos(a) * 1.25, y + f_(a) * sin(a)) for a in [TAU * j / 14 for j in range(14)]]
+    if all(open_(q, .15) for q in P_): W.decal('base', Mesh().add([(x, y, GZ + .005)] + [(*q, GZ + .005) for q in P_], [(0, j + 1, (j + 1) % 14 + 1) for j in range(14)], 'sand'))
+c_ = 0
+for i in range(3000):
+    if c_ > 330: break
+    x, y = rnd.uniform(X0 + 2, X1 - 2), rnd.uniform(Y0 + 2, Y1 - 2)
+    if open_((x, y), .3): W.inst('shihA' if i % 2 else 'shihB', x, y, GZ - .01, rnd.uniform(0, 6), rnd.uniform(.8, 1.7), rnd.uniform(-1, 1), 1); c_ += 1
 def palms(L):
     for i, (x, y) in enumerate(L):
         if clear((x, y), .5, 2.1) and not canal.buffer(.3).contains(Point(x, y)) and slab.buffer(-1).contains(Point(x, y)): W.inst(('palmA', 'palmB', 'palmC')[i % 3], x, y, GZ - .02, i * 1.7, rnd.uniform(.92, 1.15), rnd.uniform(-1, 1)); W.put('base', lathe([(.55, 0), (.48, .11), (.36, .03)], 9, 'mud', cap=False), T(x, y, GZ), .6)
 palms([(-10.7, y) for y in (-24, -16.2, -12.4, -9, -5.6, 7, 12, 17, 21.6)] + [(-7.1, y) for y in (-17, -13.2, -9.6, -5.4, 7.9, 12.6, 18.4)] + [(x, 5.6) for x in (9.6, 13.4, 17.4)] + [(x, 8.4) for x in (5.2, 9.6, 20.4, 26.6)] + [(-29, -22.5), (-28.8, -17.6), (-29, -11), (-27.6, -6.2), (-15.2, -23.6), (-13.2, -5.6), (9.8, -8.4), (9.4, -2.6), (13.2, -1.6), (18.8, -2.4), (4.6, -11.4), (29.6, -7.6), (29.6, 3.4), (3.2, 19.6), (14.8, 20.4), (-29.6, 8), (-28.6, 20.6), (-14.6, 8.4)])
-palms([(-40.6 + 2.9 * a + .5 * (b % 2), 17 + 2.9 * b) for a in range(4) for b in range(6)] + [(-50.4 + 3 * a, -46.6 + 3 * b) for a in range(7) for b in range(3)] + [(x, 38.6) for x in range(-50, 52, 6)] + [(x, -47.4) for x in range(16, 52, 5)] + [(-53, y) for y in range(-6, 36, 6)] + [(-10.9, y) for y in range(-46, 38, 5)] + [(-7, y) for y in range(-45, 38, 6)] + [(x, 5.3) for x in range(30, 54, 5)] + [(x, 8.7) for x in range(32, 54, 6)] + [(x, -1.2) for x in range(-52, -31, 5)] + [(x, -4.4) for x in range(-50, -12, 6)]
+palms([(-40.6 + 2.9 * a + .5 * (b % 2), 17 + 2.9 * b) for a in range(4) for b in range(6)] + [(-50.4 + 3 * a, -46.6 + 3 * b) for a in range(7) for b in range(3)] + [(x, 36.4) for x in range(-50, 52, 6)] + [(x, -47.4) for x in range(16, 52, 5)] + [(-53, y) for y in range(-6, 36, 6)] + [(-10.9, y) for y in range(-46, 38, 5)] + [(-7, y) for y in range(-45, 38, 6)] + [(x, 5.3) for x in range(30, 54, 5)] + [(x, 8.7) for x in range(32, 54, 6)] + [(x, -1.2) for x in range(-52, -31, 5)] + [(x, -4.4) for x in range(-50, -12, 6)]
   + [(17, -33), (19.4, -45), (32, -45.6), (2.6, -27), (-4.4, -27.6), (4.8, -25.4), (-26.4, -31), (-28, -24.6), (-14.6, -29), (43.4, -5), (36, 20.4), (32.6, 34.6), (22, 34.8), (11.6, 28.4), (-14, 29), (-20, 29), (-35, 35), (-26, 36.4), (-39, 4), (-34, -8), (-28, -11), (-34, -14)])
 VIL = [(-37, 34.6, 4.2, 3.2, 2.6, .1), (-31.6, 35.6, 3.2, 3.0, 1.9, -.15), (34, -40, 4.4, 3.4, 2.4, .2), (40.6, 35, 3.8, 3.4, 2.8, -.1), (48.6, 32.4, 3.2, 4.2, 2.1, .1), (-50, -34, 3.6, 4.6, 2.5, 0), (-30, -44.4, 4.6, 3.2, 2.2, .12), (4, -28.6, 3.4, 3.0, 2.0, .3), (50.4, 26, 3.4, 3.2, 1.8, 0), (-49.6, 3, 3.2, 3.8, 2.2, 0)]
 VJ = Journey(W, H[0], 0, dict(), 3); VJ.G = GZ; HOMES = [] # بيوت القرية: أشكال بيوت المنصات نفسها، بلا منصة

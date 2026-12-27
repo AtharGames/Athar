@@ -63,7 +63,7 @@ class Journey:
                     if c.z - s.G > .55 and not block(w.x, w.y, w.z - .4): ok = (q, c, u, f); break
                 spots.append(ok)
             for k, e in enumerate(spots):
-                if e: s.G = s.gz(e[1].x, e[1].y); getattr(s, 'leg_' + L['carry'])(e[1], e[2], e[3], k)
+                if e: s.G = s.gz(e[1].x, e[1].y); getattr(s, 'leg_' + ('wood' if L['carry'] == 'truss' and e[1].z - s.G < 1.2 else L['carry']))(e[1], e[2], e[3], k) # قرب الأرض لا مكان لعجلة البرج
             for a, b in zip(spots, spots[1:]):
                 if a and b and getattr(s, 'span_' + L['carry'], None): s.G = min(s.gz(a[1].x, a[1].y), s.gz(b[1].x, b[1].y)); getattr(s, 'span_' + L['carry'])(P, D, a[0], b[0])
     def leg_arch(s, c, u, f, k): # عمود طين مربع يتسع نحو الأرض
@@ -101,7 +101,7 @@ class Journey:
         for e in (-1, 1): m.join(tube([(c.x, c.y, z1 - .55), tuple(c + u * e * .58 - UP * .36)], .05, 5, s.L['beam2'], cap=False))
     span_trunk = span_wood
     def leg_tower(s, c, u, f, k): # عمود مدوّر كأبراج الحمام
-        z1 = c.z - .28; g = s.G; H = z1 - g; r0 = .4 + .07 * H; m = s.fix; R = lambda t: lerp(r0, .34, t ** .8); m.join(lathe([(R(0), g), (R(.33), g + H * .33), (R(.66), g + H * .66), (R(.92), g + H * .92), (.52, z1)], 12, s.L['wall'], cap=False)); n = max(1, int(H / 1.0))
+        z1 = c.z - .28; g = s.G; H = z1 - g; r0 = .4 + .07 * H; m = s.fix; R = lambda t: lerp(r0, .34, t ** .8); m.join(lathe([(R(0), g), (R(.33), g + H * .33), (R(.66), g + H * .66), (R(.92), g + H * .92), (.52, z1)], 12, s.L['wall'], cap=False), T(c.x, c.y, 0)); n = max(1, int(H / 1.0))
         for j in range(n):
             t = (j + .6) / (n + .2)
             for q in range(4): a = TAU * (q + .5 * (j % 2)) / 4 + k; r = R(t); m.join(tube([(c.x + cos(a) * r * .9, c.y + sin(a) * r * .9, g + H * t), (c.x + cos(a) * (r + .2), c.y + sin(a) * (r + .2), g + H * t)], .028, 5, s.L['beam']))
@@ -165,7 +165,7 @@ class Journey:
         """برج مدوّر كأبراج الحمام: المنصة سطحه"""
         L = s.L; m = s.low; c1 = s.hull(pts, .06); c = Polygon(c1).centroid; r = max(math.hypot(p[0] - c.x, p[1] - c.y) for p in c1) * .93; g = s.G; R = lambda t: r * (1.12 - .1 * t); k = 26
         m.join(lathe([(R(0), g), (R(.3), g + H * .3), (R(.62), g + H * .62), (R(.9), g + H * .9), (R(1) * 1.03, zt - .02), (R(1) * 1.03, zt + .1, L['wall2']), (R(1) * .95, zt + .1, L['wall2']), (R(1) * .94, zt - .03, L['wall2']), (.01, zt - .03, L['wall2'])], k, L['wall'], cap=False), T(c.x, c.y, 0)); s.foot.append(Point(c.x, c.y).buffer(R(0) + .15)); nz = int(TAU * r / .42)
-        for j in range(nz): a = TAU * j / nz; q = R(.97) + .012; m.join(Mesh().add([(-.13, -.012, 0), (.13, -.012, 0), (0, -.012, .24), (-.13, .03, 0), (.13, .03, 0), (0, .03, .24)], [(0, 1, 2), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], L['trim']), T(c.x + cos(a) * q, c.y + sin(a) * q, zt - .5, rz=a + pi / 2))
+        for j in range(nz): a = TAU * j / nz; q = R(1 - .5 / H) + .03; m.join(Mesh().add([(-.13, -.012, 0), (.13, -.012, 0), (0, .02, .24), (-.13, .06, 0), (.13, .06, 0), (0, .06, .24)], [(0, 1, 2), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], L['trim']), T(c.x + cos(a) * q, c.y + sin(a) * q, zt - .5, rz=a + pi / 2))
         for lv in range(max(1, int(H / .8))):
             t = (lv + .55) / max(1, int(H / .8) + .3); na = 12
             for j in range(na):
