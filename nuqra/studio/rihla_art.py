@@ -124,14 +124,37 @@ class Journey:
             if tg.startswith('saha'): pr = next(q for q in s.my if q.get('kind') == 'saha' and f"saha{q['n']}" == tg); [saha_art.face(s.fix, ex, ho, a['z']['z'], mt) for ex, ho, mt in saha_art.cells(pr, Polygon(pts, a['holes']))]
             else: s.fix.join(prism(pts, lambda x, y: z(x, y) - .05, z, top, top, a['holes']))
             O = Polygon(pts, a['holes']).buffer(.17, join_style=2)
+            if tg.startswith('saha') and pr.get('lev'): # مدرّجات: الحافة بين درجتين وجهها ظاهر، وعليها خط
+                ot = unary_union([Polygon(q['pts']) for q in s.my if q['t'] == 'floor' and q['g'] < 0 and q.get('tag') == tg and q is not a]); O = O.difference(ot); s.fix.join(prism(pts, a['z']['z'] - .95, a['z']['z'] - .012, L['wall2'], L['wall2'])); s.riser(a, pts, [q for q in s.my if q['t'] == 'floor' and q['g'] < 0 and q.get('tag') == tg and q is not a and q['z']['z'] < a['z']['z'] - .05])
             cb = L['wall2'] if tg.startswith('saha') else L['body']
             for ex, ho in rings(O): s.fix.join(prism(ex, lambda x, y: z(x, y) - .34, lambda x, y: z(x, y) - (.012 if tg.startswith('saha') else .06), cb, cb, ho))
             zc = min(z(p[0], p[1]) for p in pts)
             if a.get('tag') == 'mastaba': s.fix.join(prism(pts, zc - .56, lambda x, y: z(x, y) - .052, L['wall2'], L['wall2'])); continue
-            if str(a.get('tag') or '').startswith('saha'): sah.setdefault(a['tag'], []).append((a, pts, zc)); continue
+            if str(a.get('tag') or '').startswith('saha'): sah.setdefault((a['tag'], round(zc, 2)), []).append((a, pts, zc)); continue
             s.pads.append((a, pts, zc))
         for k, A in sah.items(): # شرائح الساحة الواحدة قاعدتها واحدة، ولو قطعتها السواقي
             U = unary_union([Polygon(p).buffer(1.2, join_style=2) for _, p, _ in A]).buffer(-1.2, join_style=2); s.pads.append(({**A[0][0], 'saha': 1}, ccw([tuple(p) for p in list(U.exterior.coords)[:-1]]), A[0][2]))
+    def riser(s, a, pts, low): # حافة الدرجة: صف حجارة صغيرة وخط لامع على طرفها
+        z = a['z']['z']; L = s.L; mt = L.get('stones', L.get('rock', ('s1', 's2')))
+        for q in low:
+            e = Polygon(pts).exterior.intersection(Polygon(q['pts']).buffer(.02))
+            for g in (e.geoms if hasattr(e, 'geoms') else [e]):
+                if g.is_empty or g.geom_type != 'LineString' or g.length < .3: continue
+                c = Polygon(q['pts']).centroid; P_ = list(g.coords); A, B = Vector((*P_[0], 0)), Vector((*P_[-1], 0)); u = (B - A).normalized(); o = Vector((-u.y, u.x, 0)); o = o if o.dot(Vector((c.x, c.y, 0)) - A) > 0 else -o; ln = (B - A).length; n = max(2, round(ln / .42)); r_ = random.Random(int(ln * 90)); h_ = z - q['z']['z']
+                for i in range(n):
+                    for j in range(2): t0, t1 = (i + .5 * (j % 2) - .25) / n, (i + .5 * (j % 2) + .69) / n; t0, t1 = max(0, t0), min(1, t1); a0, a1 = A.lerp(B, t0), A.lerp(B, t1); d_ = .03 + r_.uniform(0, .03); s.fix.join(prism(ccw([(a0.x - o.x * .05, a0.y - o.y * .05), (a1.x - o.x * .05, a1.y - o.y * .05), (a1.x + o.x * d_, a1.y + o.y * d_), (a0.x + o.x * d_, a0.y + o.y * d_)]), q['z']['z'] - .02, q['z']['z'] - .02 + (h_ - .02) * (j + 1) / 2 - .01, mt[(i + j) % len(mt)], mt[(i + j) % len(mt)]))
+                w = [A - o * .02, B - o * .02, B - o * .1, A - o * .1]; k = (w[1] - w[0]).cross(w[2] - w[0]).z; s.dec.add([(v.x, v.y, z + .004) for v in w], [(0, 1, 2, 3) if k > 0 else (3, 2, 1, 0)], L['mark'])
+    def convex(s, P, ax): # يقسم أرضًا فيها ركن داخل إلى قطع محدّبة، فلا تبرز القاعدة من تحتها
+        if P.convex_hull.area < P.area * 1.03: return [P]
+        from shapely.ops import split
+        from shapely.geometry import LineString
+        q = list(ccw(list(P.exterior.coords)[:-1])); n = len(q)
+        for i in range(n):
+            a, b, c = q[i - 1], q[i], q[(i + 1) % n]
+            if (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) < -1e-6:
+                G = [g for g in split(P, LineString([(b[0] - ax[0] * 60, b[1] - ax[1] * 60), (b[0] + ax[0] * 60, b[1] + ax[1] * 60)])).geoms if g.area > .05]
+                if len(G) > 1: return [k for g in G for k in s.convex(g, ax)]
+        return [P]
     def house(s, skip=(), kinds=None):
         """تحت كل منصة شيء يحملها: بيت طين إن كانت عالية، وقاعدة إن كانت منخفضة"""
         for n, (a, pts, z) in enumerate(s.pads):
@@ -149,7 +172,8 @@ class Journey:
         if OP: O = O.difference(OP.buffer(.2, join_style=2).difference(P).union(OP)) # المجرى الحقيقي يمر من تحت الساحة، فتنقسم القاعدة على جانبيه
         if W_: [s.fix.join(prism(e, zt, z - .32, s.L['wall2'], s.L['wall2'], ho)) for e, ho in rings(O.difference(O.buffer(-.4, join_style=2)))]
         H = zt - s.G; U = s.R.beneath([s.h.M @ Vector((p[0], p[1], 0)) for p in pts], z + s.h.h['at'][2]) if s.R else None
-        for ex, _ in rings(P.difference(OP)) if OP else [(pts, [])]:
+        ax = next((q['x'] for q in s.my if q.get('kind') == 'saha'), (1, 0))
+        for ex, _ in [(e, 0) for g, _h in (rings(P.difference(OP)) if OP else [(pts, [])]) for q in s.convex(Polygon(g), ax) for e, _k in rings(q)]:
             if U: s.on_open(ex, zt, H, n, U)
             elif H < .75: s.fix.join(prism(rings(Polygon(ex).buffer(.13 if not OP else .06, join_style=2))[0][0], min(s.G, zt - .1), zt, s.L['wall2'], s.L['wall2'])); s.foot.append(Polygon(ex).buffer(.25))
             else: getattr(s, 'on_' + k)(ex, zt, H, n)
@@ -248,6 +272,7 @@ class Journey:
             elif k == 'belt': s.conveyor(a)
             elif k == 'hawd': s.basin(a)
             elif k == 'nafaq': s.tunnel(a)
+            elif k == 'anbub': s.tunnel(a, .5)
         saha_art.draw(s); g = {}
         for a in s.my:
             if a['g'] >= 0: g.setdefault(a['g'], []).append(a)
@@ -309,13 +334,15 @@ class Journey:
             s.G = s.gz(p[0], p[1])
             if z - .42 - s.G > .5: m.join(tube([(p[0], p[1], s.G - .04), (p[0], p[1], z - .4)], .09, 7, L['beam'], cap=False))
         s.foot.append(O)
-    def tunnel(s, a): # فم نفق: قوس طين وجوف مظلم وحلقة لامعة. اللون نفسه عند الدخول والخروج
-        L = s.L; p = Vector(a['p']); f = Vector((*a['d'], 0)).normalized() * (1 if a['way'] == 'in' else -1); M_ = Matrix.Translation(p) @ Matrix.Rotation(math.atan2(f.y, f.x) - pi / 2, 4, 'Z'); n = 14; R, r = 1.02, .62; Q = Mesh() # محليًا: ص نحو الداخل
+    def tunnel(s, a, k=1): # فم نفق (k أصغر: أنبوب في الساحة): قوس طين وجوف مظلم وحلقة لامعة. اللون نفسه عند الدخول والخروج
+        L = s.L; p = Vector(a['p']); f = Vector((*a['d'], 0)).normalized() * (1 if a['way'] == 'in' else -1); M_ = Matrix.Translation(p) @ Matrix.Rotation(math.atan2(f.y, f.x) - pi / 2, 4, 'Z') @ Matrix.Scale(k, 4); n = 14; R, r = 1.02, .62; Q = Mesh() # محليًا: ص نحو الداخل
         arc_ = lambda q, y: [(q * cos(pi * j / n), y, q * sin(pi * j / n) * 1.08) for j in range(n + 1)]
         def band(A, B, mt, fl): k = len(A); Q.add(A + B, [(j, j + 1, k + j + 1, k + j) if fl else (j, k + j, k + j + 1, j + 1) for j in range(k - 1)], mt)
         band(arc_(r, -.06), arc_(R, -.06), L['wall'], False); band(arc_(R, -.06), arc_(R, 1.1), L['wall2'], False); band(arc_(r, .5), arc_(r, -.06), L['dark'], False); Q.add(arc_(r, .5), [tuple(range(n + 1))[::-1]], L['dark']); Q.add(arc_(R, 1.1), [tuple(range(n + 1))], L['wall2']); ring = [(x, -.1, z) for x, _, z in arc_(r + .07, 0)]; Q.join(tube(ring, .075, 7, L['cool'])); Q.join(tube([(-R - .02, -.02, -.3), (-R - .02, -.02, 0)], .02, 4, L['wall'])) if False else None
         for j in range(5): an = pi * (j + .5) / 5; Q.join(lathe([(.075, -.02), (.06, .03), (.002, .045)], 7, L['gold'], cap=False), Matrix.Translation(((r + .24) * cos(an), -.06, (r + .24) * sin(an) * 1.08)) @ Matrix.Rotation(pi / 2, 4, 'X'))
-        s.fix.join(Q, M_); b = [M_ @ Vector(q) for q in ((-R, -.06, 0), (R, -.06, 0), (R, 1.1, 0), (-R, 1.1, 0))]; g = [(q.x, q.y) for q in b]; s.G = min(s.gz(*q) for q in g)
+        s.fix.join(Q, M_)
+        if k < 1: return
+        b = [M_ @ Vector(q) for q in ((-R, -.06, 0), (R, -.06, 0), (R, 1.1, 0), (-R, 1.1, 0))]; g = [(q.x, q.y) for q in b]; s.G = min(s.gz(*q) for q in g)
         s.fix.join(prism(ccw(g), s.G - .02, p.z + .002, L['wall'], L['wall'])); s.foot.append(Polygon(g).buffer(.15))
     def build(s, block=lambda *a: False, dens=1.7, skip=(), kinds=None):
         h = s.h; old = h.fix, h.dec, h.mv; h.fix, h.dec, h.mv = s.fix, s.dec, h.mt # أدوات الحفرة ترسم الآن في مجسم الرحلة
