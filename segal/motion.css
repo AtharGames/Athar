@@ -69,7 +69,8 @@ button.mc-opt:active:not(:disabled),.rx-cell:active:not(:disabled),.mode-card:ac
 .mc-opt.is-dim,.rx-cell.is-dim{transition:opacity .35s var(--ease-out), filter .35s; filter:saturate(.6);}
 .rx-cell.my-wrong,.mc-opt.my-wrong,.tres.no,.rx-me.no{animation:moNo .42s cubic-bezier(.36,.07,.19,.97) both;}
 @keyframes moNo{10%,90%{transform:translateX(-1px);} 20%,80%{transform:translateX(3px);} 30%,50%,70%{transform:translateX(-6px);} 40%,60%{transform:translateX(6px);}}
-.tres.ok,.rx-me.ok,.hk-ans{animation:moPop .5s var(--ease-back) both;}
+/* شرائح «أكمِل المثل» تبقى مخفية حتى ينتهي الإقصاء، فلا تأخذ حركة الظهور هنا */
+.tres.ok:not(.pv-chip),.rx-me.ok,.hk-ans{animation:moPop .5s var(--ease-back) both;}
 @keyframes moPop{0%{opacity:0; transform:scale(.7);} 100%{opacity:1; transform:none;}}
 
 /* ---------- طبقة المؤثرات (شرارات، حلقات، رقم الكسب) ---------- */
