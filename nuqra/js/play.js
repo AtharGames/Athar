@@ -94,7 +94,7 @@ window.Play = (() => {
     /* ---------- الزمن ---------- */
     function advance() {
       const H = st.H, T = (st.ses.now() - st.ses.t0) / 1000 * TPS; st.T = T; if (T < 0) { st.al = 0; return; } const my = mineNow() >= 0 || !st.ses.online; st.lag = st.lag === undefined ? 0 : mix(st.lag, my ? 0 : 15, 0.06); const n = Math.floor(T - st.lag), c = H.sim.tick;
-      if (n > c) { if (n - c > 1) { H.to(n - 1); snap(); } st.prev = st.cur; H.to(n); snap(); events(); if (!calm()) patches(); } st.al = clamp(T - st.lag - H.sim.tick);
+      if (n > c) { if (n - c > 1) { H.to(n - 1); snap(); } st.prev = st.cur; H.to(n); snap(); events(); patches(!calm()); } st.al = clamp(T - st.lag - H.sim.tick);
       const s = H.sim; for (let i = 0; i < H.n; i++) { const b = s.balls[i]; if (b.m === 1 && b.rest < 18) spin(st.rot[i], [b.wx, b.wy, b.wz], Math.min(0.05, st.dt)); const h = st.hid[i]; if (h.m !== b.m) { h.m = b.m; h.t = st.t; } }
       if (H.G.ph === 'over' && !st.ended) { st.ended = true; st.ses.over(H); }
       const cur = H.all ? -1 : H.G.cur * 1000 + H.G.str[H.G.cur]; if (!H.all && H.G.ph === 'aim' && cur !== st.seen) { st.seen = cur; st.watch = -1; const b = s.balls[H.G.cur]; aimYaw([b.x, b.y, b.z]); ui.turn(H.G.cur); if (st.ses.mine(H.G.cur) && st.wideTo && st.auto) wide(false); st.pulse = st.t; }
@@ -124,10 +124,10 @@ window.Play = (() => {
     function chips(p, n, c, v) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, u = RN(0.25, 0.75) * Math.min(2.2, v * 0.45); add({ p: p.slice(), v: [Math.cos(a) * u, Math.sin(a) * u, RN(0.9, 2.1) * Math.min(1.5, 0.5 + v * 0.18)], c: c[i % 2], s: c[2] * RN(0.7, 1.3), w: c[3], l: RN(0.5, 0.95), g: 5.5, k: 0, dr: 0.98, tw: RN(5, 14) }); } }
     // الكرة فوق بقعة تبن أو رمل أو وحل: خشخشة حين تدخلها، وشيء منها يتطاير خلفها ما دامت مسرعة
     const BUQA = { tibn: ['tibn', CHIP[10]], raml: ['sand', [[0.93, 0.7, 0.46], [0.86, 0.6, 0.38], 0.022, 0.9, 1]], hasa: ['stone', CHIP[13]], tuhlub: ['sand', [[0.4, 0.62, 0.3], [0.6, 0.76, 0.4], 0.03, 0.6, 1]], bunn: ['sand', [[0.7, 0.24, 0.2], [0.45, 0.28, 0.18], 0.035, 0.75, 1]], wahl: ['sand', [[0.42, 0.28, 0.18], [0.52, 0.36, 0.24], 0.03, 0.9, 1]] };
-    function patches() {
+    function patches(fly) {
       const H = st.H, L = st.C.bq || (st.C.bq = st.C.art.filter((q) => q.skin === 'buqa' && BUQA[q.tag])); if (!L.length) return; const on = st.bqOn || (st.bqOn = {});
       for (let i = 0; i < H.n; i++) { const b = H.sim.balls[i], v = b.m === 1 ? Math.hypot(b.vx, b.vy) : 0; if (v < 0.5) { on[i] = 0; continue; } let hit = 0; L.forEach((q, j) => { let c = false; const P = q.pts, z = q.z.z; if (Math.abs(b.z - z) > 0.16) return; for (let e = 0, f = P.length - 1; e < P.length; f = e++) if ((P[e][1] > b.y) !== (P[f][1] > b.y) && b.x < (P[f][0] - P[e][0]) * (b.y - P[e][1]) / (P[f][1] - P[e][1]) + P[e][0]) c = !c; if (c) hit = j + 1; });
-        if (hit) { const [snd, c] = BUQA[L[hit - 1].tag], w = worldOf([b.x, b.y, b.z - 0.07]), near = i === subject() ? 1 : 0.5; if (on[i] !== hit) { if (snd === 'sand') window.Snd.play('sand', Math.min(0.7, 0.18 + v * 0.07) * near, 1.25, panOf(w)); else window.Snd.strike(snd, Math.min(0.6, v / 12), near, panOf(w)); chips(w, Math.min(9, 2 + Math.round(v)), c, v * 0.7); } else if (v > 1.2 && Math.random() < st.dt * 14) chips(w, 2, c, v * 0.55); } on[i] = hit; }
+        if (hit) { const [snd, c] = BUQA[L[hit - 1].tag], w = worldOf([b.x, b.y, b.z - 0.07]), near = i === subject() ? 1 : 0.5; if (on[i] !== hit) { if (snd === 'sand') window.Snd.play('sand', Math.min(0.7, 0.18 + v * 0.07) * near, 1.25, panOf(w)); else window.Snd.strike(snd, Math.min(0.6, v / 12), near, panOf(w)); if (fly) chips(w, Math.min(9, 2 + Math.round(v)), c, v * 0.7); } else if (fly && v > 1.2 && Math.random() < st.dt * 14) chips(w, 2, c, v * 0.55); } on[i] = hit; }
     }
     function splash(p) { const w = view.S.wat ? view.S.wat[2].map((v) => v ** (1 / 2.2)) : [0.8, 1, 1]; p = [p[0], p[1], p[2] + 0.02]; for (let i = 0; i < 26; i++) { const a = Math.random() * TAU, v = RN(0.4, 1.5); add({ p: p.slice(), v: [Math.cos(a) * v, Math.sin(a) * v, RN(1.6, 3.6)], c: w, s: RN(0.03, 0.075), l: RN(0.45, 0.9), g: 9 }); } ring(p, w); setTimeout(() => ring(p, w), 160); }
     function ring(p, c) { add({ p: [p[0], p[1], p[2] + 0.02], v: [0, 0, 0], g: 0, c, s: 0.1, gs: 1.5, l: 0.75, k: 3, flat: 1 }); }

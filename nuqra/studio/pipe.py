@@ -8,6 +8,10 @@ def webp(f, a, q): # أبطأ ضغطًا وأصغر حجمًا
     from PIL import Image
     Image.fromarray(a if a.ndim == 2 else a[:, :, 2::-1]).convert('RGB').save(str(f), 'WEBP', quality=q, method=6)
 
+def brighten(im, sn, t=62):
+    """ضوء الأرض: ما بلغ العتمة (تحت الحفر، وشقوق حواف الأودية) يُملأ بلون ما حوله"""
+    import cv2; dk = cv2.dilate((im.max(2) < t).astype(np.uint8), np.ones((5, 5), np.uint8)); d2 = cv2.resize(dk, sn.shape[::-1], interpolation=cv2.INTER_NEAREST); return cv2.inpaint(im, dk, 4, cv2.INPAINT_TELEA), cv2.inpaint(sn, d2, 4, cv2.INPAINT_TELEA)
+
 class World:
     def __init__(s, wid):
         s.id = wid; s.L = LOOK['worlds'][wid]; s.names = [k for k in s.L['mats'] if k != '_']; s.idx = {k: i for i, k in enumerate(s.names)}; s.ch = {}; s.size = {}; s.pr = {}; s.ins = []; s.mv = []; s.area = {}; s.lamps = []; s.dc = {}
@@ -188,7 +192,7 @@ class World:
             s.only(k if k in s.own else None)
             s.unwrap(k); al, su = s.bake(k, 24 if QUICK else 36); ind = np.maximum(al - su, 0); ind = s.clean(ind, 3 if QUICK else 2, .3 if QUICK else .16); sm = su.max(2) / (s.L['sun']['power'] / pi * max(hexc(s.L['sun']['color']))); S = ind.shape[0]
             lum = np.clip(ind / LMAX, 0, 1) ** (1 / 2.2); im = (cv2.resize(lum, (S // 2, S // 2), interpolation=cv2.INTER_AREA) * 255 + .5).astype(np.uint8); sn = (np.clip(sm, 0, 1) ** (1 / 1.6) * 255 + .5).astype(np.uint8)
-            if k == 'base': dk = (cv2.dilate((im.max(2) < 34).astype(np.uint8), np.ones((3, 3), np.uint8))); im = cv2.inpaint(im, dk, 4, cv2.INPAINT_TELEA); dk2 = cv2.resize(dk, (S, S), interpolation=cv2.INTER_NEAREST); sn = cv2.inpaint(sn, dk2, 4, cv2.INPAINT_TELEA) # تحت الحفر عتمة تامة، فنكمل لون الأرض حتى لا تظهر بقعة سوداء قبل تحميل الحفرة
+            if k == 'base': im, sn = brighten(im, sn) # تحت الحفر وعند حواف الأودية عتمة تامة، فنكمل لون الأرض حتى لا تظهر بقع سوداء
             cv2.imwrite(str(tmp / f'{k}_i.png'), im[:, :, ::-1]); cv2.imwrite(str(tmp / f'{k}_s.png'), sn); a = s.arrays(s.o[k]); np.savez(tmp / f'{k}.npz', **{q: np.array(v) for q, v in a.items()}); dn[k] = mk[k]; sf.write_text(json.dumps(dn)); say('خُبز', k, S, 'رؤوس', len(a['vb']), 'مثلثات', len(a['ib']) // 3)
         for k in s.dc: np.savez(tmp / f'{k}_d.npz', **{q: np.array(v) for q, v in s.arrays(s.stick(k, np.load(tmp / f'{k}.npz'))).items()})
         for k in [q for k in s.o for q in ([k, k + '_d'] if k in s.dc else [k])]: z = np.load(tmp / f'{k}.npz'); meshes.append(dict(n=k, kind='chunk', a={q: z[q] for q in z.files}))
