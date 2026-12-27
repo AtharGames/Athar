@@ -336,12 +336,14 @@
     // آخر مكان آمن: أرض ثابتة شبه مستوية، وبعيدة عن الحواف، ولا يصلها الماء في أي حالة.
     // l: آخر أرض آمنة مرّت بها، يرجع إليها من غمره الماء وهو واقف. s: مكان الرجوع بعد السقوط: حيث وقفت قبل ضربتك، أو أقرب أرض آمنة إن دفعتك كرة غيرك
     mark(b, roll) {
-      const C = this.C; cP = 0; this.near(b.x, b.y, b.z - 0.01, 1); if (!(cP > 0 && cZ > 0.985)) return;
+      const C = this.C; cP = 0; this.near(b.x, b.y, b.z - 0.01, 1); if (!(cP > 0 && cZ > 0.985)) return; const flat = cZ > 0.9999; // المستوي تمامًا تسكن عليه الكرة
       for (let k = 0; k < C.pools.length; k++) if (b.z < C.pools[k].top + R && inside(C.pools[k], b.x, b.y)) return;
       for (let k = 0; k < 4; k++) { cP = 0; if (this.near(b.x + (k === 0 ? 0.16 : k === 1 ? -0.16 : 0), b.y + (k === 2 ? 0.16 : k === 3 ? -0.16 : 0), b.z - 0.02, 1) >= 0 || cP <= 0) return; }
       for (let k = 0; k < C.movers.length; k++) { const B = C.movers[k].reach; if (B && b.x > B[0] - 0.13 && b.x < B[2] + 0.13 && b.y > B[1] - 0.13 && b.y < B[3] + 0.13) return; } // لا نرجعه إلى طريق قطعة متحركة
-      b.lx = b.x; b.ly = b.y; b.lz = b.z; if (roll && b.own) return; b.sx = b.x; b.sy = b.y; b.sz = b.z;
+      b.lx = b.x; b.ly = b.y; b.lz = b.z; if (roll && b.own && !(flat && this.stop(b))) return; b.sx = b.x; b.sy = b.y; b.sz = b.z;
     }
+    // على منصة من منصات الرحلة؟ مرورك بها يجعلها مكان رجوعك إن سقطت بعدها
+    stop(b) { const L = this.C.stops || []; for (let k = 0; k < L.length; k++) { const q = L[k], x = b.x - q[0], y = b.y - q[1], z = b.z - q[2]; if (x * x + y * y < q[3] * q[3] && z > -0.6 && z < 0.6) return true; } return false; }
     // قفز إلى نبضة لاحقة دون حساب ما بينها: يصح فقط حين asleep()، والنتيجة كأننا مررنا بها كلها
     asleep() { if (this.moving()) return false; for (const b of this.balls) { if (b.m === 3 || b.m === 4) return false; if (b.m !== 1) continue; if (b.rest < REST || b.on >= 0) return false; for (const w of this.C.winds) if (inside(w, b.x, b.y)) return false; for (const p of this.C.pools) if (isLive(p.z) && inside(p, b.x, b.y)) return false; for (const m of this.C.movers) if (m.live) { const B = m.reach; if (b.x > B[0] - 0.2 && b.x < B[2] + 0.2 && b.y > B[1] - 0.2 && b.y < B[3] + 0.2) return false; } } return true; }
     jump(t) { this.tick = t; this.settle(); }

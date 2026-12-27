@@ -11,7 +11,7 @@ function flat(C) {
   o.push(C.movers.length); C.movers.forEach((m) => { o.push(+m.live, +m.state, ...m.axis, ...m.piv); if (m.rot === undefined) o.push(0); else { o.push(1); V(m.rot); } if (!m.mov) o.push(0); else { o.push(1, ...m.mov); V(m.by); } if (!m.orb) o.push(0); else { o.push(1, ...m.orb.u, ...m.orb.v); V(m.orb.a); } T(m.T); Q(m.posts); o.push(...m.box, ...m.reach); if (m.grid) { o.push(1); D(m.grid); } else o.push(0); });
   o.push(C.pools.length); C.pools.forEach((p) => { S(p); V(p.z); o.push(p.lo === undefined ? -999 : p.lo, p.top); }); o.push(C.winds.length); C.winds.forEach((w) => { S(w); o.push(w.a[0], w.a[1], w.a[2] || 0, w.z0, w.z1); if (w.on === undefined) o.push(0); else { o.push(1); V(w.on); } });
   o.push(C.belts.length); C.belts.forEach((b) => { o.push(...b.v); if (b.on === undefined) o.push(0); else { o.push(1); V(b.on); } }); o.push(C.gates.length); C.gates.forEach((q) => { o.push(q.x, q.y, q.z, q.r, q.t, ...q.out, ...q.d, q.v0, q.v1, q.k === undefined ? 0.8 : q.k, q.per || 0, q.ph || 0); if (q.open === undefined) o.push(0); else { o.push(1); V(q.open); } });
-  if (C.slow && C.slow !== 780) o.push(C.slow); return Float64Array.from(o);
+  if (C.slow && C.slow !== 780) { o.push(C.slow, C.stops.length); C.stops.forEach((q) => o.push(...q)); } return Float64Array.from(o);
 }
 class Native {
   constructor(C, th = os.cpus().length) { this.p = spawn(build(), [String(th)], { stdio: ['pipe', 'pipe', 'inherit'] }); this.q = []; this.buf = []; this.len = 0; this.p.stdout.on('data', (d) => { this.buf.push(d); this.len += d.length; this.pump(); }); this.send(0, flat(C), 8); }

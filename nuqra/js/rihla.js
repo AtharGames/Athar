@@ -12,7 +12,7 @@
   const hyp = (x, y) => Math.sqrt(x * x + y * y), miss = (v) => v === null || v === undefined;
 
   class Trip {
-    constructor(b, def) { const a = (def.rot || 0) / 360 * TAU; Object.assign(this, { b, def, c: dcos(a), s: dsin(a), o: def.at, K: def.K || 1, n: 0, u: 0, len: 0, mid: [], says: [], tee: null, shut: true }); }
+    constructor(b, def) { const a = (def.rot || 0) / 360 * TAU; Object.assign(this, { b, def, c: dcos(a), s: dsin(a), o: def.at, K: def.K || 1, n: 0, u: 0, len: 0, mid: [], says: [], stops: [], tee: null, shut: true }); }
 
     /* ---------- الإحداثيات ---------- */
     to(x, y, z = 0) { const dx = x - this.o[0], dy = y - this.o[1]; return [dx * this.c + dy * this.s, dy * this.c - dx * this.s, z - (this.o[2] || 0)]; } // من العالم إلى الحفرة
@@ -36,6 +36,7 @@
       const w = (o.w || 3) / 2, t = o.t === undefined ? 0.3 + 1.6 * (w - HW) : o.t, te = 0.6, q = [], up = (L) => (L || []).slice().sort((a, b) => a[0] - b[0]), xw = o.xw || HW, xu = o.xu || 0;
       const v0 = this.tee ? 0 : -1.8; if (this.shut) q.push([-w, v0], [w, v0]); else q.push([-HW, 0, 'o'], [HW, 0], [w, te]); // منصة البداية تمتد خلف نقطة البدء
       if (!this.tee) { this.tee = this.p(0, -0.7); this.mark(this.tee); }
+      this.stops.push([...this.p(0, len / 2), Math.max(1.8, len / 2 + 0.3)]); // من مرّ بمنصة ثم سقط بعدها يرجع إليها، لا إلى أول الرحلة
       up(o.r).forEach(([a, b]) => q.push([w, a, 'o'], [w, b]));
       if (o.mouth) q.push([w, len - 1.3], [o.mouth, len], [-o.mouth, len], [-w, len - 1.3]); else if (o.exit === false) q.push([w, len], [-w, len]); else q.push([w, len - t], [xu + xw, len, 'o'], [xu - xw, len], [-w, len - t]);
       up(o.l).reverse().forEach(([a, b]) => q.push([-w, b, 'o'], [-w, a]));
@@ -78,7 +79,7 @@
     awtad(o = {}) { this.pad(6.2, { w: 3.2 }); for (const [u, v] of o.at || [[-0.95, 2.2], [0, 2.8], [0.95, 2.2], [-0.62, 3.9], [0.62, 3.9]]) { const q = this.p(u, v); this.b.post(q[0], q[1], 0.16, 0.46, { z: q[2], mat: 'bump', skin: 'watad' }); } return this.step(6.2); }
     // دوّار: أذرع تلف طول الوقت، فاعبر بينها
     dawwar(o = {}) {
-      const c = this.p(0, 3.2), N = o.arms || 3; this.pad(7, { w: 3.5 }); this.b.mover(this.name('dawwar'), { axis: 'z', piv: c, rot: { spin: o.dir || 1, per: o.per || 380 } }, (m) => { for (let i = 0; i < N; i++) { const a = i / N * TAU, x = dcos(a), y = dsin(a); m.wall([[c[0] + 0.1 * x, c[1] + 0.1 * y, c[2]], [c[0] + 1.58 * x, c[1] + 1.58 * y, c[2]]], { h: 0.26, t: 0.13, down: -0.03, skin: 'rotor' }); } m.post(c[0], c[1], 0.2, 0.5, { z: c[2], skin: 'rotor' }); });
+      const c = this.p(0, 3.2), N = o.arms || 3, l = o.len || (N > 3 ? 0.98 : N > 2 ? 1.16 : 1.58); /* ذراعان طويلان ولهما لحظة مرور، أو أذرع أكثر وأقصر وبجانبها ممر ضيق لمن يصيب */ this.pad(7, { w: 3.5 }); this.b.mover(this.name('dawwar'), { axis: 'z', piv: c, rot: { spin: o.dir || 1, per: o.per || 380 } }, (m) => { for (let i = 0; i < N; i++) { const a = i / N * TAU, x = dcos(a), y = dsin(a); m.wall([[c[0] + 0.1 * x, c[1] + 0.1 * y, c[2]], [c[0] + l * x, c[1] + l * y, c[2]]], { h: 0.26, t: 0.13, down: -0.03, skin: 'rotor' }); } m.post(c[0], c[1], 0.2, 0.5, { z: c[2], skin: 'rotor' }); });
       return this.step(7);
     }
     // بندولان يتأرجحان عكس بعضهما

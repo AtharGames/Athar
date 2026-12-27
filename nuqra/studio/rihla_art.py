@@ -233,10 +233,11 @@ class Journey:
         s.dec.add([tuple(M_ @ Vector(p)) for p in ((0, -.09, .004), (w, -.09, .004), (w, .09, .004), (0, .09, .004))], [(0, 1, 2, 3)], L['gold']); [s.fix.join(tube([tuple(M_ @ Vector((x, 0, -.1))), tuple(M_ @ Vector((x, 0, a['h'] + .06)))], .055, 7, L['beam'])) for x in (-.03, w + .03)]
     def rotor(s, q, A): # أذرع تلف حول محور
         L = s.L; p = next(a for a in A if a['t'] == 'post'); x, y, z = p['x'], p['y'], p['z0']; q.join(lathe([(.2, z), (.2, z + .3), (.24, z + .32), (.24, z + .4), (.12, z + .5), (.002, z + .52)], 14, L['gold'], cap=False), T(x, y, 0))
+        R_ = 1.58
         for a in A:
             if a['t'] != 'wall': continue
-            B = Vector(a['pts'][1]) - Vector((x, y, 0)); an = math.atan2(B.y, B.x); r = math.hypot(B.x, B.y); M_ = T(x, y, z, rz=an); q.join(tube([(.1, 0, .13), (r * .62, 0, .13)], .085, 8, L['beam2']), M_); q.join(tube([(r * .6, 0, .13), (r - .05, 0, .13), (r, 0, .13)], .1, 8, L['hot'], taper=lambda t: 1 if t < .9 else .6), M_); q.join(tube([(r * .6, 0, .13), (r * .66, 0, .13)], .108, 8, L['trim']), M_)
-        s.dec.join(lathe([(1.68, .004), (1.62, .004)], 40, L['mark'], cap=False), T(x, y, z))
+            B = Vector(a['pts'][1]) - Vector((x, y, 0)); R_ = math.hypot(B.x, B.y); an = math.atan2(B.y, B.x); r = math.hypot(B.x, B.y); M_ = T(x, y, z, rz=an); q.join(tube([(.1, 0, .13), (r * .62, 0, .13)], .085, 8, L['beam2']), M_); q.join(tube([(r * .6, 0, .13), (r - .05, 0, .13), (r, 0, .13)], .1, 8, L['hot'], taper=lambda t: 1 if t < .9 else .6), M_); q.join(tube([(r * .6, 0, .13), (r * .66, 0, .13)], .108, 8, L['trim']), M_)
+        s.dec.join(lathe([(R_ + .1, .004), (R_ + .04, .004)], 40, L['mark'], cap=False), T(x, y, z))
     def pendulum(s, q, a): # دلو معلق يتأرجح على عارضة
         L = s.L; x, y, z = a['x'], a['y'], a['z0']; mv = next(m for i, m in enumerate(s.d['movers']) if i == a['g']); u = s.cross(x, y); H = 2.05; r = a['r']; q.join(lathe([(r * .8, z - .02), (r, z + .06), (r, z + .4), (r * .86, z + .52), (r * .74, z + .56), (r * .7, z + .5, L['dark']), (.002, z + .46, L['dark'])], 16, L['hot'], cap=False), T(x, y, 0)); q.join(lathe([(r + .006, z + .16), (r + .02, z + .2), (r + .006, z + .24)], 16, L['gold'], cap=False), T(x, y, 0))
         for e in (-1, 1): q.join(tube([(x + u.x * e * r * .8, y + u.y * e * r * .8, z + .5), (x, y, z + .98), (x, y, z + H - .06)], .02, 5, L['trim']))
