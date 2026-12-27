@@ -17,7 +17,7 @@ window.Play = (() => {
     function hole(C, i, H, ses, back) {
       Object.assign(st, { C, i, H, ses, prev: [], cur: [], rot: H.order.map(I3), off: H.order.map(() => [0, 0, 0]), hid: H.order.map(() => ({ m: 0, t: 0 })), evT: H.sim.tick, hits: {}, parts: [], trail: [], aim: null, sel: -1, inside: false, on: true, title: false, birds: st.birds, remote: {}, ended: false, seen: -1, watch: -1, dirty: true });
       st.ghost = new S.Sim(C, { clock: H.all && C.K > 1 ? H.o.clock || 480 : 0, sab: H.sim.sab, log: false }); snap(); st.prev = st.cur.map((p) => p.slice()); const tee = [C.tee[0], C.tee[1], C.tee[2] + R]; cam.f = worldOf(tee); cam.df = cam.f.slice(); aimYaw(tee, true); cam.pitch = cam.dp; cam.dist = cam.dd;
-      st.flag = { l: 0 }; st.inAt = undefined; st.road = roadOf(C); st.intro = calm() || back ? null : { t: 0, d: C.len > 10 ? 4.8 : 2.7 }; if (!st.intro) ui.ready(); st.wide = st.wideTo = 0;
+      st.flag = { l: 0 }; st.inAt = undefined; st.zn = {}; st.fly = null; st.ex = null; st.road = roadOf(C); st.intro = calm() || back ? null : { t: 0, d: C.len > 10 ? 4.8 : 2.7 }; if (!st.intro) ui.ready(); st.wide = st.wideTo = 0;
     }
     const snap = () => { st.cur = st.H.sim.balls.map((b) => [b.x, b.y, b.z]); };
     /* طريق الرحلة: نقاطه وأطواله، للتحليق في البداية وللكاميرا ولشريط التقدّم. قفزة النفق طولها متر واحد */
@@ -183,6 +183,17 @@ window.Play = (() => {
     const FY = (yaw) => yaw - Math.PI / 2 + 0.3 * Math.sin(st.t * 0.45) + 0.12 * Math.sin(st.t * 1.3);
     function allFlags(yaw, a) { const n = view.S.D ? view.S.D.holes.length : 0, L = []; for (let h = 0; h < n; h++) { if ((st.on && h === st.i) || !view.S.ch['h' + (h + 1)]) continue; const c = cc(h).cup; if (c[0] > 45) continue; const q = M.pt(view.S.H[h].m, c); L.push({ p: [q[0], q[1], q[2]], e: (cc(h).def.pole || 0) / 2.6, n: h + 1, k: 2.6, a, t: st.t + h * 1.7, yaw: FY(yaw) + 0.1 * Math.sin(h * 2.1) }); } return L; }
     function flagsOf(yaw) { const C = st.C, s = st.H.sim, w = io(st.wide), c = C.cup, L = w > 0.03 ? allFlags(yaw, w) : [], F = st.flag; let up = st.t - (st.inAt === undefined ? -9 : st.inAt) < 0.8 ? 1 : 0; for (const b of s.balls) if (b.m === 1 && Math.hypot(b.x - c[0], b.y - c[1], b.z - c[2]) < 1.45) up = 1; F.l += (up * (1 - w) - F.l) * (1 - Math.exp(-st.dt * 6)); const y = FY(yaw); F.y = F.y === undefined ? y : F.y + wrapA(y - F.y) * (1 - Math.exp(-st.dt * 2.5)); const amp = 1 + 1.3 * Math.exp(-Math.max(0, st.t - (st.inAt === undefined ? -99 : st.inAt)) * 1.1); if (isIn(c) === st.inside || w > 0.5) L.push({ p: worldOf(c), e: C.def.pole || 0, n: st.i + 1, k: mix(1, 2.6, w), lift: F.l * 0.95, t: st.t, yaw: F.y, amp }); return L; }
+    // اسم المكان أول ما تصل إليه الكرة: ساحة بعد ساحة، ثم المكان الأخير. ومن قفز فوق حاجز في ضربته سمع لها
+    function zone() {
+      const Z = st.C.def.zones, i = subject(), b = st.H.sim.balls[i], p = st.cur[i], mine = st.ses.mine(i); if (!Z || st.intro || st.wide > 0.3 || !b || b.m !== 1 || isIn(p)) { st.fly = null; return; }
+      const f = st.fly; if (b.g || b.on >= 0) { if (f && f.i === i && f.t > 0.12 && mine && Math.hypot(p[0] - f.p[0], p[1] - f.p[1]) > 0.8 && barred(st.road, f.p, p)) { ui.leap(); burst(worldOf(p), 9, [1, 0.8, 0.3], 1, 0.05); } st.fly = { i, p: p.slice(), t: 0 }; } else if (f) f.t += st.dt;
+      const a = court(p), n = st.C.sah.length, d = st.C.def.door || [0, -1], q = st.C.def.face || [0, 1]; let k = -1; if (a) k = a.n - 1; else { const x = p[0] - d[0], y = p[1] - d[1], u = x * q[0] + y * q[1]; if (u > 0.3 && u < 4 && Math.abs(x * q[1] - y * q[0]) < 2.4 && Math.abs(p[2] - (st.C.def.dz || 0)) < 1.2) k = n; }
+      if (k < 0 || !mine || (st.zn[i] === undefined ? -1 : st.zn[i]) >= k) return; st.zn[i] = k; ui.zone(k < n ? Z[k] || '' : st.C.def.name, k, n);
+    }
+    // أين تنتهي كل ساحة على شريط التقدّم
+    const marks = () => (st.road && st.C.sah ? st.C.sah.map((a) => clamp(roadS(st.road, a.e.slice(0, 3)) / st.road.len)) : []);
+    // الساحة التي فيها هذا المكان أو التي أمامه (من صفر)، وعدد الساحات يعني المكان الأخير
+    function placeOf(p) { const L = st.C.sah || [], a = court(p); if (a) return a.n - 1; if (!st.road || !L.length) return L.length; st.ex = st.ex || L.map((e) => roadS(st.road, e.e.slice(0, 3))); const s = roadS(st.road, p), k = st.ex.findIndex((e) => s < e - 0.1); return k < 0 ? L.length : k; }
     // مخرج الساحة: أسهم خضراء تمشي نحوه، أو حلقة تنبض حول البئر
     function exits() {
       const p = st.wide < 0.3 && st.cur && st.cur[subject()], a = p && court(p); if (!a || !a.e || st.inside) return; const [x, y, z, dx, dy] = a.e, G = [0.1, 0.68, 0.33]; if (!dx && !dy) { const u = (st.t * 0.7) % 1; fx.disc(worldOf([x, y, z + 0.022]), 0.95 - 0.45 * u, G, 0.85 * Math.sin(Math.PI * u), 3); return; }
@@ -229,7 +240,7 @@ window.Play = (() => {
     /* ---------- الحلقة ---------- */
     function frame(ts) {
       requestAnimationFrame(frame); ui.frame(st); const dt = st.last ? Math.min(0.1, (ts - st.last) / 1000) : 0.016; if (st.last) view.pace(ts - st.last); st.last = ts; if (document.hidden) return; st.t += dt; st.dt = dt;
-      if (st.title) { titleFrame(dt); return; } if (!st.on || !st.H) return; advance(); draw(camera(dt), dt); ui.tick(st);
+      if (st.title) { titleFrame(dt); return; } if (!st.on || !st.H) return; advance(); draw(camera(dt), dt); zone(); ui.tick(st);
     }
     // خلفية البداية: العالم على طاولته يدور ببطء
     function titleFrame() { if (!view.S.D || !view.S.H) return; if (view.S.dw) view.S.dawnTo = 0.3 + 0.3 * Math.sin(performance.now() * 0.00016); st.orb = (st.orb || 0) + st.dt * 0.05; const w = wideCam(), k = st.title.k || 0.62; w.dist *= k; w.pitch = 0.5; fx.clear(); if (st.birds) birds(st.dt, eyeOf(w)); if (!calm()) window.Life.draw(fx, view.S.D.life, st.t, eyeOf(w), posed, w.f, view.tier === 0); view.draw({ t: st.t, hole: 0, inside: false, eye: eyeOf(w), at: [w.f[0], w.f[1], w.f[2] + (st.title.up || 0)], fov: 36, wide: true, poses: othersOf(0), others: othersOf, pools: poolsOf, balls: [], ghosts: [], fx, props: [], flags: allFlags(w.yaw, 1) }); }
@@ -240,7 +251,7 @@ window.Play = (() => {
     function incoming(e) { const H = st.H; if (!H) return; const was = H.order.map((_, i) => ballAt(i)), r = H.add(e); if (r === 'late') { snap(); st.prev = st.cur.map((p) => p.slice()); events(); H.order.forEach((_, i) => { const n = ballAt(i), d = V.sub(was[i], n); st.off[i] = V.len(d) < 3.5 ? V.add(st.off[i], d) : [0, 0, 0]; }); } }
     function stop() { st.on = false; }
     requestAnimationFrame(frame);
-    return { st, cam, hole, wide, watch, title, remote, incoming, stop, canHit, subject, flock, mineNow, shoot, setAim, worldOf, ballAt, aimYaw, progress, roadOf };
+    return { st, cam, hole, wide, watch, title, remote, incoming, stop, canHit, subject, flock, mineNow, shoot, setAim, worldOf, ballAt, aimYaw, progress, roadOf, marks, placeOf };
   }
   return { create };
 })();
