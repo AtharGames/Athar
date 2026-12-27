@@ -56,6 +56,7 @@ assets/*.png                    شعارات أثَر للألعاب «الثا�
 assets/splash/                  قطع شاشة البداية الورقية (الحركة في assets/athar-splash.css والأصوات في athar-splash.js)
 favicon.ico, apple-touch-icon.png, assets/athar-icon.svg, assets/icon-512.png   أيقونات المتصفح والجوال
 assets/fonts/                   ملفات خط ثمانية (لا تُرفع بسبب الترخيص)
+tools/asila.js                  صفحات الأسئلة المكتوبة لنتائج البحث (asila/): فهرس وصفحة لكل موضوع من بنك أثر بأجوبتها، وتُضاف إلى sitemap.xml. لا رابط لها داخل الموقع (بقرار صاحب المشروع). ما يُستبعد منها في SKIP
 tools/share-images.py           صورة المشاركة لكل لعبة (<اللعبة>/img/share.jpg) ووسوم معاينة الرابط
 tests/                          الاختبار الآلي: python3 tests/run.py (أو --quick). وtests/finale.py للتتويج وحده. يعمل تلقائيًا في GitHub مع كل رفع
                                 tests/regress.py أخطاء أُصلحت ولا ترجع (حالة لكل خطأ، دقيقتان ونصف)
