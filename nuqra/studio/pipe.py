@@ -22,6 +22,9 @@ def flood(a, m, dark=False):
     for c, w in L_[::-1]:
         q = w if c.ndim == 2 else w[:, :, None]; v = c / np.maximum(q, 1e-4); up = v if o is None else cv2.resize(o, w.shape[::-1], interpolation=cv2.INTER_LINEAR); k = np.clip(q * 4, 0, 1); o = v * k + up * (1 - k)
     n = f[i[0], i[1]]; r = np.where((d <= 2.6) if f.ndim == 2 else (d <= 2.6)[:, :, None], n, o); r = np.where(m if f.ndim == 2 else m[:, :, None], f, r); return r.astype(a.dtype) if a.dtype != np.uint8 else np.clip(r + .5, 0, 255).astype(np.uint8)
+def calm(a):
+    """يمحو حبيبات الخبز ويبقي حدود الظل: شبكة Intel Open Image Denoise المخصصة لصور الإضاءة (pip install pyoidn). الأرض ملساء، والملف أصغر، والعينات أقل"""
+    import pyoidn; f = pyoidn.denoise if callable(pyoidn.denoise) else pyoidn.denoise.denoise; g = a.ndim == 2; return np.maximum(f(np.ascontiguousarray(np.repeat(a[:, :, None], 3, 2) if g else a[:, :, :3], np.float32), hdr=True, filter_type='RTLightmap'), 0)[:, :, 0 if g else slice(None)]
 def brighten(im, sn):
     """ضوء الأرض: ما بلغ العتمة (تحت الحفر، وشقوق حواف الأودية) يُملأ بلون ما حوله"""
     import cv2; m = im.max(2); dk = cv2.dilate((m < .42 * np.median(m)).astype(np.uint8), np.ones((5, 5), np.uint8)); d2 = cv2.resize(dk, sn.shape[::-1], interpolation=cv2.INTER_NEAREST); return cv2.inpaint(im, dk, 4, cv2.INPAINT_TELEA), cv2.inpaint(sn, d2, 4, cv2.INPAINT_TELEA)
@@ -34,7 +37,10 @@ class World:
         for k in s.names: c = s.L['mats'][k]; material(k, c[0], .8, emit=c[6] if len(c) > 6 else 0); thru(k + '~', k)
     def chunk(s, name, size=1024, dens=1): s.size.setdefault(name, size); return s.ch.setdefault(name, Mesh())
     def put(s, name, mesh, M=None, dens=1): m = s.chunk(name); n = len(m.f); m.join(mesh, M); d = s.area.setdefault(name, []); d += [1] * (n - len(d)); d += [dens] * len(mesh.f) # dens: دقة الظل في هذه القطعة
-    def decal(s, name, mesh, M=None): s.dc.setdefault(name, Mesh()).join(mesh, M) # زخرفة ملتصقة بالسطح: لا ترمي ظلًا، وتأخذ ضوء ما تحتها
+    def decal(s, name, mesh, M=None): # زخرفة ملتصقة بالسطح: لا ترمي ظلًا، وتأخذ ضوء ما تحتها. وتنقطع الخطوط عند طوق الكأس فلا تعبر فوق الحفرة
+        n = Mesh(); n.join(mesh, M); q = re.match(r'h(\d+)$', name)
+        if q: H = s.D['holes'][int(q[1]) - 1]; c = T(*H['at'], rz=math.radians(H['rot'])) @ Vector(H['cup']); k = [i for i, f in enumerate(n.f) if not any(math.hypot(n.v[j][0] - c.x, n.v[j][1] - c.y) < .3 and abs(n.v[j][2] - c.z) < .06 for j in f)]; n.f, n.m, n.p = [n.f[i] for i in k], [n.m[i] for i in k], [n.p[i] for i in k if i < len(n.p)]
+        s.dc.setdefault(name, Mesh()).join(n)
     def stick(s, name, z):
         """ضوء الزخرفة من الملف المخبوز نفسه (z)، فتتغيّر الزخارف دون إعادة الخبز"""
         o = s.dc[name].obj('d_' + name, 'decals'); o.hide_render = True; vb = z['vb']; q = vb[:, 0:6].copy().view('<u2').reshape(-1, 3).astype(np.float64) / 65535 * float(z['ex']) + np.array(z['lo']); uv = vb[:, 16:20].copy().view('<u2').reshape(-1, 2) / 65536.; V = [Vector(p) for p in q.tolist()]; L = z['ib'].reshape(-1, 3).tolist(); T_ = BVHTree.FromPolygons(V, L, all_triangles=True); me = o.data; U = me.uv_layers.new(name='lm'); from mathutils.geometry import barycentric_transform as bt
@@ -146,13 +152,6 @@ class World:
             bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT'} if kind == 'sun' else {'DIRECT', 'INDIRECT'}, target='IMAGE_TEXTURES', use_clear=True, margin=3, margin_type='EXTEND', uv_layer='lm'); [setattr(l, 'hide_render', False) for l in hid]
             a = np.empty(S * S * 4, np.float32); im.pixels.foreach_get(a); out.append(a.reshape(S, S, 4)[::-1, :, :3].copy()); bpy.data.images.remove(im)
         W.inputs[1].default_value = s.L['amb']; return out
-    # تنعيم الضجيج داخل كل جزيرة: ترشيح ثنائي بالجيران المتقاربين
-    @staticmethod
-    def clean(a, it=2, k=.18):
-        import cv2; b = np.log1p(np.maximum(a, 0) * 4).astype(np.float32)
-        for i in range(it): b = cv2.bilateralFilter(b, 5, k, 1.6 + i)
-        return np.expm1(b) / 4
-
     # ---------- تصدير ----------
     def arrays(s, o, lm=True, ao=None):
         me = o.data; me.calc_loop_triangles(); nl = len(me.loops); nv = len(me.vertices); nf = len(me.polygons); g = lambda c, k, n, t=np.float32: (lambda a: (c.foreach_get(k, a), a)[1])(np.empty(n, t))
@@ -205,7 +204,7 @@ class World:
             ok = (tmp / f'{k}.npz').exists() and (tmp / f'{k}_i.png').exists()
             if ok and (dn.get(k) == mk[k] or (ONLY and k not in ONLY)): say('جاهز', k); continue
             s.only(k if k in s.own else None)
-            s.unwrap(k); al, su = s.bake(k, 24 if QUICK else 36); mk_ = al.max(2) > 0; al, su = flood(al, mk_), flood(su, mk_, True); ind = np.maximum(al - su, 0); ind = s.clean(ind, 3 if QUICK else 2, .3 if QUICK else .16); sm = su.max(2) / (s.L['sun']['power'] / pi * max(hexc(s.L['sun']['color']))); S = ind.shape[0]
+            s.unwrap(k); al, su = s.bake(k, 16 if QUICK else 32); mk_ = al.max(2) > 0; ind = calm(flood(np.maximum(al - su, 0), mk_)); su = calm(flood(su, mk_, True)); sm = su.max(2) / (s.L['sun']['power'] / pi * max(hexc(s.L['sun']['color']))); S = ind.shape[0]
             lum = np.clip(ind / LMAX, 0, 1) ** (1 / 2.2); im = (cv2.resize(lum, (S // 2, S // 2), interpolation=cv2.INTER_AREA) * 255 + .5).astype(np.uint8); sn = (np.clip(sm, 0, 1) ** (1 / 1.6) * 255 + .5).astype(np.uint8)
             if k == 'base': im, sn = brighten(im, sn) # تحت الحفر وعند حواف الأودية عتمة تامة، فنكمل لون الأرض حتى لا تظهر بقع سوداء
             cv2.imwrite(str(tmp / f'{k}_i.png'), im[:, :, ::-1]); cv2.imwrite(str(tmp / f'{k}_s.png'), sn); a = s.arrays(s.o[k]); np.savez(tmp / f'{k}.npz', **{q: np.array(v) for q, v in a.items()}); dn[k] = mk[k]; sf.write_text(json.dumps(dn)); say('خُبز', k, S, 'رؤوس', len(a['vb']), 'مثلثات', len(a['ib']) // 3)

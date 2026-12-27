@@ -280,9 +280,9 @@ def buqa(s, a):
         O = Vector(a['pts'][0][:2]); X = Vector(a['pts'][1][:2]) - O; Y = Vector(a['pts'][3][:2]) - O; W_, L_ = X.length, Y.length; X /= W_; Y /= L_; at = lambda u, v: tuple(O + X * u + Y * v); base('rope', 'wood2', .06); m3 = W_ / 3
         for i in (1, 2): q = [at(i * m3 - .03, .06), at(i * m3 + .03, .06), at(i * m3 + .03, L_ - .06), at(i * m3 - .03, L_ - .06)]; face(m, q, [], z + .012, 'wood2')
         for b in range(3):
-            c = ('red', 'karaz', 'qahwa')[b]; nu, nv = int((m3 - .16) / .118), int((L_ - .2) / .15)
+            c = ('red', 'karaz', 'qahwa')[b]; nu, nv = int((m3 - .14) / .108), int((L_ - .18) / .122)
             for i in range(nu + 1):
-                for j in range(nv + 1): lump(*at(b * m3 + .08 + (m3 - .16) * i / nu + r.uniform(-.008, .008), .1 + (L_ - .2) * j / nv + r.uniform(-.008, .008)), (.047, .043, .039)[b], .024, c, 5)
+                for j in range(nv + 1): lump(*at(b * m3 + .07 + (m3 - .14) * i / nu + r.uniform(-.008, .008), .09 + (L_ - .18) * j / nv + r.uniform(-.008, .008)), (.054, .05, .046)[b], .026, c, 4)
     elif k == 'ballur': # بلّور مصقول: كِسر كبيرة لامعة بينها عروق فاتحة
         from shapely.ops import voronoi_diagram; from shapely.geometry import MultiPoint
         base('white', 'crystal2', .06); V = [(p.x, p.y) for p in (P.exterior.interpolate(i / 7, normalized=True) for i in range(7))]; c = P.centroid; G = voronoi_diagram(MultiPoint([(c.x + (x - c.x) * f + r.uniform(-.2, .2), c.y + (y - c.y) * f + r.uniform(-.2, .2)) for f in (.3, .78) for x, y in V]), envelope=P.buffer(1))

@@ -33,7 +33,7 @@ class Hole:
                 s.fix.join(prism(ex, up1, up2, ped, ped, ho)); q = rings(Polygon(ex, ho).buffer(-.035)); [s.fix.join(prism(e, g, up1, ped, ped, hh)) for e, hh in q]
         return s
     def cup(s):
-        x, y, z = s.h['cup']; s.fix.join(lathe([(CUP + .055, z + .001, 'gold'), (CUP + .05, z + .006, 'gold'), (CUP, z + .006, 'gold'), (CUP - .003, z - .03, 'gold'), (CUP - .003, z - .34, 'cup'), (.002, z - .34, 'cup')], 36, 'cup', cap=False), T(x, y, 0)); return s
+        x, y, z = s.h['cup']; s.fix.join(lathe([(CUP + .055, z + .001, 'gold'), (CUP + .05, z + .006, 'gold'), (CUP, z + .006, 'gold'), (CUP - .003, z - .05, 'cup'), (CUP - .003, z - .34, 'cup'), (.002, z - .34, 'cup')], 36, 'cup', cap=False), T(x, y, 0)); return s
     def rims(s, mat='rim', skins=('wall',), inlay='inlay', g=-1, d=.1):
         """الحواف: مقطع مدوّر ملوّن، وخط زخرفة رفيع بجانبه على المسار المستوي (لا على خشب المقافز والأدراج)"""
         m = s.fix if g < 0 else s.mv[g]
