@@ -108,7 +108,7 @@ window.View = (() => {
     }
     /* اللمسة الأخيرة: بلا po تجهّز لوحة الرسم إن لزمت، ومعها تنقلها إلى الشاشة بالعدسة والوهج */
     function finish(T, f, po) {
-      const mini = T.post ? f.mini || 0 : 0, glow = T.post > 1 && !mini && (S.L.night || f.inside) ? S.L.glow || 0.6 : 0; /* الوهج في الليل وداخل الغرف والكهوف، فلا يكلّف النهار شيئًا */ if (!mini && !glow) return null;
+      const mini = T.post ? f.mini || 0 : 0, glow = T.post > 1 && !mini && (S.L.night || f.inside) ? S.L.glow || 0.6 : 0; /* الوهج في الليل وداخل الغرف والكهوف، فلا يكلّف النهار شيئًا */ if (!mini && !glow) { if (S.po && (S.idle = (S.idle || 0) + 1) > 300) { S.po.free(); S.gl4.free(); S.po = S.gl4 = null; } return null; } S.idle = 0; // لم تُستعمل من ثوانٍ: نحرّر ذاكرتها
       if (!po) { let q = S.po; if (!q || q.w !== S.w || q.h !== S.h) { if (q) { q.free(); S.gl4.free(); } q = S.po = G.target(S.w, S.h, true, true); S.gl4 = G.target(Math.max(2, S.w >> 2), Math.max(2, S.h >> 2), false, true); if (!q.ok || !S.gl4.ok) S.noPost = true; } return S.noPost ? null : q; }
       const s4 = S.gl4, tri = () => { gl.bindVertexArray(fxA); gl.drawArrays(gl.TRIANGLES, 0, 3); }; gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, po.m); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, po.f); gl.blitFramebuffer(0, 0, po.w, po.h, 0, 0, po.w, po.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); if (gl.invalidateFramebuffer) gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
       G.tex(6, po.t); if (mini) gl.generateMipmap(gl.TEXTURE_2D); let p; const px = [1 / po.w, 1 / po.h, 1 / s4.w, 1 / s4.h];
