@@ -173,6 +173,7 @@ def draw(s):
         elif k == 'sayaj': w_fence(m, a['pts'], a['h'] - .02, a['th'], r, L)
         elif k == 'tall': h.fix, q = m, h.fix; h.mound(a, L.get('tall', L['slide']), ring=L['mark']); h.fix = q
         elif k == 'saha': court(s, a); deco(s, a)
+        elif k == 'buqa': buqa(s, a)
     for i in range(len(h.mt)): # المتحركات
         A = [a for a in s.my if a['g'] == i]
         if not A: continue
@@ -243,6 +244,43 @@ def cells(a, U, kind='check', step=1.25): # رقعة أرض الساحة: (مض�
         nx, ny = max(2, round(w / step)), max(2, round(l / step))
         for i in range(nx):
             for j in range(ny): yield from out([(-w / 2 + w * (i + e) / nx, l * (j + f) / ny) for e, f in ((0, 0), (1, 0), (1, 1), (0, 1))], i + j)
+def buqa(s, a):
+    """بقعة يختلف إحساسها: تبن، ورمل بتموّجاته، وحصى، وطحلب، وحبوب بن تُجفَّف، ووحل، وبلّور مصقول. تفاصيلها أخفض من سنتيمترين فلا تغطي الكرة"""
+    L = s.L; k = a.get('tag') or 'raml'; P = Polygon(ccw([p[:2] for p in a['pts']])); z = a['z']['z'] if isinstance(a['z'], dict) else a['z']; m, d = s.fix, s.dec; r = random.Random(int(P.centroid.x * 13 + P.centroid.y * 7)); x0, y0, x1, y1 = P.bounds; A = P.area
+    def pts(n, pad=.06): # نقاط موزّعة داخل البقعة
+        out = []; Q = P.buffer(-pad); t = 0
+        while len(out) < n and t < n * 30:
+            t += 1; p = Point(r.uniform(x0, x1), r.uniform(y0, y1))
+            if Q.contains(p): out.append((p.x, p.y))
+        return out
+    def base(c1, c2=None, e=.1): # الأرض، وحافتها بلون ثانٍ
+        for ex, ho in rings(P): face(m, ex, ho, z, c2 or c1)
+        if c2: [face(m, ex, ho, z + .003, c1) for ex, ho in rings(P.buffer(-e))]
+    def lump(x, y, R, h, c, n=6): m.join(lathe([(R, z), (R * .72, z + h * .8), (.002, z + h)], n, c, cap=False), T(x, y, 0, rz=r.uniform(0, 3)))
+    if k == 'tibn': # قش مبعثر
+        base('straw', L.get('tibn2', 'tibn2')); [m.join(box(-l / 2, -.009, 0, l / 2, .009, .012, r.choice(('straw', 'tibn2', 'crop3'))), T(x, y, z + .002 + r.uniform(0, .012), rz=r.uniform(0, 3.14), ry=r.uniform(-.05, .05))) for (x, y), l in ((p, r.uniform(.14, .34)) for p in pts(int(A * 30)))]
+        for x, y in [(p.x, p.y) for p in (P.exterior.interpolate(i / 26, normalized=True) for i in range(26))]: m.join(box(-.13, -.009, 0, .13, .009, .012, 'straw'), T(x + r.uniform(-.1, .1), y + r.uniform(-.1, .1), z + .003, rz=r.uniform(0, 3.14)))
+    elif k in ('raml', 'wahl'): # تموّجات الريح، أو أخاديد الوحل
+        c1, c2 = (L.get('raml', 'sand'), L.get('raml2', 'path')) if k == 'raml' else ('mud', 'mud2'); base(c1, c2); g = .27 if k == 'raml' else .36; n = int((y1 - y0) / g) + 2; f = r.uniform(0, 6); Q = P.buffer(-.14)
+        for j in range(n):
+            ln = [(x0 + (x1 - x0) * i / 26, y0 + j * g + .07 * sin(i * .55 + j * .7 + f) + .04 * sin(i * 1.3 + f)) for i in range(27)]; c = Q.intersection(LineString(ln))
+            for q in (c.geoms if hasattr(c, 'geoms') else [c]):
+                if q.length > .3: co = list(q.coords); m.join(sweep([(-.075, 0), (.02, .017), (.06, 0)], [(x, y, z + .002) for x, y in co], c2 if k == 'raml' else c2))
+        if k == 'raml': [lump(x, y, r.uniform(.02, .045), r.uniform(.012, .02), r.choice(L.get('rock', ('s1', 's2'))[:2]), 5) for x, y in pts(int(A * 5))]
+    elif k == 'hasa': # حصى مرصوص
+        base(L.get('soil', 'path'), L.get('rock', ('s1',))[0], .06); RK = L.get('rock', ('s1', 's2')); [lump(x, y, r.uniform(.045, .1), r.uniform(.012, .022), r.choice(RK), r.choice((5, 6))) for x, y in pts(int(A * 26))]
+    elif k == 'tuhlub': # طحلب بأزهار صغيرة
+        base('moss', 'leaf', .05); [lump(x, y, r.uniform(.06, .14), r.uniform(.014, .024), r.choice(('moss', 'leaf', 'leaf3', 'moss')), 6) for x, y in pts(int(A * 20))]; [lump(x, y, .022, .03, r.choice(('white', 'bloom')), 5) for x, y in pts(int(A * 3))]
+    elif k == 'bunn': # حبوب بن تجف على حصير
+        base('rope', 'wood2', .07); q = P.buffer(-.13); o = P.centroid; n = 0
+        for j in range(int((y1 - y0) / .13) + 1):
+            for i in range(int((x1 - x0) / .125) + 1):
+                x, y = x0 + i * .125 + (.062 if j % 2 else 0) + r.uniform(-.022, .022), y0 + j * .13 + r.uniform(-.022, .022)
+                if q.contains(Point(x, y)) and r.random() < .86: lump(x, y, r.uniform(.042, .054), .024, 'red' if r.random() < .62 else r.choice(('bloom2', 'qahwa', 'leaf3')), 5)
+    elif k == 'ballur': # بلّور مصقول: كِسر كبيرة لامعة بينها عروق فاتحة
+        from shapely.ops import voronoi_diagram; from shapely.geometry import MultiPoint
+        base('white', 'crystal2', .06); V = [(p.x, p.y) for p in (P.exterior.interpolate(i / 7, normalized=True) for i in range(7))]; c = P.centroid; G = voronoi_diagram(MultiPoint([(c.x + (x - c.x) * f + r.uniform(-.2, .2), c.y + (y - c.y) * f + r.uniform(-.2, .2)) for f in (.3, .78) for x, y in V]), envelope=P.buffer(1))
+        for i, g in enumerate(sorted(G.geoms, key=lambda g: (round(g.centroid.x, 3), g.centroid.y))): [face(m, ex, ho, z + .006, ('ballur', 'crystal2', 'ballur', 'crystal', 'crystal2')[i % 5]) for ex, ho in rings(g.intersection(P.buffer(-.09)).buffer(-.022))]
 def court(s, a):
     """زوايا الساحة: أعمدة صغيرة برؤوس ذهبية"""
     L = s.L; o = Vector(a['o']); X, Y = Vector((*a['x'], 0)), Vector((*a['y'], 0)); w, l = a['W'], a['L']; V = lambda u, v: tuple((o + X * u + Y * v)[:2]); lv = a.get('lev') or [[0, 0]]; dz = lambda v: [h for q, h in lv if v >= q - .2][-1] - lv[0][1]
