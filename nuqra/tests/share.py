@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 N = pathlib.Path(__file__).resolve().parent.parent; w = sys.argv[1] if len(sys.argv) > 1 else 'dilam'; orb = float(sys.argv[2]) if len(sys.argv) > 2 else -.35; srv, base = shot.server(8177)
 CSS = """#sh{position:fixed;inset:0;z-index:9999;direction:rtl;font-family:'Thmanyah Sans','IBM Plex Sans Arabic',sans-serif;background:linear-gradient(270deg,rgba(9,30,66,.82),rgba(9,30,66,.5) 34%,rgba(9,30,66,0) 58%)}
 #sh .c{position:absolute;right:56px;top:0;bottom:0;width:430px;display:flex;flex-direction:column;justify-content:center;gap:20px}
-#sh .lg{width:360px;height:auto;filter:drop-shadow(0 6px 0 rgba(0,0,0,.22))} #sh p{margin:0;color:#fff;font-size:33px;line-height:1.5;font-weight:700;text-shadow:0 2px 6px rgba(0,0,0,.45)}
+#sh .lg{width:360px;height:auto;filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 7px 8px rgba(0,0,0,.4))} #sh p{margin:0;color:#fff;font-size:33px;line-height:1.5;font-weight:700;text-shadow:0 2px 6px rgba(0,0,0,.45)}
 #sh span{align-self:flex-start;background:#F5B83D;color:#2A1606;font-size:25px;font-weight:700;padding:8px 24px;border-radius:99px} #sh .at{position:absolute;left:34px;bottom:28px;height:62px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.5))}"""
 try:
     with sync_playwright() as p:
