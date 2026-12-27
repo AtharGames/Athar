@@ -37,6 +37,7 @@ def static():
                 if '🎲' in line or ('النرد' in line and not re.search(r'//|/\*|<!--', line)): bad.append(f'{g}: ذكر للنرد في {f.name}'); break
     # الشرح المتحرك والتتويج يتشاركان الصفحة: صنف .fin للتتويج وحده
     if re.search(r"['\".]fin\b['\" .{]", (ROOT / 'assets/athar-explain.js').read_text() + (ROOT / 'assets/athar-explain.css').read_text()): bad.append('athar-explain يستعمل صنف التتويج fin')
+    if re.search(r"['\".]fin\b['\" .{]", (ROOT / 'segal/demo.js').read_text()): bad.append('شرح سِجَال يستعمل صنف التتويج fin فيغطي زر البدء')
     if subprocess.run(['node', 'khabsa/tests/core.test.js'], cwd=ROOT, capture_output=True).returncode: bad.append('khabsa: اختبار القواعد والنقاط (node khabsa/tests/core.test.js)')
     return bad
 

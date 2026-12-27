@@ -208,14 +208,14 @@ window.FZ_DEMO = (() => {
         await w(520); hand.classList.add('press'); e.style.setProperty('--tc', who[i].c); e.classList.add('hit', cls); FX.play('k-click', 0.8); ring(e, R, r); await w(200); hand.classList.remove('press');
       }
     };
-    const finish = () => { hand.classList.remove('on'); dm.classList.add('fin'); if (done) done(); };
+    const finish = () => { hand.classList.remove('on'); dm.classList.add('dm-done'); if (done) done(); };
     const go = async () => {
-      s.p0 = 0; dm.classList.remove('fin'); [0, 1].forEach((i) => { act(i).querySelector('.dm-pts').className = 'dm-pts'; act(i).querySelector('.dm-say').className = 'dm-say'; act(i).classList.remove('win'); s.mood(i, null); });
+      s.p0 = 0; dm.classList.remove('dm-done'); [0, 1].forEach((i) => { act(i).querySelector('.dm-pts').className = 'dm-pts'; act(i).querySelector('.dm-say').className = 'dm-say'; act(i).classList.remove('win'); s.mood(i, null); });
       bd.innerHTML = ''; if (bd.animate) { bd.getAnimations().forEach((x) => x.cancel()); bd.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.045)' }], { duration: 9000, easing: 'cubic-bezier(.25,.6,.3,1)', fill: 'forwards' }); }
       try { await w(250); await D[id].run(s, ind); if (!dead) finish(); } catch (e) { if (e.message !== 'stop') { console.error('[segal-demo]', e); if (!dead) finish(); } }
     };
     q('.dm-re').onclick = () => { tms.forEach(clearTimeout); tms = []; go(); };
-    if (F.reduced()) { dm.classList.add('still', 'fin'); q('.dm-cap').textContent = ''; if (done) done(); } else go();
+    if (F.reduced()) { dm.classList.add('still', 'dm-done'); q('.dm-cap').textContent = ''; if (done) done(); } else go();
     return () => { dead = true; tms.forEach(clearTimeout); };
   }
   return { play, sumHtml, has: (id) => !!D[id], ids: Object.keys(D) };
