@@ -19,12 +19,12 @@
   const CC = {}, course = (w, i) => CC[w + i] || (CC[w + i] = window.Course.compile(W.get(w).holes[i]));
 
   /* ---------- مباراة ---------- */
-  function start(kind, ids, players, s, seed) { const list = M.course(s, seed, W); Object.assign(G, { kind, ids, players, set: JSON.parse(JSON.stringify(s)), seed, list, k: 0, sc: {}, tb: {}, tie: 0, t: Date.now() }); ids.forEach((p) => { G.sc[p] = []; }); ui.close(true); screen('screen-play'); play.title(null); return hole(0); }
+  function start(kind, ids, players, s, seed) { LS.set('room', null); if (qs.has('r')) history.replaceState(null, '', location.pathname); /* تحديث الصفحة يرجع إلى هذه المباراة، لا إلى غرفة قديمة */ const list = M.course(s, seed, W); Object.assign(G, { kind, ids, players, set: JSON.parse(JSON.stringify(s)), seed, list, k: 0, sc: {}, tb: {}, tie: 0, t: Date.now() }); ids.forEach((p) => { G.sc[p] = []; }); ui.close(true); screen('screen-play'); play.title(null); return hole(0); }
   // الترتيب يدور كل حفرة، فلا يبدأ لاعب واحد دائمًا
   const order = (k) => { const l = G.tie ? G.tieIds : G.ids, r = k % l.length; return l.slice(r).concat(l.slice(0, r)); };
   async function hole(k, back) {
-    G.k = k; const key = G.tie ? G.tieHole : G.list[k], [w, n] = key.split('.'), i = n - 1, C = course(w, i); G.w = W.get(w); G.i = i; G.def = G.w.holes[i]; G.H = null; play.stop(); ui.holeInfo(); const load = setTimeout(() => ui.hint('نجهّز الحفرة…'), 350);
-    try { await view.world(w, i); } catch { clearTimeout(load); ui.hint(''); ui.sheet('تعذّر تحميل الحفرة', '<p>تأكد من اتصالك بالإنترنت ثم أعد المحاولة.</p>', '<button type="button" class="btn js-re">أعد المحاولة</button>', { lock: true }).querySelector('.js-re').onclick = () => { ui.close(true); hole(k, back); }; return; } clearTimeout(load); ui.hint('');
+    G.k = k; const key = G.tie ? G.tieHole : G.list[k], [w, n] = key.split('.'), i = n - 1, C = course(w, i); G.w = W.get(w); G.i = i; G.def = G.w.holes[i]; G.H = null; const tk = (G.tk = (G.tk || 0) + 1); play.stop(); ui.holeInfo(); const load = setTimeout(() => ui.hint('نجهّز الحفرة…'), 350);
+    try { await view.world(w, i); } catch { clearTimeout(load); ui.hint(''); ui.sheet('تعذّر تحميل الحفرة', '<p>تأكد من اتصالك بالإنترنت ثم أعد المحاولة.</p>', '<button type="button" class="btn js-re">أعد المحاولة</button>', { lock: true }).querySelector('.js-re').onclick = () => { ui.close(true); hole(k, back); }; return; } clearTimeout(load); if (G.tk !== tk) return; /* خرج أو بدّل الحفرة أثناء التحميل */ ui.hint('');
     const o = { order: back ? back.order : order(k), mode: 'turn', time: G.set.time, cap: G.set.cap, sab: G.set.sab }, H = (G.H = new M.Hole(C, o)); if (back) { back.log.forEach((e) => H.add(e)); H.to(back.T); }
     const cnt = (p) => H.log.filter((e) => e.p === p).length; G.ses = { now: () => clock.now(), t0: clock.now() + (back ? -back.T / 60 * 1000 : matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : (G.def || {}).pre ? 4800 : 2700), players: G.players, online: false, mine: () => true, next: cnt, aim() {}, skip(ms) { this.t0 = clock.now() + ms; }, send() { LS.set('hands', (ctx.hands = Math.max(0, ctx.hands - 1))); save(); }, over: (h) => over(h) };
     canvas.classList.add('on'); window.Snd.ambient(G.w.night ? 'crickets' : G.w.amb || 'birds'); play.hole(C, i, H, G.ses, !!back); if (!back && G.kind !== 'room') save(); if (G.def.tip && !back) setTimeout(() => { if (G.H === H && ctx.hands <= 0) ui.toast(G.def.tip, 2600); }, 700); next3();
@@ -53,7 +53,7 @@
   function resume() { const g = LS.get('game', null); if (!g || g.v !== 1) return; Object.assign(G, g); ui.close(true); screen('screen-play'); play.title(null); hole(g.k, { order: g.order, log: g.log, T: g.T }); }
 
   /* ---------- البداية ---------- */
-  function home() { play.stop(); G.H = null; G.kind = ''; ui.hud(false); document.body.classList.remove('wide'); screen('screen-intro'); play.title({ k: innerWidth > innerHeight * 1.1 ? 0.86 : 0.74, up: 0 }); window.Snd.ambient('birds'); ballPill(); $('#resumeBtn').hidden = !LS.get('game', null); }
+  function home() { G.tk = (G.tk || 0) + 1; play.stop(); G.H = null; G.kind = ''; ui.hud(false); document.body.classList.remove('wide'); screen('screen-intro'); play.title({ k: innerWidth > innerHeight * 1.1 ? 0.86 : 0.74, up: 0 }); window.Snd.ambient('birds'); ballPill(); $('#resumeBtn').hidden = !LS.get('game', null); }
   function ballPill() { const c = $('#ballBtn canvas'); ui.pic(c, me.c, me.d); $('#ballTxt').textContent = `${ui.dname(me.d)}، ${ui.cname(me.c)}. اضغط لتغييرها`; }
   $('#ballBtn').onclick = () => { window.Snd.unlock(); ui.ball(me, { done: (r) => { if (!r) return; Object.assign(me, { c: r.c, d: r.d }); LS.set('me', me); ballPill(); } }); };
   // فردي: بلا مهلة، فلا أحد ينتظرك (تُغيَّر من الإعدادات)
@@ -63,7 +63,7 @@
   $('#setBtn').onclick = () => ui.settings({ set: soloSet(), solo: true, players: 1, done: (s) => { LS.set('soloTime', s.time); const { time, mode, ...r } = s; void time; void mode; saveSet(r); } });
   $('#howBtn').onclick = () => { if (window.AtharExplain) window.AtharExplain.open(); };
   $('#resumeBtn').onclick = () => { window.Snd.unlock(); if (window.NQRoom && window.NQRoom.back) window.NQRoom.back(); else resume(); };
-  $('#wideBtn').onclick = () => play.wide(!play.st.wideTo);
+  $('#wideBtn').onclick = () => (play.st.wideTo ? play.mineAgain() : play.wide(true));
   $('#menuBtn').onclick = () => {
     const room = G.kind === 'room' ? window.NQRoom : null;
     const el = ui.sheet('القائمة', `<div class="menu"><button type="button" class="btn alt js-tbl">النتائج</button><button type="button" class="btn alt js-sn">${window.Snd.on ? 'كتم الصوت' : 'تشغيل الصوت'}</button><button type="button" class="btn alt js-how">كيف نلعب؟</button>${room && room.host() && G.H && !G.H.all && G.H.G.ph === 'aim' && !G.ses.mine(G.H.G.cur) ? `<button type="button" class="btn alt js-skip">تخطَّ دور ${ui.esc(G.players[G.H.order[G.H.G.cur]].n)}</button>` : ''}<button type="button" class="btn alt js-out">الخروج من المباراة</button></div>`); const q = (s) => el.querySelector(s);

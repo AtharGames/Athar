@@ -42,7 +42,7 @@
       if (this.all) this.stepAll(T); else this.stepTurn(T);
     }
     take(e) {
-      const G = this.G, i = this.order.indexOf(e.p), s = this.sim; if (i < 0) return; if (e.k === 'away') { G.away[i] = e.on ? 0 : 1; if (this.all) { if (e.on && G.dl[i] < 1e9) G.dl[i] = s.tick + this.time(); } else if (G.ph === 'aim' && G.cur === i) G.t0 = s.tick; return; } // من رجع بدأت مهلته من جديد if (G.fin[i]) return;
+      const G = this.G, i = this.order.indexOf(e.p), s = this.sim; if (i < 0) return; if (e.k === 'away') { G.away[i] = e.on ? 0 : 1; if (this.all) { if (e.on && G.dl[i] < 1e9) G.dl[i] = s.tick + this.time(); } else if (G.ph === 'aim' && G.cur === i) G.t0 = s.tick; return; } /* من رجع بدأت مهلته من جديد */ if (G.fin[i]) return;
       const b = s.balls[i]; if (this.all ? !(b.m === 0 || (b.m === 1 && b.rest >= REST)) : !(G.ph === 'aim' && G.cur === i)) return; // ضربة في غير وقتها لا تُحسب
       if (!s.strike(i, e.a, e.w)) return; G.go[i] = 1; G.str[i]++; G.away[i] = 0; if (this.all) G.dl[i] = 1e9; else { G.ph = 'roll'; G.last = i; }
     }

@@ -116,7 +116,7 @@ window.UI = (() => {
       toFlag(v, s);
       for (const k in st.tags) if (!seen[k]) st.tags[k].hidden = true; const h = $('#hand'), on = ctx.showHand && play.canHit() >= 0 && !s.aim; if (on) { const q = v.project(play.worldOf(play.ballAt(play.canHit()))); if (q) h.style.transform = `translate(${q[0]}px,${q[1]}px)`; } h.hidden = !on;
     }
-    function roster() { const H = ctx.G.H, el = $('#roster'); if (!many() || H.G.ph === 'over') { el.hidden = true; return; } const k = H.order.map((_, i) => `${H.G.str[i]}.${H.G.fin[i]}.${H.G.cur === i}`).join(); el.hidden = false; if (k === st.rk) return; st.rk = k; el.innerHTML = H.order.map((_, i) => `<button type="button" data-i="${i}"><span class="chip" style="--pc:${esc(P(i).c)}">${ico(P(i))}<span>${esc(P(i).n)}</span><small>${H.G.fin[i] === 1 ? 'دخلت' : H.G.fin[i] ? 'وصل الحد' : ar(H.G.str[i])}</small></span></button>`).join(''); pics(el); }
+    function roster() { const H = ctx.G.H, el = $('#roster'); if (!many() || H.G.ph === 'over') { el.hidden = true; return; } const k = H.order.map((p, i) => `${p}.${H.G.str[i]}.${H.G.fin[i]}.${H.G.cur === i}`).join(); el.hidden = false; if (k === st.rk) return; st.rk = k; el.innerHTML = H.order.map((_, i) => `<button type="button" data-i="${i}"><span class="chip" style="--pc:${esc(P(i).c)}">${ico(P(i))}<span>${esc(P(i).n)}</span><small>${H.G.fin[i] === 1 ? 'دخلت' : H.G.fin[i] ? 'وصل الحد' : ar(H.G.str[i])}</small></span></button>`).join(''); pics(el); }
     $('#roster').onclick = (e) => { const b = e.target.closest('button'); if (b && !ctx.G.H.G.fin[+b.dataset.i]) play.watch(+b.dataset.i); };
 
     /* ---------- النتائج ---------- */

@@ -4,10 +4,10 @@
     ".write": false,
     "nuqra": {
       "$room": {
-        ".read": "$room.matches(/^[a-p][a-p][a-p][a-p]$/)",
-        ".write": "$room.matches(/^[a-p][a-p][a-p][a-p]$/) && !newData.exists() && data.child('s/at').val() < now - 7200000",
+        ".read": "auth != null && $room.matches(/^[a-p][a-p][a-p][a-p]$/)",
+        ".write": "auth != null && $room.matches(/^[a-p][a-p][a-p][a-p]$/) && !newData.exists() && data.child('s/at').val() < now - 7200000",
         "s": {
-          ".write": "$room.matches(/^[a-p][a-p][a-p][a-p]$/) && newData.exists() && ((!data.exists() && newData.child('v').val() === 1) || newData.child('v').val() === data.child('v').val() + 1)",
+          ".write": "auth != null && $room.matches(/^[a-p][a-p][a-p][a-p]$/) && newData.exists() && ((!data.exists() && newData.child('v').val() === 1) || (newData.child('v').val() === data.child('v').val() + 1 && (root.child('nuqra/' + $room + '/u/' + data.child('host').val()).val() === auth.uid || (newData.child('host').val() !== data.child('host').val() && root.child('nuqra/' + $room + '/on/' + data.child('host').val()).val() !== true && root.child('nuqra/' + $room + '/u/' + newData.child('host').val()).val() === auth.uid))))",
           ".validate": "newData.hasChildren(['v', 'ph', 'g', 'k', 't0', 'at', 'host', 'seed', 'set'])",
           "v": {
             ".validate": "newData.isNumber()"
@@ -62,9 +62,15 @@
             ".validate": false
           }
         },
+        "u": {
+          "$pid": {
+            ".write": "auth != null && $room.matches(/^[a-p][a-p][a-p][a-p]$/) && $pid.matches(/^[a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9]$/) && root.child('nuqra/' + $room + '/s').exists() && newData.exists() && (!data.exists() || data.val() === auth.uid)",
+            ".validate": "newData.val() === auth.uid"
+          }
+        },
         "p": {
           "$pid": {
-            ".write": "$room.matches(/^[a-p][a-p][a-p][a-p]$/) && $pid.matches(/^[a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9]$/) && root.child('nuqra/' + $room + '/s').exists()",
+            ".write": "auth != null && $room.matches(/^[a-p][a-p][a-p][a-p]$/) && $pid.matches(/^[a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9]$/) && root.child('nuqra/' + $room + '/u/' + $pid).val() === auth.uid",
             ".validate": "newData.hasChildren(['n', 'c', 'd', 'j'])",
             "n": {
               ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 14"
@@ -85,13 +91,13 @@
         },
         "on": {
           "$pid": {
-            ".write": "$room.matches(/^[a-p][a-p][a-p][a-p]$/) && $pid.matches(/^[a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9]$/) && root.child('nuqra/' + $room + '/s').exists()",
+            ".write": "auth != null && $room.matches(/^[a-p][a-p][a-p][a-p]$/) && $pid.matches(/^[a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9]$/) && root.child('nuqra/' + $room + '/u/' + $pid).val() === auth.uid",
             ".validate": "newData.isBoolean()"
           }
         },
         "a": {
           "$pid": {
-            ".write": "$room.matches(/^[a-p][a-p][a-p][a-p]$/) && $pid.matches(/^[a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9]$/) && root.child('nuqra/' + $room + '/s').exists()",
+            ".write": "auth != null && $room.matches(/^[a-p][a-p][a-p][a-p]$/) && $pid.matches(/^[a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9]$/) && root.child('nuqra/' + $room + '/u/' + $pid).val() === auth.uid",
             ".validate": "newData.hasChildren(['a', 'w'])",
             "a": {
               ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 16383"
@@ -106,7 +112,7 @@
         },
         "c": {
           "$pid": {
-            ".write": "$room.matches(/^[a-p][a-p][a-p][a-p]$/) && $pid.matches(/^[a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9]$/) && root.child('nuqra/' + $room + '/s').exists()",
+            ".write": "auth != null && $room.matches(/^[a-p][a-p][a-p][a-p]$/) && $pid.matches(/^[a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9]$/) && root.child('nuqra/' + $room + '/u/' + $pid).val() === auth.uid",
             ".validate": "newData.hasChildren(['i', 't'])",
             "i": {
               ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
@@ -123,8 +129,8 @@
           "$h": {
             "$pid": {
               "$n": {
-                ".write": "$room.matches(/^[a-p][a-p][a-p][a-p]$/) && $pid.matches(/^[a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9]$/) && !data.exists() && newData.exists() && root.child('nuqra/' + $room + '/s').exists()",
-                ".validate": "$n.matches(/^[0-9]+$/) && $h.matches(/^[0-9]+_[0-9]+$/) && newData.hasChildren(['t', 'a', 'w'])",
+                ".write": "auth != null && $room.matches(/^[a-p][a-p][a-p][a-p]$/) && $pid.matches(/^[a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9]$/) && root.child('nuqra/' + $room + '/u/' + $pid).val() === auth.uid && !data.exists() && newData.exists() && root.child('nuqra/' + $room + '/s/ph').val() === 'play' && ((root.child('nuqra/' + $room + '/s/tie').val() > 0 && $h === root.child('nuqra/' + $room + '/s/g').val() + '_' + (40 + root.child('nuqra/' + $room + '/s/tie').val())) || (!(root.child('nuqra/' + $room + '/s/tie').val() > 0) && $h === root.child('nuqra/' + $room + '/s/g').val() + '_' + root.child('nuqra/' + $room + '/s/k').val())) && root.child('nuqra/' + $room + '/s/t0').val() + newData.child('t').val() * 50 / 3 > now - 12000 && root.child('nuqra/' + $room + '/s/t0').val() + newData.child('t').val() * 50 / 3 < now + 5000",
+                ".validate": "$n.matches(/^[0-9][0-9]?[0-9]?$/) && newData.hasChildren(['t', 'a', 'w'])",
                 "t": {
                   ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999999"
                 },
@@ -144,8 +150,8 @@
         "e": {
           "$h": {
             "$n": {
-              ".write": "$room.matches(/^[a-p][a-p][a-p][a-p]$/) && !data.exists() && newData.exists() && root.child('nuqra/' + $room + '/s').exists()",
-              ".validate": "$n.matches(/^[0-9]+$/) && $h.matches(/^[0-9]+_[0-9]+$/) && newData.hasChildren(['t', 'p', 'on'])",
+              ".write": "auth != null && $room.matches(/^[a-p][a-p][a-p][a-p]$/) && root.child('nuqra/' + $room + '/u/' + root.child('nuqra/' + $room + '/s/host').val()).val() === auth.uid && !data.exists() && newData.exists() && ((root.child('nuqra/' + $room + '/s/tie').val() > 0 && $h === root.child('nuqra/' + $room + '/s/g').val() + '_' + (40 + root.child('nuqra/' + $room + '/s/tie').val())) || (!(root.child('nuqra/' + $room + '/s/tie').val() > 0) && $h === root.child('nuqra/' + $room + '/s/g').val() + '_' + root.child('nuqra/' + $room + '/s/k').val()))",
+              ".validate": "$n.matches(/^[0-9][0-9]?[0-9]?$/) && newData.hasChildren(['t', 'p', 'on'])",
               "t": {
                 ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999999"
               },

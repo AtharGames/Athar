@@ -31,7 +31,10 @@ window.Life = (() => {
       const b = c[2] - s * 1.75, h = s * 0.16; for (const [x, y] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) { const A = [c[0] + x * h, c[1] + y * h, b + h], B = [c[0] + x * s * 0.13, c[1] + y * s * 0.13, c[2] - s * 1.2], w = [0.018, 0.018, 0]; fx.quad(V.sub(A, w), V.add(A, w), V.add(B, w), V.sub(B, w), [0.4, 0.26, 0.18], 1, 0); }
       const Q = [[1, 1], [-1, 1], [-1, -1], [1, -1]]; for (let i = 0; i < 4; i++) { const A = Q[i], B = Q[(i + 1) % 4], g = 0.75 + 0.12 * i; fx.quad([c[0] + A[0] * h * 0.8, c[1] + A[1] * h * 0.8, b - h], [c[0] + B[0] * h * 0.8, c[1] + B[1] * h * 0.8, b - h], [c[0] + B[0] * h, c[1] + B[1] * h, b + h], [c[0] + A[0] * h, c[1] + A[1] * h, b + h], [0.62 * g, 0.4 * g, 0.24 * g], 1, 0); } }
   };
+  // ما ليس أمام الكاميرا لا يُحسب: مركزه وقطره التقريبي مقابل مخروط النظر
+  const at = (o, t) => { if (o.k === 'balloon') { const a = t * (o.sp || 0.02) + (o.ph || 0); return [[o.c[0] + o.r * Math.cos(a), o.c[1] + o.r * 0.7 * Math.sin(a), o.c[2]], (o.s || 2.2) * 2.4]; } if (o.k === 'kite') return [o.p, 5]; if (!o.c) return null; return [[o.c[0], o.c[1], o.c[2] + (o.h || 0) / 2], Math.max((o.r || 0) * 1.25 + 2, (o.w || 0) + 1, (o.h || 0) / 2 + 1)]; };
+  const seen = (q, eye, F) => { const d = V.sub(q[0], eye), l = V.len(d); if (l < q[1] * 1.1) return true; return Math.acos(Math.max(-1, Math.min(1, V.dot(d, F) / l))) < 0.8 + Math.asin(q[1] / l); };
   // L: وصف حياة العالم، وpose(hole, mv) تعطي دالة تحوّل نقطة القطعة المتحركة إلى العالم، وf ما تنظر إليه الكاميرا، وtier مستوى الرسم
-  function draw(fx, L, t, eye, pose, f, lite) { for (const o of L || []) { if (lite && !o.keep) continue; K[o.k](fx, o, t, eye, pose, f); } }
+  function draw(fx, L, t, eye, pose, f, lite) { const F = V.norm(V.sub(f, eye)); for (const o of L || []) { if (lite && !o.keep) continue; const q = at(o, t); if (q && !seen(q, eye, F)) continue; K[o.k](fx, o, t, eye, pose, f); } }
   return { draw };
 })();
