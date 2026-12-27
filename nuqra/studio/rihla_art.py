@@ -120,12 +120,12 @@ class Journey:
         h = s.h; L = s.L; sah = {}
         for a in s.my:
             if a['t'] != 'floor' or a['g'] >= 0 or a.get('skin') not in ('lane', 'qimrim'): continue
-            z = plane(a['z']); pts = ccw(a['pts']); top = L.get('ring', L['lane']) if a['skin'] == 'qimrim' else L['lane']; tg = str(a.get('tag') or '')
+            z = plane(a['z']); pts = ccw(a['pts']); top = L.get('ring', L['lane']) if a['skin'] == 'qimrim' else 'court' if a.get('tag') == 'mastaba' else L['lane']; tg = str(a.get('tag') or '')
             if tg.startswith('saha'): pr = next(q for q in s.my if q.get('kind') == 'saha' and f"saha{q['n']}" == tg); [saha_art.face(s.fix, ex, ho, a['z']['z'], mt) for ex, ho, mt in saha_art.cells(pr, Polygon(pts, a['holes']))]
             else: s.fix.join(prism(pts, lambda x, y: z(x, y) - .05, z, top, top, a['holes']))
             O = Polygon(pts, a['holes']).buffer(.17, join_style=2)
             if tg.startswith('saha') and pr.get('lev'): # مدرّجات: الحافة بين درجتين وجهها ظاهر، وعليها خط
-                ot = unary_union([Polygon(q['pts']) for q in s.my if q['t'] == 'floor' and q['g'] < 0 and q.get('tag') == tg and q is not a]); O = O.difference(ot); s.fix.join(prism(pts, a['z']['z'] - .95, a['z']['z'] - .012, L['wall2'], L['wall2'])); s.riser(a, pts, [q for q in s.my if q['t'] == 'floor' and q['g'] < 0 and q.get('tag') == tg and q is not a and q['z']['z'] < a['z']['z'] - .05])
+                ot = unary_union([Polygon(q['pts']) for q in s.my if q['t'] == 'floor' and q['g'] < 0 and q.get('tag') == tg and q is not a]); O = O.difference(ot); s.fix.join(prism(pts, a['z']['z'] - .95, a['z']['z'] - .012, L['wall2'], L['wall2'], a['holes'])); s.riser(a, pts, [q for q in s.my if q['t'] == 'floor' and q['g'] < 0 and q.get('tag') == tg and q is not a and q['z']['z'] < a['z']['z'] - .05])
             cb = L['wall2'] if tg.startswith('saha') else L['body']
             for ex, ho in rings(O): s.fix.join(prism(ex, lambda x, y: z(x, y) - .34, lambda x, y: z(x, y) - (.012 if tg.startswith('saha') else .06), cb, cb, ho))
             zc = min(z(p[0], p[1]) for p in pts)
@@ -133,7 +133,7 @@ class Journey:
             if str(a.get('tag') or '').startswith('saha'): sah.setdefault((a['tag'], round(zc, 2)), []).append((a, pts, zc)); continue
             s.pads.append((a, pts, zc))
         for k, A in sah.items(): # شرائح الساحة الواحدة قاعدتها واحدة، ولو قطعتها السواقي
-            U = unary_union([Polygon(p).buffer(1.2, join_style=2) for _, p, _ in A]).buffer(-1.2, join_style=2); s.pads.append(({**A[0][0], 'saha': 1}, ccw([tuple(p) for p in list(U.exterior.coords)[:-1]]), A[0][2]))
+            U = unary_union([Polygon(p).buffer(1.2, join_style=2) for _, p, _ in A]).buffer(-1.2, join_style=2); [s.pads.append(({**A[0][0], 'saha': 1}, ccw([tuple(p) for p in list(g.exterior.coords)[:-1]]), A[0][2])) for g in (U.geoms if hasattr(U, 'geoms') else [U])]
     def riser(s, a, pts, low): # حافة الدرجة: صف حجارة صغيرة وخط لامع على طرفها
         z = a['z']['z']; L = s.L; mt = L.get('stones', L.get('rock', ('s1', 's2')))
         for q in low:
@@ -260,7 +260,10 @@ class Journey:
         h = s.h; L = s.L; m = s.fix; d = s.dec
         for a in s.my:
             k = a.get('skin') or a.get('kind')
-            if a['t'] == 'post' and k == 'watad': # وتد مطاط يقذف الكرة
+            if a['t'] == 'post' and k == 'watad' and L.get('peg') == 'ballur': # بلّورات تردّ الكرة
+                r, x, y, z = a['r'], a['x'], a['y'], a['z0']; q_ = random.Random(int(x * 31 + y * 17)); m.join(lathe([(r + .1, z), (r + .06, z + .05), (.004, z + .07)], 11, 'rock2', cap=False), T(x, y, 0))
+                for j, (dx, dy, hh, w) in enumerate(((0, 0, 1.0, .62), (.55, .1, .62, .42), (-.4, .4, .7, .44), (-.2, -.55, .55, .4), (.3, -.5, .42, .34))): c = ('crystal', 'crystal2', 'ballur')[j % 3]; w *= r; hh *= .95; m.join(lathe([(w * .86, 0), (w, hh * .5), (w * .92, hh * .74), (.004, hh)], 6, c, cap=False), T(x + dx * r, y + dy * r, z + .02, rx=-dy * .34 + q_.uniform(-.06, .06), ry=dx * .34, rz=q_.uniform(0, 1)))
+            elif a['t'] == 'post' and k == 'watad': # وتد مطاط يقذف الكرة
                 r, z = a['r'], a['z0']; m.join(lathe([(r + .07, z), (r + .06, z + .035), (r, z + .05), (r, z + .15), (r + .035, z + .17), (r + .035, z + .27), (r, z + .29), (r, z + .4, L['gold']), (r * .7, z + .47, L['gold']), (.002, z + .5, L['gold'])], 14, L['hot'], cap=False), T(a['x'], a['y'], 0)); m.join(lathe([(r + .037, z + .185), (r + .041, z + .22), (r + .037, z + .255)], 14, L['trim'], cap=False), T(a['x'], a['y'], 0))
             elif k == 'jazira': # جزيرة تقسم الدرب
                 P_ = ccw(a['pts']); z = a['z']; m.join(prism(P_, z - .02, z + a['h'], L['rim'], L['rim'])); q = rings(Polygon(P_).buffer(-.06, join_style=2)); [m.join(prism(e, z + a['h'] - .01, z + a['h'] + .015, L['gold'], L['gold'])) for e, _ in q]
@@ -326,7 +329,7 @@ class Journey:
         R = sorted(((Vector((p[0], p[1], 0)) - ctr).length, p[2]) for p in P[0]); r0, z0 = R[0]; m.join(lathe([(r0 + .07, z0 - .1), (r0 + .1, z0 - .2), (r0 + .04, z0 - .24), (r0, z0 - .2), (r0, z0)], 24, L['gold'], cap=False), T(ctr.x, ctr.y, 0))
     def basin(s, a): # حوض ماء بحافة، على قوائم إن كان معلقًا
         if a.get('sunk') == 2: return # هنا يجري مجرى العالم نفسه
-        L = s.L; P = Polygon(ccw([p[:2] for p in a['pts']])); z = a['z']; O = P.buffer(.14, join_style=2); m = s.fix
+        L = dict(s.L); P = Polygon(ccw([p[:2] for p in a['pts']])); z = a['z']; O = P.buffer(.14, join_style=2); m = s.fix; L.update(dict(cool='cloud2', under='cloud2') if a.get('cloud') else {})
         for ex, ho in rings(O.difference(P)): m.join(prism(ex, z - .3, z + .14, L['cool'], L['cool'], ho))
         for ex, _ in rings(O.buffer(-.01)): m.join(prism(ex, z - .42, z - .3, L['under'], L['cool']))
         if a.get('sunk'): return
@@ -362,6 +365,7 @@ class Roads:
                     P = a['P']; [s.tk.append((g([P[i][0], P[min(i + 3, len(P) - 1)][0], P[min(i + 3, len(P) - 1)][-1], P[i][-1]]), P[i][0][2] + h.h['at'][2])) for i in range(0, len(P) - 1, 3)]
                 elif a['t'] == 'patch' and abs(a['P'][0][0][0]) < 45: q = g([r[0] for r in a['P']] + [r[-1] for r in a['P']][::-1]); s.fl.append((q, 0, False)) if not q.is_empty else None
         s.low = unary_union([q for q, z, t in s.fl] + [q for q, z in s.tk if z < .9]); s.high = unary_union([q for q, z in s.tk] + [q.buffer(1) for q, z, t in s.fl if t])
+        s.view = unary_union([g([(o[0] + x[0] * u + y[0] * v, o[1] + x[1] * u + y[1] * v) for u, v in ((-a['W'] / 2 - 1.2, -10), (a['W'] / 2 + 1.2, -10), (a['W'] / 2 + 1.2, a['L'] + .5), (-a['W'] / 2 - 1.2, a['L'] + .5))]) for h in H for g in [lambda L, h=h: Polygon([tuple((h.M @ Vector((p[0], p[1], 0)))[:2]) for p in L]).buffer(0)] for a in h.trip if a.get('kind') == 'saha' for o, x, y in [(a['o'], a['x'], a['y'])]] or [Point(999, 999)]) # ما بين كاميرا اللاعب وساحته: لا جبل فيه ولا نخلة
     def block(s, x, y, z): p = Point(x, y); return any(q.distance(p) < .5 for q, zz, t in s.fl if t or zz < z) or any(q.distance(p) < .45 for q, zz in s.tk if zz < z - .1)
     def beneath(s, P, z): # المسارات التي تمر تحت منصة، أو None
         q = Polygon([(p.x, p.y) for p in P]).buffer(-.08); U = [t for t, zz in s.tk if zz < z - .7 and t.intersects(q)]; return unary_union(U) if U else None
@@ -372,5 +376,5 @@ class Roads:
         for q, z, t in s.fl:
             if t: x0, y0, x1, y1 = q.bounds; nx, ny = max(1, int((x1 - x0) / step)), max(1, int((y1 - y0) / step)); o += [(x, y, z) for x in [x0 + (x1 - x0) * i / nx for i in range(nx + 1)] for y in [y0 + (y1 - y0) * j / ny for j in range(ny + 1)] if q.buffer(.1).contains(Point(x, y))]
         return o
-    def free(s, x, y, r=.4, tall=0): p = Point(x, y); return s.low.distance(p) > r and (not tall or s.high.distance(p) > tall)
+    def free(s, x, y, r=.4, tall=0): p = Point(x, y); return s.low.distance(p) > r and (not tall or s.high.distance(p) > tall) and (tall < 1.2 or s.view.distance(p) > r * .6)
     def cut(s, poly, r=.35): return poly.difference(s.low.buffer(r))

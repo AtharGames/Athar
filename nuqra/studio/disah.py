@@ -262,13 +262,13 @@ def natural(x, y):
     return z + .3 * sm(.9, 1, max(abs(x) / 55, abs(y - YC) / 51))
 HILLS = [(-50, 10, 3.4, 8), (-50, 28, 4.6, 9), (-40, 44, 5.0, 9), (-22, 47, 4.4, 8), (2, 46, 3.8, 9), (24, 46, 5.2, 9), (44, 44, 5.4, 9), (50, 26, 4.2, 9), (51, 6, 3.4, 8), (50, -14, 2.6, 7), (50, -36, 2.4, 7), (-51, -14, 2.4, 8), (-50, -32, 1.8, 8), (-36, 16, 2.2, 7), (30, 18, 2.4, 7), (4, 32, 3.6, 7), (28, -44, 1.6, 7), (-4, -46, 1.2, 6)] # سفوح رمل وصخر عند الأطراف
 def dig(x, y):
-    p = Point(x, y); d = min(p.distance(RIVER), 9); ds = SOUTH.distance(p) if y < -20 else 9; q = min(p.distance(P1), p.distance(P3)); s = p.distance(P2); o = HW('infiraj', (0, 11.4, 0)); r = math.hypot(x - o.x, y - o.y); lk = math.hypot((x - 2.0) / 4.6, (y - 38.0) / 3.1); return 1.1 * (1 - sm(.8, 1.12, lk)) + max(.72 * (1 - sm(.0, .75, d)), 1.05 * (1 - sm(1.0, 3.0, ds))) + 1.0 * (1 - sm(-.02, .5, q)) + .45 * (1 - sm(.0, .9, s)) + 1.1 * (1 - sm(1.5, 1.8, r))
+    p = Point(x, y); d = min(p.distance(RIVER), 9); ds = SOUTH.distance(p) if y < -20 else 9; q = min(p.distance(P1), p.distance(P3)); s = p.distance(P2); o = HW('infiraj', (0, 11.4, 0)); r = math.hypot(x - o.x, y - o.y); lk = math.hypot((x - 29.4) / 4.6, (y - 31.4) / 3.1); return 1.1 * (1 - sm(.8, 1.12, lk)) + max(.72 * (1 - sm(.0, .75, d)), 1.05 * (1 - sm(1.0, 3.0, ds))) + 1.0 * (1 - sm(-.02, .5, q)) + .45 * (1 - sm(.0, .9, s)) + 1.1 * (1 - sm(1.5, 1.8, r))
 ROADS = Roads(H); YC = -1.4; OUT = [(x, y + YC) for x, y in super_(55.4, 51, 5, .022, 4.0, 200)]; L = Land(H, OUT, natural, {ID['muallaq']: -3.5}, rings=74, dig=dig, blend=1.7, mat='sand', center=(0, YC), roads=ROADS.points(), cut=(.8, 1.5, .55)); W.put('base', L.mesh, None, 1); W.size['base'] = 2048
-DL = dict(slide='slide', arrow='white', body='rock3', under='rock2', wall='rock2', wall2='rock3', plinth='ped', cool='teal', beam='wood', beam2='wood2', strata=('rock1', 'rock2', 'rock3', 'rock2', 'rock4')) # الرحلات: أعمدة حجر رملي بطبقاتها، وسقالات خشب
-STY = dict(maabar=dict(carry='wood', house='column'), sayl=dict(carry='trunk', house='dakka'), jalameed=dict(carry='column', house='column'), mizan=dict(carry='wood', house='dakka'), ballur=dict(carry='column', house='column'), amidah=dict(carry='column', house='column', step=4.4), shallal=dict(carry='wood', house='column', step=4), muallaq=dict(carry='column', house='column', step=5), infiraj=dict(carry='wood', house='column', step=4.4))
+DL = dict(slide='slide', arrow='white', body='rock3', under='rock2', wall='rock2', wall2='rock3', plinth='ped', cool='teal', beam='wood', beam2='wood2', strata=('rock1', 'rock2', 'rock3', 'rock2', 'rock4'), hajiz='strata', rock=('rock1', 'rock2', 'rock3', 'rock4'), stone='rock3', trim='white', soil='moss', sadu=('red', 'dark', 'white', 'gold'), mass=('rock4', 'rock1', 'rock2', 'rock3', 'rock1', 'rock2'), cap='rock3', scrub='leaf', flower='bloom', fruit=('dates', 'red', 'gold'), jar='rock1', trunk='trunk', cutwood='wood2', iron='metal') # الرحلات: أعمدة حجر رملي بطبقاتها، وسقالات خشب
+STY = dict(maabar=dict(carry='wood', house='column'), sayl=dict(carry='trunk', house='dakka'), jalameed=dict(carry='column', house='column'), mizan=dict(carry='wood', house='dakka'), ballur=dict(carry='column', house='column', peg='ballur'), amidah=dict(carry='column', house='column', step=4.4), shallal=dict(carry='wood', house='column', step=4), muallaq=dict(carry='column', house='column', step=5), infiraj=dict(carry='wood', house='column', step=4.4))
 JR = [Journey(W, h, i, {**DL, **STY[h.h['id']]}, 5, L.z) for i, h in enumerate(H)]; [j.build(lambda x, y, z: ROADS.block(x, y, z) or RIVER.distance(Point(x, y)) < .3) for j in JR]
 FOOT = unary_union([Polygon([tuple((j.h.M @ Vector((x, y, 0)))[:2]) for x, y in f.exterior.coords]) for j in JR for f in j.foot]); _clear = L.clear
-SET = dict(tomb=(-31.6, -33.2, 6.2), farm=(-36.4, -20.6, 6.4), caravan=(14.4, -29.6, 4.6), camp=(45.0, -45.0, 5.8), lake=(2.0, 38.0, 8.4), span=(-38.4, -5.2, 6.8)) # واجهة منحوتة، ومزرعة، وقافلة، ومخيّم، وغدير، وجسر حبال: x, y, نصف القطر
+SET = dict(tomb=(-42.6, -37.4, 6.2), farm=(-40.4, -21.4, 6.4), caravan=(39.4, -29.6, 4.6), camp=(41.6, -43.4, 5.8), lake=(29.4, 31.4, 8.4), span=(-38.4, -4.4, 6.8)) # واجهة منحوتة، ومزرعة، وقافلة، ومخيّم، وغدير، وجسر حبال: x, y, نصف القطر
 FREE = [0]; ZONE = unary_union([Point(x, y).buffer(r) for x, y, r in SET.values()])
 def clear(x, y, r=.5, tall=1.7): return _clear(x, y, r) and (FREE[0] or ZONE.distance(Point(x, y)) > r * .7) and FOOT.distance(Point(x, y)) > r and ROADS.free(x, y, r + .3, tall + r * .5)
 L.clear = clear; W.put('base', L.sides(('s1', 's2', 's3', 's2', 's4'), (.7, 1.9, 2.6, 3.9, 5.2), 5), None, .45)
@@ -292,7 +292,7 @@ for sd in (-1, 1): # ضفة ناعمة تغطي تعرّج الأرض عند ا�
 # ---------- الجبال: أعمدة شاهقة على الأطراف، والوادي مفتوح من جهة اللاعب ----------
 rocks = Mesh(); RB = []
 def peak(x, y, r, hh, s, n=20, zb=None, sq=1.0):
-    if not L.clear(x, y, r * .9, 1.9): return
+    if not L.clear(x, y, r * .9, 1.9) or (zb is None and ROADS.view.distance(Point(x, y)) < r * .9): return
     z = L.z(x, y) if zb is None else zb; rocks.join(pillar(r, hh, s, -1.2, n, z, squash=sq), T(x, y, z)); RB.append((x, y, r * 1.12))
 PK = [ # (x, y, نصف القطر, الارتفاع)
  (-29.2, -14.0, 2.0, 5.2), (-28.4, -8.6, 2.5, 8.0), (-29.0, -3.0, 2.6, 10.4), (-27.2, 2.2, 2.4, 9.2), (-28.8, 7.0, 2.8, 12.4), (-26.4, 11.8, 2.7, 11.2), (-27.4, 17.4, 3.1, 13.6), (-23.0, 21.8, 3.0, 12.2), (-17.2, 23.2, 2.8, 10.4), (-20.8, 16.8, 2.4, 8.4), (-15.6, 17.4, 2.0, 7.6), (-11.8, 21.6, 2.5, 11.6), (-9.2, 16.4, 1.7, 6.6),
@@ -304,7 +304,7 @@ r4 = random.Random(17); FAR = []
 for _ in range(5000):
     if len(FAR) > 74: break
     x, y = r4.uniform(-54, 54), r4.uniform(-49, 48); k = r4.randrange(4); r = (2.2, 2.6, 1.9, 3.0)[k]; e = max(abs(x) / 55, abs(y - YC) / 51)
-    if not L.poly.buffer(-1.2).contains(Point(x, y)) or (-4 < x < 27 and -38 < y < -6) or (e < .62 and r4.random() > .12) or (y < -20 and r4.random() > .35) or RIVER.distance(Point(x, y)) < r + 1: continue
+    if not L.poly.buffer(-1.2).contains(Point(x, y)) or ROADS.view.distance(Point(x, y)) < r * 1.1 or (e < .62 and r4.random() > .12) or (y < -20 and r4.random() > .35) or RIVER.distance(Point(x, y)) < r + 1: continue
     q = r4.uniform(.72, 1.2)
     if not L.clear(x, y, r * q * 1.05, 2.2) or any(math.hypot(x - a, y - b) < (r * q + c) * 1.02 for a, b, c in RB): continue
     RB.append((x, y, r * q * 1.12)); FAR.append(1); W.inst(f'amud{k}', x, y, L.z(x, y), r4.uniform(0, 6.28), q, r4.uniform(-1, 1))

@@ -216,11 +216,18 @@ def natural(x, y):
 def dig(x, y):
     p = H[ID['airif']].M.inverted() @ Vector((x, y, 0)); q = H[ID['mihras']].M.inverted() @ Vector((x, y, 0)); return .9 * (1 - sm(4.6, 5.3, max(abs(p.x), abs(p.y)))) + .7 * (1 - sm(2.4, 3.0, math.hypot(q.x, q.y - 7)))
 ROADS = Roads(H); YC = -2.4; OUT = [(x, y + YC) for x, y in super_(55.4, 50, 5, .022, 2.0, 200)]; L = Land(H, OUT, natural, {ID['mamsha']: -.46 - 1.3}, rings=74, dig=dig, blend=1.9, center=(0, YC), roads=ROADS.points(), cut=(.8, 1.5, .55)); W.put('base', L.mesh, None, 1); W.size['base'] = 2048;
-HL = dict(slide='slide', arrow='white', trim='jass', body='mud', under='mud2', stones=('granite', 'granite3', 'granite2'))
+HL = dict(slide='slide', arrow='white', trim='jass', body='mud', under='mud2', stones=('granite', 'granite3', 'granite2'), hajiz='stone', rock=('granite', 'granite2', 'granite3'), stone='granite3', soil='path', sadu=('red', 'dark', 'white', 'gold'), mass=('granite', 'granite3', 'granite2', 'granite', 'granite3'), cap='granite3', scrub='leaf', flower='bloom', bronze='gold', fruit=('gold', 'red', 'bloom'))
+import saha_art
+def c_car(m, w, d, h, L, r): m.join(car('red', 'white'), Matrix.Diagonal((w / 1.0, d / .56, 1.6, 1)))
+def w_lawh(m, P, h, t, r, L): # لوح جرانيت عليه نقوش وعول وجِمال
+    for a, b, ln, rz in saha_art.segs(P):
+        M0 = Matrix.Translation(a) @ Matrix.Rotation(rz, 4, 'Z'); m.join(saha_art.cbox(ln, t + .12, h + .3, .07, 'granite2'), M0)
+        [carve(m, art, M0 @ T(ln * x, -sd * (t / 2 + .066), .1, rz=0 if sd > 0 else pi), .5) for sd in (1, -1) for x, art in ((.27, IBEX), (.73, CAMEL))]
+saha_art.CART['car'] = c_car; saha_art.WALL['lawh'] = w_lawh
 STY = dict(nar=dict(carry='stone', stones=('granite', 'granite3', 'granite2'), house='rock'), aswar=dict(carry='arch', house='bayt'), mihras=dict(carry='wood', house='bayt'), rally=dict(carry='wood', house='dakka'), jubbah=dict(carry='stone', stones=('s1', 's2', 's3'), house='rock'), manjaniq=dict(carry='wood', house='rock'), mubayyat=dict(carry='arch', house='rock'), mamsha=dict(carry='arch', house='bayt'), airif=dict(carry='stone', stones=('granite', 'granite3', 'granite2'), house='rock', step=4.2))
 JR = [Journey(W, h, i, {**HL, **STY[h.h['id']]}, 5, L.z) for i, h in enumerate(H)]; [j.build(ROADS.block) for j in JR]
 FOOT = unary_union([Polygon([tuple((j.h.M @ Vector((x, y, 0)))[:2]) for x, y in f.exterior.coords]) for j in JR for f in j.foot]); _clear = L.clear
-SET = dict(camp=(-30.5, 33.0, 7.4), bivouac=(41.6, -22.0, 7.6), oasis=(2.4, 29.0, 6.8), qishla=(-39.6, -27.4, 8.2), arch=(44.0, 27.6, 5.6), town=(-36.4, -2.4, 7.0), glyph=(35.6, 6.0, 6.2), wells=(-16.6, -35.6, 5.6)) # مخيّم، واستراحة رالي، وواحة، وقصر القشلة، وقوس صخر، وقرية، ونقوش، وبئر
+SET = dict(camp=(18.6, 37.6, 7.4), bivouac=(44.2, -30.6, 7.6), oasis=(6.2, 27.2, 6.8), qishla=(-43.2, -30.6, 8.2), arch=(46.0, 14.4, 5.6), town=(-47.4, 11.6, 6.4), glyph=(46.2, -2.8, 6.2), wells=(-29.4, -41.4, 5.6)) # مخيّم، واستراحة رالي، وواحة، وقصر القشلة، وقوس صخر، وقرية، ونقوش، وبئر
 def level(cx, cy, r): return sorted(L.z(cx + r * .6 * cos(TAU * k / 12), cy + r * .6 * sin(TAU * k / 12)) for k in range(12))[6]
 FOOT = unary_union([FOOT] + [Point(x, y).buffer(r) for x, y, r in SET.values()])
 def clear(x, y, r=.5, tall=1.6): return _clear(x, y, r) and FOOT.distance(Point(x, y)) > r and ROADS.free(x, y, r + .3, tall + r * .5)
@@ -228,7 +235,7 @@ L.clear = clear; W.put('base', L.sides(('s1', 's2', 's3', 's2', 's4'), (.7, 1.8,
 rocks = Mesh(); BIG = [(-11.2, -2.6, 2.1, 1.15), (-11.6, 2.4, 2.4, 1.35), (-10.6, 6.6, 2.4, 1.5), (-12.4, 10.4, 2.7, 1.35), (-11.4, 14.6, 2.7, 1.55), (-12.2, 18.8, 2.5, 1.25), (-8.4, 19.6, 3.0, 1.55), (-4.6, 21.8, 2.9, 1.75), (-.6, 20.6, 2.6, 1.5), (3.6, 21.6, 2.9, 1.5), (7.4, 21.4, 2.3, 1.45), (7.6, 18.2, 1.6, 1.3), (-9.6, 2.6, 1.7, 1.2), (-9.4, 15.4, 2.0, 1.5)]
 RB = []
 def hits(x, y, r, k): # هل تقطع الصخرة مسارًا أو منصة؟
-    P = Point(x, y); top = L.z(x, y) + r * 1.25 * k + .35; return any(zz - .4 < top and q.distance(P) < r * 1.12 + .3 for q, zz in ROADS.tk) or any(t and zz - .7 < top and q.distance(P) < r * 1.12 + .3 for q, zz, t in ROADS.fl) or FOOT.distance(P) < r * .9
+    P = Point(x, y); top = L.z(x, y) + r * 1.25 * k + .35; return any(zz - .4 < top and q.distance(P) < r * 1.12 + .3 for q, zz in ROADS.tk) or any(t and zz - .7 < top and q.distance(P) < r * 1.12 + .3 for q, zz, t in ROADS.fl) or FOOT.distance(P) < r * .9 or (r * k > .8 and ROADS.view.distance(P) < r * .8)
 def fit(x, y, r, k): # أقرب مكان خالٍ بالحجم نفسه، ثم بحجم أصغر
     for q in (1, .84, .68):
         for d in range(0, 11):

@@ -14,12 +14,13 @@
 
   /* عناصر الساحة. س يمينًا من وسطها، وص أمامًا من حافتها السفلى. وكل دالة ترجع a فتتسلسل */
   class Saha {
-    constructor(t, q, W, L, lev) { Object.assign(this, { t, b: t.b, q, W, L, X: W / 2, holes: [], lev }); }
+    constructor(t, q, W, L, lev) { Object.assign(this, { t, b: t.b, q, W, L, X: W / 2, holes: [], lev, seg: [], rp: [] }); }
+    bar(L, t) { for (let i = 1; i < L.length; i++) this.seg.push([L[i - 1][0], L[i - 1][1], L[i][0], L[i][1], t / 2]); }
     d(du, dv) { return this.t.d(du, dv); }
     rc(u0, v0, u1, v1) { return [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => this.q(u, v).slice(0, 2)); }
     flat(dz = 0, v = 0) { return this.t.plane(dz + this.lev(v)); }
     // حاجز ثابت على خط متكسر. s شكله في بلندر
-    wall(L, o = {}) { this.b.wall(L.map(([u, v, dz]) => this.q(u, v, dz || 0)), { h: o.h || 0.42, t: o.t || 0.3, down: 0.04, mat: o.mat || 'wall', skin: 'hajiz', tag: o.s }); return this; }
+    wall(L, o = {}) { this.bar(L, o.t || 0.3); this.b.wall(L.map(([u, v, dz]) => this.q(u, v, dz || 0)), { h: o.h || 0.42, t: o.t || 0.3, down: 0.04, mat: o.mat || 'wall', skin: 'hajiz', tag: o.s }); return this; }
     // كتلة: بالة تبن، صندوق، صخرة
     box(u, v, w, d, o = {}) { const a = (o.rot || 0) / 360 * TAU, c = dcos(a), s = dsin(a), P2 = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([x, y]) => this.q(u + x * c - y * s, v + x * s + y * c).slice(0, 2)); this.b.block(P2, o.h || 0.46, { z: this.q(u, v)[2], down: 0.04, mat: o.mat || 'wall', skin: 'kutla', tag: o.s, peak: 0.05 }); return this; }
     // جزيرة مضلعة منخفضة يُقفز من فوقها
@@ -29,7 +30,12 @@
     peg(...L) { for (const [u, v, r] of L) { const p = this.q(u, v); this.b.post(p[0], p[1], r || 0.16, 0.46, { z: p[2], mat: 'bump', skin: 'watad' }); } return this; }
     post(u, v, r, o = {}) { const p = this.q(u, v); this.b.post(p[0], p[1], r, o.h || 0.6, { z: p[2], mat: o.mat || 'wall', skin: 'amud', tag: o.s }); return this; }
     // مقفز: يبدأ عند (س، ص) ويرتفع في اتجاهه. دور: 0 أمامًا، 90 يمينًا، 180 خلفًا، 270 يسارًا
-    ramp(u, v, len = 1.7, o = {}) { const a = (o.dir || 0) / 360 * TAU, x = dsin(a), y = dcos(a), h = o.h || 0.42; this.b.path([[0, 0], [len * 0.46, 0.09 * h / 0.42], [len, h]].map(([k, z]) => this.q(u + x * k, v + y * k, z)), { w: o.w || 1.4, soft: 0.3, mat: 'wood', skin: 'plank', h: 0.18, tag: 'ramp', wall: o.wall === undefined ? 'lr' : o.wall }); return this; }
+    ramp(u, v, len = 1.7, o = {}) { this.rp.push([u, v, len, o]); return this; }
+    // تُبنى المقافز بعد الحواجز: من كان خلف حافته حاجز قريب التصق به، فلا تعلق الكرة بينهما
+    close() {
+      for (const [u0, v0, len, o] of this.rp) { const a = (o.dir || 0) / 360 * TAU, x = dsin(a), y = dcos(a), w = (o.w || 1.4) * 0.42; let d = 9; for (const e of [-w, 0, w]) { const px = u0 + x * len + y * e, py = v0 + y * len - x * e; for (const [ax, ay, bx, by, t] of this.seg) { const ex = bx - ax, ey = by - ay, D = x * ey - y * ex; if (Math.abs(D) < 1e-6) continue; const k = ((ax - px) * ey - (ay - py) * ex) / D, m = ((ax - px) * y - (ay - py) * x) / D; if (m < -0.02 || m > 1.02 || k < -0.2) continue; d = Math.min(d, k - t * hyp(ex, ey) / Math.abs(D)); } } const g = d < 0.95 && !o.free ? d - 0.07 : 0; this.jump(u0 + x * g, v0 + y * g, len, o); }
+    }
+    jump(u, v, len, o) { const a = (o.dir || 0) / 360 * TAU, x = dsin(a), y = dcos(a), h = o.h || 0.42; this.b.path([[0, 0], [len * 0.46, 0.09 * h / 0.42], [len, h]].map(([k, z]) => this.q(u + x * k, v + y * k, z)), { w: o.w || 1.4, soft: 0.3, mat: 'wood', skin: 'plank', h: 0.18, tag: 'ramp', wall: o.wall === undefined ? 'lr' : o.wall }); }
     // مطب عريض فوق الأرض
     hump(u0, v0, u1, v1, h = 0.16) { this.b.patch((a, c) => this.q(u0 + (u1 - u0) * c, v0 + (v1 - v0) * a, 0.002 + h * (0.5 - 0.5 * dcos(TAU * a))), 10, 1, { th: 0, skin: 'mawj' }); return this; }
     // ماء داخل الساحة: فتحة في الأرض وتحتها حوض
@@ -37,7 +43,7 @@
     // جسر ثابت: ألواح على طول ص (أو س إن كان across). rail حواف جانبية
     bridge(u0, v0, u1, v1, o = {}) { const L = o.across ? [[u0, v1], [u0, v0], [u1, v0], [u1, v1]] : [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]; this.b.floor(L.map(([u, v]) => this.q(u, v).slice(0, 2)), { z: this.flat(o.dz || 0, (v0 + v1) / 2), wall: false, mat: 'wood', skin: 'sirat', th: 0.16, tag: 'sirat' }); if (o.rail) for (const e of o.across ? [[[u0, v0 - 0.06], [u1, v0 - 0.06]], [[u0, v1 + 0.06], [u1, v1 + 0.06]]] : [[[u0 - 0.06, v0], [u0 - 0.06, v1]], [[u1 + 0.06, v0], [u1 + 0.06, v1]]]) this.b.wall(e.map(([u, v]) => this.q(u, v)), { h: 0.24, t: 0.12, down: 0.16, skin: 'sayaj' }); return this; }
     // باب ينزل في الأرض: open(k) مفتوح في الحالة k؟
-    gate(u0, v0, u1, v1, open, o = {}) { const t = this.t; this.b.mover(t.name('bab'), { mov: [0, 0, 1], by: { st: t.st((k) => (open(k) ? -0.52 : 0)), dur: 54 } }, (m) => m.wall([this.q(u0, v0), this.q(u1, v1)], { h: o.h || 0.4, t: 0.14, down: 0, skin: 'rbab' })); return this; }
+    gate(u0, v0, u1, v1, open, o = {}) { const t = this.t; this.bar([[u0, v0], [u1, v1]], 0.14); this.b.mover(t.name('bab'), { mov: [0, 0, 1], by: { st: t.st((k) => (open(k) ? -0.52 : 0)), dur: 54 } }, (m) => m.wall([this.q(u0, v0), this.q(u1, v1)], { h: o.h || 0.4, t: 0.14, down: 0, skin: 'rbab' })); return this; }
     // جسر يطلع وينزل بعد كل ضربة
     lift(u0, v0, u1, v1, up, o = {}) { const t = this.t, L = o.across ? [[u0, v1], [u0, v0], [u1, v0], [u1, v1]] : [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]; this.b.mover(t.name('jisr'), { mov: [0, 0, 1], by: { st: t.st((k) => (up(k) ? 0 : -0.95)), dur: 60 } }, (m) => m.floor(L.map(([u, v]) => this.q(u, v).slice(0, 2)), { z: this.flat(-0.004, (v0 + v1) / 2), wall: false, under: true, th: 0.2, mat: 'wood', skin: 'jisr' })); return this; }
     // جسر يمشي طول الوقت: (du, dv) اتجاهه و amp مداه
@@ -135,11 +141,11 @@
       if (first) { this.tee = q(o.tee[0], o.tee[1]); this.mark(this.tee); } else { if (!piped) door(ui, 0, 0, 1); this.stops.push([...q(ui, piped ? 0.9 : 1), 2.2]); }
       const wet = [...(o.cut || []).map(([v0, v1, e]) => [-X, v0, X, v1, e]), ...(o.wet || [])], on = (x, y) => Math.abs(x - y) < 1e-6;
       wet.forEach(([u0, v0, u1, v1, e]) => { a.pool([u0, v0, u1, v1], Object.assign({ cut: 1 }, e)); const w = (P2) => b.wall(P2.map(([u, v]) => q(u, v)), { h: rim, down: 0.7, skin: 'wall' }), g = 0.08; if (on(u0, -X)) w([[-X - g, v0], [-X - g, v1]]); if (on(u1, X)) w([[X + g, v0], [X + g, v1]]); if (on(v0, 0)) w([[u0, -g], [u1, -g]]); if (on(v1, L)) w([[u0, L + g], [u1, L + g]]); });
-      fn(a); const V = [0, ...(o.cut || []).slice().sort((x, y) => x[0] - y[0]).flatMap((c) => c.slice(0, 2)), L], part = o.part || (o.lev ? LV.map(([v0], i) => [-X, v0, X, i < LV.length - 1 ? LV[i + 1][0] : L, (i ? 'b' : '') + (i < LV.length - 1 ? 't' : '')]) : V.filter((_, i) => i % 2 === 0).map((v0, i, A) => [-X, v0, X, V[i * 2 + 1], (i ? 'b' : '') + (i < A.length - 1 ? 't' : '')]));
+      fn(a); a.close(); const V = [0, ...(o.cut || []).slice().sort((x, y) => x[0] - y[0]).flatMap((c) => c.slice(0, 2)), L], part = o.part || (o.lev ? LV.map(([v0], i) => [-X, v0, X, i < LV.length - 1 ? LV[i + 1][0] : L, (i ? 'b' : '') + (i < LV.length - 1 ? 't' : '')]) : V.filter((_, i) => i % 2 === 0).map((v0, i, A) => [-X, v0, X, V[i * 2 + 1], (i ? 'b' : '') + (i < A.length - 1 ? 't' : '')]));
       const inside = (P2, c) => { let u = 0, v = 0; P2.forEach((p) => { const e = this.back(p); u += (e[0] + ui) / P2.length; v += e[1] / P2.length; }); return u > c[0] && u < c[2] && v > c[1] && v < c[3]; }; this.saN = (this.saN || 0) + 1;
       if (o.poly) b.floor(o.poly.map(([u, v]) => q(u, v).slice(0, 2)), { z: this.plane(), holes: a.holes, wall: rim, tag: 'saha' + this.saN });
       else for (const c of part) { const free = Array.isArray(c[0]), U = free ? c.map((e) => e[0]) : 0, Y = free ? c.map((e) => e[1]) : 0, box = free ? [Math.min(...U), Math.min(...Y), Math.max(...U), Math.max(...Y)] : c, P2 = free ? c : [[c[0], c[1]], [c[2], c[1]], [c[2], c[3]], [c[0], c[3]]].map((e, i) => ((c[4] || '').includes('brtl'[i]) ? [...e, 'o'] : e)); b.floor(P2.map((e) => [...q(e[0], e[1]).slice(0, 2), ...e.slice(2)]), Object.assign({ z: this.plane(lev((box[1] + box[3]) / 2)), holes: a.holes.filter((h) => inside(h, box)), wall: rim, tag: 'saha' + this.saN }, o.lev ? { th: 0.95 } : {})); }
-      b.prop('saha', { o: q(0, 0), x: this.d(1, 0), y: this.d(0, 1), W, L, n: this.saN, piped: piped ? 1 : 0, round: o.poly ? 1 : 0, lev: o.lev }); let l = 0, e = first ? o.tee : [ui, piped ? 0.6 : 0]; if (piped) this.mark(q(ui, 0.6)); for (const p of o.way || []) { l += hyp(p[0] - e[0], p[1] - e[1]); e = p; this.mark(q(p[0], p[1], p[2] || 0)); } l += hyp(E[0] - e[0], E[1] - e[1]);
+      b.prop('saha', { o: q(0, 0), x: this.d(1, 0), y: this.d(0, 1), W, L, n: this.saN, piped: piped ? 1 : 0, round: o.poly ? 1 : 0, lev: o.lev, e: [...q(E[0], E[1]), ...(pit ? [0, 0] : this.d(E[2], E[3]))] }); let l = 0, e = first ? o.tee : [ui, piped ? 0.6 : 0]; if (piped) this.mark(q(ui, 0.6)); for (const p of o.way || []) { l += hyp(p[0] - e[0], p[1] - e[1]); e = p; this.mark(q(p[0], p[1], p[2] || 0)); } l += hyp(E[0] - e[0], E[1] - e[1]);
       for (const g of b.art.slice(n0)) if (g.g === -1) { if (g.t === 'wall') { const P2 = g.closed ? [...g.pts, g.pts[0]] : g.pts; for (let i = 1; i < P2.length; i++) this.bars.push([P2[i - 1][0], P2[i - 1][1], P2[i][0], P2[i][1], z]); } else if (g.t === 'block') g.pts.forEach((p, i) => { const e2 = g.pts[(i + 1) % g.pts.length]; this.bars.push([p[0], p[1], e2[0], e2[1], z]); }); }
       if (pit) { const c = q(E[0], E[1]), rr = o.out[3] || 0.44, g = { at: [c[0], c[1], c[2] + 0.1], r: rr, t: 84, v0: 2.6, v1: 4.2, k: 0.8, name: this.name('biir'), birds: false, gr: 0.01, far: true }; b.prop('biir', { p: c, r: rr }); this.mark(c); this.len += l; const tee = this.tee; this.start(...o.to); this.tee = tee; const e = this.d(0, 1); g.d = e; g.area = e; g.out = this.p(0, 0.55, 0.1); b.gate(g); b.prop('nafaq', { p: this.p(0, 0), d: e, way: 'out', into: 1 }); this.n++; if (o.into) return this; this.shut = false; return this.mark(this.p(0, 0.55)); }
       const w = this.w(E[0] - ui, E[1], lev(E[1] - 0.01)), f = [k.fy * E[2] + k.fx * E[3], k.fy * E[3] - k.fx * E[2]]; this.k = { x: w[0], y: w[1], z: w[2], fx: f[0], fy: f[1] }; this.shut = false; this.n++; this.len += l; return this.mark();

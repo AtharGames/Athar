@@ -99,6 +99,7 @@ def c_dallah(m, w, d, h, L, r): # صينية عليها دلة ذهبية وفن
     m.join(lathe([(.004, .16), (d * .62, .16), (d * .74, .2), (d * .76, .27), (d * .7, .27), (d * .66, .22), (.004, .21)], 24, L['gold'], cap=False), Matrix.Diagonal((w / d * .86, 1, 1, 1))); [wheel(m, x, s * d * .34, .09, .09, .04, L) for x in (-w * .26, w * .26) for s in (-1, 1)]
     m.join(lathe([(.1, .2), (.17, .24), (.19, .34), (.15, .46), (.085, .54), (.075, .6), (.13, .68), (.125, .72), (.05, .8), (.03, .84), (.045, .88), (.004, .93)], 18, L['gold'], cap=False), T(-.08, 0, 0)); m.join(tube([(.07, 0, .38), (.2, 0, .46), (.27, 0, .62), (.34, 0, .63)], .04, 7, L['gold'], taper=lambda t: 1 - .6 * t)); m.join(tube([(-.24, 0, .34), (-.38, 0, .42), (-.36, 0, .62), (-.18, 0, .66)], .024, 6, L['gold'])); m.join(lathe([(.194, .3), (.2, .33), (.194, .36)], 18, L['hot'], cap=False), T(-.08, 0, 0))
     [m.join(lathe([(.03, .21), (.05, .22), (.062, .3), (.052, .3), (.035, .25, L['beam'])], 10, 'white', cap=False), T(.26 + .03 * abs(i), .13 * i, 0)) for i in (-1, 0, 1)]
+CART = dict(cart=c_cart, tractor=c_tractor, rock=c_ball, midfa=c_midfa, hadaf=c_hadaf, dallah=c_dallah)
 def p_nar(m, x, y, z, r, h, L): # موقد الضيافة: حجارة وجمر ولهب، وقدر كبير على ثلاث أثافٍ
     M_ = T(x, y, z); n = max(8, round(r * 11)); [m.join(rock(.2 + .03 * (k % 3), k, 2, L.get('rock', ('s1', 's2'))[k % len(L.get('rock', ('s1', 's2')))], .2, .86), M_ @ T((r - .17) * cos(TAU * k / n), (r - .17) * sin(TAU * k / n), .1)) for k in range(n)]; m.join(lathe([(r - .24, .06), (r * .5, .13), (.004, .17)], 16, 'ember', cap=False), M_)
     [m.join(tube([(q * cos(a) * r * .72, q * sin(a) * r * .72, .12 + .16 * (q < 0)) for q in (1, -.4)], .055, 7, L['beam']), M_) for a in (.3, 1.4, 2.5, 3.6, 4.7, 5.6)]; [m.join(rock(.17, k + 4, 2, L.get('rock', ('s1',))[0], .2, 1.2), M_ @ T(.42 * cos(TAU * k / 3 + .5), .42 * sin(TAU * k / 3 + .5), .3)) for k in range(3)]
@@ -111,6 +112,7 @@ def p_burj(m, x, y, z, r, h, L): # برج مدوّر بشرفات وفتحات
     for k in range(n): a = TAU * k / n; M_ = T(x, y, z) @ Matrix.Rotation(a, 4, 'Z') @ T(r * .82, 0, H + .1); m.join(Mesh().add([(-.07, -.1, 0), (.07, -.1, 0), (.07, .1, 0), (-.07, .1, 0), (-.05, 0, .17), (.05, 0, .17)], [(0, 1, 5, 4), (2, 3, 4, 5), (1, 2, 5), (3, 0, 4)], L['trim']), M_)
     for j, q in ((0, .42), (1, .74)):
         for k in range(6): a = TAU * (k + .5 * j) / 6; R_ = r * (1.02 - .18 * q) - .012; m.join(Mesh().add([(0, -.06, 0), (0, .06, 0), (0, 0, .13)], [(0, 1, 2)], L['dark']), T(x, y, z) @ Matrix.Rotation(a, 4, 'Z') @ T(R_ + .016, 0, H * q))
+POST.update(nar=p_nar, amud=p_amud, burj=p_burj)
 def i_tyres(m, P, z, h, peak, L): # جزيرة كفرات ملوّنة في وسطها راية
     c = sum((Vector((*p, 0)) for p in P), Vector()) / len(P); R = (Vector((*P[0], 0)) - c).length; M_ = T(c.x, c.y, z); n = round(TAU * (R - .22) / .5)
     for j in range(2):
@@ -120,7 +122,41 @@ def i_plant(m, P, z, h, peak, L): # حوض مزروع بحافة حجر
     m.join(prism(ccw(P), z - .02, z + h * .86, L['wall'], L['wall'])); q = rings(Polygon(P).buffer(-.1, join_style=2)); [m.join(prism(e, z + h * .8, z + h, L.get('soil', L['wall2']), L.get('soil', L['wall2']))) for e, _ in q]; c = sum((Vector((*p, 0)) for p in P), Vector()) / len(P); R = (Vector((*P[0], 0)) - c).length
     for k in range(max(5, round(R * 7))): a, d = k * 2.4, (R - .28) * math.sqrt((k + .5) / max(5, round(R * 7))); m.join(rock(.2, k, 1, ('leaf', 'leaf2')[k % 2], .3, .8), T(c.x + d * cos(a), c.y + d * sin(a), z + h + .05)); m.join(rock(.06, k, 1, L.get('flower', L['hot']), .1, .9), T(c.x + d * cos(a) + .05, c.y + d * sin(a), z + h + .2)) if k % 3 == 0 else None
 ISLE = dict(tyres=i_tyres, plant=i_plant)
-CART = dict(cart=c_cart, tractor=c_tractor, rock=c_ball, midfa=c_midfa, hadaf=c_hadaf, dallah=c_dallah); POST.update(nar=p_nar, amud=p_amud, burj=p_burj)
+def w_sham(m, P, h, t, r, L): # جدار شمع: عيون سداسية
+    for a, b, ln, rz in segs(P):
+        M0 = Matrix.Translation(a) @ Matrix.Rotation(rz, 4, 'Z'); m.join(cbox(ln, t, h, .06, L.get('wax', 'wax')), M0); n = max(1, int(ln / .25)); R = .1
+        for i in range(n):
+            for j in range(2 if h > .3 else 1):
+                x = ln * (i + .5 + .5 * (j % 2)) / n
+                if x > ln - .1: continue
+                for sd in (-1, 1): m.join(lathe([(R, 0), (R, .014), (R * .74, .014), (R * .74, .004, L.get('honey', 'honey')), (.004, .004, L.get('honey', 'honey'))], 6, L.get('wax2', 'wax2'), cap=False), M0 @ T(x, sd * t / 2, .12 + .175 * j) @ Matrix.Rotation(-sd * pi / 2, 4, 'X'))
+def p_shajar(m, x, y, z, r, h, L): # شجيرة في حوض حجر مدوّر
+    st = L.get('stones', L.get('rock', ('s1', 's2'))); n = max(7, round(r * 19)); [m.join(box(-TAU * r / n * .46, -.07, -.02, TAU * r / n * .46, .0, .2 + .03 * (k % 2), st[k % len(st)]), T(x + r * cos(TAU * k / n), y + r * sin(TAU * k / n), z, rz=TAU * k / n + pi / 2)) for k in range(n)]; m.join(lathe([(r - .05, .14), (.004, .16)], 14, L.get('soil', 'terr'), cap=False), T(x, y, z)); m.join(tube([(0, 0, .1), (.03, .02, .55), (-.02, 0, .95)], .06, 7, L.get('trunk', 'trunk'), taper=lambda t: 1 - .5 * t), T(x, y, z))
+    for k in range(9): a = k * 2.4; d = .34 * math.sqrt((k + .3) / 9); hh = .95 + .34 * (1 - (d / .34) ** 2) - .05 * (k % 2); m.join(rock(.27 - .03 * (k % 3), k + int(x * 3), 1, ('leaf', 'leaf2')[k % 2], .22, .85), T(x + d * cos(a), y + d * sin(a), z + hh)); m.join(rock(.045, k, 1, L.get('berry', L['hot']), .1, .95), T(x + (d + .2) * cos(a + .7), y + (d + .2) * sin(a + .7), z + hh - .02))
+def p_finjan(m, x, y, z, r, h, L): # فنجان قهوة كبير على صحنه
+    P_ = L.get('porcelain', 'white'); c = L.get('qahwa', L['dark']); m.join(lathe([(r * 1.02, .0), (r * 1.02, .03), (r * .8, .06), (r * .5, .07), (r * .52, .12), (r * .78, h * .5), (r * .94, h * 1.15), (r * 1.0, h * 1.5), (r * .95, h * 1.52), (r * .88, h * 1.3), (r * .86, h * 1.24, c), (.004, h * 1.24, c)], 26, P_, cap=False), T(x, y, z)); [m.join(lathe([(r * k + .006, h * q), (r * (k + .035) + .006, h * (q + .1)), (r * k + .02, h * (q + .1))], 26, cc, cap=False), T(x, y, z)) for k, q, cc in ((.885, .9, L['cool']), (.93, 1.08, L['gold']))]
+    for k in range(9): a = TAU * k / 9; m.join(Mesh().add([(0, -.05, 0), (0, .05, 0), (0, 0, .13)], [(0, 1, 2)], L['cool']), T(x, y, z) @ Matrix.Rotation(a, 4, 'Z') @ T(r * .8 + .03, 0, h * .56) @ Matrix.Rotation(.3, 4, 'Y'))
+def fanus(m, M_, k=1, L=None): # فانوس معدني بزجاج مضيء
+    c = L['hot']; m.join(lathe([(.004, .0), (.13 * k, .0), (.15 * k, .04 * k), (.11 * k, .07 * k), (.105 * k, .09 * k, 'glow'), (.12 * k, .2 * k, 'glow'), (.105 * k, .32 * k, 'glow'), (.12 * k, .34 * k, c), (.15 * k, .37 * k, c), (.09 * k, .46 * k, c), (.03 * k, .5 * k, L['gold']), (.004, .54 * k, L['gold'])], 8, c, cap=False), M_); [m.join(tube([(.118 * k * cos(a), .118 * k * sin(a), .07 * k), (.132 * k * cos(a), .132 * k * sin(a), .2 * k), (.118 * k * cos(a), .118 * k * sin(a), .34 * k)], .012 * k, 4, L['gold']), M_) for a in (TAU * j / 8 for j in range(8))]
+def p_fanus(m, x, y, z, r, h, L): # عمود فانوس
+    m.join(lathe([(r * 1.05, -.02), (r * 1.05, .1), (r * .8, .14), (r * .34, .2), (r * .26, .3), (r * .24, 1.0), (r * .4, 1.04), (r * .5, 1.1), (.004, 1.1)], 14, L.get('stone', L['wall']), cap=False), T(x, y, z)); m.join(lathe([(r * .82, .125), (r * .86, .15), (r * .7, .165)], 14, L['gold'], cap=False), T(x, y, z)); fanus(m, T(x, y, z + 1.1), 1.35, L)
+def c_sallah(m, w, d, h, L, r): # سلّة خوص على عجل
+    k_basket(m, T(0, 0, .1), w * .98, d * 1.1, h * .9, r, L); [wheel(m, x, s * d * .42, .1, .1, .04, L) for x in (-w * .28, w * .28) for s in (-1, 1)]
+def c_fanus(m, w, d, h, L, r): # فانوس كبير على قاعدة تنزلق
+    m.join(lathe([(w * .5, .02), (w * .5, .12), (w * .42, .17), (w * .3, .2), (.004, .2)], 12, L['beam'], cap=False)); fanus(m, T(0, 0, .18), min(w, d) / .3 * .95, L)
+def m_sakhra(m, P, z, h, r, L): # كتلة جبل: طبقات حجر متعرّجة تضيق إلى الأعلى
+    mt = L.get('mass', L.get('strata', ('rock4', 'rock1', 'rock3', 'rock2', 'rock1'))); Q = Polygon(ccw(P)); H = h * 1.7; n = 6; z0 = z - .03; sm_ = Q.buffer(-.12, join_style=2).buffer(.1, quad_segs=2)
+    zs = [0]; [zs.append(zs[-1] + (1 + r.uniform(-.35, .35)) / n) for _ in range(n)]; zs = [q / zs[-1] for q in zs]
+    for j in range(n):
+        g = sm_.buffer(-.02 - .05 * j - (.05 if j % 2 else 0) - r.uniform(0, .03), quad_segs=2)
+        for ex, _ in rings(g): v = [(x + .025 * sin(7 * y + j), y + .025 * cos(6 * x + j * 2)) for x, y in ex]; m.join(prism(ccw(v), z0 + H * zs[j] - .015, z0 + H * zs[j + 1], mt[j % len(mt)], L.get('cap', mt[-1]) if j == n - 1 else mt[j % len(mt)]))
+    b = Q.exterior; k = max(5, round(b.length / 1.1)) # حجارة ساقطة عند القدم من داخل الحد
+    for i in range(k): p = sm_.buffer(-.1).exterior.interpolate((i + r.uniform(.1, .9)) / k, normalized=True) if not sm_.buffer(-.1).is_empty and sm_.buffer(-.1).geom_type == 'Polygon' else b.interpolate(i / k, normalized=True); m.join(rock(r.uniform(.1, .17), r.randrange(99), 1, mt[i % len(mt)], .25, .7), T(p.x, p.y, z + H * r.choice((.0, .0, zs[2], zs[4]))))
+    t = sm_.buffer(-.42)
+    for g in (t.geoms if hasattr(t, 'geoms') else [t]):
+        if g.is_empty: continue
+        for i in range(max(1, round(g.area / 2.2))): c = g.representative_point() if i == 0 else g.exterior.interpolate(r.random(), normalized=True); m.join(rock(r.uniform(.13, .22), i, 1, L.get('scrub', 'leaf'), .3, .75), T(c.x, c.y, z0 + H + .03))
+POST.update(shajar=p_shajar, finjan=p_finjan, fanus=p_fanus); CART.update(sallah=c_sallah, fanus=c_fanus); WALL.update(sham=w_sham)
 
 def draw(s):
     """يرسم كل ما في ساحات الحفرة: s رحلة (Journey)"""
@@ -131,6 +167,8 @@ def draw(s):
         if k == 'hajiz': WALL.get(a.get('tag') or base, w_mud)(m, a['pts'], a['h'], a['th'], r, L)
         elif k == 'kutla': P = [Vector((*p, a['z'])) for p in a['pts']]; c = sum(P, Vector()) / 4; e = P[1] - P[0]; f = P[2] - P[1]; BOX.get(a.get('tag') or L.get('kutla', 'crate'), k_crate)(m, Matrix.Translation(c) @ Matrix.Rotation(math.atan2(e.y, e.x), 4, 'Z'), e.length, f.length, a['h'], r, L)
         elif k == 'amud': POST.get(a.get('tag') or L.get('amud', 'jar'), p_jar)(m, a['x'], a['y'], a['z0'], a['r'], a['z1'] - a['z0'], L)
+        elif k == 'sakhra': m_sakhra(m, a['pts'], a['z'], a['h'], r, L)
+        elif k == 'biir': well(s, a)
         elif k == 'jazira2': ISLE.get(a.get('tag') or L.get('jazira', 'plant'), i_plant)(m, a['pts'], a['z'], a['h'], a.get('peak', .25), L)
         elif k == 'sayaj': w_fence(m, a['pts'], a['h'] - .02, a['th'], r, L)
         elif k == 'tall': h.fix, q = m, h.fix; h.mound(a, L.get('tall', L['slide']), ring=L['mark']); h.fix = q
@@ -140,7 +178,7 @@ def draw(s):
         if not A: continue
         k = A[0]['skin']; q = h.mt[i]; mv = s.d['movers'][i]
         if k == 'jisr': lift(s, q, A[0])
-        elif k == 'laff': turnstile(s, q, A, r, base)
+        elif k == 'laff': turnstile(s, q, A, r, base, mv)
         elif k == 'araba': slider(s, q, A[0], mv, r)
         elif k == 'daira': orbit(s, q, A, mv, r)
         elif k == 'mashi': walker(s, q, A[0], mv)
@@ -167,15 +205,27 @@ def lift(s, q, a): # جسر يغوص ويطلع: ألواح، وأربعة أع�
     for i in range(n): t0, t1 = (i + .03) / n, (i + .97) / n; A = [P[0].lerp(P[3], t0), P[1].lerp(P[2], t0), P[1].lerp(P[2], t1), P[0].lerp(P[3], t1)]; q.add([tuple(v - UP * .06) for v in A] + [tuple(v) for v in A], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], L['trim'] if i in (0, n - 1) else L['beam2'] if i % 2 else L['beam'])
     c = sum(P, Vector()) / 4
     for p in P: e = (p - c); e.z = 0; w = p + e.normalized() * .16; s.fix.join(lathe([(.07, -.5), (.06, .5), (.09, .52), (.09, .58), (.004, .64)], 8, L['hot'], cap=False), T(w.x, w.y, p.z))
-def turnstile(s, q, A, r, base): # حاجز يلف بعد كل ضربة: قوسه مرسوم على الأرض
-    L = s.L; w = next(a for a in A if a['t'] == 'wall'); p = next(a for a in A if a['t'] == 'post'); WALL.get(w.get('tag') or 'fence', w_fence)(q, w['pts'], w['h'], w['th'], r, L); x, y, z = p['x'], p['y'], p['z0']; q.join(lathe([(.2, z - .02), (.2, z + .46), (.23, z + .48), (.2, z + .54), (.004, z + .58)], 12, L['gold'], cap=False), T(x, y, 0)); R = max(math.hypot(v[0] - x, v[1] - y) for v in w['pts']); s.dec.join(lathe([(R + .05, .005), (R, .005)], 48, L['mark'], cap=False), T(x, y, z))
+def turnstile(s, q, A, r, base, mv): # حاجز (أو أكثر) يلف بعد كل ضربة: دائرته مرسومة على الأرض
+    L = s.L; Ws = [a for a in A if a['t'] == 'wall']; p = next((a for a in A if a['t'] == 'post'), None); [WALL.get(w.get('tag') or L.get('laff', 'fence'), w_fence)(q, w['pts'], w['h'], w['th'], r, L) for w in Ws]; x, y, z = mv['piv']; R = max(math.hypot(v[0] - x, v[1] - y) for w in Ws for v in w['pts']); s.dec.join(lathe([(R + .05, .005), (R, .005)], 48, L['mark'], cap=False), T(x, y, z))
+    if not p: return
+    if len(Ws) > 1: q.join(lathe([(p['r'], z - .02), (p['r'], z + .4), (p['r'] + .05, z + .44), (p['r'] + .05, z + .52), (p['r'] * .7, z + .58, L['gold']), (p['r'] * .4, z + .76, L['gold']), (.004, z + .8, L['gold'])], 18, L['hot'], cap=False), T(x, y, 0)); return
+    q.join(lathe([(.2, z - .02), (.2, z + .46), (.23, z + .48), (.2, z + .54), (.004, z + .58)], 12, L['gold'], cap=False), T(x, y, 0));
+def well(s, a): # بئر في وسط الساحة: حلقة حجر على الأرض وجوف مظلم
+    L = s.L; x, y, z = a['p']; r = a['r']; s.dec.join(lathe([(r - .04, .006), (.004, .006)], 32, L['dark'], cap=False), T(x, y, z)); [s.dec.join(lathe([(r * q, .008), (r * (q - .07), .008)], 32, L['cool'], cap=False), T(x, y, z)) for q in (.72, .42)]; n = 14; st = L.get('stones', L.get('rock', ('s1', 's2')))
+    for k in range(n): a0, a1 = TAU * (k + .06) / n, TAU * (k + .94) / n; q = [(rr * cos(an), rr * sin(an), .01) for rr, an in ((r - .05, a0), (r + .16, a0), (r + .16, a1), (r - .05, a1))]; s.dec.add([(x + p[0], y + p[1], z + p[2]) for p in q], [(0, 1, 2, 3)], L['gold'] if k % 2 else L['hot'])
 def orbit(s, q, A, mv, r): # مركبة تدور حول نقطة، ودربها مرسوم على الأرض. النقاط: خلف يمين، أمام يمين، أمام يسار، خلف يسار
     L = s.L; c0 = Vector(mv['piv']); d = 1
     for a in A:
         P = [Vector((*p, a['z'] - .02)) for p in a['pts']]; c = sum(P, Vector()) / 4; e, f = P[1] - P[0], P[2] - P[1]; al = e.length > f.length; g = e if al else f; w, d = max(e.length, f.length), min(e.length, f.length); t = Vector((-(c - c0).y, (c - c0).x, 0)) * (1 if mv['rot'].get('spin', 1) > 0 else -1); g = g if g.dot(t) > 0 else -g; o = Mesh(); CART.get(a.get('tag') or L.get('araba', 'cart'), c_cart)(o, w, d, a['h'], L, r); q.join(o, Matrix.Translation(c) @ Matrix.Rotation(math.atan2(g.y, g.x), 4, 'Z'))
     R = (c - c0).xy.length; [s.dec.join(lathe([(R + k * d * .4 + .025, .005), (R + k * d * .4 - .025, .005)], 56, L['mark'], cap=False), T(c0.x, c0.y, c0.z)) for k in (-1, 1)]
-def walker(s, q, a, mv): # جسر يمشي: ألواح، وحافتان مخططتان، وبكرات
-    L = s.L; z = plane(a['z']); P = [Vector((*p, z(*p))) for p in a['pts']]; ln = (P[3] - P[0]).length; n = max(3, round(ln / .24)); s.h.mt[a['g']].join(prism(ccw([tuple(p[:2]) for p in P]), P[0].z - .18, P[0].z - .05, L['cool'], L['cool']))
+def walker(s, q, a, mv): # جسر يمشي: ألواح، وحافتان مخططتان. أو سحابة
+    L = s.L; z = plane(a['z']); P = [Vector((*p, z(*p))) for p in a['pts']]
+    if a.get('tag') == 'sahab': # سحابة مسطّحة: وجه أملس وحولها نفث
+        c = sum(P, Vector()) / 4; q.join(prism(ccw([tuple(p[:2]) for p in P]), P[0].z - .2, P[0].z, 'cloud2', 'cloud')); E = Polygon([tuple(p[:2]) for p in P]).exterior; n = max(12, round(E.length / .42))
+        for i in range(n): p = E.interpolate(i / n, normalized=True); o_ = (Vector((p.x, p.y, 0)) - Vector((c.x, c.y, 0))).normalized() * .0; q.join(rock(.27 + .05 * (i % 3), i, 2, 'cloud' if i % 3 else 'cloud2', .08, .8), T(p.x - o_.x, p.y - o_.y, P[0].z - .235))
+        for i in range(5): t = Vector((lerp(P[0].x, P[2].x, .2 + .15 * i), lerp(P[0].y, P[2].y, .5 + .22 * (-1) ** i), P[0].z + .004)); s.h.mt[a['g']].join(lathe([(.16, 0), (.12, .001)], 14, 'cloud2', cap=False), T(*t))
+        return
+    ln = (P[3] - P[0]).length; n = max(3, round(ln / .24)); s.h.mt[a['g']].join(prism(ccw([tuple(p[:2]) for p in P]), P[0].z - .18, P[0].z - .05, L['cool'], L['cool']))
     for i in range(n): t0, t1 = (i + .03) / n, (i + .97) / n; A = [P[0].lerp(P[3], t0), P[1].lerp(P[2], t0), P[1].lerp(P[2], t1), P[0].lerp(P[3], t1)]; q.add([tuple(v - UP * .06) for v in A] + [tuple(v) for v in A], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], L['beam2'] if i % 2 else L['beam'])
     for k in (0, 1): # شريط تحذير على جانبي الحركة
         A, B = (P[0], P[3]) if k == 0 else (P[1], P[2]); u = ((P[1] - P[0]) if k == 0 else (P[0] - P[1])).normalized() * .13; m_ = max(4, round(ln / .22))
