@@ -246,6 +246,19 @@ L = Terr(H, EXTRA, roads=ROADS)
 FL_ = dict(slide='slide', arrow='white', body='terr2', under='terr', wall='house', wall2='house2', trim='quartz', dark='dark', plinth='terr', cool='teal', beam='wood', beam2='wood2', stones=('terr', 'terr2'), bowl='porcelain') # الرحلات: حصون أسطوانية ومدرجات حجر
 STY = dict(madraj=dict(carry='stone', house='terr'), sallah=dict(carry='wood', house='dakka'), finjan=dict(carry='stone', house='burj'), khaliyah=dict(carry='wood', house='burj'), ghuyum=dict(carry='stone', house='burj', step=4), fawanis=dict(carry='wood', house='burj', step=4.4), hisn=dict(carry='stone', house='burj', step=4), qurs=dict(carry='wood', house='burj', step=5), qimmah=dict(carry='stone', house='burj', step=4.6))
 JR = [Journey(W, h, i, {**FL_, **STY[h.h['id']]}, 5, lambda x, y: max(L.z(x, y), -3.0)) for i, h in enumerate(H)]; [j.build(ROADS.block) for j in JR]
+def one(hid, a, m, C_):
+    c = min(C_, key=lambda c: c.distance(m)); ux, uy = c.x - m.x, c.y - m.y; l = math.hypot(ux, uy) or 1; ux, uy = ux / l, uy / l
+    z = min(a['pts'], key=lambda p: math.hypot(p[0] - m.x, p[1] - m.y))[2]; lantern(hid, m.x - ux * .3, m.y - uy * .3, z, 1.35, ux * .42, uy * .42, 22)
+def lamps(j, hid): # فوانيس الدرب: في منتصف كل حافة طويلة، تتدلى فوق طرف المنصة
+    h = j.h; old = h.fix; h.fix = Mesh(); C_ = [Polygon(p).centroid for _, p, _ in j.pads]
+    for a in j.my:
+        if a['t'] != 'wall' or a['skin'] != 'wall' or a['g'] >= 0 or a['closed'] or len(a['pts']) > 14: continue
+        q = LineString([p[:2] for p in a['pts']])
+        if q.length < 1.7: continue
+        for u in ((.2, .8) if q.length > 6 else (.5,)): one(hid, a, q.interpolate(u, normalized=True), C_)
+    W.put(f'h{j.i + 1}', h.fix, h.M, 1); h.fix = old
+n0 = len(LAMPS); [lamps(j, h.h['id']) for j, h in zip(JR, H)]; print('فوانيس الدروب', len(LAMPS) - n0)
+for hid, x, y, z, pw in LAMPS[n0:]: M_ = H[ID[hid]].M; W.lamps.append(area(tuple(M_ @ Vector((x, y, z))), tuple(M_ @ Vector((x, y, z - 1))), .34, '#FFB257', pw))
 FOOT = unary_union([Polygon([tuple((j.h.M @ Vector((x, y, 0)))[:2]) for x, y in f.exterior.coords]) for j in JR for f in j.foot]); _clear = L.clear
 def clear(x, y, r=.5, tall=1.5): return _clear(x, y, r) and FOOT.distance(Point(x, y)) > r and ROADS.free(x, y, r + .3, tall + r * .5)
 L.clear = clear; B_ = Mesh(); LIP = Mesh(); L.build(B_, LIP); W.put('base', B_, None, 1); W.size['base'] = 2048; W.put('base', LIP, None, .7); low = next(R for z, R in L.lv if z > CL - L.step + .02 and z < CL + .02)

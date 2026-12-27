@@ -52,6 +52,21 @@ class World:
         s.scene.view_settings.view_transform = 'Standard'
     def sundir(s): q = s.L['sun']; az, el = math.radians(q['az']), math.radians(q['el']); return Vector((sin(az) * cos(el), -cos(az) * cos(el), sin(el)))
 
+    def only(s, room=None):
+        """الغرف المخفية (h3in …) قد تقع فوق الأرض الواسعة: لا ترمي ظلًا على العالم، ولا يضيئها إلا مصابيحها"""
+        if not hasattr(s, 'own'):
+            s.own = {}; bpy.context.view_layer.update()
+            for k in [k for k in s.o if k.endswith('in')]: B = [s.o[k].matrix_world @ Vector(c) for c in s.o[k].bound_box]; x0, x1, y0, y1 = min(p.x for p in B), max(p.x for p in B), min(p.y for p in B), max(p.y for p in B); s.own[k] = ((x0, x1, y0, y1), [l for l in s.lamps if x0 - 1 < l.location.x < x1 + 1 and y0 - 1 < l.location.y < y1 + 1])
+        for k, o in s.o.items(): o.hide_render = (k != room) if room else k in s.own
+        for o in s.io: o.hide_render = bool(room)
+        for l in s.lamps: l.hide_render = (l not in s.own[room][1]) if room else any(l in v for _, v in s.own.values())
+    def mark(s):
+        """بصمة المشهد كله: إن انقطع الخبز ثم أُعيد والمشهد كما هو، تابع من حيث وقف"""
+        import hashlib; h = hashlib.md5(repr((3, QUICK, s.size, s.L['sun'], s.L['amb'], s.L.get('light', s.L['sky']), s.ins, [(k, tuple(l.location), l.data.energy) for k, l in enumerate(s.lamps)], [s.L['mats'][k][0] for k in s.names])).encode())
+        for k, m in list(s.ch.items()) + [(k, m) for k, (m, _) in s.pr.items()]: h.update(k.encode()); h.update(np.array([tuple(v) for v in m.v], np.float32).tobytes()); h.update(repr((m.f, m.m, s.area.get(k))).encode())
+        return h.hexdigest()
+    def room(s, p): return next((k for k, ((x0, x1, y0, y1), _) in s.own.items() if x0 < p[0] < x1 and y0 < p[1] < y1), None)
+
     # ---------- فرد الإضاءة ----------
     def unwrap(s, name):
         o = s.o[name]; me = o.data; vl = bpy.context.view_layer; [x.select_set(False) for x in bpy.context.selected_objects]; o.select_set(True); vl.objects.active = o
@@ -69,7 +84,7 @@ class World:
             im = bpy.data.images.new(f'{name}_{kind}', S, S, alpha=False, float_buffer=True); im.colorspace_settings.name = 'Non-Color'
             for sl in o.material_slots:
                 nt = sl.material.node_tree; t = nt.nodes.get('bk') or nt.nodes.new('ShaderNodeTexImage'); t.name = 'bk'; t.image = im; nt.nodes.active = t; t.select = True
-            s.scene.cycles.samples = n; W.inputs[1].default_value = 0 if kind == 'sun' else s.L['amb']; hid = [l for l in s.lamps if kind == 'sun']; [setattr(l, 'hide_render', True) for l in hid]
+            s.scene.cycles.samples = n; W.inputs[1].default_value = 0 if kind == 'sun' else s.L['amb']; hid = [l for l in s.lamps if kind == 'sun' and not l.hide_render]; [setattr(l, 'hide_render', True) for l in hid]
             bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT'} if kind == 'sun' else {'DIRECT', 'INDIRECT'}, target='IMAGE_TEXTURES', use_clear=True, margin=3, margin_type='EXTEND', uv_layer='lm'); [setattr(l, 'hide_render', False) for l in hid]
             a = np.empty(S * S * 4, np.float32); im.pixels.foreach_get(a); out.append(a.reshape(S, S, 4)[::-1, :, :3].copy()); bpy.data.images.remove(im)
         W.inputs[1].default_value = s.L['amb']; return out
@@ -110,7 +125,7 @@ class World:
     def lit(s):
         """ضوء كل نسخة مكررة: كم ترى من الشمس، وكم ترى من السماء"""
         V, F = [], []
-        for o in list(s.o.values()) + s.io: M = np.array(o.matrix_world); me = o.data; c = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', c); c = c.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]; b = len(V); V += c.tolist(); me.calc_loop_triangles(); t = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get('vertices', t); F += (t.reshape(-1, 3) + b).tolist()
+        for o in [o for k, o in s.o.items() if not k.endswith('in')] + s.io: M = np.array(o.matrix_world); me = o.data; c = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', c); c = c.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]; b = len(V); V += c.tolist(); me.calc_loop_triangles(); t = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get('vertices', t); F += (t.reshape(-1, 3) + b).tolist()
         T_ = BVHTree.FromPolygons(V, F, all_triangles=True); sd = s.sundir(); out = []; dirs = [Vector((cos(TAU * i / 7 + j) * cos(e), sin(TAU * i / 7 + j) * cos(e), sin(e))) for j, e in enumerate((.35, .9)) for i in range(7)] + [Vector((0, 0, 1))]
         for (n, x, y, z, rz, k, *_r), o in zip(s.ins, s.io):
             bb = o.data.vertices; h = max(v.co.z for v in bb) * k if len(bb) < 4000 else 2 * k; sv = 0; sk_ = 0
@@ -123,20 +138,24 @@ class World:
         for k, m in s.ch.items(): # الكثافة والأجزاء تُحفظ كصفات على الأوجه
             d = s.area[k]; m.dens = d + [1] * (len(m.f) - len(d))
         s.build(); say = lambda *a: print(f'[{time.time() - t0:.0f}s]', *a, flush=True); say('مثلثات', {k: sum(len(p.vertices) - 2 for p in o.data.polygons) for k, o in s.o.items()}, 'نسخ', len(s.ins)); meshes = []
-        import cv2
+        import cv2, shutil; mk = s.mark(); sf = tmp / 'done.json'; dn = json.loads(sf.read_text()) if sf.exists() else {}; s.only()
         for k in s.o:
-            if ONLY and k not in ONLY and (tmp / f'{k}.npz').exists(): continue
+            ok = (tmp / f'{k}.npz').exists() and (tmp / f'{k}_i.webp').exists()
+            if ok and (dn.get(k) == mk or (ONLY and k not in ONLY)): say('جاهز', k); continue
+            s.only(k if k in s.own else None)
             s.unwrap(k); al, su = s.bake(k, 24 if QUICK else 56); ind = np.maximum(al - su, 0); ind = s.clean(ind, 3 if QUICK else 2, .3 if QUICK else .16); sm = su.max(2) / (s.L['sun']['power'] / pi * max(hexc(s.L['sun']['color']))); S = ind.shape[0]
             lum = np.clip(ind / LMAX, 0, 1) ** (1 / 2.2); im = (cv2.resize(lum, (S // 2, S // 2), interpolation=cv2.INTER_AREA) * 255 + .5).astype(np.uint8); sn = (np.clip(sm, 0, 1) ** (1 / 1.6) * 255 + .5).astype(np.uint8)
             if k == 'base': dk = (cv2.dilate((im.max(2) < 34).astype(np.uint8), np.ones((3, 3), np.uint8))); im = cv2.inpaint(im, dk, 4, cv2.INPAINT_TELEA); dk2 = cv2.resize(dk, (S, S), interpolation=cv2.INTER_NEAREST); sn = cv2.inpaint(sn, dk2, 4, cv2.INPAINT_TELEA) # تحت الحفر عتمة تامة، فنكمل لون الأرض حتى لا تظهر بقعة سوداء قبل تحميل الحفرة
-            cv2.imwrite(str(out / f'{k}_i.webp'), im[:, :, ::-1], [cv2.IMWRITE_WEBP_QUALITY, 82]); cv2.imwrite(str(out / f'{k}_s.webp'), sn, [cv2.IMWRITE_WEBP_QUALITY, 72]); a = s.arrays(s.o[k]); np.savez(tmp / f'{k}.npz', **{q: np.array(v) for q, v in a.items()}); say('خُبز', k, S, 'رؤوس', len(a['vb']), 'مثلثات', len(a['ib']) // 3)
+            cv2.imwrite(str(tmp / f'{k}_i.webp'), im[:, :, ::-1], [cv2.IMWRITE_WEBP_QUALITY, 82]); cv2.imwrite(str(tmp / f'{k}_s.webp'), sn, [cv2.IMWRITE_WEBP_QUALITY, 72]); a = s.arrays(s.o[k]); np.savez(tmp / f'{k}.npz', **{q: np.array(v) for q, v in a.items()}); dn[k] = mk; sf.write_text(json.dumps(dn)); say('خُبز', k, S, 'رؤوس', len(a['vb']), 'مثلثات', len(a['ib']) // 3)
         for k in s.dc: np.savez(tmp / f'{k}_d.npz', **{q: np.array(v) for q, v in s.arrays(s.stick(k, np.load(tmp / f'{k}.npz'))).items()})
         for k in [q for k in s.o for q in ([k, k + '_d'] if k in s.dc else [k])]: z = np.load(tmp / f'{k}.npz'); meshes.append(dict(n=k, kind='chunk', a={q: z[q] for q in z.files}))
-        for (h, i, m), o in zip(s.mv, s.mo): meshes.append(dict(n=f'm{h}_{i}', kind='mover', hole=h, mv=i, a=s.arrays(o, False, None if getattr(m, 'noao', 0) else s.aobake(o))))
+        def iso(o): s.only(s.room(sum((o.matrix_world @ Vector(c) for c in o.bound_box), Vector()) / 8)); return s.aobake(o) # القطعة تُظلَّل بما حولها في مكانها
+        for (h, i, m), o in zip(s.mv, s.mo): meshes.append(dict(n=f'm{h}_{i}', kind='mover', hole=h, mv=i, a=s.arrays(o, False, None if getattr(m, 'noao', 0) else iso(o))))
+        [setattr(o, 'hide_render', True) for o in list(s.o.values()) + s.io] # النسخ الأصلية تُظلَّل وحدها
         for k, o in s.po.items(): meshes.append(dict(n=k, kind='proto', sway=s.pr[k][1], a=s.arrays(o, False, s.aobake(o)))); o.hide_render = True
         if getattr(s, 'wt', None): m = Mesh(); m.add(s.wt[0], s.wt[2], 'teal'); v = np.array(s.wt[0]); lo = v.min(0); ex = .0015 * 65535; buf = np.zeros((len(v), 20), np.uint8); buf[:, 0:6] = np.round((v - lo) / .0015).astype('<u2').view(np.uint8).reshape(-1, 6); buf[:, 7] = np.array(s.wt[1]) * 255; buf[:, 8:10] = 0; meshes.append(dict(n='water', kind='water', a=dict(lo=lo, hi=v.max(0), ex=ex, vb=buf, ib=np.array(s.wt[2], np.uint32).ravel())))
         li = s.lit(); names = list(s.po); I = np.array([[names.index(q[0]), *q[1:8], a, b] for q, (a, b) in zip(s.ins, li)], np.float32) if s.ins else np.zeros((0, 10), np.float32)
         raw = open(tmp / 'raw.bin', 'wb'); H = dict(id=s.id, lmax=LMAX, sun=[*s.sundir()], meshes=[], inst=len(I)); off = 0
         def w(b): nonlocal off; raw.write(b); o = off; off += len(b); return [o, len(b)]
         for m in meshes: a = m['a']; H['meshes'].append(dict(n=m['n'], kind=m['kind'], hole=m.get('hole'), mv=m.get('mv'), sway=m.get('sway', 0), lo=[float(x) for x in a['lo']], hi=[float(x) for x in a['hi']], ex=float(a['ex']), v=w(a['vb'].tobytes()), i=w(a['ib'].astype('<u4').tobytes())))
-        H['ins'] = w(I.astype('<f4').tobytes()); raw.close(); (tmp / 'raw.json').write_text(json.dumps(H)); subprocess.run(['node', str(HERE / 'pack.js'), str(tmp), str(out)], check=True); say('تم')
+        H['ins'] = w(I.astype('<f4').tobytes()); raw.close(); [shutil.copy(tmp / f'{k}_{q}.webp', out / f'{k}_{q}.webp') for k in s.o for q in 'is']; (tmp / 'raw.json').write_text(json.dumps(H)); subprocess.run(['node', str(HERE / 'pack.js'), str(tmp), str(out)], check=True); say('تم')

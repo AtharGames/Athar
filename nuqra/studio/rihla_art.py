@@ -164,7 +164,7 @@ class Journey:
     def on_burj(s, pts, zt, H, n):
         """برج مدوّر كأبراج الحمام: المنصة سطحه"""
         L = s.L; m = s.low; c1 = s.hull(pts, .06); c = Polygon(c1).centroid; r = max(math.hypot(p[0] - c.x, p[1] - c.y) for p in c1) * .93; g = s.G; R = lambda t: r * (1.12 - .1 * t); k = 26
-        m.join(lathe([(R(0), g), (R(.3), g + H * .3), (R(.62), g + H * .62), (R(.9), g + H * .9), (R(1) * 1.03, zt - .02), (R(1) * .5, zt)], k, L['wall'], cap=False), T(c.x, c.y, 0)); s.foot.append(Point(c.x, c.y).buffer(R(0) + .15)); nz = int(TAU * r / .42)
+        m.join(lathe([(R(0), g), (R(.3), g + H * .3), (R(.62), g + H * .62), (R(.9), g + H * .9), (R(1) * 1.03, zt - .02), (R(1) * 1.03, zt + .1, L['wall2']), (R(1) * .95, zt + .1, L['wall2']), (R(1) * .94, zt - .03, L['wall2']), (.01, zt - .03, L['wall2'])], k, L['wall'], cap=False), T(c.x, c.y, 0)); s.foot.append(Point(c.x, c.y).buffer(R(0) + .15)); nz = int(TAU * r / .42)
         for j in range(nz): a = TAU * j / nz; q = R(.97) + .012; m.join(Mesh().add([(-.13, -.012, 0), (.13, -.012, 0), (0, -.012, .24), (-.13, .03, 0), (.13, .03, 0), (0, .03, .24)], [(0, 1, 2), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], L['trim']), T(c.x + cos(a) * q, c.y + sin(a) * q, zt - .5, rz=a + pi / 2))
         for lv in range(max(1, int(H / .8))):
             t = (lv + .55) / max(1, int(H / .8) + .3); na = 12
