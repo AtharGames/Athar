@@ -224,8 +224,19 @@ def clear(x, y, r=.5, tall=1.6): return _clear(x, y, r) and FOOT.distance(Point(
 L.clear = clear; W.put('base', L.sides(('s1', 's2', 's3', 's2', 's4'), (.7, 1.8, 2.5, 3.8, 5.1), 3), None, .45)
 rocks = Mesh(); BIG = [(-11.2, -2.6, 2.1, 1.15), (-11.6, 2.4, 2.4, 1.35), (-10.6, 6.6, 2.4, 1.5), (-12.4, 10.4, 2.7, 1.35), (-11.4, 14.6, 2.7, 1.55), (-12.2, 18.8, 2.5, 1.25), (-8.4, 19.6, 3.0, 1.55), (-4.6, 21.8, 2.9, 1.75), (-.6, 20.6, 2.6, 1.5), (3.6, 21.6, 2.9, 1.5), (7.4, 21.4, 2.3, 1.45), (7.6, 18.2, 1.6, 1.3), (-9.6, 2.6, 1.7, 1.2), (-9.4, 15.4, 2.0, 1.5)]
 RB = []
+def hits(x, y, r, k): # هل تقطع الصخرة مسارًا أو منصة؟
+    P = Point(x, y); top = L.z(x, y) + r * 1.25 * k + .35; return any(zz - .4 < top and q.distance(P) < r * 1.12 + .3 for q, zz in ROADS.tk) or any(t and zz - .7 < top and q.distance(P) < r * 1.12 + .3 for q, zz, t in ROADS.fl) or FOOT.distance(P) < r * .9
+def fit(x, y, r, k): # أقرب مكان خالٍ بالحجم نفسه، ثم بحجم أصغر
+    for q in (1, .84, .68):
+        for d in range(0, 11):
+            for j in range(1 if d == 0 else 14):
+                a, b = x + d * .4 * cos(TAU * j / 14), y + d * .4 * sin(TAU * j / 14)
+                if not hits(a, b, r * q, k) and _clear(a, b, r * q * .7): return a, b, r * q
+    return None
 for i, (x, y, r, k) in enumerate(BIG):
-    if not L.clear(x, y, r * .82): r *= .72
+    f_ = fit(x, y, r, k)
+    if not f_: print('صخرة كبيرة متروكة', x, y); continue
+    x, y, r = f_
     z = L.z(x, y); rocks.join(crag(r * 1.12, i * 3 + 2, 3, planes=8 + i % 4, cracks=3, flat=k * .92), T(x, y, z + r * .06, rz=i * 1.3)); RB.append((x, y, r))
 r2 = random.Random(5); n = 0; tries = 0
 while n < 70 and tries < 9000:
