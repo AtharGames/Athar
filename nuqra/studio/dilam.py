@@ -43,20 +43,20 @@ m.join(tube([(3.7, 0, ztop), (4.15, 0, ztop + .12)], .035, 7, 'red'))
 P = Mesh(); P.join(lathe([(.24, 0), (.22, .1), (.1, .18), (.075, .3), (.07, ztop + .05), (.11, ztop + .08), (.11, ztop + .16), (.004, ztop + .22)], 16, 'metal', cap=False)); [P.join(tube([(cos(a) * .3, sin(a) * .3, 0), (cos(a) * .06, sin(a) * .06, .75)], .025, 6, 'metal')) for a in (.8, 2.37, 3.94, 5.5)]; h.fix.join(P); commit(1, 1.6)
 # ٣) أبراج القن
 h = H[2]; h.lanes(('lane',)); h.rims(skins=('wall',)); h.tee(); [h.planks(a) for a in h.arts(skin='plank')]; O = Mesh()
-bx0, bx1, by0, by1, rz_ = -7.75, 7.75, 9.2, 14.6, 1.7 # المبنى بإحداثيات الحفرة
-hole_ = [[(-.72, .004), (.02, .004), (.02, .72), (-.06, .78), (-.64, .78), (-.72, .72)], [(1.47 + .31 * cos(a), .74 + .31 * sin(a)) for a in [TAU * i / 24 for i in range(24)]]] + [[(x - .15, .72), (x + .15, .72), (x + .15, 1.04), (x - .15, 1.04)] for x in (-6.4, -4.6, -2.8, 4.0, 5.6, 6.9)]
+bx0, bx1, by0, by1, rz_ = -6.72, 6.72, 9.2, 14.6, 1.7 # المبنى بإحداثيات الحفرة، وعرضه لا يصل إلى ساحة الحفرة السابعة عن يساره ولا السادسة عن يمينه
+hole_ = [[(-.72, .004), (.02, .004), (.02, .72), (-.06, .78), (-.64, .78), (-.72, .72)], [(1.47 + .31 * cos(a), .74 + .31 * sin(a)) for a in [TAU * i / 24 for i in range(24)]]] + [[(x - .15, .72), (x + .15, .72), (x + .15, 1.04), (x - .15, 1.04)] for x in (-6.1, -4.6, -2.8, 4.0, 5.5)]
 O.join(upright(prism([(bx0, GZ), (bx1, GZ), (bx1, rz_ - .02), (bx0, rz_ - .02)], -.5, 0, 'mud2', 'mud2', hole_), by0)) # جدار الواجهة بفتحاته
 O.join(prism([(bx0, by0 + .5), (bx1, by0 + .5), (bx1, by1), (bx0, by1)], GZ, rz_ - .02, 'mud2')); O.join(sweep([(.1, -.14), (.12, 0), (.07, .1), (-.07, .1), (-.12, 0), (-.1, -.14)], [(bx0, by0, rz_), (bx1, by0, rz_), (bx1, by1, rz_), (bx0, by1, rz_)], 'mud', closed=True))
 for x0, x1, z0, z1 in ((-.72, .02, 0, .78), (1.1, 1.84, .4, 1.1)): O.join(box(x0, by0 + .42, z0, x1, by0 + .49, z1, 'dark'))
 O.join(lathe([(.31, -.04), (.40, -.05), (.44, .02), (.40, .08), (.31, .05), (.31, -.04)], 28, 'teal', cap=False), T(1.47, by0 - .02, .74, rx=pi / 2)); O.join(tube([(-.86, by0 - .06, .84), (.16, by0 - .06, .84)], .07, 8, 'wood')); [O.join(tube([(x, by0 - .05, 0), (x, by0 - .05, .84)], .055, 8, 'wood2')) for x in (-.78, .08)]
-for x in (-6.4, -4.6, -2.8, 4.0, 5.6, 6.9): [O.join(tube([(x - .15 + .1 * j, by0 + .06, .72), (x - .15 + .1 * j, by0 + .06, 1.04)], .014, 5, 'wood')) for j in range(4)]; O.join(tube([(x - .24, by0 - .04, 1.1), (x + .24, by0 - .04, 1.1)], .035, 6, 'wood'))
+for x in (-6.1, -4.6, -2.8, 4.0, 5.5): [O.join(tube([(x - .15 + .1 * j, by0 + .06, .72), (x - .15 + .1 * j, by0 + .06, 1.04)], .014, 5, 'wood')) for j in range(4)]; O.join(tube([(x - .24, by0 - .04, 1.1), (x + .24, by0 - .04, 1.1)], .035, 6, 'wood'))
 h.fix.join(O); [h.lanes(('roof',), ped=None, tags=('roof',))]; ty = (9.2 + .98, 9.2 + 4.42)
 for r_ in range(2):
-    for i in range(7): W.put('h3', tower(5.0 + .28 * ((i + r_) % 2) + .15 * sin(i * 2.1), .87, i + r_ * 3, cap=(i, r_) in ((2, 0), (3, 0), (5, 1)), faces=[-pi / 2, pi / 2] + ([pi] if i == 0 else [0] if i == 6 else [])), h.M @ T(-6 + 2 * i, ty[r_], rz_ - .05), .7)
+    for i in range(7): W.put('h3', tower(5.0 + .28 * ((i + r_) % 2) + .15 * sin(i * 2.1), .87, i + r_ * 3, cap=(i, r_) in ((2, 0), (3, 0), (5, 1)), faces=[-pi / 2, pi / 2] + ([pi] if i == 0 else [0] if i == 6 else [])), h.M @ T(-5.82 + 1.94 * i, ty[r_], rz_ - .05), .7)
 R3 = Mesh()
 for r_ in range(2):
-    for k, zz in enumerate((3.4, 4.3, 5.2)): R3.join(tube([(-7.2, ty[r_] + (-.12 if k % 2 else .16), rz_ + zz), (7.2, ty[r_] + (.1 if k % 2 else -.14), rz_ + zz)], .034, 6, 'wood'))
-for i in range(7): R3.join(tube([(-6 + 2 * i + .2, ty[0] - .5, rz_ + 3.9 + .2 * (i % 2)), (-6 + 2 * i - .1, ty[1] + .5, rz_ + 3.9 + .2 * (i % 2))], .034, 6, 'wood'))
+    for k, zz in enumerate((3.4, 4.3, 5.2)): R3.join(tube([(-6.8, ty[r_] + (-.12 if k % 2 else .16), rz_ + zz), (6.8, ty[r_] + (.1 if k % 2 else -.14), rz_ + zz)], .034, 6, 'wood'))
+for i in range(7): R3.join(tube([(-5.82 + 1.94 * i + .2, ty[0] - .5, rz_ + 3.9 + .2 * (i % 2)), (-5.82 + 1.94 * i - .1, ty[1] + .5, rz_ + 3.9 + .2 * (i % 2))], .034, 6, 'wood'))
 R3.join(lathe([(.27, -.04), (.36, -.05), (.4, .02), (.36, .08), (.27, .05), (.27, -.04)], 24, 'teal', cap=False), T(0, 12.72, 1.87, rx=pi / 2)); R3.join(lathe([(.29, 0), (.002, 0)], 20, 'dark', cap=False), T(0, 12.735, 1.87, rx=pi / 2)); h.fix.join(R3); d = h.mv[0]
 for j in range(4): d.join(box(-.71 + j * .1825 + .004, 9.2, .012, -.71 + (j + 1) * .1825 - .004, 9.28, .68, 'red' if j % 2 else 'wood2'))
 for z in (.14, .5): d.join(box(-.71, 9.175, z, .02, 9.21, z + .07, 'wood'))
