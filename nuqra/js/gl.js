@@ -99,7 +99,7 @@ void main() {
   vec3 L = ind + uSunC.rgb * sun, col = c * L; float nv = max(dot(B, V), 0.), g = vG.x * (1. - e * .6), oc = clamp(dot(L, vec3(.33)) * 1.5, 0., 1.), F = .045 + .75 * pow(1. - nv, 5.);
   col += envc(reflect(-V, B)) * F * g * g * oc; vec3 H = normalize(uSun.xyz + V); float nh = max(dot(B, H), 0.); col += uSunC.rgb * sun * (pow(nh, mix(24., 420., g)) * mix(.05, 1.1, g * g)); col += c * vG.z * 3.;
   if (uDim > .001) col = mix(col, mix(vec3(dot(col, vec3(.3, .55, .15))), uGnd.rgb * .5 + uHor.rgb * .2, .35), uDim * .42) * (1. - uDim * .36);
-  float f = 1. - exp(-max(dist - uFog.x, 0.) * uFog.y); col = mix(col, skyc(-V * vec3(1., 1., .6)), f * .85); o = vec4(tone(col), 1.);
+  float f = 1. - exp(-max(dist - uFog.x, 0.) * uFog.y); col = mix(col, skyc(-V * vec3(1., 1., .6)), f * .85); o = vec4(tone(col), 1. - min(vG.z, 1.) * (1. - f)); // الخانة الرابعة: كم يضيء بنفسه، ليقرأها الوهج
 }`;
   const DEPV = `${HEAD}layout(location=0) in vec3 aP;
 #ifdef INST
@@ -222,24 +222,47 @@ void main() { if (grain(floor(gl_FragCoord.xy)) > uFa) discard; vec3 N = normali
   float sh = shade(uShS, uSs, vP + N * .05, 1.4), sun = max(dot(N, uSun.xyz), 0.) * sh; vec3 col = c * (mix(uA1.rgb, uA0.rgb, N.z * .5 + .5) * 1.05 + uSunC.rgb * (sun + max(dot(-N, uSun.xyz), 0.) * tr * sh)); vec3 H = normalize(uSun.xyz + V); col += uSunC.rgb * sun * pow(max(dot(N, H), 0.), mix(20., 240., g)) * g * g * .8 + envc(reflect(-V, N)) * (.03 + .5 * pow(1. - max(dot(N, V), 0.), 5.)) * g;
   float dist = length(uEye.xyz - vP), f = 1. - exp(-max(dist - uFog.x, 0.) * uFog.y); col = mix(col, skyc(-V * vec3(1., 1., .6)), f * .85); o = vec4(tone(col), 1.); }
 #endif`;
+  /* ---------- اللمسة الأخيرة على الصورة كاملة ----------
+     MINI: العالم مصغّرًا يبدو مجسمًا على طاولة: وسطه حاد، وأعلاه وأسفله خارج بؤرة العدسة. GLOW: وهج حول الفوانيس والجمر. وBRIGHT يستخرج ما يضيء بنفسه (الخامات التي لها ضوء في look.json) لنسخة صغيرة */
+  const POSV = `${HEAD}out vec2 vU; void main() { vec2 q = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.); vU = q * .5 + .5; gl_Position = vec4(q, 0., 1.); }`;
+  const POSF = `${HEAD}in vec2 vU; out vec4 o; uniform sampler2D uSc, uGl; uniform vec4 uF; uniform vec4 uPx; // uF: بؤرة العدسة، مقدار التصغير، الوهج، أكبر نصف قطر بالبكسل. uPx: بكسل المشهد، وبكسل النسخة الصغيرة
+#ifdef BRIGHT
+void main() { vec3 c = vec3(0.); for (int i = 0; i < 4; i++) { vec4 s = texture(uSc, vU + vec2(float(i & 1) * 2. - 1., float(i >> 1) * 2. - 1.) * uPx.xy); c += s.rgb * (1. - s.a); } o = vec4(c * .25, 1.); }
+#else
+void main() { vec3 c = texture(uSc, vU).rgb;
+#ifdef MINI
+  float a = smoothstep(.09, .56, abs(vU.y - uF.x)), r = a * uF.y * uF.w; if (r > .7) { float l = max(log2(r) - 1.6, 0.), w = 1.; vec3 s = c; for (int i = 0; i < 16; i++) { float t = (float(i) + .5) / 16., g = float(i) * 2.39996; vec3 q = textureLod(uSc, vU + vec2(cos(g), sin(g)) * sqrt(t) * r * uPx.xy, l).rgb; float k = 1. + 3. * smoothstep(.75, 1., max(q.r, max(q.g, q.b))); s += q * k; w += k; } c = s / w; }
+  c = mix(vec3(dot(c, vec3(.3, .59, .11))), c, 1. + .14 * uF.y); vec2 v = vU - .5; c *= 1. - uF.y * .5 * smoothstep(.18, .62, dot(v, v) * 1.3);
+#endif
+#ifdef GLOW
+  vec3 g = vec3(0.); for (int l = 0; l < 4; l++) { vec2 d = uPx.zw * exp2(float(l)) * .75; float e = float(l) + .5; g += (textureLod(uGl, vU + d, e).rgb + textureLod(uGl, vU - d, e).rgb + textureLod(uGl, vU + vec2(d.x, -d.y), e).rgb + textureLod(uGl, vU + vec2(-d.x, d.y), e).rgb) * .25; } g *= uF.z; c = 1. - (1. - min(c, vec3(1.))) * (1. - min(g, vec3(.9)));
+#endif
+  o = vec4(c, 1.); }
+#endif`;
   function create(canvas, o = {}) {
     const gl = canvas.getContext('webgl2', { antialias: o.aa !== false, alpha: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.keep }); if (!gl) return null;
     const progs = {}, FB = gl.createBuffer(); gl.bindBuffer(gl.UNIFORM_BUFFER, FB); gl.bufferData(gl.UNIFORM_BUFFER, 384, gl.DYNAMIC_DRAW); gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, FB);
     function sh(t, s) { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); return q; }
     // برنامج بخيارات: prog('lit', ['LM'])
-    const SRC = { lit: [LITV, LITF], depth: [DEPV, DEPF], water: [WATV, WATF], bg: [BGV, BGF], ball: [BALV, BALF], fx: [FXV, FXF], ghost: [LITV, GHOF], flag: [FLAGV, FLAGF] };
+    const SRC = { lit: [LITV, LITF], depth: [DEPV, DEPF], water: [WATV, WATF], bg: [BGV, BGF], ball: [BALV, BALF], fx: [FXV, FXF], ghost: [LITV, GHOF], flag: [FLAGV, FLAGF], post: [POSV, POSF] };
     function prog(n, d = []) {
       const k = n + d.join(); if (progs[k]) return progs[k]; const def = d.map((x) => `#define ${x}\n`).join(''), cut = (s) => s.replace(HEAD, HEAD + def), p = gl.createProgram(), a = sh(gl.VERTEX_SHADER, cut(SRC[n][0])), b = sh(gl.FRAGMENT_SHADER, cut(SRC[n][1])); gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p);
       if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(k + ': ' + (gl.getShaderInfoLog(a) || '') + (gl.getShaderInfoLog(b) || '') + gl.getProgramInfoLog(p));
       const bi = gl.getUniformBlockIndex(p, 'Frame'); if (bi !== gl.INVALID_INDEX) gl.uniformBlockBinding(p, bi, 0); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const q = gl.getActiveUniform(p, i); u[q.name] = gl.getUniformLocation(p, q.name); }
-      gl.useProgram(p); [['uPal', 0], ['uDet', 1], ['uInd', 2], ['uSunM', 3], ['uShD', 4], ['uShS', 5], ['uNum', 6]].forEach(([s, i]) => { if (u[s]) gl.uniform1i(u[s], i); }); return (progs[k] = { p, u });
+      gl.useProgram(p); [['uPal', 0], ['uDet', 1], ['uInd', 2], ['uSunM', 3], ['uShD', 4], ['uShS', 5], ['uNum', 6], ['uSc', 6], ['uGl', 7]].forEach(([s, i]) => { if (u[s]) gl.uniform1i(u[s], i); }); return (progs[k] = { p, u });
     }
     const send = (f) => { const A = new Float32Array(96); A.set(f.vp, 0); A.set(f.eye, 16); A.set(f.sun, 20); A.set(f.sunC, 24); A.set(f.top, 28); A.set(f.hor, 32); A.set(f.gnd, 36); A.set(f.sh, 40); A.set(f.ss, 56); A.set(f.k, 72); A.set(f.fog, 76); A.set(f.cut || [0, 0, 0, 0], 80); A.set(f.a0, 84); A.set(f.a1, 88); A.set(f.cup || [0, 0, 0, 0], 92); gl.bindBuffer(gl.UNIFORM_BUFFER, FB); gl.bufferData(gl.UNIFORM_BUFFER, A, gl.DYNAMIC_DRAW); };
     const tex = (i, t, k = gl.TEXTURE_2D) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(k, t); };
     function image(img, { mip = true, one = false } = {}) { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); if (one) gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, img); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img); if (mip) gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
     function pixel(r, g, b) { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([r, g, b, 255])); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); return t; }
     function shadowMap(s) { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, s, s); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.clear(gl.DEPTH_BUFFER_BIT); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return { t, f, s }; }
-    return { gl, prog, send, tex, image, pixel, shadowMap };
+    // لوحة رسم بحجم الشاشة: ms تنعيم الحواف ثم نقلها إلى خامة، وmip نسخ أصغر منها
+    function target(w, h, ms, mip) {
+      const t = gl.createTexture(), lv = mip ? Math.floor(Math.log2(Math.max(w, h))) + 1 : 1; gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, lv, gl.RGBA8, w, h); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); let m = null, rb = []; if (ms) { const n = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)); m = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, m); rb = [[gl.RGBA8, gl.COLOR_ATTACHMENT0], [gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]].map(([k, a]) => { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, k, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, a, gl.RENDERBUFFER, r); return r; }); }
+      const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; gl.bindFramebuffer(gl.FRAMEBUFFER, null); return { t, f, m, w, h, ok, free() { gl.deleteTexture(t); gl.deleteFramebuffer(f); if (m) gl.deleteFramebuffer(m); rb.forEach((r) => gl.deleteRenderbuffer(r)); } };
+    }
+    return { gl, prog, send, tex, image, pixel, shadowMap, target };
   }
   return { create, M, V };
 })();

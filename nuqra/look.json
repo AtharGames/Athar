@@ -205,7 +205,7 @@
       "light": ["#4157B4", "#7785CC", "#9A7FB4"],
       "sun": {"az": -38, "el": 44, "color": "#C2D2FF", "power": 1.9, "soft": 1.6},
       "amb": 0.8,
-      "exposure": 1.18,
+      "glow": 0.85, "exposure": 1.18,
       "flag": ["#FFC531", "#1B2A5E"],
       "night": true,
       "cloud": true,
