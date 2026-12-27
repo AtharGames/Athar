@@ -28,6 +28,7 @@ def static():
     for g in GAMES:
         s = (ROOT / g / 'index.html').read_text()
         if 'og:image"' not in s or not (ROOT / g / 'img' / 'share.jpg').exists(): bad.append(f'{g}: بلا صورة مشاركة (python3 tools/share-images.py {g})')
+        if 'rel="icon"' not in s or 'rel="canonical"' not in s or f'/{g}/</loc>' not in (ROOT / 'sitemap.xml').read_text(): bad.append(f'{g}: ناقص لنتائج البحث: الشعار أو الرابط الأصلي (canonical) أو سطرها في sitemap.xml')
         if 'box-sizing' not in (ROOT / g / 'style.css').read_text(): bad.append(f'{g}: style.css بلا أساس المقاسات (box-sizing) والخط')
         for need in () if g == 'khabsa' else ('athar-feel.js', 'athar-explain.js') + (('athar-stay.js',) if 'id="resumeBtn"' in s else ()):  # خبصة لها عالمها وشرحها الخاصان
             if need not in s: bad.append(f'{g}: ناقص {need}')

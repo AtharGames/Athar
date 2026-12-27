@@ -77,6 +77,7 @@
     way: store.get('telephone-way', 'classic') === 'call' ? 'call' : 'classic',
     rounds: ROUND_OPTIONS.includes(+store.get('telephone-rounds', 20)) ? +store.get('telephone-rounds', 20) : 20
   };
+  const PAGE_TITLE = document.title; // عنوان نتائج البحث، يبقى حتى يكتب المقدّم اسمه أو عنوانه
   const title = () => cfg.title.trim() || DEFAULT_TITLE;
   const host  = () => cfg.host.trim() || DEFAULT_HOST;
 
@@ -109,7 +110,7 @@
   function bindNames() {
     $$('[data-bind="title"]').forEach((n) => { n.textContent = title(); });
     $$('[data-bind="host"]').forEach((n) => { n.textContent = host(); });
-    document.title = `${title()} مع ${host()} | أثَر`;
+    document.title = title() !== DEFAULT_TITLE || host() !== DEFAULT_HOST ? `${title()} مع ${host()} | أثَر` : PAGE_TITLE;
   }
 
   function show(id) {
