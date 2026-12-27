@@ -3,7 +3,7 @@
 from course_art import *
 import saha_art
 UP = Vector((0, 0, 1))
-LOOK = dict(rim='rim', lane='lane', slide='slide', arrow='white', body='mud', under='mud2', beam='wood', beam2='wood2', iron='metal', wall='mud2', wall2='mud', trim='white', dark='dark', hot='red', cool='teal', mark='inlay', gold='gold', plinth='ped', belt='tyre', carry='arch', house='bayt', step=3.4)
+LOOK = dict(khos='straw', rim='rim', lane='lane', slide='slide', arrow='white', body='mud', under='mud2', beam='wood', beam2='wood2', iron='metal', wall='mud2', wall2='mud', trim='white', dark='dark', hot='red', cool='teal', mark='inlay', gold='gold', plinth='ped', belt='tyre', carry='arch', house='bayt', step=3.4)
 def dp(V, tol): # تبسيط خط (دوغلاس-بيوكر) في أي عدد من الأبعاد: أرقام النقاط الباقية
     keep = {0, len(V) - 1}; st = [(0, len(V) - 1)]
     while st:

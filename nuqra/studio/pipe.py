@@ -64,11 +64,15 @@ class World:
         for k, o in s.o.items(): o.hide_render = (k != room) if room else k in s.own
         for o in s.io: o.hide_render = bool(room)
         for l in s.lamps: l.hide_render = (l not in s.own[room][1]) if room else any(l in v for _, v in s.own.values())
-    def mark(s):
-        """بصمة المشهد كله: إن انقطع الخبز ثم أُعيد والمشهد كما هو، تابع من حيث وقف"""
-        import hashlib; h = hashlib.md5(repr((3, QUICK, s.size, s.L['sun'], s.L['amb'], s.L.get('light', s.L['sky']), s.ins, [(k, tuple(l.location), l.data.energy) for k, l in enumerate(s.lamps)], [s.L['mats'][k][0] for k in s.names])).encode())
-        for k, m in list(s.ch.items()) + [(k, m) for k, (m, _) in s.pr.items()]: h.update(k.encode()); h.update(np.array([tuple(v) for v in m.v], np.float32).tobytes()); h.update(repr((m.f, m.m, s.area.get(k))).encode())
-        return h.hexdigest()
+    def mark(s, near=7):
+        """بصمة كل قطعة: مجسمها وما حولها إلى سبعة أمتار. ما لم يتغيّر حوله شيء لا يُعاد خبزه، فتعديل حفرة يعيد خبزها وجاراتها فقط (والأرض معها)"""
+        import hashlib; md = lambda *q: hashlib.md5(b''.join(x if isinstance(x, bytes) else repr(x).encode() for x in q)).hexdigest(); s.only()
+        gl = md((4, QUICK, s.L['sun'], s.L['amb'], s.L.get('light', s.L['sky']), [s.L['mats'][k][0] for k in s.names])); V = {k: np.array([tuple(v) for v in m.v], np.float32).reshape(-1, 3) for k, m in s.ch.items()}; pr = {k: md(np.array([tuple(v) for v in m.v], np.float32).tobytes(), (m.f, m.m)) for k, (m, _) in s.pr.items()}; out = {}
+        for k, m in s.ch.items():
+            lo, hi = V[k].min(0)[:2] - near, V[k].max(0)[:2] + near; box = lambda x, y: lo[0] < x < hi[0] and lo[1] < y < hi[1]; q = [gl, k, s.size[k], V[k].tobytes(), (m.f, m.m, s.area.get(k)), [(tuple(l.location), l.data.energy) for l in s.lamps if box(*l.location[:2])]]
+            if k not in s.own: q += [V[j][((V[j][:, :2] > lo) & (V[j][:, :2] < hi)).all(1)].tobytes() for j in s.ch if j != k and j not in s.own] + [(pr[i[0]], i[1:6]) for i in s.ins if box(i[1], i[2])]
+            out[k] = md(*q)
+        return out
     def room(s, p): return next((k for k, ((x0, x1, y0, y1), _) in s.own.items() if x0 < p[0] < x1 and y0 < p[1] < y1), None)
 
     # ---------- فرد الإضاءة ----------
@@ -142,15 +146,19 @@ class World:
         for k, m in s.ch.items(): # الكثافة والأجزاء تُحفظ كصفات على الأوجه
             d = s.area[k]; m.dens = d + [1] * (len(m.f) - len(d))
         s.build(); say = lambda *a: print(f'[{time.time() - t0:.0f}s]', *a, flush=True); say('مثلثات', {k: sum(len(p.vertices) - 2 for p in o.data.polygons) for k, o in s.o.items()}, 'نسخ', len(s.ins)); meshes = []
+        # خامة غير موجودة في look.json تُكشف هنا في ثانية، لا بعد دقائق من الخبز
+        lost = {x.material.name for o in [*s.o.values(), *s.mo, *s.po.values()] for x in o.material_slots if x.material.name not in s.idx}
+        if lost: raise SystemExit(f'خامات ليست في look.json: {sorted(lost)}')
+        if os.environ.get('CHECK'): return say('الخامات كلها موجودة', len(s.idx), {k: v[:6] for k, v in s.mark().items()})
         import cv2, shutil; mk = s.mark(); sf = tmp / 'done.json'; dn = json.loads(sf.read_text()) if sf.exists() else {}; s.only()
         for k in s.o:
             ok = (tmp / f'{k}.npz').exists() and (tmp / f'{k}_i.png').exists()
-            if ok and (dn.get(k) == mk or (ONLY and k not in ONLY)): say('جاهز', k); continue
+            if ok and (dn.get(k) == mk[k] or (ONLY and k not in ONLY)): say('جاهز', k); continue
             s.only(k if k in s.own else None)
             s.unwrap(k); al, su = s.bake(k, 24 if QUICK else 36); ind = np.maximum(al - su, 0); ind = s.clean(ind, 3 if QUICK else 2, .3 if QUICK else .16); sm = su.max(2) / (s.L['sun']['power'] / pi * max(hexc(s.L['sun']['color']))); S = ind.shape[0]
             lum = np.clip(ind / LMAX, 0, 1) ** (1 / 2.2); im = (cv2.resize(lum, (S // 2, S // 2), interpolation=cv2.INTER_AREA) * 255 + .5).astype(np.uint8); sn = (np.clip(sm, 0, 1) ** (1 / 1.6) * 255 + .5).astype(np.uint8)
             if k == 'base': dk = (cv2.dilate((im.max(2) < 34).astype(np.uint8), np.ones((3, 3), np.uint8))); im = cv2.inpaint(im, dk, 4, cv2.INPAINT_TELEA); dk2 = cv2.resize(dk, (S, S), interpolation=cv2.INTER_NEAREST); sn = cv2.inpaint(sn, dk2, 4, cv2.INPAINT_TELEA) # تحت الحفر عتمة تامة، فنكمل لون الأرض حتى لا تظهر بقعة سوداء قبل تحميل الحفرة
-            cv2.imwrite(str(tmp / f'{k}_i.png'), im[:, :, ::-1]); cv2.imwrite(str(tmp / f'{k}_s.png'), sn); a = s.arrays(s.o[k]); np.savez(tmp / f'{k}.npz', **{q: np.array(v) for q, v in a.items()}); dn[k] = mk; sf.write_text(json.dumps(dn)); say('خُبز', k, S, 'رؤوس', len(a['vb']), 'مثلثات', len(a['ib']) // 3)
+            cv2.imwrite(str(tmp / f'{k}_i.png'), im[:, :, ::-1]); cv2.imwrite(str(tmp / f'{k}_s.png'), sn); a = s.arrays(s.o[k]); np.savez(tmp / f'{k}.npz', **{q: np.array(v) for q, v in a.items()}); dn[k] = mk[k]; sf.write_text(json.dumps(dn)); say('خُبز', k, S, 'رؤوس', len(a['vb']), 'مثلثات', len(a['ib']) // 3)
         for k in s.dc: np.savez(tmp / f'{k}_d.npz', **{q: np.array(v) for q, v in s.arrays(s.stick(k, np.load(tmp / f'{k}.npz'))).items()})
         for k in [q for k in s.o for q in ([k, k + '_d'] if k in s.dc else [k])]: z = np.load(tmp / f'{k}.npz'); meshes.append(dict(n=k, kind='chunk', a={q: z[q] for q in z.files}))
         def iso(o): s.only(s.room(sum((o.matrix_world @ Vector(c) for c in o.bound_box), Vector()) / 8)); return s.aobake(o) # القطعة تُظلَّل بما حولها في مكانها

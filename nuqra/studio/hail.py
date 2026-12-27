@@ -216,7 +216,7 @@ def natural(x, y):
 def dig(x, y):
     p = H[ID['airif']].M.inverted() @ Vector((x, y, 0)); q = H[ID['mihras']].M.inverted() @ Vector((x, y, 0)); return .9 * (1 - sm(4.6, 5.3, max(abs(p.x), abs(p.y)))) + .7 * (1 - sm(2.4, 3.0, math.hypot(q.x, q.y - 7)))
 ROADS = Roads(H); YC = -2.4; OUT = [(x, y + YC) for x, y in super_(55.4, 50, 5, .022, 2.0, 200)]; L = Land(H, OUT, natural, {ID['mamsha']: -.46 - 1.3}, rings=74, dig=dig, blend=1.9, center=(0, YC), roads=ROADS.points(), cut=(.8, 1.5, .55)); W.put('base', L.mesh, None, 1); W.size['base'] = 2048;
-HL = dict(slide='slide', arrow='white', trim='jass', body='mud', under='mud2', stones=('granite', 'granite3', 'granite2'), hajiz='stone', rock=('granite', 'granite2', 'granite3'), stone='granite3', soil='path', sadu=('red', 'dark', 'white', 'gold'), mass=('granite', 'granite3', 'granite2', 'granite', 'granite3'), cap='granite3', scrub='leaf', flower='bloom', bronze='gold', fruit=('gold', 'red', 'bloom'))
+HL = dict(khos='cedar2', slide='slide', arrow='white', trim='jass', body='mud', under='mud2', stones=('granite', 'granite3', 'granite2'), hajiz='stone', rock=('granite', 'granite2', 'granite3'), stone='granite3', soil='path', sadu=('red', 'dark', 'white', 'gold'), mass=('granite', 'granite3', 'granite2', 'granite', 'granite3'), cap='granite3', scrub='leaf', flower='bloom', bronze='gold', fruit=('gold', 'red', 'bloom'))
 import saha_art
 def c_car(m, w, d, h, L, r): m.join(car('red', 'white'), Matrix.Diagonal((w / 1.0, d / .56, 1.6, 1)))
 def w_lawh(m, P, h, t, r, L): # لوح جرانيت عليه نقوش وعول وجِمال
