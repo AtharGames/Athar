@@ -59,3 +59,11 @@ def merlons(pts, z, step=.46, t=.16, mat='mud', cap='jass', closed=False, w=.3, 
         for i in range(n): c = a + d * (L * (i + .5) / n); q = box(-w / 2, -t / 2, 0, w / 2, t / 2, h, mat); q.join(box(-w * .22, -t / 2, h, w * .22, t / 2, h * 2, cap)); m.join(q, T(c.x, c.y, z, rz=rz))
     return m
 def mudwall(pts, z0, h, t=.3, mat='mud', closed=False, taper=.14): return sweep([(t / 2 + taper, 0), (t / 2, h), (-t / 2, h), (-t / 2 - taper, 0)], [(p[0], p[1], z0) for p in pts], mat, closed=closed)
+def dolab(top, R, rmax): # حزوز الدولاب وخطوط الطلاء عليه، وقطرات طلاء سائلة على حافته
+    m = Mesh(); r = R + 1.6; k = 0
+    while r < rmax - 1: # تتباعد الحزوز كلما ابتعدنا
+        w = .5 if k % 3 == 1 else .16; m.join(lathe([(r + w, top + .02), (r + w * .5, top + .05), (r, top + .02)], 120, ('rim', 'gold', 'lane')[k % 3], cap=False)); r += 2.3 + .5 * k; k += 1
+    rn = random.Random(int(R * 7)); n = 64; H = [.5 + 1.5 * rn.random() ** 2 for _ in range(n)]
+    for i in range(n): # القطرة: لسان طلاء ينزل على الحافة
+        a = TAU * (i + .5 * rn.random()) / n; w = .55 + .9 * rn.random(); h = H[i]; m.join(box(-w / 2, -.14, -h, w / 2, .16, .1, 'rim'), T(rmax * cos(a), rmax * sin(a), top - .5, rz=a + pi / 2))
+    return m

@@ -18,7 +18,7 @@ for k in range(5): a = TAU * k / 5 + .3; Q.join(tube([(.12 * cos(a), 6.2 + .12 *
 h.dec.join(lathe([(.80, .003), (.745, .003)], 40, 'gold', cap=False), T(0, 6.2, 0)); h.dec.join(lathe([(1.74, .003), (1.70, .003)], 48, 'inlay', cap=False), T(0, 6.2, 0)); h.fix.join(Q)
 for j, a in enumerate(h.arts(t='post', skin='athfiya')):
     s_ = lathe([(.455, .0), (.475, .1), (.465, .3), (.43, .48), (.33, .59), (.17, .63), (.003, .635)], 16, 'basalt', cap=False); o = Vector((j * 4.1, 2.2, 7)); s_.v = [tuple(Vector(p) * (1 + .05 * noise.noise(Vector(p) * 3.2 + o))) for p in s_.v]; h.mv[0].join(s_, T(a['x'], a['y'], 0)); an = math.atan2(a['y'] - 6.2, a['x'])
-    h.mv[0].join(lathe([(.36, .3), (.34, .36), (.3, .3)], 12, 'ember', cap=False), T(a['x'] - .13 * cos(an), a['y'] - .13 * sin(an), 0))
+    h.mv[0].join(lathe([(.5, .004), (.475, .04), (.44, .004)], 16, 'ember', cap=False), T(a['x'], a['y'], 0)) # وهج عند قاعدة الحجر. لا خط على وجهه حتى لا يشبه ملامح
 commit('nar', 1.8)
 
 # ٢) الأسوار الثلاثة: أنصاف سور طين بشرفات بيضاء، تغوص في شق ظاهر
@@ -377,5 +377,5 @@ cx, cy, _ = SET['glyph']; zp = L.z(cx, cy); G_ = rock(3.2, 47, 4, 'granite2', .1
 cx, cy, _ = SET['wells']; zw = L.z(cx, cy); D_.join(lathe([(1.25, -.4), (1.2, .5), (1.05, .62), (.86, .6), (.84, -.2), (.01, -.2, 'dark')], 18, 'granite3', cap=False), T(cx, cy, zw)); [D_.join(tube([(cx + q * 1.15, cy, zw), (cx + q * .5, cy, zw + 2.3)], .09, 7, 'trunk')) for q in (-1, 1)]; D_.join(tube([(cx - .75, cy, zw + 2.2), (cx + .75, cy, zw + 2.2)], .07, 7, 'wood')); D_.join(lathe([(.1, -.08), (.3, -.08), (.24, 0), (.3, .08), (.1, .08)], 14, 'wood2', cap=False), T(cx, cy, zw + 2.2, ry=pi / 2)); D_.join(tube([(cx, cy - .3, zw + 2.2), (cx, cy - .3, zw + .5)], .02, 4, 'white'))
 for q in (-1, 1): D_.join(box(-.9, -.35, -.3, .9, .35, .42, 'granite3'), T(cx + q * 2.6, cy - .8, zw, rz=q * .3)); D_.join(box(-.76, -.22, .3, .76, .22, .435, 'teal'), T(cx + q * 2.6, cy - .8, zw, rz=q * .3))
 tent(cx - 2.6, cy + 2.8, .25); tent(cx + 2.4, cy + 3.0, -.3); W.put('dar', D_, None, 1); CH[0] = 'base'
-B = Mesh(); B.join(lathe([(.01, -9.6), (74, -9.6), (76.4, -8.4), (76.4, -6.8), (75.2, -5.9), (72.6, -5.62), (52, -5.62), (51.8, -5.56), (.01, -5.56)], 120, 'wheel', cap=False)); W.put('base', B, T(0, YC, 0), .06)
+B = Mesh(); B.join(lathe([(.01, -9.6), (74, -9.6), (76.4, -8.4), (76.4, -6.8), (75.2, -5.9), (72.6, -5.62), (52, -5.62), (51.8, -5.56), (.01, -5.56)], 120, 'wheel', cap=False)); B.join(dolab(-5.62, 52, 73.4)); W.put('base', B, T(0, YC, 0), .06)
 if __name__ == '__main__': W.run()

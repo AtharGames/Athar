@@ -35,13 +35,13 @@ class Hole:
     def cup(s):
         x, y, z = s.h['cup']; s.fix.join(lathe([(CUP + .055, z + .001, 'gold'), (CUP + .05, z + .006, 'gold'), (CUP, z + .006, 'gold'), (CUP - .003, z - .03, 'gold'), (CUP - .003, z - .34, 'cup'), (.002, z - .34, 'cup')], 36, 'cup', cap=False), T(x, y, 0)); return s
     def rims(s, mat='rim', skins=('wall',), inlay='inlay', g=-1, d=.1):
-        """الحواف: مقطع مدوّر ملوّن، وخط زخرفة رفيع بجانبه على المسار"""
+        """الحواف: مقطع مدوّر ملوّن، وخط زخرفة رفيع بجانبه على المسار المستوي (لا على خشب المقافز والأدراج)"""
         m = s.fix if g < 0 else s.mv[g]
         for a in s.h['art']:
             if a['t'] != 'wall' or a['g'] != g or a['skin'] not in skins: continue
             m.join(sweep(rim(a['h'], a['th'], d), a['pts'], mat, closed=a['closed']))
             if not a['closed']: [cap_end(m, *a['pts'][i], a['h'], a['th'] / 2, mat, d) for i in (0, -1)]
-            if inlay and a.get('inn'): e = -(a['th'] / 2 + .13) * a['inn']; (s.dec if g < 0 else m).join(sweep([(e + .022, .003), (e - .022, .003)], a['pts'], inlay, closed=a['closed']))
+            if inlay and a.get('inn') and max(p[2] for p in a['pts']) - min(p[2] for p in a['pts']) < .12: e = -(a['th'] / 2 + .13) * a['inn']; (s.dec if g < 0 else m).join(sweep([(e + .022, .003), (e - .022, .003)], a['pts'], inlay, closed=a['closed']))
         return s
     def tee(s, a='inlay', b='gold'):
         x, y, z = s.h['tee']; m = s.dec
