@@ -151,14 +151,14 @@ body.tv .snk #fld{width:min(calc(100dvh - 46px),760px);height:calc(100dvh - 46px
 
     /* اللاعبون */
     const V = L.map((p, i) => {
-      const [x, y, z] = beans[i], h = K.hero(p.av), g = new T.Group(), up = h.children[0], F = up.children[1], fs = F.geometry.parameters.height, col = Cast.isAba(p.av) ? Cast.ABA : Cast.COL[+p.av[1]]; g.add(h); g.position.set(x, y + UP, z); S.add(g); const big = p.me ? 1.06 : 1; g.scale.setScalar(big);
-      const ck = [-1, 1].map((s) => { const b = K.ball(.21 * fs, col, .055), k = group(b); k.position.set(s * .4 * fs, F.position.y - .16 * fs, F.position.z - .02); up.add(k); k.scale.setScalar(.01); return k; });
-      const toon = []; up.children[0].traverse((m) => { if (m.isMesh && m.material.isMeshToonMaterial) toon.push([m, m.material]); }); ck.forEach((k) => k.traverse((m) => { if (m.isMesh && m.material.isMeshToonMaterial) toon.push([m, m.material]); }));
+      const [x, y, z] = beans[i], h = K.hero(p.av), g = new T.Group(), up = h.parts.up, F = h.parts.form, fs = F.fs, col = Cast.COL[+p.av[1]]; g.add(h); g.position.set(x, y + UP, z); S.add(g); const big = p.me ? 1.06 : 1; g.scale.setScalar(big);
+      const ck = [-1, 1].map((s) => { const b = K.ball(.21 * fs, col, .055), k = group(b); k.position.set(s * .44 * fs, F.fy - .14 * fs, F.fz - .02); up.add(k); k.scale.setScalar(.01); return k; });
+      const toon = []; ck.forEach((k) => k.traverse((m) => { if (m.isMesh && m.material.isMeshToonMaterial) toon.push([m, m.material]); }));
       const tray = trayOf(K, E, p.me); tray.position.set(x, y + .08, z + 2.05); S.add(tray); const bite = K.bake(group(K.ball(.17, '#E2A445', .05))); S.add(bite);
       const nm = String(p.name || ''), tag = p.me ? K.label('أنت', { bg: C.yel, h: .74, top: true }) : nm ? K.label(nm.length > 10 ? nm.slice(0, 9) + '..' : nm, { h: two ? .66 : .7, top: true }) : null; if (tag) { const m = LW * .96; if (tag.scale.x > m) tag.scale.multiplyScalar(m / tag.scale.x); tag.position.set(x, y + 2.95, z); S.add(tag); }
-      return { p, h, g, up, L: h.children[1], R: h.children[2], al: up.children[2], ar: up.children[3], ck, toon, tray, bite, tag, x, y, z, fy: F.position.y, fz: F.position.z, sp: null, full: 0, got: false, gt: 0, done: false, stone: false, ph: i * 1.7, nb: 0 };
+      return { p, h, g, up, L: h.parts.L, R: h.parts.R, al: h.parts.al, ar: h.parts.ar, ck, toon, tray, bite, tag, x, y, z, fy: F.fy, fz: F.fz, sp: null, full: 0, got: false, gt: 0, done: false, stone: false, ph: i * 1.7, nb: 0 };
     });
-    const mood = (v, m) => { if (v.mood !== m) { v.mood = m; v.h.mood(m); } }, stone = (v, on) => { if (v.stone === on) return; v.stone = on; v.toon.forEach(([m, a]) => { m.material = on ? K.mat('#AEB9BE') : a; }); };
+    const mood = (v, m) => { if (v.mood !== m) { v.mood = m; v.h.mood(m); } }, stone = (v, on) => { if (v.stone === on) return; v.stone = on; v.h.tint(on ? '#AEB9BE' : null); v.toon.forEach(([m, a]) => { m.material = on ? K.mat('#AEB9BE') : a; }); };
     let key = '', lkx = 0, bo = 0, nr = 0;
     S.loop((t, dt) => {
       nr++; const now = o.now(), q = evAt(o.P, now), tk = still ? 0 : Math.floor(t * 14) / 14; let op = 0, k = 0, sh = 0, ph = 'eat';
