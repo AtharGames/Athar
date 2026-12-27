@@ -113,11 +113,12 @@ def p_nar(m, x, y, z, r, h, L): # موقد الضيافة: حجارة وجمر �
     m.join(lathe([(.12, .5), (.4, .56), (.52, .74), (.5, .94), (.41, 1.02), (.47, 1.06), (.45, 1.1), (.38, 1.06), (.36, .98, L['dark']), (.004, .96, L['dark'])], 22, L.get('iron', 'metal'), cap=False), M_); m.join(lathe([(.522, .76), (.535, .8), (.518, .86)], 22, L['gold'], cap=False), M_); [m.join(tube([(s * .5, -.09, .9), (s * .62, 0, .94), (s * .5, .09, .9)], .028, 6, L['gold']), M_) for s in (-1, 1)]
 def p_amud(m, x, y, z, r, h, L): # عمود حجر بقاعدة وتاج
     c = L.get('stone', L['wall']); m.join(lathe([(r * 1.16, -.02), (r * 1.16, .09), (r * 1.02, .13), (r * .94, h * .5), (r * .88, h * 1.7), (r * 1.0, h * 1.8), (r * 1.2, h * 1.95), (r * 1.2, h * 2.08), (.004, h * 2.12)], 20, c, cap=False), T(x, y, z)); [m.join(lathe([(r * k + .004, h * q), (r * k + .018, h * (q + .04)), (r * k + .004, h * (q + .08))], 20, L['trim'], cap=False), T(x, y, z)) for k, q in ((1.0, .26), (.9, 1.6))]; m.join(lathe([(.09, h * 2.1), (.12, h * 2.2), (.09, h * 2.32), (.004, h * 2.4)], 12, L['gold'], cap=False), T(x, y, z))
-def p_burj(m, x, y, z, r, h, L): # برج مدوّر بشرفات وفتحات
-    H = h * 1.5; m.join(lathe([(r * 1.06, -.02), (r * 1.02, .14), (r * .84, H), (r * .92, H + .04), (r * .92, H + .12), (r * .7, H + .12), (r * .7, H + .02), (.004, H + .02)], 22, L['wall'], cap=False), T(x, y, z)); m.join(lathe([(r * 1.075, .0), (r * 1.07, .1), (r * 1.0, .12)], 22, L['trim'], cap=False), T(x, y, z)); n = 11
+def p_burj(m, x, y, z, r, h, L): # برج مدوّر بشرفات، وتحتها إفريز مثلثات متصل بين خطين. لا فتحات متفرقة على بدنه: كانت تبدو كملامح
+    H = h * 1.5; R_ = lambda q: r * (1.02 - .18 * q); m.join(lathe([(r * 1.06, -.02), (r * 1.02, .14), (r * .84, H), (r * .92, H + .04), (r * .92, H + .12), (r * .7, H + .12), (r * .7, H + .02), (.004, H + .02)], 22, L['wall'], cap=False), T(x, y, z)); n = 11
+    for q in (.58, .9): m.join(lathe([(R_(q) + .004, H * q - .02), (R_(q) + .022, H * q - .014), (R_(q) + .022, H * q + .014), (R_(q) + .004, H * q + .02)], 22, L['trim'], cap=False), T(x, y, z))
     for k in range(n): a = TAU * k / n; M_ = T(x, y, z) @ Matrix.Rotation(a, 4, 'Z') @ T(r * .82, 0, H + .1); m.join(Mesh().add([(-.07, -.1, 0), (.07, -.1, 0), (.07, .1, 0), (-.07, .1, 0), (-.05, 0, .17), (.05, 0, .17)], [(0, 1, 5, 4), (2, 3, 4, 5), (1, 2, 5), (3, 0, 4)], L['trim']), M_)
-    for j, q in ((0, .42), (1, .74)):
-        for k in range(6): a = TAU * (k + .5 * j) / 6; R_ = r * (1.02 - .18 * q) - .012; m.join(Mesh().add([(0, -.06, 0), (0, .06, 0), (0, 0, .13)], [(0, 1, 2)], L['dark']), T(x, y, z) @ Matrix.Rotation(a, 4, 'Z') @ T(R_ + .016, 0, H * q))
+    nz = max(12, round(TAU * r / .17)); z0, z1 = H * .58 + .02, H * .9 - .02
+    for k in range(nz): a0, a1, am = TAU * k / nz, TAU * (k + 1) / nz, TAU * (k + .5) / nz; q0, q1 = R_(.6) + .012, R_(.88) + .012; m.join(Mesh().add([(q0 * cos(a0), q0 * sin(a0), z0), (q0 * cos(a1), q0 * sin(a1), z0), (q1 * cos(am), q1 * sin(am), z1)], [(0, 1, 2)], L['trim']), T(x, y, z))
 POST.update(nar=p_nar, amud=p_amud, burj=p_burj)
 def i_tyres(m, P, z, h, peak, L): # جزيرة كفرات ملوّنة في وسطها راية
     c = sum((Vector((*p, 0)) for p in P), Vector()) / len(P); R = (Vector((*P[0], 0)) - c).length; M_ = T(c.x, c.y, z); n = round(TAU * (R - .22) / .5)
@@ -252,7 +253,7 @@ def cells(a, U, kind='check', step=1.25): # رقعة أرض الساحة: (مض�
         T_ = []; sp = .95
         for (x0, y0, x1, y1, nx_, ny_) in ((X0 + b, Y0 + b, X1 - b, Y0 + b, 0, 1), (X1 - b, Y0 + b, X1 - b, Y1 - b, -1, 0), (X1 - b, Y1 - b, X0 + b, Y1 - b, 0, -1), (X0 + b, Y1 - b, X0 + b, Y0 + b, 1, 0)):
             L_ = math.hypot(x1 - x0, y1 - y0); n = max(2, round(L_ / sp)); [T_.append(Polygon([(lerp(x0, x1, q / n), lerp(y0, y1, q / n)), (lerp(x0, x1, (q + 1) / n), lerp(y0, y1, (q + 1) / n)), (lerp(x0, x1, (q + .5) / n) + nx_ * .5, lerp(y0, y1, (q + .5) / n) + ny_ * .5)])) for q in range(n)]
-        TT = unary_union(T_).buffer(0); M_ = Polygon([(0, l / 2 - 2.3), (2.3, l / 2), (0, l / 2 + 2.3), (-2.3, l / 2)]); m_ = Polygon([(0, l / 2 - 1.35), (1.35, l / 2), (0, l / 2 + 1.35), (-1.35, l / 2)])
+        TT = unary_union(T_).buffer(0); mq = min(2.3, w / 2 - b - .85); mr = 1.35 if mq == 2.3 else mq * .587; M_ = Polygon([(0, l / 2 - mq), (mq, l / 2), (0, l / 2 + mq), (-mq, l / 2)]); m_ = Polygon([(0, l / 2 - mr), (mr, l / 2), (0, l / 2 + mr), (-mr, l / 2)]) # المعيّن لا يلامس مثلثات الحافة، فلا تبقى نقطة سوداء عند زاويته
         for P, c in ((TT, C[1]), (M_.difference(m_), C[1]), (m_.union(I.difference(TT).difference(M_)), C[0])):
             for ex, ho in rings(G(P.intersection(I)).intersection(U)): yield ex, ho, c
     else:
