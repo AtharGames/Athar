@@ -34,6 +34,20 @@ class Hole:
         return s
     def cup(s):
         x, y, z = s.h['cup']; s.fix.join(lathe([(CUP + .055, z + .001, 'gold'), (CUP + .05, z + .006, 'gold'), (CUP, z + .006, 'gold'), (CUP - .003, z - .05, 'cup'), (CUP - .003, z - .34, 'cup'), (.002, z - .34, 'cup')], 36, 'cup', cap=False), T(x, y, 0)); return s
+    def open(s):
+        """الكأس مفتوح دائمًا: أي سطح يمر داخله (سقف البيت الذي تحته مثلًا) يُقص منه قرص"""
+        from mathutils.geometry import tessellate_polygon
+        x, y, z = s.h['cup']; D = Point(x, y).buffer(CUP + .02, 6); m = s.fix; F, K = [], []; cut = 0
+        for f, mt in zip(m.f, m.m):
+            P = [m.v[i] for i in f]; lo, hi = min(p[2] for p in P), max(p[2] for p in P); box_ = min(p[0] for p in P) < x + .2 and max(p[0] for p in P) > x - .2 and min(p[1] for p in P) < y + .2 and max(p[1] for p in P) > y - .2
+            A = Polygon([(p[0], p[1]) for p in P]) if box_ and mt not in ('cup', 'gold') and hi > z - .336 and lo < z - .012 else None
+            if A is None or not A.is_valid or A.area < 1e-5 or not A.intersects(D): F.append(f); K.append(mt); continue
+            n = Vector((0, 0, 0)); [n.__iadd__(Vector(P[i - 1]).cross(Vector(P[i]))) for i in range(len(P))]; o = Vector(P[0]); at = lambda a, b: o.z - (n.x * (a - o.x) + n.y * (b - o.y)) / n.z; cut += 1
+            for ex, ho in rings(A.difference(D)):
+                L = [ex] + ho; fl = [q for l in L for q in l]; b = len(m.v); m.v.extend([(q[0], q[1], at(*q)) for q in fl])
+                for t in tessellate_polygon([[Vector((q[0], q[1], 0)) for q in l] for l in L]):
+                    i, j, k = t; up = (fl[j][0] - fl[i][0]) * (fl[k][1] - fl[i][1]) - (fl[j][1] - fl[i][1]) * (fl[k][0] - fl[i][0]) > 0; F.append(tuple(b + q for q in (t if up == (n.z > 0) else t[::-1]))); K.append(mt)
+        m.f, m.m = F, K; return cut
     def rims(s, mat='rim', skins=('wall',), inlay='inlay', g=-1, d=.1):
         """الحواف: مقطع مدوّر ملوّن، وخط زخرفة رفيع بجانبه على المسار المستوي (لا على خشب المقافز والأدراج)"""
         m = s.fix if g < 0 else s.mv[g]

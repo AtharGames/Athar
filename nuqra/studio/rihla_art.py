@@ -122,6 +122,10 @@ class Journey:
             if a['t'] != 'floor' or a['g'] >= 0 or a.get('skin') not in ('lane', 'qimrim'): continue
             z = plane(a['z']); pts = ccw(a['pts']); top = L.get('ring', L['lane']) if a['skin'] == 'qimrim' else 'court' if a.get('tag') == 'mastaba' else L['lane']; tg = str(a.get('tag') or '')
             if tg.startswith('saha'): pr = next(q for q in s.my if q.get('kind') == 'saha' and f"saha{q['n']}" == tg); [saha_art.face(s.fix, ex, ho, a['z']['z'], mt) for ex, ho, mt in saha_art.cells(pr, Polygon(pts, a['holes']), (saha_art.NAQSH.get(s.h.h['id'], 'check').split() * 3)[pr['n'] - 1])]
+            elif tg == 'mastaba' and len(pts) == 4: # المصطبة: سجادة بإطار، من ألوان الساحة نفسها
+                q0, q1, q3 = Vector((*pts[0][:2], 0)), Vector((*pts[1][:2], 0)), Vector((*pts[3][:2], 0)); X_, Y_ = (q1 - q0).normalized(), (q3 - q0).normalized(); w_, l_ = (q1 - q0).length, (q3 - q0).length; e_ = min(.42, w_ / 5, l_ / 5); fr = dict(o=q0 + X_ * w_ / 2, x=X_[:2], y=Y_[:2], W=w_, L=l_); U_ = Polygon([p[:2] for p in pts]); I_ = U_.buffer(-e_, join_style=2)
+                s.fix.join(prism(pts, lambda x, y: z(x, y) - .05, lambda x, y: z(x, y) - .02, top, top)); [saha_art.face(s.fix, ex, ho, a['z']['z'], 'court2') for ex, ho in rings(U_.difference(I_))]
+                [saha_art.face(s.fix, ex, ho, a['z']['z'], mt) for ex, ho, mt in saha_art.cells(fr, I_, 'dia', max(.7, min(1.1, min(w_, l_) / 3.2)))]
             else: s.fix.join(prism(pts, lambda x, y: z(x, y) - .05, z, top, top, a['holes']))
             O = Polygon(pts, a['holes']).buffer(.17, join_style=2)
             if tg.startswith('saha') and pr.get('lev'): # مدرّجات: الحافة بين درجتين وجهها ظاهر، وعليها خط

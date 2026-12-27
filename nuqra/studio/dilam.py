@@ -8,7 +8,7 @@ def upright(m, y): return Mesh().add([(v[0], y - v[2], v[1]) for v in m.v], m.f,
 
 # ============ الحفر ============
 def commit(i, dens=2.2):
-    h = H[i]; W.put(f'h{i + 1}', h.fix, h.M, dens); W.decal(f'h{i + 1}', h.dec, h.M)
+    h = H[i]; h.open(); W.put(f'h{i + 1}', h.fix, h.M, dens); W.decal(f'h{i + 1}', h.dec, h.M)
     for k, m in enumerate(h.mv): W.mover(i, h.k0 + k, m) if m.f else None
 # ١) بوابة الساقية
 h = H[0]; h.lanes().rims().tee(); [h.planks(a) for a in h.arts(skin='plank')]
@@ -74,7 +74,7 @@ for a in J.arts(skin='ledge'): # حافة داخلية ودعائم
     P_ = a['P']; [J.fix.join(tube([tuple(Vector(P_[i][0]) + Vector((0, 0, -.16))), tuple(Vector(P_[i][-1]) + (Vector(P_[i][-1]) - Vector(P_[i][0])) * .35 + Vector((0, 0, -.7)))], .045, 6, 'wood')) for i in range(2, len(P_) - 8, 4)]
 W.put('h3in', J.fix, h.M, 2); W.size['h3in'] = 1024; L_ = h.M @ Vector((cx, 0, 10.5)); q_ = area(tuple(L_), tuple(h.M @ Vector((cx + .6, .4, 0))), 5, '#FFE6BC', 2600); W.lamps.append(q_)
 b = h.mv[1]; [Hole.planks(h, dict(P=[[(cx - 2.36 + 4.66 * t, .34, 2.52 - .606 * t), (cx - 2.36 + 4.66 * t, -.34, 2.52 - .606 * t)] for t in [i / 8 for i in range(9)]], g=1), 'wood2', None, .3, .09, .02)]
-h.rims(skins=('wall',), mat='wood', inlay=None, g=1, d=.02); W.put('h3', h.fix, h.M, 1.8); W.decal('h3', h.dec, h.M); [W.mover(2, h.k0 + k, m) for k, m in enumerate(h.mv)]
+h.rims(skins=('wall',), mat='wood', inlay=None, g=1, d=.02); h.open(); W.put('h3', h.fix, h.M, 1.8); W.decal('h3', h.dec, h.M); [W.mover(2, h.k0 + k, m) for k, m in enumerate(h.mv)]
 
 # حوض الأبراج: حافة طين حول الماء
 h_ = Mesh(); h_.join(sweep([(.09, -.1), (.07, .1), (-.07, .1), (-.09, -.1)], [(.4, 7.3, GZ), (3.26, 7.3, GZ), (3.26, 9.15, GZ)], 'mud')); W.put('h3', h_, H[2].M, .8)
@@ -110,8 +110,7 @@ for x in (-.88, .88): b.join(box(x - .07, 3.63, -.26, x + .07, 5.56, .24, 'wood'
 for x, y in ((-.88, 3.8), (.88, 3.8), (-.88, 5.4), (.88, 5.4)): b.join(tube([(x, y, .22), (x * .1, 4.6 + (y - 4.6) * .1, 1.02)], .02, 5, 'straw'))
 b.join(lathe([(.05, -.05), (.09, 0), (.05, .05)], 10, 'metal', cap=False), T(0, 4.6, 1.02))
 h.rims(skins=('ring',), mat='teal', inlay=None, g=1, d=-.02); r_ = h.mv[1]; W5 = [a for a in h.h['art'] if a['g'] == 1][0]['pts']; [r_.join(lathe([(.13, 0), (.13, .3), (.075, .36), (.07, .58), (.1, .6, 'gold'), (.09, .68, 'gold'), (.002, .72, 'gold')], 12, 'red', cap=False), T(p[0], p[1], p[2])) for p in (W5[0], W5[-1])]
-a0_, a1_ = [math.degrees(math.atan2(W5[i][1] - 8.5, W5[i][0])) for i in (-1, 0)]; a0_ -= 360 if a0_ > 0 else 0; aw = [(lerp(a0_, a1_, t), 1.2 + .5 + .1 * (2 * t - 1) ** 2) for t in [k / 12 for k in range(13)]]; rp = [(1.2 * cos(math.radians(a)), 8.5 + 1.2 * sin(math.radians(a)), z) for a, z in aw]; r_.join(tube(rp, .014, 5, 'wood')) # حبل أعلام فوق باب السور: يدل عليه من بعيد
-for k in range(1, 12, 2): a, b_ = Vector(rp[k - 1]).lerp(Vector(rp[k]), .35), Vector(rp[k]).lerp(Vector(rp[k + 1]), .65); c = (a + b_) / 2 + Vector((0, 0, -.2)); m_ = 'red' if k % 4 == 1 else 'gold'; o_ = Vector((c.x, c.y - 8.5, 0)).normalized() * .004; r_.add([a + o_, b_ + o_, c + o_], [(2, 1, 0)], m_); r_.add([a - o_, b_ - o_, c - o_], [(0, 1, 2)], m_)
+# بلا حبل أعلام فوق الباب: من عين اللاعب كان يبدو حاجزًا، والعمودان يكفيان للدلالة عليه
 commit(4, 1.6)
 
 # ٦) البيوت المحمية: أقواس معدن، وصناديق طماطم، ومروحتان

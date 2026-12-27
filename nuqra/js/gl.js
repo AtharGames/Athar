@@ -86,7 +86,7 @@ void main() {
 #ifdef LM
   vec3 ind = pow(texture(uInd, vL).rgb, vec3(2.2)) * uMax; float sun = pow(texture(uSunM, vL).r, 1.6); ind *= (1. + (dot(B, N) - 1.) * 1.5) * vec3(1. + uTop.w, 1. + uHor.w, 1. + uGnd.w); sun *= clamp(1. + (dot(B, uSun.xyz) - dot(N, uSun.xyz)) * 1.4, 0., 1.6);
 #else
-  float ao = vA.x; vec3 ind = mix(uA1.rgb, uA0.rgb, B.z * .5 + .5) * ao * vA.z; float nl = max(dot(B, uSun.xyz), 0.), sun = nl * vA.y;
+  float ao = vA.x; vec3 ind = mix(uA1.rgb, uA0.rgb, B.z * .5 + .5) * mix(.3, 1., ao) * vA.z; float nl = max(dot(B, uSun.xyz), 0.), sun = nl * vA.y;
 #ifdef INST
   ind = mix(uA1.rgb * 1.25, uA0.rgb * 1.08, B.z * .5 + .5) * mix(.42, 1., ao) * vA.z; float bk = max(dot(-B, uSun.xyz), 0.); sun = (nl * .85 + .5 * bk) * vA.y * smoothstep(-.05, .32, ao); c *= mix(vec3(1.), vec3(1.25, 1.18, .72), min(bk * 1.4, 1.) * step(.5, vG.x));
 #endif

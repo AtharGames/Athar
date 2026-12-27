@@ -20,7 +20,7 @@ def tower(h=5.4, r=1.0, seed=0, n=22, mat='mud', dark='dark', pot='pot', wood='w
     for ring in range(6):
         z = h * (.17 + .148 * ring)
         for j in range(sticks): a = TAU * (j + (ring % 2) * .5) / sticks + seed; L = .2 + rnd.random() * .16; p = Vector(at(a, z)); d = Vector((cos(a), sin(a), rnd.uniform(-.06, .06))); m.join(tube([p - d * .05, p + d * L], .032, 4, wood))
-    if cap: m.join(lathe([(R(1) * 1.02, h + .02), (R(1) * .55, h + .32), (.03, h + .62)], 14, 'white', cap=False)); m.join(tube([(0, 0, h + .5), (0, 0, h + .95)], .02, 5, wood))
+    if cap: m.join(lathe([(R(1) * .96, h - .06), (R(1) * 1.16, h - .02), (R(1) * 1.14, h + .05), (R(1) * .62, h + .36), (.03, h + .66)], n, 'white', cap=False)); m.join(tube([(0, 0, h + .5), (0, 0, h + .95)], .02, 5, wood))
     return m
 
 def palm(h=3.2, seed=0, mat='trunk', leaf='leaf', dates='dates', n=11, size=1.0, detail=5):
@@ -51,7 +51,7 @@ def crag(r, seed, sub=4, mats=('granite', 'granite2'), planes=9, soft=.16, crack
     for v in bm.verts:
         n = v.co.normalized(); s_ = sum(math.exp(-d / max(n.dot(p), .08) / soft) for p, d in D); q = min(1.12, -soft * math.log(s_ + 1e-12) + soft * .55); q += rough * noise.noise(n * 2.4 + o) + rough * .5 * noise.noise(n * 6 + o); g = max(math.exp(-((n * q).dot(c) - e) ** 2 / .0055) for c, e in C) if C else 0; dark[v.index] = g; w = n * (q - .11 * g) * r; w.z *= flat; v.co = w
     m = Mesh(); m.v = [tuple(v.co) for v in bm.verts]
-    for f in bm.faces: m.f.append(tuple(v.index for v in f.verts)); g = sum(dark[v.index] for v in f.verts) / len(f.verts); m.m.append(mats[1] if f.normal.z < -.3 else top if top and f.normal.z > .82 else mats[0])
+    for f in bm.faces: m.f.append(tuple(v.index for v in f.verts)); g = sum(dark[v.index] for v in f.verts) / len(f.verts); m.m.append(mats[1] if f.normal.z < -.8 else top if top and f.normal.z > .82 else mats[0])
     bm.free(); return m
 CURB = [(-.08, -.36), (-.08, .2), (-.055, .245), (.055, .245), (.08, .2), (.08, -.36)]
 def flag(h=1.7, color='flag'):

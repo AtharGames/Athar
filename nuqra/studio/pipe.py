@@ -189,7 +189,18 @@ class World:
     def aobake(s, o, others=True):
         """عتمة الزوايا على الرؤوس (للقطع المتحركة والمكررة)"""
         me = o.data; a = me.color_attributes.new('ao', 'FLOAT_COLOR', 'POINT'); me.color_attributes.active_color = a; [x.select_set(False) for x in bpy.context.selected_objects]; was = o.hide_render; o.hide_render = False; o.hide_set(False); o.select_set(True); bpy.context.view_layer.objects.active = o; s.scene.cycles.samples = 24 if QUICK else 96; s.scene.world.light_settings.distance = 1.6
-        bpy.ops.object.bake(type='AO', target='VERTEX_COLORS'); o.hide_render = was; b = np.empty(len(me.vertices) * 4, np.float32); a.data.foreach_get('color', b); return np.clip(b.reshape(-1, 4)[:, 0], 0, 1)
+        bpy.ops.object.bake(type='AO', target='VERTEX_COLORS'); b = np.empty(len(me.vertices) * 4, np.float32); a.data.foreach_get('color', b); r = np.clip(b.reshape(-1, 4)[:, 0], 0, 1)
+        # رأس مغروس في قطعة أخرى (طرف لوح داخل عمود) لا يرى شيئًا، فيسودّ اللوح كله: نقيس من وجه اللوح نفسه، بعيدًا عن طرفه
+        bad = np.where(r < .15)[0]
+        if len(bad):
+            who = set(bad.tolist()); V, F, K, W_ = [], [], [], []
+            for p in me.polygons:
+                n = p.normal; c = p.center; t = n.orthogonal().normalized() * .008; u = n.cross(t)
+                for vi in p.vertices:
+                    if vi in who: q = me.vertices[vi].co.lerp(c, .38) + n * .004; k = len(V); V += [tuple(q), tuple(q + t), tuple(q + u)]; F.append((k, k + 1, k + 2)); K.append(vi); W_.append(p.area)
+            m2 = bpy.data.meshes.new('ao2'); m2.from_pydata(V, [], F); m2.update(); o2 = bpy.data.objects.new('ao2', m2); (o.users_collection[0] if o.users_collection else s.scene.collection).objects.link(o2); o2.matrix_world = o.matrix_world.copy(); a2 = m2.color_attributes.new('ao', 'FLOAT_COLOR', 'POINT'); m2.color_attributes.active_color = a2; o.select_set(False); o2.select_set(True); bpy.context.view_layer.objects.active = o2; m2.materials.append(me.materials[0])
+            bpy.ops.object.bake(type='AO', target='VERTEX_COLORS'); b2 = np.empty(len(V) * 4, np.float32); a2.data.foreach_get('color', b2); g = np.clip(b2.reshape(-1, 4)[:, 0], 0, 1).reshape(-1, 3).mean(1); K = np.array(K); W_ = np.array(W_) * (g > .02) + 1e-9; top = np.zeros(len(r)); sw = np.zeros(len(r)); np.add.at(top, K, g * W_); np.add.at(sw, K, W_); r[bad] = np.maximum(r[bad], (top / np.maximum(sw, 1e-9))[bad]); bpy.data.objects.remove(o2); bpy.data.meshes.remove(m2)
+        o.hide_render = was; return r
     def lit(s):
         """ضوء كل نسخة مكررة: كم ترى من الشمس، وكم ترى من السماء"""
         V, F = [], []; at = [] # at: من أي وجه إلى أي وجه تقع كل نسخة

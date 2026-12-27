@@ -4,7 +4,7 @@ import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0] if '/' in __file__ els
 from land import *; from rihla_art import *
 W = World('hail'); H = [Hole(h) for h in W.D['holes']]; GZ = -.46; rnd = random.Random(21); ID = {h.h['id']: i for i, h in enumerate(H)}
 def commit(k, dens=1.7):
-    i = ID[k]; h = H[i]; W.put(f'h{i + 1}', h.fix, h.M, dens); W.decal(f'h{i + 1}', h.dec, h.M); [W.mover(i, h.k0 + j, m) for j, m in enumerate(h.mv) if m.f]
+    i = ID[k]; h = H[i]; h.open(); W.put(f'h{i + 1}', h.fix, h.M, dens); W.decal(f'h{i + 1}', h.dec, h.M); [W.mover(i, h.k0 + j, m) for j, m in enumerate(h.mv) if m.f]
 def bbox(P): return min(p[0] for p in P), min(p[1] for p in P), max(p[0] for p in P), max(p[1] for p in P)
 def studs(m, pts, r=.035, M=None): [m.join(lathe([(r, 0), (r * .8, r * .5), (.002, r * .75)], 7, 'gold', cap=False), M @ Matrix.Translation(p) if M else Matrix.Translation(p)) for p in pts]
 def tri_open(w=.16, h=.2, d=.05): return Mesh().add([(-w / 2, 0, 0), (w / 2, 0, 0), (0, 0, h), (-w / 2 - .035, .0, -.03), (w / 2 + .035, .0, -.03), (0, 0, h + .06), (-w / 2, d, 0), (w / 2, d, 0), (0, d, h)], [(3, 4, 1, 0), (4, 5, 2, 1), (5, 3, 0, 2), (6, 7, 8), (0, 1, 7, 6), (1, 2, 8, 7), (2, 0, 6, 8)], ['jass'] * 3 + ['dark'] * 4) # فتحة مثلثة بإطار جص، وجهها للجنوب
@@ -94,7 +94,7 @@ for a in h.arts(t='patch', skin='track'):
     h.deck(a); M_ = a['mid']; L_ = [(Vector(p) + Vector((0, 0, .0))) for p in M_]; P_ = a['P']; k = len(P_[0]) // 2
     for s_ in (-1, 1): # أثر الكفرات على وسط المسار
         v = []; [v.extend([Vector(r[k]).lerp(Vector(r[k + s_]), .30) + Vector((0, 0, .004)), Vector(r[k]).lerp(Vector(r[k + s_]), .42) + Vector((0, 0, .004))]) for r in P_]; n = len(P_); h.dec.add([tuple(p) for p in v], [((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) if s_ < 0 else (2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1)) for i in range(n - 1)], 'path')
-for a in h.arts(t='patch', skin='dune'): h.deck(a, top='dune', side='ped') if a.get('kind') else h.mound(a)
+for a in h.arts(t='patch', skin='dune'): h.deck(a, top='dune', side='ped', base=-1.35) if a.get('kind') else h.mound(a)
 def car(c, c2): # سيارة رالي: طولها على المحور x
     m = Mesh(); m.join(prism([(-.42, .1), (.42, .1), (.42, .2), (.2, .235), (.1, .34), (-.2, .34), (-.28, .235), (-.42, .235)], -.19, .19, c), Matrix.Rotation(pi / 2, 4, 'X')); m.join(prism([(.185, .235), (.095, .325), (-.19, .325), (-.255, .235)], -.196, .196, 'dark'), Matrix.Rotation(pi / 2, 4, 'X')); m.join(box(-.19, -.17, .335, .1, .17, .36, c2)); m.join(box(-.43, -.2, .12, .43, .2, .16, c2))
     for x in (-.27, .27):
@@ -128,7 +128,7 @@ for k, (x, y, r_) in enumerate(((-3.6, 1.2, .34), (-3.0, .5, .26), (3.4, 1.0, .3
 h.fix.join(Q); commit('mihras', 1.7)
 
 # ٥) صخرة جبة: وجهها مقعّر أملس، وظهرها صخر منقوش
-h = H[ID['jubbah']]; h.lanes().rims().tee(); [h.deck(a) for a in h.arts(t='patch', skin='track')]; [h.deck(a, top='dune') for a in h.arts(t='patch', skin='dune')]
+h = H[ID['jubbah']]; h.lanes().rims().tee(); [h.deck(a) for a in h.arts(t='patch', skin='track')]; [h.deck(a, top='dune', base=-1.35) for a in h.arts(t='patch', skin='dune')]
 CAMEL = [[(-.5, 0), (-.46, .34), (-.4, .42), (-.2, .46), (-.08, .66), (.06, .64), (.16, .46), (.3, .44), (.42, .62), (.46, .82), (.6, .84), (.64, .78)], [(-.3, .42), (-.34, .0)], [(.2, .44), (.18, 0)], [(.3, .42), (.34, 0)]]; IBEX = [[(-.3, 0), (-.28, .26), (.16, .28), (.18, 0)], [(-.2, .26), (-.16, 0)], [(.08, .26), (.04, 0)], [(.16, .28), (.28, .44), (.36, .4)], [(.28, .44), (.16, .7), (-.02, .74), (-.12, .64)]]
 def carve(m, art, M, s=1, mat='jass', w=.022): # نقش محفور بخطوط
     for L in art:

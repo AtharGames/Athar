@@ -5,7 +5,7 @@ import collections, sys; sys.path.insert(0, __file__.rsplit('/', 1)[0] if '/' in
 from land import *; from rihla_art import *
 W = World('fayfa'); H = [Hole(h) for h in W.D['holes']]; GZ = -.46; rnd = random.Random(44); ID = {h.h['id']: i for i, h in enumerate(H)}; CL = -1.9 # مستوى السحاب
 def commit(k, dens=1.7):
-    i = ID[k]; h = H[i]; W.put(f'h{i + 1}', h.fix, h.M, dens); W.decal(f'h{i + 1}', h.dec, h.M); [W.mover(i, h.k0 + j, m) for j, m in enumerate(h.mv) if m.f]
+    i = ID[k]; h = H[i]; h.open(); W.put(f'h{i + 1}', h.fix, h.M, dens); W.decal(f'h{i + 1}', h.dec, h.M); [W.mover(i, h.k0 + j, m) for j, m in enumerate(h.mv) if m.f]
 def bbox(P): return min(p[0] for p in P), min(p[1] for p in P), max(p[0] for p in P), max(p[1] for p in P)
 def ring_(r0, r1, z, mat, n=36, x=0, y=0): return lambda m: m.join(lathe([(r0, z), (r1, z)], n, mat, cap=False), T(x, y, 0))
 
