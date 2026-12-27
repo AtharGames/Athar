@@ -13,6 +13,9 @@
   const hyp = (x, y) => Math.sqrt(x * x + y * y), miss = (v) => v === null || v === undefined;
 
   /* عناصر الساحة. س يمينًا من وسطها، وص أمامًا من حافتها السفلى. وكل دالة ترجع a فتتسلسل */
+  // إحساس كل حاجز وصوته من مادته: التبن يبتلع، والكفرات ترد، والحجر رده نظيف
+  const KHAMAT = { tibn: 'bale sadu sham hedge basket plant shajar', kafar: 'tyre tyres', khashab: 'crate fence log stump', hajar: 'stone dry strata rock burj amud' }, SHAKL = {}; for (const m in KHAMAT) for (const k of KHAMAT[m].split(' ')) SHAKL[k] = m;
+  const khamah = (s) => SHAKL[s] || 'wall';
   class Saha {
     constructor(t, q, W, L, lev) { Object.assign(this, { t, b: t.b, q, W, L, X: W / 2, holes: [], lev, seg: [], rp: [] }); }
     bar(L, t) { for (let i = 1; i < L.length; i++) this.seg.push([L[i - 1][0], L[i - 1][1], L[i][0], L[i][1], t / 2]); }
@@ -20,15 +23,15 @@
     rc(u0, v0, u1, v1) { return [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => this.q(u, v).slice(0, 2)); }
     flat(dz = 0, v = 0) { return this.t.plane(dz + this.lev(v)); }
     // حاجز ثابت على خط متكسر. s شكله في بلندر
-    wall(L, o = {}) { this.bar(L, o.t || 0.3); this.b.wall(L.map(([u, v, dz]) => this.q(u, v, dz || 0)), { h: o.h || 0.42, t: o.t || 0.3, down: 0.04, mat: o.mat || 'wall', skin: 'hajiz', tag: o.s }); return this; }
+    wall(L, o = {}) { this.bar(L, o.t || 0.3); this.b.wall(L.map(([u, v, dz]) => this.q(u, v, dz || 0)), { h: o.h || 0.42, t: o.t || 0.3, down: 0.04, mat: o.mat || khamah(o.s), skin: 'hajiz', tag: o.s }); return this; }
     // كتلة: بالة تبن، صندوق، صخرة
-    box(u, v, w, d, o = {}) { const a = (o.rot || 0) / 360 * TAU, c = dcos(a), s = dsin(a), P2 = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([x, y]) => this.q(u + x * c - y * s, v + x * s + y * c).slice(0, 2)); this.b.block(P2, o.h || 0.46, { z: this.q(u, v)[2], down: 0.04, mat: o.mat || 'wall', skin: 'kutla', tag: o.s, peak: 0.05 }); return this; }
+    box(u, v, w, d, o = {}) { const a = (o.rot || 0) / 360 * TAU, c = dcos(a), s = dsin(a), P2 = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([x, y]) => this.q(u + x * c - y * s, v + x * s + y * c).slice(0, 2)); this.b.block(P2, o.h || 0.46, { z: this.q(u, v)[2], down: 0.04, mat: o.mat || khamah(o.s), skin: 'kutla', tag: o.s, peak: 0.05 }); return this; }
     // جزيرة مضلعة منخفضة يُقفز من فوقها
-    isle(u, v, r, o = {}) { const n = o.n || 12, L = []; for (let i = 0; i < n; i++) { const a = (i + 0.5) / n * TAU; L.push(this.q(u + r * dcos(a), v + r * dsin(a)).slice(0, 2)); } this.b.block(L, o.h || 0.36, { z: this.q(u, v)[2], down: 0.04, mat: 'wall', skin: 'jazira2', tag: o.s, peak: o.peak || r * 0.12 }); return this; }
+    isle(u, v, r, o = {}) { const n = o.n || 12, L = []; for (let i = 0; i < n; i++) { const a = (i + 0.5) / n * TAU; L.push(this.q(u + r * dcos(a), v + r * dsin(a)).slice(0, 2)); } this.b.block(L, o.h || 0.36, { z: this.q(u, v)[2], down: 0.04, mat: khamah(o.s), skin: 'jazira2', tag: o.s, peak: o.peak || r * 0.12 }); return this; }
     // كتلة صخر عالية بأي شكل: يصنع منها السيق والممرات الضيقة
-    mass(P2, o = {}) { const L = P2.map(([u, v]) => this.q(u, v).slice(0, 2)), v = P2.reduce((a, e) => a + e[1] / P2.length, 0); this.b.block(L, o.h || 0.8, { z: this.q(0, v)[2], down: 0.04, mat: 'wall', skin: 'sakhra', tag: o.s, peak: 0.1 }); return this; }
+    mass(P2, o = {}) { const L = P2.map(([u, v]) => this.q(u, v).slice(0, 2)), v = P2.reduce((a, e) => a + e[1] / P2.length, 0); this.b.block(L, o.h || 0.8, { z: this.q(0, v)[2], down: 0.04, mat: 'hajar', skin: 'sakhra', tag: o.s, peak: 0.1 }); return this; }
     peg(...L) { for (const [u, v, r] of L) { const p = this.q(u, v); this.b.post(p[0], p[1], r || 0.16, 0.46, { z: p[2], mat: 'bump', skin: 'watad' }); } return this; }
-    post(u, v, r, o = {}) { const p = this.q(u, v); this.b.post(p[0], p[1], r, o.h || 0.6, { z: p[2], mat: o.mat || 'wall', skin: 'amud', tag: o.s }); return this; }
+    post(u, v, r, o = {}) { const p = this.q(u, v); this.b.post(p[0], p[1], r, o.h || 0.6, { z: p[2], mat: o.mat || khamah(o.s), skin: 'amud', tag: o.s }); return this; }
     // مقفز: يبدأ عند (س، ص) ويرتفع في اتجاهه. دور: 0 أمامًا، 90 يمينًا، 180 خلفًا، 270 يسارًا
     ramp(u, v, len = 1.7, o = {}) { this.rp.push([u, v, len, o]); return this; }
     // تُبنى المقافز بعد الحواجز: من كان خلف حافته حاجز قريب التصق به، فلا تعلق الكرة بينهما
@@ -51,9 +54,9 @@
     // ذراع أو أكثر تلف طول الوقت
     spin(u, v, o = {}) { const c = this.q(u, v), N = o.arms || 2, l = o.len || 2.2; this.b.mover(this.t.name('dawwar'), { axis: 'z', piv: c, rot: { spin: o.dir || 1, per: o.per || 420 } }, (m) => { for (let i = 0; i < N; i++) { const a = i / N * TAU, x = dcos(a), y = dsin(a); m.wall([[c[0] + 0.1 * x, c[1] + 0.1 * y, c[2]], [c[0] + l * x, c[1] + l * y, c[2]]], { h: 0.3, t: 0.15, down: -0.03, skin: 'rotor' }); } m.post(c[0], c[1], 0.24, 0.55, { z: c[2], skin: 'rotor' }); }); return this; }
     // حاجز يلف حول نقطة بعد كل ضربة: deg زاويته في كل حالة
-    turn(u, v, L, deg, o = {}) { const t = this.t, c = this.q(u, v); this.b.mover(t.name('laff'), { axis: 'z', piv: c, rot: { st: t.st((k) => deg[k % deg.length] / 360 * TAU), dur: 66 } }, (m) => { m.wall(L.map(([x, y]) => this.q(u + x, v + y)), { h: 0.4, t: o.t || 0.2, down: -0.02, skin: 'laff', tag: o.s }); if (o.post !== false) m.post(c[0], c[1], 0.2, 0.5, { z: c[2], skin: 'laff' }); }); return this; }
+    turn(u, v, L, deg, o = {}) { const t = this.t, c = this.q(u, v); this.b.mover(t.name('laff'), { axis: 'z', piv: c, rot: { st: t.st((k) => deg[k % deg.length] / 360 * TAU), dur: 66 } }, (m) => { m.wall(L.map(([x, y]) => this.q(u + x, v + y)), { h: 0.4, t: o.t || 0.2, down: -0.02, mat: khamah(o.s), skin: 'laff', tag: o.s }); if (o.post !== false) m.post(c[0], c[1], 0.2, 0.5, { z: c[2], skin: 'laff' }); }); return this; }
     // جدران خارجة من محور واحد، تلف بعد كل ضربة وتدفع ما أمامها. deg زاويتها في كل حالة
-    wheel(u, v, o = {}) { const t = this.t, c = this.q(u, v), N = o.arms || 3, l = o.len || 3, r0 = o.r0 || 0.1; this.b.mover(t.name('ajala'), { axis: 'z', piv: c, rot: { st: t.st((k) => o.deg[k % o.deg.length] / 360 * TAU), dur: o.dur || 80 } }, (m) => { for (let i = 0; i < N; i++) { const a = i / N * TAU, x = dcos(a), y = dsin(a); m.wall([[c[0] + r0 * x, c[1] + r0 * y, c[2]], [c[0] + l * x, c[1] + l * y, c[2]]], { h: 0.4, t: 0.22, down: -0.02, skin: 'laff', tag: o.s }); } m.post(c[0], c[1], o.r || 0.3, 0.55, { z: c[2], skin: 'laff' }); }); return this; }
+    wheel(u, v, o = {}) { const t = this.t, c = this.q(u, v), N = o.arms || 3, l = o.len || 3, r0 = o.r0 || 0.1; this.b.mover(t.name('ajala'), { axis: 'z', piv: c, rot: { st: t.st((k) => o.deg[k % o.deg.length] / 360 * TAU), dur: o.dur || 80 } }, (m) => { for (let i = 0; i < N; i++) { const a = i / N * TAU, x = dcos(a), y = dsin(a); m.wall([[c[0] + r0 * x, c[1] + r0 * y, c[2]], [c[0] + l * x, c[1] + l * y, c[2]]], { h: 0.4, t: 0.22, down: -0.02, mat: khamah(o.s), skin: 'laff', tag: o.s }); } m.post(c[0], c[1], o.r || 0.3, 0.55, { z: c[2], skin: 'laff' }); }); return this; }
     // كتلة تروح وتجي طول الوقت: (du, dv) اتجاهها و amp مداها
     slide(u, v, w, d, o = {}) { const f = this.d(o.du === undefined ? 1 : o.du, o.dv || 0); this.b.mover(this.t.name('araba'), { mov: [f[0], f[1], 0], by: { sin: o.amp || 2, off: 0, per: o.per || 260, ph: o.ph || 0 } }, (m) => m.block([[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([x, y]) => this.q(u + x, v + y).slice(0, 2)), o.h || 0.5, { z: this.q(u, v)[2] + 0.02, down: 0, mat: 'wall', skin: 'araba', tag: o.s })); return this; }
     // سيارة (أو أكثر) تدور حول نقطة: r نصف قطر دورانها، و dir: 1 عكس الساعة

@@ -49,7 +49,7 @@ async function trap(w, i, N = 6000) {
 /* ---------- خريطة القيم: أقل ضربات من كل مكان وكل حالة ---------- */
 const CELL = 0.5, PWR = (d, g) => { const v = Math.sqrt(3.7 * d) * g + 0.3; return Math.max(90, Math.min(1000, Math.round(1000 * (-0.4 + Math.sqrt(0.16 + 2.4 * v / P.POW)) / 1.2))); };
 /* كم بقي على باب المكان الأخير مشيًا على الأرض فعلًا، لا بخط مستقيم يخترق الحواجز. نمشي من الباب إلى الوراء خلية خلية */
-const HARD = ['wall', 'dead', 'bump'].map((m) => P.MID[m]); // ليست أرضًا يُمشى عليها
+const HARD = ['wall', 'dead', 'bump', 'tibn', 'kafar', 'khashab', 'hajar'].map((m) => P.MID[m]); // ليست أرضًا يُمشى عليها
 function field(C) {
   if (!C.len) return null; if (C.fld) return C.fld; const S = 0.3, T = C.T, G = C.grid, K = C.K, way = C.way[0].slice(0, C.pre), ck = (x, y) => Math.floor(x) + ',' + Math.floor(y);
   const d = C.def.door || [0, -1], f = C.def.face || [0, 1], z0 = C.def.dz || 0, sah = C.art.filter((a) => a.kind === 'saha');

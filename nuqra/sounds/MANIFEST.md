@@ -10,6 +10,7 @@
 | `hole` | دخول الحفرة | [Cup set Down](https://freesound.org/people/aldenroth2/sounds/272022) (aldenroth2)، وخشب خفيف من Kenney: ثماني طقّات تتقارب |
 | `wall` و`clack` | الحافة المزجّجة، وكرة بكرة | خزف [FSD50K](https://zenodo.org/records/4060432) (القسم CC0، عبر الحزمة game-sound-effects 0.2.6) وزجاج ثقيل من Kenney |
 | `wood` و`stone` و`bump` و`land` | الخشب، والصخر، والمطاط، والهبوط على الأرض | [Kenney Impact Sounds](https://kenney.nl/assets/impact-sounds) |
+| `tibn` و`kafar` | بالات التبن والمساند والشجيرات، وكفرات الرالي | يبنيها `make.py` من Kenney (Impact Sounds) وقماش من OpenGameArt، كلها CC0 |
 | `claps` و`cheer` | تصفيق هادئ لكل حفرة، وأعلى لمن نقص عن المقرر | تصفيق OpenGameArt (CC0، عبر الحزمة نفسها)، و[SFX Kit](https://github.com/wyzowl/sfx-kit) (CC0) |
 | `putt.mp3` | احتياط | [cup on table.wav](https://freesound.org/people/atlaslives/sounds/96185) by atlaslives |
 | `cup.mp3` | الواجهة | [Cup set Down](https://freesound.org/people/aldenroth2/sounds/272022) by aldenroth2 |

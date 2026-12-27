@@ -37,6 +37,9 @@ if __name__ == '__main__':
         save(f'wall{i}', mix(.22, (0, rate(GH[i], k * .96), 1), (0, rate(PO, k * .92), .8), (0, rate(GL[i], k), .34), (0, GE[i], .22)))
         save(f'wood{i}', mix(.24, (0, rate(WL[i], k * 1.05), 1), (0, rate(WM[i], k), .85), (0, rate(GE[i], .8), .3), (0, rate(D, 1.2), .22)))
     for i in range(2): save(f'bump{i}', mix(.3, (0, rate(TN[i], 1.06 - .1 * i), 1), (0, PL[i], .55), (0, D, .16))); save(f'stone{i}', mix(.2, (0, rate(GE[i], .92), 1), (0, FC[i], .5), (0, rate(PO, .8), .22))); save(f'land{i}', mix(.16, (0, rate(GE[i + 2], .85), .9), (0, SF[i], .5)))
+    for i in range(2): # حواجز الساحات: التبن كتمة وخشخشة، والكفر مطاط يرتد
+        SO, PN, CL = load(f'impactSoft_medium_00{2 * i}'), load(f'impactPunch_medium_00{2 * i}'), load(f'cloth{i + 2}')
+        save(f'tibn{i}', mix(.28, (0, rate(SO, 1.1 - .08 * i), 1), (0, band(rate(PN, .95), 120, 5200), .8), (.006, band(rate(CL, 1.3), 900, 9500), .5))); save(f'kafar{i}', mix(.32, (0, rate(TN[i], .8 + .06 * i), 1), (0, rate(PN, 1.28), .85), (.002, PL[i], .22)))
     for i, k in enumerate((1.42, 1.55, 1.34)): save(f'clack{i}', mix(.16, (0, rate(GH[i], k), 1), (0, rate(PO, k * .82), .75), (0, rate(D, 1.15), .3))) # كرة بكرة
     CU, WB = cut(load('cup-set-down'), .16, .06), cut(load('impactWood_light_001'), .16, .06); L_, t_, d_, v_ = [], 0., .158, 1. # الكرة تتقافز داخل الكأس: ثماني طقّات تتقارب وتخفت. النموذج السامع كان يسمع الخليط السابق ضفدعًا، ويسمع هذا طرقًا وتقافزًا
     for i in range(8): L_.append((t_, rate(WB if i % 2 else CU, (1.47 if i % 2 else 1.07) * (1 + .03 * i)), v_)); t_ += d_; d_ *= .74; v_ *= .74
