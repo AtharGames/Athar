@@ -63,10 +63,13 @@ def w_tyre(m, P, h, t, r, L): # أكوام كفرات
 def w_sadu(m, P, h, t, r, L): # مساند مجلس بنقش السدو
     c = L.get('sadu', ('red', 'dark', 'white', 'gold'))
     for a, b, ln, rz in segs(P):
-        n = max(1, round(ln / 1.1)); q = ln / n; M0 = Matrix.Translation(a) @ Matrix.Rotation(rz, 4, 'Z')
+        n = max(1, round(ln / 1.15)); q = ln / n; M0 = Matrix.Translation(a) @ Matrix.Rotation(rz, 4, 'Z') # وسائد مستطيلة منفصلة، ونقشها على طولها من فوق: حلقات عرضية كانت تجعلها كالثعابين
         for i in range(n):
-            M_ = M0 @ T(q * i + .012); m.join(cbox(q - .024, t + .02, h, .085, c[0]), M_)
-            for u, w, k in ((.1, .05, c[1]), (.17, .03, c[2]), (.5, .12, c[1]), (.83, .03, c[2]), (.9, .05, c[1])): m.join(cbox(q * w, t + .034, h + .012, .086, k), M_ @ T(q * (u - w / 2), 0, -.004))
+            M_ = M0 @ T(q * i + .03); l = q - .06; m.join(cbox(l, t + .02, h, .03, c[0]), M_); w_ = t * .52
+            m.join(box(.07, -w_ / 2, h - .01, l - .07, w_ / 2, h + .004, c[1]), M_); [m.join(box(.05, s_ * (w_ / 2 + .022) - .009, h - .01, l - .05, s_ * (w_ / 2 + .022) + .009, h + .005, c[3]), M_) for s_ in (-1, 1)]
+            k = max(1, round((l - .16) / .19)); e = (l - .16) / k
+            for j in range(k): x = .08 + e * (j + .5); m.add([tuple(M_ @ Vector(p)) for p in ((x - e * .42, 0, h + .006), (x, -w_ * .36, h + .006), (x + e * .42, 0, h + .006), (x, w_ * .36, h + .006))], [(0, 1, 2, 3)], c[2] if j % 2 else c[0])
+            for s_ in (-1, 1): m.join(box(.05, min(s_ * (t / 2 + .006), s_ * (t / 2 + .016)), h * .42, l - .05, max(s_ * (t / 2 + .006), s_ * (t / 2 + .016)), h * .56, c[2]), M_)
 def k_crate(m, M_, w, d, h, r, L): # صندوق خشب مفتوح فيه ثمر
     for z in range(2): z0 = h * (z / 2 + .02); z1 = h * ((z + 1) / 2 - .03); [m.join(box(-w / 2, s * d / 2 - .02, z0, w / 2, s * d / 2 + .02, z1, L['beam2'] if z % 2 else L['beam']), M_) for s in (-1, 1)]; [m.join(box(s * w / 2 - .02, -d / 2, z0, s * w / 2 + .02, d / 2, z1, L['beam2'] if z % 2 else L['beam']), M_) for s in (-1, 1)]
     [m.join(box(sx * w / 2 - .035, sy * d / 2 - .035, -.02, sx * w / 2 + .035, sy * d / 2 + .035, h + .01, L['beam']), M_) for sx in (-1, 1) for sy in (-1, 1)]; m.join(box(-w / 2, -d / 2, h * .62, w / 2, d / 2, h * .66, L['beam']), M_); nx, ny = max(2, round(w / .2)), max(1, round(d / .2)); c = r.choice(L.get('fruit', ('dates', 'red', 'gold')))
@@ -273,11 +276,21 @@ def buqa(s, a):
         base('straw', L.get('tibn2', 'tibn2')); [m.join(box(-l / 2, -.009, 0, l / 2, .009, .012, r.choice(('straw', 'tibn2', 'crop3'))), T(x, y, z + .002 + r.uniform(0, .012), rz=r.uniform(0, 3.14), ry=r.uniform(-.05, .05))) for (x, y), l in ((p, r.uniform(.14, .34)) for p in pts(int(A * 30)))]
         for x, y in [(p.x, p.y) for p in (P.exterior.interpolate(i / 26, normalized=True) for i in range(26))]: m.join(box(-.13, -.009, 0, .13, .009, .012, 'straw'), T(x + r.uniform(-.1, .1), y + r.uniform(-.1, .1), z + .003, rz=r.uniform(0, 3.14)))
     elif k in ('raml', 'wahl'): # تموّجات الريح، أو أخاديد الوحل
-        c1, c2 = (L.get('raml', 'sand'), L.get('raml2', 'path')) if k == 'raml' else ('mud', 'mud2'); base(c1, c2); g = .27 if k == 'raml' else .36; n = int((y1 - y0) / g) + 2; f = r.uniform(0, 6); Q = P.buffer(-.14)
-        for j in range(n):
-            ln = [(x0 + (x1 - x0) * i / 26, y0 + j * g + .07 * sin(i * .55 + j * .7 + f) + .04 * sin(i * 1.3 + f)) for i in range(27)]; c = Q.intersection(LineString(ln))
-            for q in (c.geoms if hasattr(c, 'geoms') else [c]):
-                if q.length > .3: co = list(q.coords); m.join(sweep([(-.075, 0), (.02, .017), (.06, 0)], [(x, y, z + .002) for x, y in co], c2 if k == 'raml' else c2))
+        c1, c2 = (L.get('raml', 'sand'), L.get('raml2', 'path')) if k == 'raml' else ('mud2', 'mud'); base(c1, c2); g = .27 if k == 'raml' else .36; n = int((y1 - y0) / g) + 2; f = r.uniform(0, 6); Q = P.buffer(-.14)
+        if k == 'wahl': # وحل: برك ماء صغيرة لامعة بحواف أفتح، لا أخاديد كألواح الخشب
+            C_ = []
+            for x, y in pts(60, .3):
+                R = r.uniform(.16, .36)
+                if len(C_) > 7 or any(math.hypot(x - u, y - v) < R + q + .1 for u, v, q in C_): continue
+                C_.append((x, y, R)); f_ = r.uniform(0, 6); B_ = lambda e: Polygon([(x + (R + e) * (1 + .16 * sin(2 * a_ + f_) + .09 * sin(3 * a_ + 2 * f_)) * cos(a_), y + (R + e) * .8 * (1 + .16 * sin(2 * a_ + f_) + .09 * sin(3 * a_ + 2 * f_)) * sin(a_)) for a_ in [TAU * i / 18 for i in range(18)]]).buffer(0).intersection(P.buffer(-.06))
+                for e, cc, dz in ((.06, 'mud', .004), (0, L['cool'], .007)): [face(m, ex, ho, z + dz, cc) for ex, ho in rings(B_(e))]
+            n = 0
+        for j in range(n): # تموّجات قصيرة متقطعة مرسومة على الرمل، بلا بروز يرمي ظلًا أسود
+            ln = [(x0 + (x1 - x0) * i / 26, y0 + j * g + .07 * sin(i * .55 + j * .7 + f) + .04 * sin(i * 1.3 + f)) for i in range(27)]; i = r.randrange(3)
+            while i < 25:
+                e = min(26, i + r.randrange(3, 8)); c = Q.intersection(LineString(ln[i:e + 1])); i = e + r.randrange(1, 3)
+                for q in (c.geoms if hasattr(c, 'geoms') else [c]):
+                    if q.length > .2: d.join(sweep([(.022, .004), (-.022, .004)], [(x, y, z) for x, y in q.coords], c2))
         if k == 'raml': [lump(x, y, r.uniform(.02, .045), r.uniform(.012, .02), r.choice(L.get('rock', ('s1', 's2'))[:2]), 5) for x, y in pts(int(A * 5))]
     elif k == 'hasa': # حصى مرصوص
         base(L.get('soil', 'path'), L.get('rock', ('s1',))[0], .06); RK = L.get('rock', ('s1', 's2')); [lump(x, y, r.uniform(.045, .1), r.uniform(.012, .022), r.choice(RK), r.choice((5, 6))) for x, y in pts(int(A * 26))]

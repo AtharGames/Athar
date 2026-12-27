@@ -83,6 +83,11 @@ h_ = Mesh(); h_.join(sweep([(.09, -.1), (.07, .1), (-.07, .1), (-.09, -.1)], [(.
 h = H[3]; h.lanes().rims().tee(); [h.planks(a) for a in h.arts(skin='plank')]; dep = .2
 for a in h.arts(skin='basin', t='patch'): h.deck(a, top=lambda x, y, z: 'lane' if z > -.035 else 'mown' if z < -dep + .03 else 'sand', edge='')
 F = Mesh(); F.join(prism([(-2.86, 2.1), (2.86, 2.1), (2.86, 9.5), (-2.86, 9.5)], GZ, -.23, 'ped')); h.fix.join(F)
+ivs = lambda s_: .5 - sin(math.asin(1 - 2 * s_) / 3); s0 = .035 / dep; CR = [(.2 + .5 * ivs(v), .2 + .5 * ivs(s0 / v)) for v in [s0 ** (i / 8) for i in range(9)]] # منحنى ارتفاع الماء عند ركن الحوض
+for j, R_ in enumerate(([-2.7, 0, 2.7], [-2.7, -.9, .9, 2.7], [-2.7, 0, 2.7])): # حاجز ترابي رفيع حول كل حوض، يغطي حافة الماء المتعرجة
+    for xa, xb in zip(R_, R_[1:]):
+        ya, yb = 2.2 + j * 2.4, 2.2 + (j + 1) * 2.4; LP = [(xa + dx, ya + dy) for dx, dy in CR] + [(xb - dx, ya + dy) for dx, dy in CR[::-1]] + [(xb - dx, yb - dy) for dx, dy in CR] + [(xa + dx, yb - dy) for dx, dy in CR[::-1]]
+        LP = [p for i, p in enumerate(LP) if math.hypot(p[0] - LP[i - 1][0], p[1] - LP[i - 1][1]) > .02]; h.fix.join(sweep([(.05, -.03), (.03, .006), (-.03, .006), (-.05, -.03)], [(x, y, -.034) for x, y in LP], 'mud2', closed=True))
 for a in h.arts(t='post', skin='palm'):
     M_ = h.M @ Vector((a['x'], a['y'], 0)); W.inst('palmS', M_.x, M_.y, a['z0'] + .02, a['x'] * 3 + a['y'], 1.0 + .09 * sin(a['x'] * 5 + a['y']), .2)
     h.fix.join(lathe([(.42, a['z0'] + .004), (.36, a['z0'] + .05), (.2, a['z0'] + .03)], 16, 'soil2', cap=False), T(a['x'], a['y'], 0))

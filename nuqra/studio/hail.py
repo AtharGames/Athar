@@ -12,7 +12,8 @@ def tyre_tracks(m, pts, z=.004, g=.15, w=.05): [m.join(sweep([(s * g + w, z), (s
 
 # ١) نار حاتم: أثافي بازلت حول الجمر
 h = H[ID['nar']]; h.lanes().rims().tee(); Q = Mesh(); r_ = random.Random(3)
-Q.join(lathe([(.72, -.02), (.004, -.02)], 32, 'ember', cap=False), T(0, 6.2, .021)); Q.join(lathe([(.725, .0), (.725, -.3), (.004, -.3)], 32, 'ped', cap=False), T(0, 6.2, 0))
+Q.join(lathe([(.74, .006), (.6, .012), (.004, .02)], 32, 'ember', cap=False), T(0, 6.2, 0)); # فوق الأرض بشعرة: كانت تختفي تحتها فيبدو الجمر باهتًا
+Q.join(lathe([(.725, .0), (.725, -.3), (.004, -.3)], 32, 'ped', cap=False), T(0, 6.2, 0))
 for k in range(26): a = r_.uniform(0, TAU); q = .64 * math.sqrt(r_.random()); Q.join(rock(r_.uniform(.05, .1), k, 1, 'basalt' if k % 3 else 'ember', .3, .42), T(q * cos(a), 6.2 + q * sin(a), .0))
 for k in range(5): a = TAU * k / 5 + .3; Q.join(tube([(.12 * cos(a), 6.2 + .12 * sin(a), .03), (.6 * cos(a + .25), 6.2 + .6 * sin(a + .25), .022)], .038, 6, 'basalt'))
 h.dec.join(lathe([(.80, .003), (.745, .003)], 40, 'gold', cap=False), T(0, 6.2, 0)); h.dec.join(lathe([(1.74, .003), (1.70, .003)], 48, 'inlay', cap=False), T(0, 6.2, 0)); h.fix.join(Q)
@@ -39,13 +40,15 @@ for a, b_ in (((-1.03, 0), (-1.03, .62)), ((-1.03, .62), (-.09, .62)), ((-.09, .
 studs(Q, [(x, 6.45, z) for x in (-1.3, -1.18, .06, .18) for z in (.2, .36, .52, .68)], .045, Matrix.Identity(4)) if False else [Q.join(lathe([(.05, 0), (.04, .025), (.002, .04)], 8, 'gold', cap=False), T(x, 6.478, z, rx=pi / 2)) for x in (-1.32, -1.18, .06, .2) for z in (.22, .38, .54, .7)]
 LID = Mesh(); LID.join(box(cx0 - .04, 0, 0, cx1 + .04, 1.3, .1, 'cedar2')); [LID.join(box(cx0 - .05, y, -.01, cx1 + .05, y + .07, .12, 'gold')) for y in (.02, .6, 1.2)]; Q.join(LID, T(0, cy1, 1.03, rx=math.radians(0)) @ Matrix.Rotation(math.radians(112), 4, 'X') @ T(0, 0, 0)) # غطاء مرفوع إلى الخلف
 Q.join(box(cx0 + .1, cy0 + .1, .9, cx1 - .1, cy1 - .1, 1.035, 'glow'))
-for k, (x, y, c, r_) in enumerate(((-1.1, 6.9, 'red', .2), (-.6, 7.2, 'teal', .24), (-.15, 6.85, 'white', .17), (-.75, 6.75, 'gold', .13), (0, 7.35, 'rim', .19))): Q.join(rock(r_, k + 3, 2, c, .16, .8), T(x, y, 1.05))
+q_r = random.Random(12) # كومة دنانير وعقد لؤلؤ: لا جواهر كبيرة متقابلة ولا شكل يشبه العيون
+for k in range(70): x, y = q_r.uniform(cx0 + .22, cx1 - .22), q_r.uniform(cy0 + .24, cy1 - .2); hz = 1.05 + .2 * max(0, 1 - ((x + .57) / .8) ** 2) * max(0, 1 - ((y - 7.12) / .5) ** 2); Q.join(lathe([(.075, 0), (.075, .02), (.004, .022)], 9, 'gold', cap=False), T(x, y, hz, rx=q_r.uniform(-.5, .5), ry=q_r.uniform(-.5, .5)))
+[Q.join(rock(.045, k, 1, 'white', .05, 1), T(-1.05 + .055 * k, 6.95 + .16 * sin(k * .33), 1.16 + .11 * sin(pi * k / 17))) for k in range(18)]
 # البيت تحت السطح
 rf = [a for a in h.arts(t='floor', tag='roof')][0]; x0, y0, x1, y1 = bbox(rf['pts']); h.slab(rf, 'lane', 'mud', .16); h.rims(skins=()); Q.join(prism([(x0 - .12, y0 - .12), (x1 + .12, y0 - .12), (x1 + .12, y1 + .12), (x0 - .12, y1 + .12)], GZ, 1.05, 'mud')); Q.join(box(x0 - .16, y0 - .16, .74, x1 + .16, y1 + .16, .82, 'jass'))
 for x in (.5, 1.9, 2.9, 3.9): Q.join(tri_open(.24, .34, .06), T(x, y0 - .125, .28)); Q.join(tri_open(.24, .34, .06), T(x1 + .125, y0 + .4 + (x - .5) * 1.0, .28, rz=pi / 2))
 Q.join(merlons([(x1 + .28, y0 - .1), (x1 + .28, y1 + .28), (x0 - .28, y1 + .28), (x0 - .28, y0 + .1)], 1.2, .5, .16, 'mud', 'jass', w=.32, h=.2)); Q.join(sweep([(.1, -.35), (.1, 0), (-.1, 0), (-.1, -.35)], [(x1 + .28, y0 - .12, 1.2), (x1 + .28, y1 + .28, 1.2), (x0 - .28, y1 + .28, 1.2), (x0 - .28, y0 - .12, 1.2)], 'mud'))
 Q.join(box(-1.44, 9.86, 1.2, -1.3, 10.74, 2.2, 'gold')); Q.join(lathe([(.17, 0), (.004, 0)], 20, 'dark', cap=False), T(-1.292, 10.3, 1.72, ry=pi / 2)); Q.join(box(-1.31, 10.2, 1.22, -1.288, 10.4, 1.7, 'dark')); [Q.join(lathe([(.05, 0), (.04, .02), (.002, .035)], 8, 'red', cap=False), T(-1.3, y, z, ry=pi / 2)) for y in (9.96, 10.64) for z in (1.32, 2.08)] # صفيحة المفتاح
-h.fix.join(Q); d = h.mv[0]; d.join(box(-.97, 6.4, .02, -.15, 6.47, .56, 'cedar')); [d.join(box(-.97, 6.385, z, -.15, 6.41, z + .05, 'gold')) for z in (.08, .44)]; d.join(lathe([(.07, -.02), (.1, 0), (.07, .02), (.05, 0), (.07, -.02)], 14, 'gold', cap=False), T(-.56, 6.38, .28, rx=pi / 2))
+h.fix.join(Q); d = h.mv[0]; d.join(box(-.97, 6.4, .02, -.15, 6.47, .56, 'cedar')); [d.join(box(-.97, 6.385, z, -.15, 6.41, z + .05, 'gold')) for z in (.08, .44)]; d.join(tube([(-.8, 6.375, .3), (-.72, 6.34, .27), (-.4, 6.34, .27), (-.32, 6.375, .3)], .02, 6, 'gold'))
 # داخل الصندوق
 I = Mesh(); X = 60
 Rm = [a for a in h.arts(t='floor', tag='room')][0]; J = Hole(W.D['holes'][ID['mubayyat']]); J.slab(Rm, 'cedar', 'cedar2', .2); J.slab([a for a in J.arts(t='floor', tag='shelf')][0], 'cedar', 'cedar2', .2); [J.deck(a, top='cedar', side='cedar2', base=-.2) for a in J.arts(t='patch', skin='cedar')]
@@ -136,10 +139,10 @@ for z, i_, o_ in lv:
 f = []; mt = []
 for k in range(len(lv) - 1):
     A, B, C_, D = 2 * k * n, 2 * (k + 1) * n, (2 * k + 1) * n, (2 * k + 3) * n
-    for i in range(n - 1): f += [(A + i + 1, A + i, B + i, B + i + 1), (C_ + i, C_ + i + 1, D + i + 1, D + i)]; mt += ['lane' if k < 2 else 'granite3', 'granite2']
+    for i in range(n - 1): f += [(A + i + 1, A + i, B + i, B + i + 1), (C_ + i, C_ + i + 1, D + i + 1, D + i)]; mt += ['granite3', 'granite2']
     for i, w in ((0, 1), (n - 1, 0)): q = (A + i, C_ + i, D + i, B + i); f.append(q if w else q[::-1]); mt.append('granite2')
 t_ = 2 * (len(lv) - 1) * n; f += [(t_ + i, t_ + n + i, t_ + n + i + 1, t_ + i + 1) for i in range(n - 1)]; mt += ['granite3'] * (n - 1); m.add(v, f, mt)
-arw = [(lerp(1.02, 1.02, 0), 0)]; [m.join(rock(.16, k + 9, 2, 'granite', .25, .7), T(*(PT[i] + (PT[i] - c_).normalized() * .16 + Vector((0, 0, .5))))) for k, i in enumerate((2, 5, 8))]
+[m.join(rock(.17, k + 9, 2, 'granite', .25, .8), T(*(PT[i] + (PT[i] - c_).normalized() * .1 + Vector((0, 0, .5))))) for k, i in enumerate((2, 5, 8))]; [m.join(rock(.235, k + 31, 3, 'granite2', .14, 1.15), T(*(PT[i] + (PT[i] - c_).normalized() * .06 + Vector((0, 0, .24))))) for k, i in enumerate((0, n - 1))] # طرفاه صخرتان، فلا يبدو مقطوعًا
 for a in h.arts(t='block', skin='rock'): h.fix.join(prism(ccw(a['pts']), 0, .3, 'granite2')); ce = Vector((sum(p[0] for p in a['pts']) / 4, sum(p[1] for p in a['pts']) / 4, .34)); [h.fix.join(rock(.3, k + 20, 3, 'granite2', .2, .55), T(ce.x + (k - 1) * .46 * cos(math.radians(28)), ce.y + (k - 1) * .46 * sin(math.radians(28)), .3)) for k in range(3)]
 Q = Mesh(); SL = rock(2.0, 31, 4, 'granite2', .16, .95, .7); SL.v = [(x * 1.35, max(-.42, y * .36), z) for x, y, z in SL.v]; SP = T(-4.6, 9.2, 1.05, rz=.5) @ Matrix.Scale(.8, 4); Q.join(SL, SP) # لوح نقوش بجانب الحفرة، بعيدًا عن طريق الحفرة ٧
 h.fix.join(Q); k_ = Mesh(); bv = BVHTree.FromPolygons([Vector(v) for v in SL.v], SL.f)
