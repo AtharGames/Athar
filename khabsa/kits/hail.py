@@ -136,15 +136,16 @@ def aja():   # سلسلة أجا في الأفق: جبل واحد بقمم مد�
 
 # ---------------------------------------------------------------- الرمل
 ARC, DR = 1.32, 4.2   # قوس الكثيب نفسه في BARCHAN داخل worlds/hail.js
-def dune(far=0):   # كثيب هلالي: ظهر أملس للريح، وحدّ فاتح في القمة، ووجه مائل غامق داخل الهلال
-    P = Piece(); n = 8 if far else 16; F = lambda t: max(0, math.cos(t * math.pi / 2)); r = random.Random(3)
-    def sec(t, l=0):   # t من -1 إلى 1 على طول القوس
-        a = t * ARC; w = .3 + 1.75 * F(t) ** .8; h = 3.3 * F(t) ** .95 + .02; o = Vector((math.sin(a) * DR, math.cos(a) * DR - DR * .55, 0)); d = Vector((math.sin(a), math.cos(a), 0)); q = lambda e, z: o + d * (e * w + (l if e > 0 else -l)) + Vector((0, 0, z * h + (l if z > .3 else 0))); return [q(1.12, 0), q(.78, .32), q(.36, .72), q(-.02, .97), q(-.14, 1.0), q(-.15, .985), q(-.56, .47), q(-1.02, .0)]
+def dune(far=0):   # كثيب هلالي: ظهر أملس للريح يصعد إلى حرف كالسيف، ووجه مائل غامق داخل الهلال، وقرنان يرقّان حتى الأرض
+    P = Piece(); n = 10 if far else 20; F = lambda t: max(0, math.cos(t * math.pi / 2)); A2 = ARC * 1.1   # القرنان أطول قليلًا من التصادم، ورقيقان
+    def sec(t, l=0):   # t من -1 إلى 1 على طول القوس. القمة أميل إلى جهة، والحرف يتقدم فوق وجه الهلال في وسطه ويتموّج
+        a = t * A2; w = .16 + 1.9 * F(t) ** .85; p = t - .14; h = 3.3 * max(0, 1 - abs(p / (1.14 if p < 0 else .86)) ** 1.55) ** 1.12 + .02; k = .3 * F(t) + .09 * math.sin(t * 5); o = Vector((math.sin(a) * DR, math.cos(a) * DR - DR * .55, 0)); d = Vector((math.sin(a), math.cos(a), 0)); q = lambda e, z: o + d * (e * w + (l if e > 0 else -l)) + Vector((0, 0, z * h + (l if z > .3 else 0)))
+        return [q(1.12, 0), q(.8, .2), q(.42, .55), q(-k + .16, .93), q(-k + .02, 1.0), q(-k, .985), q(-k - .34, .5), q(-1.04, .0)]
     X = [sec(-1 + 2 * k / n) for k in range(n + 1)]
     for a, b in zip(X, X[1:]):
-        for j, c, s in ((0, SA, 1), (1, mix(SA, SAL, .3), 1), (2, mix(SA, SAL, .7), 1), (3, rgb('#FFDCAC'), 0), (5, mix(SAD, SA, .35), 1), (6, mix(SAD, SA, .1), 1)): P.q([a[j + 1], b[j + 1], b[j], a[j]], c, None, s, .8)
-    X = [sec(-1 + 2 * k / n, .09) for k in range(n + 1)]; [P.hull([a[j], b[j], b[i], a[i]]) for a, b in zip(X, X[1:]) for i, j in ((0, 2), (2, 4), (4, 7))]
-    return on(P, 'wsand'), 3.3
+        for j, c, s in ((0, SA, 1), (1, mix(SA, SAL, .3), 1), (2, mix(SA, SAL, .75), 1), (3, rgb('#FFE2B4'), 0), (5, mix(SAD, SA, .3), 1), (6, mix(SAD, SA, .08), 1)): P.q([a[j + 1], b[j + 1], b[j], a[j]], c, None, s, .8)
+    X = [sec(-1 + 2 * k / n, .055) for k in range(n + 1)]; [P.hull([a[j], b[j], b[i], a[i]]) for a, b in zip(X, X[1:]) for i, j in ((0, 2), (2, 4), (4, 7))]
+    return on(P, "wsand"), 3.3
 def seif():   # عرق رمل يحدّ العالم: سفح ناعم وقمة متموّجة. وحدة طولها 9، وواجهتها للأمام
     P = Piece(); n = 8; L = 9.3; X = []
     for k in range(n + 1): t = k / n; x = -L / 2 + L * t; s = math.sin(t * 6.28319); X.append([Vector((x, -2.3 + .3 * s, -.05)), Vector((x, -1.2 + .5 * s, .72 + .14 * s)), Vector((x, -.1 + .75 * s, 1.7 + .3 * s)), Vector((x, .62 + .8 * s, 2.35 + .42 * s)), Vector((x, .8 + .8 * s, 2.36 + .42 * s)), Vector((x, 4.2, -.05))])
@@ -252,10 +253,10 @@ def camel(sit=0, far=0):   # ناقة: واقفة ترعى أو باركة، و�
 # ---------------------------------------------------------------- الزرع
 def blade(P, x, y, a, h, w, lean, c, c2, b=1): d = Vector((math.cos(a), math.sin(a), 0)); s = Vector((-math.sin(a), math.cos(a), 0)) * w; o = Vector((x, y, -.02)); m = o + d * lean * .35 + Vector((0, 0, h * .6)); t = o + d * lean + Vector((0, 0, h)); P.q([m - s * .7, o - s, o + s, m + s * .7], c, a=.5); P.q([t, m - s * .7, m + s * .7], c2, a=.3); b and P.q([o - s, t, o + s], mix(c, GR3, .5), a=.5)
 def khz(far=0):   # خصلة خزامى عالية: سيقان خضراء وسنابل بنفسجية. ارتفاعها 1.6 فتغطي من يدخلها
-    P = Piece(); r = random.Random(4); N = 6 if far else 9
+    P = Piece(); r = random.Random(4); N = 8 if far else 9
     for k in range(N if far else 6): a = 6.28 * k / (N if far else 6); blade(P, math.cos(a) * .3, math.sin(a) * .3, a, 1.0 + r.random() * .3, .12 if far else .075, .3, GR3, GR, not far)
     for k in range(N):
-        a, q = r.random() * 6.28, (r.random() * .8 + .1) ** .6 * .62; x, y = q * math.cos(a), q * math.sin(a); t = Vector((x + r.uniform(-.12, .12), y + r.uniform(-.12, .12), .95 + r.random() * .5)); c = (KH, KH2, mix(KH, KHD, .3))[k % 3]; n = 3; g = 1.7 if far else 1; rg = lambda q, z, l=0: [t + Vector(((q * g + l) * math.cos(6.28 * j / n + k), (q * g + l) * math.sin(6.28 * j / n + k), z)) for j in range(n)]; top = t + Vector((0, 0, .42))
+        a, q = r.random() * 6.28, (r.random() * .8 + .1) ** .6 * .62; x, y = q * math.cos(a), q * math.sin(a); t = Vector((x + r.uniform(-.12, .12), y + r.uniform(-.12, .12), .95 + r.random() * .5)); c = (KH, KH2, mix(KH, KHD, .3))[k % 3]; n = 3; g = 1.2 if far else 1; rg = lambda q, z, l=0: [t + Vector(((q * g + l) * math.cos(6.28 * j / n + k), (q * g + l) * math.sin(6.28 * j / n + k), z)) for j in range(n)]; top = t + Vector((0, 0, .42))
         L = ((.05, -.4), (.1, -.05)) if far else ((.03, -.42), (.1, -.27), (.055, -.13), (.09, .03)); A = [rg(*v) for v in L]; P.rings(A, [KHD, c] if far else [KHD, c, mix(c, KH2, .4)], None, 0, True, 0, .35); [P.q([A[-1][j], A[-1][(j + 1) % n], top], mix(c, KH2, .6), a=.3) for j in range(n)]
         if not far: A = [rg(.06, -.46, .028), rg(.085, .06, .028)]; P.rings(A, ink=1); [P.hull([A[1][j], A[1][(j + 1) % n], top + Vector((0, 0, .08))]) for j in range(n)]
     return P, 1.7
@@ -266,11 +267,11 @@ def ush(far=0):   # عشب الروضة الطويل، وبينه أقحوان �
         a = k * 1.3; x, y, h = .42 * math.cos(a), .42 * math.sin(a), 1.2 + (k % 3) * .16; M = T(x, y, h, a + 1.57, .75); p = [M @ Vector((.16 * math.cos(6.28 * j / 8), .16 * math.sin(6.28 * j / 8), 0)) for j in range(8)]; P.q(p, W1, a=.2); P.q([M @ Vector((v[0] * 1.3, v[1] * 1.3, -.02)) for v in [(M.inverted() @ w)[:2] for w in p]], None); P.q([M @ Vector((.05 * math.cos(6.28 * j / 5), .05 * math.sin(6.28 * j / 5), .03)) for j in range(5)], YEL, a=.2)
     return P, 1.7
 def gha(far=0):   # غضاة: أغصان دقيقة تنتشر كالمكنسة من قلب غامق، وسيقان فاتحة. ارتفاعها 1.7
-    P = Piece(); r = random.Random(6); N = 9 if far else 30; lump(P, 0, 0, .5, .5, .5, .55, mix(GH, GR3, .55), 5 if far else 6, 2 if far else 3, 0 if far else .05, .9)
+    P = Piece(); r = random.Random(6); N = 16 if far else 46; lump(P, 0, 0, .42, .42, .42, .45, mix(GH, GR3, .55), 5 if far else 6, 2 if far else 3, 0 if far else .05, .9)
     for k in range(N):
-        a = 2.39996 * k; e = .2 + 1.2 * (k + .5) / N; d = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e))); u = d.cross(Vector((0, 0, 1))).normalized(); w = .24 if far else .085; L = (1.2 + r.random() * .4) * (.8 + .28 * math.sin(e)); o = d * .32 + Vector((0, 0, .18)); m = o + d * L * .55 + Vector((0, 0, .1)); t = o + d * L * .92 + Vector((0, 0, -.06)); c, c2 = ((GH, GH2), (mix(GH, GR3, .4), GH), (GH2, rgb('#D2D3A0')))[k % 3]
+        a = 2.39996 * k; e = .2 + 1.2 * (k + .5) / N; d = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e))); u = d.cross(Vector((0, 0, 1))).normalized(); w = .13 if far else .042; L = (1.25 + r.random() * .4) * (.8 + .28 * math.sin(e)); o = d * .32 + Vector((0, 0, .18)); m = o + d * L * .55 + Vector((0, 0, .1)); t = o + d * L * .92 + Vector((0, 0, -.06)); c, c2 = ((GH, GH2), (mix(GH, GR3, .4), GH), (GH2, rgb('#D2D3A0')))[k % 3]
         P.q([m + u * w, o + u * w * .35, o - u * w * .35, m - u * w], c, a=.5); e2 = d.cross(u) * .006; P.q([v + e2 for v in (m - u * w, o - u * w * .35, o + u * w * .35, m + u * w)], c, a=.6); P.q([t, m + u * w, m - u * w], c2, a=.3); P.q([v + e2 for v in (t, m - u * w, m + u * w)], c2, a=.3)
-        if not far and k % 3 == 0: beam(P, (d.x * .1, d.y * .1, 0), m, .025, rgb('#D8C7AC'), 0, 0, .4)
+        if not far and k % 5 == 0: beam(P, (d.x * .1, d.y * .1, 0), m, .022, rgb('#D8C7AC'), 0, 0, .4)
     return P, 1.7
 def tal(far=0):   # طلحة: جذع منحنٍ ومظلة مسطّحة
     P = Piece(); br = rgb('#7A5638'); tube(P, [((0, 0, -.05), .24), ((.12, 0, .8), .16), ((.05, .1, 1.7), .13)], br, 5, .06); far or [tube(P, [((.05, .1, 1.5), .1), ((x, y, 2.35), .06)], br, 4, .04) for x, y in ((-.9, .2), (.95, -.1), (.1, .95), (.05, -.85))]
@@ -328,10 +329,9 @@ def xmarka():   # مركى: متكأ أسود وجوانبه سدو
     P = Piece(); P.box(T(0, 0, .02), 1.34, .92, .62, W1, 1, .06, lambda k: cuv('sadu', .02, .0, .02 + (.42 if k % 2 == 0 else .3), 1)); P.box(T(0, 0, .6), 1.44, 1.02, .24, GOAT, .96, .06, None, True, .07); P.box(T(0, 0, .83), 1.1, .68, .09, GOAT2, .85, 0); P.q([Vector((u * .42, v * .2, .93)) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))], W1, cuv('sadu', .1, .12, .5, .88), 0, .3); return P, .95
 def xizba():   # صندوق عزبة معدني بأقفال نحاس
     P = Piece(); c, d = rgb('#3F7FA6'), rgb('#2F6386'); P.box(T(0, 0, .02), 1.45, .95, .82, c, 1, .065); P.box(T(0, 0, .82), 1.55, 1.05, .24, d, .95, .065, None, True, .05); [(P.box(T(x, -.5, .64), .16, .07, .3, rgb('#E8B93F'), 1, .03), P.box(T(x, .48, .06), .1, .03, .74, d)) for x in (-.45, .45)]; P.box(T(0, 0, 1.07), .5, .12, .09, rgb('#33292A'), 1, .03); P.box(T(0, -.485, .24), .74, .03, .34, CREAM); P.box(T(0, -.5, .37), .54, .03, .08, RED); [P.box(T(s * .74, 0, .5), .05, .4, .1, rgb('#33292A'), 1, .025) for s in (-1, 1)]; return P, 1.15
-def xramth():   # رمثة: شجيرة رمل مكوّرة خضراء رمادية
-    P = Piece(); r = random.Random(8); [lump(P, x, y, z, q, q, q * .92, c, n, 3, .055) for x, y, z, q, n, c in ((0, 0, .52, .68, 7, GH), (.58, -.2, .4, .44, 5, GH2), (-.56, .12, .42, .48, 5, mix(GH, GR3, .3)), (.06, .04, 1.05, .42, 5, GH2), (-.1, -.52, .36, .38, 5, mix(GH, GH2, .5)))]
-    for k in range(12): a = 2.39996 * k; e = .35 + k * .08; d = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e))); u = d.cross(Vector((0, 0, 1))).normalized() * .07; o = Vector((0, 0, .5)) + d * .56; P.q([o - u, o + u, o + d * .42 + Vector((0, 0, .1))], GH2, a=.4); P.q([o + u, o - u, o + d * .4 + Vector((0, 0, .1))], GH, a=.4)
-    return P, 1.5
+def xramth():   # رمثة: شجيرة رمل مكوّرة رمادية الخضرة، من كتل صغيرة متلاصقة
+    P = Piece(); L = [(0, 0, .5, .56, 7, 4, mix(GH, GR3, .35))]; L += [(.56 * math.cos(a), .52 * math.sin(a), .34 + .1 * (k % 2), .32 + .05 * (k % 2), 5, 3, (GH, GH2, mix(GH, GR3, .25))[k % 3]) for k, a in enumerate(6.28319 * k / 6 + .3 for k in range(6))]; L += [(.27 * math.cos(a), .27 * math.sin(a), .9 + .07 * k, .3, 5, 3, (GH2, GH, mix(GH2, W1, .12))[k]) for k, a in enumerate((.4, 2.5, 4.6))]
+    [lump(P, x, y, z, q, q, q * .9, c, n, m, .05) for x, y, z, q, n, m, c in L]; return P, 1.4
 def xdallah():   # دلّة نحاس كبيرة: بطن وخصر وغطاء مدبّب ومنقار ومقبض
     P = Piece(); c, d = rgb('#EDBE45'), rgb('#C9962B'); lathe(P, 0, 0, 0, [(.55, 0), (.68, .24), (.56, .66), (.3, 1.04), (.27, 1.14), (.38, 1.42), (.42, 1.52)], [c, c, mix(c, d, .4), c, c, d], 9, .06); lathe(P, 0, 0, 1.52, [(.4, 0), (.16, .32), (.05, .44), (.09, .54), (.03, .64)], [d, c, c, c], 9, .045); P.rings([[Vector((q * math.cos(6.28319 * k / 9), q * math.sin(6.28319 * k / 9), z)) for k in range(9)] for q, z in ((.655, .4), (.63, .52))], d)
     for k in range(9): a = 6.28319 * (k + .5) / 9; M = T(.665 * math.cos(a), .665 * math.sin(a), .3, a + math.pi / 2); P.q([M @ Vector(v) for v in ((-.09, .0, 0), (0, -.01, -.1), (.09, 0, 0), (0, 0, .1))], d, a=.3)
