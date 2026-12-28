@@ -16,7 +16,7 @@
   const SET_KEY = 'fazaa-settings';
   const defSettings = () => ({
     play: 'solo', teams: 3, names: F.TEAM_NAMES.slice(),
-    playlist: GM.ORDER.map((id) => ({ id, on: true, rounds: G[id].rounds })),
+    playlist: GM.ORDER.map((id) => ({ id, on: !G[id].fresh, rounds: G[id].rounds })), // الجديدة (fresh) يختارها المقدّم، فلا تطول الجلسة الافتراضية
     speed: 1, agg: 'avg', cup: false, rotate: false,
     mines: { unit: 'team', size: 4 }, cats: {}, levels: [0, 1, 2], ai: true, bank: true,
     prices: [], numbers: []
@@ -25,7 +25,7 @@
     const s = Object.assign(defSettings(), store.json(SET_KEY, {}) || {});
     // نضمن وجود كل الفقرات في القائمة
     const have = new Set(s.playlist.map((x) => x.id));
-    GM.ORDER.forEach((id) => { if (!have.has(id)) s.playlist.push({ id, on: true, rounds: G[id].rounds }); });
+    GM.ORDER.forEach((id) => { if (!have.has(id)) s.playlist.push({ id, on: !G[id].fresh, rounds: G[id].rounds }); });
     s.playlist = s.playlist.filter((x) => G[x.id]);
     // خرائط الإصدار الأول صارت تصنيفات «ثبّت الدبوس»
     if (Array.isArray(s.maps)) { s.cats = Object.assign({ pin: s.maps }, s.cats || {}); delete s.maps; }
@@ -52,7 +52,7 @@
   // الواجهة العامة
   // =========================================================
   function boothsHTML() {
-    return GM.ORDER.map((id) => `<span class="booth" title="${esc(G[id].idea)}"><i>${G[id].ico}</i>${esc(G[id].name)}</span>`).join('');
+    return GM.ORDER.map((id) => `<span class="booth" title="${esc(G[id].idea)}"><i>${G[id].ico}</i>${esc(G[id].name)}${G[id].fresh ? '<em class="new-tag">جديد</em>' : ''}</span>`).join('');
   }
   function netStatus(on, idle) {
     const d = $('#netDot');
@@ -67,10 +67,10 @@
     const pl = SET.playlist;
     b.innerHTML = `
       <section class="set-sec"><h4>الفقرات وترتيبها</h4>
-        <div class="presets"><button class="chip" data-pre="all">الكل</button><button class="chip" data-pre="quick">سريعة (٦)</button><button class="chip" data-pre="mix3">منوّعة (٣)</button><button class="chip" data-pre="mix5">منوّعة (٥)</button><button class="chip" data-pre="team">جماعية</button><button class="chip" data-pre="solo">فردية</button></div>
+        <div class="presets"><button class="chip" data-pre="all">الكل</button><button class="chip" data-pre="quick">سريعة (٦)</button><button class="chip" data-pre="mix3">منوّعة (٣)</button><button class="chip" data-pre="mix5">منوّعة (٥)</button><button class="chip" data-pre="team">جماعية</button><button class="chip" data-pre="solo">فردية</button><button class="chip fresh" data-pre="fun">ضحك وحركة (٤)<em class="new-tag">جديد</em></button></div>
         <ol class="pl">${pl.map((x, i) => `<li class="${x.on ? '' : 'off'}" data-i="${i}">
           <label class="sw-toggle"><input type="checkbox" ${x.on ? 'checked' : ''} data-k="on"><span></span></label>
-          <i class="pl-ico">${G[x.id].ico}</i><span class="pl-name"><b>${esc(G[x.id].name)}</b><small>${GM.MODE_LABEL[G[x.id].mode]}</small></span>
+          <i class="pl-ico">${G[x.id].ico}</i><span class="pl-name"><b>${esc(G[x.id].name)}${G[x.id].fresh ? '<em class="new-tag">جديد</em>' : ''}</b><small>${GM.MODE_LABEL[G[x.id].mode]}</small></span>
           <span class="stepper"><button type="button" data-k="r-">−</button><b>${ar(x.rounds)}</b><button type="button" data-k="r+">+</button><small>جولات</small></span>
           <span class="mv"><button type="button" data-k="up" ${i === 0 ? 'disabled' : ''} aria-label="لأعلى">▲</button><button type="button" data-k="dn" ${i === pl.length - 1 ? 'disabled' : ''} aria-label="لأسفل">▼</button></span>
         </li>`).join('')}</ol></section>
@@ -141,7 +141,7 @@
       const pre = c.dataset.pre;
       if (pre.startsWith('mix')) { mixList(+pre.slice(3)); settingsUI(); return; }
       const quick = ['price', 'reflex', 'hawk', 'quick', 'odd', 'mines'];
-      pl.forEach((x) => { const m = G[x.id].mode; x.on = pre === 'all' || (pre === 'quick' && quick.includes(x.id)) || (pre === 'team' && (m === 'team' || m === 'duel' || m === 'mines')) || (pre === 'solo' && m === 'solo'); });
+      pl.forEach((x) => { const m = G[x.id].mode; if (G[x.id].fresh) { if (pre !== 'all') x.on = pre === 'fun'; return; } x.on = pre === 'all' || (pre === 'quick' && quick.includes(x.id)) || (pre === 'team' && (m === 'team' || m === 'duel' || m === 'mines')) || (pre === 'solo' && m === 'solo'); });
       saveSettings(); settingsUI(); lobbySum();
     }));
     // الفرق
@@ -238,7 +238,7 @@
   // قائمة منوّعة: فقرات عشوائية من أنواع مختلفة (جماعية وفردية ومبارزة وألغام)
   function mixList(n) {
     const by = {};
-    F.shuffle(SET.playlist.slice()).forEach((x) => { const m = G[x.id].mode; (by[m] = by[m] || []).push(x); });
+    F.shuffle(SET.playlist.filter((x) => !G[x.id].fresh)).forEach((x) => { const m = G[x.id].mode; (by[m] = by[m] || []).push(x); });
     const kinds = F.shuffle(Object.keys(by)), out = [];
     while (out.length < n && kinds.some((k) => by[k].length)) kinds.forEach((k) => { if (out.length < n && by[k].length) out.push(by[k].shift()); });
     SET.playlist = F.shuffle(out).concat(SET.playlist.filter((x) => !out.includes(x)));
@@ -250,14 +250,14 @@
     const on = SET.playlist.filter((x) => x.on);
     el.classList.toggle('on', !!SET.cup);
     el.innerHTML = `<label><i>🏆</i><span><b>بطولة أثَر</b><small>${SET.cup ? `الأول في كل فقرة ٥ نقاط بطولة، والثاني ٣، والثالث ١${SET.play === 'teams' ? '. ولكل فريق جوكر واحد يضاعف نقاط فقرة يختارها' : ''}` : 'كل فقرة لها بطل، والترتيب بنقاط البطولة'}</small></span><span class="sw-toggle"><input type="checkbox" id="cupSw" ${SET.cup ? 'checked' : ''}><span></span></span></label>
-      <div class="cu-len" role="group" aria-label="طول البطولة">${[3, 5].map((n) => `<button type="button" class="chip" data-mix="${n}">${ar(n)} فقرات منوّعة</button>`).join('')}<button type="button" class="chip" data-mix="0">كل الفقرات</button></div>
+      <div class="cu-len" role="group" aria-label="طول البطولة">${[3, 5].map((n) => `<button type="button" class="chip" data-mix="${n}">${ar(n)} فقرات منوّعة</button>`).join('')}<button type="button" class="chip" data-mix="0">كل الفقرات</button><button type="button" class="chip fresh" data-mix="fun">ضحك وحركة<em class="new-tag">جديد</em></button></div>
       ${SET.cup ? `<small>فقرات السهرة (${ar(on.length)}): ${on.map((x) => esc(G[x.id].name)).join('، ')}</small>` : ''}`;
   }
   $('#cupPick').addEventListener('change', (e) => { if (e.target.id === 'cupSw') { SET.cup = e.target.checked; saveSettings(); cupUI(); FX.tick(0.25); } });
   $('#cupPick').addEventListener('click', (e) => {
     const b = e.target.closest('[data-mix]'); if (!b) return;
     const n = +b.dataset.mix;
-    if (n) mixList(n); else { SET.playlist.forEach((x) => { x.on = true; }); saveSettings(); lobbySum(); cupUI(); }
+    if (b.dataset.mix === 'fun') { SET.playlist.forEach((x) => { x.on = !!G[x.id].fresh; }); saveSettings(); lobbySum(); cupUI(); } else if (n) mixList(n); else { SET.playlist.forEach((x) => { if (!G[x.id].fresh) x.on = true; }); saveSettings(); lobbySum(); cupUI(); }
     FX.play('k-deal', 0.6);
   });
 
@@ -654,7 +654,7 @@
     if (id === 'quick' && !hostQ && quiz && quiz.src === 'host') { askHostQ(); return; }
     run.ri++;
     const seed = (Math.random() * 2 ** 31) >>> 0;
-    const made = g.make({ seed, cfg: SET, pick: pickFresh, quiz, hostQ, last: run.ri + 1 >= run.queue[run.gi].rounds, rounds: run.queue[run.gi].rounds });
+    const made = g.make({ seed, cfg: SET, pick: pickFresh, quiz, hostQ, ri: run.ri, last: run.ri + 1 >= run.queue[run.gi].rounds, rounds: run.queue[run.gi].rounds });
     if (!made) { F.toast('ما فيه أسئلة متاحة'); afterRound(); return; }
     run.cur = { d: made.d, k: made.k };
     run.rk = (run.rk || 0) + 1;

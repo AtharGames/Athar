@@ -80,9 +80,9 @@ async def main():
                     fails.extend(f'{g} {w}: {x}' for x in r['bad'])
                     if not r['won']: notes.append(f'{g} {w}')
             await asyncio.gather(*[one(g, w, h) for g in bot.CFG if not only or g in only for w, h in ((390, 844), (1280, 800))])
-            for name, fn in dict(buzzer=rooms.buzzer, huroof=rooms.huroof, fleet=rooms.fleet, crime=rooms.crime, segal=segal.session).items():
-                if only and name not in only: continue
-                try: bad = (await asyncio.wait_for(fn(b, 1280, 800), 240))['bad']
+            for name, fn in dict(buzzer=rooms.buzzer, huroof=rooms.huroof, fleet=rooms.fleet, crime=rooms.crime, segal=segal.session, segal_new=segal.fresh).items():
+                if only and name.split('_')[0] not in only: continue
+                try: bad = (await asyncio.wait_for(fn(b, 1280, 800), 330 if name == 'segal_new' else 240))['bad']
                 except Exception as e: bad = [f'{type(e).__name__} {str(e)[:200]}']
                 out(not bad, f'غرفة {name} بجوالات', ' | '.join(bad)); fails.extend(f'{name}: {x}' for x in bad)
         await b.close()

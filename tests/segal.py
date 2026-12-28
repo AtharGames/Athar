@@ -4,7 +4,12 @@ from common import BASE, SEEN
 AR = '٠١٢٣٤٥٦٧٨٩'; en = lambda s: ''.join(str(AR.index(c)) if c in AR else c for c in s)
 ANSWER = """([k,i])=>{const v=e=>e.offsetParent&&!e.disabled;const g=s=>[...document.querySelectorAll('.screen.active '+s)].filter(v);
  for(const s of ['.mc-opt','.od-tile','.rx-cell']){const l=g(s);if(l.length){l[(k*3+i)%l.length].click();return}}
+ const at=(e,t,x,y)=>{const r=e.getBoundingClientRect();e.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:1,clientX:r.left+x*r.width,clientY:r.top+y*r.height}))};
+ for(const s of ['.kr-pick','.hb-o','.big-tap']){const l=g(s);if(l.length){const e=l[(k*3+i)%l.length];at(e,'pointerdown',.5,.5);e.click();return}}
+ const d=g('.db-c');if(d.length&&k%3===2){const e=d[0];e.setPointerCapture=()=>{};at(e,'pointerdown',.8,.5);for(let a=0;a<6.2;a+=.12)at(e,'pointermove',.5+.3*Math.cos(a),.5+(.3-i*.04)*Math.sin(a));at(e,'pointerup',.8,.5);return}
  const n=g('input');if(n.length){n[0].value=String(40+i*17+k);n[0].dispatchEvent(new Event('input',{bubbles:true}));const t=g('button.btn');if(t.length)t[t.length-1].click()}}"""
+NEW = ('krasi', 'tar', 'habl', 'darba')   # يلعبها الكل سوا، ومطفأة في القائمة الافتراضية
+async def fresh(b, w, h): return await session(b, w, h, NEW)
 async def session(b, w, h, games=('number', 'odd', 'quick')):
     bad = []; c = await b.new_context(viewport={'width': w, 'height': h}, accept_downloads=True); await c.add_init_script(SEEN)
     cfg = {'play': 'teams', 'teams': 3, 'cup': True, 'bank': False, 'aiV': 1, 'ai': False, 'speed': 0.75, 'playlist': [{'id': g, 'on': True, 'rounds': 1} for g in games] + [{'id': g, 'on': False, 'rounds': 1} for g in 'price reflex hawk quick draw number describe pin order proverb mines snap odd'.split() if g not in games]}
@@ -17,7 +22,7 @@ async def session(b, w, h, games=('number', 'odd', 'quick')):
         q = await tab(n, f'segal/play.html?net=local&r={code}', 390, 844); await q.fill('#nameIn', n); await q.wait_for_timeout(300); await q.click('#joinForm .btn-gold'); await q.wait_for_timeout(400)
         await q.locator('.tpick').nth(i).click(); await q.wait_for_selector('#screen-wait.active'); ps.append(q)
     await a.bring_to_front(); await a.click('#startShow'); t0 = time.time(); k = boards = 0; joker = False; ended = False
-    while time.time() - t0 < 200:
+    while time.time() - t0 < (200 if len(games) < 4 else 300):
         for i, q in enumerate(ps): await q.evaluate(ANSWER, [k, i])
         k += 1; act = await a.evaluate("(document.querySelector('.screen.active')||{}).id")
         if act == 'screen-stage':
