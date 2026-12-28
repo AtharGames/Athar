@@ -311,6 +311,14 @@ def buqa(s, a):
         from shapely.ops import voronoi_diagram; from shapely.geometry import MultiPoint
         base('white', 'crystal2', .06); V = [(p.x, p.y) for p in (P.exterior.interpolate(i / 7, normalized=True) for i in range(7))]; c = P.centroid; G = voronoi_diagram(MultiPoint([(c.x + (x - c.x) * f + r.uniform(-.2, .2), c.y + (y - c.y) * f + r.uniform(-.2, .2)) for f in (.3, .78) for x, y in V]), envelope=P.buffer(1))
         for i, g in enumerate(sorted(G.geoms, key=lambda g: (round(g.centroid.x, 3), g.centroid.y))): [face(m, ex, ho, z + .006, ('ballur', 'crystal2', 'ballur', 'crystal', 'crystal2')[i % 5]) for ex, ho in rings(g.intersection(P.buffer(-.09)).buffer(-.022))]
+def darj(s, a, U, z):
+    """حافة تنزل: اللاعب ينظر من فوقها فلا يرى أنها درجة. نرسم وجهها أسفلها مباشرة، وتحته أسهم صغيرة إلى النزول"""
+    L = s.L; o = Vector(a['o']); X, Y = Vector((*a['x'], 0)), Vector((*a['y'], 0)); w = a['W'] / 2; V = lambda u, v: tuple(round(c, 5) for c in (o + X * u + Y * v)[:2]); lv = a.get('lev') or []; U = U.buffer(-.03)
+    put = lambda P, k, q: [face(s.dec, ex, ho, z + q, k) for ex, ho in rings(Polygon([V(u, v) for u, v in P]).intersection(U))]
+    for (_, h0), (y, h1) in zip(lv, lv[1:]):
+        if h1 >= h0 or abs(z - o.z - (h1 - lv[0][1])) > .05: continue
+        put([(-w, y - .1), (w, y - .1), (w, y + .17), (-w, y + .17)], L['under'], .004); put([(-w, y + .17), (w, y + .17), (w, y + .21), (-w, y + .21)], L['dark'], .004); n = round(2 * w / .8)
+        for k in range(n): u = -w + 2 * w * (k + .5) / n; put([(u - .13, y + .32), (u + .13, y + .32), (u, y + .47)], L['under'], .005)
 def court(s, a):
     """زوايا الساحة: أعمدة صغيرة برؤوس ذهبية"""
     L = s.L; o = Vector(a['o']); X, Y = Vector((*a['x'], 0)), Vector((*a['y'], 0)); w, l = a['W'], a['L']; V = lambda u, v: tuple((o + X * u + Y * v)[:2]); lv = a.get('lev') or [[0, 0]]; dz = lambda v: [h for q, h in lv if v >= q - .2][-1] - lv[0][1]

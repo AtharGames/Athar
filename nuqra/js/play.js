@@ -15,7 +15,7 @@ window.Play = (() => {
 
     /* ---------- حفرة جديدة ---------- */
     function hole(C, i, H, ses, back) {
-      Object.assign(st, { C, i, H, ses, prev: [], cur: [], rot: H.order.map(I3), off: H.order.map(() => [0, 0, 0]), hid: H.order.map(() => ({ m: 0, t: 0 })), evT: H.sim.tick, hits: {}, parts: [], trail: [], aim: null, sel: -1, inside: false, on: true, title: false, birds: st.birds, remote: {}, ended: false, seen: -1, watch: -1, dirty: true });
+      Object.assign(st, { C, i, H, ses, shut: null, prev: [], cur: [], rot: H.order.map(I3), off: H.order.map(() => [0, 0, 0]), hid: H.order.map(() => ({ m: 0, t: 0 })), evT: H.sim.tick, hits: {}, parts: [], trail: [], aim: null, sel: -1, inside: false, on: true, title: false, birds: st.birds, remote: {}, ended: false, seen: -1, watch: -1, dirty: true });
       st.ghost = new S.Sim(C, { clock: H.all && C.K > 1 ? H.o.clock || 480 : 0, sab: H.sim.sab, log: false }); snap(); st.prev = st.cur.map((p) => p.slice()); const tee = [C.tee[0], C.tee[1], C.tee[2] + R]; cam.f = worldOf(tee); cam.df = cam.f.slice(); aimYaw(tee, true); cam.pitch = cam.dp; cam.dist = cam.dd;
       st.wide = st.wideTo = 0; ui.wide(false); if (view.fresh) view.fresh(); st.flag = { l: 0 }; st.inAt = undefined; st.zn = {}; st.zs = {}; st.capd = {}; st.fr = st.peek = null; st.fly = null; st.ex = null; st.road = roadOf(C); st.intro = calm() || back ? null : { t: 0, d: C.len > 10 ? 4.2 : 2.7 }; if (!st.intro) ui.ready();
     }
@@ -271,10 +271,14 @@ window.Play = (() => {
     function placeOf(p) { const L = st.C.sah || [], a = court(p); if (a) return a.n - 1; if (!st.road || !L.length) return L.length; st.ex = st.ex || L.map((e) => roadS(st.road, e.e.slice(0, 3))); const s = roadS(st.road, p), k = st.ex.findIndex((e) => s < e - 0.1); return k < 0 ? L.length : k; }
     // مخرج الساحة: أسهم خضراء تمشي نحوه، أو حلقة تنبض حول البئر. وفي المكان الأخير: أسهم إلى الفم الذي يدخل منه (كهف، باب برج…)، فمن فوق لا يُرى أنه مدخل
     function march(x, y, z, dx, dy) { for (let k = 0; k < 3; k++) { const f = (st.t * 0.55 + k / 3) % 1, u = -1.5 + 1.5 * f, al = 0.95 * Math.sin(Math.PI * f), g = (m, v) => worldOf([x + dx * (u + m) - dy * v, y + dy * (u + m) + dx * v, z + 0.022]); if (al > 0.05) for (const q of [1, -1]) fx.quad(g(-0.2, 0.42 * q), g(-0.38, 0.42 * q), g(0.04, 0), g(0.22, 0), [0.1, 0.68, 0.33], al, 0); } }
+    // في أي حالات العالم يسدّ مخرج الساحة شيء يتبدّل؟ نجرّب كرة على ثلاثة خطوط إلى المخرج في أربعة أوقات (حتى لا تُحسب عربة عابرة سدًّا). وما يسدّه دائمًا حاجز ثابت يُلتفّ حوله، فلا يُحسب
+    function shutOf(a) {
+      const C = st.C, s = new S.Sim(C, { log: false }); if (!a.e || !(a.e[3] || a.e[4])) return []; const L = Array.from({ length: C.K }, (_, k) => [60, 190, 330, 470].every((t) => { s.tick = t; s.S = { k, from: k, t0: -9999 }; s.settle(); return [0, 0.45, -0.45].every((h) => { for (let v = 0.25; v < 1.9; v += 0.3) if (!s.okAt(a.e[0] - a.e[3] * v - a.e[4] * h, a.e[1] - a.e[4] * v + a.e[3] * h, a.e[2] + R, -1)) return true; return false; }); })); return L.every(Boolean) ? [] : L;
+    }
     function exits() {
       const p = st.wide < 0.3 && st.cur && st.cur[subject()], a = p && court(p); if (!p || st.inside) return;
       if (!a) { if (placeOf(p) >= (st.C.sah || []).length) for (const g of st.C.gates) if (/^(in|bab)$/.test(g.name) && g.x < 45) { const f = g.face && g.face.length ? [-g.face[0], -g.face[1]] : [0, 1], s = (g.x - p[0]) * f[0] + (g.y - p[1]) * f[1], on = g.open === undefined || S.val(g.open, st.H.sim.tick, st.H.sim.S) > 0.5; if (s > 0.4 && on && Math.abs((g.z || 0) - p[2]) < 0.9) march(g.x - f[0] * 0.35, g.y - f[1] * 0.35, (g.z || 0.1) - 0.1, f[0], f[1]); } return; }
-      if (!a.e) return; const [x, y, z, dx, dy] = a.e; if (!dx && !dy) { const u = (st.t * 0.7) % 1; fx.disc(worldOf([x, y, z + 0.022]), 0.95 - 0.45 * u, [0.1, 0.68, 0.33], 0.85 * Math.sin(Math.PI * u), 3); return; } march(x, y, z, dx, dy);
+      if (!a.e) return; const [x, y, z, dx, dy] = a.e, k = st.H.sim.S.k; if ((st.shut = st.shut || st.C.sah.map(shutOf))[a.n - 1][k]) return; /* المخرج مغلق الآن: لا أسهم إليه، تكفي علامة ما سيتغيّر */ if (!dx && !dy) { const u = (st.t * 0.7) % 1; fx.disc(worldOf([x, y, z + 0.022]), 0.95 - 0.45 * u, [0.1, 0.68, 0.33], 0.85 * Math.sin(Math.PI * u), 3); return; } march(x, y, z, dx, dy);
     }
     // رايات مثلثة على أركان ساحات الحفرة ترفرف مع الريح، بلون علم العالم وبيضاء
     function pennants() {

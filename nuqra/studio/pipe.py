@@ -79,6 +79,11 @@ class World:
     def stick(s, name, z):
         """ضوء الزخرفة من الملف المخبوز نفسه (z)، فتتغيّر الزخارف دون إعادة الخبز"""
         o = fine(s.dc[name]).obj('d_' + name, 'decals'); o.hide_render = True; vb = z['vb']; q = vb[:, 0:6].copy().view('<u2').reshape(-1, 3).astype(np.float64) / 65535 * float(z['ex']) + np.array(z['lo']); uv = vb[:, 16:20].copy().view('<u2').reshape(-1, 2) / 65536.; V = [Vector(p) for p in q.tolist()]; L = z['ib'].reshape(-1, 3).tolist(); T_ = BVHTree.FromPolygons(V, L, all_triangles=True); me = o.data; U = me.uv_layers.new(name='lm'); from mathutils.geometry import barycentric_transform as bt
+        if name == 'base': # العشب والدروب تُفرد على الأرض كما بُنيت فعلًا، فلا تغوص حوافها فيها
+            for v in me.vertices:
+                h = T_.ray_cast(Vector((v.co.x, v.co.y, v.co.z + .16)), Vector((0, 0, -1)), .34)
+                if h[0] is not None and h[1].z > .5: v.co.z = h[0].z + .02
+            me.update()
         for f in me.polygons:
             c = f.center; n = f.normal; h = T_.ray_cast(c + n * .003, -n, .2)
             if h[0] is None: h = T_.find_nearest(c)
