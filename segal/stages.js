@@ -172,17 +172,17 @@ window.FZ_STAGES = (() => {
   function mine({ rev, m, d }) {
     const A = rev.ans && !rev.picks ? rev.ans : null, u = m.unit, pid = m.pid;
     const sent = A ? !!A[u] : rev.picks ? rev.picks[pid] !== undefined : (rev.pp || {})[pid] !== undefined;
-    const P0 = A ? Object.fromEntries(Object.keys(A).map((k) => [k, A[k].pts != null ? A[k].pts : (rev.tp && rev.tp[k]) || (rev.pp && rev.pp[k]) || 0])) : (rev.pp || {});
+    const P0 = A ? Object.fromEntries(Object.keys(A).map((k) => [k, A[k].pts != null ? A[k].pts : A[k].p != null ? A[k].p : A[k].ok != null ? (A[k].ok ? 100 + (A[k].fast ? 20 : 0) : 0) : (rev.tp && rev.tp[k]) || (rev.pp && rev.pp[k]) || 0])) : (rev.pp || {});
     const key = A ? u : pid, pts = P0[key] || 0, t = (k) => (A ? (A[k] && A[k].t) || 0 : (rev.tm || {})[k] || 0);
     const order = Object.keys(P0).filter((k) => P0[k] > 0).sort((a, b) => P0[b] - P0[a] || t(a) - t(b));
     const n = rev.n || Object.keys(P0).length;
-    return { st: !sent ? 'none' : pts > 0 ? 'ok' : 'no', pts, rank: pts > 0 ? order.indexOf(key) + 1 : 0, of: n, right: rev.right != null ? rev.right : order.length, stat: rev.tm && rev.tm[pid] != null ? ['سرعتك', secs(rev.tm[pid]) + ' <small>ث</small>'] : null };
+    return { st: !sent ? 'none' : pts > 0 ? 'ok' : 'no', pts, rank: pts > 0 ? 1 + order.filter((k) => P0[k] > pts).length : 0, tie: order.filter((k) => P0[k] === pts).length > 1, of: n, right: rev.right != null ? rev.right : order.length, stat: rev.tm && rev.tm[pid] != null ? ['سرعتك', secs(rev.tm[pid]) + ' <small>ث</small>'] : null };
   }
   const HEAD = { ok: 'صح!', mid: 'قريب!', no: 'مو هي', none: 'ما وصل جوابك' };
   /* card(el, o): o = { id, d, rev, m, P, T, bank, seed } ← { hit, place, fin } */
   function card(el, o) {
     const s = st(o.id), r = mine(o); if (s.me) Object.assign(r, s.me(o, r) || {});
-    const seed = o.seed || 0, first = r.rank === 1 && r.of > 1, line = r.line || any(SAY[r.st === 'ok' ? (first ? 'first' : 'ok') : r.st] || SAY.ok, seed);
+    const seed = o.seed || 0, first = r.rank === 1 && r.of > 1 && !r.tie, line = r.line || any(SAY[r.st === 'ok' ? (first ? 'first' : 'ok') : r.st] || SAY.ok, seed);
     const mood = { ok: 0, mid: 1, no: 3, none: 3 }[r.st];
     el.dataset.r = 'wait';
     const v = o.rev.ans && !o.rev.picks ? (o.rev.ans[o.m.unit] || {}).v : (o.rev.picks || {})[o.m.pid], pick = s.pick && v != null ? s.pick(o.d, v, o) : '';
@@ -314,7 +314,7 @@ window.FZ_STAGES = (() => {
   Object.assign(ST, { art: { tag, arrow: svg('0 0 248 40', arrow, 'sa-arrow'), bolt: (c, d) => svg('0 0 230 372', bolt(c, d), 'sq-bolt'), target: (r) => svg('0 0 200 200', target(r), 'sr-target') } });
 
   // ---------- كم السعر؟: دكان في السوق ----------
-  const { num, esc } = window.FZ;
+  const { num, esc, ar, plus } = window.FZ;
   const awn = `<svg viewBox="0 0 88 78" width="88" height="78" preserveAspectRatio="none"><path d="M0 8h44v48a22 22 0 0 1-44 0z" fill="#D93B33"/><path d="M44 8h44v48a22 22 0 0 1-44 0z" fill="#FFF1D6"/><path d="M0 55h88" stroke="#3A0D10" stroke-opacity=".25" stroke-width="3"/><path d="M0 10h88v7H0z" fill="#3A0D10" opacity=".2"/><path d="M0 0h88v11H0z" fill="#7A4321"/><path d="M0 0h88v4H0z" fill="#B5743F"/></svg>`;
   const wood = `<svg viewBox="0 0 240 34" width="240" height="34" preserveAspectRatio="none"><path d="M0 0h240v34H0z" fill="#8A4F28"/><path d="M0 0h240v8H0z" fill="#C08049"/><path d="M0 17q60-7 120 0t120 0M0 26q40 5 90 0t150 1" stroke="#6E3B1A" stroke-width="2.4" fill="none" opacity=".7"/><path d="M178 8v26" stroke="#5A2E16" stroke-width="3"/></svg>`;
   const sack = (x, y, k, heap, dk) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M8 118Q-6 52 20 36h80q26 16 12 82-52 18-104 0z" fill="#C99A5C"/><path d="M8 118Q-6 52 20 36h18Q16 60 26 122z" fill="#A97B41"/><path d="M22 38Q58-20 98 38q-38 14-76 0z" fill="${heap}"/><path d="M34 34Q46 14 58 9 52 20 50 39z" fill="#fff" opacity=".22"/><path d="M14 38q46 18 92 0l4 12q-50 18-100 0z" fill="#E8C88D"/><path d="M44 78h32v22H44z" fill="${dk}"/><path d="M50 86h20M50 93h13" stroke="#FFF1D6" stroke-width="3" stroke-linecap="round"/></g>`;
@@ -356,18 +356,57 @@ window.FZ_STAGES = (() => {
     me: ({ d, rev }, r) => ({ top: 'الأسرع!', extra: r.st === 'ok' ? '' : right(`<b>${esc((d.o || [])[(rev.k || {}).correct] || '')}</b>`) })
   });
 
+  // ---------- عين الصقر: قمة ومنظار ----------
+  const mc = (d) => d.opts || d.o || [];
+  const pickOpt = (d, v) => esc(mc(d)[+v] || '');
+  const mcMe = (top) => (o, r) => { const a = (o.rev.ans || {})[o.m.unit]; return { top, stat: a && a.fast ? ['الأسرع', plus(20)] : null, extra: r.st === 'ok' ? '' : right(`<b>${esc(mc(o.d)[o.rev.k] || '')}</b>`) }; };
+  const peaks = svg('0 0 1280 420', '<path d="M0 420V250l120-90 90 70 150-170 130 150 90-60 140 130 160-190 170 170 120-90 210 160v90z" fill="var(--st)" opacity=".35"/><path d="M360 60l50 58-34 16-22-14-30 20z" fill="#fff" opacity=".5"/><path d="M0 420V330l170-80 150 90 190-120 180 110 200-90 210 100 180-70v150z" fill="var(--st0,#04202C)" opacity=".75"/>');
+  const bino = svg('0 0 240 200', '<path d="M84 34h72v40H84z" fill="#22424F"/><path d="M28 60q0-26 26-26h22q26 0 26 26l10 70H14z" fill="#2F5A6B"/><path d="M138 60q0-26 26-26h22q26 0 26 26l14 70h-88z" fill="#2F5A6B"/><circle cx="62" cy="136" r="52" fill="#1B3440"/><circle cx="178" cy="136" r="52" fill="#1B3440"/><circle cx="62" cy="136" r="38" fill="#7FD6F5"/><circle cx="178" cy="136" r="38" fill="#7FD6F5"/><path d="M40 128a24 24 0 0 1 22-20M156 128a24 24 0 0 1 22-20" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M52 34V18h28v16M160 34V18h28v16" fill="#1B3440"/>');
+  ST.add('hawk', {
+    name: 'القمة', c: '#1590C4', c2: '#FFE2A0', c0: '#04202C', gate: 'vsplit', snd: ['k-lid', 0.9],
+    set: () => `<b class="sh-peaks">${peaks}</b><b class="sh-bino">${bino}</b>`, aura: () => '<i class="ma-lens"></i>', pick: pickOpt, me: mcMe('الأسرع!')
+  });
+
+  // ---------- وش في اللقطة؟: شريط فيلم ----------
+  const perf = '<svg viewBox="0 0 40 30" width="40" height="30"><path d="M0 0h40v30H0z" fill="#120620"/><rect x="9" y="6" width="22" height="18" rx="5" fill="#F3E3FF" opacity=".85"/></svg>';
+  const roll = svg('0 0 200 200', '<circle cx="100" cy="100" r="92" fill="#2A1440"/><circle cx="100" cy="100" r="92" fill="none" stroke="#C99BF5" stroke-width="8"/><g fill="#C99BF5"><circle cx="100" cy="48" r="21"/><circle cx="149" cy="84" r="21"/><circle cx="130" cy="142" r="21"/><circle cx="70" cy="142" r="21"/><circle cx="51" cy="84" r="21"/></g><circle cx="100" cy="100" r="12" fill="#FFD9F2"/>');
+  ST.add('snap', {
+    name: 'شريط الفيلم', c: '#8B3AD9', c2: '#F4C6FF', c0: '#120620', gate: 'side', snd: ['k-page', 0.9], foot: perf,
+    set: () => `<b class="sf-roll">${roll}</b><b class="sf-roll two">${roll}</b><b class="sf-strip"></b>`, aura: () => `<i class="ma-reel">${roll}</i>`, pick: pickOpt,
+    me: (o, r) => { const a = (o.rev.ans || {})[o.m.unit], b = mcMe('أول من عرفها!')(o, r); if (a && a.ok) b.stat = ['المكشوف', `${ar(a.n)} <small>من ٢٤</small>`]; return b; }
+  });
+
   setTimeout(() => { try { window.FZ.FX.preload(['s-awning', 's-thunk', 's-bow', 's-spark', 'k-stamp', 'k-card', 'hit', 'whoosh']); } catch (e) { /* بلا صوت */ } }, 1400);
+
+  // ---------- قرّب من الرقم: ورشة القياس ----------
+  const ticks = `<svg viewBox="0 0 100 40" width="100" height="40" preserveAspectRatio="none"><path d="M0 0h100v40H0z" fill="#FFC928"/><path d="M0 0h100v5H0z" fill="#FFE484"/><path d="M0 36h100v4H0z" fill="#D99A00"/><path d="M0 0v26M50 0v20" stroke="#3A2500" stroke-width="3"/><path d="M10 0v11M20 0v11M30 0v11M40 0v11M60 0v11M70 0v11M80 0v11M90 0v11" stroke="#3A2500" stroke-width="1.8"/></svg>`;
+  const reel = svg('0 0 220 200', `<path d="M150 158h70v24h-70z" fill="#FFC928"/><path d="M160 158v12M172 158v8M184 158v12M196 158v8M208 158v12" stroke="#3A2500" stroke-width="3"/><rect x="10" y="12" width="164" height="172" rx="38" fill="#33302A"/><rect x="10" y="12" width="164" height="172" rx="38" fill="none" stroke="#5B564B" stroke-width="6"/><circle cx="92" cy="98" r="58" fill="#FFC928"/><circle cx="92" cy="98" r="58" fill="none" stroke="#D99A00" stroke-width="8"/><circle cx="92" cy="98" r="20" fill="#33302A"/><path d="M92 52v18M92 126v18M46 98h18M120 98h18" stroke="#3A2500" stroke-width="7" stroke-linecap="round"/><path d="M214 152v38" stroke="#C9CED6" stroke-width="8" stroke-linecap="round"/>`);
+  const near = (o, r, unit, diff, abs) => {
+    const a = (o.rev.ans || {})[o.m.unit]; if (!a) return {};
+    const e = a.err, T = a.ex ? ['بالضبط!', 'إصابة في الصميم'] : a.rank === 0 ? ['الأقرب!', 'محد قرّب مثلك'] : e <= abs[0] ? ['قريب جدًا!', 'شعرة وتصيب'] : e <= abs[1] ? ['قريب!', 'باقي لمسة وتضبط'] : ['بعيد هالمرة', 'معليش، الجايات أكثر'];
+    return { st: a.ex || a.rank === 0 || e <= abs[0] ? 'ok' : e <= abs[1] ? 'mid' : 'no', title: T[0], line: T[1], top: a.ex ? 'بالضبط!' : 'الأقرب!', rank: a.rank + 1, of: Object.keys(o.rev.ans).length, stat: ['بينكم وبين الجواب'.replace('بينكم', o.m.ind ? 'بينك' : 'بينكم'), diff(a)] };
+  };
+  ST.add('number', {
+    name: 'ورشة القياس', c: '#C48A08', c2: '#FFE08A', c0: '#171104', gate: 'side', snd: ['k-slide', 0.9], foot: ticks,
+    set: () => `<b class="sn-grid"></b><b class="sn-reel">${reel}</b>`,
+    aura: () => '<i class="ma-r"></i>',
+    pick: (d, v) => `${num(+v)} <small>${esc(d.u || '')}</small>`,
+    me: (o, r) => {
+      const a = (o.rev.ans || {})[o.m.unit], u = `<small>${esc(o.d.u || '')}</small>`, box = (l) => `<div class="me-cmp">${l.map(([k, v]) => `<div><small>${k}</small><b>${num(v)} ${u}</b></div>`).join('')}</div>`;
+      return Object.assign(near(o, r, u, (x) => num(Math.abs(x.v - o.rev.k)), [0.1, 0.35]), { extra: box((a ? [[o.m.ind ? 'تقديرك' : 'تقديركم', +a.v]] : []).concat([['الجواب', o.rev.k]])) });
+    }
+  });
 
   // أهم نص في كل مسرح: أكبر ما يسعه مكانه، ولا ينزل عن ٢٫٧٥rem (٤٤px على ١٢٨٠)
   ST.FITS.push(
     ['.host .stage > .rx-cmd b', '.rx-cmd', 2.75, 6.5, 'reflex'],
-    ['.host .stage > .q-big', '.q-big', 2.75, 4.4, 'quick'],
-    ['.host .stage .mc-host .mc-opt span', '.mc-opt', 1.35, 2.5, 'quick'],
+    ['.host .stage > .q-big', '.q-big', 2.75, 4.4],
+    ['.host .stage .mc-host .mc-opt span', '.mc-opt', 1.35, 2.5],
     ['.host .stage > .pcard .pc-txt b', '.pc-txt', 2.75, 4.6, 'price'],
     // الجوال: السؤال أكبر ما يسعه النصف العلوي
     ['.play .pg-body > .rx-cmd b', '.rx-cmd', 1.7, 3.6, 'reflex'],
-    ['.play .pg-body > .q-big', '.q-big', 1.2, 2.3, 'quick'],
-    ['.play .pg-body > .mc:not(.long) .mc-opt span', '.mc-opt', 1.1, 1.75, 'quick'],
+    ['.play .pg-body > .q-big', '.q-big', 1.2, 2.3],
+    ['.play .pg-body > .mc:not(.long) .mc-opt span', '.mc-opt', 1.1, 1.75],
     ['.play .pg-body > .pcard .pc-txt b', '.pc-txt', 1.05, 1.8, 'price']
   );
 })();
