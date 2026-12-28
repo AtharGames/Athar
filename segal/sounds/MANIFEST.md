@@ -42,3 +42,7 @@
 | `k-slide.mp3` | تبديل المشهد | [Sliding Envelope.wav](https://freesound.org/people/MTJohnson/sounds/444431) by MTJohnson |
 | `k-cup.mp3` | نزول السلعة | [Cup set Down](https://freesound.org/people/aldenroth2/sounds/272022) by aldenroth2 |
 | `k-dig.mp3` | دفن اللغم | [Shovel - Sand/Gravel/Snow](https://freesound.org/people/Bricklover/sounds/560957) by Bricklover |
+| `s-awning.mp3` | مظلة السوق تنفرد | [heavy cloth rustle.wav](https://freesound.org/people/jacobzeier/sounds/163164) by jacobzeier، مع [Cord String Pull 1.wav](https://freesound.org/people/killianm97/sounds/554234) by killianm97 |
+| `s-bow.mp3` | شد القوس في ميدان الرماية | [Cord String Pull 1.wav](https://freesound.org/people/killianm97/sounds/554234) by killianm97 |
+| `s-thunk.mp3` | السهم ينغرس في الهدف | [hit-tap-strike-cardboard-box-13-times.wav](https://freesound.org/people/newagesoup/sounds/364932) by newagesoup، مع [Sticky Note.mp3](https://freesound.org/people/Keegan_Miner/sounds/474580) by Keegan_Miner |
+| `s-spark.mp3` | شرارة البرق وإضاءة الكشافات | [Match Ignite (No Strike)](https://freesound.org/people/brachern/sounds/398448) by brachern |

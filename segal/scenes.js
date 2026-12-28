@@ -49,7 +49,10 @@ window.FZ_SCENE = (() => {
     return String(s || '').replace(/[ً-ٰٟـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
       .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^ء-ي0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
-  const strip = (w) => (w.length > 4 && w.startsWith('ال') ? w.slice(2) : w).replace(/^و(?=ال)/, '').replace(/^(وال|بال|فال)/, '');
+  // «والغيوم» و«بالرمل» و«الشمس» كلها ترجع لأصلها: حرف العطف أو الجر أولًا ثم «ال»
+  const strip = (w) => { const x = w.replace(/^[وفبكل](?=ال..)/, ''); return x.length > 4 && x.startsWith('ال') ? x.slice(2) : x; };
+  // واو العطف بلا «ال» («ورمال»): نجرّب الكلمة بها وبدونها، فلا تنكسر «ورد»
+  const bare = (t) => (t.length > 3 && t[0] === 'و' ? t.slice(1) : t);
 
   // ---------- أدوات الرسم ----------
   // رسوم المشهد مضمّنة (من assets/art)، فتظهر نفسها على كل جهاز وفي صورة الحكم
@@ -257,9 +260,10 @@ window.FZ_SCENE = (() => {
     const findIdx = (list) => {
       const ws = list.map(norm);
       const idx = [];
-      toks.forEach((t, i) => { if (ws.some((w) => t === w || (w.length >= 3 && t.startsWith(w) && t.length - w.length <= 3) || (t.length >= 3 && w.startsWith(t) && w.length - t.length <= 1))) idx.push(i); });
+      const like = (t) => ws.some((w) => t === w || (w.length >= 3 && t.startsWith(w) && t.length - w.length <= 3) || (t.length >= 3 && w.startsWith(t) && w.length - t.length <= 1));
+      toks.forEach((t, i) => { if (like(t) || (bare(t) !== t && like(bare(t)))) idx.push(i); });
       // كلمتين مثل «بيت شعر»
-      ws.filter((w) => w.includes(' ')).forEach((w) => { const p = w.split(' '); toks.forEach((t, i) => { if (t === p[0] && toks[i + 1] === p[1]) idx.push(i); }); });
+      ws.filter((w) => w.includes(' ')).forEach((w) => { const p = w.split(' '); toks.forEach((t, i) => { if ((t === p[0] || bare(t) === p[0]) && toks[i + 1] === p[1]) idx.push(i); }); });
       return idx;
     };
     // العدد المرتبط بالكلمة: المثنى أولًا، ثم الكلمة السابقة، فاللاحقة، فالتي قبلها
@@ -270,7 +274,7 @@ window.FZ_SCENE = (() => {
         const x = toks[i + d];
         if (!x) continue;
         if (/^\d+$/.test(x)) return +x;
-        if (NUMW[x] != null) return NUMW[x];
+        const n = NUMW[x] != null ? NUMW[x] : NUMW[bare(x)]; if (n != null) return n;
       }
       return null;
     };
@@ -293,7 +297,7 @@ window.FZ_SCENE = (() => {
       }
       if (f.text) {
         max += 4;
-        if (toks.includes(strip(norm(f.text)))) { got += 4; note += ' + الكلمة'; if (!said) { got += 6; note = f.label + ' + الكلمة'; } }
+        const sign = strip(norm(f.text)); if (toks.some((t) => t === sign || bare(t) === sign)) { got += 4; note += ' + الكلمة'; if (!said) { got += 6; note = f.label + ' + الكلمة'; } }
       }
       if (note) hits.push(note);
     });

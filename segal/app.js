@@ -8,7 +8,7 @@
    ========================================================= */
 (() => {
   'use strict';
-  const F = window.FZ, Net = window.FazaaNet, GM = window.FZ_GAMES, AI = window.FazaaAI;
+  const F = window.FZ, Net = window.FazaaNet, GM = window.FZ_GAMES, AI = window.FazaaAI, ST = window.FZ_STAGES;
   const { $, $$, esc, ar, num, plus, FX, store, R } = F;
   const G = GM.GAMES, C = window.FZ_CONTENT;
 
@@ -317,6 +317,7 @@
     } catch { $('#qr').innerHTML = ''; }
     $('#brandSub').textContent = 'غرفة ' + ar(room);
     lobbySum();
+    ST.clear();
     F.show('screen-lobby');
     F.keepAwake(); window.__fzAwake = true;
   }
@@ -329,6 +330,7 @@
     store.del('fazaa-host-room');
     room = null; run = null; P = {}; T = {};
     $('#brandSub').textContent = 'شاشة المقدّم';
+    ST.clear();
     F.show('screen-intro');
   }
 
@@ -548,6 +550,9 @@
     $('#gName').textContent = g.name;
     $('#gMeta').textContent = sub;
     track($('#gTrack'));
+    // المسرح يتبع الفقرة والمرحلة، وخانة العدّاد تعرض رقم الجولة إذا وقف الوقت
+    ST.use(run.queue[run.gi].id, S.ph);
+    $('#stRd').innerHTML = S.ph === 'intro' ? (S.rn > 2 ? `<b>${ar(S.rn)}</b><small>${S.rn < 11 ? 'جولات' : 'جولة'}</small>` : `<b>${S.rn === 2 ? 'جولتان' : 'جولة'}</b>${S.rn === 1 ? '<small>واحدة</small>' : ''}`) : `<small>الجولة</small><b>${ar(run.ri + 1)}/${ar(S.rn)}</b>`;
   }
 
   // بطلا الشرح: قائدان من فريقين (أو مشاركان)، ومن ينقص تكمله شخصية من الساحة
@@ -590,17 +595,53 @@
     // شرح متحرك قصير يلعبه اثنان من الحاضرين، والقواعد كاملة لمن يبيها
     $('#stage').innerHTML = dem
       ? `<div class="g-intro has-demo">${badge}<div id="demoBox"></div>${roles}<details class="full-how"><summary>القواعد كاملة</summary><p class="how">${esc(GM.howOf(g, ind))}</p></details></div>`
-      : `<div class="g-intro" style="--d:0"><div class="booth-sign"><span class="b-ico">${g.ico}</span><h2>${esc(g.name)}</h2>${badge}</div><p class="how">${esc(GM.howOf(g, ind))}</p>${roles}</div>`;
+      : `<div class="g-intro" style="--d:0"><div class="booth-sign"><span class="b-ico">${g.ico}</span><h2>${esc(g.name)}</h2>${badge}</div>${ST.id && window.FZ_DEMO && FZ_DEMO.has(gid) ? FZ_DEMO.sumHtml(gid, ind) : ''}<p class="how">${esc(GM.howOf(g, ind))}</p>${roles}</div>`;
     jokerUI();
     if (stopDemo) stopDemo();
     stopDemo = dem ? FZ_DEMO.play($('#demoBox'), Object.assign({ id: gid, ind }, demoCast())) : null;
     const rd = $('#reDraw');
     if (rd) rd.onclick = () => { teamIds().forEach((t) => { run.duel[t] = (run.duel[t] || 0) + 1; }); pickDrawers(); Net.set(path('s/dw'), run.dw); renderIntro(); };
-    $('#nextBtn').textContent = 'ابدأ الجولة'; $('#nextBtn').disabled = false;
+    $('#nextBtn').textContent = 'ابدأ الجولة'; $('#nextBtn').disabled = false; swapShow(false);
     $('#skipBtn').hidden = false;
     $('#whoStrip').innerHTML = '';
     F.show('screen-stage'); sideScore();
     FX.swoosh();
+  }
+
+  // ---------- ذاكرة ما لُعب ----------
+  // تبقى على جهاز المقدّم بين الجلسات: الأولوية لما لم يُلعب، وإذا خلص صنف نبدأ من الأقدم
+  const SEEN = 'segal-seen-v1', SEEN_MAX = 500;
+  const keyOf = (it) => { const s = JSON.stringify(it); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
+  const seenOf = (gid) => { const m = (store.json(SEEN, {}) || {})[gid]; return m && typeof m === 'object' ? m : {}; };
+  function markSeen(gid, k) {
+    const all = store.json(SEEN, {}) || {}, m = Object.assign({}, all[gid]);
+    m[k] = Object.values(m).reduce((a, v) => Math.max(a, +v + 1 || 0), Math.floor(Date.now() / 1000)); // الأحدث أكبر دائمًا ولو في الثانية نفسها
+    const ks = Object.keys(m);
+    if (ks.length > SEEN_MAX) ks.sort((a, b) => m[a] - m[b]).slice(0, ks.length - SEEN_MAX).forEach((x) => { delete m[x]; });
+    all[gid] = m; store.put(SEEN, all);
+  }
+  // اختيار عنصر من صنف: لا يتكرر في الجلسة، والجديد على هذا الجهاز أولًا
+  function pickFresh(gid, list, ok = () => true) {
+    const used = run.used[gid] = run.used[gid] || [], seen = seenOf(gid), keys = list.map(keyOf);
+    let elig = list.map((_, i) => i).filter((i) => ok(list[i]));
+    if (!elig.length) elig = list.map((_, i) => i);
+    let free = elig.filter((i) => !used.includes(keys[i]));
+    if (!free.length) { run.used[gid] = used.filter((k) => !elig.some((i) => keys[i] === k)); free = elig; }
+    const fresh = free.filter((i) => !seen[keys[i]]);
+    const from = fresh.length ? fresh : free.slice().sort((a, b) => seen[keys[a]] - seen[keys[b]]).slice(0, Math.max(1, Math.ceil(free.length / 5)));
+    const i = from[Math.floor(Math.random() * from.length)];
+    run.used[gid].push(keys[i]); markSeen(gid, keys[i]);
+    return [i, list[i]];
+  }
+  // «سؤال غيره»: جولة برقم جديد بدل الحالية، فلا نقاط ولا إجابات قديمة، وعدد الجولات كما هو
+  let swapping = false;
+  const swapShow = (on) => { const b = $('#swapBtn'), id = run && run.queue[run.gi] && run.queue[run.gi].id; b.hidden = !on || id === 'mines' || (id === 'quick' && !!window.AtharQuiz && window.AtharQuiz.load('fazaa', 'diwan', ['diwan', 'host']).src === 'host'); b.textContent = ['draw', 'describe'].includes(id) ? 'صورة غيرها' : 'سؤال غيره'; };
+  async function swapRound() {
+    if (swapping || roundBusy || S.ph !== 'play' || S.g === 'mines' || endingR === S.r) return;
+    swapping = true; roundBusy = true; swapShow(false); stopTimer();
+    if (offA) { offA(); offA = null; }
+    run.ri--;
+    try { await startRound(); } finally { swapping = false; }
   }
 
   // ---------- جولة عادية ----------
@@ -613,17 +654,7 @@
     if (id === 'quick' && !hostQ && quiz && quiz.src === 'host') { askHostQ(); return; }
     run.ri++;
     const seed = (Math.random() * 2 ** 31) >>> 0;
-    const pick = (gid, list, ok = () => true) => {
-      const used = run.used[gid] = run.used[gid] || [];
-      let elig = list.map((_, i) => i).filter((i) => ok(list[i]));
-      if (!elig.length) elig = list.map((_, i) => i);
-      let free = elig.filter((i) => !used.includes(i));
-      if (!free.length) { run.used[gid] = used.filter((i) => !elig.includes(i)); free = elig; }
-      const i = free[Math.floor(Math.random() * free.length)];
-      run.used[gid].push(i);
-      return [i, list[i]];
-    };
-    const made = g.make({ seed, cfg: SET, pick, quiz, hostQ, last: run.ri + 1 >= run.queue[run.gi].rounds, rounds: run.queue[run.gi].rounds });
+    const made = g.make({ seed, cfg: SET, pick: pickFresh, quiz, hostQ, last: run.ri + 1 >= run.queue[run.gi].rounds, rounds: run.queue[run.gi].rounds });
     if (!made) { F.toast('ما فيه أسئلة متاحة'); afterRound(); return; }
     run.cur = { d: made.d, k: made.k };
     run.rk = (run.rk || 0) + 1;
@@ -639,7 +670,7 @@
     if (offA) offA();
     offA = Net.watch(path('a/' + r), (v) => { A = v || {}; liveAnswers(); });
     head(g, `الجولة ${ar(run.ri + 1)} من ${ar(st.rn)}`);
-    $('#nextBtn').textContent = 'أنهِ الوقت'; $('#skipBtn').hidden = true;
+    $('#nextBtn').textContent = 'أنهِ الوقت'; $('#skipBtn').hidden = true; swapShow(true);
     renderPlay(vw > 0);
     FX.whistle();
     startTimer();
@@ -649,6 +680,7 @@
     const g = gameOf();
     g.host($('#stage'), Object.assign(ctxBase(), { view }));
     $('#stage').dataset.view = view ? '1' : '';
+    ST.fitAll();
     liveAnswers();
   }
   // من المطلوب منه يجاوب؟
@@ -676,39 +708,42 @@
       $$('.drawer', $('#stage')).forEach((el, i) => { const pid = Object.keys(S.dw || {})[i]; el.classList.toggle('done', !!(pid && A[pid])); });
     }
     // الكل أرسل؟ ننهي الجولة بعد لحظة
-    if (exp.length && n >= exp.length && !roundBusy && run.queue[run.gi].id !== 'mines') { roundBusy = true; setTimeout(endRound, 700); }
+    if (exp.length && n >= exp.length && !roundBusy && run.queue[run.gi].id !== 'mines') { roundBusy = true; setTimeout(() => endRound('all'), ST.id ? 260 : 700); }
   }
   function startTimer() {
-    stopTimer();
+    stopTimer(); startTimer.last = 0;
     const tick = () => {
       const left = (S.at + S.dl * 1000 - now()) / 1000;
       const pre = (S.at - now()) / 1000;
       const vwLeft = (S.at + (S.vw || 0) * 1000 - now()) / 1000;
       // عين الصقر: انتهت المشاهدة؟
       if (S.vw && $('#stage').dataset.view === '1' && vwLeft <= 0) { renderPlay(false); FX.swoosh(); }
-      if (pre > 0) $('#timer').innerHTML = F.ring(1, '…', 'pre');
+      if (pre > 0) F.setRing($('#timer'), 1, '…', 'pre');
       else {
         const k = left / S.dl;
-        $('#timer').innerHTML = F.ring(k, F.clock(left), left <= 5 ? 'hot' : '');
-        if (left <= 5 && left > 0 && Math.ceil(left) !== startTimer.last) { startTimer.last = Math.ceil(left); FX.tick(0.14); }
+        F.setRing($('#timer'), k, F.clock(left), left <= 5 ? 'hot' : '');
+        if (left <= 5 && left > 0 && Math.ceil(left) !== startTimer.last) { startTimer.last = Math.ceil(left); FX.tick(0.14); ST.beat(startTimer.last); }
       }
-      if (left <= 0) { stopTimer(); if (S.g === 'mines') minesTimeout(); else endRound(); }
+      if (left <= 0) { stopTimer(); if (S.g === 'mines') minesTimeout(); else endRound('time'); }
     };
     tick(); timerId = setInterval(tick, 250);
   }
   function stopTimer() { clearInterval(timerId); timerId = 0; }
 
   let endingR = null; // يمنع إنهاء الجولة مرتين (ضغطة المقدّم مع وصول آخر جواب)
-  async function endRound() {
+  async function endRound(why = 'host') {
     if (S.ph !== 'play' || endingR === S.r) return;
     endingR = S.r;
     stopTimer(); roundBusy = true;
     const g = gameOf();
-    $('#nextBtn').disabled = true;
+    $('#nextBtn').disabled = true; swapShow(false);
     // مهلة قصيرة لوصول آخر الإجابات (إرسال تلقائي من الجوالات)
     await Net.update(path('s'), { ph: 'lock' }); S.ph = 'lock';
-    $('#stage').insertAdjacentHTML('beforeend', '<div class="judging">⏳ نجمع الإجابات…</div>');
-    await new Promise((r) => setTimeout(r, run.queue[run.gi].id === 'draw' || run.queue[run.gi].id === 'describe' ? 2200 : 900));
+    const slow = run.queue[run.gi].id === 'draw' || run.queue[run.gi].id === 'describe';
+    // في المسارح: كلمة تُختم ثم صمت قصير. والكل أرسل؟ ما فيه أحد ننتظره، فالمهلة أقصر
+    if (ST.id && !slow) { ST.use(ST.id, 'lock'); ST.hush($('#stage'), why === 'all' ? 'الكل أرسل!' : why === 'time' ? 'خلص الوقت!' : 'وقف!'); }
+    else $('#stage').insertAdjacentHTML('beforeend', '<div class="judging">⏳ نجمع الإجابات…</div>');
+    await new Promise((r) => setTimeout(r, slow ? 2200 : ST.id && why === 'all' ? 520 : 900));
     A = (await Net.get(path('a/' + S.r))) || {};
     // الفرق: نحتسب إجابة القائد فقط (الحماية في القواعد أيضًا)
     if (S.m === 'team') {
@@ -725,7 +760,9 @@
     const pp = ind ? (res.pp && Object.keys(res.pp).length ? res.pp : (res.tp || {})) : (res.pp || {});
     const tp = applyScores(pp, ind || g.mode === 'solo' ? null : (res.tp || {}), { bank: bankOn });
     const rev = Object.assign({}, res.rev, { pp, tp: ind ? {} : tp }, bankOn && lastBank ? { bank: lastBank } : {});
-    await setState(Object.assign({}, S, { ph: 'reveal', k: JSON.stringify(rev) }));
+    // لحظة ظهور الجواب بوقت الخادم: تتزامن عليها الشاشة والجوالات، فلا يسبق جوال الشاشة
+    const cue = ST.id && g.cue ? now() + 150 + g.cue(run.cur.d, res.rev || {}) : 0;
+    await setState(Object.assign({}, S, { ph: 'reveal', k: JSON.stringify(rev) }, cue ? { at: Math.round(cue) } : {}));
     const rev_r = S.r;
     saveRun();
     // فقرات الكشف المتحرك (كم السعر) تعرض النقاط بعد ما يخلص الكشف
@@ -735,12 +772,15 @@
       if (!g.anim && !rev.bank) { const best = Math.max(0, ...Object.values(tp)); if (best > 0) FX.clap(5); else FX.wrong(); }
     };
     // بعد الكشف: الحصالة (في الفرق) ثم النقاط
-    const after = () => (rev.bank && window.FZ_BANK ? FZ_BANK.show({ info: rev.bank, T, done: fin }) : fin());
+    const after = () => (rev.bank && window.FZ_BANK ? FZ_BANK.show({ info: rev.bank, T, done: fin, quick: run.ri + 1 < run.queue[run.gi].rounds }) : fin());
     $('#whoStrip').innerHTML = '';
-    g.reveal($('#stage'), Object.assign(c, { rev, pp, done: g.anim ? after : null }));
+    ST.use(run.queue[run.gi].id, 'reveal');
     $('#answered').innerHTML = ''; $('#timer').innerHTML = '';
+    const nextLabel = run.ri + 1 < run.queue[run.gi].rounds ? 'الجولة التالية' : 'نتائج الفقرة';
+    g.reveal($('#stage'), Object.assign(c, { rev, pp, cue: cue ? () => cue - now() : null, done: g.anim ? () => { $('#nextBtn').textContent = nextLabel; after(); } : null }));
     if (!g.anim) { if (rev.bank) setTimeout(() => { if (S.ph === 'reveal' && S.r === rev_r) after(); else fin(); }, 1500); else fin(); }
-    $('#nextBtn').textContent = run.ri + 1 < run.queue[run.gi].rounds ? 'الجولة التالية' : 'نتائج الفقرة';
+    // الكشف ماشٍ؟ الضغطة الأولى تكمله، والثانية تنتقل
+    $('#nextBtn').textContent = ST.busy() ? 'تخطَّ الكشف' : nextLabel;
     $('#nextBtn').disabled = false;
   }
   const roundTeamPts = (tp) => (ind
@@ -796,7 +836,7 @@
     if (offA) offA();
     offA = Net.watch(path('a/' + r), (v) => { A = v || {}; liveAnswers(); minesPlaceProgress(); });
     head(g, `الجولة ${ar(run.ri + 1)} من ${ar(S.rn)} — خبّوا الألغام`);
-    $('#nextBtn').textContent = 'أنهِ التخبئة'; $('#skipBtn').hidden = true;
+    $('#nextBtn').textContent = 'أنهِ التخبئة'; $('#skipBtn').hidden = true; swapShow(false);
     minesPlaceProgress();
     FX.whistle();
     startTimer();
@@ -856,6 +896,7 @@
     if (offA) offA();
     offA = Net.watch(path('a/' + r), (v) => { const a = v && cur && v[cur]; if (a && !roundBusy) { roundBusy = true; minesMove(ak, +a.v); } });
     head(G.mines, `الجولة ${ar(run.ri + 1)} من ${ar(S.rn)} — بالدور`);
+    $('#nextBtn').textContent = 'افتح عنه';
     minesRender();
     startTimer();
   }
@@ -869,7 +910,7 @@
         : `<div class="m-turn big" style="--tc:${actorColor(ak)}"><span class="mx-av" style="--tc:${actorColor(ak)}">${esc((actorName(ak) || '؟').slice(0, 1))}</span><span>الدور على <b>${esc(actorName(ak))}</b>${minesSt.unit === 'team' && P[S.cur] ? `<small>👑 ${esc(P[S.cur].n)} يضغط</small>` : ''}</span></div>`;
     $('#stage').innerHTML = `<div class="mines-host v2"><div class="mx-top">${top}</div>
       <div class="mx-main">${GM.minesBoard(minesSt, { pick: picking })}
-      <div class="mx-side"><div class="mx-stat"><span>💣 <b>${ar(bombsN)}</b> ${bombsN > 2 && bombsN < 11 ? 'ألغام مخبّاة' : 'لغم مخبّى'}</span><span>✓ <b>${ar(safeN)}</b> آمنة</span><span>▦ ${ar(minesSt.n)}×${ar(minesSt.n)}</span></div>
+      <div class="mx-side"><div class="mx-stat"><span>💣 ${bombsN === 1 ? '<b>لغم</b> واحد مخبّى' : bombsN === 2 ? '<b>لغمان</b> مخبّيان' : `<b>${ar(bombsN)}</b> ${bombsN < 11 ? 'ألغام مخبّاة' : 'لغمًا مخبّى'}`}</span><span>✓ <b>${ar(safeN)}</b> آمنة</span><span>▦ ${ar(minesSt.n)}×${ar(minesSt.n)}</span></div>
         <ol class="mx-list">${minesSt.order.map((x) => { const out = minesSt.out.includes(x); return `<li class="mx-row ${out ? 'out' : ''} ${x === ak && !flash ? 'now' : ''}" style="--tc:${actorColor(x)}"><i class="mx-dot"></i><b>${esc(actorName(x))}</b><span>${out ? '💥 طلع' : x === ak && !flash ? '👈 دوره' : '🟢'}</span><em>${out ? '٠' : ar(minesSt.pot[x] || 0)}</em></li>`; }).join('')}</ol></div></div></div>`;
   }
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -949,6 +990,7 @@
     playersTop($('#playersTop'));
     $('#boardNext').textContent = last ? 'إعلان الفائز 🏆' : `الفقرة التالية: ${G[run.queue[run.gi + 1].id].ico} ${G[run.queue[run.gi + 1].id].name}`;
     track($('#boardTrack'), run.gi);
+    ST.use(run.queue[run.gi].id, 'board');
     F.show('screen-board');
     showBoard(st, gi, gp);
   }
@@ -1067,6 +1109,7 @@
     $('#winTitle').innerHTML = w && w.pts > 0 ? `${champs.length > 1 ? 'تعادل! الأبطال' : ind ? 'البطل' : 'الفائز'}: ${champs.map((x) => `<span style="color:${unitColor(x.t)}">${esc(unitName(x.t))}</span>`).join(' و')}` : 'انتهى السِّجال';
     boardList($('#endList'), ind ? st.slice(0, 10) : st);
     playersTop($('#endPlayers'));
+    ST.clear();
     F.show('screen-end');
     $('#screen-end .board.end').classList.remove('cer-on', 'cer-done');
     lastStand = st;
@@ -1113,8 +1156,9 @@
       if (S.g === 'mines') { if (S.sub === 'place') minesStartTurns(); else minesTimeout(); return; }
       endRound(); return;
     }
-    if (S.ph === 'reveal') afterRound();
+    if (S.ph === 'reveal') { if (!ST.skip()) afterRound(); }
   });
+  $('#swapBtn').addEventListener('click', swapRound);
   $('#skipBtn').addEventListener('click', async () => {
     const ok = await F.confirmBox({ title: 'تخطّي الفقرة؟', text: 'ننتقل للفقرة اللي بعدها بدون نقاط.', yes: 'تخطَّ' });
     if (ok) {
