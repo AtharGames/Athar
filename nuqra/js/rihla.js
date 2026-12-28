@@ -139,8 +139,8 @@
     // الوصول إلى المكان الأخير: door في الحفرة نقطة الدخول، و face اتجاهه
     core(L = [], o = {}) {
       const d = this.def.door || [0, -1], e = this.def.face || [0, 1], z = this.def.dz || 0, A = this.from(d[0] - e[0] * 2, d[1] - e[1] * 2, z), E = this.from(d[0], d[1], z);
-      /* بساط الباب: الدرب ينزل إلى المكان الأخير فتصله الكرة أسرع مما ضُربت، فيمسكها البساط عند الباب. لا يعمل إلا على الداخل من الدرب. ومن عبره ثم سقط رجع إلى الباب لا إلى الساحة */
-      const m = o.mat === undefined ? 1.6 : o.mat; if (m) this.mat = [d[0], d[1], e[0], e[1], m, HW, z]; this.stops.push([d[0] + e[0] * 1.1, d[1] + e[1] * 1.1, z, 1.15]);
+      /* mat: بساط الباب، حيث الماء أمام الداخل مباشرة. الدرب ينزل فتصل الكرة أسرع مما ضُربت، فيمسكها البساط (لا يمسك إلا الداخل من الدرب). ومن عبر الباب ثم سقط رجع إليه لا إلى الساحة */
+      if (o.mat) this.mat = [d[0], d[1], e[0], e[1], o.mat, HW, z]; this.stops.push([d[0] + e[0] * 1.1, d[1] + e[1] * 1.1, z, 1.15]);
       this.b.doors.push([d[0] - e[1] * HW, d[1] + e[0] * HW, d[0] + e[1] * HW, d[1] - e[0] * HW]); if (!L.length && hyp(E[0] - this.k.x, E[1] - this.k.y) < 4.4) return this.track([E], Object.assign({ lead: 0.5 }, o)); return this.track([...L, [A[0], A[1], miss(o.z) ? null : o.z, o.r || 2.4], E], o);
     }
     finish() { this.mid.pop(); return this; }

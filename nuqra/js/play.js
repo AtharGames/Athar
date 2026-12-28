@@ -269,10 +269,12 @@ window.Play = (() => {
     // إلى أي جهة ننظر من المكان الذي فيه الكرة؟ 0 إلى الأمام كما كُتب النص، و1 التفتنا يسارًا، و2 إلى الخلف، و3 يمينًا
     function facing(p) { if (isIn(p)) return 0; const a = st.road && court(p), d = wrapA(cam.dy - rotW() - (a ? Math.atan2(a.y[1], a.y[0]) : Math.PI / 2)), m = Math.abs(d); return m < 1.05 ? 0 : m > 2.09 ? 2 : d > 0 ? 1 : 3; }
     function placeOf(p) { const L = st.C.sah || [], a = court(p); if (a) return a.n - 1; if (!st.road || !L.length) return L.length; st.ex = st.ex || L.map((e) => roadS(st.road, e.e.slice(0, 3))); const s = roadS(st.road, p), k = st.ex.findIndex((e) => s < e - 0.1); return k < 0 ? L.length : k; }
-    // مخرج الساحة: أسهم خضراء تمشي نحوه، أو حلقة تنبض حول البئر
+    // مخرج الساحة: أسهم خضراء تمشي نحوه، أو حلقة تنبض حول البئر. وفي المكان الأخير: أسهم إلى الفم الذي يدخل منه (كهف، باب برج…)، فمن فوق لا يُرى أنه مدخل
+    function march(x, y, z, dx, dy) { for (let k = 0; k < 3; k++) { const f = (st.t * 0.55 + k / 3) % 1, u = -1.5 + 1.5 * f, al = 0.95 * Math.sin(Math.PI * f), g = (m, v) => worldOf([x + dx * (u + m) - dy * v, y + dy * (u + m) + dx * v, z + 0.022]); if (al > 0.05) for (const q of [1, -1]) fx.quad(g(-0.2, 0.42 * q), g(-0.38, 0.42 * q), g(0.04, 0), g(0.22, 0), [0.1, 0.68, 0.33], al, 0); } }
     function exits() {
-      const p = st.wide < 0.3 && st.cur && st.cur[subject()], a = p && court(p); if (!a || !a.e || st.inside) return; const [x, y, z, dx, dy] = a.e, G = [0.1, 0.68, 0.33]; if (!dx && !dy) { const u = (st.t * 0.7) % 1; fx.disc(worldOf([x, y, z + 0.022]), 0.95 - 0.45 * u, G, 0.85 * Math.sin(Math.PI * u), 3); return; }
-      for (let k = 0; k < 3; k++) { const f = (st.t * 0.55 + k / 3) % 1, u = -1.5 + 1.5 * f, al = 0.95 * Math.sin(Math.PI * f), g = (m, v) => worldOf([x + dx * (u + m) - dy * v, y + dy * (u + m) + dx * v, z + 0.022]); if (al > 0.05) for (const q of [1, -1]) fx.quad(g(-0.2, 0.42 * q), g(-0.38, 0.42 * q), g(0.04, 0), g(0.22, 0), G, al, 0); }
+      const p = st.wide < 0.3 && st.cur && st.cur[subject()], a = p && court(p); if (!p || st.inside) return;
+      if (!a) { if (placeOf(p) >= (st.C.sah || []).length) for (const g of st.C.gates) if (/^(in|bab)$/.test(g.name) && g.x < 45) { const f = g.face && g.face.length ? [-g.face[0], -g.face[1]] : [0, 1], s = (g.x - p[0]) * f[0] + (g.y - p[1]) * f[1], on = g.open === undefined || S.val(g.open, st.H.sim.tick, st.H.sim.S) > 0.5; if (s > 0.4 && on && Math.abs((g.z || 0) - p[2]) < 0.9) march(g.x - f[0] * 0.35, g.y - f[1] * 0.35, (g.z || 0.1) - 0.1, f[0], f[1]); } return; }
+      if (!a.e) return; const [x, y, z, dx, dy] = a.e; if (!dx && !dy) { const u = (st.t * 0.7) % 1; fx.disc(worldOf([x, y, z + 0.022]), 0.95 - 0.45 * u, [0.1, 0.68, 0.33], 0.85 * Math.sin(Math.PI * u), 3); return; } march(x, y, z, dx, dy);
     }
     // رايات مثلثة على أركان ساحات الحفرة ترفرف مع الريح، بلون علم العالم وبيضاء
     function pennants() {

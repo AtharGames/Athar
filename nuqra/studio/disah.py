@@ -316,7 +316,7 @@ PK = [ # (x, y, نصف القطر, الارتفاع)
  (28.8, -13.4, 2.0, 5.8), (28.4, -7.2, 2.3, 8.2), (29.2, -1.0, 2.6, 10.8), (28.0, 5.0, 2.5, 9.6), (29.0, 11.2, 2.9, 12.8), (25.2, 16.6, 2.8, 11.4), (27.8, 21.0, 2.6, 13.2), (20.6, 21.6, 2.9, 12.6), (15.4, 17.0, 2.3, 8.8), (14.6, 22.4, 2.6, 11.0), (10.8, 18.6, 1.8, 7.2), (20.0, 14.2, 1.7, 6.2),
  (-13.6, 9.2, 1.7, 5.6), (-11.6, 4.6, 1.5, 4.8), (13.2, 9.6, 1.9, 6.4), (12.4, 4.2, 1.5, 4.6)]
 for i, (x, y, r, hh) in enumerate(PK): peak(x, y, r, hh, i * 5 + 3, 24 if r > 2.3 and y < 15 else 20, sq=.9 + .2 * ((i * 7) % 3) / 2)
-for k, (r, hh) in enumerate(((2.2, 9.0), (2.6, 12.0), (1.9, 7.0), (3.0, 14.0))): W.proto(f'amud{k}', pillar(r, hh, 71 + k * 5, -1.4, 18, 0))
+for k, (r, hh, s, l, lo, d, sq) in enumerate(((2.2, 8.4, 12, 4, .34, .3, .76), (2.6, 11.4, 23, 5, .3, .3, .78), (1.9, 5.0, 35, 4, .4, .24, .74), (3.0, 13.4, 86, 5, .34, .34, .86))): W.proto(f'amud{k}', pillar(r * 1.06, hh, s, -1.4, 20, 0, lobes=l, dome=d, low=lo, squash=sq)) # رؤوس مستوية ومدرّجة وقاعدة عريضة: كانت مدوّرة الرأس بطوق فاتح فتشبه شخصًا ملثمًا
 r4 = random.Random(17); FAR = []
 for _ in range(5000):
     if len(FAR) > 74: break
@@ -428,6 +428,19 @@ D_.join(lamps((cx - 5.0, cy + .4, gz_(cx - 5, cy) + 3.6), (cx + 4.9, cy - 1.0, g
 cx, cy, _ = SET['lake']; zc = low(cx, cy, 5.6) + .1; PN = [(cx + 4.4 * (1 + .18 * sin(3 * a + 1)) * cos(a), cy + 2.9 * (1 + .16 * sin(2 * a + .6)) * sin(a)) for a in [TAU * k / 30 for k in range(30)]]; W.water(Polygon(PN).buffer(.1), zc - .06, .34); D_.join(prism(ccw(PN), zc - 1.0, zc - .4, 'bed', 'bed')); D_.join(sweep([(.62, -.9), (.42, .0), (.14, .16), (-.2, .1), (-.4, -.42)], [(*p, zc) for p in PN], 'rock3', closed=True)); [stone(cx + 4.7 * (1 + .2 * sin(3 * a + 1)) * cos(a), cy + 3.2 * sin(a), zc + .02, rn.uniform(.26, .5), k * 7 + 2) for k, a in enumerate([TAU * k / 19 for k in range(19)])]
 for k in range(16): a = TAU * k / 16 + rn.uniform(-.12, .12); q = rn.uniform(1.25, 1.6); x, y = cx + 4.4 * q * cos(a), cy + 3.2 * q * sin(a); W.inst(('palmA', 'palmC', 'palmB')[k % 3], x, y, gz_(x, y) - .05, k * 1.7, rn.uniform(.85, 1.15), rn.uniform(-1, 1))
 for k in range(44): a = rn.uniform(0, TAU); q = rn.uniform(1.12, 1.62); x, y = cx + 4.4 * q * cos(a), cy + 2.9 * q * sin(a); W.inst(('reedA', 'diflah', 'reedB', 'reedA')[k % 4], x, y, max(gz_(x, y), zc) - .02, k, rn.uniform(.7, 1.25), rn.uniform(-1, 1), 1)
+# واحة آخر الوادي: نخيل ودفلى وقصب خلف حلقة الكأس وعلى جانبيها (لا أمامها حتى لا تحجب اللاعب)، ونخيل على جانبي بستان النخيل
+ow = HW('infiraj', (0, 11.4, 0)); RAD = math.radians; ok_ = lambda x, y, r: _clear(x, y, r) and all(math.hypot(x - a, y - b) > c * .92 + r * .6 for a, b, c in RB); nn = [0, 0, 0]
+for k, (a, q) in enumerate(((8, 5.0), (24, 4.6), (40, 5.6), (55, 4.5), (70, 5.9), (86, 4.7), (101, 6.0), (117, 4.5), (133, 5.6), (150, 4.6), (166, 5.4), (184, 4.9), (78, 7.4), (110, 7.6), (-10, 5.6), (196, 5.8))):
+    x, y = ow.x + q * cos(RAD(a)), ow.y + q * sin(RAD(a))
+    if ok_(x, y, .45): W.inst(('palmC', 'palmA', 'palmB')[k % 3], x, y, gz_(x, y) - .05, k * 1.7, rn.uniform(.9, 1.2), rn.uniform(-1, 1)); nn[0] += 1
+for k in range(46):
+    a, q = RAD(rn.uniform(-14, 194)), rn.uniform(3.7, 5.4); x, y = ow.x + q * cos(a), ow.y + q * sin(a)
+    if ok_(x, y, .3): W.inst(('reedA', 'diflah', 'reedB', 'diflah')[k % 4], x, y, gz_(x, y) - .02, k, rn.uniform(.7, 1.2), rn.uniform(-1, 1), 1); nn[1] += 1
+SG = [a for a in W.D['holes'][ID['infiraj']]['art'] if a.get('kind') == 'saha'][2]
+for k in range(12): # البستان مرفوع عن الأرض، فلا يظهر من النخل إلا الطويل
+    s_ = -1 if k % 2 else 1; u, v = s_ * (SG['W'] / 2 + 1.75 + .35 * (k % 3)), 1.4 + (k // 2) * (SG['L'] - 2.4) / 5; p = HW('infiraj', tuple(SG['o'][i] + (SG['x'][i] if i < 2 else 0) * u + (SG['y'][i] if i < 2 else 0) * v for i in range(3)))
+    if _clear(p.x, p.y, .4): W.inst('palmC', p.x, p.y, gz_(p.x, p.y) - .05, k * 2.1, max(1.0, (p.z - gz_(p.x, p.y) + 1.9) / 4.6), rn.uniform(-1, 1)); nn[2] += 1
+print('نخيل الواحة والبستان', nn)
 # جسر الحبال بين جبلين
 cx, cy, _ = SET['span']; zs_ = max(gz_(cx - 4.6, cy), gz_(cx + 4.6, cy)); [D_.join(pillar(r_, hh, s_, -1.2, 18, gz_(cx + x, cy + y), dome=.35), T(cx + x, cy + y, gz_(cx + x, cy + y))) for x, y, r_, hh, s_ in ((-4.7, 0, 2.1, 7.9, 31), (4.7, .4, 2.2, 8.1, 37))]; D_.join(ropebridge((cx - 3.3, cy, zs_ + 7.7), (cx + 3.1, cy + .3, zs_ + 7.9), .8, .5))
 # ماعز على الصخور، وألواح نقوش قرب المسارات

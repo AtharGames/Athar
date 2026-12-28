@@ -62,7 +62,9 @@
   function resume() { const g = LS.get('game', null); if (!g || g.v !== 1) return; Object.assign(G, g); ui.close(true); screen('screen-play'); play.title(null); hole(g.k, { order: g.order, log: g.log, T: g.T }); }
 
   /* ---------- البداية ---------- */
-  function home() { G.tk = (G.tk || 0) + 1; play.stop(); G.H = null; G.kind = ''; ui.hud(false); document.body.classList.remove('wide'); screen('screen-intro'); play.title({ k: innerWidth > innerHeight * 1.1 ? 0.86 : 0.74, up: 0 }); window.Snd.ambient('birds'); ballPill(); worldPick(); if (view.S.wid !== set.w && single()) show(set.w); const b = $('#resumeBtn'); b.textContent = 'تابع مباراتك'; b.hidden = !LS.get('game', null); if (window.NQRoom) window.NQRoom.offer(); }
+  // على الجوال ترتفع الصورة وتقترب، فتظهر الساحات والأعلام بين الشعار واللوحة، لا الأرض البعيدة وحدها
+  const titleCam = () => (innerWidth > innerHeight * 1.1 ? { k: 0.86, up: 0 } : { k: 0.6, up: -11.5 });
+  function home() { G.tk = (G.tk || 0) + 1; play.stop(); G.H = null; G.kind = ''; ui.hud(false); document.body.classList.remove('wide'); screen('screen-intro'); play.title(titleCam()); window.Snd.ambient('birds'); ballPill(); worldPick(); if (view.S.wid !== set.w && single()) show(set.w); const b = $('#resumeBtn'); b.textContent = 'تابع مباراتك'; b.hidden = !LS.get('game', null); if (window.NQRoom) window.NQRoom.offer(); }
   /* اختيار العالم من الشاشة الأولى: صورة لكل عالم، والمجسم وراءها يتبدّل معها */
   const single = () => !Array.isArray(set.pick) && set.pick !== 'mix'; let shown = 0;
   function worldPick() {
@@ -93,6 +95,6 @@
   Object.assign(ctx, { show, me, LS, start, hole, home, screen, order, course, finish, rid, okBall, next3, clock });
   window.NQctx = ctx;
   // التحميل: الحفرة الأولى ثم الأرض، فيصير الدخول إلى اللعب فوريًا
-  const g0 = LS.get('game', null), first = M.course(set, 'x', W)[0].split('.'); $('#resumeBtn').hidden = !g0; ballPill(); worldPick(); play.title({ k: innerWidth > innerHeight * 1.1 ? 0.86 : 0.74, up: 0 }); if (window.NQRoom) window.NQRoom.init(ctx);
+  const g0 = LS.get('game', null), first = M.course(set, 'x', W)[0].split('.'); $('#resumeBtn').hidden = !g0; ballPill(); worldPick(); play.title(titleCam()); if (window.NQRoom) window.NQRoom.init(ctx);
   view.world(first[0], first[1] - 1).then(() => view.base()).then(() => { if (!shown) canvas.classList.add('on'); }).catch(() => {});
 })();

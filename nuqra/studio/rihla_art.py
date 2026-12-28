@@ -315,17 +315,17 @@ class Journey:
         s.fix.join(tube([tuple(c - u * (w + .1) + UP * (z + H)), tuple(c + u * (w + .1) + UP * (z + H))], .06, 7, L['beam'])); [s.fix.join(tube([tuple(c + u * e * w + UP * (z - .3)), tuple(c + u * e * w + UP * (z + H + .16))], .07, 7, L['beam'])) for e in (-1, 1)]
     def cross(s, x, y): # يمين الدرب عند نقطة: عمودي على أقرب منصة
         a = min((a for a, p, z in s.pads), key=lambda a: Polygon(a['pts']).distance(Point(x, y))); P = a['pts']; E = [(Vector((*P[(i + 1) % len(P)], 0)) - Vector((*P[i], 0))) for i in range(len(P))]; e = max(E, key=lambda v: v.length); return Vector((-e.y, e.x, 0)).normalized()
-    def bisat(s): # بساط الباب بنقش السدو: يمسك الكرة السريعة الداخلة من الدرب. أشكال مرسومة على الأرض لا ترمي ظلًا
+    def bisat(s): # بساط الباب: حصير خوص يمسك الكرة السريعة الداخلة من الدرب. لونه هادئ (لونان متقاربان) حتى لا تضيع فوقه أي كرة
         if not s.d.get('mat'): return
-        x, y, fx, fy, n, w, z = s.d['mat']; c = s.L.get('bisat') or s.L.get('sadu') or ('red', 'dark', 'white', 'gold'); f = Vector((fx, fy, 0)); r = Vector((fy, -fx, 0)); w -= .07; a, b = .1, n - .06
+        x, y, fx, fy, n, w, z = s.d['mat']; c, c2 = s.L.get('bisat') or (s.L['khos'], s.L['beam']); f = Vector((fx, fy, 0)); r = Vector((fy, -fx, 0)); w -= .07; a, b = .1, n - .06
         P = lambda u, v, q: tuple(Vector((x, y, z + .003 + q * .0015)) + r * u + f * v); poly = lambda L_, k, q: s.dec.add([P(u, v, q) for u, v in L_], [tuple(range(len(L_)))], k); rect = lambda u0, v0, u1, v1, k, q: poly([(u0, v0), (u1, v0), (u1, v1), (u0, v1)], k, q)
-        rect(-w, a, w, b, c[0], 0); m = (a + b) / 2; h_ = min(.3, (b - a) * .26)
-        for q in (a + .05, b - .13): rect(-w, q, w, q + .08, c[1], 1)
-        for q in (a + .16, b - .19): rect(-w, q, w, q + .03, c[2], 1)
-        rect(-w, m - h_, w, m + h_, c[1], 1); k = 5; st = 2 * w / k
-        for j in range(k): u = -w + st * (j + .5); poly([(u - st * .4, m), (u, m - h_ * .82), (u + st * .4, m), (u, m + h_ * .82)], c[2 if j % 2 else 3], 2); poly([(u - st * .17, m), (u, m - h_ * .36), (u + st * .17, m), (u, m + h_ * .36)], c[0], 3)
-        for j in range(13): # أهداب الطرفين
-            u = -w + .03 + j * (2 * w - .06) / 12; [rect(u - .012, v0, u + .012, v0 + .07, c[2], 0) for v0 in (a - .07, b)]
+        rect(-w, a, w, b, c, 0); [rect(-w, q, w, q + .045, c2, 1) for q in (a + .05, b - .095)]
+        k = 6; st = 2 * w / k; v0, v1 = a + .2, b - .2; m = 3; h_ = (v1 - v0) / m # تعشيق الخوص: معيّنات رفيعة متكررة
+        for i in range(m):
+            for j in range(k):
+                u, v = -w + st * (j + .5), v0 + h_ * (i + .5); o = [(-st * .5, 0), (0, -h_ * .5), (st * .5, 0), (0, h_ * .5)]; q = .7; [poly([(u + p0[0] * .97, v + p0[1] * .97), (u + p1[0] * .97, v + p1[1] * .97), (u + p1[0] * q, v + p1[1] * q), (u + p0[0] * q, v + p0[1] * q)], c2, 1) for p0, p1 in zip(o, o[1:] + o[:1])]
+        for j in range(15): # أهداب الطرفين
+            u = -w + .03 + j * (2 * w - .06) / 14; [rect(u - .012, v_, u + .012, v_ + .07, c, 0) for v_ in (a - .07, b)]
     def conveyor(s, a): # سير بأسطوانات. أسهمه تجري في اللعبة نفسها (play.js)، فلا تُرسم هنا أسهم ثابتة تختلط بها
         h = s.h; L = s.L; z = plane(a['z']); P = [Vector((*p, z(*p))) for p in a['pts']]; h.slab(a, L['belt'], L['iron'], .12); A, B, C_, D_ = P; ln = (D_ - A).length; n = round(ln / .5)
         for j in range(n + 1): t = j / n; p, q = A.lerp(D_, t), B.lerp(C_, t); e = (q - p).normalized() * .1; s.fix.join(tube([tuple(p - e - UP * .13), tuple(q + e - UP * .13)], .06, 7, L['iron']))
