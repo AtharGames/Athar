@@ -6,10 +6,10 @@ import asyncio, io, os, sys
 from PIL import Image
 from playwright.async_api import async_playwright
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'..','img','games'); URL=f"http://127.0.0.1:{os.environ.get('KH_PORT','8124')}/khabsa/index.html"
-SHOT={'golf':(2.4,'0004','e100',1.5,.5,.5),'salt':(6.6,'000k','9103',1.35,.5,.5),'duo':(2.4,'0004','c100',1.7,.5,.66),'tile':(4.4,'0001','9100',1.7,.5,.52),'pass':(4.5,'8003','b100',1.8,.5,.55),'climb':(4.6,'d004','a100',1.4,.5,.5),
-  'carve':(6.4,'0004','7100',1.45,.42,.42),'trap':(4.4,'000k','f100',1.3,.5,.4),'sneak':(4.6,'3003','5106',1.5,.5,.44),'sort':(5.0,'f004','0100',1.6,.5,.45),'train':(6.4,'0004','b100',1.9,.5,.56),'race':(2.5,'b400','0101',1.35,.45,.7),
+SHOT={'golf':(2.4,'0004','e100',1.25,.5,.42),'salt':(6.6,'000k','9103',1.35,.5,.5),'duo':(2.4,'0004','c100',1.7,.5,.66),'tile':(4.4,'0001','9100',1.7,.5,.52),'pass':(4.5,'8003','b100',1.8,.5,.55),'climb':(4.6,'d004','a100',1.4,.5,.5),
+  'carve':(8.2,'0004','7100',1.3,.42,.42),'trap':(4.4,'000k','f100',1.3,.5,.4),'sneak':(4.6,'3003','5106',1.5,.5,.44),'sort':(5.0,'f004','0100',1.6,.5,.45),'train':(6.4,'0004','b100',1.9,.5,.56),'race':(2.5,'b400','0101',1.35,.45,.7),
   'bounce':(4.6,'2004','8100',1.4,.5,.55),'lift':(6.4,'e004','a50h',1.45,.5,.5),'slide':(3.4,'430j','9100',1.8,.5,.44),'pin':(4.6,'0104','b40h',2.1,.5,.5),'half':(4.6,'0004','5100',1.25,.5,.4),'stack':(6.4,'000k','3100',1.5,.42,.78),
-  'tidy':(4.6,'7704','6100',1.6,.5,.55),'build':(4.4,'0004','f100',1.7,.5,.48),'habsha':(5.6,'0004','d103',1.2,.5,.55),'thalj':(6.6,'0004','4400',1.2,.5,.55),'wagha':(4.4,'010h','d40h',1.1,.5,.55)}
+  'tidy':(4.6,'7704','6100',1.6,.5,.55),'build':(4.4,'0004','f100',1.7,.5,.48),'habsha':(9.0,'0004','d103',1.7,.58,.52),'thalj':(7.6,'0004','3300',1.6,.6,.52),'wagha':(7.6,'c10h','d404',1.8,.5,.56)}
 INIT="""{for(const k of['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){const P=WebGL2RenderingContext.prototype,f=P[k];P[k]=function(...a){if(!window.__skip)return f.apply(this,a)}} /* التقديم السريع بلا رسم */
  const RT=window.setTimeout.bind(window),CT=window.clearTimeout.bind(window);let T=0,id=1e7,q=[],raf=[],on=false;performance.now=()=>T;window.requestAnimationFrame=(f)=>{raf.push(f);return raf.length};window.cancelAnimationFrame=()=>{};
  window.setTimeout=(f,ms=0,...a)=>{if(!on)return RT(f,ms,...a);const i=++id;q.push({i,t:T+ms,f,a});return i};window.clearTimeout=(i)=>{q=q.filter((x)=>x.i!==i);CT(i)};window.__on=(v)=>{on=v;q=[];raf=[]};window.__real=(ms)=>new Promise((r)=>RT(r,ms));
