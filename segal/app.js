@@ -118,7 +118,7 @@
       <section class="set-sec"><h4>⚡ أسئلة السرعة</h4><div id="quizBox"></div></section>
 
       <section class="set-sec"><h4>💰 منتجات «كم السعر؟»</h4>
-        <p class="hint">أسعار البنك الموثّقة من نوفمبر ٢٠٢٦، وتصنيف «تقديرية» أسعاره تقريبية. أضف منتجاتك بأسعارها الحالية: سطر لكل منتج بالشكل: <code>المنتج | المتجر | السعر</code></p>
+        <p class="hint">أسعار البنك الموثّقة من ديسمبر ٢٠٢٦، وتصنيف «تقديرية» أسعاره تقريبية. أضف منتجاتك بأسعارها الحالية: سطر لكل منتج بالشكل: <code>المنتج | المتجر | السعر</code></p>
         <textarea id="pricesTa" rows="4" placeholder="آيفون ١٧ برو | مكتبة جرير | 5199">${esc(SET.prices.map((x) => x.slice(0, 3).join(' | ')).join('\n'))}</textarea>
       </section>
       <section class="set-sec"><h4>🔢 أسئلة «قرّب من الرقم»</h4>
