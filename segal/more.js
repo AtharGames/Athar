@@ -214,7 +214,7 @@ window.FZ_MORE = (() => {
       const judge = (p, i) => { const e = F1(p); if (!e) return; if (c.k.ok[i]) again(e, 'yes', 500); else { again(e, 'oops', 900); mood(root, p, 4); setTimeout(() => mood(root, p, 1), 1100); e.dataset.x = ar(+F.toLatin(e.dataset.x || '0') + 1); FX.tick(0.3); } };
       watch(root, (sg) => Object.keys(sg).forEach((p) => { const s = seen[p] = seen[p] || {}; digits(sg[p].v).forEach((i) => { if (s[i]) return; s[i] = 1; again(F1(p), 'up', 420); if (i < cur) { s[i] = 2; judge(p, i); } }); }));
       loop(root, () => {
-        const ms = elapsed(c), i = c.d.T.filter((x) => ms >= x).length - 1; if (i === cur) return;
+        const ms = elapsed(c), i = c.d.T.filter((x) => ms >= x).length - 1; if (i <= cur) return; // بعد القفل يتغيّر العدّاد والمشهد باقٍ لحظة
         const old = cur; cur = i; if (old >= 0) setTimeout(() => Object.keys(seen).forEach((p) => { if (seen[p][old] === 1) { seen[p][old] = 2; judge(p, old); } }), 280);
         const it = c.k.it[i]; sky.innerHTML = `<div class="tr-it">${pic(it[0])}<b>${M.say(it[1], it[2])}</b></div>`; FX.play('k-card', 0.55, 1 + i * 0.02);
         setTimeout(() => { const e = $('.tr-it', sky); if (e && cur === i) e.classList.add('out'); }, (c.d.T[i + 1] || c.d.e) - c.d.T[i] - 190);
