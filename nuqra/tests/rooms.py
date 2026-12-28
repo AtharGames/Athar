@@ -112,4 +112,4 @@ async def main():
     finally: emu.terminate()
     for e in list(dict.fromkeys(errs))[:20]: print('!', e)
     ok(not errs, 'بلا أخطاء في الصفحات'); print(f'\n{len(bad)} مشكلة' if bad else '\nالغرف سليمة'); sys.exit(1 if bad else 0)
-asyncio.run(main())
+if __name__ == '__main__': asyncio.run(main())
