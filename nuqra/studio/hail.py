@@ -21,7 +21,8 @@ for k in range(30): a = r_.uniform(0, TAU); q = .2 + .46 * math.sqrt(r_.random()
 for k in range(6): a = TAU * k / 6 + .4; q = .16 + .2 * (k % 2); H_ = .2 - .05 * (k % 3); Q.join(lathe([(.035, 0), (.055, H_ * .28), (.032, H_ * .62), (.003, H_)], 7, 'glow' if k % 2 else 'ember', cap=False), T(q * cos(a), 6.2 + q * sin(a), .018, rx=.2 * sin(a), ry=-.16 * cos(a)))
 h.dec.join(lathe([(.80, .003), (.745, .003)], 40, 'gold', cap=False), T(0, 6.2, 0)); h.dec.join(lathe([(1.74, .003), (1.70, .003)], 48, 'inlay', cap=False), T(0, 6.2, 0)); h.fix.join(Q)
 for j, a in enumerate(h.arts(t='post', skin='athfiya')):
-    s_ = lathe([(.455, .0), (.475, .1), (.465, .3), (.43, .48), (.33, .59), (.17, .63), (.003, .635)], 16, 'basalt', cap=False); o = Vector((j * 4.1, 2.2, 7)); s_.v = [tuple(Vector(p) * (1 + .05 * noise.noise(Vector(p) * 3.2 + o))) for p in s_.v]; h.mv[0].join(s_, T(a['x'], a['y'], 0)); an = math.atan2(a['y'] - 6.2, a['x'])
+    # صخر جرانيت غير منتظم، لكل واحدة لون وهيئة وقمة مسطّحة للقِدر. (كانت ثلاث كتل سوداء متشابهة، فتبدو من بعيد عينين وأنفًا)
+    s_ = rock(1, j * 11 + 4, 3, ('granite', 'granite3', 'granite2')[j % 3], .24, 1, 1.15); w_ = (.46, .43, .47)[j % 3]; g_ = (.62, .56, .66)[j % 3]; c_, z_ = cos(j * 1.9 + .4), sin(j * 1.9 + .4); s_.v = [((x * c_ - y * z_ * .86) * w_, (x * z_ + y * c_ * .86) * w_, min(g_, max(-.02, g_ * .46 + z * g_ * .62))) for x, y, z in s_.v]; h.mv[0].join(s_, T(a['x'], a['y'], 0)); an = math.atan2(a['y'] - 6.2, a['x'])
     h.mv[0].join(lathe([(.47, .003), (.52, .012), (.5, .004)], 16, 'dark', cap=False), T(a['x'], a['y'], 0)) # رماد عند قاعدة الحجر. لا خط على وجهه حتى لا يشبه ملامح
 commit('nar', 1.8)
 
