@@ -18,7 +18,10 @@ def husn(r=1.0, h=2.6, seed=0, tiers=2, door=True, n=20):
         hh = h * (.62 if t == 0 and tiers > 1 else .38 if tiers > 1 else 1); r0, r1 = r * (1 - .2 * t), r * (.93 - .2 * t); m.join(lathe([(r0 * 1.04, z - .5 if t == 0 else z - .04), (r0, z + .12), (r1, z + hh - .16), (r1 * 1.07, z + hh - .12), (r1 * 1.07, z + hh + .07), (r1 * .9, z + hh + .07), (r1 * .88, z + hh - .02), (.004, z + hh - .03)], n, 'house' if (seed + t) % 3 else 'house2', cap=False))
         for q in ((.52, .60), (.985, 1.02)) if t == 0 else ((.4, .5), (.98, 1.03)): rr = lerp(r0, r1, q[0]) + .012; m.join(lathe([(rr, z + hh * q[0]), (rr + .012, z + hh * (q[0] + q[1]) / 2), (rr - .004, z + hh * q[1])], n, 'quartz', cap=False)) if q[0] < .9 else None
         k = 5 - t
-        for i in range(k): a = TAU * i / k + seed * 1.3 + t; zz = z + hh * (.72 if (i + t) % 2 else .28 if t else .74); rr = lerp(r0, r1, zz / max(.1, z + hh) if t == 0 else .5) + .004; window(m, T(rr * cos(a), rr * sin(a), zz, rz=a + pi / 2), lit=rn.random() > .22)
+        for i in range(k): # النوافذ كلها تحت الشريط الأبيض وعلى ارتفاعين: كانت فوقه، فتُقرأ من بعيد عينين وابتسامة
+            a = TAU * i / k + seed * 1.3 + t; u = (.27 if i % 2 else .4) if t == 0 else .25; zz = z + hh * u; rr = lerp(r0, r1, u) + .004
+            if door and t == 0 and abs((a + pi / 2 + pi) % TAU - pi) < .42: continue # مكان الباب
+            window(m, T(rr * cos(a), rr * sin(a), zz, rz=a + pi / 2), lit=rn.random() > .22)
         z += hh
     if door: m.join(box(-.2, -r * 1.05, -.02, .2, -r * .8, .62, 'wood')); [m.join(box(x - .03, -r * 1.07, -.02, x + .03, -r * .8, .68, 'quartz')) for x in (-.22, .22)]; m.join(box(-.25, -r * 1.07, .62, .25, -r * .8, .7, 'quartz'))
     return m

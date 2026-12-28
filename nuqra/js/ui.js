@@ -98,7 +98,7 @@ window.UI = (() => {
       if (st.wide) roster(); void s;
     }
     // لوحة اسم المكان: تنزل من الأعلى وتختفي وحدها
-    function zone(name, k, n) { if (!name) return; const e = $('#zone'); e.innerHTML = `<div><b>${esc(name)}</b><span>${k >= n ? 'هنا الحفرة' : k === n - 1 ? 'اعبرها إلى الحفرة' : 'اعبرها إلى الساحة ' + (k ? 'الثالثة' : 'الثانية')}</span></div>`; clearTimeout(st.zone); st.zone = setTimeout(() => { e.innerHTML = ''; }, 3200); if (k) snd.play('flip', 0.45, 1.2); }
+    function zone(name, k, n) { if (!name) return; const e = $('#zone'), tip = k >= n && ctx.G.def ? ctx.G.def.tip : '', ms = tip ? 5200 : 3200; /* تلميح الحفرة يظهر حيث يُحتاج إليه: عند الوصول إلى المكان الأخير */ e.innerHTML = `<div style="--zd:${ms}ms"><b>${esc(name)}</b><span>${k >= n ? 'هنا الحفرة' : k === n - 1 ? 'اعبرها إلى الحفرة' : 'اعبرها إلى الساحة ' + (k ? 'الثالثة' : 'الثانية')}</span>${tip ? `<em>${esc(tip)}</em>` : ''}</div>`; clearTimeout(st.zone); st.zone = setTimeout(() => { e.innerHTML = ''; }, ms); if (k) snd.play('flip', 0.45, 1.2); }
     function leap() { say('من فوق الحاجز!', '', '#0F8F6B', 1100); snd.strike('claps', 0.5, 0.8); }
     function say(b, s = '', c = '#0D2F6E', ms = 2000) { const e = $('#say'); e.innerHTML = `<div style="--sc:${c};animation-duration:${ms}ms"><b>${b}</b>${s ? `<br><span>${s}</span>` : ''}</div>`; clearTimeout(st.say); st.say = setTimeout(() => { e.innerHTML = ''; }, ms + 50); }
     function toast(t, ms = 2400) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(st.to); st.to = setTimeout(() => e.classList.remove('on'), ms); }
