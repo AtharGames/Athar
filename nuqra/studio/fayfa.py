@@ -47,13 +47,13 @@ for i, a in enumerate(h.arts(t='patch', skin='matla')):
     for q in range(1, len(P) - 1): # عوارض تمسك الكرة بالعين لا باللمس
         L_, R_ = Vector(P[q][0]), Vector(P[q][-1]); m.join(tube([tuple(L_ + Vector((0, 0, -.012))), tuple(R_ + Vector((0, 0, -.012)))], .02, 5, 'wood')) if q % 2 else None
     for s_ in (0, -1): m.join(tube([tuple(Vector(r[s_]) + Vector((0, 0, .012))) for r in P], .03, 6, 'teal'))
-for y, z in ((2.7, .5), (5.4, 1.0), (8.1, 1.5)): h.dec.join(sweep([(-.04, .003), (-.12, .003)], [(1.58, y, z), (-1.58, y, z)], 'quartz'))
+for y, z in ((2.7, .5), (5.4, 1.0), (8.1, 1.5)): h.dec.join(sweep([(-.04, .003), (-.12, .003)], [(2.13, y, z), (-2.13, y, z)], 'quartz'))
 rn = random.Random(2)
 for y, z in ((2.7, 0), (5.4, .5), (8.1, 1.0)): # حجارة وجه الدرجة
     for r_ in range(3):
-        x = -1.55 + (r_ % 2) * .14
-        while x < 1.5: w = rn.uniform(.26, .42); Q.join(box(x, y - .022 - rn.uniform(0, .02), z + r_ * .155 + .01, min(1.57, x + w - .02), y + .02, z + (r_ + 1) * .155 - .006, 'terr' if rn.random() > .3 else 'terr2')); x += w
-h.fix.join(Q); lantern('madraj', -1.98, .8, dx=.4); lantern('madraj', 1.98, 4.0, .5, dx=-.4); lantern('madraj', -2.4, 9.6, 1.5, dx=.42, pw=30); commit('madraj', 1.7)
+        b_ = 1.57 if y < 3 else 2.12; x = .02 - b_ + (r_ % 2) * .14
+        while x < b_ - .07: w = rn.uniform(.26, .42); Q.join(box(x, y - .022 - rn.uniform(0, .02), z + r_ * .155 + .01, min(b_, x + w - .02), y + .02, z + (r_ + 1) * .155 - .006, 'terr' if rn.random() > .3 else 'terr2')); x += w
+h.fix.join(Q); lantern('madraj', -1.98, .8, dx=.4); lantern('madraj', 2.53, 4.0, .5, dx=-.4); lantern('madraj', -2.53, 9.6, 1.5, dx=.42, pw=30); commit('madraj', 1.7)
 
 # ٢) سلّة التلفريك: سلة خوص على حبل بين جبلين
 h = H[ID['sallah']]; h.lanes().rims().tee(); [h.deck(a) for a in h.arts(t='patch', skin='track')]; Q = Mesh(); a = h.arts(t='floor', skin='sallah')[0]; m = h.mv[a['g']]; x0, y0, x1, y1 = bbox(a['pts']); cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
@@ -77,7 +77,7 @@ h = H[ID['finjan']]; h.lanes(('lane',), tags=('yard',)).tee(); h.rims(skins=('wa
 def cup(r, hh, n=30): # فنجان عربي بلا عروة: خزف أبيض، وشريط أحمر، ومثلثات زرقاء
     m = lathe([(r * .36, -.02), (r * .42, .02), (r * .42, .08), (r * .5, .14), (r * .8, hh * .5), (r * .985, hh * .93), (r, hh), (r * .955, hh + .012), (r * .925, hh - .01), (r * .74, hh * .52), (r * .44, .2), (.004, .17)], n, 'porcelain', cap=False)
     for q0, q1, mt in ((.80, .885, 'red'), (.915, .945, 'gold'), (.30, .335, 'rim')): f = lambda q: (lerp(r * .8, r * .985, (q - .5) / .43) if q > .5 else lerp(r * .5, r * .8, q / .5)) + .012; m.join(lathe([(f(q0), hh * q0), (f((q0 + q1) / 2) + .006, hh * (q0 + q1) / 2), (f(q1), hh * q1)], n, mt, cap=False))
-    for k in range(10): a = TAU * k / 10; f = lambda q: (lerp(r * .8, r * .985, (q - .5) / .43) if q > .5 else lerp(r * .5, r * .8, q / .5)) + .014; m.add([(f(.44) * cos(a - .2), f(.44) * sin(a - .2), hh * .44), (f(.44) * cos(a + .2), f(.44) * sin(a + .2), hh * .44), (f(.72) * cos(a), f(.72) * sin(a), hh * .72)], [(0, 1, 2)], 'teal' if k % 2 else 'rim')
+    for k in range(26): a = TAU * k / 26; w_ = pi / 26; f = lambda q: (lerp(r * .8, r * .985, (q - .5) / .43) if q > .5 else lerp(r * .5, r * .8, q / .5)) + .014; m.add([(f(.52) * cos(a - w_), f(.52) * sin(a - w_), hh * .52), (f(.52) * cos(a + w_), f(.52) * sin(a + w_), hh * .52), (f(.68) * cos(a), f(.68) * sin(a), hh * .68)], [(0, 1, 2)], 'teal') # شريط مثلثات متصل: كانت عشرة كبيرة فيظهر منها اثنان فوق القهوة كعينين
     return m
 CP = cup(1.5, 1.9); M_ = T(0, 5.62, 1.2) @ Matrix.Rotation(math.radians(84), 4, 'X') @ T(0, 0, -1.9); Q.join(CP, M_); Q.join(lathe([(1.33, 1.5), (.004, 1.5)], 28, 'qahwa', cap=False), M_); Q.join(lathe([(.62, 1.515), (.5, 1.515)], 24, 'foam', cap=False), M_); Q.join(lathe([(1.02, 1.515), (.94, 1.515)], 26, 'foam', cap=False), M_)
 D_ = dallah(1.25); Q.join(D_, T(-2.95, 6.5, GZ, rz=.15)); [Q.join(cup(.3, .36, 14), T(x, y, GZ, rz=k)) for k, (x, y) in enumerate(((-2.3, 4.6), (-2.9, 4.3), (-2.4, 3.9)))]
@@ -121,7 +121,7 @@ for a in h.arts(t='floor', skin='shama') + h.arts(t='floor', skin='asal'):
 U = unary_union([Polygon(ccw([p[:2] for p in a['pts']])).buffer(.01) for a in h.arts(t='floor', skin='shama') + h.arts(t='floor', skin='asal')]).buffer(.2, join_style=2); [Q.join(prism(ex, GZ, -.1, 'terr', 'terr2')) for ex, ho in rings(U)]
 for a in h.arts(t='wall', skin='hexwall'): Q.join(sweep(rim(.42, .15, .1), a['pts'], 'wax', closed=a['closed'])); [cap_end(Q, *a['pts'][i], .42, .075, 'wax', .1) for i in (0, -1) if not a['closed']]
 for a in h.arts(t='wall', skin='shamabab'):
-    m = h.mv[a['g']]; p, q = Vector(a['pts'][0]), Vector(a['pts'][-1]); d = (q - p); L_ = d.length; M_ = T(p.x, p.y, 0, rz=math.atan2(d.y, d.x)); m.join(box(.012, -.06, -.02, L_ - .012, .06, .34, 'honey'), M_); m.join(box(.012, -.068, .3, L_ - .012, .068, .37, 'teal'), M_); [m.join(lathe([(.05, 0), (.03, .014)], 6, 'wax2', cap=False), M_ @ T(L_ * (k + .5) / 3, s_ * .06, .16, rx=-s_ * pi / 2)) for k in range(3) for s_ in (-1, 1)]; h.dec.join(sweep([(.08, .004), (-.08, .004)], [tuple(p), tuple(q)], 'cup'))
+    m = h.mv[a['g']]; p, q = Vector(a['pts'][0]), Vector(a['pts'][-1]); d = (q - p); L_ = d.length; M_ = T(p.x, p.y, 0, rz=math.atan2(d.y, d.x)); m.join(box(.012, -.06, -.02, L_ - .012, .06, .34, 'honey'), M_); m.join(box(.012, -.068, .3, L_ - .012, .068, .37, 'red'), M_); [m.join(lathe([(.05, 0), (.03, .014)], 6, 'wax2', cap=False), M_ @ T(L_ * (k + .5) / 3, s_ * .06, .16, rx=-s_ * pi / 2)) for k in range(3) for s_ in (-1, 1)]; h.dec.join(sweep([(.08, .004), (-.08, .004)], [tuple(p), tuple(q)], 'cup'))
 for k, (x, y, rz) in enumerate(((-2.9, 1.0, .3), (2.9, .6, -.4), (3.3, 10.4, .9))): # خلايا بلدية: جذوع مجوفة مرصوصة
     for i, (dx, dz) in enumerate(((-.3, 0), (.3, 0), (0, .5))): M_ = T(x, y, GZ, rz=rz) @ T(dx, 0, .28 + dz, rx=pi / 2); Q.join(lathe([(.004, -.5), (.22, -.5), (.29, -.48), (.29, .48), (.22, .5), (.004, .5)], 12, 'wood2' if i % 2 else 'wood', cap=False), M_); Q.join(lathe([(.09, .505), (.004, .51)], 8, 'dark', cap=False), M_); [Q.join(lathe([(.3, z - .03), (.31, z), (.3, z + .03)], 12, 'rope', cap=False), M_) for z in (-.3, .3)]
 h.fix.join(Q); lantern('khaliyah', -1.75, .3, dx=.36); lantern('khaliyah', -2.35, 11.8, dx=.44, pw=30); lantern('khaliyah', 3.75, 3.4, dx=-.7, h_=1.9, pw=36); lantern('khaliyah', -3.75, 7.6, dx=.7, h_=1.9, pw=36); commit('khaliyah', 1.5)
@@ -129,10 +129,11 @@ h.fix.join(Q); lantern('khaliyah', -1.75, .3, dx=.36); lantern('khaliyah', -2.35
 # ٥) الغيوم: سحابتان تحملان الكرة
 h = H[ID['ghuyum']]; h.lanes().rims().tee(); [h.deck(a) for a in h.arts(t='patch', skin='track')]; Q = Mesh()
 for i, a in enumerate(h.arts(t='floor', skin='sahab')):
-    m = h.mv[a['g']]; P = a['pts']; cx, cy = sum(p[0] for p in P) / len(P), sum(p[1] for p in P) / len(P); m.join(lathe([(1.14, .02), (1.02, -.02), (.86, -.055), (.72, -.07), (.004, -.07)], 30, 'cloud', cap=False), T(cx, cy, 0)); rn = random.Random(i + 5)
-    for k in range(9): t = TAU * k / 9 + i; s = rn.uniform(.36, .47); m.join(rock(s, k + i * 20, 2, 'cloud', .06, .74), T(cx + 1.17 * cos(t), cy + 1.17 * sin(t), .06 - s * .74))
-    for k in range(6): t = TAU * k / 6 + .3; m.join(rock(.46, k + 90 + i, 2, 'cloud2', .06, .6), T(cx + .62 * cos(t), cy + .62 * sin(t), -.42))
-    m.join(lathe([(.66, -.064), (.6, -.064)], 28, 'teal', cap=False), T(cx, cy, 0))
+    m = h.mv[a['g']]; m.noao = 1; P = a['pts']; cx, cy = sum(p[0] for p in P) / len(P), sum(p[1] for p in P) / len(P); m.join(lathe([(1.2, -.03), (1.18, .012), (1.14, .02), (1.02, -.02), (.86, -.055), (.72, -.07), (.4, -.07), (.004, -.07)], 36, 'cloud', cap=False), T(cx, cy, 0)); rn = random.Random(i + 5)
+    puff = lambda x, y, z, r, k, c: m.join(lathe([(.004 if j in (0, 8) else r * sin(pi * j / 8), -k * cos(pi * j / 8)) for j in range(9)], 18, c, cap=False), T(x, y, z)) # كرة ناعمة مفلطحة
+    for k in range(9): t = TAU * k / 9 + i; q = rn.uniform(.38, .5); puff(cx + 1.02 * cos(t), cy + 1.02 * sin(t), -.3, q, .3, 'cloud')
+    for k in range(6): t = TAU * k / 6 + .3; puff(cx + .6 * cos(t), cy + .6 * sin(t), -.52, .5, .3, 'cloud2')
+    m.join(lathe([(.74, -.0655), (.68, -.0655)], 36, 'cloud2', cap=False), T(cx, cy, 0)); m.join(lathe([(1.1, .012), (1.06, -.002)], 36, 'cloud2', cap=False), T(cx, cy, .004))
 h.fix.join(Q); lantern('ghuyum', 1.95, .2, dx=-.38); lantern('ghuyum', 2.35, 8.6, 1.6, dx=-.42, pw=30); lantern('ghuyum', -3.35, 7.6, 1.3, dx=-.44); lantern('ghuyum', -2.3, 11.4, 1.6, dx=.42); commit('ghuyum', 1.6)
 
 # ٦) درب الفوانيس: ثلاثة فوانيس كبيرة تتأرجح
@@ -248,7 +249,7 @@ FARX = [(-40, 6, 2.6, 8.6), (-38, 28, 2.8, 10.4), (-28, -30, 2.2, 3.4), (-34, -2
 EXTRA = [e for e in (nudge(*q) for q in EXTRA) if e]; NEAR = len(EXTRA); EXTRA += [e for e in (nudge(*q) for q in FARX) if e]
 L = Terr(H, EXTRA, roads=ROADS)
 FL_ = dict(khos='rope', slide='slide', arrow='white', body='terr2', under='terr', wall='house', wall2='house2', trim='quartz', dark='dark', plinth='terr', cool='teal', beam='wood', beam2='wood2', stones=('terr', 'terr2'), bowl='porcelain', hajiz='dry', rock=('terr', 'terr2'), stone='house2', soil='terr', wax='wax', wax2='wax2', honey='honey', berry='red', flower='bloom', flowers=('bloom', 'bloom2', 'white'), porcelain='porcelain', qahwa='qahwa', fruit=('red', 'gold', 'bloom2'), jar='honey', belt='dark', scrub='leaf2', mass=('terr', 'terr2'), iron='metal') # الرحلات: حصون أسطوانية ومدرجات حجر
-STY = dict(madraj=dict(carry='stone', house='terr'), sallah=dict(carry='wood', house='dakka'), finjan=dict(carry='stone', house='burj'), khaliyah=dict(carry='wood', house='burj'), ghuyum=dict(carry='stone', house='burj', step=4), fawanis=dict(carry='wood', house='burj', step=4.4), hisn=dict(carry='stone', house='burj', step=4), qurs=dict(carry='wood', house='burj', step=5), qimmah=dict(carry='stone', house='burj', step=4.6))
+STY = dict(madraj=dict(carry='stone', house='terr', araba='kais'), sallah=dict(carry='wood', house='dakka'), finjan=dict(carry='stone', house='burj'), khaliyah=dict(carry='wood', house='burj', araba='nahl'), ghuyum=dict(carry='stone', house='burj', step=4, araba='fanus'), fawanis=dict(carry='wood', house='burj', step=4.4), hisn=dict(carry='stone', house='burj', step=4, araba='hatab'), qurs=dict(carry='wood', house='burj', step=5, araba='kais'), qimmah=dict(carry='stone', house='burj', step=4.6, araba='hatab'))
 JR = [Journey(W, h, i, {**FL_, **STY[h.h['id']]}, 5, lambda x, y: max(L.z(x, y), -3.0)) for i, h in enumerate(H)]; [j.build(ROADS.block) for j in JR]
 def one(hid, a, m, C_):
     c = min(C_, key=lambda c: c.distance(m)); ux, uy = c.x - m.x, c.y - m.y; l = math.hypot(ux, uy) or 1; ux, uy = ux / l, uy / l

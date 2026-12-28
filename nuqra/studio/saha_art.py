@@ -81,6 +81,9 @@ def k_basket(m, M_, w, d, h, r, L): # سلّة خوص مليئة
 def k_sadu(m, M_, w, d, h, r, L): w_sadu(m, [tuple(M_ @ Vector((-w / 2, 0, 0))), tuple(M_ @ Vector((w / 2, 0, 0)))], h, d - .02, r, L)
 def p_jar(m, x, y, z, r, h, L): # جرّة فخار
     m.join(lathe([(r * .62, z), (r * .95, z + h * .22), (r * 1.04, z + h * .46), (r * .86, z + h * .72), (r * .52, z + h * .88), (r * .6, z + h), (r * .5, z + h), (r * .42, z + h * .9, L['dark']), (.004, z + h * .86, L['dark'])], 18, L.get('jar', L['wall']), cap=False), T(x, y, 0)); [m.join(lathe([(r * k + .008, z + h * a), (r * k + .016, z + h * (a + .035)), (r * k + .008, z + h * (a + .07))], 18, c, cap=False), T(x, y, 0)) for k, a, c in ((1.02, .4, L['cool']), (.9, .64, L['trim']))]
+def ghita(s, M_, r, h): # غطاء خشب بمقبض على فوهة الجرّة: الفوهة السوداء من فوق تبدو كبؤبؤ عين
+    if 'ghita' not in s.W.pr: m = lathe([(.1, -.02), (.62, -.02), (.66, .04), (.6, .09), (.004, .11)], 14, s.L['beam2'], cap=False); m.join(box(-.4, -.1, .09, .4, .1, .22, s.L['beam'])); m.join(box(-.56, -.05, .085, .56, .05, .12, s.L['beam'])); s.W.proto('ghita', m, 0)
+    p = s.h.M @ (M_ @ Vector((0, 0, h))); s.W.inst('ghita', p.x, p.y, p.z, (p.x * 1.7 + p.y) % 3.1, r, 0, 1)
 def p_stump(m, x, y, z, r, h, L): n = 4; [m.join(lathe([(r * .92, z + h * i / n), (r * 1.08, z + h * (i + .8) / n), (r * .92, z + h * (i + 1) / n)], 10, L.get('trunk', 'trunk'), cap=False), T(x, y, 0)) for i in range(n)]; m.join(lathe([(r * .92, z + h), (r * .5, z + h + .02), (.004, z + h + .02)], 10, L['beam2'], cap=False), T(x, y, 0))
 def p_rock(m, x, y, z, r, h, L): q = rock(1, int(x * 7 + y * 3) % 97, 2, L.get('rock', ('s1',))[0], .14, .95, .9); q.v = [(a * r * 1.06, b * r * 1.06, max(-.02, h * .42 + c * h * .62)) for a, b, c in q.v]; m.join(q, T(x, y, z))
 WALL = dict(bale=w_bale, mud=w_mud, crate=w_crate, fence=w_fence, stone=w_stone, dry=w_dry, strata=w_strata, log=w_log, hedge=w_hedge, tyre=w_tyre, sadu=w_sadu); BOX = dict(bale=k_bale, crate=k_crate, rock=k_rock, basket=k_basket, sadu=k_sadu); POST = dict(jar=p_jar, stump=p_stump, rock=p_rock)
@@ -105,7 +108,21 @@ def c_dallah(m, w, d, h, L, r): # صينية عليها دلة ذهبية وفن
     m.join(lathe([(.004, .16), (d * .62, .16), (d * .74, .2), (d * .76, .27), (d * .7, .27), (d * .66, .22), (.004, .21)], 24, L['gold'], cap=False), Matrix.Diagonal((w / d * .86, 1, 1, 1))); [wheel(m, x, s * d * .34, .09, .09, .04, L) for x in (-w * .26, w * .26) for s in (-1, 1)]
     m.join(lathe([(.1, .2), (.17, .24), (.19, .34), (.15, .46), (.085, .54), (.075, .6), (.13, .68), (.125, .72), (.05, .8), (.03, .84), (.045, .88), (.004, .93)], 18, L['gold'], cap=False), T(-.08, 0, 0)); m.join(tube([(.07, 0, .38), (.2, 0, .46), (.27, 0, .62), (.34, 0, .63)], .04, 7, L['gold'], taper=lambda t: 1 - .6 * t)); m.join(tube([(-.24, 0, .34), (-.38, 0, .42), (-.36, 0, .62), (-.18, 0, .66)], .024, 6, L['gold'])); m.join(lathe([(.194, .3), (.2, .33), (.194, .36)], 18, L['hot'], cap=False), T(-.08, 0, 0))
     [m.join(lathe([(.03, .21), (.05, .22), (.062, .3), (.052, .3), (.035, .25, L['beam'])], 10, 'white', cap=False), T(.26 + .03 * abs(i), .13 * i, 0)) for i in (-1, 0, 1)]
-CART = dict(cart=c_cart, tractor=c_tractor, rock=c_ball, midfa=c_midfa, hadaf=c_hadaf, dallah=c_dallah)
+def sled(m, w, d, L): # لوح على أربع عجلات، تحت كل حمولة
+    m.join(box(-w / 2, -d / 2, .14, w / 2, d / 2, .21, L['beam'])); [m.join(box(-w / 2, s * d / 2 - .03, .19, w / 2, s * d / 2 + .03, .27, L['hot'])) for s in (-1, 1)]; [wheel(m, x, s * (d / 2 + .02), .13, .13, .035, L) for x in (-w * .32, w * .32) for s in (-1, 1)]
+def c_kais(m, w, d, h, L, r): # أكياس خيش مربوطة الأعناق
+    sled(m, w, d, L); n = max(2, round(w / .36))
+    for i in range(n):
+        for s in (-1, 1): q = .94 + .1 * ((i * 2 + s) % 3) / 2; m.join(lathe([(.004, 0), (.15, 0), (.195, .05), (.21, .17), (.18, .31), (.09, .39), (.055, .42), (.1, .49), (.085, .5), (.004, .46)], 12, 'rope', cap=False), T(-w / 2 + w * (i + .5) / n, s * d * .25, .2, rz=i + s, s=q)); m.join(lathe([(.062, .395), (.078, .415), (.062, .435)], 10, L['hot'], cap=False), T(-w / 2 + w * (i + .5) / n, s * d * .25, .2, s=q))
+def c_nahl(m, w, d, h, L, r): # خلايا نحل بلدية: جذوع مرصوصة، أطرافها مسدودة بالشمع
+    sled(m, w, d, L); q = .17; n = max(2, int(w / (2 * q + .02))); X = [(-(n - 1) / 2 + i) * (2 * q + .02) for i in range(n)]
+    for k, (x, z) in enumerate([(x, .21 + q) for x in X] + [((a + b) / 2, .21 + q * 2.72) for a, b in zip(X, X[1:])]): M_ = T(x, 0, z, rx=pi / 2); m.join(lathe([(q * .8, -d * .5), (q, -d * .47), (q, d * .47), (q * .8, d * .5)], 12, L['beam2'] if k % 2 else L['beam'], cap=False), M_); [m.join(lathe([(q * .8, 0), (.004, .02)], 12, 'wax2', cap=False), T(x, s * d * .5, z, rx=-s * pi / 2)) for s in (-1, 1)]; [m.join(lathe([(q + .004, v - .025), (q + .016, v), (q + .004, v + .025)], 12, 'rope', cap=False), M_) for v in (-d * .3, d * .3)]
+def c_hatab(m, w, d, h, L, r): # حمل حطب مربوط بحبلين
+    sled(m, w, d, L); q = .1; n = max(3, int(d / (2 * q + .012))); Y = [(-(n - 1) / 2 + i) * (2 * q + .012) for i in range(n)]
+    for lv in range(3):
+        for k, y in enumerate([sum(Y[i:i + lv + 1]) / (lv + 1) for i in range(n - lv)]): z = .21 + q * (1 + 1.74 * lv); e = .04 * ((k * 3 + lv) % 3) - .04; M_ = T(e, y, z, ry=pi / 2); m.join(lathe([(q * .86, -w * .5), (q, -w * .48), (q, w * .48), (q * .86, w * .5)], 9, 'trunk' if (k + lv) % 3 == 0 else L['beam'], cap=False), M_); [m.join(lathe([(q * .87, 0), (.004, .008)], 9, L['beam2'], cap=False), M_ @ T(0, 0, s * w * .5, rx=0 if s > 0 else pi)) for s in (-1, 1)]
+    H = .21 + q * (1 + 1.74 * 2) + q; [m.join(tube([(x, -d * .46, .24), (x, -d * .4, H * .62), (x, -d * .1, H + .015), (x, d * .1, H + .015), (x, d * .4, H * .62), (x, d * .46, .24)], .022, 5, 'rope')) for x in (-w * .26, w * .26)]
+CART = dict(kais=c_kais, nahl=c_nahl, hatab=c_hatab, cart=c_cart, tractor=c_tractor, rock=c_ball, midfa=c_midfa, hadaf=c_hadaf, dallah=c_dallah)
 def p_nar(m, x, y, z, r, h, L): # موقد الضيافة: حلقة حجارة وجمر، وحطب متساند، وألسنة لهب مائلة بأطوال مختلفة. (كان فوقه قدر أسود الجوف، فيبدو من فوق كعين)
     M_ = T(x, y, z); n = max(8, round(r * 11)); [m.join(rock(.2 + .03 * (k % 3), k, 2, L.get('rock', ('s1', 's2'))[k % len(L.get('rock', ('s1', 's2')))], .2, .86), M_ @ T((r - .17) * cos(TAU * k / n), (r - .17) * sin(TAU * k / n), .1)) for k in range(n)]; m.join(lathe([(r - .24, .06), (r * .5, .13), (.004, .17)], 16, 'ember', cap=False), M_)
     for k, a in enumerate((.2, 1.1, 2.25, 3.3, 4.2, 5.35)): e = r * (.66 - .05 * (k % 2)); m.join(tube([(e * cos(a), e * sin(a), .1), (.1 * cos(a + .7), .1 * sin(a + .7), .52 + .07 * (k % 3))], .062, 7, L['beam'] if k % 2 else L.get('beam2', L['beam'])), M_) # حطب متساند
@@ -178,7 +195,8 @@ def draw(s):
         if a['g'] >= 0: continue
         if k == 'hajiz': WALL.get(a.get('tag') or base, w_mud)(m, a['pts'], a['h'], a['th'], r, L)
         elif k == 'kutla': P = [Vector((*p, a['z'])) for p in a['pts']]; c = sum(P, Vector()) / 4; e = P[1] - P[0]; f = P[2] - P[1]; BOX.get(a.get('tag') or L.get('kutla', 'crate'), k_crate)(m, Matrix.Translation(c) @ Matrix.Rotation(math.atan2(e.y, e.x), 4, 'Z'), e.length, f.length, a['h'], r, L)
-        elif k == 'amud': POST.get(a.get('tag') or L.get('amud', 'jar'), p_jar)(m, a['x'], a['y'], a['z0'], a['r'], a['z1'] - a['z0'], L)
+        elif k == 'amud':
+            f_ = POST.get(a.get('tag') or L.get('amud', 'jar'), p_jar); f_(m, a['x'], a['y'], a['z0'], a['r'], a['z1'] - a['z0'], L); (ghita(s, T(a['x'], a['y'], a['z0']), a['r'], a['z1'] - a['z0']) if f_ is p_jar and a['g'] < 0 else None)
         elif k == 'sakhra': m_sakhra(m, a['pts'], a['z'], a['h'], r, L)
         elif k == 'biir': well(s, a)
         elif k == 'jazira2': ISLE.get(a.get('tag') or L.get('jazira', 'plant'), i_plant)(m, a['pts'], a['z'], a['h'], a.get('peak', .25), L)
@@ -359,7 +377,7 @@ def deco(s, a):
             for x in (-.72, 0, .72): fx.join(Mesh().add([(x - .06, 0, -.14), (x + .06, 0, -.14), (x + .06, 0, -.8), (x - .06, 0, -.8), (x - .06, 1.05, -.14), (x + .06, 1.05, -.14)], [(0, 3, 4), (1, 5, 2), (3, 2, 5, 4)], L['beam']), M_) # كتائف تحمل الشرفة
             if k == 'souq': fx.join(stall(L, r, C[(g - 1) % 3]), M_)
             elif k == 'tibn': [k_bale(fx, M_ @ T(x, y, z, rz=q), .82, .5, .36, r, L) for x, y, z, q in ((-.46, .5, 0, .05), (.46, .56, 0, -.08), (.0, .52, .36, .03))]
-            elif k == 'jarra': [p_jar_at(fx, M_ @ T(x, y, 0), rr, hh, L) for x, y, rr, hh in ((-.55, .62, .27, .62), (.08, .5, .33, .8), (.62, .66, .23, .5))]
+            elif k == 'jarra': [(p_jar_at(fx, M_ @ T(x, y, 0), rr, hh, L), ghita(s, M_ @ T(x, y, 0), rr, hh)) for x, y, rr, hh in ((-.55, .62, .27, .62), (.08, .5, .33, .8), (.62, .66, .23, .5))]
             elif k == 'sahar': k_crate(fx, M_ @ T(-.45, .55, 0, rz=.1), .74, .5, .34, r, L); k_crate(fx, M_ @ T(-.4, .57, .36, rz=-.12), .62, .44, .3, r, L); k_basket(fx, M_ @ T(.5, .55, 0), .62, .62, .42, r, L)
             elif k == 'atar': [fx.join(lathe([(.13, 0), (.27, 0), (.3, .035), (.3, .12), (.27, .155), (.13, .155), (.13, 0)], 14, ('tyre', 'white', 'red')[(j + q) % 3], cap=False), M_ @ T(x, .55, j * .155)) for q, (x, c_) in enumerate(((-.6, 4), (.0, 3), (.6, 5))) for j in range(c_)]
 def p_jar_at(m, M_, r, h, L): q = Mesh(); p_jar(q, 0, 0, 0, r, h, L); m.join(q, M_)
