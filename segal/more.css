@@ -137,6 +137,14 @@
   .host[data-stage="darba"]:not([data-ph="intro"]) .stage{padding:1rem 1.25rem 2.5rem; border:.875rem solid #8A5A32; border-radius:1.25rem; background:radial-gradient(90% 80% at 50% 40%, #40566A, #26343F 78%); box-shadow:inset 0 0 0 .2rem #5E3A1C, var(--shadow);}
   .host[data-stage="darba"]:not([data-ph="intro"]) .st-box::after{content:""; position:absolute; z-index:3; pointer-events:none; bottom:-.25rem; inset-inline:.25rem; height:2.4rem; background:var(--st-foot) 0 0/15.5rem 100% repeat-x;}
 }
+/* =========================================================
+   الشرح المتحرك للأربع (demo.js)
+   ========================================================= */
+.dm-kr{--w:min(8.5rem, 24vw); display:flex; align-items:flex-end; justify-content:center; gap:1.25rem; padding-top:2.5rem;}
+.dm-board:has(.dm-tr){background:linear-gradient(180deg,#3E9FDD,#DDF3FF 76%,#9CCB6B 76.3%,#6FA63F); color:#0B2340;} .dm-tr{display:grid; grid-template-columns:auto auto auto; justify-content:center; justify-items:center; align-items:center; animation:trUp .3s var(--ease-back) both;} .dm-tr .tr-img{width:11rem; height:9rem;} .dm-tr .tr-img:first-child{grid-column:2;} .dm-tr b{grid-column:1/-1; font-size:2.6rem; line-height:1.35; font-weight:800;} .dm-tr .wing{width:5rem; height:3.75rem;}
+.dm-board:has(.dm-hb){padding:0; background:linear-gradient(180deg,#F9DDA6 0,#FBE9C6 38%,#E3BE7E 38.2%,#C99B55); color:#2A1B08;} .dm-in:has(.dm-hb){width:100%;} .dm-hb{--x:0; position:relative; width:100%; height:18.125rem; overflow:hidden; border-radius:1.25rem;} .dm-hb .q{position:absolute; top:.75rem; left:0; right:0; text-align:center; font-size:2.2rem; font-weight:800;} .dm-hb .ln{position:absolute; top:46%; bottom:12%; width:.5rem; background:#fff; border-radius:.25rem;} .dm-hb .ln.a{left:30%;} .dm-hb .ln.b{left:70%;}
+.dm-hb .hb-rope{transform:translateX(calc(var(--x) * 12.5%)); height:.9rem; top:66%;} .dm-hb .hb-rope .side{font-size:2.4rem; bottom:-20%;} .dm-hb .hb-rope .side.r{left:55%;} .dm-hb .hb-rope .side.l{right:55%;} .dm-hb .hb-rope .knot{width:2rem; height:2.8rem;}
+.dm-board:has(.dm-db){background:radial-gradient(90% 80% at 50% 40%,#40566A,#26343F 78%); border-color:#8A5A32; color:#FFF6E2;} .dm-db{--w:13rem; display:flex; gap:1rem; align-items:center; justify-content:center; width:100%;} .dm-db .big{font-size:4rem; font-weight:800;} .dm-db .db-card{width:min(13rem,42%);}
 @media (max-height:700px){.big-tap{width:min(70vw, 44dvh);} .hb-q .q-big{font-size:1.45rem; min-height:4rem;} .db-q b{font-size:1.7rem;} .db-c{width:min(100%, 58dvh);} .md-me .db-pic{width:6.5rem;}}
 @media (prefers-reduced-motion:reduce){
   .tr .cl,.tr-it,.tr-it.out,.tr-fly,.tr-fly .tr-img,.wing,.ma-wing,.kr-seat,.kr-top .mr-f,.hb-p,.hb-hop.on,.db-card,.db-pic .ln,.db-paper path,.mr-rank li,.big-tap.hit,.big-tap.rest,.tr-line .mr-f.up,.ma-seat,.ma-rope,.ma-line{animation:none !important;} .hb-rope,.kr-ch g{transition:none;}
