@@ -14,3 +14,5 @@
 | market.jpg | https://www.rawpixel.com/image/5913527 |
 | breakfast.jpg | https://www.rawpixel.com/image/5915223 |
 | shelf.jpg | https://wordpress.org/photos/photo/311696a709/ (Alina Kakshapati) |
+
+وتستعمل الفقرة أيضًا صور مجلد `../desc/` العشر (tent, coffee, classroom, bread, flowers, salon, majlis, tools, fruits, spices) من مكانها بلا نسخ، ومصادرها وتراخيصها في `../desc/MANIFEST.md`.
