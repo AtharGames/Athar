@@ -174,7 +174,7 @@
     if (offSugg) { offSugg(); offSugg = null; }
     if (offLead) { offLead(); offLead = null; }
     if (!S || !S.r || (S.ph !== 'play' && S.ph !== 'lock' && S.ph !== 'reveal')) return;
-    offMine = Net.watch(`${me.room}/a/${S.r}/${me.pid}`, (v) => { const was = mineAns; mineAns = v ? v.v : null; if (was !== mineAns && S.ph === 'play' && S.g === 'mines') render(true); });
+    offMine = Net.watch(`${me.room}/a/${S.r}/${me.pid}`, (v) => { const was = mineAns; mineAns = v ? v.v : null; if (was !== mineAns && S.ph === 'play' && S.g === 'mines') render(true); else if (was == null && mineAns != null) showWait(); });
     const m = whoAmI();
     if (S.m === 'team' && m.leader && !m.isLeader) {
       offLead = Net.watch(`${me.room}/a/${S.r}/${m.leader}`, (v) => { leadAns = v ? v.v : null; leadNote(); if (leadAns != null) showWait(); });
@@ -368,11 +368,11 @@
     if (stage) window.scrollTo(0, 0);
     const got = (rev.pp && rev.pp[me.pid]) || (g.mode !== 'solo' && rev.tp && rev.tp[m.team]);
     const fin = () => { if (!body.isConnected) return; if (card) card.fin(); else body.insertAdjacentHTML('afterbegin', myPts(m, rev)); };
-    const after = () => (bank ? FZ_BANK.show({ info: bank, T, me: m.team, done: fin }) : fin());
+    const after = () => (bank ? FZ_BANK.show({ info: bank, T, me: m.team, done: fin, quick: (S.ri || 0) + 1 < (S.rn || 1) }) : fin());
     try { g.phoneRev(body, { d, rev, me: m, P, T, ind: m.ind, quiet: stage,
-      // جزء من الثانية بعد الشاشة الكبيرة، حتى ما يسبقها جوال ويحرق الجواب
-      hit: card ? () => setTimeout(card.hit, 160) : null, place: card ? () => setTimeout(card.place, 160) : null,
-      done: g.anim ? () => { if (card) setTimeout(after, 180); else after(); } : null, loadA: () => Net.get(me.room + '/a/' + S.r) }); } catch (e) { console.error(e); if (card) { card.hit(); card.fin(); } }
+      // أقل من نصف ثانية بعد الشاشة الكبيرة، حتى ما يسبقها جوال ويحرق الجواب
+      cue: card && g.cue ? () => S.at + 450 - now() : null, hit: card ? card.hit : null, place: card ? () => setTimeout(card.place, 250) : null,
+      done: g.anim ? () => { if (card) setTimeout(after, 280); else after(); } : null, loadA: () => Net.get(me.room + '/a/' + S.r) }); } catch (e) { console.error(e); if (card) { card.hit(); card.fin(); } }
     if (g.anim) return;
     if (bank) { setTimeout(() => { if (body.isConnected && S.ph === 'reveal') after(); else fin(); }, 1500); return; }
     fin();

@@ -552,7 +552,7 @@
     track($('#gTrack'));
     // المسرح يتبع الفقرة والمرحلة، وخانة العدّاد تعرض رقم الجولة إذا وقف الوقت
     ST.use(run.queue[run.gi].id, S.ph);
-    $('#stRd').innerHTML = S.ph === 'intro' ? `<b>${ar(S.rn)}</b><small>${S.rn > 2 && S.rn < 11 ? 'جولات' : S.rn === 2 ? 'جولتان' : 'جولة'}</small>` : `<small>الجولة</small><b>${ar(run.ri + 1)}/${ar(S.rn)}</b>`;
+    $('#stRd').innerHTML = S.ph === 'intro' ? (S.rn > 2 ? `<b>${ar(S.rn)}</b><small>${S.rn < 11 ? 'جولات' : 'جولة'}</small>` : `<b>${S.rn === 2 ? 'جولتان' : 'جولة'}</b>${S.rn === 1 ? '<small>واحدة</small>' : ''}`) : `<small>الجولة</small><b>${ar(run.ri + 1)}/${ar(S.rn)}</b>`;
   }
 
   // بطلا الشرح: قائدان من فريقين (أو مشاركان)، ومن ينقص تكمله شخصية من الساحة
@@ -734,7 +734,9 @@
     const pp = ind ? (res.pp && Object.keys(res.pp).length ? res.pp : (res.tp || {})) : (res.pp || {});
     const tp = applyScores(pp, ind || g.mode === 'solo' ? null : (res.tp || {}), { bank: bankOn });
     const rev = Object.assign({}, res.rev, { pp, tp: ind ? {} : tp }, bankOn && lastBank ? { bank: lastBank } : {});
-    await setState(Object.assign({}, S, { ph: 'reveal', k: JSON.stringify(rev) }));
+    // لحظة ظهور الجواب بوقت الخادم: تتزامن عليها الشاشة والجوالات، فلا يسبق جوال الشاشة
+    const cue = ST.id && g.cue ? now() + 150 + g.cue(run.cur.d) : 0;
+    await setState(Object.assign({}, S, { ph: 'reveal', k: JSON.stringify(rev) }, cue ? { at: Math.round(cue) } : {}));
     const rev_r = S.r;
     saveRun();
     // فقرات الكشف المتحرك (كم السعر) تعرض النقاط بعد ما يخلص الكشف
@@ -744,12 +746,12 @@
       if (!g.anim && !rev.bank) { const best = Math.max(0, ...Object.values(tp)); if (best > 0) FX.clap(5); else FX.wrong(); }
     };
     // بعد الكشف: الحصالة (في الفرق) ثم النقاط
-    const after = () => (rev.bank && window.FZ_BANK ? FZ_BANK.show({ info: rev.bank, T, done: fin }) : fin());
+    const after = () => (rev.bank && window.FZ_BANK ? FZ_BANK.show({ info: rev.bank, T, done: fin, quick: run.ri + 1 < run.queue[run.gi].rounds }) : fin());
     $('#whoStrip').innerHTML = '';
     ST.use(run.queue[run.gi].id, 'reveal');
     $('#answered').innerHTML = ''; $('#timer').innerHTML = '';
     const nextLabel = run.ri + 1 < run.queue[run.gi].rounds ? 'الجولة التالية' : 'نتائج الفقرة';
-    g.reveal($('#stage'), Object.assign(c, { rev, pp, done: g.anim ? () => { $('#nextBtn').textContent = nextLabel; after(); } : null }));
+    g.reveal($('#stage'), Object.assign(c, { rev, pp, cue: cue ? () => cue - now() : null, done: g.anim ? () => { $('#nextBtn').textContent = nextLabel; after(); } : null }));
     if (!g.anim) { if (rev.bank) setTimeout(() => { if (S.ph === 'reveal' && S.r === rev_r) after(); else fin(); }, 1500); else fin(); }
     // الكشف ماشٍ؟ الضغطة الأولى تكمله، والثانية تنتقل
     $('#nextBtn').textContent = ST.busy() ? 'تخطَّ الكشف' : nextLabel;
@@ -881,7 +883,7 @@
         : `<div class="m-turn big" style="--tc:${actorColor(ak)}"><span class="mx-av" style="--tc:${actorColor(ak)}">${esc((actorName(ak) || '؟').slice(0, 1))}</span><span>الدور على <b>${esc(actorName(ak))}</b>${minesSt.unit === 'team' && P[S.cur] ? `<small>👑 ${esc(P[S.cur].n)} يضغط</small>` : ''}</span></div>`;
     $('#stage').innerHTML = `<div class="mines-host v2"><div class="mx-top">${top}</div>
       <div class="mx-main">${GM.minesBoard(minesSt, { pick: picking })}
-      <div class="mx-side"><div class="mx-stat"><span>💣 <b>${ar(bombsN)}</b> ${bombsN > 2 && bombsN < 11 ? 'ألغام مخبّاة' : 'لغم مخبّى'}</span><span>✓ <b>${ar(safeN)}</b> آمنة</span><span>▦ ${ar(minesSt.n)}×${ar(minesSt.n)}</span></div>
+      <div class="mx-side"><div class="mx-stat"><span>💣 ${bombsN === 1 ? '<b>لغم</b> واحد مخبّى' : bombsN === 2 ? '<b>لغمان</b> مخبّيان' : `<b>${ar(bombsN)}</b> ${bombsN < 11 ? 'ألغام مخبّاة' : 'لغمًا مخبّى'}`}</span><span>✓ <b>${ar(safeN)}</b> آمنة</span><span>▦ ${ar(minesSt.n)}×${ar(minesSt.n)}</span></div>
         <ol class="mx-list">${minesSt.order.map((x) => { const out = minesSt.out.includes(x); return `<li class="mx-row ${out ? 'out' : ''} ${x === ak && !flash ? 'now' : ''}" style="--tc:${actorColor(x)}"><i class="mx-dot"></i><b>${esc(actorName(x))}</b><span>${out ? '💥 طلع' : x === ak && !flash ? '👈 دوره' : '🟢'}</span><em>${out ? '٠' : ar(minesSt.pot[x] || 0)}</em></li>`; }).join('')}</ol></div></div></div>`;
   }
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

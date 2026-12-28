@@ -133,7 +133,9 @@ window.FZ_GAMES = (() => {
       if (!t.alive()) return;
       // ٢) الغلط يخفت من الأبعد للأقرب، ثم السهم يصيب الصحيح
       const col = cells.length > 4 ? 3 : 2, far = (i) => Math.hypot(i % col - ans % col, Math.floor(i / col) - Math.floor(ans / col));
-      for (const i of cells.map((_, k) => k).filter((k) => k !== ans).sort((a, b) => far(b) - far(a))) { cells[i].classList.add('is-dim'); await t.wait(32); }
+      cells.map((_, k) => k).filter((k) => k !== ans).sort((a, b) => far(b) - far(a)).forEach((i, n) => { cells[i].style.transitionDelay = n * 32 + 'ms'; cells[i].classList.add('is-dim'); });
+      await t.wait(32 * (cells.length - 1));
+      await t.wait(ST.left(c, mine ? 0 : 260));
       if (!mine) await ST.shoot(cells[ans], t);
       if (!t.alive()) return;
       cells[ans].classList.add('is-right'); fx.play('s-thunk', 1);
@@ -604,14 +606,15 @@ window.FZ_GAMES = (() => {
       await t.wait(180);
       // ١) الشرارة تتنقل بين الخيارات
       const spin = window.FZ.shuffle(opts.map((_, i) => i).filter((i) => i !== ans)).slice(0, 3);
-      if (!mine) for (const i of spin) { opts[i].classList.add('zap'); fx.tick(0.22); await t.wait(105); opts[i].classList.remove('zap'); }
-      else await t.wait(spin.length * 105);
+      spin.forEach((i, n) => { opts[i].style.setProperty('--z', n * 105 + 'ms'); opts[i].classList.add('zap'); if (!mine) setTimeout(() => { if (!t.fast) fx.tick(0.22); }, n * 105); });
+      await t.wait(spin.length * 105);
       if (!t.alive()) return;
       // ٢) البرق يضرب الجواب
-      if (!mine) await ST.strike(opts[ans], el, t); else await t.wait(110);
+      await t.wait(ST.left(c, mine ? 0 : 110));
+      if (!mine) await ST.strike(opts[ans], el, t);
       if (!t.alive()) return;
       opts.forEach((o, i) => {
-        o.classList.add(i === ans ? 'is-right' : 'is-dim');
+        o.classList.remove('zap'); o.classList.add(i === ans ? 'is-right' : 'is-dim');
         o.style.setProperty('--sh', ((counts[i] || 0) / Math.max(1, all.length)).toFixed(3));
         if (counts[i]) o.insertAdjacentHTML('beforeend', `<b class="cnt">${ar(counts[i])}</b>`);
         if (myPid != null && rv.picks && rv.picks[myPid] === i && i !== ans) o.classList.add('my-wrong');
@@ -687,6 +690,7 @@ window.FZ_GAMES = (() => {
       // ١) العدّاد ثم الختم
       let lastTick = 0;
       await t.tween(1150, (k) => { odo.textContent = fmt(v * (1 - Math.pow(1 - k, 3))); const now = performance.now(); if (now - lastTick > 90 && k < 1) { FX.tick(0.14); lastTick = now; } });
+      await t.wait(ST.left(c));
       if (!t.alive()) return;
       root.classList.add('t-on'); FX.play('stamp', 0.8);
       if (c.hit) c.hit();
@@ -909,6 +913,7 @@ window.FZ_GAMES = (() => {
       reveal(el, c) { priceReveal(el, c, { done: c.done }); },
       phone(el, c) { el.innerHTML = priceCard(c.d); numPhone(el, c, { unit: c.d.u || 'ريال', ph: 'السعر', suggest: true }); },
       phoneRev(el, c) { priceReveal(el, c, { done: c.done, mine: c.me && c.me.unit }); },
+      cue: () => 1150,
       gauge: (d, se) => { const g = priceGauge(d.b || PRICE_BANDS[0]); return g.html.replace('pr-gauge', 'pr-gauge on').replace('<div class="marks"></div>', `<div class="marks"><i class="mk me" style="left:${g.pos(se)}%"></i></div>`); },
       diff: priceDiff, BAND_TXT
     },
@@ -941,7 +946,9 @@ window.FZ_GAMES = (() => {
           });
         });
       },
-      phoneRev(el, c) { reflexReveal(el, c, { done: c.done, mine: c.me }); }
+      phoneRev(el, c) { reflexReveal(el, c, { done: c.done, mine: c.me }); },
+      // كم يمضي من بداية الكشف حتى يظهر الجواب (ملي ثانية): تتزامن عليه الشاشة والجوالات
+      cue(d) { const g = SC.reflex(d.s), n = g.mode === 'count' ? SC.reflexTargets(g).length : 0; return 200 + n * Math.max(110, Math.min(300, 2400 / Math.max(1, n))) + 260 + 32 * (g.cells.length - 1); }
     },
 
     // ---------- ٣) عين الصقر ----------
@@ -1023,7 +1030,8 @@ window.FZ_GAMES = (() => {
         mcPhone(el, c.d.o, c);
         if (c.d.gold) goldSplash(c.d.q, false);
       },
-      phoneRev(el, c) { quickReveal(el, c, { done: c.done, mine: c.me }); }
+      phoneRev(el, c) { quickReveal(el, c, { done: c.done, mine: c.me }); },
+      cue: (d) => 290 + 105 * Math.min(3, d.o.length - 1)
     },
 
     // ---------- ٥) تحدي الرسم ----------

@@ -14,6 +14,7 @@
      pick  (d, v, c) ← وش يظهر للاعب من جوابه وهو ينتظر      crowd false لفقرة إجاباتها ثقيلة (رسم، وصف)
      aura  () ← رسمة حول شخصية اللاعب في بطاقة نتيجته
      me    (o, r) ← تخصيص بطاقة النتيجة: { st: ok|mid|no|none, title, top (لقب الأول), line, pts, unit, rank, of, stat: [اسم, قيمة], extra (HTML) }
+   ولتتزامن الشاشة والجوالات: للفقرة cue(d) = كم يمضي من بداية الكشف حتى يظهر الجواب، وتنتظر ST.left(c) قبل إظهاره.
    والفقرة تنادي c.hit() لحظة ظهور الجواب، و c.place() لحظة ظهور الترتيب، فتتزامن بطاقات الجوالات مع الشاشة.
    ========================================================= */
 window.FZ_STAGES = (() => {
@@ -102,6 +103,8 @@ window.FZ_STAGES = (() => {
     t.fast = true; t.root.classList.add('st-now'); [...t.subs].forEach((f) => f());
     return true;
   }
+  // الباقي على لحظة ظهور الجواب، وهي وقت واحد للشاشة والجوالات (S.at في مرحلة الكشف)
+  const left = (c, before = 0) => (c.cue ? Math.max(0, c.cue() - before) : 0);
   const busy = () => !!(live && !live.fast && live.root.isConnected);
 
   // =========================================================
@@ -139,7 +142,7 @@ window.FZ_STAGES = (() => {
     late: ['خلص الوقت!'],
     first: ['محد سبقك!', 'ضربة معلّم!', 'كفو والله!'],
     ok: ['كفو! جوابك صح', 'يا سلام عليك!', 'ايش الفن دا!', 'هذا الشغل!'],
-    no: ['معليش، الجايات أكثر', 'الجاية لك إن شاء الله', 'عوّضها بالجولة الجاية', 'قريبة، ركّز بالجاية'],
+    no: ['معليش، الجايات أكثر', 'الجاية لك إن شاء الله', 'عوّضها بالجولة الجاية', 'ركّز بالجاية وتضبط'],
     none: ['الوقت سبقك هالمرة', 'الجاية ارسل بدري', 'معليش، الجايات أكثر']
   };
   /* o: { id, d, v, c, me, P, arrived, team (أرسلها القائد), lock, late, who (المطلوبون), got (من أرسل), seed } */
@@ -215,7 +218,8 @@ window.FZ_STAGES = (() => {
     return { hit, place, fin, r };
   }
   function count(node, to, ms) {
-    if (F.reduced() || !to) { node.innerHTML = plus(to); return; }
+    if (!to) { node.textContent = ar(0); return; }
+    if (F.reduced()) { node.innerHTML = plus(to); return; }
     const t0 = performance.now();
     const step = (now) => { if (!node.isConnected) return; const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(2, -10 * k); node.innerHTML = plus(Math.round(to * (k >= 1 ? 1 : e))); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step); setTimeout(() => { if (node.isConnected) node.innerHTML = plus(to); }, ms + 90);
@@ -271,22 +275,25 @@ window.FZ_STAGES = (() => {
   // =========================================================
   // نص يملأ مكانه: أكبر حجم يسعه الصندوق بين حدّين (بالـrem)
   // =========================================================
-  function fit(el, box, min, max) {
-    if (!el || !box) return;
-    const cs = getComputedStyle(box), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), wide = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), gap = parseFloat(cs.rowGap) || 0, row = cs.flexDirection === 'row' && cs.display.includes('flex');
-    const tall = () => (row ? el.offsetHeight : [...box.children].reduce((h, x) => h + (getComputedStyle(x).position === 'absolute' ? 0 : x.offsetHeight + gap), -gap));
-    const ok = () => tall() <= box.clientHeight - pad + 1 && el.scrollWidth <= (row ? el.clientWidth : box.clientWidth - wide) + 1;
-    let lo = min, hi = max; el.style.fontSize = hi + 'rem';
-    if (!ok()) { for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; el.style.fontSize = m + 'rem'; if (ok()) lo = m; else hi = m; } el.style.fontSize = lo.toFixed(2) + 'rem'; }
+  // المجموعة كلها بحجم واحد، والقياس دفعة واحدة لكل محاولة (٦ محاولات على الأكثر) حتى لا يتعثر الجوال البطيء
+  function fit(els, boxSel, min, max) {
+    const G = els.map((el) => { const box = el.closest(boxSel); if (!box || !el.offsetParent) return null; const cs = getComputedStyle(box); return { el, box, pad: parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), wide: parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), gap: parseFloat(cs.rowGap) || 0, row: cs.flexDirection === 'row' && cs.display.includes('flex') }; }).filter(Boolean);
+    if (!G.length) return;
+    const tall = (g) => (g.row ? g.el.offsetHeight : [...g.box.children].reduce((h, x) => h + (x.classList.contains('mo-rip') || x.classList.contains('st-hush') ? 0 : x.offsetHeight + g.gap), -g.gap));
+    const set = (v) => G.forEach((g) => { g.el.style.fontSize = v.toFixed(2) + 'rem'; });
+    const ok = () => G.every((g) => tall(g) <= g.box.clientHeight - g.pad + 1 && g.el.scrollWidth <= (g.row ? g.el.clientWidth : g.box.clientWidth - g.wide) + 1);
+    let lo = min, hi = max; set(hi); if (ok()) return;
+    for (let k = 0; k < 4; k++) { const m = (lo + hi) / 2; set(m); if (ok()) lo = m; else hi = m; }
+    set(lo);
   }
   // [النص، صندوقه، أصغر، أكبر] لكل مسرح: يُعاد مع تغيّر الشاشة أو وصول الخط
   const FITS = [];
-  const fitAll = () => FITS.forEach(([sel, box, a, b, on]) => { if (!cur || (on && on !== cur)) return; $$(sel).forEach((e) => { const x = e.closest(box); if (x && e.offsetParent) fit(e, x, a, b); }); });
+  const fitAll = () => { if (cur) FITS.forEach(([sel, box, a, b, on]) => { if (!on || on === cur) fit($$(sel), box, a, b); }); };
   let fitT = 0; const refit = () => { cancelAnimationFrame(fitT); fitT = requestAnimationFrame(fitAll); };
   window.addEventListener('resize', refit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
 
-  return { add, has, st, use, clear, flow, skip, busy, beat, heat, hush, fit, FITS, fitAll, refit, waiting, crowd, card, shoot, strike, race, cheer, secs, MUTE, make, any, get id() { return cur; }, ids: () => Object.keys(REG) };
+  return { add, has, st, use, clear, flow, skip, left, busy, beat, heat, hush, fit, FITS, fitAll, refit, waiting, crowd, card, shoot, strike, race, cheer, secs, MUTE, make, any, get id() { return cur; }, ids: () => Object.keys(REG) };
 })();
 
 // =========================================================

@@ -156,7 +156,7 @@ body[data-stage]{--st:#8257E5; --st2:#FFD34D; --st-num:var(--gold); --st-dim:1; 
 .play[data-stage] .pbar{margin:0; padding:.375rem .125rem; background:none; border:0; border-radius:0; gap:.5rem; flex-wrap:nowrap; min-height:4rem;}
 .play[data-stage] .pb-g{font-size:1.15rem; white-space:nowrap;} .play[data-stage] .pbar > small{font-size:1rem; font-weight:700;} .play[data-stage] .pb-role{text-align:center;} .play[data-stage] .pb-role .lead-badge{font-size:.9rem; white-space:nowrap;}
 .play[data-stage] #pTimer .ring{width:3.75rem; height:3.75rem;} .play[data-stage] #pTimer .ring b{font-size:1.5rem;} .play[data-stage] #pTimer .r-bg{fill:color-mix(in srgb, var(--bg) 70%, transparent);}
-.play[data-stage] .pgame{flex:1; display:flex; flex-direction:column;}
+.play[data-stage] .pgame{flex:1; display:flex; flex-direction:column; contain:layout style;}
 .play[data-stage] .pgame > .pg-body{flex:1; gap:.75rem; min-height:0;}
 .play[data-stage] .sent-note{display:none;}
 .play[data-stage].st-has-top main::before{content:""; flex:none; height:2.25rem; margin:0 -.75rem -.25rem; background:var(--st-top) 0 0/2.75rem 100% round; filter:drop-shadow(0 .3rem 0 rgba(0,0,0,.18)); transform-origin:50% 0; pointer-events:none;}
@@ -319,7 +319,7 @@ body[data-stage]{--st:#8257E5; --st2:#FFD34D; --st-num:var(--gold); --st-dim:1; 
   .host[data-stage="quick"] .rx-rev .mc-host{gap:.625rem;} .host[data-stage="quick"] .rx-rev .mc-host .mc-opt{height:12cqh; position:relative;} .host[data-stage="quick"] .rx-rev .mc-host.n3.long .mc-opt{height:10cqh;} .host[data-stage="quick"] .rx-rev .mc-opt i{width:2.75rem; height:2.75rem; font-size:1.5rem;}
   .host[data-stage="quick"] .rx-rev .mc-opt::before{content:""; position:absolute; z-index:0; inset-block:0; inset-inline-start:0; width:calc(var(--sh,0)*100%); background:rgba(255,255,255,.16); transition:width .6s var(--ease-out) .1s;} .host[data-stage="quick"] .rx-rev .mc-opt > *{position:relative; z-index:1;} .host[data-stage="quick"] .rx-rev .mc-opt > .mo-rip{position:absolute;}
   .host[data-stage="quick"] .mc-opt .cnt{min-width:2.75rem; font-size:1.5rem; line-height:1.6; background:rgba(0,0,0,.3);}
-  .mc-opt.zap{border-color:var(--st2); background:color-mix(in srgb, var(--st2) 34%, var(--solid)); box-shadow:0 0 2.25rem color-mix(in srgb, var(--st2) 60%, transparent);}
+  .mc-opt.zap{animation:stZapO .13s linear var(--z,0ms) both;} @keyframes stZapO{0%,80%{border-color:var(--st2); background:color-mix(in srgb, var(--st2) 38%, var(--solid));}}
   .host[data-stage="quick"] .rx-ann{width:100%; min-height:15.5rem; justify-content:flex-end; gap:.25rem;}
   .host[data-stage="quick"] .st-race{gap:.375rem;} .host[data-stage="quick"] .rc-row{min-height:3.6rem;} .host[data-stage="quick"] .rc-row.first{min-height:4.5rem;}
   .host[data-stage="quick"] .rc-lane{position:relative; flex:1 1 40%; height:3.25rem; container-type:inline-size; border-bottom:.1875rem dashed var(--line);} .host[data-stage="quick"] .rc-lane::after{content:""; position:absolute; left:0; inset-block:0; width:.75rem; background:var(--st-foot) 0 0/1.5rem .75rem; opacity:.85;}
@@ -369,19 +369,41 @@ body[data-stage]{--st:#8257E5; --st2:#FFD34D; --st-num:var(--gold); --st-dim:1; 
 @media (min-width:901px){
   .host[data-stage] .g-intro:not(.has-demo){max-width:none; width:100%; display:grid; grid-template:"sign steps" auto "sign how" auto "sign roles" auto / minmax(0,38%) minmax(0,1fr); gap:1rem 2.25rem; align-items:center; align-content:center; text-align:start;}
   .host[data-stage] .g-intro:not(.has-demo) .booth-sign{grid-area:sign; justify-self:center; padding:2.5rem 2.25rem 1.5rem; gap:.5rem;} .host[data-stage] .g-intro:not(.has-demo) .b-ico{font-size:9rem;} .host[data-stage] .g-intro:not(.has-demo) .booth-sign h2{font-size:3.25rem; white-space:nowrap;} .host[data-stage] .booth-sign .mode-badge{font-size:1.2rem; padding:.25rem 1.1rem;}
-  .host[data-stage] .g-intro .dm-sum{grid-area:steps; flex-direction:column; align-items:stretch; gap:.75rem;} .host[data-stage] .g-intro:not(.has-demo) .dm-sum em{display:none;}
+  .host[data-stage] .g-intro:not(.has-demo) .dm-sum{grid-area:steps; flex-direction:column; align-items:stretch; gap:.75rem;} .host[data-stage] .g-intro:not(.has-demo) .dm-sum em{display:none;}
   .host[data-stage] .g-intro:not(.has-demo) .dm-sum span{gap:1rem; padding:.625rem 1.5rem; border-radius:1.5rem; font-size:2.1rem; line-height:1.4; background:var(--solid); animation:moRow .5s var(--ease-out) both; animation-delay:calc(var(--i)*140ms + 250ms);} .host[data-stage] .g-intro:not(.has-demo) .dm-sum i{font-size:1.35em;}
   .host[data-stage] .g-intro:not(.has-demo) .how{grid-area:how; margin:0; max-width:none; font-size:1.3rem; line-height:1.65; color:var(--text);} .host[data-stage] .g-intro:not(.has-demo) .roles{grid-area:roles; margin:0; justify-content:flex-start; font-size:1.25rem;} .host[data-stage] .roles .tchip{font-size:1.2rem;}
 
-  .host[data-stage] #screen-board.active{flex:1; display:flex; flex-direction:column;}
-  .host[data-stage] .board{flex:1; width:100%; max-width:76rem; display:flex; flex-direction:column; gap:.5rem;} .host[data-stage] .board h2{font-size:2.6rem; line-height:1.25;} .host[data-stage] .board-sub{margin:0; font-size:1.6rem; min-height:1.7em;} .host[data-stage] .board-sub b{padding:0 .75rem; border-radius:.75rem; background:var(--solid);}
-  .host[data-stage] .cu-board{position:relative; flex:1; min-height:20rem; display:flex; flex-direction:column; justify-content:center; padding:1rem 1.5rem; border-radius:1.75rem; background:color-mix(in srgb, var(--booth) 88%, transparent); border:2px solid var(--line);}
-  .host[data-stage] .cu-jars{grid-template-columns:repeat(var(--n),minmax(0,14rem));} .host[data-stage] .cu-glass{height:clamp(11rem, 36vh, 24rem);} .host[data-stage] .cu-n{font-size:3.4rem;} .host[data-stage] .cu-jar > strong{font-size:1.7rem;}
-  .host[data-stage] .cu-row{padding:.75rem 1.5rem;} .host[data-stage] .cu-nm b{font-size:1.6rem;} .host[data-stage] .cu-gap{font-size:1.05rem;} .host[data-stage] .cu-pt b{font-size:2.2rem;} .host[data-stage] .cu-pt small{font-size:1rem;} .host[data-stage] .cu-pos{font-size:2.1rem;}
-  .host[data-stage] .players-top{margin:0;} .host[data-stage] .players-top h4{margin:0; display:inline;} .host[data-stage] .players-top ol{display:inline-flex; vertical-align:middle; margin-inline-start:.75rem; gap:.75rem;}
-  .host[data-stage] .board-actions{position:static; margin:.25rem 0 0;}
+  /* الشرح المتحرك كله داخل اللوحة */
+  .host[data-stage] .g-intro.has-demo{max-width:none; height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center;} .host[data-stage] #demoBox{width:100%;} .host[data-stage] .has-demo .dm{margin-top:0;} .host[data-stage] .has-demo .dm-cap{font-size:2.6rem; line-height:1.4;}
+  .host[data-stage] .has-demo .dm-scene{grid-template-columns:11rem minmax(0,1fr) 11rem;} .host[data-stage] .has-demo .dm-board{min-height:min(19rem,32vh);} .host[data-stage] .has-demo .dm-act > b{font-size:1.25rem;}
+  .host[data-stage="price"] .has-demo .dm-board{min-height:min(15rem,25vh);} .host[data-stage="price"] .has-demo > .mode-badge{display:none;}
+  .host[data-stage] .has-demo .dm-end{margin-top:.5rem;} .host[data-stage] .has-demo .dm-sum span{font-size:1.25rem;} .host[data-stage] .has-demo > .mode-badge{font-size:1.05rem;} .host[data-stage] .has-demo .full-how[open]{position:absolute; inset:auto 1rem 1rem; padding:.5rem 1.5rem 1rem; border-radius:1.25rem; background:var(--solid); border:2px solid var(--line); z-index:7;} .host[data-stage] .has-demo .full-how summary{padding:.25rem;} .host[data-stage] .has-demo .roles{font-size:1.1rem;}
+  .host[data-stage] .stage-main:has(.has-demo) .stage-foot{background:none; padding:0; position:static; backdrop-filter:none;}
+
+  .host #screen-board.active{flex:1; display:flex; flex-direction:column;}
+  .host #screen-board .board{flex:1; width:100%; max-width:76rem; display:flex; flex-direction:column; gap:.5rem;} .host #screen-board .board h2{font-size:2.6rem; line-height:1.25;} .host #screen-board .board-sub{margin:0; font-size:1.6rem; min-height:1.7em;} .host #screen-board .board-sub b{padding:0 .75rem; border-radius:.75rem; background:var(--solid);}
+  .host #screen-board .cu-board{position:relative; flex:1; min-height:0; display:flex; flex-direction:column; justify-content:center; padding:1rem 1.5rem; border-radius:1.75rem; background:color-mix(in srgb, var(--booth) 88%, transparent); border:2px solid var(--line);}
+  .host #screen-board .cu-jars{grid-template-columns:repeat(var(--n),minmax(0,14rem));} .host #screen-board .cu-glass{height:clamp(8rem, calc(100dvh - 37rem), 24rem);} .host #screen-board .cu-jars{min-height:0; padding-top:1.75rem;} .host #screen-board .cu-n{font-size:3.4rem;} .host #screen-board .cu-jar > strong{font-size:1.7rem;}
+  .host #screen-board .cu-row{padding:.75rem 1.5rem;} .host #screen-board .cu-nm b{font-size:1.6rem;} .host #screen-board .cu-gap{font-size:1.05rem;} .host #screen-board .cu-pt b{font-size:2.2rem;} .host #screen-board .cu-pt small{font-size:1rem;} .host #screen-board .cu-pos{font-size:2.1rem;}
+  .host #screen-board .cu-rank:not(:has(.cu-row:nth-child(5))) .cu-row{padding-block:1.35rem;} .host #screen-board .cu-rank:not(:has(.cu-row:nth-child(5))) :is(.cu-nm b){font-size:2.1rem;} .host #screen-board .cu-rank:not(:has(.cu-row:nth-child(5))) .cu-pt b{font-size:3rem;} .host #screen-board .cu-rank:not(:has(.cu-row:nth-child(5))) .cu-rav{font-size:1.9rem;} .host #screen-board .cu-rank:not(:has(.cu-row:nth-child(5))) .cu-bar{height:1.75rem;}
+  .host #screen-board .players-top{margin:0;} .host #screen-board .players-top h4{margin:0; display:inline;} .host #screen-board .players-top ol{display:inline-flex; vertical-align:middle; margin-inline-start:.75rem; gap:.75rem;}
+  .host #screen-board .board-actions{position:static; margin:.25rem 0 0;}
 }
 .st-champ{position:absolute; z-index:6; inset-inline:0; top:38%; margin:auto; width:max-content; max-width:92%; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.25rem 1rem; padding:.625rem 2.5rem .75rem; border-radius:1.5rem; background:var(--gold); color:var(--gold-ink); border:.375rem solid #fff; box-shadow:0 .625rem 0 var(--gold-dk), 0 2rem 4rem rgba(0,0,0,.5); rotate:-3deg; animation:stStamp .4s cubic-bezier(.16,1,.3,1) both;}
 .st-champ small{font-size:1.6rem; font-weight:700;} .st-champ b{font-size:3.4rem; font-weight:800; line-height:1.25; padding:0 1.25rem; border-radius:1rem; background:var(--tc); color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.3);}
 .st-jump .st-set b{animation:stJump .8s var(--ease-back) both;} @keyframes stJump{0%{translate:0 0;} 35%{translate:0 -1.75rem;} 100%{translate:0 0;}}
 @media (prefers-reduced-motion: reduce){.ma-t,.ma-b,.ma-a,.st-jump .st-set b,.st-champ{animation:none !important;}}
+
+/* =========================================================
+   الفقرات التي بلا مسرح بعد: كل شيء داخل الشاشة، وزر المقدّم ظاهر دائمًا
+   ========================================================= */
+@media (min-width:901px){
+  .host:not([data-stage]) .stage-foot{position:sticky; bottom:.5rem; z-index:5; padding:.375rem .75rem; border-radius:1.125rem; background:color-mix(in srgb, var(--solid) 90%, transparent);}
+  .host:not([data-stage]) main{padding-block:.75rem;} .host:not([data-stage]) .stage{padding:1rem 1.25rem;}
+  .host:not([data-stage]) .stage .hk-wrap.look{width:auto; height:calc(100dvh - 18.5rem); max-width:100%;} .host:not([data-stage]) .hk-rev{gap:.375rem;} .host:not([data-stage]) .hk-rev .hk-wrap{height:calc(100dvh - 37rem); min-height:11rem;} .host:not([data-stage]) .hk-rev .mc-opt{min-height:3.25rem;}
+  .host:not([data-stage]) .stage > .map-wrap{width:auto;} .host:not([data-stage]) .stage > .map-wrap .map{width:auto; max-width:100%; height:calc(100dvh - 26rem);} .host:not([data-stage]) .pin-pic{width:auto;} .host:not([data-stage]) .pin-pic img{width:auto; max-width:14rem; max-height:7rem;}
+  .host:not([data-stage]) .scene-wrap.big{width:auto; max-width:100%;} .host:not([data-stage]) .scene-wrap.big > :is(svg,img){width:auto; max-width:100%; height:calc(100dvh - 18.5rem);}
+  .host:not([data-stage]) .mines-host .mines{width:min(100%, calc(100dvh - 24rem));} .host:not([data-stage]) .draw-host .frame{width:min(100%, calc((100dvh - 25rem) * 1.28));}
+}
+
+.me-x .zone > b{display:none;}
