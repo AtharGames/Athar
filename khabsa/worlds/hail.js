@@ -182,7 +182,7 @@ window.Hail = (() => {
   function water(V, list) {
     const { K } = V, { T } = K, P = [], N = [], cs = ['#2A93CF', '#3FA9DA', '#8ADCF3', '#EFFCFF'].map((c) => new T.Color(c)), L = [[0, 0], [.5, 0], [.82, 1], [.93, 2], [.945, 3], [1, 3]], n = 30;
     list.forEach((p) => { const at = (i, q) => { const a = -i / n * 6.28319, d = shore(p, a) * q; return [p.x + Math.cos(a) * d, .055, p.z + Math.sin(a) * d]; }; for (let k = 1; k < L.length; k++) for (let i = 0; i < n; i++) { const [q, c] = L[k - 1], [u, d] = L[k]; [[i, u, d], [i + 1, u, d], [i, q, c], [i + 1, u, d], [i + 1, q, c], [i, q, c]].forEach(([j, w, e]) => { P.push(...at(j, w)); N.push(cs[e].r, cs[e].g, cs[e].b); }); } });
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(N, 3)); return V.add(new T.Mesh(g, K.wet(new T.MeshBasicMaterial({ vertexColors: true, name: 'kit-water', side: T.DoubleSide }))));
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(N, 3)); return V.add(new T.Mesh(g, K.wet(new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }))));
   }
   /* عصر الشتاء: شمس منخفضة من الجنوب الغربي وظلال طويلة، وظل بنفسجي، وأفق أبعد حتى تبان جبال أجا */
   function dusk(V) {

@@ -4,7 +4,7 @@ import asyncio,sys,os,glob
 D=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,D)
 from lib import *
 KB=400
-WORLD={'thalj':['rijal'],'thalj.1':['nature','imam'],'habsha':['nature','dilam'],'habsha.1':['nature','imam'],**{f'{g}.{i}':[n] for g in('habsha','thalj') for i,n in((2,'jeddah'),(3,'ahsa'),(4,'hail'))},'golf':['dilam']} # حزم كل عالم
+WORLD={'thalj':['rijal'],'thalj.1':['nature','imam'],'habsha':['nature','dilam'],'habsha.1':['nature','imam'],**{f'{g}.{i}':[*n] for g in('habsha','thalj') for i,n in((2,('nature','jeddah')),(3,('ahsa',)),(4,('hail',)))},'golf':['dilam']} # حزم كل عالم
 OPEN="""async (gs)=>{const n=gs.split('.')[0],p={};for(let i=0;i<4;i++)p['b'+i]={n:'ل'+i,av:'0000',j:i,on:true,b:i>0};const s=Core.next(Core.start(Core.lobby('b0',3,0,'قطع',gs),p,0,true),p,{},0);s.t0=0;const z=document.createElement('div');z.style.cssText='position:fixed;inset:0;z-index:999';z.innerHTML='<div id="fld"></div>';document.body.append(z);
  const t0=Date.now();Realm.play({s,p,a:{},w:{},me:'b0',tv:false,now:()=>20000+Date.now()-t0,boss:()=>false,onTimeout(){},live:()=>true,put(){},submit(){},share:()=>Promise.resolve(true)},z,Core.list[n].T.R);for(let i=0;i<300&&!(Realm.cur&&Realm.cur.V);i++)await new Promise(r=>setTimeout(r,50));if(!Realm.cur||!Realm.cur.V)return null;
  const wait=Date.now()-t0;await new Promise(r=>setTimeout(r,900));let k=0,m=0;Realm.cur.V.S.scene.traverse(o=>{if(o.isMesh){m++;if(o.material&&String(o.material.name).startsWith('kit-'))k++}});return {k,m,wait}}"""
