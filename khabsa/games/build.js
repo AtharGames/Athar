@@ -102,22 +102,25 @@
 
     /* السوق: جدران طين بفتحات مثلثة، باب خشب، نخل خلف السور، مظلات قماش وفوانيس */
     const fix = new T.Group(), put = (x, a, y, z, ry = 0) => { fix.add(K.at(x, a, y, z, ry)); return x; }, WZ = big ? -9.5 : -9;
+    const B = Rkn.open(K, S, 'half'); let X = null; // السوق والطاولة من بلندر (sets/build.js)، وإلا فالشكل القديم
+    if (!B) {
     put(E.wall(8.2, 5.6, .8), -5.2, 0, WZ); put(E.wall(8.2, 5.6, .8), 5.9, 0, WZ); put(E.wall(4.2, 7, 1.2), .35, 0, WZ - .5); put(E.door(2, 3.1), .35, 0, WZ + .16); put(E.wall(3, 4.6, 8), -11.6, 0, -5.6); put(E.wall(3, 4.6, 8), 11.6, 0, -5.6); put(E.tower(1.7, 8.4), -9.8, 0, WZ - 2.4); put(E.tower(1.5, 7.6), 9.9, 0, WZ - 2.6);
     [[-6.4, -13.4, 7.6], [-2.9, -14.6, 9], [4.3, -14, 8.4], [7.4, -13, 7], [1.2, -17, 10]].forEach(([x, z, h]) => put(E.palm(h), x, 0, z));
     const awn = (w, x, y, z, cs) => { const g = new T.Group(), k = Math.round(w / .8); for (let i = 0; i < k; i++) { const m = K.box(w / k, .1, 2.3, cs[i % 2], .05); m.position.set(-w / 2 + (i + .5) * w / k, 0, 1); g.add(m); } g.rotation.x = .3; const q = K.group(g); q.position.set(x, y, z); fix.add(q); [-1, 1].forEach((s) => put(K.cyl(.09, .09, y - .5, E.P.wood2, 8, .05), x + s * (w / 2 - .15), (y - .5) / 2, z + 2)); };
     if (!big) { awn(5.6, -4.9, 4.7, WZ + .4, [C.red, C.cream]); awn(5.6, 5.6, 4.7, WZ + .4, ['#3E9C93', C.cream]); }
     [[-2.1, 4.1], [2.8, 4.1]].forEach(([x, y]) => { put(K.box(.12, .12, .8, E.P.wood2, .04), x, y + .55, WZ + .6); put(K.box(.42, .54, .42, C.yel, .06), x, y, WZ + .9); put(K.cone(.36, .3, E.P.wood2, 4, .05), x, y + .4, WZ + .9); });
     put(E.barrel(), -8.4, 0, -6.4); put(E.barrel(), -7.5, 0, -7); put(K.crate(1.5, 1.2, 1.3), 8.3, 0, -6.4, .2); put(K.crate(1, .8, .9, C.red), 8.2, 1.2, -6.5, -.2); put(E.basket(), 7, 0, -7.2);
+    }
     if (o.me) { // طاولة النجارة وقرص التركيب ولوح المخطط
-      put(K.box(11.6, .5, 9.8, '#B98048'), 0, BY - .25, 4.3); [-3, -.6, 1.8].forEach((d) => put(K.box(11.4, .02, .07, '#8F5F31', 0), 0, BY + .01, 4.1 + d + .4)); put(K.box(11.7, .4, .3, '#8A5A33'), 0, BY - .75, 9.1); [-5, 5].forEach((x) => put(K.box(.6, BY, .6, '#8A5A33'), x, BY / 2 - .3, 8.6));
-      put(K.cyl(2.75, 2.85, .3, C.light, 26), TX, BY + .15, TZ); put(K.cyl(2.35, 2.35, .03, C.kraft, 26, 0), TX, BY + .32, TZ); CZ.forEach((z) => CX.forEach((x) => put(K.box(2.3, .02, 2.1, '#CC965C', 0), x, BY + .012, z)));
-      [[-5.2, 2.9, C.red], [-5, 2.3, '#4DB2E3']].forEach(([x, z, c]) => { const p = K.cyl(.09, .09, 1.1, c, 6, .04); p.rotation.z = Math.PI / 2; p.rotation.y = .5; put(K.group(p), x, BY + .12, z); });
-      const bd = K.group(K.box(2.9, 2.7, .16, '#2F6FB0', .08), K.at(K.box(3.1, .16, .24, E.P.wood, .05), 0, 1.42, 0), K.at(K.box(3.1, .16, .24, E.P.wood, .05), 0, -1.42, 0)); for (let i = -2; i <= 2; i++) { bd.add(K.at(K.box(.02, 2.6, .01, '#6FA5D8', 0), i * .5, 0, .09)); bd.add(K.at(K.box(2.8, .02, .01, '#6FA5D8', 0), 0, i * .5, .09)); } bd.rotation.x = -.16; const q = K.group(bd); q.position.set(4.4, BY + 1.62, 0); q.rotation.y = -.2; fix.add(q);
+      if (!B) { put(K.box(11.6, .5, 9.8, '#B98048'), 0, BY - .25, 4.3); [-3, -.6, 1.8].forEach((d) => put(K.box(11.4, .02, .07, '#8F5F31', 0), 0, BY + .01, 4.1 + d + .4)); put(K.box(11.7, .4, .3, '#8A5A33'), 0, BY - .75, 9.1); [-5, 5].forEach((x) => put(K.box(.6, BY, .6, '#8A5A33'), x, BY / 2 - .3, 8.6)); }
+      if (!B) { put(K.cyl(2.75, 2.85, .3, C.light, 26), TX, BY + .15, TZ); put(K.cyl(2.35, 2.35, .03, C.kraft, 26, 0), TX, BY + .32, TZ); CZ.forEach((z) => CX.forEach((x) => put(K.box(2.3, .02, 2.1, '#CC965C', 0), x, BY + .012, z))); }
+      if (!B) [[-5.2, 2.9, C.red], [-5, 2.3, '#4DB2E3']].forEach(([x, z, c]) => { const p = K.cyl(.09, .09, 1.1, c, 6, .04); p.rotation.z = Math.PI / 2; p.rotation.y = .5; put(K.group(p), x, BY + .12, z); });
+      const bd = K.group(K.box(2.9, 2.7, .16, '#2F6FB0', .08), K.at(K.box(3.1, .16, .24, E.P.wood, .05), 0, 1.42, 0), K.at(K.box(3.1, .16, .24, E.P.wood, .05), 0, -1.42, 0)); for (let i = -2; i <= 2; i++) { bd.add(K.at(K.box(.02, 2.6, .01, '#6FA5D8', 0), i * .5, 0, .09)); bd.add(K.at(K.box(2.8, .02, .01, '#6FA5D8', 0), 0, i * .5, .09)); } bd.rotation.x = -.16; const q = K.group(bd); q.position.set(4.4, BY + 1.62, 0); q.rotation.y = -.2; if (!B) fix.add(q);
     }
     /* محطات البقية: طاولة صغيرة عليها لعبتهم وهي تكبر */
     const spot = (() => { if (o.me) { const gap = N > 4 ? 14.4 / N : Math.min(5, 13 / Math.max(1, N)), q = N > 7 ? .62 : N > 5 ? .74 : N > 3 ? .86 : 1.08; return o.others.map((_, i) => ({ x: (i - (N - 1) / 2) * gap + .2, y: 2.5, z: -5.2, q })); } const rows = N > 4 ? 2 : 1, a = Math.ceil(N / rows), q = N > 8 ? 1.05 : N > 6 ? 1.3 : N > 4 ? 1.5 : N > 3 ? 1.3 : 1.7; return o.others.map((_, i) => { const r = i < a ? 0 : 1, m = r ? N - a : a, k = r ? i - a : i; return { x: (k - (m - 1) / 2) * (15.4 / a), y: r ? 3 : 0, z: r ? -5 : rows > 1 ? 2 : 1, q }; }); })();
-    if (o.me) put(K.box(17, 2.5, 3.6, E.P.clay2), 0, 1.24, -5.6); else if (N > 4) put(K.box(20, 3, 4.8, E.P.clay2), 0, 1.48, -5.2); if (!o.me) { const cm = E.camel(); cm.scale.setScalar(1.05); put(cm, -4.6, 0, 7, .35); put(E.well(), 4.9, 0, 6.8); put(E.basket(), 1.6, 0, 7.4); put(E.basket('#E8593F'), .2, 0, 7.7); put(K.crate(1.3, 1, 1.1), 7.2, 0, 6.6, .3); put(E.barrel(), -7.4, 0, 6.2); } const TB = [.62, .3]; // مكان اللعبة على طاولة المحطة
-    spot.forEach((p) => { const g = K.group(K.at(K.box(1.9, .16, 1.25, C.light, .06), TB[0], .82, TB[1]), ...[-.75, .75].map((x) => K.at(K.box(.16, .8, 1, E.P.wood, .05), TB[0] + x, .4, TB[1]))); g.scale.setScalar(p.q); g.position.set(p.x, p.y, p.z); fix.add(g); });
+    if (o.me) put(K.box(17, 2.5, 3.6, E.P.clay2), 0, 1.24, -5.6); else if (N > 4) put(K.box(20, 3, 4.8, E.P.clay2), 0, 1.48, -5.2); if (!o.me) { const cm = E.camel(); cm.scale.setScalar(1.05); put(cm, -4.6, 0, 7, .35); put(E.well(), 4.9, 0, 6.8); if (!B) { put(E.basket(), 1.6, 0, 7.4); put(E.basket('#E8593F'), .2, 0, 7.7); put(K.crate(1.3, 1, 1.1), 7.2, 0, 6.6, .3); put(E.barrel(), -7.4, 0, 6.2); } } const TB = [.62, .3]; // مكان اللعبة على طاولة المحطة
+    if (B) X = Sets.build(S, K, B, { WZ, big, me: !!o.me, BY, spots: spot, TB, TX, TZ, cells: CZ.flatMap((z) => CX.map((x) => [x, z])) }); else spot.forEach((p) => { const g = K.group(K.at(K.box(1.9, .16, 1.25, C.light, .06), TB[0], .82, TB[1]), ...[-.75, .75].map((x) => K.at(K.box(.16, .8, 1, E.P.wood, .05), TB[0] + x, .4, TB[1]))); g.scale.setScalar(p.q); g.position.set(p.x, p.y, p.z); fix.add(g); });
     add(K.bake(fix));
 
     /* لعبة كاملة من قطعها. الإضافة قطعة قطعة، والشفاف مخطط لما بقي */
@@ -163,6 +166,7 @@
     if (o.me) for (let i = 0; i < 1; i++) { const w = where(o.L, o.n()); setup(w.toy, w.p, o.n() > 0); }
 
     S.loop((_, sdt) => {
+      if (X && live) X.tick(S.time);
       if (!live) return; const ts = clk(); const t = o.now(), e = 1 - Math.exp(-sdt * 14), qs = Math.floor(ts * 12) / 12;
       if (o.me) {
         const n = o.n(), w = where(o.L, n); if (cur3 && w.toy.i !== cur3.i && !bits.some((b) => b.st === 'fly') && ts >= t0) { setup(w.toy, w.p); bits.forEach((b) => { b.t += ts; }); o.say('next', w.toy); } if (!begun) { begun = true; bits.forEach((b) => { if (b.t > -5) b.t += ts + .1; }); }
@@ -180,7 +184,7 @@
         me.anim(joy > ts || (o.over && o.over()) ? 'cheer' : bad > ts ? 'fall' : hold ? 'wave' : 'idle').mood(joy > ts ? 'happy' : bad > ts ? 'shock' : t < START ? 'happy' : hold ? 'sly' : 'think'); me.tick(ts);
       }
       const nums = o.others.map((q) => o.prog(q.id)), mx = Math.max(1, ...nums, o.me ? o.n() : 0);
-      H.forEach((h, i) => { const n = nums[i], w = where(o.L, n); if (h.n !== n) { const jump = h.n >= 0; if (jump) { h.sq = 1; if (h.toy && w.toy.i !== h.toy.toy) { h.joy = ts + 1.2; S.puff(h.p.x + TB[0] * h.p.q, h.p.y + 2 * h.p.q, h.p.z + .4, [C.yel, C.red, C.cream], 9, 3.6); } o.say('other', { i, n }); } h.n = n; if (!h.toy || h.toy.toy !== w.toy.i) { if (h.toy) free(h.toy); h.toy = mini(w.toy, MINI); h.toy.position.set(TB[0], .92, TB[1]); h.g.add(h.toy); } h.toy.show(w.p); const m = MT[i]; m.querySelector('b').textContent = n; } MT[i].classList.toggle('lead', n === mx && n > 0); h.sq = Math.max(0, h.sq - sdt * 3.4); const s = MINI * (1 + Math.sin(h.sq * 3.1) * .16); h.toy.scale.setScalar(s); h.toy.rotation.y = still ? 0 : Math.sin(qs * .9 + i) * .4; const off = o.off && o.off(h.q.id); h.h.anim(h.joy > ts || (o.over && o.over() && n === mx) ? 'cheer' : h.sq > .2 ? 'wave' : 'idle').mood(h.joy > ts ? 'happy' : off ? 'sleep' : h.sq > .2 ? 'sly' : 'think'); h.h.tick(ts + i); });
+      H.forEach((h, i) => { const n = nums[i], w = where(o.L, n); if (h.n !== n) { const jump = h.n >= 0; if (jump) { h.sq = 1; if (h.toy && w.toy.i !== h.toy.toy) { h.joy = ts + 1.2; S.puff(h.p.x + TB[0] * h.p.q, h.p.y + 2 * h.p.q, h.p.z + .4, [C.yel, C.red, C.cream], 9, 3.6); } o.say('other', { i, n }); } h.n = n; if (!h.toy || h.toy.toy !== w.toy.i) { if (h.toy) free(h.toy); h.toy = mini(w.toy, MINI); h.toy.position.set(TB[0], .92, TB[1]); h.g.add(h.toy); } h.toy.show(w.p); const m = MT[i]; m.querySelector('b').textContent = n; } MT[i].classList.toggle('lead', n === mx && n > 0); h.sq = Math.max(0, h.sq - sdt * 3.4); const s = MINI * (1 + Math.sin(h.sq * 3.1) * .16); h.toy.scale.setScalar(s); h.toy.rotation.y = still ? 0 : Math.sin(qs * .9 + i) * .4; const off = o.off && o.off(h.q.id); h.h.anim(h.joy > ts || (o.over && o.over() && n === mx) ? 'cheer' : h.sq > .2 ? 'wave' : 'idle').mood(h.joy > ts ? 'happy' : off ? 'sleep' : h.sq > .2 ? 'sly' : 'think'); h.h.tick(ts + i); if (!off && !(h.joy > ts) && !(o.over && o.over()) && t >= START) Rkn.act.hammer(h.h, .9, ts + i * .37); });
       if (t - mAt > 500) { mAt = t; H.forEach((h, i) => { const p = h.p, m = MT[i]; m.querySelector('span').textContent = h.q.name; const [l, y] = S.toScreen(p.x + (o.me ? 0 : .1), p.y + 2.95 * p.q, p.z); m.style.left = cl(l, 9, 91) + '%'; m.style.top = cl(y, 4, 96) + '%'; }); }
       const hm = S.home, k = cl(t / 1500, 0, 1), z = still || k >= 1 || o.demo ? 1 : 1 - Math.pow(1 - k, 3); S.cam.position.copy(hm.p); if (z < 1) S.cam.position.lerp(V1.set(0, 8, 1), (1 - z) * .6); S.cam.lookAt(hm.l.x, hm.l.y + (1 - z) * 2, hm.l.z - (1 - z) * 8);
     });
@@ -222,7 +226,7 @@
         } });
         if (mine) hands(cur, () => told || now() < START || now() >= TIME || cur.stun, (f) => { un = f; }); const t = now(); if (t < START - 700) { const e = document.createElement('div'); e.className = 'intro'; e.innerHTML = '<b>سوق الدرعية</b><span>ركّب اللعبة قطعة قطعة!</span>'; cur.F.append(e); setTimeout(() => e.remove(), START - t); }
       };
-      if (!W3.ok()) return dead(); W3.load().then(open).catch((e) => { console.warn('[khabsa] 3d', e && e.message); dead(); });
+      if (!W3.ok()) return dead(); Rkn.go('half').then(open).catch((e) => { console.warn('[khabsa] 3d', e && e.message); dead(); });
     },
     update() {},
     // الآلي: يبحث بعينه، يركّب، ويغلط أحيانًا
@@ -247,7 +251,7 @@
     if (!W3.ok()) { const f = root.querySelector('.field'); f.style.cssText = 'display:grid;place-items:center;padding:20px;cursor:default'; f.innerHTML = `<div style="width:62%">${Cast.svg(av, 'happy')}</div>`; return V; }
     const T = TOYS[0], L = [{ i: 0, k: 0, T, at: 0, len: 7, cells: [5, 2, 6, 1, 0, 3, 4, 7], bits: T.p.map((q, j) => ({ j, k: q[0] })).concat({ j: -1, k: 'j-axle' }) }, Object.assign({}, plan('demo')[1], { i: 1, at: 7 })];
     let n = 3; const t0 = performance.now(), now = () => performance.now() - t0, acts = [[2700, 'c-hump'], [3700, 'c-neck'], [5100, 'j-axle'], [6600, 'c-head'], [7400, 'c-tail']];
-    W3.load().then((K) => {
+    Rkn.go('half', root).then((K) => {
       if (my !== gen || !root.isConnected) return;
       cur = view(root.querySelector('#fld'), K, { L, me: true, demo: true, av, now, n: () => n, others: [{ id: 'd2', av: av2 || '61', name: 'جارك' }], prog: () => (now() > 6000 ? 4 : now() > 3400 ? 3 : 2), can: () => true, say(ev, x) { if (ev === 'good') n++; if (ev === 'stick') Snd.play('tap1', .8, 1 + x.p * .08); if (ev === 'bad') { Snd.play('stick', .9, .6); cur.pop(0, 6, 1, 'بوييينغ!', 'red'); } if (ev === 'done') { Snd.play('stamp'); cur.pop(0, 6.4, 1, 'مشى الجمل!', 'gold', 1500); } } });
       const hand = document.createElement('div'); hand.className = 'hand'; hand.style.cssText = 'opacity:0;z-index:3;transition:none'; hand.innerHTML = HAND; cur.F.append(hand);
