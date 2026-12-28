@@ -264,7 +264,11 @@
         "khashab2": ["#D2B08E", "#FFFFFF", 0.2, "straw", 0.6, 0.3],
         "marw1": ["#F5E9F0", "#FFFFFF", 0.34, "clay", 0.9, 0.22],
         "marw2": ["#DEBCD2", "#FFFFFF", 0.34, "clay", 0.9, 0.22],
-        "karaz": ["#A1302B", "#E08A78", 0.9, "clay", 1, 0.14]
+        "karaz": ["#A1302B", "#E08A78", 0.9, "clay", 1, 0.14],
+        "bunnb1": ["#CFDDBE", "#FFFFFF", 0.16, "leaf", 1.0, 0.28],
+        "bunnb2": ["#8DB07A", "#F4FFE8", 0.16, "leaf", 1.0, 0.28],
+        "bunnc1": ["#B0CDB2", "#FFFFFF", 0.16, "leaf", 1.0, 0.28],
+        "bunnc2": ["#679A72", "#E6FFE8", 0.16, "leaf", 1.0, 0.28]
       },
       "water": ["#E4EBFF", "#7F90D8", "#FFFFFF"]
     }

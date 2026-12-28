@@ -330,6 +330,10 @@ def buqa(s, a):
         from shapely.ops import voronoi_diagram; from shapely.geometry import MultiPoint
         base('white', 'crystal2', .06); V = [(p.x, p.y) for p in (P.exterior.interpolate(i / 7, normalized=True) for i in range(7))]; c = P.centroid; G = voronoi_diagram(MultiPoint([(c.x + (x - c.x) * f + r.uniform(-.2, .2), c.y + (y - c.y) * f + r.uniform(-.2, .2)) for f in (.3, .78) for x, y in V]), envelope=P.buffer(1))
         for i, g in enumerate(sorted(G.geoms, key=lambda g: (round(g.centroid.x, 3), g.centroid.y))): [face(m, ex, ho, z + .006, ('ballur', 'crystal2', 'ballur', 'crystal', 'crystal2')[i % 5]) for ex, ho in rings(g.intersection(P.buffer(-.09)).buffer(-.022))]
+def tier(s, a, z, nq):
+    """لون لكل درجة: كلما نزلت الدرجة غمق لونها، فتُعرف المدرّجات من أول نظرة (بنّ، ثم bunnb، ثم bunnc في look.json)"""
+    lv = a.get('lev') or []; i = next((k for k, (_, h) in enumerate(lv) if abs(z - a['o'][2] - (h - lv[0][1])) < .05), 0); t = nq + '_bc'[min(i, 2)] if i else nq
+    return t if ':' in nq and t.split(':')[1] + '1' in s.W.L['mats'] else nq
 def darj(s, a, U, z):
     """حافة تنزل: اللاعب ينظر من فوقها فلا يرى أنها درجة. نرسم وجهها أسفلها مباشرة، وتحته أسهم صغيرة إلى النزول"""
     L = s.L; o = Vector(a['o']); X, Y = Vector((*a['x'], 0)), Vector((*a['y'], 0)); w = a['W'] / 2; V = lambda u, v: tuple(round(c, 5) for c in (o + X * u + Y * v)[:2]); lv = a.get('lev') or []; U = U.buffer(-.03)
