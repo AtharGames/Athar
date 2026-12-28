@@ -40,7 +40,7 @@ def fine(m, step=.36):
         for b in range(nv):
             for a in range(nu): k = o + b * w + a; n.f.append((k, k + 1, k + w + 1, k + w)); n.m.append(m.m[i]); n.p.append(p)
     return n
-def heal(a, S, small=20., big=44., far=.3):
+def heal(a, S, small=44., big=44., far=.3):
     """رقعة أصغر من أربع نقاط في صورة الضوء (شرفة برج، أو حافة صندوق) تختلط بجارتها في الصورة، وجارتها قد تكون بطن جدار أسود.
     فنعطي كل مثلث فيها ضوء أقرب وجه واضح يشبهه اتجاهًا. S عرض صورة الشمس بالنقاط"""
     from scipy.spatial import cKDTree; from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
@@ -49,8 +49,14 @@ def heal(a, S, small=20., big=44., far=.3):
     key = np.unique(np.concatenate([vb[:, :6], vb[:, 16:20]], 1), axis=0, return_inverse=True)[1].ravel(); t = key[ib]; nk = key.max() + 1; g = coo_matrix((np.ones(len(t) * 2), (np.concatenate([t[:, 0], t[:, 1]]), np.concatenate([t[:, 1], t[:, 2]]))), shape=(nk, nk)); lb = connected_components(g, directed=False)[1][t[:, 0]]; A = np.bincount(lb, ar)[lb]
     bad = np.where(A < small)[0]; good = np.where((A >= big) & (ar > 9))[0]
     if not len(bad) or not len(good): return a, 0
-    Q = P[ib]; N = np.cross(Q[:, 1] - Q[:, 0], Q[:, 2] - Q[:, 0]); N /= np.linalg.norm(N, axis=1)[:, None] + 1e-12; C = Q.mean(1); at = T.mean(1); D, J = cKDTree(C[good]).query(C[bad], k=min(48, len(good))); sc = (N[good][J] * N[bad][:, None]).sum(2) - far * D; best = good[J[np.arange(len(bad)), sc.argmax(1)]]
-    nv = vb[ib[bad].ravel()].copy(); uv = np.clip(np.round(at[best] / S * 65536), 0, 65535).astype('<u2'); nv[:, 16:20] = np.repeat(uv, 3, 0).view(np.uint8).reshape(-1, 4); ib = ib.copy(); ib[bad] = np.arange(len(vb), len(vb) + 3 * len(bad)).reshape(-1, 3); r = dict(a); r['vb'] = np.concatenate([vb, nv]); r['ib'] = ib.ravel().astype(np.uint32); return r, len(bad)
+    Q = P[ib]; N = np.cross(Q[:, 1] - Q[:, 0], Q[:, 2] - Q[:, 0]); N /= np.linalg.norm(N, axis=1)[:, None] + 1e-12; C = Q.mean(1)
+    # الوجه الكبير (أرض الساحة) يُؤخذ ضوؤه من أقرب نقطة فيه، لا من وسطه البعيد: نوزّع على كل وجه نقاطًا كل ثلث متر
+    ed = np.linalg.norm(Q[good] - np.roll(Q[good], 1, 1), axis=2).max(1); nn = np.clip(np.ceil(ed / .34), 1, 24).astype(int); XP, XU, XN = [], [], []
+    for n in np.unique(nn):
+        L = [((i + 1 / 3) / n, (j + 1 / 3) / n) for i in range(n) for j in range(n - i)] + [((i + 2 / 3) / n, (j + 2 / 3) / n) for i in range(n - 1) for j in range(n - 1 - i)]; B = np.array([(1 - u - v, u, v) for u, v in L]); G = good[nn == n]
+        XP.append(np.einsum('bk,tkc->tbc', B, Q[G]).reshape(-1, 3)); XU.append(np.einsum('bk,tkc->tbc', B, T[G]).reshape(-1, 2)); XN.append(np.repeat(N[G], len(B), 0))
+    XP, XU, XN = map(np.concatenate, (XP, XU, XN)); D, J = cKDTree(XP).query(C[bad], k=min(64, len(XP))); sc = (XN[J] * N[bad][:, None]).sum(2) - far * D; at = XU[J[np.arange(len(bad)), sc.argmax(1)]]
+    nv = vb[ib[bad].ravel()].copy(); uv = np.clip(np.round(at / S * 65536), 0, 65535).astype('<u2'); nv[:, 16:20] = np.repeat(uv, 3, 0).view(np.uint8).reshape(-1, 4); ib = ib.copy(); ib[bad] = np.arange(len(vb), len(vb) + 3 * len(bad)).reshape(-1, 3); r = dict(a); r['vb'] = np.concatenate([vb, nv]); r['ib'] = ib.ravel().astype(np.uint32); return r, len(bad)
 
 class World:
     def __init__(s, wid):
@@ -210,6 +216,7 @@ class World:
                 n = p.normal; c = p.center; t = n.orthogonal().normalized() * .008; u = n.cross(t)
                 for vi in p.vertices:
                     if vi in who: q = me.vertices[vi].co.lerp(c, .38) + n * .004; k = len(V); V += [tuple(q), tuple(q + t), tuple(q + u)]; F.append((k, k + 1, k + 2)); K.append(vi); W_.append(p.area)
+            if not F: o.hide_render = was; return r # رؤوس معتمة لا يستعملها وجه
             m2 = bpy.data.meshes.new('ao2'); m2.from_pydata(V, [], F); m2.update(); o2 = bpy.data.objects.new('ao2', m2); (o.users_collection[0] if o.users_collection else s.scene.collection).objects.link(o2); o2.matrix_world = o.matrix_world.copy(); a2 = m2.color_attributes.new('ao', 'FLOAT_COLOR', 'POINT'); m2.color_attributes.active_color = a2; o.select_set(False); o2.select_set(True); bpy.context.view_layer.objects.active = o2; m2.materials.append(me.materials[0])
             bpy.ops.object.bake(type='AO', target='VERTEX_COLORS'); b2 = np.empty(len(V) * 4, np.float32); a2.data.foreach_get('color', b2); g = np.clip(b2.reshape(-1, 4)[:, 0], 0, 1).reshape(-1, 3).mean(1); K = np.array(K); W_ = np.array(W_) * (g > .02) + 1e-9; top = np.zeros(len(r)); sw = np.zeros(len(r)); np.add.at(top, K, g * W_); np.add.at(sw, K, W_); r[bad] = np.maximum(r[bad], (top / np.maximum(sw, 1e-9))[bad]); bpy.data.objects.remove(o2); bpy.data.meshes.remove(m2)
         o.hide_render = was; return r
