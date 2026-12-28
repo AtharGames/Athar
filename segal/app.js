@@ -8,7 +8,7 @@
    ========================================================= */
 (() => {
   'use strict';
-  const F = window.FZ, Net = window.FazaaNet, GM = window.FZ_GAMES, AI = window.FazaaAI;
+  const F = window.FZ, Net = window.FazaaNet, GM = window.FZ_GAMES, AI = window.FazaaAI, ST = window.FZ_STAGES;
   const { $, $$, esc, ar, num, plus, FX, store, R } = F;
   const G = GM.GAMES, C = window.FZ_CONTENT;
 
@@ -317,6 +317,7 @@
     } catch { $('#qr').innerHTML = ''; }
     $('#brandSub').textContent = 'غرفة ' + ar(room);
     lobbySum();
+    ST.clear();
     F.show('screen-lobby');
     F.keepAwake(); window.__fzAwake = true;
   }
@@ -329,6 +330,7 @@
     store.del('fazaa-host-room');
     room = null; run = null; P = {}; T = {};
     $('#brandSub').textContent = 'شاشة المقدّم';
+    ST.clear();
     F.show('screen-intro');
   }
 
@@ -548,6 +550,9 @@
     $('#gName').textContent = g.name;
     $('#gMeta').textContent = sub;
     track($('#gTrack'));
+    // المسرح يتبع الفقرة والمرحلة، وخانة العدّاد تعرض رقم الجولة إذا وقف الوقت
+    ST.use(run.queue[run.gi].id, S.ph);
+    $('#stRd').innerHTML = S.ph === 'intro' ? `<b>${ar(S.rn)}</b><small>${S.rn > 2 && S.rn < 11 ? 'جولات' : S.rn === 2 ? 'جولتان' : 'جولة'}</small>` : `<small>الجولة</small><b>${ar(run.ri + 1)}/${ar(S.rn)}</b>`;
   }
 
   // بطلا الشرح: قائدان من فريقين (أو مشاركان)، ومن ينقص تكمله شخصية من الساحة
@@ -590,7 +595,7 @@
     // شرح متحرك قصير يلعبه اثنان من الحاضرين، والقواعد كاملة لمن يبيها
     $('#stage').innerHTML = dem
       ? `<div class="g-intro has-demo">${badge}<div id="demoBox"></div>${roles}<details class="full-how"><summary>القواعد كاملة</summary><p class="how">${esc(GM.howOf(g, ind))}</p></details></div>`
-      : `<div class="g-intro" style="--d:0"><div class="booth-sign"><span class="b-ico">${g.ico}</span><h2>${esc(g.name)}</h2>${badge}</div><p class="how">${esc(GM.howOf(g, ind))}</p>${roles}</div>`;
+      : `<div class="g-intro" style="--d:0"><div class="booth-sign"><span class="b-ico">${g.ico}</span><h2>${esc(g.name)}</h2>${badge}</div>${ST.id && window.FZ_DEMO && FZ_DEMO.has(gid) ? FZ_DEMO.sumHtml(gid, ind) : ''}<p class="how">${esc(GM.howOf(g, ind))}</p>${roles}</div>`;
     jokerUI();
     if (stopDemo) stopDemo();
     stopDemo = dem ? FZ_DEMO.play($('#demoBox'), Object.assign({ id: gid, ind }, demoCast())) : null;
@@ -649,6 +654,7 @@
     const g = gameOf();
     g.host($('#stage'), Object.assign(ctxBase(), { view }));
     $('#stage').dataset.view = view ? '1' : '';
+    ST.fitAll();
     liveAnswers();
   }
   // من المطلوب منه يجاوب؟
@@ -676,30 +682,30 @@
       $$('.drawer', $('#stage')).forEach((el, i) => { const pid = Object.keys(S.dw || {})[i]; el.classList.toggle('done', !!(pid && A[pid])); });
     }
     // الكل أرسل؟ ننهي الجولة بعد لحظة
-    if (exp.length && n >= exp.length && !roundBusy && run.queue[run.gi].id !== 'mines') { roundBusy = true; setTimeout(endRound, 700); }
+    if (exp.length && n >= exp.length && !roundBusy && run.queue[run.gi].id !== 'mines') { roundBusy = true; setTimeout(() => endRound('all'), ST.id ? 260 : 700); }
   }
   function startTimer() {
-    stopTimer();
+    stopTimer(); startTimer.last = 0;
     const tick = () => {
       const left = (S.at + S.dl * 1000 - now()) / 1000;
       const pre = (S.at - now()) / 1000;
       const vwLeft = (S.at + (S.vw || 0) * 1000 - now()) / 1000;
       // عين الصقر: انتهت المشاهدة؟
       if (S.vw && $('#stage').dataset.view === '1' && vwLeft <= 0) { renderPlay(false); FX.swoosh(); }
-      if (pre > 0) $('#timer').innerHTML = F.ring(1, '…', 'pre');
+      if (pre > 0) F.setRing($('#timer'), 1, '…', 'pre');
       else {
         const k = left / S.dl;
-        $('#timer').innerHTML = F.ring(k, F.clock(left), left <= 5 ? 'hot' : '');
-        if (left <= 5 && left > 0 && Math.ceil(left) !== startTimer.last) { startTimer.last = Math.ceil(left); FX.tick(0.14); }
+        F.setRing($('#timer'), k, F.clock(left), left <= 5 ? 'hot' : '');
+        if (left <= 5 && left > 0 && Math.ceil(left) !== startTimer.last) { startTimer.last = Math.ceil(left); FX.tick(0.14); ST.beat(startTimer.last); }
       }
-      if (left <= 0) { stopTimer(); if (S.g === 'mines') minesTimeout(); else endRound(); }
+      if (left <= 0) { stopTimer(); if (S.g === 'mines') minesTimeout(); else endRound('time'); }
     };
     tick(); timerId = setInterval(tick, 250);
   }
   function stopTimer() { clearInterval(timerId); timerId = 0; }
 
   let endingR = null; // يمنع إنهاء الجولة مرتين (ضغطة المقدّم مع وصول آخر جواب)
-  async function endRound() {
+  async function endRound(why = 'host') {
     if (S.ph !== 'play' || endingR === S.r) return;
     endingR = S.r;
     stopTimer(); roundBusy = true;
@@ -707,8 +713,11 @@
     $('#nextBtn').disabled = true;
     // مهلة قصيرة لوصول آخر الإجابات (إرسال تلقائي من الجوالات)
     await Net.update(path('s'), { ph: 'lock' }); S.ph = 'lock';
-    $('#stage').insertAdjacentHTML('beforeend', '<div class="judging">⏳ نجمع الإجابات…</div>');
-    await new Promise((r) => setTimeout(r, run.queue[run.gi].id === 'draw' || run.queue[run.gi].id === 'describe' ? 2200 : 900));
+    const slow = run.queue[run.gi].id === 'draw' || run.queue[run.gi].id === 'describe';
+    // في المسارح: كلمة تُختم ثم صمت قصير. والكل أرسل؟ ما فيه أحد ننتظره، فالمهلة أقصر
+    if (ST.id && !slow) { ST.use(ST.id, 'lock'); ST.hush($('#stage'), why === 'all' ? 'الكل أرسل!' : why === 'time' ? 'خلص الوقت!' : 'وقف!'); }
+    else $('#stage').insertAdjacentHTML('beforeend', '<div class="judging">⏳ نجمع الإجابات…</div>');
+    await new Promise((r) => setTimeout(r, slow ? 2200 : !ST.id ? 900 : why === 'all' ? 520 : 820));
     A = (await Net.get(path('a/' + S.r))) || {};
     // الفرق: نحتسب إجابة القائد فقط (الحماية في القواعد أيضًا)
     if (S.m === 'team') {
@@ -737,10 +746,13 @@
     // بعد الكشف: الحصالة (في الفرق) ثم النقاط
     const after = () => (rev.bank && window.FZ_BANK ? FZ_BANK.show({ info: rev.bank, T, done: fin }) : fin());
     $('#whoStrip').innerHTML = '';
-    g.reveal($('#stage'), Object.assign(c, { rev, pp, done: g.anim ? after : null }));
+    ST.use(run.queue[run.gi].id, 'reveal');
     $('#answered').innerHTML = ''; $('#timer').innerHTML = '';
+    const nextLabel = run.ri + 1 < run.queue[run.gi].rounds ? 'الجولة التالية' : 'نتائج الفقرة';
+    g.reveal($('#stage'), Object.assign(c, { rev, pp, done: g.anim ? () => { $('#nextBtn').textContent = nextLabel; after(); } : null }));
     if (!g.anim) { if (rev.bank) setTimeout(() => { if (S.ph === 'reveal' && S.r === rev_r) after(); else fin(); }, 1500); else fin(); }
-    $('#nextBtn').textContent = run.ri + 1 < run.queue[run.gi].rounds ? 'الجولة التالية' : 'نتائج الفقرة';
+    // الكشف ماشٍ؟ الضغطة الأولى تكمله، والثانية تنتقل
+    $('#nextBtn').textContent = ST.busy() ? 'تخطَّ الكشف' : nextLabel;
     $('#nextBtn').disabled = false;
   }
   const roundTeamPts = (tp) => (ind
@@ -949,6 +961,7 @@
     playersTop($('#playersTop'));
     $('#boardNext').textContent = last ? 'إعلان الفائز 🏆' : `الفقرة التالية: ${G[run.queue[run.gi + 1].id].ico} ${G[run.queue[run.gi + 1].id].name}`;
     track($('#boardTrack'), run.gi);
+    ST.use(run.queue[run.gi].id, 'board');
     F.show('screen-board');
     showBoard(st, gi, gp);
   }
@@ -1067,6 +1080,7 @@
     $('#winTitle').innerHTML = w && w.pts > 0 ? `${champs.length > 1 ? 'تعادل! الأبطال' : ind ? 'البطل' : 'الفائز'}: ${champs.map((x) => `<span style="color:${unitColor(x.t)}">${esc(unitName(x.t))}</span>`).join(' و')}` : 'انتهى السِّجال';
     boardList($('#endList'), ind ? st.slice(0, 10) : st);
     playersTop($('#endPlayers'));
+    ST.clear();
     F.show('screen-end');
     $('#screen-end .board.end').classList.remove('cer-on', 'cer-done');
     lastStand = st;
@@ -1113,7 +1127,7 @@
       if (S.g === 'mines') { if (S.sub === 'place') minesStartTurns(); else minesTimeout(); return; }
       endRound(); return;
     }
-    if (S.ph === 'reveal') afterRound();
+    if (S.ph === 'reveal') { if (!ST.skip()) afterRound(); }
   });
   $('#skipBtn').addEventListener('click', async () => {
     const ok = await F.confirmBox({ title: 'تخطّي الفقرة؟', text: 'ننتقل للفقرة اللي بعدها بدون نقاط.', yes: 'تخطَّ' });

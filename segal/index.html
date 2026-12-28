@@ -46,6 +46,7 @@
 <link rel="stylesheet" href="style.css?v=202612271">
 <link rel="stylesheet" href="motion.css?v=202612240">
 <link rel="stylesheet" href="cup.css">
+<link rel="stylesheet" href="stages.css?v=202612270">
 <script src="../assets/athar-analytics.js" defer></script>
 </head>
 <body class="host">
@@ -125,13 +126,14 @@
       <div class="stage-main">
         <div class="stage-head">
           <div class="g-title"><span class="g-ico" id="gIco"></span><div><b id="gName"></b><small id="gMeta"></small></div></div>
+          <div class="g-track" id="gTrack"></div>
           <div class="g-live">
             <span class="answered" id="answered"></span>
             <div id="timer"></div>
+            <div class="st-rd" id="stRd"></div>
           </div>
         </div>
-        <div class="g-track" id="gTrack"></div>
-        <div class="stage" id="stage"></div>
+        <div class="st-box"><div class="stage" id="stage"></div></div>
         <div class="stage-foot">
           <button class="btn btn-ghost" id="skipBtn">تخطَّ الفقرة</button>
           <span class="who" id="whoStrip"></span>
@@ -251,6 +253,7 @@
 <script src="price-art.js?v=202612240" defer></script>
 <script src="snap-art.js?v=202612240" defer></script>
 <script src="demo.js?v=202612270" defer></script>
+<script src="stages.js?v=202612270" defer></script>
 <script src="games.js?v=202612270" defer></script>
 <script src="ai.js?v=202612240" defer></script>
 <script src="lib/qrcode.js?v=202612240" defer></script>
