@@ -743,7 +743,7 @@
     // في المسارح: كلمة تُختم ثم صمت قصير. والكل أرسل؟ ما فيه أحد ننتظره، فالمهلة أقصر
     if (ST.id && !slow) { ST.use(ST.id, 'lock'); ST.hush($('#stage'), why === 'all' ? 'الكل أرسل!' : why === 'time' ? 'خلص الوقت!' : 'وقف!'); }
     else $('#stage').insertAdjacentHTML('beforeend', '<div class="judging">⏳ نجمع الإجابات…</div>');
-    await new Promise((r) => setTimeout(r, slow ? 2200 : !ST.id ? 900 : why === 'all' ? 520 : 820));
+    await new Promise((r) => setTimeout(r, slow ? 2200 : ST.id && why === 'all' ? 520 : 900));
     A = (await Net.get(path('a/' + S.r))) || {};
     // الفرق: نحتسب إجابة القائد فقط (الحماية في القواعد أيضًا)
     if (S.m === 'team') {
