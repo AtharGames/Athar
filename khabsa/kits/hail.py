@@ -145,13 +145,13 @@ def dune(far=0):   # كثيب هلالي: ظهر أملس للريح، وحدّ 
         for j, c, s in ((0, SA, 1), (1, mix(SA, SAL, .3), 1), (2, mix(SA, SAL, .7), 1), (3, rgb('#FFDCAC'), 0), (5, mix(SAD, SA, .35), 1), (6, mix(SAD, SA, .1), 1)): P.q([a[j + 1], b[j + 1], b[j], a[j]], c, None, s, .8)
     X = [sec(-1 + 2 * k / n, .09) for k in range(n + 1)]; [P.hull([a[j], b[j], b[i], a[i]]) for a, b in zip(X, X[1:]) for i, j in ((0, 2), (2, 4), (4, 7))]
     return on(P, 'wsand'), 3.3
-def seif():   # عرق رمل يحدّ العالم: وحدة طولها 9، وواجهتها للأمام
-    P = Piece(); n = 6; L = 9.3; X = []
-    for k in range(n + 1): t = k / n; x = -L / 2 + L * t; s = math.sin(t * 6.28319); X.append([Vector((x, -1.5 + .25 * s, -.05)), Vector((x, -.5 + .5 * s, 1.25 + .2 * s)), Vector((x, .45 + .6 * s, 2.25 + .25 * s)), Vector((x, .8 + .6 * s, 2.3 + .25 * s)), Vector((x, 3.4, -.05))])
+def seif():   # عرق رمل يحدّ العالم: سفح ناعم وقمة متموّجة. وحدة طولها 9، وواجهتها للأمام
+    P = Piece(); n = 8; L = 9.3; X = []
+    for k in range(n + 1): t = k / n; x = -L / 2 + L * t; s = math.sin(t * 6.28319); X.append([Vector((x, -2.3 + .3 * s, -.05)), Vector((x, -1.2 + .5 * s, .72 + .14 * s)), Vector((x, -.1 + .75 * s, 1.7 + .3 * s)), Vector((x, .62 + .8 * s, 2.35 + .42 * s)), Vector((x, .8 + .8 * s, 2.36 + .42 * s)), Vector((x, 4.2, -.05))])
     for a, b in zip(X, X[1:]):
-        for j, (c, s) in enumerate(((SAD, 0), (mix(SAD, SA, .45), 0), (SAL, 1), (SA, 1))): P.q([a[j], b[j], b[j + 1], a[j + 1]], c, None, s, .6)
-        P.hull([v + Vector((0, -.08 * (j < 2), .08)) for j, v in enumerate((a[0], b[0], b[2], a[2]))]); P.hull([a[2] + Vector((0, -.08, .09)), b[2] + Vector((0, -.08, .09)), b[4] + Vector((0, .1, .1)), a[4] + Vector((0, .1, .1))])
-    return on(P, 'wsand'), 2.4
+        for j, (c, s) in enumerate(((mix(SAD, SA, .55), 1), (mix(SAD, SA, .7), 1), (mix(SAD, SA, .8), 1), (rgb('#FFDCAC'), 0), (SA, 1))): P.q([a[j], b[j], b[j + 1], a[j + 1]], c, None, s, .5)
+        d, e = Vector((0, -.09, .07)), Vector((0, .02, .1)); P.hull([a[0] + d, b[0] + d, b[2] + d, a[2] + d]); P.hull([a[2] + d, b[2] + d, b[4] + e, a[4] + e]); P.hull([a[4] + e, b[4] + e, b[5] + e, a[5] + e])
+    return on(P, 'wsand'), 2.8
 
 # ---------------------------------------------------------------- المخيم
 PX, PY = (-4.6, -3.1, -1.55, 0, 1.55, 3.1, 4.6), (-2.75, -1.5, 0, 1.5, 2.75)
@@ -311,6 +311,39 @@ def qsr(far=0):
 
 def tow(far=0): P = Piece(); tower(P, 0, 0, 1.45, 6.9, far); return on(P, 'wmud'), 6.9   # برج الركن
 
+# ---------------------------------------------------------------- ما يتنكّر به اللاعب: قطعة واحدة للاعب وللخريطة، فلا فرق بينهما. بلا نسخة بعيدة للسبب نفسه
+def xsheep():   # خروف نعيمي: صوف أبيض ووجه داكن أملس بلا ملامح
+    P = Piece(); w, k = rgb('#FFFBF0'), rgb('#3B2F2A'); lump(P, 0, .05, .92, .6, .82, .55, w, 8, 4, .07); [lump(P, x, y, z, .34, .36, .28, mix(w, CREAM, .5), 5, 2, .05) for x, y, z in ((.3, -.26, 1.2), (-.3, -.26, 1.2), (0, .36, 1.28), (0, .8, 1.0))]
+    lump(P, 0, -.92, 1.08, .24, .4, .29, k, 6, 3, .055); lump(P, 0, -.74, 1.42, .25, .24, .18, w, 5, 2, .045); [P.box(T(s * .4, -.74, 1.14, s * .2, 0, s * .5), .34, .16, .09, k, 1, .03, None, True) for s in (-1, 1)]; [P.box(T(s * .28, y, 0), .17, .17, .5, k, 1, .035) for s in (-1, 1) for y in (-.42, .45)]; return P, 1.6
+def xhashi():   # حاشي: جمل صغير بمفرش سدو
+    P = Piece(); c, d = rgb('#DDB379'), rgb('#B98A52'); lump(P, 0, .1, 1.22, .4, .68, .42, c, 7, 4, .055); lump(P, 0, .12, 1.62, .27, .34, .42, c, 6, 4, .05)
+    for s in (-1, 1): q = [Vector((s * .46, -.22, 1.0)), Vector((s * .46, .5, 1.0)), Vector((s * .33, .46, 1.56)), Vector((s * .33, -.18, 1.56))]; q = q if s > 0 else q[::-1]; u = cuv('sadu', 0, .05, .4, .95); P.q(q, W1, u if s > 0 else [u[k] for k in (3, 2, 1, 0)], 0, .3); P.hull([v + Vector((s * .04, (-.05, .05, .05, -.05)[k if s > 0 else 3 - k], (-.05, -.05, .05, .05)[k if s > 0 else 3 - k])) for k, v in enumerate(q)])
+    tube(P, [((0, -.42, 1.24), .24), ((0, -.8, 1.2), .18), ((0, -1.0, 1.5), .13), ((0, -1.06, 2.1), .12)], c, 6, .05); lump(P, 0, -1.24, 2.16, .14, .34, .15, c, 6, 4, .05); [lump(P, s * .11, -1.02, 2.34, .045, .05, .1, d, 4, 3, .025) for s in (-1, 1)]; tube(P, [((0, .72, 1.3), .05), ((0, .9, .95), .04)], d, 4, .025); [tube(P, [((s * .23, y, 1.1), .14), ((s * .23, y - .02, .5), .08), ((s * .23, y - .04, 0), .11)], d, 5, .04) for s in (-1, 1) for y in (-.38, .5)]; return P, 2.5
+def xhatab():   # حزمة حطب مربوطة بحبلين
+    P = Piece(); r = random.Random(5)
+    for i, (x, z) in enumerate(((-.42, .22), (0, .2), (.42, .22), (-.22, .57), (.22, .56), (0, .9))): l = .86 + (i % 3) * .07; o = r.uniform(-.04, .04); n = 6; rg = lambda y, q, g=0: [Vector((x + o + (q + g) * math.cos(6.28319 * k / n), y, z + (q + g) * math.sin(6.28319 * k / n))) for k in range(n)]; c = vary(rgb('#A87848') if i % 2 else rgb('#8A5A3A'), .06); A, B = rg(l, .2), rg(-l, .22); P.rings([A, B], c); P.q(B, rgb('#E3BE8C')); P.q(A[::-1], rgb('#E3BE8C')); [P.q([Vector((v.x * .45 + (x + o) * .55, y + e, v.z * .45 + z * .55)) for v in (q if e < 0 else q[::-1])], rgb('#B98A5A')) for q, y, e in ((B, -l, -.01), (A, l, .01))]; P.rings([rg(l + .05, .2, .055), rg(-l - .05, .22, .055)], ink=1); P.hull(rg(-l - .05, .22, .055)); P.hull(rg(l + .05, .2, .055)[::-1])
+    for y in (-.45, .45): L = [(-.72, .02), (-.7, .32), (-.28, .94), (0, 1.14), (.28, .94), (.7, .32), (.72, .02)]; [P.q([Vector((b, y - .06, d)), Vector((b, y + .06, d)), Vector((a, y + .06, c)), Vector((a, y - .06, c))], CREAM, None, 0, .4) for (a, c), (b, d) in zip(L, L[1:])]
+    return P, 1.15
+def xmarka():   # مركى: متكأ أسود وجوانبه سدو
+    P = Piece(); P.box(T(0, 0, .02), 1.34, .92, .62, W1, 1, .06, lambda k: cuv('sadu', .02, .0, .02 + (.42 if k % 2 == 0 else .3), 1)); P.box(T(0, 0, .6), 1.44, 1.02, .24, GOAT, .96, .06, None, True, .07); P.box(T(0, 0, .83), 1.1, .68, .09, GOAT2, .85, 0); P.q([Vector((u * .42, v * .2, .93)) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))], W1, cuv('sadu', .1, .12, .5, .88), 0, .3); return P, .95
+def xizba():   # صندوق عزبة معدني بأقفال نحاس
+    P = Piece(); c, d = rgb('#3F7FA6'), rgb('#2F6386'); P.box(T(0, 0, .02), 1.45, .95, .82, c, 1, .065); P.box(T(0, 0, .82), 1.55, 1.05, .24, d, .95, .065, None, True, .05); [(P.box(T(x, -.5, .64), .16, .07, .3, rgb('#E8B93F'), 1, .03), P.box(T(x, .48, .06), .1, .03, .74, d)) for x in (-.45, .45)]; P.box(T(0, 0, 1.07), .5, .12, .09, rgb('#33292A'), 1, .03); P.box(T(0, -.485, .24), .74, .03, .34, CREAM); P.box(T(0, -.5, .37), .54, .03, .08, RED); [P.box(T(s * .74, 0, .5), .05, .4, .1, rgb('#33292A'), 1, .025) for s in (-1, 1)]; return P, 1.15
+def xramth():   # رمثة: شجيرة رمل مكوّرة خضراء رمادية
+    P = Piece(); r = random.Random(8); [lump(P, x, y, z, q, q, q * .92, c, n, 3, .055) for x, y, z, q, n, c in ((0, 0, .52, .68, 7, GH), (.58, -.2, .4, .44, 5, GH2), (-.56, .12, .42, .48, 5, mix(GH, GR3, .3)), (.06, .04, 1.05, .42, 5, GH2), (-.1, -.52, .36, .38, 5, mix(GH, GH2, .5)))]
+    for k in range(12): a = 2.39996 * k; e = .35 + k * .08; d = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e))); u = d.cross(Vector((0, 0, 1))).normalized() * .07; o = Vector((0, 0, .5)) + d * .56; P.q([o - u, o + u, o + d * .42 + Vector((0, 0, .1))], GH2, a=.4); P.q([o + u, o - u, o + d * .4 + Vector((0, 0, .1))], GH, a=.4)
+    return P, 1.5
+def xdallah():   # دلّة نحاس كبيرة: بطن وخصر وغطاء مدبّب ومنقار ومقبض
+    P = Piece(); c, d = rgb('#EDBE45'), rgb('#C9962B'); lathe(P, 0, 0, 0, [(.55, 0), (.68, .24), (.56, .66), (.3, 1.04), (.27, 1.14), (.38, 1.42), (.42, 1.52)], [c, c, mix(c, d, .4), c, c, d], 9, .06); lathe(P, 0, 0, 1.52, [(.4, 0), (.16, .32), (.05, .44), (.09, .54), (.03, .64)], [d, c, c, c], 9, .045); P.rings([[Vector((q * math.cos(6.28319 * k / 9), q * math.sin(6.28319 * k / 9), z)) for k in range(9)] for q, z in ((.655, .4), (.63, .52))], d)
+    for k in range(9): a = 6.28319 * (k + .5) / 9; M = T(.665 * math.cos(a), .665 * math.sin(a), .3, a + math.pi / 2); P.q([M @ Vector(v) for v in ((-.09, .0, 0), (0, -.01, -.1), (.09, 0, 0), (0, 0, .1))], d, a=.3)
+    tube(P, [((.3, 0, 1.02), .13), ((.62, 0, 1.3), .1), ((1.0, 0, 1.46), .07)], c, 5, .045); k2 = rgb('#33292A'); tube(P, [((-.36, 0, 1.42), .06), ((-.82, 0, 1.36), .065), ((-.94, 0, 1.0), .065), ((-.62, 0, .56), .06)], k2, 5, .035); return P, 2.2
+def xkafar():   # كفر سيارة واقف على خشبتين
+    P = Piece(); n = 12; rg = lambda q, y: [Vector((q * math.cos(6.28319 * k / n), y, .78 + q * math.sin(6.28319 * k / n))) for k in range(n)]; A = [rg(.44, .24), rg(.62, .27), rg(.75, .16), rg(.75, -.16), rg(.62, -.27), rg(.44, -.24)]; P.rings(A, [mix(TYRE, W1, .08), TYRE, mix(TYRE, W1, .1), TYRE, mix(TYRE, W1, .08)], None, 0); [P.q([Vector((.755 * math.cos(a), -.15, .78 + .755 * math.sin(a))), Vector((.755 * math.cos(a + .2), -.05, .78 + .755 * math.sin(a + .2))), Vector((.755 * math.cos(a + .2), .15, .78 + .755 * math.sin(a + .2))), Vector((.755 * math.cos(a), .05, .78 + .755 * math.sin(a)))][::-1], rgb('#1E1917'), a=.3) for a in (6.28319 * (k + .2) / n for k in range(n))]
+    for s in (-1, 1): f = rg(.45, s * .2); P.q(f if s < 0 else f[::-1], MET, a=.4); f = rg(.17, s * .25); P.q(f if s < 0 else f[::-1], TYRE, a=.3); [P.box(T(.3 * math.cos(b), s * .215, .78 + .3 * math.sin(b) - .04), .08, .03, .08, TYRE) for b in (.3, 1.87, 3.44, 5.01)]
+    E = [rg(.62, .34), rg(.82, .2), rg(.82, -.2), rg(.62, -.34)]; P.rings(E, ink=1); P.hull(E[-1]); P.hull(E[0][::-1]); [P.box(T(s * .5, 0, 0), .2, .52, .17, WOOD, 1, .04) for s in (-1, 1)]; return P, 1.5
+def xrock():   # صخرة من غرانيت أجا
+    P = Piece(); [boulder(P, *q[:6], n, m, q[6], q[7], seed=70 + i, ink=.07) for i, (q, n, m) in enumerate((((0, 0, .5, .84, .74, .82, .3, .1), 8, 4), ((.66, -.28, .24, .48, .42, .5, .9, 0), 6, 3), ((-.6, .2, .3, .5, .46, .55, .2, 0), 6, 3)))]; return P, 1.35
+
+SKINS = {'sheep': (xsheep, .5, .75), 'hashi': (xhashi, .6, .75), 'hatab': (xhatab, .4, .8), 'marka': (xmarka, .4, .7), 'izba': (xizba, .4, .75), 'ramth': (xramth, .6, .85), 'dallah': (xdallah, .5, .75), 'kafar': (xkafar, .4, .7), 'rock': (xrock, .6, .85)}
 LIST = {'palm': (nature.palm, 1.2, .8), 'crn': (crn, .3, .5), 'tow': (tow, 1, .8), 'gra': (gra, 1.4, .95), 'grb': (grb, 1.2, .95), 'grc': (grc, .8, .85), 'dun': (dune, 1.6, .5), 'khm': (khm, .9, .7), 'suv': (suv, .7, .8), 'khz': (khz, .7, .9), 'ush': (ush, .7, .9), 'gha': (gha, .7, .8), 'tal': (tal, 1.0, .8), 'qsr': (qsr, 1.2, .85), 'ibl': (lambda q: camel(0, q), .8, .75), 'ibk': (lambda q: camel(1, q), .8, .75)}
 ONE = {'tuft': (nature.tuft, .3, 1), 'flo0': (lambda: nature.flower(rgb('#9A6BC9'), rgb('#F7C94B')), .3, 1), 'flo1': (lambda: nature.flower(rgb('#FFFFFF')), .3, 1), 'art': (art, 1.0, .8), 'aja': (aja, 5, .9), 'seif': (seif, 1.4, .5), 'bsf': (bsf, .6, .6), 'bsw': (bsw, .8, .7), 'quad': (quad, .5, .8), 'trl': (trl, .6, .8), 'tank': (tank, .6, .8), 'jls': (jls, .3, .7), 'pol': (pol, .4, .6), 'zol': (zol, .4, .6), 'lmp': (lmp, .2, 0), 'brd': (brd, .5, .6), 'wod': (wod, .5, .8), 'well': (well, .7, .8)}
 def pieces():
@@ -321,4 +354,6 @@ def pieces():
             if not only or k in only: R.seed(30 + i); bake(k + str(q), *f(q), dist, True, amt)
     for i, (k, (f, dist, amt)) in enumerate(ONE.items()):
         if not only or k in only: R.seed(60 + i); bake(k, *f(), dist, k not in ('bsf', 'lmp'), amt)
+    for i, (k, (f, dist, amt)) in enumerate(SKINS.items()):
+        if not only or k in only: R.seed(90 + i); bake('x_' + k, *f(), dist, True, amt)
 if __name__ == '__main__': run('hail', sheet, pieces)
