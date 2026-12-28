@@ -40,6 +40,18 @@ def fine(m, step=.36):
         for b in range(nv):
             for a in range(nu): k = o + b * w + a; n.f.append((k, k + 1, k + w + 1, k + w)); n.m.append(m.m[i]); n.p.append(p)
     return n
+def heal(a, S, small=20., big=44., far=.3):
+    """رقعة أصغر من أربع نقاط في صورة الضوء (شرفة برج، أو حافة صندوق) تختلط بجارتها في الصورة، وجارتها قد تكون بطن جدار أسود.
+    فنعطي كل مثلث فيها ضوء أقرب وجه واضح يشبهه اتجاهًا. S عرض صورة الشمس بالنقاط"""
+    from scipy.spatial import cKDTree; from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    vb = np.array(a['vb']); ib = np.array(a['ib']).astype(np.int64).reshape(-1, 3); P = vb[:, :6].copy().view('<u2').reshape(-1, 3) * (float(a['ex']) / 65535); U = vb[:, 16:20].copy().view('<u2').reshape(-1, 2) / 65536 * S; T = U[ib]; e1, e2 = T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]; ar = np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]) / 2
+    # الرقعة: كل المثلثات المتصلة في صورة الضوء (رؤوس بالموضع نفسه فيها)
+    key = np.unique(np.concatenate([vb[:, :6], vb[:, 16:20]], 1), axis=0, return_inverse=True)[1].ravel(); t = key[ib]; nk = key.max() + 1; g = coo_matrix((np.ones(len(t) * 2), (np.concatenate([t[:, 0], t[:, 1]]), np.concatenate([t[:, 1], t[:, 2]]))), shape=(nk, nk)); lb = connected_components(g, directed=False)[1][t[:, 0]]; A = np.bincount(lb, ar)[lb]
+    bad = np.where(A < small)[0]; good = np.where((A >= big) & (ar > 9))[0]
+    if not len(bad) or not len(good): return a, 0
+    Q = P[ib]; N = np.cross(Q[:, 1] - Q[:, 0], Q[:, 2] - Q[:, 0]); N /= np.linalg.norm(N, axis=1)[:, None] + 1e-12; C = Q.mean(1); at = T.mean(1); D, J = cKDTree(C[good]).query(C[bad], k=min(48, len(good))); sc = (N[good][J] * N[bad][:, None]).sum(2) - far * D; best = good[J[np.arange(len(bad)), sc.argmax(1)]]
+    nv = vb[ib[bad].ravel()].copy(); uv = np.clip(np.round(at[best] / S * 65536), 0, 65535).astype('<u2'); nv[:, 16:20] = np.repeat(uv, 3, 0).view(np.uint8).reshape(-1, 4); ib = ib.copy(); ib[bad] = np.arange(len(vb), len(vb) + 3 * len(bad)).reshape(-1, 3); r = dict(a); r['vb'] = np.concatenate([vb, nv]); r['ib'] = ib.ravel().astype(np.uint32); return r, len(bad)
+
 class World:
     def __init__(s, wid):
         s.id = wid; s.L = LOOK['worlds'][wid]; s.names = [k for k in s.L['mats'] if k != '_']; s.idx = {k + t: i for i, k in enumerate(s.names) for t in ('', '~')}; # الاسم~ : الخامة نفسها بلا ظل
@@ -238,8 +250,10 @@ class World:
             lum = np.clip(ind / LMAX, 0, 1) ** (1 / 2.2); im = (cv2.resize(lum, (S // 2, S // 2), interpolation=cv2.INTER_AREA) * 255 + .5).astype(np.uint8); sn = (np.clip(sm, 0, 1) ** (1 / 1.6) * 255 + .5).astype(np.uint8)
             if k == 'base': im, sn = brighten(im, sn) # تحت الحفر وعند حواف الأودية عتمة تامة، فنكمل لون الأرض حتى لا تظهر بقع سوداء
             cv2.imwrite(str(tmp / f'{k}_i.png'), im[:, :, ::-1]); cv2.imwrite(str(tmp / f'{k}_s.png'), sn); a = s.arrays(s.o[k]); np.savez(tmp / f'{k}.npz', **{q: np.array(v) for q, v in a.items()}); dn[k] = mk[k]; sf.write_text(json.dumps(dn)); say('خُبز', k, S, 'رؤوس', len(a['vb']), 'مثلثات', len(a['ib']) // 3)
+        fixed_ = 0
         for k in s.dc: np.savez(tmp / f'{k}_d.npz', **{q: np.array(v) for q, v in s.arrays(s.stick(k, np.load(tmp / f'{k}.npz'))).items()})
-        for k in [q for k in s.o for q in ([k, k + '_d'] if k in s.dc else [k])]: z = np.load(tmp / f'{k}.npz'); meshes.append(dict(n=k, kind='chunk', a={q: z[q] for q in z.files}))
+        for k in [q for k in s.o for q in ([k, k + '_d'] if k in s.dc else [k])]: z = np.load(tmp / f'{k}.npz'); a_ = {q: z[q] for q in z.files}; a_, nh = (a_, 0) if k.endswith('_d') else heal(a_, s.size[k] // (2 if QUICK else 1)); fixed_ += nh; meshes.append(dict(n=k, kind='chunk', a=a_))
+        say('رقع صغيرة أُعطيت ضوء جارتها', fixed_)
         def iso(o): s.only(s.room(sum((o.matrix_world @ Vector(c) for c in o.bound_box), Vector()) / 8)); return s.aobake(o) # القطعة تُظلَّل بما حولها في مكانها
         for (h, i, m), o in zip(s.mv, s.mo): meshes.append(dict(n=f'm{h}_{i}', kind='mover', hole=h, mv=i, a=s.arrays(o, False, None if getattr(m, 'noao', 0) else iso(o))))
         [setattr(o, 'hide_render', True) for o in list(s.o.values()) + s.io] # النسخ الأصلية تُظلَّل وحدها
