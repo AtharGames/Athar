@@ -90,7 +90,7 @@
     const L = W.get(set.w).holes.length; return Array.from({ length: Math.min(n, L) }, (_, i) => `${set.w}.${i + 1}`);
   }
   // الحفرة الفاصلة عند التعادل: من العالم نفسه، وغير ما لُعب إن أمكن
-  function playoff(list, seed, k, W) { const w = list[list.length - 1].split('.')[0], all = W.get(w).holes.map((_, i) => `${w}.${i + 1}`), left = all.filter((h) => !list.includes(h)), r = rnd(seed + 'fin' + k), l = left.length ? left : all; return l[Math.floor(r() * l.length)]; }
+  function playoff(list, seed, k, W) { const w = list[list.length - 1].split('.')[0], H = W.get(w).holes, all = H.map((_, i) => `${w}.${i + 1}`), left = all.filter((h) => !list.includes(h)), r = rnd(seed + 'fin' + k), l = left.length ? left : all, par = (h) => H[h.split('.')[1] - 1].par, min = Math.min(...l.map(par)), short = l.filter((h) => par(h) <= min + 1); /* من أقصر ما بقي: الفاصلة للحسم لا لجولة طويلة */ return short[Math.floor(r() * short.length)]; }
   const total = (sc, p) => (sc[p] || []).reduce((a, b) => a + (b || 0), 0);
   // الترتيب النهائي: الأقل مجموعًا، ثم نتيجة الحفر الفاصلة
   function rank(ids, sc, tb = {}) { const key = (p) => [total(sc, p), ...(tb[p] || [])], cmp = (a, b) => { const x = key(a), y = key(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const u = x[i] === undefined ? 99 : x[i], v = y[i] === undefined ? 99 : y[i]; if (u !== v) return u - v; } return 0; }; const o = ids.slice().sort((a, b) => cmp(a, b) || (a < b ? -1 : 1)), place = {}; o.forEach((p, i) => { place[p] = i && cmp(o[i - 1], p) === 0 ? place[o[i - 1]] : i + 1; }); return { order: o, place }; }

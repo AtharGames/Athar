@@ -175,10 +175,11 @@ window.Play = (() => {
         const o = worldOf([q.x, q.y, 0]), e = c.eye, dx = e[0] - o[0], dy = e[1] - o[1], r = Math.hypot(dx, dy) || 1, k2 = Math.min(1, q.r / r); c.eye = [o[0] + dx * k2, o[1] + dy * k2, Math.max(e[2], cam.f[2] + (q.up || 1.8))]; if (!st.ein || V.len(V.sub(st.ein, c.eye)) > 6) st.ein = c.eye; else st.ein = V.mix(st.ein, c.eye, 1 - Math.exp(-dt * 6)); c.eye = st.ein; } else st.ein = null;
       st.vyaw = Math.atan2(c.f[1] - c.eye[1], c.f[0] - c.eye[0]); return c;
     }
-    const wideCam = () => { const w = view.S.D.wide || {}, po = canvas.clientWidth < canvas.clientHeight; return { f: w.f || [0, -1.5, -0.5], yaw: (w.yaw === undefined ? 1.15 : w.yaw) + (st.orb || 0), pitch: st.wp === undefined ? 0.66 : st.wp, dist: (w.dist || 74) * (po ? 1.62 : 1) * (st.wz || 1), fov: 36 }; };
+    const holeMid = () => { if (st.mid && st.mid.i === st.i) return st.mid.p; const P = st.road ? st.road.P : [st.C.tee, st.C.cup], n = P.length, m = worldOf([0, 1, 2].map((k) => (Math.min(...P.map((q) => q[k])) + Math.max(...P.map((q) => q[k]))) / 2)); void n; st.mid = { i: st.i, p: m }; return m; };
+    const wideCam = () => { const w = view.S.D.wide || {}, po = canvas.clientWidth < canvas.clientHeight; return { f: st.on && st.C ? V.mix(w.f || [0, -1.5, -0.5], holeMid(), 0.72) : w.f || [0, -1.5, -0.5], yaw: (w.yaw === undefined ? 1.15 : w.yaw) + (st.orb || 0), pitch: st.wp === undefined ? 0.66 : st.wp, dist: (w.dist || 74) * (po ? 1.62 : 1) * (st.wz || 1), fov: 36 }; };
     const blend = (a, b, t) => ({ f: V.mix(a.f, b.f, t), yaw: a.yaw + wrapA(b.yaw - a.yaw) * t, pitch: mix(a.pitch, b.pitch, t), dist: Math.exp(mix(Math.log(a.dist), Math.log(b.dist), t)), fov: mix(a.fov || 50, b.fov || 50, t) });
     const eyeOf = (c) => [c.f[0] - Math.cos(c.yaw) * Math.cos(c.pitch) * c.dist, c.f[1] - Math.sin(c.yaw) * Math.cos(c.pitch) * c.dist, c.f[2] + Math.sin(c.pitch) * c.dist];
-    function wide(v) { st.wideTo = v ? 1 : 0; if (v) { st.orb = 0; st.wz = 1; st.wp = undefined; st.aim = null; st.ses.aim(null); } ui.wide(v); }
+    function wide(v) { st.wideTo = v ? 1 : 0; if (v) { st.orb = 0; st.wz = 0.6; st.wp = undefined; st.aim = null; st.ses.aim(null); } ui.wide(v); }
 
     /* ---------- التصويب باللمس ---------- */
     const ptr = new Map(); let g = null;
@@ -196,7 +197,7 @@ window.Play = (() => {
     }
     function up(e) {
       if (!ptr.has(e.pointerId)) return; ptr.delete(e.pointerId); st.drag = false; const q = g; if (ptr.size) { g = null; return; } g = null; if (!q) return;
-      if (q.k === 'aim') { ui.aiming(false); const a = st.aim; st.aim = null; ui.power(null); if (a && e.type === 'pointerup') shoot(a); else st.ses.aim(null); }
+      if (q.k === 'aim') { const a = st.aim, hit = a && e.type === 'pointerup'; ui.aiming(false, hit); st.aim = null; ui.power(null); if (hit) shoot(a); else st.ses.aim(null); }
       else if (q.k === 'orb' && q.m < 8 && performance.now() - q.t < 350) tapAt(e);
       else if (q.k === 'orb' && e.type === 'pointerup' && !st.wideTo && canHit() < 0 && performance.now() - q.t < 450) { const dx = e.clientX - q.x0, dy = e.clientY - q.y0; if (Math.abs(dx) > 64 && Math.abs(dx) > 2 * Math.abs(dy)) turnTo(dx < 0 ? 1 : -1); } // سحبة خاطفة: اللاعب التالي أو السابق
     }
@@ -252,7 +253,7 @@ window.Play = (() => {
     }
     /* العلم: على الحفرة دائمًا وعليه رقمها، يرتفع حين تقترب كرة، ويخفق إذا دخلت. وفي المشهد البعيد تظهر أعلام الحفر كلها أكبر */
     const FY = (yaw) => yaw - Math.PI / 2 + 0.3 * Math.sin(st.t * 0.45) + 0.12 * Math.sin(st.t * 1.3);
-    function allFlags(yaw, a) { const n = view.S.D ? view.S.D.holes.length : 0, L = []; for (let h = 0; h < n; h++) { if ((st.on && h === st.i) || !view.S.ch['h' + (h + 1)]) continue; const c = cc(h).cup; if (c[0] > 45) continue; const q = M.pt(view.S.H[h].m, c); L.push({ p: [q[0], q[1], q[2]], e: (cc(h).def.pole || 0) / 2.6, n: h + 1, k: 2.6, a, t: st.t + h * 1.7, yaw: FY(yaw) + 0.1 * Math.sin(h * 2.1) }); } return L; }
+    function allFlags(yaw, a) { const n = view.S.D ? view.S.D.holes.length : 0, L = []; for (let h = 0; h < n; h++) { if ((st.on && h === st.i) || !(view.S.ch['h' + (h + 1)] || {}).up) continue; const c = cc(h).cup; if (c[0] > 45) continue; const q = M.pt(view.S.H[h].m, c); L.push({ p: [q[0], q[1], q[2]], e: (cc(h).def.pole || 0) / 2.6, n: h + 1, k: 2.6, a, t: st.t + h * 1.7, yaw: FY(yaw) + 0.1 * Math.sin(h * 2.1) }); } return L; }
     function flagsOf(yaw) { const C = st.C, s = st.H.sim, w = io(st.wide), c = C.cup, L = w > 0.03 ? allFlags(yaw, w) : [], F = st.flag; let up = st.t - (st.inAt === undefined ? -9 : st.inAt) < 0.8 ? 1 : 0; for (const b of s.balls) if (b.m === 1 && Math.hypot(b.x - c[0], b.y - c[1], b.z - c[2]) < 1.45) up = 1; F.l += (up * (1 - w) - F.l) * (1 - Math.exp(-st.dt * 6)); const y = FY(yaw); F.y = F.y === undefined ? y : F.y + wrapA(y - F.y) * (1 - Math.exp(-st.dt * 2.5)); const amp = 1 + 1.3 * Math.exp(-Math.max(0, st.t - (st.inAt === undefined ? -99 : st.inAt)) * 1.1); if (isIn(c) === st.inside || w > 0.5) L.push({ p: worldOf(c), e: C.def.pole || 0, n: st.i + 1, k: mix(1, 2.6, w), lift: F.l * 0.95, t: st.t, yaw: F.y, amp }); return L; }
     // اسم المكان أول ما تصل إليه الكرة: ساحة بعد ساحة، ثم المكان الأخير. ومن قفز فوق حاجز في ضربته سمع لها
     function zone() {
