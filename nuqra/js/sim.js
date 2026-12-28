@@ -151,7 +151,7 @@
 
   /* =========================== المحاكاة =========================== */
   // حال الكرة: 0 لم تبدأ، 1 في اللعب، 2 دخلت، 3 سقطت وترجع، 4 في بوابة أو أنبوب
-  const newBall = () => ({ m: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, rest: 0, on: -1, sx: 0, sy: 0, sz: 0, lx: 0, ly: 0, lz: 0, lf: 1, t: 0, pt: -1, cool: 0, hot: 0, own: 0, g: 0, why: 0, fl: 0 });
+  const newBall = () => ({ m: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, rest: 0, on: -1, sx: 0, sy: 0, sz: 0, lx: 0, ly: 0, lz: 0, lf: 1, t: 0, pt: -1, cool: 0, hot: 0, own: 0, g: 0, why: 0, fl: 0, mt: 0 });
   const KEYS = Object.keys(newBall());
 
   class Sim {
@@ -192,7 +192,7 @@
       const w = TAU * a / 16384, v = speedOf(pw), c = dcos(w), s = dsin(w), n = this.under(b);
       // الضربة على سطح مائل تتبع ميله
       let vx = c * v, vy = s * v, vz = 0; if (n) { const d = vx * n[0] + vy * n[1]; vz = -d / n[2]; const L = Math.sqrt(vx * vx + vy * vy + vz * vz), f = L > 0 ? v / L : 0; vx *= f; vy *= f; vz *= f; }
-      b.vx += vx; b.vy += vy; b.vz += vz; b.wx += -vy / R; b.wy += vx / R; b.rest = 0; b.t = 0; b.own = 1; b.fl = 0; b.lx = b.sx; b.ly = b.sy; b.lz = b.sz; b.lf = 1; b.cool = 0;
+      b.vx += vx; b.vy += vy; b.vz += vz; b.wx += -vy / R; b.wy += vx / R; b.rest = 0; b.t = 0; b.own = 1; b.fl = 0; b.mt = 2; b.lx = b.sx; b.ly = b.sy; b.lz = b.sz; b.lf = 1; b.cool = 0;
       this.say('hit', i, pw); return true;
     }
     place(i) { const T = this.C.tee, b = this.balls[i], p = this.free(T[0], T[1], T[2] + R, i); b.m = 1; b.x = p[0]; b.y = p[1]; b.z = p[2]; b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0; b.rest = REST; b.sx = b.lx = p[0]; b.sy = b.ly = p[1]; b.sz = b.lz = p[2]; b.lf = 1; b.on = -1; }
@@ -296,7 +296,12 @@
       b.g = 0;
       if (gm >= 0) { // مقاومة التدحرج بالنسبة إلى السطح الذي تحتها
         let rl = MAT[gm].roll; const lg = this.C.slow || LONG; if (b.t > lg) rl += (b.t - lg) * 0.002;
-        const rx = b.vx - ux, ry = b.vy - uy, rz = b.vz - uz, v = Math.sqrt(rx * rx + ry * ry + rz * rz), d = rl * G * gz * DT, f = v > d ? 1 - d / v : 0;
+        const rx = b.vx - ux, ry = b.vy - uy, rz = b.vz - uz, v = Math.sqrt(rx * rx + ry * ry + rz * rz), H = C.mat;
+        if (H) { // بساط الباب (mt): 1 جاءت من الدرب فيمسكها، و2 ضُربت من قربه أو سكنت عليه فلا يمسكها
+          const px = b.x - H[0], py = b.y - H[1], pz = b.z - H[6], s = px * H[2] + py * H[3], l = px * H[3] - py * H[2];
+          if (s < -1.5 || s > H[4] || l < -H[5] || l > H[5] || pz < -0.6 || pz > 0.6) b.mt = 0; else if (s < 0) { if (b.mt === 0) b.mt = 1; } else if (b.mt === 1) { if (v < 0.25) b.mt = 2; else { rl = MAT[3].roll; b.fm = 2; } }
+        }
+        const d = rl * G * gz * DT, f = v > d ? 1 - d / v : 0;
         b.vx = ux + rx * f; b.vy = uy + ry * f; b.vz = uz + rz * f; b.wx *= f; b.wy *= f; b.wz *= f * 0.994; b.g = 1; b.on = gw;
         if (v * f < 0.03 && (gw >= 0 || (ux === 0 && uy === 0))) b.g = 2; // على سير متحرك لا تُحسب ساكنة
       } else b.on = -1;

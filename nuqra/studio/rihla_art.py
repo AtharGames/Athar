@@ -315,6 +315,17 @@ class Journey:
         s.fix.join(tube([tuple(c - u * (w + .1) + UP * (z + H)), tuple(c + u * (w + .1) + UP * (z + H))], .06, 7, L['beam'])); [s.fix.join(tube([tuple(c + u * e * w + UP * (z - .3)), tuple(c + u * e * w + UP * (z + H + .16))], .07, 7, L['beam'])) for e in (-1, 1)]
     def cross(s, x, y): # يمين الدرب عند نقطة: عمودي على أقرب منصة
         a = min((a for a, p, z in s.pads), key=lambda a: Polygon(a['pts']).distance(Point(x, y))); P = a['pts']; E = [(Vector((*P[(i + 1) % len(P)], 0)) - Vector((*P[i], 0))) for i in range(len(P))]; e = max(E, key=lambda v: v.length); return Vector((-e.y, e.x, 0)).normalized()
+    def bisat(s): # بساط الباب بنقش السدو: يمسك الكرة السريعة الداخلة من الدرب. أشكال مرسومة على الأرض لا ترمي ظلًا
+        if not s.d.get('mat'): return
+        x, y, fx, fy, n, w, z = s.d['mat']; c = s.L.get('bisat') or s.L.get('sadu') or ('red', 'dark', 'white', 'gold'); f = Vector((fx, fy, 0)); r = Vector((fy, -fx, 0)); w -= .07; a, b = .1, n - .06
+        P = lambda u, v, q: tuple(Vector((x, y, z + .003 + q * .0015)) + r * u + f * v); poly = lambda L_, k, q: s.dec.add([P(u, v, q) for u, v in L_], [tuple(range(len(L_)))], k); rect = lambda u0, v0, u1, v1, k, q: poly([(u0, v0), (u1, v0), (u1, v1), (u0, v1)], k, q)
+        rect(-w, a, w, b, c[0], 0); m = (a + b) / 2; h_ = min(.3, (b - a) * .26)
+        for q in (a + .05, b - .13): rect(-w, q, w, q + .08, c[1], 1)
+        for q in (a + .16, b - .19): rect(-w, q, w, q + .03, c[2], 1)
+        rect(-w, m - h_, w, m + h_, c[1], 1); k = 5; st = 2 * w / k
+        for j in range(k): u = -w + st * (j + .5); poly([(u - st * .4, m), (u, m - h_ * .82), (u + st * .4, m), (u, m + h_ * .82)], c[2 if j % 2 else 3], 2); poly([(u - st * .17, m), (u, m - h_ * .36), (u + st * .17, m), (u, m + h_ * .36)], c[0], 3)
+        for j in range(13): # أهداب الطرفين
+            u = -w + .03 + j * (2 * w - .06) / 12; [rect(u - .012, v0, u + .012, v0 + .07, c[2], 0) for v0 in (a - .07, b)]
     def conveyor(s, a): # سير بأسطوانات. أسهمه تجري في اللعبة نفسها (play.js)، فلا تُرسم هنا أسهم ثابتة تختلط بها
         h = s.h; L = s.L; z = plane(a['z']); P = [Vector((*p, z(*p))) for p in a['pts']]; h.slab(a, L['belt'], L['iron'], .12); A, B, C_, D_ = P; ln = (D_ - A).length; n = round(ln / .5)
         for j in range(n + 1): t = j / n; p, q = A.lerp(D_, t), B.lerp(C_, t); e = (q - p).normalized() * .1; s.fix.join(tube([tuple(p - e - UP * .13), tuple(q + e - UP * .13)], .06, 7, L['iron']))
@@ -351,7 +362,7 @@ class Journey:
         s.fix.join(prism(ccw(g), s.G - .02, p.z + .002, L['wall'], L['wall'])); s.foot.append(Polygon(g).buffer(.15))
     def build(s, block=lambda *a: False, dens=1.7, skip=(), kinds=None):
         h = s.h; old = h.fix, h.dec, h.mv; h.fix, h.dec, h.mv = s.fix, s.dec, h.mt # أدوات الحفرة ترسم الآن في مجسم الرحلة
-        [s.road(a) for a in s.tr]; s.edges(); s.floors(); s.house(skip, kinds); s.places(); s.carry(block); h.fix, h.dec, h.mv = old; n = f'h{s.i + 1}'; s.W.put(n, s.fix, s.h.M, dens); s.W.put(n, s.low, s.h.M, dens * .55); s.W.decal(n, s.dec, s.h.M); [s.W.mover(s.i, k, m) for k, m in enumerate(s.h.mt) if m.f]; return s
+        [s.road(a) for a in s.tr]; s.edges(); s.floors(); s.bisat(); s.house(skip, kinds); s.places(); s.carry(block); h.fix, h.dec, h.mv = old; n = f'h{s.i + 1}'; s.W.put(n, s.fix, s.h.M, dens); s.W.put(n, s.low, s.h.M, dens * .55); s.W.decal(n, s.dec, s.h.M); [s.W.mover(s.i, k, m) for k, m in enumerate(s.h.mt) if m.f]; return s
 def s_dir(P, i): A, B = (Vector(P[i - 1][0]) + Vector(P[i - 1][-1])) / 2, (Vector(P[i][0]) + Vector(P[i][-1])) / 2; u = Vector(P[i][-1]) - Vector(P[i][0]); f = B - A; return (-u.y * f.x + u.x * f.y) > 0
 
 class Roads:

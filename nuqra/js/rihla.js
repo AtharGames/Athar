@@ -60,7 +60,10 @@
     // ذراع أو أكثر تلف طول الوقت
     spin(u, v, o = {}) { const c = this.q(u, v), N = o.arms || 2, l = o.len || 2.2; this.b.mover(this.t.name('dawwar'), { axis: 'z', piv: c, rot: { spin: o.dir || 1, per: o.per || 420 } }, (m) => { for (let i = 0; i < N; i++) { const a = i / N * TAU, x = dcos(a), y = dsin(a); m.wall([[c[0] + 0.1 * x, c[1] + 0.1 * y, c[2]], [c[0] + l * x, c[1] + l * y, c[2]]], { h: 0.3, t: 0.15, down: -0.03, skin: 'rotor' }); } m.post(c[0], c[1], 0.24, 0.55, { z: c[2], skin: 'rotor' }); }); return this; }
     // حاجز يلف حول نقطة بعد كل ضربة: deg زاويته في كل حالة
-    turn(u, v, L, deg, o = {}) { const t = this.t, c = this.q(u, v); this.b.mover(t.name('laff'), { axis: 'z', piv: c, rot: { st: t.st((k) => deg[k % deg.length] / 360 * TAU), dur: 66 } }, (m) => { (Array.isArray(L[0][0]) ? L : [L]).forEach((Q) => m.wall(Q.map(([x, y]) => this.q(u + x, v + y)), { h: 0.4, t: o.t || 0.2, down: -0.02, mat: khamah(o.s), skin: 'laff', tag: o.s })); if (o.post !== false) m.post(c[0], c[1], 0.2, 0.5, { z: c[2], skin: 'laff' }); }); return this; }
+    turn(u, v, L, deg, o = {}) {
+      const t = this.t, c = this.q(u, v); let hint; // الطوق ينطبق على نفسه حين يلف، فلا نرسم ظله فوقه: نظلّل القطعة التي ستنفتح منه
+      if (o.post === false) { const A = Array.isArray(L[0][0]) ? L : [L], n = A.length; hint = A.map((P2, i) => { const a = P2[P2.length - 1], b = A[(i + 1) % n][0], e = (p, k) => { const l = hyp(p[0], p[1]), w = this.q(u + p[0] * (l + k) / l, v + p[1] * (l + k) / l); return [w[0], w[1], c[2] + 0.54]; }; return [e(a, -0.34), e(a, 0.34), e(b, 0.34), e(b, -0.34)]; }); }
+      this.b.mover(t.name('laff'), { hint, axis: 'z', piv: c, rot: { st: t.st((k) => deg[k % deg.length] / 360 * TAU), dur: 66 } }, (m) => { (Array.isArray(L[0][0]) ? L : [L]).forEach((Q) => m.wall(Q.map(([x, y]) => this.q(u + x, v + y)), { h: 0.4, t: o.t || 0.2, down: -0.02, mat: khamah(o.s), skin: 'laff', tag: o.s })); if (o.post !== false) m.post(c[0], c[1], 0.2, 0.5, { z: c[2], skin: 'laff' }); }); return this; }
     // جدران خارجة من محور واحد، تلف بعد كل ضربة وتدفع ما أمامها. deg زاويتها في كل حالة
     wheel(u, v, o = {}) { const t = this.t, c = this.q(u, v), N = o.arms || 3, l = o.len || 3, r0 = o.r0 || 0.1; this.b.mover(t.name('ajala'), { axis: 'z', piv: c, rot: { st: t.st((k) => o.deg[k % o.deg.length] / 360 * TAU), dur: o.dur || 80 } }, (m) => { for (let i = 0; i < N; i++) { const a = i / N * TAU, x = dcos(a), y = dsin(a); m.wall([[c[0] + r0 * x, c[1] + r0 * y, c[2]], [c[0] + l * x, c[1] + l * y, c[2]]], { h: 0.4, t: 0.22, down: -0.02, mat: khamah(o.s), skin: 'laff', tag: o.s }); } m.post(c[0], c[1], o.r || 0.3, 0.55, { z: c[2], skin: 'laff' }); }); return this; }
     // كتلة تروح وتجي طول الوقت: (du, dv) اتجاهها و amp مداها
@@ -86,7 +89,7 @@
   }
 
   class Trip {
-    constructor(b, def) { const a = (def.rot || 0) / 360 * TAU; Object.assign(this, { b, def, c: dcos(a), s: dsin(a), o: def.at, K: def.K || 1, n: 0, u: 0, len: 0, mid: [], says: [], stops: [], bars: [], jumps: [], tee: null, shut: true }); }
+    constructor(b, def) { const a = (def.rot || 0) / 360 * TAU; Object.assign(this, { b, def, c: dcos(a), s: dsin(a), o: def.at, K: def.K || 1, n: 0, u: 0, len: 0, mid: [], says: [], stops: [], bars: [], jumps: [], mat: null, tee: null, shut: true }); }
 
     /* ---------- الإحداثيات ---------- */
     to(x, y, z = 0) { const dx = x - this.o[0], dy = y - this.o[1]; return [dx * this.c + dy * this.s, dy * this.c - dx * this.s, z - (this.o[2] || 0)]; } // من العالم إلى الحفرة
@@ -136,6 +139,8 @@
     // الوصول إلى المكان الأخير: door في الحفرة نقطة الدخول، و face اتجاهه
     core(L = [], o = {}) {
       const d = this.def.door || [0, -1], e = this.def.face || [0, 1], z = this.def.dz || 0, A = this.from(d[0] - e[0] * 2, d[1] - e[1] * 2, z), E = this.from(d[0], d[1], z);
+      /* بساط الباب: الدرب ينزل إلى المكان الأخير فتصله الكرة أسرع مما ضُربت، فيمسكها البساط عند الباب. لا يعمل إلا على الداخل من الدرب. ومن عبره ثم سقط رجع إلى الباب لا إلى الساحة */
+      const m = o.mat === undefined ? 1.6 : o.mat; if (m) this.mat = [d[0], d[1], e[0], e[1], m, HW, z]; this.stops.push([d[0] + e[0] * 1.1, d[1] + e[1] * 1.1, z, 1.15]);
       this.b.doors.push([d[0] - e[1] * HW, d[1] + e[0] * HW, d[0] + e[1] * HW, d[1] - e[0] * HW]); if (!L.length && hyp(E[0] - this.k.x, E[1] - this.k.y) < 4.4) return this.track([E], Object.assign({ lead: 0.5 }, o)); return this.track([...L, [A[0], A[1], miss(o.z) ? null : o.z, o.r || 2.4], E], o);
     }
     finish() { this.mid.pop(); return this; }
