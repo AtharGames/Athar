@@ -2,7 +2,7 @@
    خبصة | مشاهد الألعاب السريعة من قطع بلندر: أدوات مشتركة لكل ملفات sets/
    Sets.open('duo', root) → Promise<K>  يفتح المحرّك ومعه حزمة اللعبة kits/duo.bin، بحد انتظار ثانية ونصف. صفحة القواعد في الرئيسية لا تطلب شيئًا
    const B = Sets.bag(K, S, 'duo')      null إن لم تصل الحزمة، فتبني اللعبة شكلها القديم
-     B.put('rock0', x, y, z, دوران, مقاس أو [x,y,z], { col, col2 لون صاحب القطعة, rx, rz, to: مجموعة أخرى })   B.done({ cell طول المقطع })  يدمج كل ما وُضع في شبكة واحدة
+     B.put('rock0', x, y, z, دوران, مقاس أو [x,y,z], { col, col2 لون صاحب القطعة, wash درجة فوق ألوانها, rx, rz })   B.done({ cell طول المقطع })  يدمج كل ما وُضع في شبكة واحدة
      B.mesh('ute', { col, col2, shadow })  قطعة وحدها للمتحرك
    Sets.cloth(K, S, [...]) أعلام ورايات ترفرف في نداء رسم واحد   Sets.rope(a, b, …) حبل رايات   Sets.birds(K, S, …) نوارس بلا ملامح   Sets.puffs(K, S, n) دخان في نداءين
    الشكل فقط: لا شيء هنا يغيّر قاعدة ولا توقيتًا ولا تصادمًا.
@@ -19,11 +19,13 @@ window.Sets = (() => {
     for (let i = 0; i < a.length; i += 3) { if (a[i] < 0) continue; if (a[i + 1] < .003 && a[i + 2] < .003 && a[i] > .03) set(i, A, a[i]); else if (a[i] < .003 && a[i + 2] < .003 && a[i + 1] > .03) set(i, B, a[i + 1]); }
     const e = new K.T.BufferGeometry(); Object.keys(g.attributes).forEach((n) => e.setAttribute(n, n === 'color' ? new K.T.BufferAttribute(o, 3) : g.attributes[n])); e.setIndex(g.index); return (D[k] = e);
   }
+  // درجة لون فوق ألوان القطعة كلها ما عدا الحد
+  function wash(K, Q, id, c) { const k = id + '~' + c, D = Q.dyed || (Q.dyed = {}); if (D[k]) return D[k]; const g = Q.g[id], a = g.attributes.color.array, o = new Float32Array(a), A = new K.T.Color(c).toArray(); for (let i = 0; i < a.length; i++) if (a[i] >= 0) o[i] = a[i] * A[i % 3]; const e = new K.T.BufferGeometry(); Object.keys(g.attributes).forEach((n) => e.setAttribute(n, n === 'color' ? new K.T.BufferAttribute(o, 3) : g.attributes[n])); e.setIndex(g.index); return (D[k] = e); }
   // نسخة من خامة الحزمة بضباب أقل أو حد أفتح، للبعيد
   const far = (K, Q, o = {}) => { const k = JSON.stringify(o), F = Q.fars || (Q.fars = {}); if (F[k]) return F[k]; const m = Q.mat.clone(), was = Q.mat.onBeforeCompile, key = Q.mat.customProgramCacheKey(); m.userData = Q.mat.userData; m.fog = !!o.fog; if (o.tint) m.color.set(o.tint); m.onBeforeCompile = (s, r) => { was.call(m, s, r); if (o.ink) s.uniforms.uInk = { value: new K.T.Color(o.ink) }; }; m.customProgramCacheKey = () => key + k; return (F[k] = m); };
   function bag(K, S, n) {
     const Q = get(K, n); if (!Q) return null; const { T } = K, V = new T.Vector3(), W = new T.Vector3(), R = new T.Quaternion(), E = new T.Euler(0, 0, 0, 'YXZ'); let L = [];
-    const geo = (id, o) => { if (!Q.g[id]) throw new Error('قطعة ناقصة: ' + id); return o && o.col ? dye(K, Q, id, o.col, o.col2) : Q.g[id]; };
+    const geo = (id, o) => { if (!Q.g[id]) throw new Error('قطعة ناقصة: ' + id); return o && o.col ? dye(K, Q, id, o.col, o.col2) : o && o.wash ? wash(K, Q, id, o.wash) : Q.g[id]; };
     const B = { Q, K, S, geo, has: (id) => !!Q.g[id],
       put(id, x = 0, y = 0, z = 0, ry = 0, s = 1, o = {}) { Array.isArray(s) ? W.set(...s) : W.setScalar(s); L.push({ g: geo(id, o), m: new T.Matrix4().compose(V.set(x, y, z), R.setFromEuler(E.set(o.rx || 0, ry, o.rz || 0)), W), z }); return B; },
       mesh(id, o = {}) { const m = new T.Mesh(geo(id, o), Q.mat); m.castShadow = o.shadow !== false; m.receiveShadow = true; return m; },
