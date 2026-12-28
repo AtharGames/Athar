@@ -1,12 +1,13 @@
 """الكراتين وما تلبسه في غرفة حقيقية بقواعد القاعدة نفسها: حفظ الشكل والغطاء (أربع خانات وكسر وقت الدخول)، والقراءة عند الجميع، والتحديث،
    والعباءة والبرقع، ولون الفريق، والآلي، والقولف، والتتويج.   python3 khabsa/tests/abaya.py"""
 from lib import *
+import sys
 async def tab(p,i): await p.p.click(f'[data-t="{i}"]')
 async def pick(p,shape,color,head):
     for t,v in ((0,shape),(1,color),(3,head)): await tab(p,t); await p.p.click(f'#pk [data-v="{v}"]')
 def full(k,i): # الرمز الكامل كما تقرؤه الأجهزة: (الخانات، تتمّة الكسر، الفريق)
     x=db(f'{k}/p/{i}'); f=x['j']-int(x['j']); b=.5 if f>.45 else .25 if f>.2 else 0; return x['av'],round((f-b)/.0005),{.5:1,.25:0}.get(b,-1)
-SEE="(a)=>[...document.querySelectorAll('.seat svg.cast,.sd svg.cast')].some(s=>s.outerHTML===Cast.svg(a,'happy'))"
+SEE="(a)=>{const d=document.createElement('div');d.innerHTML=Cast.svg(a,'happy');return [...document.querySelectorAll('.seat svg.cast,.sd svg.cast')].some(s=>s.outerHTML===d.firstElementChild.outerHTML)}" # المقارنة بعد أن يكتب المتصفح الرسمين بالصيغة نفسها
 async def main():
     async with async_playwright() as pw:
         b=await launch(pw); A,B=await new(b,'نورة'),await new(b,'سعد')
@@ -26,4 +27,4 @@ async def main():
         s=st(k); sc={i:6,j:3}; db(k+'/s','PATCH',{'ph':'end','sc':sc,'win':i,'t0':{'.sv':'timestamp'}}); await A.p.wait_for_timeout(1500); ok((st(k) or {}).get('ph')=='end','انتقلت للتتويج')
         for t in (7,14,20): await A.p.wait_for_timeout(6500); await A.p.screenshot(path=f'/tmp/kt/R_end{t}.jpg',type='jpeg')
         z=[e for e in errs if 'GPU' not in e and '404' not in e and 'GL Driver' not in e]; ok(not z,f'بلا أخطاء {z[:3]}'); print('فشل' if bad else 'نجح الكل',bad); await b.close()
-asyncio.run(main())
+asyncio.run(main()); sys.exit(1 if bad else 0)
