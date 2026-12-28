@@ -61,8 +61,8 @@ def wheel(P, x, y, z, r, w, hub, n=16, side=0, spk=5, tr='tread', ink=.05):   # 
         for k in range(spk): b = 6.28319 * k / spk; o = N @ Vector((r * .4 * math.cos(b), .022, r * .4 * math.sin(b))); e = r * .085; nn = (N.to_3x3() @ Vector((0, 1, 0))); u_ = nn.orthogonal().normalized(); v_ = nn.cross(u_); P.q([G(o + (u_ * math.cos(1.2566 * j) + v_ * math.sin(1.2566 * j)) * e) for j in range(5)], RUB, a=.1)
 def ell(P, x, y, z, rx, ry, rz, c, n=9, m=5, ink=.055, jit=0.): blob(P, x, -z, y, rx, rz, ry, n, m, 'white', c, jit, ink, .3)   # بيضاوي بمحاور اللعبة
 # ---------------------------------------------------------------- اللوحة
-def strata(S, x, y, w, h, n=9):   # طبقات صخر أفقية متموّجة بشقوق قليلة. فاتحة يصبغها لون القطعة
-    S.poly([(x - .1, y - .02), (x + w + .1, y - .02), (x + w + .1, y + h + .02), (x - .1, y + h + .02)], (.62, .55, .57), .003); q = [R.uniform(.45, 1.6) for _ in range(n)]; k = h / sum(q); m = int(w / .4); X = [x - .05 + (w + .1) * i / m for i in range(m + 1)]; wob = lambda a: [min(y + h, max(y, a + R.uniform(-.022, .022))) for _ in X]; lo = wob(y); a = y
+def strata(S, x, y, w, h, n=9, bg=(.62, .55, .57)):   # طبقات صخر أفقية متموّجة بشقوق قليلة. فاتحة يصبغها لون القطعة
+    S.poly([(x - .1, y - .02), (x + w + .1, y - .02), (x + w + .1, y + h + .02), (x - .1, y + h + .02)], bg, .003); q = [R.uniform(.45, 1.6) for _ in range(n)]; k = h / sum(q); m = int(w / .4); X = [x - .05 + (w + .1) * i / m for i in range(m + 1)]; wob = lambda a: [min(y + h, max(y, a + R.uniform(-.022, .022))) for _ in X]; lo = wob(y); a = y
     for i, v in enumerate(q):
         a += v * k; hi = wob(a); t = R.uniform(.04, .15); c = mix(W1, (.76, .67, .69), R.random() * .85); e = min(.035, v * k * .3)
         for j in range(m): p, r = X[j], X[j + 1]; d = vary(c, .02); S.face([(p, lo[j] + e, t), (r, lo[j + 1] + e, t), (r, hi[j + 1] - e, t), (p, hi[j] - e, t)], d); S.face([(p, lo[j] + .004, 0), (r, lo[j + 1] + .004, 0), (r, lo[j + 1] + e, t), (p, lo[j] + e, t)], d); S.face([(p, hi[j] - e, t), (r, hi[j + 1] - e, t), (r, hi[j + 1] - .004, 0), (p, hi[j] - .004, 0)], d)
