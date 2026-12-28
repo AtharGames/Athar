@@ -43,9 +43,11 @@ async def until(ps, js, t=90, a=None):
     print('   انتهت المهلة:', js[:90], r, flush=True); return False
 async def settings(h, s): await h.ev('''(s)=>{const R=NQRoom.R,c=NQctx;const n={...c.set,...s};c.saveSet(n);return AtharNet&&1}'''); await h.ev('''async (s)=>{const k=NQRoom.R.code;const L=AtharNet.link?null:0;void L;void k;void s}''', s)
 async def setroom(h, s):
+    await h.p.click('.js-set'); await h.p.wait_for_selector('#sheet .js-ok')
     for k, v in s.items():
-        sel = f'.setbox .opt[data-k="{k}"][data-v="{v}"]'
+        sel = f'#sheet .opt[data-k="{k}"][data-v="{v}"]'
         if await h.p.query_selector(sel): await h.p.click(sel); await asyncio.sleep(.35)
+    await h.p.click('#sheet .js-ok'); await asyncio.sleep(.2)
 STATE = "()=>{const H=NQ.H;return H?JSON.stringify([H.log.length,H.hash()]):''}"
 async def same(ps, label):
     """نوقف الجميع عند النبضة نفسها ونقارن: كل جهاز يعيد السجل إلى نبضة واحدة"""

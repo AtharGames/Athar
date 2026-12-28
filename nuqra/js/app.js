@@ -37,7 +37,7 @@
   function over(H) {
     const s = H.scores(), solo = G.ids.length === 1; if (G.tie) H.order.forEach((p) => { (G.tb[p] = G.tb[p] || []).push(s[p]); }); else G.ids.forEach((p) => { G.sc[p][G.k] = s[p]; }); save(); if (H.order.some((p, i) => H.G.fin[i] === 1)) { const d0 = LS.get('done', {}), w0 = G.w.id; d0[w0] = [...new Set([...(d0[w0] || []), G.i + 1])]; LS.set('done', d0); } const at = G.H;
     setTimeout(() => {
-      if (G.H !== at) return; const last = G.k + 1 >= G.list.length || G.tie; if (last) return finish(); const p = G.ids[0], d = s[p] - G.def.par, T = solo ? (H.G.fin[0] === 2 ? `وصلت الحد، فتُحسب ${ui.ar(s[p])}` : s[p] === 1 ? 'من أول ضربة!' : d < 0 ? 'أقل من الهدف!' : d === 0 ? 'على الهدف' : 'خلصت الحفرة') : 'بعد ' + ui.holesT(G.k + 1);
+      if (G.H !== at) return; const last = G.k + 1 >= G.list.length || G.tie; if (last) return finish(); const p = G.ids[0], d = s[p] - G.def.par, T = solo ? (H.G.fin[0] === 2 ? `وصلت الحد، فتُحسب ${ui.ar(s[p])}` : s[p] === 1 ? 'من أول ضربة!' : d < 0 ? 'أقل من الهدف!' : d === 0 ? 'على الهدف' : 'خلصت الحفرة') : 'بعد ' + ui.holesG(G.k + 1);
       const nx = W.get(G.list[G.k + 1].split('.')[0]).holes[G.list[G.k + 1].split('.')[1] - 1], el = ui.board({ title: T, now: G.k, top: solo ? ui.star3(d < 0 ? 3 : d === 0 ? 2 : 1) : '', foot: `<button type="button" class="btn js-n">التالية: ${ui.esc(nx.name)}</button>` }); el.querySelector('.js-n').onclick = () => { ui.close(true); hole(G.k + 1); };
     }, 1500);
   }
@@ -62,7 +62,7 @@
   function resume() { const g = LS.get('game', null); if (!g || g.v !== 1) return; Object.assign(G, g); ui.close(true); screen('screen-play'); play.title(null); hole(g.k, { order: g.order, log: g.log, T: g.T }); }
 
   /* ---------- البداية ---------- */
-  function home() { G.tk = (G.tk || 0) + 1; play.stop(); G.H = null; G.kind = ''; ui.hud(false); document.body.classList.remove('wide'); screen('screen-intro'); play.title({ k: innerWidth > innerHeight * 1.1 ? 0.86 : 0.74, up: 0 }); window.Snd.ambient('birds'); ballPill(); worldPick(); if (view.S.wid !== set.w && single()) show(set.w); $('#resumeBtn').hidden = !LS.get('game', null); }
+  function home() { G.tk = (G.tk || 0) + 1; play.stop(); G.H = null; G.kind = ''; ui.hud(false); document.body.classList.remove('wide'); screen('screen-intro'); play.title({ k: innerWidth > innerHeight * 1.1 ? 0.86 : 0.74, up: 0 }); window.Snd.ambient('birds'); ballPill(); worldPick(); if (view.S.wid !== set.w && single()) show(set.w); const b = $('#resumeBtn'); b.textContent = 'تابع مباراتك'; b.hidden = !LS.get('game', null); if (window.NQRoom) window.NQRoom.offer(); }
   /* اختيار العالم من الشاشة الأولى: صورة لكل عالم، والمجسم وراءها يتبدّل معها */
   const single = () => !Array.isArray(set.pick) && set.pick !== 'mix'; let shown = 0;
   function worldPick() {
@@ -87,7 +87,7 @@
     const room = G.kind === 'room' ? window.NQRoom : null;
     const el = ui.sheet('القائمة', `<div class="menu"><button type="button" class="btn alt js-tbl">النتائج</button><button type="button" class="btn alt js-sn">${window.Snd.on ? 'كتم الصوت' : 'تشغيل الصوت'}</button><button type="button" class="btn alt js-how">كيف نلعب؟</button>${room && room.host() && G.H && !G.H.all && G.H.G.ph === 'aim' && !G.ses.mine(G.H.G.cur) ? `<button type="button" class="btn alt js-skip">تخطَّ دور ${ui.esc(G.players[G.H.order[G.H.G.cur]].n)}</button>` : ''}<button type="button" class="btn alt js-out">الخروج من المباراة</button></div>`); const q = (s) => el.querySelector(s);
     q('.js-sn').onclick = () => { window.Snd.toggle(); ui.close(); }; q('.js-how').onclick = () => { ui.close(true); how(); }; q('.js-tbl').onclick = () => { const e = ui.board({ title: 'النتائج', now: G.k, foot: '<button type="button" class="btn js-n">رجوع للملعب</button>' }); e.querySelector('.js-n').onclick = () => ui.close(true); };
-    if (q('.js-skip')) q('.js-skip').onclick = () => { ui.close(true); room.skip(); }; q('.js-out').onclick = () => { if (window.NQRoom && G.kind === 'room') { window.NQRoom.leave(); return; } ui.close(true); home(); };
+    if (q('.js-skip')) q('.js-skip').onclick = () => { ui.close(true); room.skip(); }; q('.js-out').onclick = () => { if (window.NQRoom && G.kind === 'room') { window.NQRoom.ask(); return; } ui.close(true); home(); };
   };
   document.querySelectorAll('[data-set-theme]').forEach((b) => { const p = () => document.querySelectorAll('[data-set-theme]').forEach((q) => q.setAttribute('aria-pressed', q.dataset.setTheme === document.documentElement.dataset.theme)); p(); b.onclick = () => { const t = b.dataset.setTheme; document.documentElement.dataset.theme = t; try { localStorage.setItem('athar-nuqra-theme', t); if (t !== 'fakhar') localStorage.setItem('athar-theme', t); } catch { /* تجاهل */ } p(); }; });
   Object.assign(ctx, { me, LS, start, hole, home, screen, order, course, finish, rid, okBall, next3, clock });
