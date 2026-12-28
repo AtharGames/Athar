@@ -20,7 +20,7 @@
   let S = null, T = {}, P = {}, SCORE = null;
   let offset = 0, timer = 0, watchers = [], offMine = null, offLead = null, offSugg = null, sugg = {}, suggCbs = [], endCbs = [], ended = false;
   let rendered = '';       // مفتاح آخر عرض حتى ما نعيد الرسم بلا داعي
-  let mineAns = null, leadAns = null, myBomb = null, endKey = '', offCrowd = null, crowdGot = [], sending = null, lastBeat = 0, roundId = '', roundPh = '';
+  let mineAns = null, leadAns = null, myBomb = null, endKey = '', offCrowd = null, crowdGot = [], sending = null, lastBeat = 0, roundId = '', roundPh = '', waitAt = 0, waitT = 0;
   const now = () => Date.now() + offset;
   const room = () => me && me.room;
 
@@ -279,7 +279,7 @@
   function submit(v) {
     if (!S || (S.ph !== 'play' && S.ph !== 'lock')) { F.toast('انتهى الوقت'); return Promise.resolve(false); }
     const r = S.r;
-    if (ST.id) { sending = String(v); setTimeout(showWait, F.reduced() ? 0 : 190); } // نترك لحظة يُرى فيها الزر وهو ينضغط
+    if (ST.id) { sending = String(v); waitAt = performance.now() + (F.reduced() ? 0 : 190); showWait(); } // نترك لحظة يُرى فيها الزر وهو ينضغط، ولو وصل الجواب قبلها
     return Net.set(`${me.room}/a/${r}/${me.pid}`, { v: String(v), t: Net.TS })
       .then(() => { if (S && S.r === r) { mineAns = String(v); sending = null; } FX.pop(700); F.vibrate(30); sentNote(); showWait(); return true; })
       .catch((e) => {
@@ -293,6 +293,8 @@
   const mustSend = () => (S.m === 'team' ? Object.keys(T).map((t) => T[t].l).filter((pid) => pid && P[pid] && P[pid].on !== false) : Object.keys(P).filter((pid) => P[pid].on !== false));
   function showWait() {
     if (!ST.id || !S || S.g === 'mines' || (S.ph !== 'play' && S.ph !== 'lock')) return;
+    const soon = waitAt - performance.now(); clearTimeout(waitT);
+    if (soon > 0) { waitT = setTimeout(showWait, soon); return; }
     const v = mineAns != null ? mineAns : sending != null ? sending : leadAns, body = $('#pgame .pg-body'); if (v == null || !body) return;
     const m = whoAmI(), lead = mineAns == null && sending == null;
     if (!offCrowd && (mineAns != null || lead) && ST.st(S.g).crowd !== false) {
@@ -369,12 +371,12 @@
     const card = stage ? ST.card($('.st-me', el), { id: S.g, d, rev, m, P, T, bank: !!bank, seed: +S.r + me.pid.charCodeAt(2) }) : null;
     if (stage) window.scrollTo(0, 0);
     const got = (rev.pp && rev.pp[me.pid]) || (g.mode !== 'solo' && rev.tp && rev.tp[m.team]);
-    const fin = () => { if (!body.isConnected) return; if (card) card.fin(); else body.insertAdjacentHTML('afterbegin', myPts(m, rev)); };
+    const fin = () => { if (!body.isConnected) return; if (card) card.settle(); else body.insertAdjacentHTML('afterbegin', myPts(m, rev)); };
     const after = () => (bank ? FZ_BANK.show({ info: bank, T, me: m.team, done: fin, quick: (S.ri || 0) + 1 < (S.rn || 1) }) : fin());
     try { g.phoneRev(body, { d, rev, me: m, P, T, ind: m.ind, quiet: stage,
       // أقل من نصف ثانية بعد الشاشة الكبيرة، حتى ما يسبقها جوال ويحرق الجواب
       cue: card && g.cue ? () => S.at + 450 - now() : null, hit: card ? card.hit : null, place: card ? () => setTimeout(card.place, 250) : null,
-      done: g.anim ? () => { if (card) setTimeout(after, 280); else after(); } : null, loadA: () => Net.get(me.room + '/a/' + S.r) }); } catch (e) { console.error(e); if (card) { card.hit(); card.fin(); } }
+      done: g.anim ? () => { if (card) setTimeout(after, 280); else after(); } : null, loadA: () => Net.get(me.room + '/a/' + S.r) }); } catch (e) { console.error(e); if (card) { card.hit(); card.settle(); } }
     if (g.anim) return;
     if (bank) { setTimeout(() => { if (body.isConnected && S.ph === 'reveal') after(); else fin(); }, 1500); return; }
     fin();
@@ -408,7 +410,7 @@
         if (!body.isConnected) return;
         const t = $('.m-turn', body); if (t) t.textContent = '🏁 نهاية الجولة';
         const l = $('.mx-list', body); if (l) l.classList.add('show');
-        if (card) { card.hit(); setTimeout(card.fin, 700); return; }
+        if (card) { card.hit(); setTimeout(card.settle, 700); return; }
         body.insertAdjacentHTML('afterbegin', myPts(m, rev));
         const got = (rev.pp && rev.pp[me.pid]) || (rev.tp && rev.tp[m.team]);
         if (got > 0) { FX.clap(4); F.confetti($('#confetti'), { count: 60 }); } else FX.wrong();

@@ -183,7 +183,7 @@ window.FZ_STAGES = (() => {
     return { st: !sent ? 'none' : pts > 0 ? 'ok' : 'no', pts, rank: pts > 0 ? 1 + order.filter((k) => P0[k] > pts).length : 0, tie: order.filter((k) => P0[k] === pts).length > 1, of: n, right: rev.right != null ? rev.right : order.length, stat: rev.tm && rev.tm[pid] != null ? ['سرعتك', secs(rev.tm[pid]) + ' <small>ث</small>'] : null };
   }
   const HEAD = { ok: 'صح!', mid: 'قريب!', no: 'مو هي', none: 'ما وصل جوابك' };
-  /* card(el, o): o = { id, d, rev, m, P, T, bank, seed } ← { hit, place, fin } */
+  /* card(el, o): o = { id, d, rev, m, P, T, bank, seed } ← { hit, place, settle } */
   function card(el, o) {
     const s = st(o.id), r = mine(o); if (s.me) Object.assign(r, s.me(o, r) || {});
     const seed = o.seed || 0, first = r.rank === 1 && r.of > 1 && !r.tie, line = r.line || any(SAY[r.st === 'ok' ? (first ? 'first' : 'ok') : r.st] || SAY.ok, seed);
@@ -219,7 +219,7 @@ window.FZ_STAGES = (() => {
       const t = o.rev.tp && o.rev.tp[o.m.team];
       if (!o.m.ind) $('.me-team', el).innerHTML = `<span style="--tc:${o.m.color}">${esc(o.m.teamName)} <b>${plus(t || 0)}</b></span>`;
     };
-    return { hit, place, fin, r };
+    return { hit, place, settle: fin, r };
   }
   function count(node, to, ms) {
     if (!to) { node.textContent = ar(0); return; }
