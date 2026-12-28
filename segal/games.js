@@ -157,8 +157,8 @@ window.FZ_GAMES = (() => {
   }
 
   // إيقاع الكشف المرتّب (الرسم والوصف): البقية بسرعة، وأفضل ثلاثة على مهل
-  const TOP = 1750, restGap = (n) => Math.max(160, 1300 / Math.max(1, n - 3));
-  const rankCue = (n) => (n ? 500 + Math.max(0, n - 3) * (380 + restGap(n)) + (Math.min(3, n) - 1) * TOP + 1130 : 500);
+  const TOP = 1750, restMs = (n) => Math.max(140, Math.min(380, 1100 / Math.max(1, n - 3))), restGap = (n) => Math.max(120, Math.min(420, 900 / Math.max(1, n - 3)));
+  const rankCue = (n) => (n ? 500 + Math.max(0, n - 3) * (restMs(n) + restGap(n)) + (Math.min(3, n) - 1) * TOP + 1130 : 500);
   // ---------- تحدي الرسم: الكشف بالتشويق للجميع ----------
   const loadImg = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
   // تعليق محلي لو ما فيه ذكاء
@@ -201,7 +201,7 @@ window.FZ_GAMES = (() => {
           card.classList.remove('wait');
         }
         FX.pop(top ? 700 : 520);
-        await countTo($('.dr-sim', card), sim[pid] || 0, top ? 680 : 380);
+        await countTo($('.dr-sim', card), sim[pid] || 0, top ? 680 : restMs(n));
         if (!alive()) return;
         const nt = $('.dr-note', card); if (nt.textContent) nt.hidden = false;
         if (i === n - 1) {
@@ -295,7 +295,7 @@ window.FZ_GAMES = (() => {
           li.classList.remove('wait');
         }
         FX.pop(top ? 700 : 520);
-        await countTo($('.ds-sc', li), sc[pid] || 0, top ? 680 : 380);
+        await countTo($('.ds-sc', li), sc[pid] || 0, top ? 680 : restMs(n));
         if (!alive()) return;
         li.style.setProperty('--p', ((sc[pid] || 0) / 100).toFixed(3));
         const hb = $('.ds-hits', li); hb.hidden = false;
@@ -317,7 +317,7 @@ window.FZ_GAMES = (() => {
   function pinHead(c) {
     const d = c.d;
     return `<div class="pin-q ${d.img ? 'has-pic' : ''}">${d.img ? `<figure class="frame pin-pic"><img src="img/pin/${esc(d.img)}.jpg" alt="${esc(d.p)}" draggable="false"></figure>` : ''}
-      <div class="pin-qt"><div class="q-big">وين تقع: <b class="place">${esc(d.p)}</b>؟</div>${d.h ? `<p class="pin-hint" hidden><i>💡</i> ${esc(d.h)}</p>` : ''}</div></div>`;
+      <div class="pin-qt"><div class="q-big"><span class="pl-k">وين تقع</span> <span class="pl-n"><b class="place">${esc(d.p)}</b>؟</span></div>${d.h ? `<p class="pin-hint" hidden><i>💡</i> ${esc(d.h)}</p>` : ''}</div></div>`;
   }
   // التلميح يظهر إذا انتصف الوقت
   function pinHintTimer(el, c) {
@@ -332,7 +332,7 @@ window.FZ_GAMES = (() => {
     const rows = Object.keys(rv.ans || {}).map((tid) => { const a = rv.ans[tid]; const [lat, lon] = String(a.v).split(',').map(Number); return Object.assign({ tid, lat, lon }, a); })
       .filter((r) => !isNaN(r.lat)).sort((a, b) => b.err - a.err);
     const n = rows.length, myU = mine && mine.unit;
-    el.innerHTML = `<div class="pr-rev pr-geo"><div class="map-wrap pr-map">${game.map(c.d.m)}</div>
+    el.innerHTML = `<div class="pr-rev pr-geo mp-${esc(c.d.m)}"><div class="map-wrap pr-map">${game.map(c.d.m)}</div>
       <div class="pr-side"><div class="pr-place">${c.d.img ? `<img src="img/pin/${esc(c.d.img)}.jpg" alt="">` : '<i>📍</i>'}<b>${esc(c.d.p)}</b></div>
       <ol class="pr-list">${n ? '' : '<li class="empty">ما ثبّت أحد دبوسه</li>'}</ol></div></div>`;
     const root = $('.pr-rev', el), svg = $('svg.map', root), g = $('.pins', svg), list = $('.pr-list', root);
@@ -347,14 +347,14 @@ window.FZ_GAMES = (() => {
       const [tx, ty] = xy(truth[0], truth[1]);
       // النجمة: المكان الصحيح أولًا
       const star = add('<g class="truth-star pr-pop"><circle r="16"/><path d="M0 -11l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L0 5.5l-6.5 3.4 1.3-7.2-5.3-5.1 7.3-1z"/></g>', tx, ty);
-      FX.whistle && FX.whistle(); await wait(900);
+      FX.whistle && FX.whistle(); await wait(600);
       for (let i = 0; i < n && alive(); i++) {
         const r = rows[i], top = n - i <= 3, rank = n - i, me = myU != null && r.tid === myU, col = unitColor(c, r.tid);
         const li = document.createElement('li');
         li.className = `pr-row ${top ? 'top wait' : ''} ${me ? 'me' : ''}`;
         li.innerHTML = `<i class="pr-rk">${ar(rank)}</i>${unitTag(c, r.tid)}<span class="pr-km"><b>؟</b> <small>كم</small></span>${r.ex ? '<em class="exact" hidden>🎯 إصابة!</em>' : ''}<strong hidden>${plus(r.pts)}</strong>`;
         list.prepend(li);
-        if (top) { if (rank === 1) FX.play('riser', 0.55); for (let k = 0; k < 5 && alive(); k++) { FX.tick(0.2); await wait(170); } li.classList.remove('wait'); }
+        if (top) { if (rank === 1) FX.play('riser', 0.55); for (let k = 0; k < 3 && alive(); k++) { FX.tick(0.2); await wait(150); } li.classList.remove('wait'); }
         const [x, y] = xy(r.lat, r.lon);
         const ln = document.createElementNS(NS, 'line');
         ln.setAttribute('class', 'dist pr-line'); ln.setAttribute('x1', x); ln.setAttribute('y1', y); ln.setAttribute('x2', tx); ln.setAttribute('y2', ty);
@@ -362,11 +362,12 @@ window.FZ_GAMES = (() => {
         g.insertBefore(ln, g.firstChild);
         add(`<g class="pr-drop">${pinSvg(0, 0, col)}</g>`, x, y);
         FX.pop(top ? 700 : 520);
-        await countKm($('.pr-km b', li), r.err, top ? 900 : 450);
+        await countKm($('.pr-km b', li), r.err, top ? 680 : restMs(n));
         if (!alive()) return;
         $$('[hidden]', li).forEach((x) => { x.hidden = false; });
         if (r.ex) FX.clap(3);
         if (i === n - 1) {
+          await wait(ST.left(c)); if (!alive()) return; if (c.hit) c.hit();
           li.classList.add('win'); li.insertAdjacentHTML('afterbegin', '<span class="pr-crown">👑</span>'); FX.play('stamp', 0.7);
           // تقريب الخريطة على المكان وأقرب دبوس
           const W = Math.max(M.w * 0.22, Math.abs(x - tx) * 2.6, Math.abs(y - ty) * 2.6 * M.w / M.h);
@@ -389,10 +390,10 @@ window.FZ_GAMES = (() => {
           FX.clap(5);
           if (!c.quiet && (myU == null || me)) window.FZ.confetti(document.getElementById('confetti'), { count: 110 });
         }
-        await wait(top ? 1000 : Math.max(180, 1400 / Math.max(1, n - 3)));
+        await wait(top ? 620 : restGap(n));
       }
       await wait(800);
-      tl.end(); if (alive() && done) done();
+      if (c.hit && !n) c.hit(); if (c.place) c.place(); tl.end(); if (alive() && done) done();
     })();
   }
 
@@ -413,12 +414,12 @@ window.FZ_GAMES = (() => {
     const root = $('.or-rev', el), slots = $$('.or-slot', root), rows = $$('.or-row', root);
     const tl = ST.flow(root), alive = tl.alive, wait = tl.wait;
     (async () => {
-      await wait(600);
+      await wait(400);
       for (let j = 0; j < right.length && alive(); j++) {
         slots[j].classList.add('shake');
-        for (let k = 0; k < 3 && alive(); k++) { FX.tick(0.2); await wait(170); }
+        for (let k = 0; k < 2 && alive(); k++) { FX.tick(0.2); await wait(130); }
         slots[j].classList.remove('shake'); slots[j].classList.add('flip'); FX.play('flip', 0.8, 0.95 + j * 0.04);
-        await wait(380);
+        await wait(320);
         let hits = 0;
         rows.forEach((r, i) => {
           const v = String(picks[r.dataset.p] || '').split(',').map(Number), ok = v[j] === right[j];
@@ -426,9 +427,9 @@ window.FZ_GAMES = (() => {
           setTimeout(() => { const cell = $$('.or-cells i', r)[j]; if (cell) cell.className = ok ? 'ok' : 'no'; }, Math.min(i * 40, 600));
         });
         if (hits) FX.tick(0.35);
-        await wait(Math.min(rows.length * 40, 600) + 650);
+        await wait(Math.min(rows.length * 40, 600) + 260);
       }
-      if (!alive()) return;
+      await wait(ST.left(c)); if (!alive()) return; if (c.hit) c.hit();
       // النقاط وترتيب اللوحة
       const order = ids.slice().sort((a, b) => (sc[b] || 0) - (sc[a] || 0));
       const board = $('.or-board', root);
@@ -436,7 +437,7 @@ window.FZ_GAMES = (() => {
         const r = rows.find((x) => x.dataset.p === pid); if (!r) return;
         board.appendChild(r);
         const n = (rv.nc || {})[pid] || 0, b = $('.or-pts', r);
-        b.innerHTML = n === 4 ? `✨ مثالي ${plus(sc[pid] || 0)}` : plus(sc[pid] || 0);
+        b.innerHTML = n === 4 ? `<span class="or-perf">✨ مثالي </span>${plus(sc[pid] || 0)}` : plus(sc[pid] || 0);
         r.classList.add(n === 4 ? 'perfect' : n ? 'part' : 'zero');
         r.style.animationDelay = Math.min(i * 60, 500) + 'ms'; r.classList.add('reord');
       });
@@ -448,7 +449,7 @@ window.FZ_GAMES = (() => {
         if (!c.quiet && (myPid == null || myPid === best)) window.FZ.confetti(document.getElementById('confetti'), { count: 100 });
       }
       await wait(1400);
-      tl.end(); if (alive() && done) done();
+      if (c.place) c.place(); tl.end(); if (alive() && done) done();
     })();
   }
 
@@ -456,6 +457,7 @@ window.FZ_GAMES = (() => {
   const odP = (x) => { const [t, e = ''] = String(x).split('|'); return { t, e }; };
   const odIn = (x) => { const o = odP(x); return `${o.e ? `<em class="od-e">${o.e}</em>` : ''}<span class="od-t">${esc(o.t)}</span>`; };
   const odGrid = (w, extra = '') => `<div class="od-grid n${w.length} ${w.some((x) => odP(x).e) ? 'pics' : ''}">${w.map((x, i) => `<div class="od-tile" data-i="${i}">${odIn(x)}${extra}</div>`).join('')}</div>`;
+  const oddOut = (n) => (n > 4 ? 60 : 220);
   function oddReveal(el, c, { done, mine } = {}) {
     const FX = c.quiet ? ST.MUTE : window.FZ.FX;
     const d = c.d, rv = c.rev || {}, ans = rv.k.ans, myPid = mine && mine.pid;
@@ -468,25 +470,27 @@ window.FZ_GAMES = (() => {
     const tl = ST.flow(root), alive = tl.alive, wait = tl.wait;
     const cnt = (i) => { const n = counts[i] || 0; const b = $('.od-n', tiles[i]); b.textContent = n ? `${ar(n)} 👆` : '٠'; b.classList.add('on'); };
     (async () => {
-      await wait(700);
+      await wait(400);
       // الكلمات الصحيحة تنطفي وحدة وحدة
       const others = window.FZ.shuffle(tiles.map((_, i) => i).filter((i) => i !== ans));
       for (const i of others) {
         if (!alive()) return;
-        tiles[i].classList.add('peek'); FX.tick(0.2); await wait(260);
-        cnt(i); await wait(360);
-        tiles[i].classList.remove('peek'); tiles[i].classList.add('out'); FX.swoosh && FX.swoosh(); await wait(Math.max(220, 1500 / others.length));
+        tiles[i].classList.add('peek'); FX.tick(0.2); await wait(180);
+        cnt(i); await wait(200);
+        tiles[i].classList.remove('peek'); tiles[i].classList.add('out'); FX.swoosh && FX.swoosh(); await wait(oddOut(tiles.length));
       }
       if (!alive()) return;
       // الباقية هي الدخيلة
       tiles[ans].classList.add('peek');
-      for (let k = 0; k < 4 && alive(); k++) { FX.tick(0.25); await wait(180); }
+      for (let k = 0; k < 3 && alive(); k++) { FX.tick(0.25); await wait(150); }
+      await wait(ST.left(c)); if (!alive()) return; if (c.hit) c.hit();
       tiles[ans].classList.remove('peek'); tiles[ans].classList.add('is-odd'); cnt(ans); FX.right(); FX.pop(760);
       await wait(600); if (!alive()) return;
       $('.od-why', root).hidden = false;
-      await wait(900); if (!alive()) return;
-      fastAnnounce(ann, c, rv, ans, myPid);
-      await wait(2000);
+      await wait(500); if (!alive()) return;
+      if (mine) fastAnnounce(ann, c, rv, ans, c.quiet ? null : myPid); else await ST.race(ann, fastRows(c, rv, 3), hitSum(rv), tl);
+      if (c.place) c.place();
+      await wait(900);
       tl.end(); if (alive() && done) done();
     })();
   }
@@ -537,7 +541,7 @@ window.FZ_GAMES = (() => {
   }
 
   // ---------- أكمل المثل أو البيت: كشف بالإقصاء ثم كتابة التكملة ----------
-  const pvLine = (d, fill) => `<span class="q-cat">${esc(d.kd)}</span><blockquote class="verse">${esc(d.t).replace('……', fill != null ? `<mark class="pv-fill">${esc(fill)}</mark>` : '<span class="gap">……</span>').replace(' … ', '<br>')}</blockquote>`;
+  const pvLine = (d, fill) => `<span class="q-cat">${esc(d.kd)}</span><div class="pv-box"><blockquote class="verse">${esc(d.t).replace('……', fill != null ? `<mark class="pv-fill">${esc(fill)}</mark>` : '<span class="gap">……</span>').replace(' … ', '<br>')}</blockquote></div>`;
   function provReveal(el, c, { done, mine } = {}) {
     const FX = c.quiet ? ST.MUTE : window.FZ.FX;
     const d = c.d, rv = c.rev || {}, k = rv.k, ans = rv.ans || {};
@@ -548,21 +552,23 @@ window.FZ_GAMES = (() => {
       <div class="od-grid pv-opts">${d.o.map((o, i) => `<div class="od-tile" data-i="${i}"><span class="od-t">${esc(o)}</span><b class="od-n"></b></div>`).join('')}</div>
       <div class="team-res pv-res">${keys.map((tid, i) => { const a = ans[tid]; return `<span class="tres pv-chip ${a ? (a.ok ? 'ok' : 'no') : 'none'} ${tid === myU ? 'me' : ''}" style="--tc:${unitColor(c, tid)};--d:${Math.min(i, 10)}">${esc(c.ind ? pname(c.P, tid) : teamName(c.T, tid))}<b>${a ? (a.ok ? '✓' : '✗') : '—'}</b>${a && a.fast ? '<em>الأسرع ' + plus(20) + '</em>' : ''}</span>`; }).join('')}</div></div>`;
     const root = $('.pv-rev', el), tiles = $$('.od-tile', root), fill = $('.pv-fill', root), res = $('.pv-res', root);
+    if (!c.quiet && fill) { fill.textContent = d.o[k]; ST.fitAll(); fill.textContent = ''; } // المقاس يُحسب والتكملة في مكانها، فلا يقفز السطر عند كتابتها
     if (myU != null && ans[myU] && tiles[ans[myU].v]) tiles[ans[myU].v].classList.add('mine');
     const tl = ST.flow(root), alive = tl.alive, wait = tl.wait;
     const cnt = (i) => { const n = counts[i] || 0, b = $('.od-n', tiles[i]); b.textContent = n ? `${ar(n)} 👆` : '٠'; b.classList.add('on'); };
     (async () => {
-      await wait(700);
+      await wait(400);
       const wrong = window.FZ.shuffle(tiles.map((_, i) => i).filter((i) => i !== k));
       for (const i of wrong) {
         if (!alive()) return;
-        tiles[i].classList.add('peek'); FX.tick(0.2); await wait(240);
-        cnt(i); await wait(320);
-        tiles[i].classList.remove('peek'); tiles[i].classList.add('out'); FX.swoosh(); await wait(380);
+        tiles[i].classList.add('peek'); FX.tick(0.2); await wait(180);
+        cnt(i); await wait(200);
+        tiles[i].classList.remove('peek'); tiles[i].classList.add('out'); FX.swoosh(); await wait(220);
       }
       if (!alive()) return;
       tiles[k].classList.add('peek');
-      for (let j = 0; j < 3 && alive(); j++) { FX.tick(0.25); await wait(180); }
+      for (let j = 0; j < 3 && alive(); j++) { FX.tick(0.25); await wait(150); }
+      await wait(ST.left(c)); if (!alive()) return; if (c.hit) c.hit();
       tiles[k].classList.remove('peek'); tiles[k].classList.add('is-odd'); cnt(k);
       // كتابة التكملة داخل البيت حرفًا حرفًا
       const word = Array.from(d.o[k]);
@@ -574,6 +580,7 @@ window.FZ_GAMES = (() => {
       res.classList.add('show');
       const anyOk = Object.values(ans).some((x) => x.ok);
       if (anyOk) { FX.right(); setTimeout(() => FX.clap(4), 300); } else FX.wrong();
+      if (c.place) c.place();
       if (!c.quiet && myU != null && ans[myU] && ans[myU].ok) window.FZ.confetti(document.getElementById('confetti'), { count: 70 });
       await wait(1600);
       tl.end(); if (alive() && done) done();
@@ -1076,7 +1083,11 @@ window.FZ_GAMES = (() => {
       idea: 'رسّام من كل فريق يقلّد الصورة',
       how: 'يُختار رسّام من كل فريق، وتظهر صورة أصلية (رسمة أو صورة حقيقية). ارسمها بأدق ما تقدر قبل نهاية الوقت، والحَكَم يقارن الألوان والأماكن والعناصر ويعلّق على كل رسمة. الأدق ١٠٠ والثاني ٧٠…',
       howSolo: 'تظهر صورة أصلية (رسمة أو صورة حقيقية)، والكل يرسمها من جواله بأدق ما يقدر قبل نهاية الوقت. الحَكَم يقارن الألوان والأماكن والعناصر ويعلّق على كل رسمة: الأدق ١٠٠ والثاني ٧٠…',
-      make(c) { return { d: { s: c.seed }, k: {} }; },
+      make(c) {
+        // عشر رسمات مرشّحة، ونأخذ منها ما لم يُلعب على هذا الجهاز
+        const seeds = Array.from({ length: 10 }, (_, i) => (c.seed + i * 104729) >>> 0);
+        return { d: { s: seeds[c.pick('draw', seeds.map((s) => SC.target(s).title))[0]] }, k: {} };
+      },
       async score(c) {
         const t = SC.target(c.d.s);
         if (t.img) t.el = await loadImg(t.img);
@@ -1120,7 +1131,7 @@ window.FZ_GAMES = (() => {
         drawPad(el, c);
       },
       phoneRev(el, c) { drawReveal(el, c, { done: c.done, mine: c.me, load: c.loadA }); },
-      cue: (d, rev) => rankCue(Object.keys(rev.sim || {}).length) + 250
+      cue: (d, rev) => rankCue(Object.keys(rev.sim || {}).length) + 500
     },
 
     // ---------- ٦) قرّب من الرقم ----------
@@ -1198,7 +1209,7 @@ window.FZ_GAMES = (() => {
         c.onEnd(() => { if (ta.value.trim()) send(); });
       },
       phoneRev(el, c) { descReveal(el, c, { done: c.done, mine: c.me, load: c.loadA }); },
-      cue: (d, rev) => rankCue(Object.keys(rev.sc || {}).length) + 150
+      cue: (d, rev) => rankCue(Object.keys(rev.sc || {}).length) + 350
     },
 
     // ---------- ٨) ثبّت الدبوس ----------
@@ -1228,7 +1239,7 @@ window.FZ_GAMES = (() => {
         if (truth) { const [x, y] = xy(truth[0], truth[1]); s += `<g class="truth-star" transform="translate(${x} ${y})"><circle r="16"/><path d="M0 -11l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L0 5.5l-6.5 3.4 1.3-7.2-5.3-5.1 7.3-1z"/></g>`; }
         return s + '</g></svg>';
       },
-      host(el, c) { el.innerHTML = `${pinHead(c)}<div class="map-wrap">${this.map(c.d.m)}</div>`; pinHintTimer(el, c); },
+      host(el, c) { el.innerHTML = `${pinHead(c)}<div class="map-wrap mp-${esc(c.d.m)}">${this.map(c.d.m)}</div>`; pinHintTimer(el, c); },
       reveal(el, c) { pinReveal(el, c, { done: c.done, game: this }); },
       phone(el, c) {
         const M = window.FZ_MAPS[c.d.m], NS = 'http://www.w3.org/2000/svg';
@@ -1273,7 +1284,8 @@ window.FZ_GAMES = (() => {
         paintMap(c.sugg()); c.onSugg(paintMap);
         sgBox(el, c, { fmt: () => '📍', pick: !member && !locked ? (v) => { const p = ll(v); if (!p) return; cur = p; drawMine(); if (btn) btn.disabled = false; } : null });
       },
-      phoneRev(el, c) { pinReveal(el, c, { done: c.done, mine: c.me, game: this }); }
+      phoneRev(el, c) { pinReveal(el, c, { done: c.done, mine: c.me, game: this }); },
+      cue: (d, rev) => rankCue(Object.keys(rev.ans || {}).length) + 850
     },
 
     // ---------- ٩) رتّبها صح ----------
@@ -1341,7 +1353,8 @@ window.FZ_GAMES = (() => {
         ol.addEventListener('pointerup', end); ol.addEventListener('pointercancel', end);
         btn.addEventListener('click', () => { btn.disabled = true; $$('button', ol).forEach((b) => { b.disabled = true; }); c.submit(cur.join(',')); });
       },
-      phoneRev(el, c) { orderReveal(el, c, { done: c.done, mine: c.me }); }
+      phoneRev(el, c) { orderReveal(el, c, { done: c.done, mine: c.me }); },
+      cue: (d, rev) => 400 + 4 * (840 + Math.min(Object.keys(rev.picks || {}).length * 40, 600)) + 100
     },
 
     // ---------- ١٠) الكلمة الدخيلة ----------
@@ -1378,7 +1391,8 @@ window.FZ_GAMES = (() => {
           });
         });
       },
-      phoneRev(el, c) { oddReveal(el, c, { done: c.done, mine: c.me }); }
+      phoneRev(el, c) { oddReveal(el, c, { done: c.done, mine: c.me }); },
+      cue: (d) => 850 + (d.w.length - 1) * (380 + oddOut(d.w.length)) + 100
     },
 
     // ---------- ١١) أكمِل المثل أو البيت ----------
@@ -1397,7 +1411,8 @@ window.FZ_GAMES = (() => {
       host(el, c) { el.innerHTML = pvLine(c.d) + mcHost(c.d.o); },
       reveal(el, c) { provReveal(el, c, { done: c.done }); },
       phone(el, c) { el.innerHTML = pvLine(c.d); mcPhone(el, c.d.o, c); },
-      phoneRev(el, c) { provReveal(el, c, { done: c.done, mine: c.me }); }
+      phoneRev(el, c) { provReveal(el, c, { done: c.done, mine: c.me }); },
+      cue: (d) => 850 + (d.o.length - 1) * 600 + 100
     },
 
     // ---------- ١٢) الألغام ----------

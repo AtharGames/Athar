@@ -473,7 +473,7 @@ window.FZ_MORE = (() => {
     idea: 'خط واحد ما ترفع إصبعك، والكل يرسم سوا',
     how: 'يطلع اسم شكل، والكل يرسمه من جواله بخط واحد: إذا رفعت إصبعك انتهيت. بلا ألوان ولا ممحاة ولا صورة تنقل منها. الحكم يقيس قرب خطك من الشكل، ونسبتك هي نقاطك. الجولة الثانية مغمّض: خطك ما يبان لك. والأخيرة خريطة المملكة من ذاكرتك!',
     make(c) {
-      const last = c.last && c.rounds > 1, ri = c.ri || 0, L = ['house', 'arrow', 'car', 'square', 'tri', 'peaks'], s = last ? 'ksa' : ri === 0 ? 'circle' : c.pick('darba', L)[1];
+      const last = c.last && c.rounds > 1, ri = c.ri || 0, s = last ? 'ksa' : ri === 0 ? c.pick('darba-1', ['circle', 'square', 'tri'])[1] : c.pick('darba', ['house', 'arrow', 'car', 'peaks'])[1]; // الأولى سهلة للكل
       return { d: { s, b: ri % 2 === 1 && !last ? 1 : 0 }, k: {} };
     },
     score(c) { const pp = {}, s = {}; Object.keys(c.A || {}).forEach((p) => { if (!c.P[p]) return; s[p] = String(c.A[p].v).replace(/\D/g, '').slice(0, 240); pp[p] = match(unpack(s[p]), c.d.s); }); return { pp, rev: { s } }; },

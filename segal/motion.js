@@ -340,7 +340,7 @@ window.FZ_MO = (() => {
     const meta = $('#gMeta');
     if (meta) new MutationObserver(() => {
       const t = meta.textContent || '';
-      if (t.includes('الجولة')) roundBanner(`<i>${($('#gIco') || {}).textContent || ''}</i>${($('#gName') || {}).textContent || ''}`, t, false);
+      if (t.includes('الجولة') && !t.includes('بالدور')) roundBanner(`<i>${($('#gIco') || {}).textContent || ''}</i>${($('#gName') || {}).textContent || ''}`, t, false);
     }).observe(meta, { childList: true, characterData: true, subtree: true });
     // الانتقال للنتائج والختام: شعاع يمسح الشاشة
     document.querySelectorAll('.screen').forEach((s) => new MutationObserver(() => {

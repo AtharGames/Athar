@@ -601,11 +601,47 @@
     stopDemo = dem ? FZ_DEMO.play($('#demoBox'), Object.assign({ id: gid, ind }, demoCast())) : null;
     const rd = $('#reDraw');
     if (rd) rd.onclick = () => { teamIds().forEach((t) => { run.duel[t] = (run.duel[t] || 0) + 1; }); pickDrawers(); Net.set(path('s/dw'), run.dw); renderIntro(); };
-    $('#nextBtn').textContent = 'ابدأ الجولة'; $('#nextBtn').disabled = false;
+    $('#nextBtn').textContent = 'ابدأ الجولة'; $('#nextBtn').disabled = false; swapShow(false);
     $('#skipBtn').hidden = false;
     $('#whoStrip').innerHTML = '';
     F.show('screen-stage'); sideScore();
     FX.swoosh();
+  }
+
+  // ---------- ذاكرة ما لُعب ----------
+  // تبقى على جهاز المقدّم بين الجلسات: الأولوية لما لم يُلعب، وإذا خلص صنف نبدأ من الأقدم
+  const SEEN = 'segal-seen-v1', SEEN_MAX = 500;
+  const keyOf = (it) => { const s = JSON.stringify(it); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
+  const seenOf = (gid) => { const m = (store.json(SEEN, {}) || {})[gid]; return m && typeof m === 'object' ? m : {}; };
+  function markSeen(gid, k) {
+    const all = store.json(SEEN, {}) || {}, m = Object.assign({}, all[gid]);
+    m[k] = Object.values(m).reduce((a, v) => Math.max(a, +v + 1 || 0), Math.floor(Date.now() / 1000)); // الأحدث أكبر دائمًا ولو في الثانية نفسها
+    const ks = Object.keys(m);
+    if (ks.length > SEEN_MAX) ks.sort((a, b) => m[a] - m[b]).slice(0, ks.length - SEEN_MAX).forEach((x) => { delete m[x]; });
+    all[gid] = m; store.put(SEEN, all);
+  }
+  // اختيار عنصر من صنف: لا يتكرر في الجلسة، والجديد على هذا الجهاز أولًا
+  function pickFresh(gid, list, ok = () => true) {
+    const used = run.used[gid] = run.used[gid] || [], seen = seenOf(gid), keys = list.map(keyOf);
+    let elig = list.map((_, i) => i).filter((i) => ok(list[i]));
+    if (!elig.length) elig = list.map((_, i) => i);
+    let free = elig.filter((i) => !used.includes(keys[i]));
+    if (!free.length) { run.used[gid] = used.filter((k) => !elig.some((i) => keys[i] === k)); free = elig; }
+    const fresh = free.filter((i) => !seen[keys[i]]);
+    const from = fresh.length ? fresh : free.slice().sort((a, b) => seen[keys[a]] - seen[keys[b]]).slice(0, Math.max(1, Math.ceil(free.length / 5)));
+    const i = from[Math.floor(Math.random() * from.length)];
+    run.used[gid].push(keys[i]); markSeen(gid, keys[i]);
+    return [i, list[i]];
+  }
+  // «سؤال غيره»: جولة برقم جديد بدل الحالية، فلا نقاط ولا إجابات قديمة، وعدد الجولات كما هو
+  let swapping = false;
+  const swapShow = (on) => { const b = $('#swapBtn'), id = run && run.queue[run.gi] && run.queue[run.gi].id; b.hidden = !on || id === 'mines' || (id === 'quick' && !!window.AtharQuiz && window.AtharQuiz.load('fazaa', 'diwan', ['diwan', 'host']).src === 'host'); b.textContent = ['draw', 'describe'].includes(id) ? 'صورة غيرها' : 'سؤال غيره'; };
+  async function swapRound() {
+    if (swapping || roundBusy || S.ph !== 'play' || S.g === 'mines' || endingR === S.r) return;
+    swapping = true; roundBusy = true; swapShow(false); stopTimer();
+    if (offA) { offA(); offA = null; }
+    run.ri--;
+    try { await startRound(); } finally { swapping = false; }
   }
 
   // ---------- جولة عادية ----------
@@ -618,17 +654,7 @@
     if (id === 'quick' && !hostQ && quiz && quiz.src === 'host') { askHostQ(); return; }
     run.ri++;
     const seed = (Math.random() * 2 ** 31) >>> 0;
-    const pick = (gid, list, ok = () => true) => {
-      const used = run.used[gid] = run.used[gid] || [];
-      let elig = list.map((_, i) => i).filter((i) => ok(list[i]));
-      if (!elig.length) elig = list.map((_, i) => i);
-      let free = elig.filter((i) => !used.includes(i));
-      if (!free.length) { run.used[gid] = used.filter((i) => !elig.includes(i)); free = elig; }
-      const i = free[Math.floor(Math.random() * free.length)];
-      run.used[gid].push(i);
-      return [i, list[i]];
-    };
-    const made = g.make({ seed, cfg: SET, pick, quiz, hostQ, ri: run.ri, last: run.ri + 1 >= run.queue[run.gi].rounds, rounds: run.queue[run.gi].rounds });
+    const made = g.make({ seed, cfg: SET, pick: pickFresh, quiz, hostQ, ri: run.ri, last: run.ri + 1 >= run.queue[run.gi].rounds, rounds: run.queue[run.gi].rounds });
     if (!made) { F.toast('ما فيه أسئلة متاحة'); afterRound(); return; }
     run.cur = { d: made.d, k: made.k };
     run.rk = (run.rk || 0) + 1;
@@ -644,7 +670,7 @@
     if (offA) offA();
     offA = Net.watch(path('a/' + r), (v) => { A = v || {}; liveAnswers(); });
     head(g, `الجولة ${ar(run.ri + 1)} من ${ar(st.rn)}`);
-    $('#nextBtn').textContent = 'أنهِ الوقت'; $('#skipBtn').hidden = true;
+    $('#nextBtn').textContent = 'أنهِ الوقت'; $('#skipBtn').hidden = true; swapShow(true);
     renderPlay(vw > 0);
     FX.whistle();
     startTimer();
@@ -710,14 +736,14 @@
     endingR = S.r;
     stopTimer(); roundBusy = true;
     const g = gameOf();
-    $('#nextBtn').disabled = true;
+    $('#nextBtn').disabled = true; swapShow(false);
     // مهلة قصيرة لوصول آخر الإجابات (إرسال تلقائي من الجوالات)
     await Net.update(path('s'), { ph: 'lock' }); S.ph = 'lock';
     const slow = run.queue[run.gi].id === 'draw' || run.queue[run.gi].id === 'describe';
     // في المسارح: كلمة تُختم ثم صمت قصير. والكل أرسل؟ ما فيه أحد ننتظره، فالمهلة أقصر
     if (ST.id && !slow) { ST.use(ST.id, 'lock'); ST.hush($('#stage'), why === 'all' ? 'الكل أرسل!' : why === 'time' ? 'خلص الوقت!' : 'وقف!'); }
     else $('#stage').insertAdjacentHTML('beforeend', '<div class="judging">⏳ نجمع الإجابات…</div>');
-    await new Promise((r) => setTimeout(r, slow ? 2200 : !ST.id ? 900 : why === 'all' ? 520 : 820));
+    await new Promise((r) => setTimeout(r, slow ? 2200 : ST.id && why === 'all' ? 520 : 900));
     A = (await Net.get(path('a/' + S.r))) || {};
     // الفرق: نحتسب إجابة القائد فقط (الحماية في القواعد أيضًا)
     if (S.m === 'team') {
@@ -810,7 +836,7 @@
     if (offA) offA();
     offA = Net.watch(path('a/' + r), (v) => { A = v || {}; liveAnswers(); minesPlaceProgress(); });
     head(g, `الجولة ${ar(run.ri + 1)} من ${ar(S.rn)} — خبّوا الألغام`);
-    $('#nextBtn').textContent = 'أنهِ التخبئة'; $('#skipBtn').hidden = true;
+    $('#nextBtn').textContent = 'أنهِ التخبئة'; $('#skipBtn').hidden = true; swapShow(false);
     minesPlaceProgress();
     FX.whistle();
     startTimer();
@@ -870,6 +896,7 @@
     if (offA) offA();
     offA = Net.watch(path('a/' + r), (v) => { const a = v && cur && v[cur]; if (a && !roundBusy) { roundBusy = true; minesMove(ak, +a.v); } });
     head(G.mines, `الجولة ${ar(run.ri + 1)} من ${ar(S.rn)} — بالدور`);
+    $('#nextBtn').textContent = 'افتح عنه';
     minesRender();
     startTimer();
   }
@@ -1131,6 +1158,7 @@
     }
     if (S.ph === 'reveal') { if (!ST.skip()) afterRound(); }
   });
+  $('#swapBtn').addEventListener('click', swapRound);
   $('#skipBtn').addEventListener('click', async () => {
     const ok = await F.confirmBox({ title: 'تخطّي الفقرة؟', text: 'ننتقل للفقرة اللي بعدها بدون نقاط.', yes: 'تخطَّ' });
     if (ok) {
