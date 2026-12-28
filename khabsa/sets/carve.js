@@ -6,7 +6,7 @@ window.Sets = window.Sets || {};
 Sets.carve = (S, K, B, o) => {
   'use strict';
   const { put } = B, { LY, solo } = o, r = Core.rng('ula2'), T1 = ['#FFFFFF', '#FFE9D6', '#FFF6EA'];
-  const shelf = (y0, y1, z, d, w) => { let x = -w / 2; while (x < w / 2) { const q = 3.4 + r() * 1.8, j = r() * .6; put('jrf', x + q / 2, y0, z + j, 0, [(r() < .5 ? -1 : 1) * 0 + q / 4, (y1 - y0) / 7, d / 5], { tint: T1[r() * 3 | 0] }); x += q; } };
+  const shelf = (y0, y1, z, d, w) => { let x = -w / 2; while (x < w / 2) { const q = 3.4 + r() * 1.8, j = r() * .6; put('jrf', x + q / 2, y0, z + j, 0, [q / 4, (y1 - y0) / 7, d / 5], { tint: T1[r() * 3 | 0] }); x += q; } };
   shelf(0, LY[0], -9.4, 5, 46); shelf(LY[0], LY[1], -14.4, 6, 52);
   put('fil', 4.4, LY[1] - 3.2, -32, 0, 3, { far: 1, tint: '#FFEBDD' }); [[-25, 3, -36, 5, 2.4], [-15, 2, -40, 4, 2.1], [31, 3, -40, 4.6, 1.9], [20, 1, -44, 4, 2.2], [-34, 0, -30, 4, 1.9]].forEach(([x, y, z, a, b]) => put('jrf', x, y, z, 0, [a, b, 1], { far: 1, tint: '#FFE2D2' }));
   put('mst', 0, 0, 0); if (solo) put('mst', 7.9, 0, 0);
