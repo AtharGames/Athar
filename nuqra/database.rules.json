@@ -73,7 +73,7 @@
             ".write": "auth != null && $room.matches(/^[a-p][a-p][a-p][a-p]$/) && $pid.matches(/^[a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9]$/) && root.child('nuqra/' + $room + '/u/' + $pid).val() === auth.uid",
             ".validate": "newData.hasChildren(['n', 'c', 'd', 'j'])",
             "n": {
-              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 14"
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 18"
             },
             "c": {
               ".validate": "newData.isString() && newData.val().matches(/^#[0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F]$/)"

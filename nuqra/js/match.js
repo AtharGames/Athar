@@ -19,7 +19,7 @@
       this.C = C; this.o = Object.assign({ mode: 'turn', time: 30, cap: 8, sab: 1 }, o); this.o.clock = this.o.clock || CLOCK; this.cap = capOf(this.o.cap, C.par); this.order = o.order.slice(); this.n = this.order.length; this.all = this.o.mode === 'all'; this.log = []; this.sounds = [];
       this.sim = new Sim(C, { clock: this.all && C.K > 1 ? this.o.clock : 0, sab: !!this.o.sab }); for (let i = 0; i < this.n; i++) this.sim.add();
       this.G = { ph: 'aim', cur: 0, t0: 0, end: 0, str: this.order.map(() => 0), fin: this.order.map(() => 0), out: this.order.map(() => 0), go: this.order.map(() => 0), dl: this.order.map(() => 0), away: this.order.map(() => 0), adv: 1, last: -1, li: 0, by: this.order.map(() => -1) };
-      if (this.all) this.G.dl.fill(this.time()); else this.begin(0); this.snaps = [this.shot()];
+      const gr = (this.o.grace || 0) * TPS; /* في الغرف: أول ضربة في الحفرة لها ثوانٍ زيادة، فقد يكون جهاز صاحبها ما زال يحمّل */ if (this.all) this.G.dl.fill(this.time() + gr); else { this.begin(0); if (!this.G.away[0]) this.G.t0 += gr; } this.snaps = [this.shot()];
     }
     time() { return this.o.time ? this.o.time * TPS : 1e9; }
     shot() { return { t: this.sim.tick, s: this.sim.save(), G: JSON.stringify(this.G) }; }

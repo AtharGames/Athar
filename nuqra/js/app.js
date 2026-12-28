@@ -4,7 +4,7 @@
 (async () => {
   'use strict';
   const M = window.Match, W = window.Worlds, $ = (s) => document.querySelector(s), LS = { get(k, d) { try { const v = localStorage.getItem('nuqra-' + k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { if (v === null) localStorage.removeItem('nuqra-' + k); else localStorage.setItem('nuqra-' + k, JSON.stringify(v)); } catch { /* بلا تخزين */ } } };
-  const look = await (await fetch('look.json?v=1')).json(), B = look.balls, okBall = (p) => ({ n: String((p && p.n) || '').slice(0, 14), c: B.colors.some((x) => x[0] === (p && p.c)) ? p.c : B.colors[0][0], d: B.designs.some((x) => x[0] === (p && p.d)) ? p.d : 1 });
+  const look = await (await fetch('look.json?v=1')).json(), B = look.balls, okBall = (p) => ({ n: String((p && p.n) || '').slice(0, 18), c: B.colors.some((x) => x[0] === (p && p.c)) ? p.c : B.colors[0][0], d: B.designs.some((x) => x[0] === (p && p.d)) ? p.d : 1 });
   const canvas = $('#gl'), qs = new URLSearchParams(location.search), view = window.View.create(canvas, look, qs.has('tier') ? { tier: +qs.get('tier') } : {});
   if (view && qs.has('nodraw') && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { const D = view.draw; let n = 0; view.draw = (f) => { if (n++ < 2) D(f); }; view.ballPic = () => true; } // للفحص الآلي: ثماني صفحات على جهاز واحد بلا رسم
   if (!view) { document.querySelector('.dock').innerHTML = '<p style="text-align:center;padding:1rem">متصفحك لا يدعم الرسم ثلاثي الأبعاد (WebGL2). حدّثه أو جرّب جهازًا آخر.</p>'; return; }
@@ -69,7 +69,7 @@
     const done = LS.get('done', {}); $('#worldPick').innerHTML = W.ids().map((id) => { const w = W.get(id), n = new Set(done[id] || []).size, all = w.holes.length; return `<button type="button" data-w="${id}" aria-pressed="${single() && set.w === id}" aria-label="${w.name}: ${ui.esc(w.line || '')}${n ? `. أنهيت ${ui.ar(n)} من ${ui.ar(all)}` : ''}"><img src="img/w-${id}.webp?v=1" width="168" height="126" alt=""><b>${w.name}</b><i style="--p:${Math.round(n / all * 100)}%"></i></button>`; }).join('');
     const l = M.course(set, 'x', W); $('#goTxt').textContent = `${single() ? W.get(set.w).name : set.pick === 'mix' ? 'خليط من العوالم' : 'حفر اخترتها'}، ${ui.holesT(l.length)}`;
   }
-  function show(id) { const k = ++shown; canvas.classList.remove('on'); setTimeout(() => { if (k !== shown || G.kind) return; view.world(id, 0).then(() => view.base()).then(() => { if (k === shown) canvas.classList.add('on'); }).catch(() => {}); }, 260); }
+  function show(id, i = 0) { const k = ++shown, same = view.S.wid === id; if (!same) canvas.classList.remove('on'); setTimeout(() => { if (k !== shown || $('#screen-play').classList.contains('active')) return; view.world(id, i).then(() => view.base()).then(() => { if (k === shown) canvas.classList.add('on'); }).catch(() => {}); }, 260); }
   $('#worldPick').onclick = (e) => { const b = e.target.closest('[data-w]'); if (!b) return; window.Snd.unlock(); window.Snd.play('wood1', 0.4); const id = b.dataset.w, w = W.get(id); if (single() && set.w === id && view.S.wid === id) return; saveSet({ w: id, pick: null }); worldPick(); const t = $('#tag'); t.textContent = w.line || w.place || ''; t.classList.remove('new'); void t.offsetWidth; t.classList.add('new'); show(id); $(`#worldPick [data-w="${id}"]`).focus({ preventScroll: true }); };
   function ballPill() { const c = $('#ballBtn canvas'); ui.pic(c, me.c, me.d); $('#ballTxt').textContent = `${ui.dname(me.d)}، ${ui.cname(me.c)}. اضغط لتغييرها`; }
   $('#ballBtn').onclick = () => { window.Snd.unlock(); ui.ball(me, { done: (r) => { if (!r) return; Object.assign(me, { c: r.c, d: r.d }); LS.set('me', me); ballPill(); } }); };
@@ -90,7 +90,7 @@
     if (q('.js-skip')) q('.js-skip').onclick = () => { ui.close(true); room.skip(); }; q('.js-out').onclick = () => { if (window.NQRoom && G.kind === 'room') { window.NQRoom.ask(); return; } ui.close(true); home(); };
   };
   document.querySelectorAll('[data-set-theme]').forEach((b) => { const p = () => document.querySelectorAll('[data-set-theme]').forEach((q) => q.setAttribute('aria-pressed', q.dataset.setTheme === document.documentElement.dataset.theme)); p(); b.onclick = () => { const t = b.dataset.setTheme; document.documentElement.dataset.theme = t; try { localStorage.setItem('athar-nuqra-theme', t); if (t !== 'fakhar') localStorage.setItem('athar-theme', t); } catch { /* تجاهل */ } p(); }; });
-  Object.assign(ctx, { me, LS, start, hole, home, screen, order, course, finish, rid, okBall, next3, clock });
+  Object.assign(ctx, { show, me, LS, start, hole, home, screen, order, course, finish, rid, okBall, next3, clock });
   window.NQctx = ctx;
   // التحميل: الحفرة الأولى ثم الأرض، فيصير الدخول إلى اللعب فوريًا
   const g0 = LS.get('game', null), first = M.course(set, 'x', W)[0].split('.'); $('#resumeBtn').hidden = !g0; ballPill(); worldPick(); play.title({ k: innerWidth > innerHeight * 1.1 ? 0.86 : 0.74, up: 0 }); if (window.NQRoom) window.NQRoom.init(ctx);
