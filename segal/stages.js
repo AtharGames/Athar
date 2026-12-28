@@ -200,7 +200,7 @@ window.FZ_STAGES = (() => {
       el.dataset.r = r.st; body().dataset.me = r.st;
       $('.me-art .av', el).outerHTML = CAST.of(o.m.pid, mood, 'big');
       $('.me-t', el).textContent = r.title || HEAD[r.st]; $('.me-l', el).textContent = line;
-      const pb = $('.me-p b', el); $('.me-p small', el).textContent = r.unit || (o.bank ? 'تنصب في الحصالة' : 'نقطة');
+      const pb = $('.me-p b', el); $('.me-p small', el).textContent = r.unit || (o.bank && r.pts ? 'تنصب في الحصالة' : 'نقطة');
       count(pb, r.pts, 720);
       $('.me-s', el).innerHTML = (r.stat ? `<div><small>${r.stat[0]}</small><b>${r.stat[1]}</b></div>` : '') + `<div class="me-r"><small>${r.rank ? 'ترتيبك' : o.id === 'mines' ? 'صمدوا' : 'أصابوا'}</small><b>…</b></div>`;
       $('.me-x', el).innerHTML = r.extra || '';
@@ -222,7 +222,7 @@ window.FZ_STAGES = (() => {
     return { hit, place, settle: fin, r };
   }
   function count(node, to, ms) {
-    if (!to) { node.textContent = ar(0); return; }
+    if (!to) { node.textContent = 'صفر'; return; } // الرقم ٠ وحده يبان نقطة ضائعة على الجوال
     if (F.reduced()) { node.innerHTML = plus(to); return; }
     const t0 = performance.now();
     const step = (now) => { if (!node.isConnected) return; const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(2, -10 * k); node.innerHTML = plus(Math.round(to * (k >= 1 ? 1 : e))); if (k < 1) requestAnimationFrame(step); };

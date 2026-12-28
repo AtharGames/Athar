@@ -45,7 +45,7 @@ if (window.AtharAccount) window.AtharAccount.mount(document.getElementById('acco
   stage.addEventListener('stage', (e) => mark(e.detail)); wide.addEventListener('change', () => mark(S.id)); mark(S.id);
 })();
 
-/* الجملة: «حنّا ستة، معنا شاشة وحدة، ونبي شي خفيف». الأنسب يطلع أول قسمه، والباقي يخفت ولا يختفي.
+/* الجملة: «حنّا ستة، معنا شاشة وحدة، ونبغى شي خفيف». الأنسب يطلع أول قسمه، والباقي يخفت ولا يختفي.
    العدد من data-n المكتوب على الشريحة، والأجهزة من القسم (وdata-on="both" لما يصلح للاثنين)، والمزاج من data-k */
 (() => {
   'use strict';

@@ -1,5 +1,5 @@
 /* =========================================================
-   مسرح الرئيسية: لقمة ملعوبة من لعبة
+   مسرح الرئيسية: لحظة ملعوبة من لعبة
    - BITES: خمس لحظات ملعوبة. كل لحظة دالة (w, api) تبني عالمها عند الحاجة وتنتهي بنتيجة وزر يفتح اللعبة.
    - بقية الألعاب: رسمتها من بطاقتها في القائمة ووصفها (artWorld)، فلا يتكرر رسم في مكانين.
    - المؤقتات كلها عبر api.later حتى تتوقف وحدها إذا تبدّل العالم أو خرج المسرح من الشاشة.
@@ -31,7 +31,7 @@ window.AtharStage = (() => {
     };
     return a;
   }
-  const frame = (g, line) => `<div class="cap"><div class="t"><b class="${g.name.length > 11 ? 'lg' : ''}">${g.name}</b><small>${g.n}</small></div><button type="button" class="next" data-next>لقمة ثانية</button><p class="line" role="status">${line}</p></div><div class="play"></div><div class="foot-b"></div>`;
+  const frame = (g, line) => `<div class="cap"><div class="t"><b class="${g.name.length > 11 ? 'lg' : ''}">${g.name}</b><small>${g.n}</small></div><button type="button" class="next" data-next>لعبة ثانية</button><p class="line" role="status">${line}</p></div><div class="play"></div><div class="foot-b"></div>`;
 
   /* ---------- الظرف السري: القرار نفسه الذي في اللعبة، ونسبها: ٦٠٪ زيادة، والمشاور يصدق في ثلثي المرات ---------- */
   function zarf(w, api) {
@@ -123,7 +123,7 @@ window.AtharStage = (() => {
   function build(id) { const g = infoOf(id), w = document.createElement('div'); w.dataset.id = id; w.className = `world w-${id}`; w.style.cssText = `--wb:${g.wb};--wi:${g.wi}`; if (BITES[id]) fill(w, g); else artWorld(w, g); return w; }
   function put(w) { if (cur) { if (cur.api) cur.api.stop(); cur.remove(); } cur = w; stage.append(w); stage.dispatchEvent(new CustomEvent('stage', { detail: w.dataset.id })); }
 
-  // نقاط الشعار الثلاث: تطير من زر «لقمة ثانية»، تكبر حتى تغطي، يتبدّل العالم تحتها، ثم ترجع لمكانها في الشعار (٠٫٥٦ ثانية)
+  // نقاط الشعار الثلاث: تطير من زر «لعبة ثانية»، تكبر حتى تغطي، يتبدّل العالم تحتها، ثم ترجع لمكانها في الشعار (٠٫٥٦ ثانية)
   const COL = ['#2FCB8E', '#FF6B57', '#FFC233']; let busy = false;
   async function fly(id, from) {
     if (busy) return; busy = true; const W = stage.clientWidth, H = stage.clientHeight, R = stage.getBoundingClientRect(), o = from ? from.getBoundingClientRect() : { left: R.left, top: R.top, width: 0, height: 0 }, x0 = o.left + o.width / 2 - R.left, y0 = o.top + o.height / 2 - R.top;
@@ -138,7 +138,8 @@ window.AtharStage = (() => {
 
   // الترتيب عشوائي كل زيارة، ولا يبدأ باللي بدأنا به آخر مرة
   let past = ''; try { past = localStorage.getItem('athar-bite') || ''; } catch { /* تجاهل */ }
-  const order = mix(Object.keys(BITES)); if (order[0] === past) order.push(order.shift()); try { localStorage.setItem('athar-bite', order[0]); } catch { /* تجاهل */ }
+  const order = mix(Object.keys(BITES)); if (!past) order.sort((a, b) => (b === 'zarf') - (a === 'zarf')); else if (order[0] === past) order.push(order.shift()); // أول زيارة تبدأ بالظرف: قرار واضح ومشهد مليان
+  try { localStorage.setItem('athar-bite', order[0]); } catch { /* تجاهل */ }
   const step = (n, from) => { const i = cur ? order.indexOf(cur.dataset.id) : -1; return show(order[((i < 0 ? (n > 0 ? 0 : order.length - 1) : i + n) + order.length) % order.length], { dots: true, from }); };
   stage.addEventListener('click', (e) => { const b = e.target.closest('[data-next]'); if (b) step(1, b).then(() => { const n = $('.next', stage); if (n && e.detail === 0) n.focus({ preventScroll: true }); }); });
 
