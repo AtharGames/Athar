@@ -127,13 +127,16 @@ class Journey:
                 s.fix.join(prism(pts, lambda x, y: z(x, y) - .05, lambda x, y: z(x, y) - .02, top, top)); [saha_art.face(s.fix, ex, ho, a['z']['z'], 'court2') for ex, ho in rings(U_.difference(I_))]
                 [saha_art.face(s.fix, ex, ho, a['z']['z'], mt) for ex, ho, mt in saha_art.cells(fr, I_, 'dia', max(.7, min(1.1, min(w_, l_) / 3.2)))]
             else: s.fix.join(prism(pts, lambda x, y: z(x, y) - .05, z, top, top, a['holes']))
-            O = Polygon(pts, a['holes']).buffer(.17, join_style=2)
+            O = Polygon(pts, a['holes']).buffer(.17, join_style=2) if not tg.startswith('saha') else Polygon(pts).buffer(.17, join_style=2).difference(unary_union([Polygon([p[:2] for p in q]) for q in a['holes']])) if a['holes'] else Polygon(pts).buffer(.17, join_style=2)
             if tg.startswith('saha') and pr.get('lev'): # مدرّجات: الحافة بين درجتين وجهها ظاهر، وعليها خط
                 ot = unary_union([Polygon(q['pts']) for q in s.my if q['t'] == 'floor' and q['g'] < 0 and q.get('tag') == tg and q is not a]); O = O.difference(ot); s.fix.join(prism(pts, a['z']['z'] - .95, a['z']['z'] - .012, L['wall2'], L['wall2'], a['holes'])); s.riser(a, pts, [q for q in s.my if q['t'] == 'floor' and q['g'] < 0 and q.get('tag') == tg and q is not a and q['z']['z'] < a['z']['z'] - .05])
             cb = L['wall2'] if tg.startswith('saha') else L['body']
             for ex, ho in rings(O): s.fix.join(prism(ex, lambda x, y: z(x, y) - .34, lambda x, y: z(x, y) - (.012 if tg.startswith('saha') else .06), cb, cb, ho))
-            if tg.startswith('saha'): # حافة فتحات الماء تصل إلى وجه البلاط، فلا يبقى تحته شق أسود
-                for ring in a['holes']: r_ = ccw([p[:2] for p in ring]); n_ = len(r_); zt = a['z']['z']; s.fix.add([(x, y, zt - .03) for x, y in r_] + [(x, y, zt) for x, y in r_], [(j, n_ + j, n_ + (j + 1) % n_, (j + 1) % n_) for j in range(n_)], cb)
+            if tg.startswith('saha'): # حافة فتحات الماء تصل إلى وجه البلاط، فلا يبقى تحته شق أسود. والإطار قطعة مستقلة: مثلثات القاعدة الكبيرة كانت تُحذف لأن الظاهر منها طرف صغير
+                for ring in a['holes']:
+                    P_ = Polygon([p[:2] for p in ring])
+                    for ex, ho in rings(P_.difference(P_.buffer(-.17, join_style=2))): s.fix.join(prism(ex, a['z']['z'] - .34, a['z']['z'] - .012, cb, cb, ho))
+                    r_ = ccw([p[:2] for p in ring]); n_ = len(r_); zt = a['z']['z']; s.fix.add([(x, y, zt - .03) for x, y in r_] + [(x, y, zt) for x, y in r_], [(j, n_ + j, n_ + (j + 1) % n_, (j + 1) % n_) for j in range(n_)], cb)
             zc = min(z(p[0], p[1]) for p in pts)
             if a.get('tag') == 'mastaba': s.fix.join(prism(pts, zc - .56, lambda x, y: z(x, y) - .052, L['wall2'], L['wall2'])); continue
             if str(a.get('tag') or '').startswith('saha'): sah.setdefault((a['tag'], round(zc, 2)), []).append((a, pts, zc)); continue

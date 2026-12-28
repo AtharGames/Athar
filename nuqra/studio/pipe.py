@@ -78,7 +78,7 @@ class World:
         s.dc.setdefault(name, Mesh()).join(n)
     def stick(s, name, z):
         """ضوء الزخرفة من الملف المخبوز نفسه (z)، فتتغيّر الزخارف دون إعادة الخبز"""
-        o = fine(s.dc[name]).obj('d_' + name, 'decals'); o.hide_render = True; vb = z['vb']; q = vb[:, 0:6].copy().view('<u2').reshape(-1, 3).astype(np.float64) / 65535 * float(z['ex']) + np.array(z['lo']); uv = vb[:, 16:20].copy().view('<u2').reshape(-1, 2) / 65536.; V = [Vector(p) for p in q.tolist()]; L = z['ib'].reshape(-1, 3).tolist(); T_ = BVHTree.FromPolygons(V, L, all_triangles=True); me = o.data; U = me.uv_layers.new(name='lm'); from mathutils.geometry import barycentric_transform as bt
+        o = fine(s.dc[name]).obj('d_' + name, 'decals'); o.hide_render = True; vb = z['vb']; q = vb[:, 0:6].copy().view('<u2').reshape(-1, 3).astype(np.float64) / 65535 * float(z['ex']) + np.array(z['lo']); uv = vb[:, 16:20].copy().view('<u2').reshape(-1, 2) / 65536.; V = [Vector(p) for p in q.tolist()]; L = z['ib'].reshape(-1, 3).tolist(); T_ = BVHTree.FromPolygons(V, L, all_triangles=True); me = o.data; U = me.uv_layers.new(name='lm'); from mathutils.geometry import barycentric_transform as bt, closest_point_on_tri
         if name == 'base': # العشب والدروب تُفرد على الأرض كما بُنيت فعلًا، فلا تغوص حوافها فيها
             for v in me.vertices:
                 h = T_.ray_cast(Vector((v.co.x, v.co.y, v.co.z + .16)), Vector((0, 0, -1)), .34)
@@ -88,7 +88,12 @@ class World:
             c = f.center; n = f.normal; h = T_.ray_cast(c + n * .003, -n, .2)
             if h[0] is None: h = T_.find_nearest(c)
             a, b_, d = (V[i] for i in L[h[2]]); w = [Vector((uv[i][0], 1 - uv[i][1], 0)) for i in L[h[2]]]
-            for li in f.loop_indices: p = me.vertices[me.loops[li].vertex_index].co; r = bt(p, a, b_, d, *w); U.data[li].uv = (r.x, r.y)
+            for li in f.loop_indices:
+                p = me.vertices[me.loops[li].vertex_index].co; r = bt(p, a, b_, d, *w); g = T_.ray_cast(p + n * .003, -n, .2)
+                if g[0] is not None and g[2] != h[2]: # فوق السطوح المقوّسة يقع الامتداد في رقعة ضوء أخرى فتظهر قطعة سوداء: نقف عند حافة المثلث
+                    q_ = [V[i] for i in L[g[2]]]; e = bt(g[0], *q_, *[Vector((uv[i][0], 1 - uv[i][1], 0)) for i in L[g[2]]])
+                    if (e - r).length > .004: r = bt(closest_point_on_tri(p, a, b_, d), a, b_, d, *w)
+                U.data[li].uv = (r.x, r.y)
         return o
     def proto(s, name, mesh, sway=0): s.pr[name] = (mesh, sway)
     def inst(s, name, x, y, z=0, rz=0, k=1, tint=0, far=0): s.ins.append((name, x, y, z, rz, k, tint, far))
