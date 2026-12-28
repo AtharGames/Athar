@@ -32,6 +32,46 @@ window.FZ_DEMO = (() => {
         await s.w(700); s.on('.d1'); s.pts(1, 0); await s.w(800); s.on('.d0'); s.pts(0, 90); await s.w(1700);
       }
     },
+    krasi: {
+      sum: () => [['🤫', 'اختر كرسيك بالسر'], ['👥', 'زاحمك أحد؟ صفر'], ['🌟', 'آخر جولة كرسي بـ٢٠٠']],
+      async run(s) {
+        const C = window.FZ_MORE.chair, row = () => `<div class="dm-kr">${[[1, '٤٠'], [0, '١٠٠'], [2, '٧٥']].map(([i, v]) => `<div class="kr-seat"><div class="kr-top"></div>${C(i)}<b class="kr-v">${v}</b></div>`).join('')}</div>`;
+        const sit = async (n, i) => { s.add(`.kr-seat:nth-child(${n}) .kr-top`, s.face(i)); FX.pop(560 + i * 60); await s.w(420); };
+        s.cap('كل واحد يختار كرسيه بالسر'); s.board(row()); await s.w(1700);
+        s.cap('اخترتوا نفس الكرسي؟ ينكسر!'); await sit(2, 0); await sit(2, 1);
+        s.all('.kr-seat:nth-child(2)', 'crash'); FX.play('smash', 0.8); s.shake(); s.pts(0, 0); s.pts(1, 0); await s.w(1900);
+        s.cap('لحالك عليه؟ نقاطه لك'); s.board(row()); await s.w(500); await sit(3, 0); s.all('.kr-seat:nth-child(3)', 'win'); s.pts(0, 75); await s.w(350); await sit(1, 1); s.all('.kr-seat:nth-child(1)', 'win'); s.pts(1, 40); await s.w(1900);
+      }
+    },
+    tar: {
+      sum: () => [['👀', 'عيونك على الشاشة'], ['👆', 'يطير صدق؟ اضغط'], ['🚫', 'ما يطير؟ لا تلمس']],
+      async run(s) {
+        const it = (n, t, w = '') => `<div class="dm-tr">${w}${window.FZ_MORE.pic(n)}${w}<b>${t}</b></div>`;
+        s.cap('ننادي: طار كذا! وأنت تقرر'); s.board(it('rocket', 'طار الصاروخ!')); await s.w(900); s.say(0, 'طار!'); FX.tick(0.3); s.mood(0, 1); await s.w(250); s.say(1, 'طار!'); FX.tick(0.3); s.mood(1, 1); await s.w(1000);
+        s.cap('ما يطير؟ لا تلمس!'); s.board(it('bus', 'طار الباص!')); s.say(0, '…'); await s.w(1000); s.say(1, 'طار!'); FX.tick(0.3); s.mood(1, 4); await s.w(500);
+        s.board(it('bus', 'طيّر الباص!', '<span class="wing"></span>')); FX.swoosh(); s.pts(0, 20); s.pts(1, 0); await s.w(1900);
+        s.cap('والجولات تتبدّل: ينأكل، ثم العكس!'); s.board(it('banana', 'تنأكل الموزة!')); await s.w(1800);
+      }
+    },
+    habl: {
+      sum: () => [['🎯', 'كل صح شدّة'], ['👥', 'هوب! كلكم مع بعض'], ['🏁', 'اسحبوهم كلهم']],
+      async run(s) {
+        const x = (v) => { const e = document.querySelector('.dm-hb'); if (e) e.style.setProperty('--x', v); };
+        s.cap('جولة بالعقل: كل صح يشد الحبل'); s.board(`<div class="dm-hb"><b class="q">٦ × ٢ = ؟</b><i class="ln a"></i><i class="ln b"></i><div class="hb-rope"><i class="knot"></i><div class="side r">${s.face(0)}</div><div class="side l">${s.face(1)}</div></div></div>`); await s.w(1200);
+        s.say(0, '١٢'); FX.pop(620); s.mood(0, 1); x(0.4); await s.w(900); s.say(1, '١٤'); FX.wrong(); s.mood(1, 5); await s.w(1100);
+        s.cap('وجولة بالقوة: اضغطوا في نفس اللحظة'); s.text('.q', 'هوب!'); for (const v of [0.6, 0.8, 1]) { s.say(0, 'هوب!'); FX.play('hit', 0.5); x(v); await s.w(620); }
+        s.cap('اللي يسحب الثاني كله يكسب على طول!'); s.pts(0, 100); s.pts(1, 0); await s.w(1900);
+      }
+    },
+    darba: {
+      sum: () => [['✏️', 'خط واحد للشكل'], ['👆', 'ما ترفع إصبعك'], ['📏', 'الأقرب يكسب']],
+      async run(s) {
+        const M = window.FZ_MORE, W = (r, k) => M.pack(Array.from({ length: 60 }, (_, i) => { const u = (i / 59) * 6.15 - 1.5; return [50 + Math.cos(u) * (34 + r * Math.sin(3 * u + k)), 50 + Math.sin(u) * (34 + r * Math.cos(2 * u + k))]; })), v = [W(1.4, 0), W(6, 1)], n = v.map((z) => M.match(M.unpack(z), 'circle'));
+        s.cap('يطلع اسم شكل… والكل يرسمه سوا'); s.board('<div class="dm-db"><b class="big">دائرة</b></div>'); await s.w(1500);
+        s.cap('خط واحد! ترفع إصبعك؟ انتهيت'); s.board(`<div class="dm-db">${v.map((z) => `<figure class="db-card">${M.sheet('circle', z)}<figcaption><b></b><em>؟</em></figcaption></figure>`).join('')}</div>`); s.names('figcaption b'); FX.play('k-pencil', 0.7); await s.w(700); FX.play('k-pencil', 0.6, 1.08); await s.w(1200);
+        s.cap('الأقرب للشكل يكسب، ونسبتك نقاطك'); s.all('.db-card', 'got'); s.each('em', (e, i) => { e.textContent = ar(n[i]) + '٪'; }); FX.play('k-stamp', 0.6); s.pts(0, n[0]); s.pts(1, n[1]); await s.w(2200);
+      }
+    },
     reflex: {
       sum: () => [['👂', 'اقرأ الأمر'], ['👆', 'اضغط الصح'], ['⚡', 'الأسرع أكثر']],
       async run(s) {
@@ -185,6 +225,8 @@ window.FZ_DEMO = (() => {
         if (old) { old.className = 'dm-out'; FX.play('k-slide', 0.45); const m = old.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(-60%)', opacity: 0 }], { duration: 180, easing: IN4, fill: 'forwards' }); m.onfinish = () => old.remove(); }
         bd.appendChild(inn); hand.classList.remove('on');
       },
+      face: (i) => `<span class="mr-f">${CAST.of(who[i].pid, 1)}<b>${esc(who[i].n)}</b></span>`,
+      each(x, f) { bd.querySelectorAll(x).forEach(f); },
       colors() { bd.style.setProperty('--a', a.c); bd.style.setProperty('--b', b.c); },
       on(x) { const e = bd.querySelector(x); if (e) e.classList.add('on'); },
       all(x, c = 'on') { bd.querySelectorAll(x).forEach((e, i) => { e.style.setProperty('--i', i); e.classList.add(c); }); },
@@ -208,14 +250,14 @@ window.FZ_DEMO = (() => {
         await w(520); hand.classList.add('press'); e.style.setProperty('--tc', who[i].c); e.classList.add('hit', cls); FX.play('k-click', 0.8); ring(e, R, r); await w(200); hand.classList.remove('press');
       }
     };
-    const finish = () => { hand.classList.remove('on'); dm.classList.add('fin'); if (done) done(); };
+    const finish = () => { hand.classList.remove('on'); dm.classList.add('dm-fin'); if (done) done(); };
     const go = async () => {
-      s.p0 = 0; dm.classList.remove('fin'); [0, 1].forEach((i) => { act(i).querySelector('.dm-pts').className = 'dm-pts'; act(i).querySelector('.dm-say').className = 'dm-say'; act(i).classList.remove('win'); s.mood(i, null); });
+      s.p0 = 0; dm.classList.remove('dm-fin'); [0, 1].forEach((i) => { act(i).querySelector('.dm-pts').className = 'dm-pts'; act(i).querySelector('.dm-say').className = 'dm-say'; act(i).classList.remove('win'); s.mood(i, null); });
       bd.innerHTML = ''; if (bd.animate) { bd.getAnimations().forEach((x) => x.cancel()); bd.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.045)' }], { duration: 9000, easing: 'cubic-bezier(.25,.6,.3,1)', fill: 'forwards' }); }
       try { await w(250); await D[id].run(s, ind); if (!dead) finish(); } catch (e) { if (e.message !== 'stop') { console.error('[segal-demo]', e); if (!dead) finish(); } }
     };
     q('.dm-re').onclick = () => { tms.forEach(clearTimeout); tms = []; go(); };
-    if (F.reduced()) { dm.classList.add('still', 'fin'); q('.dm-cap').textContent = ''; if (done) done(); } else go();
+    if (F.reduced()) { dm.classList.add('still', 'dm-fin'); q('.dm-cap').textContent = ''; if (done) done(); } else go();
     return () => { dead = true; tms.forEach(clearTimeout); };
   }
   return { play, sumHtml, has: (id) => !!D[id], ids: Object.keys(D) };

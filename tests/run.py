@@ -37,8 +37,9 @@ def static():
         for f in [ROOT / g / 'index.html', ROOT / g / 'app.js']:
             for line in f.read_text().splitlines() if f.exists() else []:
                 if '🎲' in line or ('النرد' in line and not re.search(r'//|/\*|<!--', line)): bad.append(f'{g}: ذكر للنرد في {f.name}'); break
-    # الشرح المتحرك والتتويج يتشاركان الصفحة: صنف .fin للتتويج وحده
-    if re.search(r"['\".]fin\b['\" .{]", (ROOT / 'assets/athar-explain.js').read_text() + (ROOT / 'assets/athar-explain.css').read_text()): bad.append('athar-explain يستعمل صنف التتويج fin')
+    # الشرح المتحرك والتتويج يتشاركان الصفحة: صنف .fin طبقة سوداء تغطي الشاشة، فهو للتتويج وحده
+    for f in [ROOT / 'assets/athar-explain.js', ROOT / 'assets/athar-explain.css'] + [p for g in GAMES if g != 'khabsa' for p in sorted((ROOT / g).glob('*.js')) + sorted((ROOT / g).glob('*.css')) if p.name != 'finale.js']:
+        if re.search(r"['\"]fin['\"]|\.fin(?![\w-])\s*[.{ ,:>]", f.read_text()): bad.append(f'{f.relative_to(ROOT)}: يستعمل صنف التتويج fin')
     if subprocess.run(['node', 'khabsa/tests/core.test.js'], cwd=ROOT, capture_output=True).returncode: bad.append('khabsa: اختبار القواعد والنقاط (node khabsa/tests/core.test.js)')
     return bad
 
@@ -79,9 +80,9 @@ async def main():
                     fails.extend(f'{g} {w}: {x}' for x in r['bad'])
                     if not r['won']: notes.append(f'{g} {w}')
             await asyncio.gather(*[one(g, w, h) for g in bot.CFG if not only or g in only for w, h in ((390, 844), (1280, 800))])
-            for name, fn in dict(buzzer=rooms.buzzer, huroof=rooms.huroof, fleet=rooms.fleet, crime=rooms.crime, segal=segal.session).items():
-                if only and name not in only: continue
-                try: bad = (await asyncio.wait_for(fn(b, 1280, 800), 240))['bad']
+            for name, fn in dict(buzzer=rooms.buzzer, huroof=rooms.huroof, fleet=rooms.fleet, crime=rooms.crime, segal=segal.session, segal_new=segal.fresh).items():
+                if only and name.split('_')[0] not in only: continue
+                try: bad = (await asyncio.wait_for(fn(b, 1280, 800), 330 if name == 'segal_new' else 240))['bad']
                 except Exception as e: bad = [f'{type(e).__name__} {str(e)[:200]}']
                 out(not bad, f'غرفة {name} بجوالات', ' | '.join(bad)); fails.extend(f'{name}: {x}' for x in bad)
         await b.close()

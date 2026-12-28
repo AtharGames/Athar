@@ -8,7 +8,7 @@
    ========================================================= */
 (() => {
   'use strict';
-  const F = window.FZ, Net = window.FazaaNet, GM = window.FZ_GAMES, AI = window.FazaaAI;
+  const F = window.FZ, Net = window.FazaaNet, GM = window.FZ_GAMES, AI = window.FazaaAI, ST = window.FZ_STAGES;
   const { $, $$, esc, ar, num, plus, FX, store, R } = F;
   const G = GM.GAMES, C = window.FZ_CONTENT;
 
@@ -16,7 +16,7 @@
   const SET_KEY = 'fazaa-settings';
   const defSettings = () => ({
     play: 'solo', teams: 3, names: F.TEAM_NAMES.slice(),
-    playlist: GM.ORDER.map((id) => ({ id, on: true, rounds: G[id].rounds })),
+    playlist: GM.ORDER.map((id) => ({ id, on: !G[id].fresh, rounds: G[id].rounds })), // الجديدة (fresh) يختارها المقدّم، فلا تطول الجلسة الافتراضية
     speed: 1, agg: 'avg', cup: false, rotate: false,
     mines: { unit: 'team', size: 4 }, cats: {}, levels: [0, 1, 2], ai: true, bank: true,
     prices: [], numbers: []
@@ -25,7 +25,7 @@
     const s = Object.assign(defSettings(), store.json(SET_KEY, {}) || {});
     // نضمن وجود كل الفقرات في القائمة
     const have = new Set(s.playlist.map((x) => x.id));
-    GM.ORDER.forEach((id) => { if (!have.has(id)) s.playlist.push({ id, on: true, rounds: G[id].rounds }); });
+    GM.ORDER.forEach((id) => { if (!have.has(id)) s.playlist.push({ id, on: !G[id].fresh, rounds: G[id].rounds }); });
     s.playlist = s.playlist.filter((x) => G[x.id]);
     // خرائط الإصدار الأول صارت تصنيفات «ثبّت الدبوس»
     if (Array.isArray(s.maps)) { s.cats = Object.assign({ pin: s.maps }, s.cats || {}); delete s.maps; }
@@ -52,7 +52,7 @@
   // الواجهة العامة
   // =========================================================
   function boothsHTML() {
-    return GM.ORDER.map((id) => `<span class="booth" title="${esc(G[id].idea)}"><i>${G[id].ico}</i>${esc(G[id].name)}</span>`).join('');
+    return GM.ORDER.map((id) => `<span class="booth" title="${esc(G[id].idea)}"><i>${G[id].ico}</i>${esc(G[id].name)}${G[id].fresh ? '<em class="new-tag">جديد</em>' : ''}</span>`).join('');
   }
   function netStatus(on, idle) {
     const d = $('#netDot');
@@ -67,10 +67,10 @@
     const pl = SET.playlist;
     b.innerHTML = `
       <section class="set-sec"><h4>الفقرات وترتيبها</h4>
-        <div class="presets"><button class="chip" data-pre="all">الكل</button><button class="chip" data-pre="quick">سريعة (٦)</button><button class="chip" data-pre="mix3">منوّعة (٣)</button><button class="chip" data-pre="mix5">منوّعة (٥)</button><button class="chip" data-pre="team">جماعية</button><button class="chip" data-pre="solo">فردية</button></div>
+        <div class="presets"><button class="chip" data-pre="all">الكل</button><button class="chip" data-pre="quick">سريعة (٦)</button><button class="chip" data-pre="mix3">منوّعة (٣)</button><button class="chip" data-pre="mix5">منوّعة (٥)</button><button class="chip" data-pre="team">جماعية</button><button class="chip" data-pre="solo">فردية</button><button class="chip fresh" data-pre="fun">ضحك وحركة (٤)<em class="new-tag">جديد</em></button></div>
         <ol class="pl">${pl.map((x, i) => `<li class="${x.on ? '' : 'off'}" data-i="${i}">
           <label class="sw-toggle"><input type="checkbox" ${x.on ? 'checked' : ''} data-k="on"><span></span></label>
-          <i class="pl-ico">${G[x.id].ico}</i><span class="pl-name"><b>${esc(G[x.id].name)}</b><small>${GM.MODE_LABEL[G[x.id].mode]}</small></span>
+          <i class="pl-ico">${G[x.id].ico}</i><span class="pl-name"><b>${esc(G[x.id].name)}${G[x.id].fresh ? '<em class="new-tag">جديد</em>' : ''}</b><small>${GM.MODE_LABEL[G[x.id].mode]}</small></span>
           <span class="stepper"><button type="button" data-k="r-">−</button><b>${ar(x.rounds)}</b><button type="button" data-k="r+">+</button><small>جولات</small></span>
           <span class="mv"><button type="button" data-k="up" ${i === 0 ? 'disabled' : ''} aria-label="لأعلى">▲</button><button type="button" data-k="dn" ${i === pl.length - 1 ? 'disabled' : ''} aria-label="لأسفل">▼</button></span>
         </li>`).join('')}</ol></section>
@@ -118,7 +118,7 @@
       <section class="set-sec"><h4>⚡ أسئلة السرعة</h4><div id="quizBox"></div></section>
 
       <section class="set-sec"><h4>💰 منتجات «كم السعر؟»</h4>
-        <p class="hint">أسعار البنك الموثّقة من نوفمبر ٢٠٢٦، وتصنيف «تقديرية» أسعاره تقريبية. أضف منتجاتك بأسعارها الحالية: سطر لكل منتج بالشكل: <code>المنتج | المتجر | السعر</code></p>
+        <p class="hint">أسعار البنك الموثّقة من ديسمبر ٢٠٢٦، وتصنيف «تقديرية» أسعاره تقريبية. أضف منتجاتك بأسعارها الحالية: سطر لكل منتج بالشكل: <code>المنتج | المتجر | السعر</code></p>
         <textarea id="pricesTa" rows="4" placeholder="آيفون ١٧ برو | مكتبة جرير | 5199">${esc(SET.prices.map((x) => x.slice(0, 3).join(' | ')).join('\n'))}</textarea>
       </section>
       <section class="set-sec"><h4>🔢 أسئلة «قرّب من الرقم»</h4>
@@ -141,7 +141,7 @@
       const pre = c.dataset.pre;
       if (pre.startsWith('mix')) { mixList(+pre.slice(3)); settingsUI(); return; }
       const quick = ['price', 'reflex', 'hawk', 'quick', 'odd', 'mines'];
-      pl.forEach((x) => { const m = G[x.id].mode; x.on = pre === 'all' || (pre === 'quick' && quick.includes(x.id)) || (pre === 'team' && (m === 'team' || m === 'duel' || m === 'mines')) || (pre === 'solo' && m === 'solo'); });
+      pl.forEach((x) => { const m = G[x.id].mode; if (G[x.id].fresh && pre !== 'all') { x.on = pre === 'fun'; return; } x.on = pre === 'all' || (pre === 'quick' && quick.includes(x.id)) || (pre === 'team' && (m === 'team' || m === 'duel' || m === 'mines')) || (pre === 'solo' && m === 'solo'); });
       saveSettings(); settingsUI(); lobbySum();
     }));
     // الفرق
@@ -238,7 +238,7 @@
   // قائمة منوّعة: فقرات عشوائية من أنواع مختلفة (جماعية وفردية ومبارزة وألغام)
   function mixList(n) {
     const by = {};
-    F.shuffle(SET.playlist.slice()).forEach((x) => { const m = G[x.id].mode; (by[m] = by[m] || []).push(x); });
+    F.shuffle(SET.playlist.filter((x) => !G[x.id].fresh)).forEach((x) => { const m = G[x.id].mode; (by[m] = by[m] || []).push(x); });
     const kinds = F.shuffle(Object.keys(by)), out = [];
     while (out.length < n && kinds.some((k) => by[k].length)) kinds.forEach((k) => { if (out.length < n && by[k].length) out.push(by[k].shift()); });
     SET.playlist = F.shuffle(out).concat(SET.playlist.filter((x) => !out.includes(x)));
@@ -250,14 +250,14 @@
     const on = SET.playlist.filter((x) => x.on);
     el.classList.toggle('on', !!SET.cup);
     el.innerHTML = `<label><i>🏆</i><span><b>بطولة أثَر</b><small>${SET.cup ? `الأول في كل فقرة ٥ نقاط بطولة، والثاني ٣، والثالث ١${SET.play === 'teams' ? '. ولكل فريق جوكر واحد يضاعف نقاط فقرة يختارها' : ''}` : 'كل فقرة لها بطل، والترتيب بنقاط البطولة'}</small></span><span class="sw-toggle"><input type="checkbox" id="cupSw" ${SET.cup ? 'checked' : ''}><span></span></span></label>
-      <div class="cu-len" role="group" aria-label="طول البطولة">${[3, 5].map((n) => `<button type="button" class="chip" data-mix="${n}">${ar(n)} فقرات منوّعة</button>`).join('')}<button type="button" class="chip" data-mix="0">كل الفقرات</button></div>
+      <div class="cu-len" role="group" aria-label="طول البطولة">${[3, 5].map((n) => `<button type="button" class="chip" data-mix="${n}">${ar(n)} فقرات منوّعة</button>`).join('')}<button type="button" class="chip" data-mix="0">كل الفقرات</button><button type="button" class="chip fresh" data-mix="fun">ضحك وحركة<em class="new-tag">جديد</em></button></div>
       ${SET.cup ? `<small>فقرات السهرة (${ar(on.length)}): ${on.map((x) => esc(G[x.id].name)).join('، ')}</small>` : ''}`;
   }
   $('#cupPick').addEventListener('change', (e) => { if (e.target.id === 'cupSw') { SET.cup = e.target.checked; saveSettings(); cupUI(); FX.tick(0.25); } });
   $('#cupPick').addEventListener('click', (e) => {
     const b = e.target.closest('[data-mix]'); if (!b) return;
     const n = +b.dataset.mix;
-    if (n) mixList(n); else { SET.playlist.forEach((x) => { x.on = true; }); saveSettings(); lobbySum(); cupUI(); }
+    if (b.dataset.mix === 'fun') { SET.playlist.forEach((x) => { x.on = !!G[x.id].fresh; }); saveSettings(); lobbySum(); cupUI(); } else if (n) mixList(n); else { SET.playlist.forEach((x) => { x.on = true; }); saveSettings(); lobbySum(); cupUI(); }
     FX.play('k-deal', 0.6);
   });
 
@@ -317,6 +317,7 @@
     } catch { $('#qr').innerHTML = ''; }
     $('#brandSub').textContent = 'غرفة ' + ar(room);
     lobbySum();
+    ST.clear();
     F.show('screen-lobby');
     F.keepAwake(); window.__fzAwake = true;
   }
@@ -329,6 +330,7 @@
     store.del('fazaa-host-room');
     room = null; run = null; P = {}; T = {};
     $('#brandSub').textContent = 'شاشة المقدّم';
+    ST.clear();
     F.show('screen-intro');
   }
 
@@ -548,6 +550,9 @@
     $('#gName').textContent = g.name;
     $('#gMeta').textContent = sub;
     track($('#gTrack'));
+    // المسرح يتبع الفقرة والمرحلة، وخانة العدّاد تعرض رقم الجولة إذا وقف الوقت
+    ST.use(run.queue[run.gi].id, S.ph);
+    $('#stRd').innerHTML = S.ph === 'intro' ? (S.rn > 2 ? `<b>${ar(S.rn)}</b><small>${S.rn < 11 ? 'جولات' : 'جولة'}</small>` : `<b>${S.rn === 2 ? 'جولتان' : 'جولة'}</b>${S.rn === 1 ? '<small>واحدة</small>' : ''}`) : `<small>الجولة</small><b>${ar(run.ri + 1)}/${ar(S.rn)}</b>`;
   }
 
   // بطلا الشرح: قائدان من فريقين (أو مشاركان)، ومن ينقص تكمله شخصية من الساحة
@@ -562,11 +567,12 @@
   }
   // الجوكر: مرة واحدة لكل فريق في البطولة، ويُعلن قبل بداية الفقرة
   function jokerUI() {
-    if (ind || !SET.cup || run.queue.length < 2) return;
-    let el = $('.cu-jbox', $('#stage'));
-    if (!el) { el = document.createElement('div'); el.className = 'cu-jbox'; $('#stage').append(el); el.addEventListener('click', onJoker); }
+    // في صف الأزرار لا داخل اللوحة: ارتفاع اللوحة ثابت، فكان الصندوق ينزل تحت الأزرار ولا تصله الضغطة
+    let el = $('.stage-foot .cu-jbox');
+    if (ind || !SET.cup || run.queue.length < 2 || S.ph !== 'intro') { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.className = 'cu-jbox'; $('.stage-foot').insertBefore(el, $('#nextBtn')); el.addEventListener('click', onJoker); }
     const gi = String(run.gi);
-    el.innerHTML = `<p><b class="cu-jk">الجوكر</b> مين يضاعف نقاط بطولته في هذه الفقرة؟ مرة واحدة لكل فريق.</p><div class="cu-js">${teamIds().map((t) => {
+    el.innerHTML = `<p><b class="cu-jk">الجوكر</b> <span>مين يضاعف بطولته هنا؟ مرة لكل فريق</span></p><div class="cu-js">${teamIds().map((t) => {
       const u = SCORE.J && SCORE.J[t] != null ? String(SCORE.J[t]) : null, past = u != null && u !== gi;
       return `<button type="button" data-t="${t}" style="--tc:${T[t].c}" aria-pressed="${u === gi}" ${past ? 'disabled' : ''}>${esc(T[t].n)}${u === gi ? ' ×٢' : past ? ` <small>لعبه في ${esc(G[run.queue[+u].id].name)}</small>` : ''}</button>`;
     }).join('')}</div>`;
@@ -579,7 +585,7 @@
   }
   function renderIntro() {
     const g = gameOf(), q = run.queue[run.gi];
-    head(g, `الفقرة ${ar(run.gi + 1)} من ${ar(run.queue.length)} — ${ar(q.rounds)} ${q.rounds > 2 ? 'جولات' : q.rounds === 2 ? 'جولتان' : 'جولة'}`);
+    head(g, `الفقرة ${ar(run.gi + 1)} من ${ar(run.queue.length)} — ${q.rounds === 1 ? 'جولة واحدة' : q.rounds === 2 ? 'جولتان' : `${ar(q.rounds)} ${q.rounds > 10 ? 'جولة' : 'جولات'}`}`);
     $('#timer').innerHTML = ''; $('#answered').innerHTML = '';
     const roles = ind ? '' : g.mode === 'duel'
       ? `<div class="roles"><b>الرسّامون:</b> ${Object.keys(run.dw || {}).map((pid) => `<span class="tchip" style="--tc:${T[P[pid].t].c}">${AV(pid)}✏️ ${esc(P[pid].n)}</span>`).join('') || 'ما فيه أحد متصل'} <button class="chip" id="reDraw">بدّل الرسّامين</button></div>`
@@ -590,17 +596,53 @@
     // شرح متحرك قصير يلعبه اثنان من الحاضرين، والقواعد كاملة لمن يبيها
     $('#stage').innerHTML = dem
       ? `<div class="g-intro has-demo">${badge}<div id="demoBox"></div>${roles}<details class="full-how"><summary>القواعد كاملة</summary><p class="how">${esc(GM.howOf(g, ind))}</p></details></div>`
-      : `<div class="g-intro" style="--d:0"><div class="booth-sign"><span class="b-ico">${g.ico}</span><h2>${esc(g.name)}</h2>${badge}</div><p class="how">${esc(GM.howOf(g, ind))}</p>${roles}</div>`;
+      : `<div class="g-intro" style="--d:0"><div class="booth-sign"><span class="b-ico">${g.ico}</span><h2>${esc(g.name)}</h2>${badge}</div>${ST.id && window.FZ_DEMO && FZ_DEMO.has(gid) ? FZ_DEMO.sumHtml(gid, ind) : ''}<p class="how">${esc(GM.howOf(g, ind))}</p>${roles}</div>`;
     jokerUI();
     if (stopDemo) stopDemo();
     stopDemo = dem ? FZ_DEMO.play($('#demoBox'), Object.assign({ id: gid, ind }, demoCast())) : null;
     const rd = $('#reDraw');
     if (rd) rd.onclick = () => { teamIds().forEach((t) => { run.duel[t] = (run.duel[t] || 0) + 1; }); pickDrawers(); Net.set(path('s/dw'), run.dw); renderIntro(); };
-    $('#nextBtn').textContent = 'ابدأ الجولة'; $('#nextBtn').disabled = false;
+    $('#nextBtn').textContent = 'ابدأ الجولة'; $('#nextBtn').disabled = false; swapShow(false);
     $('#skipBtn').hidden = false;
     $('#whoStrip').innerHTML = '';
     F.show('screen-stage'); sideScore();
     FX.swoosh();
+  }
+
+  // ---------- ذاكرة ما لُعب ----------
+  // تبقى على جهاز المقدّم بين الجلسات: الأولوية لما لم يُلعب، وإذا خلص صنف نبدأ من الأقدم
+  const SEEN = 'segal-seen-v1', SEEN_MAX = 500;
+  const keyOf = (it) => { const s = JSON.stringify(it); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
+  const seenOf = (gid) => { const m = (store.json(SEEN, {}) || {})[gid]; return m && typeof m === 'object' ? m : {}; };
+  function markSeen(gid, k) {
+    const all = store.json(SEEN, {}) || {}, m = Object.assign({}, all[gid]);
+    m[k] = Object.values(m).reduce((a, v) => Math.max(a, +v + 1 || 0), Math.floor(Date.now() / 1000)); // الأحدث أكبر دائمًا ولو في الثانية نفسها
+    const ks = Object.keys(m);
+    if (ks.length > SEEN_MAX) ks.sort((a, b) => m[a] - m[b]).slice(0, ks.length - SEEN_MAX).forEach((x) => { delete m[x]; });
+    all[gid] = m; store.put(SEEN, all);
+  }
+  // اختيار عنصر من صنف: لا يتكرر في الجلسة، والجديد على هذا الجهاز أولًا
+  function pickFresh(gid, list, ok = () => true) {
+    const used = run.used[gid] = run.used[gid] || [], seen = seenOf(gid), keys = list.map(keyOf);
+    let elig = list.map((_, i) => i).filter((i) => ok(list[i]));
+    if (!elig.length) elig = list.map((_, i) => i);
+    let free = elig.filter((i) => !used.includes(keys[i]));
+    if (!free.length) { run.used[gid] = used.filter((k) => !elig.some((i) => keys[i] === k)); free = elig; }
+    const fresh = free.filter((i) => !seen[keys[i]]);
+    const from = fresh.length ? fresh : free.slice().sort((a, b) => seen[keys[a]] - seen[keys[b]]).slice(0, Math.max(1, Math.ceil(free.length / 5)));
+    const i = from[Math.floor(Math.random() * from.length)];
+    run.used[gid].push(keys[i]); markSeen(gid, keys[i]);
+    return [i, list[i]];
+  }
+  // «سؤال غيره»: جولة برقم جديد بدل الحالية، فلا نقاط ولا إجابات قديمة، وعدد الجولات كما هو
+  let swapping = false;
+  const swapShow = (on) => { const b = $('#swapBtn'), id = run && run.queue[run.gi] && run.queue[run.gi].id; b.hidden = !on || id === 'mines' || (id === 'quick' && !!window.AtharQuiz && window.AtharQuiz.load('fazaa', 'diwan', ['diwan', 'host']).src === 'host'); b.textContent = ['draw', 'describe'].includes(id) ? 'صورة غيرها' : 'سؤال غيره'; };
+  async function swapRound() {
+    if (swapping || roundBusy || S.ph !== 'play' || S.g === 'mines' || endingR === S.r) return;
+    swapping = true; roundBusy = true; swapShow(false); stopTimer();
+    if (offA) { offA(); offA = null; }
+    run.ri--;
+    try { await startRound(); } finally { swapping = false; }
   }
 
   // ---------- جولة عادية ----------
@@ -613,17 +655,7 @@
     if (id === 'quick' && !hostQ && quiz && quiz.src === 'host') { askHostQ(); return; }
     run.ri++;
     const seed = (Math.random() * 2 ** 31) >>> 0;
-    const pick = (gid, list, ok = () => true) => {
-      const used = run.used[gid] = run.used[gid] || [];
-      let elig = list.map((_, i) => i).filter((i) => ok(list[i]));
-      if (!elig.length) elig = list.map((_, i) => i);
-      let free = elig.filter((i) => !used.includes(i));
-      if (!free.length) { run.used[gid] = used.filter((i) => !elig.includes(i)); free = elig; }
-      const i = free[Math.floor(Math.random() * free.length)];
-      run.used[gid].push(i);
-      return [i, list[i]];
-    };
-    const made = g.make({ seed, cfg: SET, pick, quiz, hostQ, last: run.ri + 1 >= run.queue[run.gi].rounds, rounds: run.queue[run.gi].rounds });
+    const made = g.make({ seed, cfg: SET, pick: pickFresh, quiz, hostQ, ri: run.ri, last: run.ri + 1 >= run.queue[run.gi].rounds, rounds: run.queue[run.gi].rounds });
     if (!made) { F.toast('ما فيه أسئلة متاحة'); afterRound(); return; }
     run.cur = { d: made.d, k: made.k };
     run.rk = (run.rk || 0) + 1;
@@ -639,7 +671,7 @@
     if (offA) offA();
     offA = Net.watch(path('a/' + r), (v) => { A = v || {}; liveAnswers(); });
     head(g, `الجولة ${ar(run.ri + 1)} من ${ar(st.rn)}`);
-    $('#nextBtn').textContent = 'أنهِ الوقت'; $('#skipBtn').hidden = true;
+    $('#nextBtn').textContent = 'أنهِ الوقت'; $('#skipBtn').hidden = true; swapShow(true);
     renderPlay(vw > 0);
     FX.whistle();
     startTimer();
@@ -649,6 +681,7 @@
     const g = gameOf();
     g.host($('#stage'), Object.assign(ctxBase(), { view }));
     $('#stage').dataset.view = view ? '1' : '';
+    ST.fitAll();
     liveAnswers();
   }
   // من المطلوب منه يجاوب؟
@@ -676,39 +709,42 @@
       $$('.drawer', $('#stage')).forEach((el, i) => { const pid = Object.keys(S.dw || {})[i]; el.classList.toggle('done', !!(pid && A[pid])); });
     }
     // الكل أرسل؟ ننهي الجولة بعد لحظة
-    if (exp.length && n >= exp.length && !roundBusy && run.queue[run.gi].id !== 'mines') { roundBusy = true; setTimeout(endRound, 700); }
+    if (exp.length && n >= exp.length && !roundBusy && run.queue[run.gi].id !== 'mines') { roundBusy = true; setTimeout(() => endRound('all'), ST.id ? 260 : 700); }
   }
   function startTimer() {
-    stopTimer();
+    stopTimer(); startTimer.last = 0;
     const tick = () => {
       const left = (S.at + S.dl * 1000 - now()) / 1000;
       const pre = (S.at - now()) / 1000;
       const vwLeft = (S.at + (S.vw || 0) * 1000 - now()) / 1000;
       // عين الصقر: انتهت المشاهدة؟
       if (S.vw && $('#stage').dataset.view === '1' && vwLeft <= 0) { renderPlay(false); FX.swoosh(); }
-      if (pre > 0) $('#timer').innerHTML = F.ring(1, '…', 'pre');
+      if (pre > 0) F.setRing($('#timer'), 1, '…', 'pre');
       else {
         const k = left / S.dl;
-        $('#timer').innerHTML = F.ring(k, F.clock(left), left <= 5 ? 'hot' : '');
-        if (left <= 5 && left > 0 && Math.ceil(left) !== startTimer.last) { startTimer.last = Math.ceil(left); FX.tick(0.14); }
+        F.setRing($('#timer'), k, F.clock(left), left <= 5 ? 'hot' : '');
+        if (left <= 5 && left > 0 && Math.ceil(left) !== startTimer.last) { startTimer.last = Math.ceil(left); FX.tick(0.14); ST.beat(startTimer.last); }
       }
-      if (left <= 0) { stopTimer(); if (S.g === 'mines') minesTimeout(); else endRound(); }
+      if (left <= 0) { stopTimer(); if (S.g === 'mines') minesTimeout(); else endRound('time'); }
     };
     tick(); timerId = setInterval(tick, 250);
   }
   function stopTimer() { clearInterval(timerId); timerId = 0; }
 
   let endingR = null; // يمنع إنهاء الجولة مرتين (ضغطة المقدّم مع وصول آخر جواب)
-  async function endRound() {
+  async function endRound(why = 'host') {
     if (S.ph !== 'play' || endingR === S.r) return;
     endingR = S.r;
     stopTimer(); roundBusy = true;
     const g = gameOf();
-    $('#nextBtn').disabled = true;
+    $('#nextBtn').disabled = true; swapShow(false);
     // مهلة قصيرة لوصول آخر الإجابات (إرسال تلقائي من الجوالات)
     await Net.update(path('s'), { ph: 'lock' }); S.ph = 'lock';
-    $('#stage').insertAdjacentHTML('beforeend', '<div class="judging">⏳ نجمع الإجابات…</div>');
-    await new Promise((r) => setTimeout(r, run.queue[run.gi].id === 'draw' || run.queue[run.gi].id === 'describe' ? 2200 : 900));
+    const slow = run.queue[run.gi].id === 'draw' || run.queue[run.gi].id === 'describe';
+    // في المسارح: كلمة تُختم ثم صمت قصير. والكل أرسل؟ ما فيه أحد ننتظره، فالمهلة أقصر
+    if (ST.id && !slow) { ST.use(ST.id, 'lock'); ST.hush($('#stage'), why === 'all' ? 'الكل أرسل!' : why === 'time' ? 'خلص الوقت!' : 'وقف!'); }
+    else $('#stage').insertAdjacentHTML('beforeend', '<div class="judging">⏳ نجمع الإجابات…</div>');
+    await new Promise((r) => setTimeout(r, slow ? 2200 : ST.id && why === 'all' ? 520 : 900));
     A = (await Net.get(path('a/' + S.r))) || {};
     // الفرق: نحتسب إجابة القائد فقط (الحماية في القواعد أيضًا)
     if (S.m === 'team') {
@@ -725,7 +761,9 @@
     const pp = ind ? (res.pp && Object.keys(res.pp).length ? res.pp : (res.tp || {})) : (res.pp || {});
     const tp = applyScores(pp, ind || g.mode === 'solo' ? null : (res.tp || {}), { bank: bankOn });
     const rev = Object.assign({}, res.rev, { pp, tp: ind ? {} : tp }, bankOn && lastBank ? { bank: lastBank } : {});
-    await setState(Object.assign({}, S, { ph: 'reveal', k: JSON.stringify(rev) }));
+    // لحظة ظهور الجواب بوقت الخادم: تتزامن عليها الشاشة والجوالات، فلا يسبق جوال الشاشة
+    const cue = ST.id && g.cue ? now() + 150 + (F.reduced() ? 250 : g.cue(run.cur.d, res.rev || {})) : 0; // شاشة عليها «تقليل الحركة» تكشف فورًا، فلا تنتظرها الجوالات
+    await setState(Object.assign({}, S, { ph: 'reveal', k: JSON.stringify(rev) }, cue ? { at: Math.round(cue) } : {}));
     const rev_r = S.r;
     saveRun();
     // فقرات الكشف المتحرك (كم السعر) تعرض النقاط بعد ما يخلص الكشف
@@ -735,12 +773,15 @@
       if (!g.anim && !rev.bank) { const best = Math.max(0, ...Object.values(tp)); if (best > 0) FX.clap(5); else FX.wrong(); }
     };
     // بعد الكشف: الحصالة (في الفرق) ثم النقاط
-    const after = () => (rev.bank && window.FZ_BANK ? FZ_BANK.show({ info: rev.bank, T, done: fin }) : fin());
+    const after = () => (rev.bank && window.FZ_BANK ? FZ_BANK.show({ info: rev.bank, T, done: fin, quick: run.ri + 1 < run.queue[run.gi].rounds }) : fin());
     $('#whoStrip').innerHTML = '';
-    g.reveal($('#stage'), Object.assign(c, { rev, pp, done: g.anim ? after : null }));
+    ST.use(run.queue[run.gi].id, 'reveal');
     $('#answered').innerHTML = ''; $('#timer').innerHTML = '';
+    const nextLabel = run.ri + 1 < run.queue[run.gi].rounds ? 'الجولة التالية' : 'نتائج الفقرة';
+    g.reveal($('#stage'), Object.assign(c, { rev, pp, cue: cue ? () => cue - now() : null, done: g.anim ? () => { $('#nextBtn').textContent = nextLabel; after(); } : null }));
     if (!g.anim) { if (rev.bank) setTimeout(() => { if (S.ph === 'reveal' && S.r === rev_r) after(); else fin(); }, 1500); else fin(); }
-    $('#nextBtn').textContent = run.ri + 1 < run.queue[run.gi].rounds ? 'الجولة التالية' : 'نتائج الفقرة';
+    // الكشف ماشٍ؟ الضغطة الأولى تكمله، والثانية تنتقل
+    $('#nextBtn').textContent = ST.busy() ? 'تخطَّ الكشف' : nextLabel;
     $('#nextBtn').disabled = false;
   }
   const roundTeamPts = (tp) => (ind
@@ -796,7 +837,7 @@
     if (offA) offA();
     offA = Net.watch(path('a/' + r), (v) => { A = v || {}; liveAnswers(); minesPlaceProgress(); });
     head(g, `الجولة ${ar(run.ri + 1)} من ${ar(S.rn)} — خبّوا الألغام`);
-    $('#nextBtn').textContent = 'أنهِ التخبئة'; $('#skipBtn').hidden = true;
+    $('#nextBtn').textContent = 'أنهِ التخبئة'; $('#skipBtn').hidden = true; swapShow(false);
     minesPlaceProgress();
     FX.whistle();
     startTimer();
@@ -856,6 +897,7 @@
     if (offA) offA();
     offA = Net.watch(path('a/' + r), (v) => { const a = v && cur && v[cur]; if (a && !roundBusy) { roundBusy = true; minesMove(ak, +a.v); } });
     head(G.mines, `الجولة ${ar(run.ri + 1)} من ${ar(S.rn)} — بالدور`);
+    $('#nextBtn').textContent = 'افتح عنه';
     minesRender();
     startTimer();
   }
@@ -869,7 +911,7 @@
         : `<div class="m-turn big" style="--tc:${actorColor(ak)}"><span class="mx-av" style="--tc:${actorColor(ak)}">${esc((actorName(ak) || '؟').slice(0, 1))}</span><span>الدور على <b>${esc(actorName(ak))}</b>${minesSt.unit === 'team' && P[S.cur] ? `<small>👑 ${esc(P[S.cur].n)} يضغط</small>` : ''}</span></div>`;
     $('#stage').innerHTML = `<div class="mines-host v2"><div class="mx-top">${top}</div>
       <div class="mx-main">${GM.minesBoard(minesSt, { pick: picking })}
-      <div class="mx-side"><div class="mx-stat"><span>💣 <b>${ar(bombsN)}</b> ${bombsN > 2 && bombsN < 11 ? 'ألغام مخبّاة' : 'لغم مخبّى'}</span><span>✓ <b>${ar(safeN)}</b> آمنة</span><span>▦ ${ar(minesSt.n)}×${ar(minesSt.n)}</span></div>
+      <div class="mx-side"><div class="mx-stat"><span>💣 ${bombsN === 1 ? '<b>لغم</b> واحد مخبّى' : bombsN === 2 ? '<b>لغمان</b> مخبّيان' : `<b>${ar(bombsN)}</b> ${bombsN < 11 ? 'ألغام مخبّاة' : 'لغمًا مخبّى'}`}</span><span>✓ <b>${ar(safeN)}</b> آمنة</span><span>▦ ${ar(minesSt.n)}×${ar(minesSt.n)}</span></div>
         <ol class="mx-list">${minesSt.order.map((x) => { const out = minesSt.out.includes(x); return `<li class="mx-row ${out ? 'out' : ''} ${x === ak && !flash ? 'now' : ''}" style="--tc:${actorColor(x)}"><i class="mx-dot"></i><b>${esc(actorName(x))}</b><span>${out ? '💥 طلع' : x === ak && !flash ? '👈 دوره' : '🟢'}</span><em>${out ? '٠' : ar(minesSt.pot[x] || 0)}</em></li>`; }).join('')}</ol></div></div></div>`;
   }
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -949,6 +991,7 @@
     playersTop($('#playersTop'));
     $('#boardNext').textContent = last ? 'إعلان الفائز 🏆' : `الفقرة التالية: ${G[run.queue[run.gi + 1].id].ico} ${G[run.queue[run.gi + 1].id].name}`;
     track($('#boardTrack'), run.gi);
+    ST.use(run.queue[run.gi].id, 'board');
     F.show('screen-board');
     showBoard(st, gi, gp);
   }
@@ -1067,6 +1110,7 @@
     $('#winTitle').innerHTML = w && w.pts > 0 ? `${champs.length > 1 ? 'تعادل! الأبطال' : ind ? 'البطل' : 'الفائز'}: ${champs.map((x) => `<span style="color:${unitColor(x.t)}">${esc(unitName(x.t))}</span>`).join(' و')}` : 'انتهى السِّجال';
     boardList($('#endList'), ind ? st.slice(0, 10) : st);
     playersTop($('#endPlayers'));
+    ST.clear();
     F.show('screen-end');
     $('#screen-end .board.end').classList.remove('cer-on', 'cer-done');
     lastStand = st;
@@ -1106,6 +1150,7 @@
   $('#teamsBoard').addEventListener('click', (e) => { const b = e.target.closest('.pchip'); if (b) playerMenu(b.dataset.pid); });
   $('#pmClose').addEventListener('click', () => { $('#pMenu').hidden = true; });
   $('#pMenu').addEventListener('click', (e) => { if (e.target.id === 'pMenu') $('#pMenu').hidden = true; });
+  let skipT = -1e4;
   $('#nextBtn').addEventListener('click', () => {
     if (S.ph === 'intro') { startRound(); return; }
     if (S.ph === 'play') {
@@ -1113,8 +1158,10 @@
       if (S.g === 'mines') { if (S.sub === 'place') minesStartTurns(); else minesTimeout(); return; }
       endRound(); return;
     }
-    if (S.ph === 'reveal') afterRound();
+    // الضغطة الثانية السريعة بعد «تخطَّ الكشف» تُهمل، حتى يُرى من فاز
+    if (S.ph === 'reveal') { if (ST.skip()) skipT = performance.now(); else if (performance.now() - skipT > 700) afterRound(); }
   });
+  $('#swapBtn').addEventListener('click', swapRound);
   $('#skipBtn').addEventListener('click', async () => {
     const ok = await F.confirmBox({ title: 'تخطّي الفقرة؟', text: 'ننتقل للفقرة اللي بعدها بدون نقاط.', yes: 'تخطَّ' });
     if (ok) {
