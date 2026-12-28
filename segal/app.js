@@ -141,7 +141,7 @@
       const pre = c.dataset.pre;
       if (pre.startsWith('mix')) { mixList(+pre.slice(3)); settingsUI(); return; }
       const quick = ['price', 'reflex', 'hawk', 'quick', 'odd', 'mines'];
-      pl.forEach((x) => { const m = G[x.id].mode; if (G[x.id].fresh) { if (pre !== 'all') x.on = pre === 'fun'; return; } x.on = pre === 'all' || (pre === 'quick' && quick.includes(x.id)) || (pre === 'team' && (m === 'team' || m === 'duel' || m === 'mines')) || (pre === 'solo' && m === 'solo'); });
+      pl.forEach((x) => { const m = G[x.id].mode; if (G[x.id].fresh && pre !== 'all') { x.on = pre === 'fun'; return; } x.on = pre === 'all' || (pre === 'quick' && quick.includes(x.id)) || (pre === 'team' && (m === 'team' || m === 'duel' || m === 'mines')) || (pre === 'solo' && m === 'solo'); });
       saveSettings(); settingsUI(); lobbySum();
     }));
     // الفرق
@@ -257,7 +257,7 @@
   $('#cupPick').addEventListener('click', (e) => {
     const b = e.target.closest('[data-mix]'); if (!b) return;
     const n = +b.dataset.mix;
-    if (b.dataset.mix === 'fun') { SET.playlist.forEach((x) => { x.on = !!G[x.id].fresh; }); saveSettings(); lobbySum(); cupUI(); } else if (n) mixList(n); else { SET.playlist.forEach((x) => { if (!G[x.id].fresh) x.on = true; }); saveSettings(); lobbySum(); cupUI(); }
+    if (b.dataset.mix === 'fun') { SET.playlist.forEach((x) => { x.on = !!G[x.id].fresh; }); saveSettings(); lobbySum(); cupUI(); } else if (n) mixList(n); else { SET.playlist.forEach((x) => { x.on = true; }); saveSettings(); lobbySum(); cupUI(); }
     FX.play('k-deal', 0.6);
   });
 

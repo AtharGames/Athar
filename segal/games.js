@@ -56,7 +56,7 @@ window.FZ_GAMES = (() => {
       wrap.classList.add('spot'); FX.swoosh && FX.swoosh();
       await wait(1000);
       if (!alive()) return;
-      await wait(ST.left(c)); if (!alive()) return;
+      await ST.until(c); if (!alive()) return;
       const a = $('.hk-ans', root); a.hidden = false; FX.pop(820); if (c.hit) c.hit();
       await wait(500);
       if (!alive()) return;
@@ -137,7 +137,7 @@ window.FZ_GAMES = (() => {
       const col = cells.length > 4 ? 3 : 2, far = (i) => Math.hypot(i % col - ans % col, Math.floor(i / col) - Math.floor(ans / col));
       cells.map((_, k) => k).filter((k) => k !== ans).sort((a, b) => far(b) - far(a)).forEach((i, n) => { cells[i].style.transitionDelay = n * 32 + 'ms'; cells[i].classList.add('is-dim'); });
       await t.wait(32 * (cells.length - 1));
-      await t.wait(ST.left(c, mine ? 0 : 260));
+      await ST.until(c, mine ? 0 : 260);
       if (!mine) await ST.shoot(cells[ans], t);
       if (!t.alive()) return;
       cells[ans].classList.add('is-right'); fx.play('s-thunk', 1);
@@ -205,7 +205,7 @@ window.FZ_GAMES = (() => {
         if (!alive()) return;
         const nt = $('.dr-note', card); if (nt.textContent) nt.hidden = false;
         if (i === n - 1) {
-          await wait(ST.left(c)); if (!alive()) return; if (c.hit) c.hit();
+          await ST.until(c); if (!alive()) return; if (c.hit) c.hit();
           card.classList.add('win'); card.insertAdjacentHTML('afterbegin', '<span class="dr-crown">👑</span>'); FX.play('stamp', 0.7);
           FX.clap(5);
           if (!c.quiet && (myPid == null || me)) window.FZ.confetti(document.getElementById('confetti'), { count: 110 });
@@ -301,7 +301,7 @@ window.FZ_GAMES = (() => {
         const hb = $('.ds-hits', li); hb.hidden = false;
         const nt = $('.ds-note', li); if (nt.textContent) nt.hidden = false;
         if (i === n - 1) {
-          await wait(ST.left(c)); if (!alive()) return; if (c.hit) c.hit();
+          await ST.until(c); if (!alive()) return; if (c.hit) c.hit();
           li.classList.add('win'); li.insertAdjacentHTML('afterbegin', '<span class="dr-crown">👑</span>'); FX.play('stamp', 0.7);
           FX.clap(5);
           if (!c.quiet && (myPid == null || me)) window.FZ.confetti(document.getElementById('confetti'), { count: 110 });
@@ -367,7 +367,7 @@ window.FZ_GAMES = (() => {
         $$('[hidden]', li).forEach((x) => { x.hidden = false; });
         if (r.ex) FX.clap(3);
         if (i === n - 1) {
-          await wait(ST.left(c)); if (!alive()) return; if (c.hit) c.hit();
+          await ST.until(c); if (!alive()) return; if (c.hit) c.hit();
           li.classList.add('win'); li.insertAdjacentHTML('afterbegin', '<span class="pr-crown">👑</span>'); FX.play('stamp', 0.7);
           // تقريب الخريطة على المكان وأقرب دبوس
           const W = Math.max(M.w * 0.22, Math.abs(x - tx) * 2.6, Math.abs(y - ty) * 2.6 * M.w / M.h);
@@ -429,7 +429,7 @@ window.FZ_GAMES = (() => {
         if (hits) FX.tick(0.35);
         await wait(Math.min(rows.length * 40, 600) + 260);
       }
-      await wait(ST.left(c)); if (!alive()) return; if (c.hit) c.hit();
+      await ST.until(c); if (!alive()) return; if (c.hit) c.hit();
       // النقاط وترتيب اللوحة
       const order = ids.slice().sort((a, b) => (sc[b] || 0) - (sc[a] || 0));
       const board = $('.or-board', root);
@@ -483,7 +483,7 @@ window.FZ_GAMES = (() => {
       // الباقية هي الدخيلة
       tiles[ans].classList.add('peek');
       for (let k = 0; k < 3 && alive(); k++) { FX.tick(0.25); await wait(150); }
-      await wait(ST.left(c)); if (!alive()) return; if (c.hit) c.hit();
+      await ST.until(c); if (!alive()) return; if (c.hit) c.hit();
       tiles[ans].classList.remove('peek'); tiles[ans].classList.add('is-odd'); cnt(ans); FX.right(); FX.pop(760);
       await wait(600); if (!alive()) return;
       $('.od-why', root).hidden = false;
@@ -527,7 +527,7 @@ window.FZ_GAMES = (() => {
       await wait(350); if (!alive()) return;
       FX.swoosh(); tiles.forEach((t, i) => { t.style.transitionDelay = (i % SN_COLS) * 45 + 'ms'; t.classList.add('off'); });
       await wait(800); if (!alive()) return;
-      await wait(ST.left(c)); if (!alive()) return;
+      await ST.until(c); if (!alive()) return;
       $('.hk-ans', root).hidden = false; FX.pop(820); if (c.hit) c.hit(); await wait(500); if (!alive()) return;
       $('.od-why', root).hidden = !rv.f; await wait(400); if (!alive()) return;
       const keys = c.ind ? Object.keys(ans).sort((a, b) => (ans[b].p - ans[a].p)) : Object.keys(c.T);
@@ -568,7 +568,7 @@ window.FZ_GAMES = (() => {
       if (!alive()) return;
       tiles[k].classList.add('peek');
       for (let j = 0; j < 3 && alive(); j++) { FX.tick(0.25); await wait(150); }
-      await wait(ST.left(c)); if (!alive()) return; if (c.hit) c.hit();
+      await ST.until(c); if (!alive()) return; if (c.hit) c.hit();
       tiles[k].classList.remove('peek'); tiles[k].classList.add('is-odd'); cnt(k);
       // كتابة التكملة داخل البيت حرفًا حرفًا
       const word = Array.from(d.o[k]);
@@ -615,7 +615,7 @@ window.FZ_GAMES = (() => {
       await t.wait(spin.length * 105);
       if (!t.alive()) return;
       // ٢) البرق يضرب الجواب
-      await t.wait(ST.left(c, mine ? 0 : 110));
+      await ST.until(c, mine ? 0 : 110);
       if (!mine) await ST.strike(opts[ans], el, t);
       if (!t.alive()) return;
       opts.forEach((o, i) => {
@@ -695,7 +695,7 @@ window.FZ_GAMES = (() => {
       // ١) العدّاد ثم الختم
       let lastTick = 0;
       await t.tween(1150, (k) => { odo.textContent = fmt(v * (1 - Math.pow(1 - k, 3))); const now = performance.now(); if (now - lastTick > 90 && k < 1) { FX.tick(0.14); lastTick = now; } });
-      await t.wait(ST.left(c));
+      await ST.until(c);
       if (!t.alive()) return;
       root.classList.add('t-on'); FX.play('stamp', 0.8);
       if (c.hit) c.hit();
@@ -786,7 +786,7 @@ window.FZ_GAMES = (() => {
     const show = (v) => { const [i, d] = v.split('.'); inp.value = (i ? num(+i) : d != null ? num(0) : '') + (d != null ? '٫' + ar(d) : ''); inp.dispatchEvent(new Event('input', { bubbles: true })); };
     const press = (k) => {
       let v = raw(); if (inp.dataset.fresh) { v = ''; delete inp.dataset.fresh; }
-      if (k === 'x') v = v.slice(0, -1); else if (k === '.') { if (!v.includes('.')) v = (v || '0') + '.'; } else if (v.replace('.', '').length < 9 && !(v.split('.')[1] || '').charAt(1)) v += k;
+      if (k === 'x') v = v.slice(0, -1); else if (k === '.') { if (!v.includes('.')) v = (v || '0') + '.'; } else if (v.replace('.', '').length < 12 && !(v.split('.')[1] || '').charAt(1)) v += k;
       show(v); FX.tick(0.16); window.FZ.vibrate(8);
     };
     inp.setAttribute('inputmode', 'none');
@@ -868,7 +868,7 @@ window.FZ_GAMES = (() => {
       }
       if (!t.alive()) return;
       root.classList.add('wait'); FX.play('riser', 0.5); for (let q = 0; q < 3 && !t.fast; q++) { FX.tick(0.22); await t.wait(230); }
-      await t.wait(ST.left(c));
+      await ST.until(c);
       if (!t.alive()) return;
       root.classList.remove('wait'); root.classList.add('t-on'); FX.play('stamp', 0.9); FX.play('s-thunk', 0.8);
       if (c.hit) c.hit();
@@ -996,7 +996,7 @@ window.FZ_GAMES = (() => {
     hawk: {
       name: 'عين الصقر', ico: '👁️', mode: 'team', rounds: 3, time: 20, view: 8, anim: true, suggest: true,
       idea: 'ركّزوا في الصورة، ثم جاوبوا عن تفاصيلها',
-      how: 'تظهر صورة حقيقية (مطبخ، سوق خضار، ملعب، مواقف…) لثوانٍ ثم تختفي، ويأتي سؤال عن تفصيلة فيها. اجمعوا ما لاحظه كل واحد، والقائد يرسل. الصح ١٠٠ والأسرع +٢٠.',
+      how: 'تظهر صورة حقيقية (مطبخ، سوق خضار، ملعب، مواقف…) لثوانٍ ثم تختفي، ويأتي سؤال عن تفصيلة فيها. كل واحد يقترح من جواله، والقائد يرسل. الصح ١٠٠ والأسرع +٢٠.',
       howSolo: 'تظهر صورة حقيقية لثوانٍ ثم تختفي، ويأتي سؤال عن تفصيلة فيها. كل واحد يجاوب من جواله: الصح ١٠٠ والأسرع بين المصيبين +٢٠.',
       make(c) {
         const it = fromBank(c, 'hawk');
@@ -1024,7 +1024,7 @@ window.FZ_GAMES = (() => {
     snap: {
       name: 'وش في اللقطة؟', ico: '🎬', mode: 'team', rounds: 4, time: 24, anim: true, suggest: true,
       idea: 'صورة تنكشف مربعًا مربعًا، واللي يعرفها بدري يكسب أكثر',
-      how: 'لقطة مغطاة بـ٢٤ مربعًا تنكشف واحدًا واحدًا، ومعها سؤال بأربعة خيارات. تشاوروا والقائد يرسل: كل ما جاوبتوا والمكشوف أقل زادت نقاطكم (من ١٥٠ إلى ٥٠). للقائد جواب واحد فقط، والغلط صفر.',
+      how: 'لقطة مغطاة بـ٢٤ مربعًا تنكشف واحدًا واحدًا، ومعها سؤال بأربعة خيارات. اقترحوا من جوالاتكم والقائد يرسل: كل ما جاوبتوا والمكشوف أقل زادت نقاطكم (من ١٥٠ إلى ٥٠). للقائد جواب واحد فقط، والغلط صفر.',
       howSolo: 'لقطة مغطاة بـ٢٤ مربعًا تنكشف واحدًا واحدًا، ومعها سؤال بأربعة خيارات. كل ما جاوبت والمكشوف أقل زادت نقاطك (من ١٥٠ إلى ٥٠). لك جواب واحد فقط، والغلط صفر.',
       make(c) {
         const it = fromBank(c, 'snap'), q = rng(c.seed);
@@ -1399,7 +1399,7 @@ window.FZ_GAMES = (() => {
     proverb: {
       name: 'أكمِل المثل', ico: '✍️', mode: 'team', rounds: 4, time: 25, anim: true, suggest: true,
       idea: 'أكملوا المثل أو بيت الشعر (من الجاهلية إلى العصر الحديث)',
-      how: 'يظهر مثل أو بيت شعر (فصيح ونبطي) ناقص آخره. تشاوروا ٢٥ ثانية، والقائد يختار التكملة. الصح ١٠٠، ولو أصاب أكثر من فريق فالأسرع +٢٠.',
+      how: 'يظهر مثل أو بيت شعر (فصيح ونبطي) ناقص آخره. معكم ٢٥ ثانية: اقترحوا من جوالاتكم، والقائد يختار التكملة. الصح ١٠٠، ولو أصاب أكثر من فريق فالأسرع +٢٠.',
       howSolo: 'يظهر مثل أو بيت شعر ناقص آخره، وكل واحد يختار التكملة من جواله. الصح ١٠٠، والأسرع بين المصيبين +٢٠.',
       make(c) {
         const it = fromBank(c, 'proverb');

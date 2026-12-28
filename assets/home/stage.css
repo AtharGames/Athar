@@ -48,8 +48,8 @@
 @media (prefers-reduced-motion:reduce){.c2 .b-seal{visibility:hidden;}}
 
 /* حروف */
-.hive{height:100%; border-radius:1rem; overflow:hidden; background:conic-gradient(from -45deg at 50% 50%,#2FB51D 90deg,#FF7A1F 0 180deg,#2FB51D 0 270deg,#FF7A1F 0);} .hive svg{width:100%; height:100%; display:block;}
-.hive .hc{cursor:pointer; outline:none; transform-box:fill-box; transform-origin:center;} .hive .hc polygon{stroke:#5B2E9E; stroke-width:1.5; fill:#fff; stroke-linejoin:round;} .hive .hc text{fill:#5B2E9E; font:800 9px "Baloo Bhaijaan 2","IBM Plex Sans Arabic",sans-serif;} .hive .g polygon{fill:#2FB51D;} .hive .o polygon{fill:#FF7A1F;} .hive :is(.g,.o) text{fill:#fff;} .hive .hc:focus-visible polygon{stroke:#0A2463; stroke-width:2.6; fill:#FFE9B0;}
+.hive{height:100%; border-radius:1rem; overflow:hidden; background:conic-gradient(from -45deg at 50% 50%,#28A017 90deg,#F0640A 0 180deg,#28A017 0 270deg,#F0640A 0);} .hive svg{width:100%; height:100%; display:block;}
+.hive .hc{cursor:pointer; outline:none; transform-box:fill-box; transform-origin:center;} .hive .hc polygon{stroke:#5B2E9E; stroke-width:1.5; fill:#fff; stroke-linejoin:round;} .hive .hc text{fill:#5B2E9E; font:800 9px "Baloo Bhaijaan 2","IBM Plex Sans Arabic",sans-serif;} .hive .g polygon{fill:#28A017;} .hive .o polygon{fill:#F0640A;} .hive :is(.g,.o) text{fill:#fff;} .hive .hc:focus-visible polygon{stroke:#0A2463; stroke-width:2.6; fill:#FFE9B0;}
 .hive .flip{animation:hvFlip .5s cubic-bezier(.16,1,.3,1) both;} @keyframes hvFlip{0%{transform:none;} 45%{transform:scaleX(.05);} 100%{transform:none;}} .hive .win{animation:hvWin .6s var(--af-spring,ease) both; animation-delay:calc(var(--p) * 90ms);} @keyframes hvWin{40%{transform:scale(1.24);}} .hive .win polygon{fill:#FFC233;} .hive .win text{fill:#5B2E9E;}
 
 /* جرس أثَر */

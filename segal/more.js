@@ -44,9 +44,9 @@ window.FZ_MORE = (() => {
      ready: ما نقبل ضغطة قبل ما نعرف وين وصل */
   const memo = {};
   function mem(c, init, back, then) {
-    const r = c.r; if (memo[r]) return memo[r];
+    const r = c.r, id = `${room()}|${r}`; if (memo[id]) return memo[id];
     Object.keys(memo).forEach((k) => delete memo[k]);
-    const st = memo[r] = Object.assign({ ready: false }, init), go = (v) => { if (st.ready) return; if (v && v.v) back(st, String(v.v)); st.ready = true; then && then(st); };
+    const st = memo[id] = Object.assign({ ready: false }, init), go = (v) => { if (st.ready) return; if (v && v.v) back(st, String(v.v)); st.ready = true; then && then(st); };
     Net.get(`${room()}/sg/${r}/${c.me.pid}`).then(go, () => go()); setTimeout(go, 1500);
     return st;
   }
@@ -68,7 +68,7 @@ window.FZ_MORE = (() => {
   const rank = (c, rows, cell) => `<ol class="mr-rank ${rows.length > 6 ? 'many' : ''}">${rows.map((x, i) => `<li style="--tc:${col(c, x.p)};--i:${i}" class="${c.me && c.me.pid === x.p ? 'me' : ''}">${CAST.of(x.p, x.pts > 0 ? (i ? 1 : 0) : 3)}<b>${nm(c, x.p)}</b><span>${cell(x)}</span><em>${plus(x.pts)}</em></li>`).join('')}</ol>`;
   /* الجوال وقت الكشف: بطاقتي تنقلب في لحظتي على الشاشة. total لحظة نهاية الكشف (cue)، و at لحظتي منه */
   function follow(el, c, { total, at, html }) {
-    el.innerHTML = html; const base = c.cue ? c.cue() - total : 0, w = (ms) => new Promise((r) => setTimeout(r, F.reduced() ? Math.min(Math.max(0, ms), 60) : Math.max(0, ms)));
+    el.innerHTML = html; const base = c.cue ? c.cue() - total : 0, w = (ms) => new Promise((r) => setTimeout(r, Math.max(0, ms))); // انتظار الشاشة لا يُختصر مع «تقليل الحركة»، وإلا سبقها الجوال وكشف الجواب
     (async () => { await w(base + at); if (!el.isConnected) return; if (c.hit) c.hit(); await w(total - at + 350); if (!el.isConnected) return; if (c.place) c.place(); await w(500); if (el.isConnected && c.done) c.done(); })();
   }
   const uid = (p) => [...String(p)].reduce((a, x) => a + x.charCodeAt(0), 0);
@@ -179,7 +179,7 @@ window.FZ_MORE = (() => {
     eat: { y: FOOD, n: STUFF, say: (w, f) => `${f ? 'تنأكل' : 'ينأكل'} ${w}!`, btn: 'ينأكل!', rule: 'ينأكل؟ اضغط', bad: (w, s) => `${s ? 'أكلوا' : 'أكل'} ${w}!`, t: 'مين أكل اللي ما ينأكل؟' },
     rev: { y: LAND, n: FLY, say: fly, btn: 'ما يطير!', rule: 'العكس! ما يطير؟ اضغط', bad: (w, s) => `${s ? 'قالوا' : 'قال'} ${w} ما ${/ة$/.test(w) || w === 'الهليكوبتر' ? 'تطير' : 'يطير'}!`, t: 'مين انلخبط؟' }
   };
-  const NT = 14, YES = 7, S36 = (i) => i.toString(36), digits = (v) => [...String(v || '')].map((x) => parseInt(x, 36)).filter((x) => x >= 0 && x < NT);
+  const NT = 14, YES = 7, S36 = (i) => i.toString(36), digits = (v) => [...new Set([...String(v || '')].map((x) => parseInt(x, 36)))].filter((x) => x >= 0 && x < NT);
   // الضغطة تخص العنصر الظاهر، وما يُرى قبل ٠٫٢٥ث لا يُحسب عليه بل على الذي قبله (الشاشة اللاسلكية تتأخر)
   const itemAt = (d, ms) => { let j = -1; d.T.forEach((x, i) => { if (ms >= x + 250) j = i; }); return j; };
   const oops = (rev) => { const w = {}; Object.keys(rev.bad || {}).forEach((p) => rev.bad[p].forEach((i) => { (w[i] = w[i] || []).push(p); })); return { w, top: Object.keys(w).sort((a, b) => w[b].length - w[a].length).slice(0, 4) }; };
@@ -284,10 +284,12 @@ window.FZ_MORE = (() => {
     const top = Math.max(0, ...us.map((u) => v[u.k])); us.forEach((u) => { pts[u.k] = !top ? 0 : v[u.k] >= top ? 100 : Math.round((80 * v[u.k]) / top / 5) * 5; }); return { pts, x: 0 };
   }
   // الأسئلة: «صح.غلط». هوب: آخر أوقات الضغط (جزء من مئة من الثانية بأساس ٣٦)، والمقدّم يجمع كل ما مر عليه
-  const readQ = (sg) => { const V = {}, W = {}; Object.keys(sg || {}).forEach((p) => { const [a, b] = String(sg[p].v).split('.').map(Number); V[p] = a || 0; W[p] = b || 0; }); return { V, W }; };
+  // ما يصل من الجوال لا يُصدَّق كما هو: عدد صحيح بين ٠ و٦٠
+  const cnt = (x) => { const n = Math.floor(+x); return n > 0 ? Math.min(60, n) : 0; };
+  const readQ = (sg) => { const V = {}, W = {}; Object.keys(sg || {}).forEach((p) => { const [a, b] = String((sg[p] || {}).v || '').split('.'); V[p] = cnt(a); W[p] = cnt(b); }); return { V, W }; };
   const valQ = (c, us, V) => { const on = here(c); return Object.fromEntries(us.map((u) => { const m = u.m.filter((p) => on(p) || V[p]); return [u.k, m.reduce((s, p) => s + (V[p] || 0), 0) / Math.max(1, m.length)]; })); };
   let bag = {}, bagR = '';
-  const pour = (r, sg) => { if (bagR !== r) { bagR = r; bag = {}; } Object.keys(sg).forEach((p) => { const s = bag[p] = bag[p] || new Set(); String(sg[p].v).split(',').forEach((x) => x && s.add(parseInt(x, 36) * 10)); }); return bag; };
+  const pour = (r, sg) => { if (bagR !== r) { bagR = r; bag = {}; } Object.keys(sg).forEach((p) => { const s = bag[p] = bag[p] || new Set(); String((sg[p] || {}).v || '').split(',').forEach((x) => { const t = parseInt(x, 36) * 10; if (t >= 0 && t < 60000) s.add(t); }); }); return bag; };
   const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[s.length >> 1] : 0; };
   const group = (P, win) => { const out = []; let i = 0; while (i < P.length) { const t0 = P[i][0], g = {}; while (i < P.length && P[i][0] - t0 <= win) { if (!(P[i][1] in g)) g[P[i][1]] = P[i][0]; i++; } out.push(g); } return out; };
   // شدّات الفريق: نزيل فرق ساعة كل جوال أولًا (انحرافه الثابت عن فريقه)، ثم نجمع الضغطات المتقاربة. القوة = (من ضغط ÷ الفريق)^١٫٥
@@ -375,15 +377,19 @@ window.FZ_MORE = (() => {
       follow(el, c, { total: 700, at: 700, html: `<div class="mr-list">${rows.map(({ u, pts: n }) => `<div style="--tc:${u.c}"><span>${u.m.slice(0, 4).map((p) => CAST.of(p)).join('')}</span><b>${esc(u.n)}</b><em>${plus(n)}</em></div>`).join('')}</div><div class="hb-res">${ropeNote(c, us, c.d.m)}</div>` });
     }
   });
+  const hvs = (n) => (!n ? 'ولا شدّة كاملة' : n === 1 ? '<b>شدّة</b> كاملة' : n === 2 ? '<b>شدّتين</b> كاملتين' : `<b>${ar(n)}</b> ${n < 11 ? 'شدّات' : 'شدّة'} كاملة`);
   function ropeNote(c, us, m) {
-    if (m === 'h') return us.map((u) => `<span style="--tc:${u.c}">${esc(u.n)} <b>${ar((c.rev.f || {})[u.k] || 0)}</b> شدّة كاملة</span>`).join('');
+    if (m === 'h') return us.map((u) => `<span style="--tc:${u.c}">${esc(u.n)} ${hvs((c.rev.f || {})[u.k] || 0)}</span>`).join('');
     const V = c.rev.V || {}, b = Object.keys(V).filter((p) => c.P[p]).sort((x, y) => V[y] - V[x])[0]; return b && V[b] ? `<span style="--tc:${col(c, b)}">أقوى شدّاد: ${nm(c, b)} <b>${ar(V[b])}</b> صح</span>` : '';
   }
   // الحبل المصغّر: يعرف وضع فريقه وعيونه على جواله، ويوقف الضغط لحظة السحبة الكاملة (st.over)
+  let miniOff = null;
   function mini(el, c, my, us, st) {
-    const m = c.d.m, max = TOP[m]; let stop = null;
+    if (miniOff) miniOff();
+    const m = c.d.m, max = TOP[m]; let stop = null, off = false;
+    const quit = miniOff = () => { off = true; clearInterval(iv); if (stop) stop(); if (miniOff === quit) miniOff = null; }, gone = () => !el.isConnected || !$('.hb-mini', el), iv = setInterval(() => { if (gone()) quit(); }, 1000);
     stop = Net.watch(`${room()}/sg/${c.r}`, (sg) => {
-      const e = $('.hb-mini', el); if (!e) { if (stop) stop(); return; } if (!my) return;
+      if (off || gone()) { quit(); return; } const e = $('.hb-mini', el); if (!my) return;
       const v = m === 'h' ? valH(c, us, pour(c.r, sg || {})).v : valQ(c, us, readQ(sg).V), best = Math.max(0, ...us.filter((u) => u !== my).map((u) => v[u.k]));
       const x = us.length === 2 ? Math.max(-1, Math.min(1, (v[my.k] - best) / koOf(m, us))) : Math.min(1, v[my.k] / max) * 2 - 1;
       e.style.setProperty('--x', x.toFixed(3)); e.style.setProperty('--tc', my.c); if (us.length === 2 ? Math.abs(x) >= 1 : Math.max(v[my.k], best) >= max) st.over = true;
@@ -402,7 +408,7 @@ window.FZ_MORE = (() => {
         push(c, `${st.ok}.${st.no}`); setTimeout(() => { delete box.dataset.busy; box.classList.remove('slip'); if (box.isConnected) draw(); }, ok ? 260 : SLIP);
       }));
     };
-    const st = mem(c, { ok: 0, no: 0, till: 0 }, (s, v) => { const [a, b] = v.split('.').map(Number); s.ok += a || 0; s.no += b || 0; }, () => { if (box.isConnected) draw(); }); draw();
+    const st = mem(c, { ok: 0, no: 0, till: 0 }, (s, v) => { const [a, b] = v.split('.'); s.ok += cnt(a); s.no += cnt(b); }, () => { if (box.isConnected) draw(); }); draw();
     mini(el, c, my, us, st);
   }
   function ropeH(el, c) {
@@ -420,7 +426,7 @@ window.FZ_MORE = (() => {
     me: ({ d, rev, m, P, T }) => {
       const c = { d, P, T, ind: m.ind }, us = units(c, d.m), my = us.find((u) => u.m.includes(m.pid)); if (!my) return { st: 'none', title: 'كنت تشجّع', line: 'دورك في الجولة الجاية' };
       const { pts } = ropePts(us, rev.v || {}, d.m), n = pts[my.k], win = n > 0 && n === Math.max(...us.map((u) => pts[u.k])), rk = us.filter((u) => pts[u.k] > n).length + 1, two = us.length === 2, tie = us.filter((u) => pts[u.k] === n).length > 1;
-      return { st: win ? 'ok' : n >= 40 ? 'mid' : 'no', title: win ? (two ? (tie ? 'راس براس!' : 'الحبل لكم!') : 'أعلى واحد!') : two ? 'سحبوكم!' : 'ما وصلت العلم', line: win ? 'عداكم العيب!' : 'معليش، الجايات أكثر', top: two ? 'الحبل لكم!' : 'أعلى واحد!', rank: rk, of: us.length, tie, stat: d.m === 'h' ? ['مع بعض', `${ar((rev.f || {})[my.k] || 0)} <small>شدّة</small>`] : ['جاوبت', `${ar((rev.V || {})[m.pid] || 0)} <small>صح</small>`] };
+      return { st: win ? 'ok' : n >= 40 ? 'mid' : 'no', title: win ? (two ? (tie ? 'راس براس!' : 'الحبل لكم!') : 'أعلى واحد!') : two ? 'سحبوكم!' : 'ما وصلت العلم', line: win ? 'عداكم العيب!' : 'معليش، الجايات أكثر', top: two ? 'الحبل لكم!' : 'أعلى واحد!', rank: rk, of: us.length, tie, stat: d.m === 'h' ? ['مع بعض', `${ar((rev.f || {})[my.k] || 0)} <small>${((n) => (n > 2 && n < 11 ? 'شدّات' : 'شدّة'))((rev.f || {})[my.k] || 0)}</small>`] : ['جاوبت', `${ar((rev.V || {})[m.pid] || 0)} <small>صح</small>`] };
     }
   });
 

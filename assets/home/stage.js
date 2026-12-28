@@ -54,7 +54,7 @@ window.AtharStage = (() => {
   /* ---------- حروف: خلية وحدة تكمل الطريق ---------- */
   function hex(w, api) {
     const s = $('svg', api.g.art).cloneNode(true), box = document.createElement('div'); box.className = 'hive'; s.setAttribute('viewBox', '24 -2 112 94'); $$('.ed', s).forEach((x) => x.remove()); box.append(s); $('.play', w).append(box);
-    api.say('أي خلية تكمّل طريقكم من فوق لتحت؟'); api.foot('<span class="side"><i style="--sc:#2FB51D"></i>أنتم</span><span class="side"><i style="--sc:#FF7A1F"></i>الخصم</span>');
+    api.say('أي خلية تكمّل طريقكم من فوق لتحت؟'); api.foot('<span class="side"><i style="--sc:#28A017"></i>أنتم</span><span class="side"><i style="--sc:#F0640A"></i>الخصم</span>');
     const all = $$('.hc', s), free = all.filter((c) => !c.matches('.g,.o')), WIN = [22, 23]; let tries = 2, over = false;
     s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'لوحة الحروف');
     free.forEach((c, i) => { c.setAttribute('role', 'button'); c.setAttribute('tabindex', i ? -1 : 0); c.setAttribute('aria-label', `خلية ${$('text', c).textContent}`); });

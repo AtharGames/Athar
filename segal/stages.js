@@ -109,6 +109,8 @@ window.FZ_STAGES = (() => {
   }
   // الباقي على لحظة ظهور الجواب، وهي وقت واحد للشاشة والجوالات (S.at في مرحلة الكشف)
   const left = (c, before = 0) => (c.cue ? Math.max(0, c.cue() - before) : 0);
+  // انتظار لحظة الجواب. مع «تقليل الحركة» لا يُختصر على الجوال: هو انتظار للشاشة لا حركة
+  const until = (c, before = 0) => { const ms = left(c, before); return live && !(c.me && F.reduced()) ? live.wait(ms) : new Promise((r) => setTimeout(r, ms)); };
   const busy = () => !!(live && !live.fast && live.root.isConnected);
 
   // =========================================================
@@ -297,7 +299,7 @@ window.FZ_STAGES = (() => {
   window.addEventListener('resize', refit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
 
-  return { add, has, st, use, clear, flow, skip, left, busy, beat, heat, hush, fit, FITS, fitAll, refit, waiting, crowd, card, shoot, strike, race, cheer, secs, MUTE, make, any, get id() { return cur; }, ids: () => Object.keys(REG) };
+  return { add, has, st, use, clear, flow, skip, left, until, busy, beat, heat, hush, fit, FITS, fitAll, refit, waiting, crowd, card, shoot, strike, race, cheer, secs, MUTE, make, any, get id() { return cur; }, ids: () => Object.keys(REG) };
 })();
 
 // =========================================================
@@ -390,7 +392,7 @@ window.FZ_STAGES = (() => {
     me: ({ rev, m, P }, r) => {
       const S = rev.sim || {}, id = S[m.pid] != null ? m.pid : Object.keys(S).find((p) => P[p] && String(P[p].t) === m.team), own = id === m.pid; if (!id) return m.ind ? {} : { title: 'ما وصلت رسمة' };
       const v = S[id], T = v >= 65 ? ['لوحة فنان!', 'طلعت قريبة من الأصل'] : v >= 40 ? ['قريبة!', 'الفكرة واضحة، والجاية أدق'] : ['فن تجريدي!', 'الوقت ظلمك، عوّضها'];
-      return { st: v >= 65 || (rev.rank || {})[id] === 0 ? 'ok' : v >= 40 ? 'mid' : 'no', pts: (rev.pp || {})[id] || 0, title: T[0], line: own ? T[1] : `رسّامكم ${esc(P[id].n)}`, top: 'أحسن رسمة!', rank: ((rev.rank || {})[id] || 0) + 1, of: Object.keys(S).length, tie: false, stat: ['التشابه', `${ar(v)}٪`] };
+      return { st: v >= 65 || (rev.rank || {})[id] === 0 ? 'ok' : v >= 40 ? 'mid' : 'no', pts: (rev.pp || {})[id] || 0, title: T[0], line: own ? T[1] : `رسّامكم ${P[id].n}`, top: 'أحسن رسمة!', rank: ((rev.rank || {})[id] || 0) + 1, of: Object.keys(S).length, tie: false, stat: ['التشابه', `${ar(v)}٪`] };
     }
   });
 

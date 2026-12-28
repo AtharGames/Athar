@@ -204,6 +204,20 @@ def _(b):
 def _(b):
     p = P(b, 'segal', quiz=None); r = p.js("""(()=>{const S=(f)=>({a:new Set([1,2,3,4,5].map(i=>i*1000)),b:new Set([1,2,3,4,5].map(i=>i*1000+f(i)))}),M=FZ_MORE;const t=M.heaves(['a','b'],S(i=>60)),x=M.heaves(['a','b'],S(i=>300+i*40)),lag=M.heaves(['a','b'],S(i=>140));return [t.sum,t.full,x.sum<t.sum,lag.full]})()""")
     eq(r, [5, 5, True, 5], 'قوة الشدّات'); return p
+@case('segal', 'قيمة تالفة من جوال لا تجمّد شد الحبل ولا تزيد نقاط أحد')
+def _(b):
+    p = P(b, 'segal', quiz=None); r = p.js("""(async()=>{const N=FazaaNet,og=N.get,G=FZ_GAMES.GAMES,P={a:{n:'a',t:'0',on:true},b:{n:'b',t:'1',on:true}},T={0:{n:'x',c:'#111'},1:{n:'y',c:'#222'}};let sg={};
+      N.get=async(k)=>k.endsWith('/s/r')?'9':sg;const run=async(g,d,k,v)=>{sg=v;return (await G[g].score({d,k,P,T,ind:false})).pp};
+      const h=await run('habl',{m:'h',u:['a','b']},{},{a:{v:'!,-5,zzzzzz,'},b:{v:null}}),q=await run('habl',{m:'q',u:['a','b'],q:[]},{},{a:{v:'Infinity.0'},b:{v:'-3.x'}}),
+        t=await run('tar',{m:'fly',T:[],e:0},{ok:Array.from({length:14},(_,i)=>i<7?1:0),it:[]},{a:{v:'0'.repeat(40)},b:{v:'0123456'}});N.get=og;return [Object.values(h),Object.values(q),t.a,t.b]})()""")
+    eq(r, [[0, 0], [100, 0], 10, 100], 'النقاط بعد قيم تالفة'); return p
+@case('segal', 'رموز الكلمة الدخيلة لها رسوم الموقع كلها')
+def _(b):
+    p = P(b, 'segal', quiz=None); eq(p.js("""(()=>{const s=new Set();const w=(x)=>{if(typeof x==='string'){const m=x.split('|');if(m.length===2&&/\\p{Extended_Pictographic}/u.test(m[1]))s.add(m[1])}else if(x&&typeof x==='object')Object.values(x).forEach(w)};w(window.FZ_CONTENT.BANK.odd);return [s.size>20,[...s].filter(e=>!AtharArt.has(e))]})()"""), [True, []], 'رمز بلا رسمة'); return p
+@case('segal', '«تقليل الحركة» لا يجعل الجوال يسبق الشاشة')
+def _(b):
+    p = P(b, 'segal', quiz=None); p.q.emulate_media(reduced_motion='reduce'); r = p.js("""(async()=>{const e=document.createElement('div');document.body.append(e);FZ_STAGES.flow(e);const t=performance.now(),c=(me)=>({me,cue:()=>t+600-performance.now()});await FZ_STAGES.until(c(null));const h=performance.now()-t;await FZ_STAGES.until(c({}));return [h<300,performance.now()-t>=590]})()""")
+    eq(r, [True, True], 'الشاشة لا تنتظر، والجوال ينتظرها'); return p
 # ---------- البنوك والأسئلة ----------
 @case('bank', 'Enter بعد التقييم لا يجيب عن السؤال التالي')
 def _(b):
