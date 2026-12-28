@@ -46,7 +46,7 @@ window.Farm = (() => {
   const SP = { sheep: 1.5, hen: 1.9, camel: 1.1, cat: 2.1, dove: 1.4 };
   function spot(M, a, j) { const k = a.c[j]; if (k) return k; const r = Core.rng(a.s + ':' + j); let x = 0, z = 0; for (let g = 0; g < 12; g++) { x = a.q.x + (r() - .5) * a.q.w; z = a.q.z + (r() - .5) * a.q.d; if (M.free(x, z, 1)) break; } return (a.c[j] = [x, z]); }
   // موضع الحيوان عند الوقت t: يمشي ثم يقف يأكل
-  function beast(M, a, t) { const u = (t + a.o) / a.P, j = Math.floor(u), p = spot(M, a, j), q = spot(M, a, j + 1), d = Math.hypot(q[0] - p[0], q[1] - p[1]), T = Math.min(.8, d / SP[a.k] / (a.P / 1000)), k = Math.min(1, (u - j) / (T || 1)); return { x: p[0] + (q[0] - p[0]) * k, z: p[1] + (q[1] - p[1]) * k, a: Math.atan2(q[0] - p[0], q[1] - p[1]), v: k < 1 ? 1.4 : 0 }; }
+  function beast(M, a, t) { const u = (t + a.o) / a.P, j = Math.floor(u), p = spot(M, a, j), q = spot(M, a, j + 1), d = Math.hypot(q[0] - p[0], q[1] - p[1]), T = Math.min(.8, d / (SP[a.k] || 1.3) / (a.P / 1000)), k = Math.min(1, (u - j) / (T || 1)); return { x: p[0] + (q[0] - p[0]) * k, z: p[1] + (q[1] - p[1]) * k, a: Math.atan2(q[0] - p[0], q[1] - p[1]), v: k < 1 ? 1.4 : 0 }; }
   const zoneAt = (M, x, z) => M.zone.find((q) => Math.abs(x - q.x) < q.w / 2 && Math.abs(z - q.z) < q.d / 2) || null;
 
   /* ---------- القطع ---------- */
