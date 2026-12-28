@@ -264,6 +264,8 @@ window.Play = (() => {
     // أين تنتهي كل ساحة على شريط التقدّم
     const marks = () => (st.road && st.C.sah ? st.C.sah.map((a) => clamp(roadS(st.road, a.e.slice(0, 3)) / st.road.len)) : []);
     // الساحة التي فيها هذا المكان أو التي أمامه (من صفر)، وعدد الساحات يعني المكان الأخير
+    // إلى أي جهة ننظر من المكان الذي فيه الكرة؟ 0 إلى الأمام كما كُتب النص، و1 التفتنا يسارًا، و2 إلى الخلف، و3 يمينًا
+    function facing(p) { if (isIn(p)) return 0; const a = st.road && court(p), d = wrapA(cam.dy - rotW() - (a ? Math.atan2(a.y[1], a.y[0]) : Math.PI / 2)), m = Math.abs(d); return m < 1.05 ? 0 : m > 2.09 ? 2 : d > 0 ? 1 : 3; }
     function placeOf(p) { const L = st.C.sah || [], a = court(p); if (a) return a.n - 1; if (!st.road || !L.length) return L.length; st.ex = st.ex || L.map((e) => roadS(st.road, e.e.slice(0, 3))); const s = roadS(st.road, p), k = st.ex.findIndex((e) => s < e - 0.1); return k < 0 ? L.length : k; }
     // مخرج الساحة: أسهم خضراء تمشي نحوه، أو حلقة تنبض حول البئر
     function exits() {
@@ -289,7 +291,7 @@ window.Play = (() => {
         const chev = (u, c, al, k) => { const tip = at(u + 0.17 * e * k, m); fx.quad(at(u, m - h), at(u - 0.12 * e, m - h), V.add(tip, V.sub(at(u - 0.12 * e, m), at(u, m))), tip, c, al, 0); fx.quad(at(u, m + h), at(u - 0.12 * e, m + h), V.add(tip, V.sub(at(u - 0.12 * e, m), at(u, m))), tip, c, al, 0); }; for (let u = u0 + ph; u < u1; u += gap) { const al = Math.min(1, (u - u0) * 4, (u1 - u) * 4); if (al > 0.05) chev(u, [0.99, 0.75, 0.22], 0.9 * al, 1); }
         const g = nx ? f0(b.on, nx) : f; if (nx && Math.sign(g) !== Math.sign(f)) { const q = Math.sign(g); head(Array.from({ length: 9 }, (_, k) => { const w = at((u0 + u1) / 2 + q * (k / 8 - 0.5) * 1.8, m); w[2] += 0.16; return w; }), 0.75 * pulse + 0.2, eye, 0.24, [0, 0, 1]); } });
       if (nx) C.pools.forEach((p) => { if (typeof p.z === 'number') return; const a = S.val(p.z, tau, s.S), b = S.val(p.z, tau, nx); if (Math.abs(a - b) < 0.05) return; const up = b > a, P = p.poly || Array.from({ length: 20 }, (_, k) => [p.x + p.r * Math.cos(k * 0.314), p.y + p.r * Math.sin(k * 0.314)]), n = P.length, c = P.reduce((q, v) => [q[0] + v[0] / n, q[1] + v[1] / n], [0, 0]), z = Math.max(a, b, p.lo === undefined ? -9 : p.lo) + 0.03, al = pulse * (st.aim ? 1 : 0.85); if (up) for (let k = 0; k < n; k++) { const q = P[k], r = P[(k + 1) % n]; fx.quad(worldOf([c[0], c[1], z]), worldOf([q[0], q[1], z]), worldOf([r[0], r[1], z]), worldOf([c[0], c[1], z]), [0.1, 0.75, 0.95], 0.34 * al, 0); }
-        const L = [...P, P[0]].map((q) => worldOf([c[0] + (q[0] - c[0]) * 0.96, c[1] + (q[1] - c[1]) * 0.96, z])); fx.ribbon(L, 0.1, up ? CY : [1, 1, 1], 0.9 * al, up ? 0 : 2); const R0 = [c[0], c[1]]; head(Array.from({ length: 6 }, (_, k) => worldOf([R0[0] + (p.hx || 0), R0[1] + (p.hy || 0), z + 0.12 + (up ? k / 5 : 1 - k / 5) * 0.62])), 0.95 * al, eye, 0.17); });
+        const L = [...P, P[0]].map((q) => worldOf([c[0] + (q[0] - c[0]) * 0.96, c[1] + (q[1] - c[1]) * 0.96, z])); fx.ribbon(L, 0.1, up ? CY : [1, 1, 1], 0.9 * al, up ? 0 : 2); let R0 = c; if (C.posts.some((o) => Math.hypot(o.x - c[0], o.y - c[1]) < 0.5)) { /* نخلة في وسط الحوض: السهم أمامها لا في رأسها */ let m = 1e9; for (let k = 0; k < n; k++) { const q = V.mix([...P[k].slice(0, 2), z], [...P[(k + 1) % n].slice(0, 2), z], 0.5), w = worldOf(q), l = Math.hypot(w[0] - eye[0], w[1] - eye[1]); if (l < m) { m = l; R0 = [mix(c[0], q[0], 0.7), mix(c[1], q[1], 0.7)]; } } } head(Array.from({ length: 6 }, (_, k) => worldOf([R0[0], R0[1], z + 0.12 + (up ? k / 5 : 1 - k / 5) * 0.62])), 0.95 * al, eye, 0.17); });
     }
     // سهم يبيّن إلى أين ستتحرك القطعة: مستقيم لما ينزاح، وقوس لما يلف
     function arrow(mv, a, b, al, eye) {
@@ -332,7 +334,7 @@ window.Play = (() => {
     requestAnimationFrame(frame);
     const spot = () => { const i = canHit(); return i < 0 ? null : view.project(worldOf(ballAt(i))); }; // مكان كرتك على الشاشة
     const arena = () => { const p = st.H && st.cur[Math.max(0, subject())]; return (p && st.road && court(p)) || null; }; // الساحة التي فيها الكرة، أو null
-    return { st, cam, hole, wide, spot, arena, watch, mineAgain, turnTo, title, remote, incoming, stop, canHit, subject, flock, mineNow, shoot, setAim, worldOf, ballAt, aimYaw, progress, roadOf, marks, placeOf };
+    return { st, cam, hole, wide, spot, arena, watch, mineAgain, turnTo, title, remote, incoming, stop, canHit, subject, flock, mineNow, shoot, setAim, worldOf, ballAt, aimYaw, progress, roadOf, marks, placeOf, facing };
   }
   return { create };
 })();
