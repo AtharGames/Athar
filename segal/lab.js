@@ -21,6 +21,10 @@ window.FZ_LAB = (() => {
   const room = () => (HOST ? store.get('fazaa-host-room') : mine().room);
   // المتصلون الآن (من لوحة المقدّم: make لا يصلها جدول المشاركين)
   const online = () => $$('#teamsBoard .pchip:not(.off)').map((b) => b.dataset.pid);
+  // عدد المتصلين في كل جهة: كل فريق جهة، وفي الفردي تنقسم الساحة نصفين
+  const sides = () => { const t = $('#teamsBoard'); if (!t) return []; if (t.classList.contains('solo')) { const n = online().length; return [Math.ceil(n / 2), Math.floor(n / 2)]; } return $$('.tcol', t).map((x) => $$('.pchip:not(.off)', x).length).filter(Boolean); };
+  // إنهاء الجولة قبل وقتها من المسار المعتاد نفسه (زر المقدّم «أنهِ الوقت»)
+  const endNow = () => { const b = $('#nextBtn'); if (b && !b.disabled) b.click(); };
 
   // ---------- القناة الحية ----------
   let offLive = null;
@@ -66,7 +70,6 @@ window.FZ_LAB = (() => {
   // حلقة رسم ما دام العنصر معروضًا
   const loop = (el, f) => { const st = (t) => { if (!el.isConnected) return; if (f(t) === false) return; requestAnimationFrame(st); }; requestAnimationFrame(st); };
   const elapsed = (c) => c.dl * 1000 - c.left() * 1000;
-  // آخر ٣ ثوانٍ قبل البداية: كلمة كبيرة فوق المسرح
   // النتيجة على جوالي
   const myLine = (kind, big, small = '') => `<div class="lb-mine ${kind}"><b>${big}</b>${small ? `<small>${small}</small>` : ''}</div>`;
   // جدول ترتيب مختصر للكشف
@@ -74,5 +77,5 @@ window.FZ_LAB = (() => {
   const memo = {}; // حالة الجولة على الجوال: تبقى لو أُعيد الرسم في وسطها
   const mem = (r, d) => { if (!memo[r]) { Object.keys(memo).forEach((k) => delete memo[k]); memo[r] = d; } return memo[r]; };
 
-  return { reg, HOST, room, online, watch, readLive, push, ind, col, nm, face, setMood, wait, secs, count, party, loop, elapsed, myLine, rank, mem, toLatin };
+  return { reg, HOST, room, online, sides, endNow, watch, readLive, push, ind, col, nm, face, setMood, wait, secs, count, party, loop, elapsed, myLine, rank, mem, toLatin };
 })();

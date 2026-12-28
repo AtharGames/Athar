@@ -8,8 +8,8 @@
   const L = window.FZ_LAB; if (!L) return;
   const F = window.FZ, { $, $$, ar, plus, rng, FX } = F;
 
-  // عدد الكراسي حسب الحضور: يكفي لتكون الزحمة ممكنة لا مؤكدة (الأرقام مجرّبة بمحاكاة)
-  const seatsFor = (n) => (n <= 2 ? 3 : n <= 4 ? n + 1 : n <= 6 ? n : n <= 8 ? 7 : n <= 10 ? 8 : 10);
+  // عدد الكراسي حسب الحضور: بالمحاكاة يجلس لحاله ٣٠ إلى ٧٠٪ من اللاعبين، وينكسر كرسي إلى ثلاثة كل جولة
+  const seatsFor = (n) => (n <= 2 ? 4 : n <= 4 ? n + 2 : n <= 6 ? n + 1 : Math.min(10, n));
   const valuesFor = (m) => Array.from({ length: m }, (_, i) => Math.round((100 - i * (80 / (m - 1))) / 5) * 5);
   const TINT = ['#E8554E', '#1FA971', '#0FA3B1', '#8257E5', '#E59A1C', '#E0559B', '#3B82F6', '#D97706', '#16A34A', '#DB2777'];
 

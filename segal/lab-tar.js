@@ -82,7 +82,7 @@
         for (const i of worst) {
           if (!alive()) return;
           const it = rv.k.it[i], w = who[i];
-          sky.innerHTML = `<div class="tr-fly ${c.d.m}"><span class="wing l"></span><img src="${art(it[0])}" alt=""><span class="wing r"></span></div><p class="tr-who">${w.slice(0, 5).map((p) => L.face(c, p, 4)).join('')}<b>${w.length > 1 ? M.bad(it[1]).replace(/^\S+/, (x) => (x === 'قال' ? 'قالوا' : x + 'وا')) : M.bad(it[1])}!</b></p>`;
+          sky.innerHTML = `<div class="tr-fly ${c.d.m}">${c.d.m === 'fly' ? '<span class="wing l"></span>' : ''}<img src="${art(it[0])}" alt="">${c.d.m === 'fly' ? '<span class="wing r"></span>' : ''}</div><p class="tr-who">${w.slice(0, 5).map((p) => L.face(c, p, 4)).join('')}<b>${w.length > 1 ? M.bad(it[1]).replace(/^\S+/, (x) => (x === 'قال' ? 'قالوا' : x + 'وا')) : M.bad(it[1])}!</b></p>`;
           FX.swoosh(); setTimeout(() => FX.pop(420), 250); await L.wait(1900);
         }
         if (!alive()) return;
