@@ -14,6 +14,6 @@ Sets.stack = (S, K, B, o) => {
   o.plats.forEach(({ w, h, z, d }) => { const n = Math.max(1, Math.round(w / 7.4)), m = h > 3 ? 2 : 1; for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) put('mst', (i - (n - 1) / 2) * w / n, j * h / m, z, 0, [w / n / 7.4, h / m / 1.15, d / 3.4], { tint: '#FFF1DF' }); });
   o.rugs.forEach(({ w, d, y, z }) => { const n = Math.max(1, Math.round(w / 3)); for (let i = 0; i < n; i++) put('bsa', (i - (n - 1) / 2) * w / n, y, z, 0, [w / n / 3, 1, d]); });
   men.forEach((p) => { const q = SP[p.id], r = R * 1.06 * q.s; put('qad', q.x, q.y, q.z, .4, [r, BASE * .985 * q.s, r]); });
-  B.done(); const steam = Rkn.steam(K, S, [{ x: -7.6, y: 1.7, z: -8.2, r: .34, h: 3.2, n: 7, v: .22 }, { x: 7.8, y: 1.6, z: -8.0, r: .3, h: 3, n: 7, v: .2 }], { op: .4 }), mote = Rkn.motes(K, S, { glows: [-1, 1].map((s) => [s * 5.3, 2.75, -2.05, 2.8]), box: [-9, .5, -8, 9, 9, 1], n: 24, size: .12, op: .5, up: .012 });
-  return { tick(t) { B.tick(t); steam(t); mote(t); } };
+  B.done(); const mote = Rkn.motes(K, S, { glows: [-1, 1].map((s) => [s * 5.3, 2.75, -2.05, 2.8]), box: [-9, .5, -8, 9, 9, 1], n: 24, size: .12, op: .5, up: .012, steam: [{ x: -7.6, y: 1.7, z: -8.2, r: .34, h: 3.2, n: 7, v: .22 }, { x: 7.8, y: 1.6, z: -8.0, r: .3, h: 3, n: 7, v: .2 }] });
+  return { tick(t) { B.tick(t); mote(t); } };
 };

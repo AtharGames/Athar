@@ -5,7 +5,7 @@
    Rkn.open(K, S, 'sneak') → B أو null إن لم تصل، فتبني اللعبة شكلها القديم
      B.put(قطعة، x، y، z، دوران، مقاس، { far بعيد بلا ظل، wave قماش أو سعف يتمايل: مداه، paint لون الخشب، red لون بدل الأحمر، rug لون السجادة، tint })   B.done() يدمج الكل: نداء رسم واحد للثابت وآخر للمتمايل
      B.one(قطعة) شبكة وحدها لما يتحرك   B.many(قطعة، عدد) نسخ متكررة   B.tick(t) كل إطار
-   Rkn.steam(K, S, [{ x, y, z, r, h, n }]) بخار أو دخان   Rkn.motes(K, S, {…}) توهّج الفوانيس وهباء الضوء   Rkn.shafts(K, S, […]) أشعة   Rkn.floor(K, …) أرض مرسومة منقوشة
+   Rkn.steam(K, S, [{ x, y, z, r, h, n }]) نفثات كرتونية (نداء وحده)   Rkn.motes(K, S, {…}) توهّج الفوانيس وهباء الضوء   Rkn.shafts(K, S, […]) أشعة   Rkn.floor(K, …) أرض مرسومة منقوشة
    شكل فقط: لا شيء هنا يعرف قواعد اللعبة.
    ========================================================= */
 window.Sets = window.Sets || {};
@@ -28,11 +28,11 @@ window.Rkn = (() => {
       put(id, x = 0, y = 0, z = 0, ry = 0, s = 1, o = {}) { if (Q.g[id]) L[o.wave ? 'wave' : o.far ? 'far' : 'near'].push({ g: Q.g[id], m: mx(x, y, z, ry, s), o, id }); return B; },
       one(id, o = {}) { const g = o.paint || o.tint || o.red || o.rug ? shade(Q.merge([{ g: Q.g[id], m: new T.Matrix4() }]), [{ g: Q.g[id], o }]) : Q.g[id].clone(), m = new T.Mesh(g, Q.mat); if (o.shadow !== false) m.castShadow = m.receiveShadow = true; return m; },
       many(id, n, o = {}) { const m = new T.InstancedMesh(Q.g[id].clone(), Q.mat, n); m.castShadow = o.shadow !== false; m.receiveShadow = true; m.frustumCulled = false; return m; },
-      done(to = S.scene) { const out = {};
-        ['near', 'far', 'wave'].forEach((k) => { const l = L[k]; if (!l.length) return; const g = shade(Q.merge(l), l); let mat = Q.mat;
-          if (k === 'wave') { mat = waveM(Q); const n = g.attributes.position.count, A = new Float32Array(n * 4); let a = 0; l.forEach((q, j) => { const p = q.g.attributes.position, w = q.o.wave, H = q.h || Q.h[q.id], y0 = w.y0 || 0, y1 = w.y1 === undefined ? H : w.y1, e = q.m.elements; for (let i = 0; i < p.count; i++, a++) { const u = Math.max(0, Math.min(1, (p.getY(i) - y0) / (y1 - y0))), v = u * u * w.a, ph = (w.p || j * 1.7) + p.getX(i) * (w.k === undefined ? .9 : w.k); A[a * 4] = v * (w.x === undefined ? .5 : w.x); A[a * 4 + 1] = v * (w.y || 0); A[a * 4 + 2] = v * (w.z === undefined ? .8 : w.z); A[a * 4 + 3] = ph + e[12] * .4; } }); g.setAttribute('aw', new T.BufferAttribute(A, 4)); }
-          const m = new T.Mesh(g, mat); m.castShadow = k === 'near'; // المتمايل والبعيد بلا ظل: أخف
-          m.receiveShadow = true; m.name = 'set-' + k; to.add(m); out[k] = m; L[k] = []; }); return out; },
+      // الثابت والمتمايل شبكة واحدة (وظلها)، والبعيد الكثير وحده بلا ظل
+      done(to = S.scene) { const out = {}, tri = (l) => l.reduce((n, q) => n + q.g.index.count / 3, 0), split = tri(L.far) > 6000, sets = { near: [...L.near, ...L.wave, ...(split ? [] : L.far)], far: split ? L.far : [] };
+        Object.keys(sets).forEach((k) => { const l = sets[k]; if (!l.length) return; const g = shade(Q.merge(l), l); let mat = Q.mat;
+          if (l.some((q) => q.o.wave)) { mat = waveM(Q); const n = g.attributes.position.count, A = new Float32Array(n * 4); let a = 0; l.forEach((q, j) => { const p = q.g.attributes.position, w = q.o.wave; if (!w) { a += p.count; return; } const y0 = w.y0 || 0, y1 = w.y1 === undefined ? Q.h[q.id] : w.y1, e = q.m.elements; for (let i = 0; i < p.count; i++, a++) { const u = Math.max(0, Math.min(1, (p.getY(i) - y0) / (y1 - y0))), v = u * u * w.a, ph = (w.p || j * 1.7) + p.getX(i) * (w.k === undefined ? .9 : w.k); A[a * 4] = v * (w.x === undefined ? .5 : w.x); A[a * 4 + 1] = v * (w.y || 0); A[a * 4 + 2] = v * (w.z === undefined ? .8 : w.z); A[a * 4 + 3] = ph + e[12] * .4; } }); g.setAttribute('aw', new T.BufferAttribute(A, 4)); }
+          const m = new T.Mesh(g, mat); m.castShadow = k === 'near'; m.receiveShadow = true; m.name = 'set-' + k; to.add(m); out[k] = m; }); L.near = []; L.far = []; L.wave = []; return out; },
       tick(t) { uT.value = K.still ? 0 : Math.floor(t * 20) / 20; } };
     return B;
   }
@@ -41,15 +41,16 @@ window.Rkn = (() => {
     if (K.still || W3.low || !list.length) return NOP; const { T } = K, N = list.reduce((s, q) => s + (q.n || 4), 0), m = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshBasicMaterial({ color: o.color || '#FFF8EA', transparent: true, opacity: o.op || .42, depthWrite: false }), N), M = new T.Matrix4(), q0 = new T.Quaternion(), p = new T.Vector3(), s = new T.Vector3(); m.frustumCulled = false; m.raycast = NOP; S.add(m);
     const f = (t) => { let i = 0; f.list.forEach((q, j) => { const n = q.n || 4, h = q.h || 1.2, r = q.r || .14; for (let k = 0; k < n; k++) { const u = (t * (q.v || .34) + k / n + j * .37) % 1, w = q.off ? 0 : Math.sin(u * 3.1416); m.setMatrixAt(i++, M.compose(p.set(q.x + Math.sin(u * 5 + j + k) * r * .9 * u, q.y + u * h, q.z + Math.cos(u * 4 + k) * r * .4), q0, s.setScalar(Math.max(.0001, r * w * (.55 + u * 1.1))))); } }); m.instanceMatrix.needsUpdate = true; }; f.list = list; f.mesh = m; return f;
   }
-  // توهّج الفوانيس والنار (glows: [[x, y, z, القطر, اللون]]) وهباء يطفو في الضوء أو شرر (box, n, up): كلها نداء رسم واحد
+  // توهّج الفوانيس والنار (glows: [[x, y, z, القطر, اللون]]) وهباء يطفو في الضوء أو شرر (box, n, up) وبخار ناعم (steam: [{ x, y, z, r, h, n, v, op }]): كلها نداء رسم واحد
   function motes(K, S, o) {
-    const { T } = K, L = o.glows || [], n = K.still || W3.low || !o.box ? 0 : o.n || 26, N = L.length + n; if (!N) return NOP;
+    const { T } = K, L = o.glows || [], n = K.still || W3.low || !o.box ? 0 : o.n || 26, V = K.still || W3.low ? [] : (o.steam || []).flatMap((q, j) => [...Array(q.n || 4)].map((_, k, l) => ({ q, j, k, m: l.length }))), N = L.length + n + V.length; if (!N) return NOP;
     const P = new Float32Array(N * 3), A = new Float32Array(N), Cc = new Float32Array(N * 3), r = Core.rng('motes' + (o.seed || '')), Z = [...Array(n)].map(() => [r(), r(), r(), r()]), g = new T.BufferGeometry(), f = 1 / Math.tan((S.cam.fov || 34) * Math.PI / 360), c = new T.Color(), set = (i, col, k, d) => { c.set(col); Cc[i * 3] = c.r * k; Cc[i * 3 + 1] = c.g * k; Cc[i * 3 + 2] = c.b * k; A[i] = d * f; };
-    L.forEach(([x, y, z, d, col], i) => { P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z; set(i, col || '#FFC24A', .72, d); }); for (let i = 0; i < n; i++) set(L.length + i, o.color || '#FFF1C4', o.op || .7, o.size || .16);
+    L.forEach(([x, y, z, d, col], i) => { P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z; set(i, col || '#FFC24A', .72, d); }); for (let i = 0; i < n; i++) set(L.length + i, o.color || '#FFF1C4', o.op || .7, o.size || .16); V.forEach((v, i) => set(L.length + n + i, '#FFF3DE', 0, 0));
     g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('color', new T.BufferAttribute(Cc, 3)); g.setAttribute('asz', new T.BufferAttribute(A, 1));
     const mt = new T.PointsMaterial({ color: '#ffffff', size: 1, map: K.glow().material.map, vertexColors: true, transparent: true, depthWrite: false, blending: 2, fog: false }); mt.userData.keep = true; mt.onBeforeCompile = (q) => { q.vertexShader = q.vertexShader.replace('uniform float size;', 'uniform float size;attribute float asz;').replace('gl_PointSize = size;', 'gl_PointSize = size*asz;'); }; mt.customProgramCacheKey = () => 'air';
     const m = new T.Points(g, mt); m.frustumCulled = false; m.raycast = NOP; m.renderOrder = 2; S.add(m); if (!n && K.still) return NOP; const [x0, y0, z0, x1, y1, z1] = o.box || [0, 0, 0, 0, 0, 0], B0 = Cc.slice();
     return (t) => { const a = g.attributes, q = Math.floor(t * 12) / 12; Z.forEach((e, k) => { const i = (L.length + k) * 3, u = (e[1] + t * (o.up || .02) * (.6 + e[3])) % 1; P[i] = x0 + (x1 - x0) * e[0] + Math.sin(t * .6 + e[3] * 9) * (o.sway || .35); P[i + 1] = y0 + (y1 - y0) * u; P[i + 2] = z0 + (z1 - z0) * e[2] + Math.cos(t * .5 + e[3] * 7) * (o.sway || .35); }); a.position.needsUpdate = true;
+      if (V.length) { V.forEach(({ q: e, j, k, m: w }, z) => { const i = L.length + n + z, u = (t * (e.v || .34) + k / w + j * .37) % 1, r0 = e.r || .14, s = Math.sin(u * 3.1416) * (e.op || .34); P[i * 3] = e.x + Math.sin(u * 5 + j + k) * r0 * 1.1 * u; P[i * 3 + 1] = e.y + u * (e.h || 1.2); P[i * 3 + 2] = e.z; A[i] = r0 * (3.2 + u * 5) * f; Cc[i * 3] = s; Cc[i * 3 + 1] = s * .95; Cc[i * 3 + 2] = s * .86; }); a.asz.needsUpdate = a.color.needsUpdate = true; }
       if (!K.still && L.length) { L.forEach((e, i) => { const k = 1 + .14 * Math.sin(q * 7 + i * 2.3) + .06 * Math.sin(q * 13 + i); for (let j = 0; j < 3; j++) Cc[i * 3 + j] = B0[i * 3 + j] * k; }); a.color.needsUpdate = true; } };
   }
   // أشعة شمس: [{ a: [x,y,z] من، b: [x,y,z] إلى، w0, w1 عرضها }]

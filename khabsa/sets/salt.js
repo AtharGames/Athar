@@ -16,8 +16,7 @@ Sets.salt = (S, K, B, o) => {
   o.seats.forEach((p, i) => { const r = .95 * Q + .12; put('qad', p.x, 0, p.z, i, [r, .32, r], { tint: i % 2 ? '#BFE9DF' : '#FFE9B0' }); });
   B.done(); const back = new T.Mesh(new T.PlaneGeometry(60, 40), K.mat('#8A5B33')); back.position.set(0, 10, BW - 3); S.add(back); const under = new T.Mesh(new T.PlaneGeometry(60, 60), K.mat('#A8743F')); under.rotation.x = -Math.PI / 2; under.position.y = -.05; under.receiveShadow = true; S.add(under);
   // شمس العصر من النوافذ المثلثة، وهباء يطفو فيها
-  Rkn.shafts(K, S, [-4.6, -1.54, 1.54, 4.6].map((x) => ({ a: [x, 6.5, W0 + .1], b: [x + 3.4, .2, W0 + 6.5], w0: .3, w1: 1.15 })), '#FFDf9C'.toUpperCase(), .2); const mote = Rkn.motes(K, S, { glows: [[-6.6, 2.45, -5.5, 3.8], [6.6, 2.45, -5.5, 3.8], [-3.1, 1.25, W0 + 1.1, 3.4, '#FF8A2C'], [-1.02, 2.5, W0 + .35, 1.8]], box: [-6, .6, W0 + .6, 6, 5.2, W0 + 7], n: 30, size: .13, op: .55, up: .018 });
-  const steam = Rkn.steam(K, S, [{ x: -3.35, y: 2.0, z: W0 + .75, r: .13, h: 1.3, n: 4 }, { x: -2.8, y: 1.8, z: W0 + .9, r: .1, h: 1.1, n: 3 }, { x: -1.1, y: .85, z: W0 + .9, r: .12, h: 2.2, n: 6, v: .2 }, { x: 0, y: 1.35, z: CZ, r: .15, h: 1.5, n: 5 }], { op: .3 });
+  Rkn.shafts(K, S, [-4.6, -1.54, 1.54, 4.6].map((x) => ({ a: [x, 6.5, W0 + .1], b: [x + 3.4, .2, W0 + 6.5], w0: .3, w1: 1.15 })), '#FFDf9C'.toUpperCase(), .2); const mote = Rkn.motes(K, S, { glows: [[-6.6, 2.45, -5.5, 3.8], [6.6, 2.45, -5.5, 3.8], [-3.1, 1.25, W0 + 1.1, 3.4, '#FF8A2C'], [-1.02, 2.5, W0 + .35, 1.8]], box: [-6, .6, W0 + .6, 6, 5.2, W0 + 7], n: 30, size: .13, op: .55, up: .018, steam: [{ x: -3.35, y: 2.0, z: W0 + .75, r: .13, h: 1.3, n: 4, op: .16 }, { x: -2.8, y: 1.8, z: W0 + .9, r: .1, h: 1.1, n: 3, op: .16 }, { x: -1.1, y: .85, z: W0 + .9, r: .12, h: 2.2, n: 6, v: .2, op: .13 }, { x: 0, y: 1.35, z: CZ, r: .13, h: 1.5, n: 5, op: .12 }] });
   const tray = B.one('snp'); tray.scale.set(TR, 1, TR); tray.position.y = .04; const pot = B.one('brd');
-  return { tray, pot, cup: () => B.one('kob'), tick(t) { B.tick(t); mote(t); steam(t); } };
+  return { tray, pot, cup: () => B.one('kob'), tick(t) { B.tick(t); mote(t); } };
 };
