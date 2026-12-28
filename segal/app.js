@@ -52,7 +52,7 @@
   // الواجهة العامة
   // =========================================================
   function boothsHTML() {
-    return GM.ORDER.map((id) => `<span class="booth" title="${esc(G[id].idea)}"><i>${G[id].ico}</i>${esc(G[id].name)}</span>`).join('');
+    return GM.ORDER.map((id) => `<span class="booth" title="${esc(G[id].idea)}"><i>${G[id].ico}</i>${esc(G[id].name)}${G[id].fresh ? '<em class="new-tag">جديد</em>' : ''}</span>`).join('');
   }
   function netStatus(on, idle) {
     const d = $('#netDot');

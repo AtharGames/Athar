@@ -178,6 +178,24 @@ def _(b):
     p = P(b, 'segal', quiz=None); r = p.js("""(()=>{const S=FZ_SCENE;let a=0,b=0,c=0;for(let s=1;s<=30;s++){const f=S.scene(s).facts,w=f.filter(x=>x.have||x.n>0||x.text).map(x=>x.w[0]).filter(x=>!x.includes(' '));
       a+=S.describeScore(w.join('، '),f).score;b+=S.describeScore(w.map((x,i)=>(i?'و':'')+'ال'+x).join(' '),f).score;c+=S.describeScore(w.map((x,i)=>(i?'و':'')+x).join(' '),f).score}return [a,b,c].map(x=>Math.round(x/30))})()""")
     eq(min(r[1], r[2]) >= r[0] - 2, True, f'متوسط الوصف بالفواصل ثم «والـ» ثم «و» {r}'); return p
+@case('segal', 'الفقرات الأربع الجديدة: كاملة بمسارحها وشرحها، ومطفأة في القائمة الافتراضية')
+def _(b):
+    p = P(b, 'segal', quiz=None); p.open('segal/?net=local'); p.wait(900)
+    eq(p.js("""(()=>{const I=['krasi','tar','habl','darba'],G=FZ_GAMES.GAMES;return I.map(i=>[G[i].fresh===true,FZ_GAMES.ORDER.includes(i),FZ_STAGES.has(i),FZ_DEMO.has(i),['make','score','host','reveal','phone','phoneRev'].every(k=>typeof G[i][k]==='function'),G[i].idea.length<60].every(Boolean))})()"""), [True] * 4, 'كل فقرة كاملة')
+    p.click('#openRoom'); p.q.wait_for_selector('#screen-lobby.active'); p.wait(400); p.click('#setBtn'); p.wait(500)
+    eq(p.js("[...document.querySelectorAll('.pl li')].filter(l=>!l.classList.contains('off')).length"), 13, 'المفعّل افتراضيًا'); return p
+@case('segal', 'زحمة كراسي: لحالك تأخذ نقاط الكرسي، ومع غيرك صفر للكل')
+def _(b):
+    p = P(b, 'segal', quiz=None); eq(p.js("""(()=>{const G=FZ_GAMES.GAMES.krasi,P={a:{},b:{},c:{}},A={a:{v:'0'},b:{v:'0'},c:{v:'2'},x:{v:'1'}};const r=G.score({A,P,d:{v:[100,60,20]}});return [r.pp.a,r.pp.b,r.pp.c,r.pp.x===undefined]})()"""), [0, 0, 20, True], 'النقاط'); return p
+@case('segal', 'بضربة وحدة: الخربشة صفر، والرسمة القريبة عالية، والدائرة لا تنفع مكان الخريطة')
+def _(b):
+    p = P(b, 'segal', quiz=None); r = p.js("""(()=>{const M=FZ_MORE,on=(s)=>M.shape(s).map(([x,y])=>[50+x*26,50+y*26]),z=Array.from({length:120},(_,i)=>[15+i*0.58,i%8<4?20+(i%4)*15:80-(i%4)*15]);
+      return {full:['circle','car','ksa'].map(s=>M.match(M.unpack(M.pack(on(s))),s)),mess:['circle','car','ksa'].map(s=>M.match(z,s)),wrong:M.match(on('circle'),'ksa'),line:M.match([[10,50],[30,50],[50,50],[60,50],[70,50],[80,50],[85,50],[90,50]],'square')}})()""")
+    eq(min(r['full']) >= 95 and max(r['mess']) <= 5 and r['wrong'] <= 40 and r['line'] <= 10, True, f'حكم الرسم {r}'); return p
+@case('segal', 'شد الحبل: الضغط مع بعض أقوى من الضغط المتفرق')
+def _(b):
+    p = P(b, 'segal', quiz=None); r = p.js("""(()=>{const S=(f)=>({a:new Set([1,2,3,4,5].map(i=>i*1000)),b:new Set([1,2,3,4,5].map(i=>i*1000+f(i)))}),M=FZ_MORE;const t=M.heaves(['a','b'],S(i=>60)),x=M.heaves(['a','b'],S(i=>300+i*40)),lag=M.heaves(['a','b'],S(i=>140));return [t.sum,t.full,x.sum<t.sum,lag.full]})()""")
+    eq(r, [5, 5, True, 5], 'قوة الشدّات'); return p
 # ---------- البنوك والأسئلة ----------
 @case('bank', 'Enter بعد التقييم لا يجيب عن السؤال التالي')
 def _(b):
