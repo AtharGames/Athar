@@ -237,7 +237,7 @@ body.tv .sa-n{font-size:24px}@keyframes sa{0%{transform:translateX(-50%) scale(1
   function demo(root, av, wait, av2 = '61') {
     UI.stop(); const my = ++gen; root.innerHTML = `<h1 id="dt">${STEPS[0]}</h1><div class="steps"><span class="on"></span><span></span><span></span></div><div id="fld" class="dm"><div class="field"></div></div>`;
     const st = (i) => { const h = root.querySelector('#dt'); if (!h) return; h.textContent = STEPS[i]; root.querySelectorAll('.steps span').forEach((x, j) => x.classList.toggle('on', j <= i)); }, V = { stop() { UI.stop(); } };
-    wait(2700, () => st(1)); wait(5500, () => st(2)); if (av2[1] === av[1]) av2 = av2[0] + (+av2[1] + 3) % 8; const av3 = ((+av[0] + 5) % 8) + '' + ((+av[1] + 5) % 8);
+    wait(2700, () => st(1)); wait(5500, () => st(2)); if (av2[1] === av[1]) av2 = av2[0] + (+av2[1] + 3) % 8; const av3 = ((Cast.part(av, 0) + 5) % 16).toString(36) + ((+av[1] + 5) % 8);
     if (!W3.ok()) { const f = root.querySelector('.field'); f.style.cssText = 'display:grid;place-items:center;cursor:default'; f.innerHTML = `<div style="width:55%">${Cast.svg(av, 'sly')}</div>`; return V; }
     const t0 = performance.now(), now = () => performance.now() - t0; let did = {};
     W3.load().then((K) => {
