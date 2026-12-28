@@ -10,8 +10,13 @@ import forge
 _shoot = forge.shoot
 def shoot(S):   # اللوحة نفسها بضغط أعلى: فيها شيش دقيق كثير
     from PIL import Image
-    _shoot(S); Image.open(TMP + '/atlas.png').convert('RGB').save(TMP + '/atlas.webp', quality=60, method=6)
+    _shoot(S); Image.open(TMP + '/atlas.png').convert('RGB').save(TMP + '/atlas.webp', quality=55, method=6)
 forge.shoot = shoot
+_emit = forge.emit
+def emit(name, me, *a):   # الظل المخبوز على 12 درجة: رؤوس مشتركة أكثر وملف أصغر، ولا فرق للعين
+    k = me.color_attributes['ao'].data; v = np.zeros(len(k) * 4, np.float32); k.foreach_get('color', v); v = np.round(v * 12) / 12; k.foreach_set('color', v)
+    k = me.vertices; v = np.zeros(len(k) * 3, np.float32); k.foreach_get('co', v); k.foreach_set('co', np.round(v / .005) * .005); k = me.uv_layers['uv'].data; v = np.zeros(len(k) * 2, np.float32); k.foreach_get('uv', v); q = 65535 / 16; k.foreach_set('uv', np.round(v * q) / q); _emit(name, me, *a)
+forge.emit = emit
 WH, WH2, WH3 = rgb('#FFFBF2'), rgb('#FAF1DF'), rgb('#E8D9BC'); CO = [rgb(h) for h in ('#DCC49A', '#CDB083', '#E6D2AC', '#C4A677', '#D4B98C')]; TIM, TIM2 = rgb('#6B452C'), rgb('#8A5A38'); ORG, ORG2 = rgb('#B9692F'), rgb('#8E4C22')
 NW, NW2, NW3, HOL = rgb('#FBF3E8'), rgb('#DDD0BF'), rgb('#B9A896'), rgb('#4B3C34'); BLK, GLD = rgb('#2B2A2E'), rgb('#E0A93A'); SEA, SEA2, NVY = rgb('#2E9DB5'), rgb('#8CD3DC'), rgb('#245A86'); GRY, GRY2 = rgb('#C9CDCB'), rgb('#A9AFAE'); PNK = rgb('#F08E8A'); GLS = rgb('#5E7F92')
 
@@ -101,7 +106,7 @@ def house(fl, crown, far=0):   # fl خانات كل دور من الأرض
         for x, s in ((2.8, 1), (-2.8, -1)): [(P.q([(x, a, z), (x, b, z), (x, b, z + H * .84), (x, a, z + H * .84)][::s], rgb('#B07C50'), uv('lat', q * .2, 0, q * .2 + .6, 1)), P.q([(x - .05 * s, a, z), (x - .05 * s, b, z), (x - .05 * s, b, z + H * .84), (x - .05 * s, a, z + H * .84)][::-s], TIM2)) for q, (a, b) in enumerate(((-2.3, -.25), (.25, 2.3)))]
         far or [P.box(T(x, y, z + H * .84), a, b, .07, TIM2) for x, y, a, b in ((0, -2.68, 5.4, .12), (0, 2.68, 5.4, .12), (2.78, 0, .12, 5), (-2.78, 0, .12, 5))]
     else:   # شرّافات مدببة، أو جدار مدرّج
-        H = .34; t = .24; [P.box(T(x, y, z), a, b, H, WH) for x, y, a, b in ((0, -d / 2 + t / 2, w, t), (0, d / 2 - t / 2, w, t), (w / 2 - t / 2, 0, t, d - t * 2), (-w / 2 + t / 2, 0, t, d - t * 2))]; z += H; n = 6 if far else 9; k = .32
+        H = .34; t = .24; [P.box(T(x, y, z), a, b, H, WH) for x, y, a, b in ((0, -d / 2 + t / 2, w, t), (0, d / 2 - t / 2, w, t), (w / 2 - t / 2, 0, t, d - t * 2), (-w / 2 + t / 2, 0, t, d - t * 2))]; z += H; n = 6 if far else 8; k = .34
         def tooth(a, b, o):   # a وb طرفا القاعدة، وo سمك السن للداخل
             m = (a + b) / 2 + Vector((0, 0, k)); q = a + (b - a) * .06, a + (b - a) * .94; P.q([q[0], q[1], m + (q[1] - m) * .35 + Vector((0, 0, .12)), m, m + (q[0] - m) * .35 + Vector((0, 0, .12))], WH); P.q([v + o for v in ([q[0], q[1], m + (q[1] - m) * .35 + Vector((0, 0, .12)), m, m + (q[0] - m) * .35 + Vector((0, 0, .12))])][::-1], WH2)
         if crown == 'teeth':
@@ -124,7 +129,7 @@ def slab(P, w, d, z, h, n=None, c=W1, a0=0, a1=1, y=0, top=True, bot=False):   #
 def shellink(P, w, d, z, h, l=.05): F = lambda zz: [Vector((-w / 2 - l, .02, zz)), Vector((-w / 2 - l, -d - l, zz)), Vector((w / 2 + l, -d - l, zz)), Vector((w / 2 + l, .02, zz))]; A, B = F(z - l), F(z + h + l); [P.hull([A[s], A[s + 1], B[s + 1], B[s]]) for s in range(3)]; P.hull(B); P.hull(A[::-1])
 def rosh(far=0):
     P = Piece()
-    if far: slab(P, 1.5, .46, .2, 1.6, 'pan', NW2, .1, .9); slab(P, 1.72, .7, .72, .62, 'lat', W1, 0, .8, bot=True); slab(P, 1.9, .8, 1.8, .2, None, NW2, bot=True); shellink(P, 1.72, .7, .15, 1.85, .05); return P, 2.05
+    if far: slab(P, 1.5, .46, .2, 1.6, 'pan', NW2, .1, .9); slab(P, 1.72, .7, .72, .62, 'lat', W1, 0, .8, bot=True); slab(P, 1.9, .8, 1.8, .2, None, NW2, bot=True); shellink(P, 1.5, .46, .2, 1.6, .05); shellink(P, 1.9, .8, 1.78, .22, .05); return P, 2.05
     A = [Vector((x, y, z)) for x, y, z in ((-.5, 0, 0), (-.5, -.14, 0), (.5, -.14, 0), (.5, 0, 0))]; B = [Vector((x, y, z)) for x, y, z in ((-.75, 0, .34), (-.75, -.46, .34), (.75, -.46, .34), (.75, 0, .34))]; [P.q([A[s], A[s + 1], B[s + 1], B[s]], W1, uv('fri', 0, 0, .8 if s == 1 else .25, 1)) for s in range(3)]; P.q(A[::-1], NW3)
     slab(P, 1.5, .46, .34, .44, 'pan', W1, 0, .67); slab(P, 1.72, .72, .74, .6, 'lat', W1, 0, .8, bot=True); slab(P, 1.76, .75, 1.32, .06, None, NW); slab(P, 1.5, .46, 1.34, .46, 'lou', W1, 0, .84)
     slab(P, 1.92, .84, 1.66, .2, 'fri', W1, 0, 1); slab(P, 1.98, .88, 1.84, .1, None, NW2, bot=True); C = [Vector((x, y, z)) for x, y, z in ((-.99, 0, 1.94), (-.99, -.88, 1.94), (.99, -.88, 1.94), (.99, 0, 1.94))]; D = [Vector((x, y, z)) for x, y, z in ((-.8, 0, 2.12), (-.8, -.5, 2.05), (.8, -.5, 2.05), (.8, 0, 2.12))]; [P.q([C[s], C[s + 1], D[s + 1], D[s]], NW3) for s in range(3)]; P.q(D, NW3)
@@ -132,7 +137,7 @@ def rosh(far=0):
     shellink(P, 1.5, .46, .3, .5, .045); shellink(P, 1.72, .72, .74, .64, .045); shellink(P, 1.5, .46, 1.4, .3, .045); shellink(P, 1.98, .88, 1.66, .3, .045); return P, 2.1
 def screen(far=0):   # نافذة بإطار خشب وشاشة شيش: عرضها 1.2 وارتفاعها 1.7
     P = Piece()
-    if far: slab(P, 1.2, .1, 0, 1.6, 'pan', W1, 0, .6); slab(P, 1.3, .36, .35, .6, 'lat', W1, 0, .6, bot=True); shellink(P, 1.25, .3, .0, 1.6, .045); return P, 1.7
+    if far: slab(P, 1.2, .1, 0, 1.6, 'pan', W1, 0, .6); slab(P, 1.3, .36, .35, .6, 'lat', W1, 0, .6, bot=True); shellink(P, 1.2, .1, .0, 1.6, .045); return P, 1.7
     slab(P, 1.2, .1, 0, .5, 'pan', W1, 0, .55); slab(P, 1.2, .1, .5, 1.1, 'lou', W1, 0, .66); slab(P, 1.3, .4, .36, .58, 'lat', W1, 0, .6, bot=True); slab(P, 1.34, .43, .92, .05, None, NW); slab(P, 1.34, .2, 1.58, .1, None, NW2, bot=True); shellink(P, 1.3, .4, .36, .6, .04); shellink(P, 1.22, .12, 0, 1.66, .045); return P, 1.7
 def awning(): # مظلة دكان مقلّمة: 2.5 عرضًا، على الجدار عند y=0
     P = Piece(); w = 2.5; A = [(-w / 2, 0, .72), (w / 2, 0, .72)]; B = [(-w / 2, -1.15, .22), (w / 2, -1.15, .22)]; P.q([B[0], B[1], A[1], A[0]], W1, uv('awn')); P.q([(B[0][0], B[0][1], .19), (A[0][0], A[0][1], .69), (A[1][0], A[1][1], .69), (B[1][0], B[1][1], .19)], NW3); n = 8
@@ -144,10 +149,10 @@ def awning(): # مظلة دكان مقلّمة: 2.5 عرضًا، على الجد
 AX, AW, SP, AP, TP = 2.3, 1.6, 2.9, 4.75, 6.0
 def merlon(P, x, y, z, a, s=.46, h=.5, c=CO[2], ink=.05): P.box(T(x, y, z - .02, a), s, .3, h, c, .7, ink)
 def gate():
-    P = Piece(); n = 11
+    P = Piece(); n = 10
     for s in (-1, 1):
-        pr = [(2.12, 0), (2.04, 2.0), (1.95, 4.2), (1.88, 6.1)]; lathe(P, s * 6.2, 0, 0, pr, W1, n, .08, CO[1], lambda i, k: band('cor', k * .53 + i * 1.3, .5, (i * .29) % .4, (i * .29) % .4 + (pr[i + 1][1] - pr[i][1]) * .36), 1); [lathe(P, s * 6.2, 0, z, [(r, 0), (r, .12)], TIM, n, 0, TIM, None, 1) for z, r in ((1.1, 2.13), (3.1, 2.05), (5.2, 1.97))]
-        [merlon(P, s * 6.2 + 1.72 * math.cos(6.28319 * k / 8 + .39), 1.72 * math.sin(6.28319 * k / 8 + .39), 6.08, 6.28319 * k / 8 + 1.96, .6) for k in range(8)]
+        pr = [(2.12, 0), (2.04, 2.0), (1.95, 4.2), (1.88, 6.1)]; lathe(P, s * 6.2, 0, 0, pr, W1, n, .08, CO[1], lambda i, k: band('cor', k * .53 + i * 1.3, .5, (i * .29) % .4, (i * .29) % .4 + (pr[i + 1][1] - pr[i][1]) * .36), 1); [lathe(P, s * 6.2, 0, z, [(r, 0), (r, .12)], TIM, n, 0, TIM, None, 1) for z, r in ((1.1, 2.13), (4.9, 1.98))]
+        [merlon(P, s * 6.2 + 1.72 * math.cos(6.28319 * k / 8 + .39), 1.72 * math.sin(6.28319 * k / 8 + .39), 6.08, 6.28319 * k / 8 + 1.96, .6, .5, CO[2], 0 if (k in (3, 4) and s > 0) or (k in (0, 7) and s < 0) else .05) for k in range(8)]
     for x, w in ((0, 1.4), (-4.25, .7), (4.25, .7)):
         [clad(P, x, 0, z, w, 2.4, h, 'cor', x + 5 + z, .42, W1, 0, 1, CO[1], .15, 0, h / 3.14) for z, h in ((0, SP), (SP, TP - SP))]; P.rings([ring4(w, 2.4, 0, .07), ring4(w, 2.4, TP + .07, .07)], ink=1); P.hull(ring4(w, 2.4, TP + .07, .07)); [P.box(T(x, 0, z), w + .14, 2.54, .12, TIM) for z in (SP - .1, TP - .5)]; P.box(T(x, 0, 0), w + .2, 2.6, .3, CO[3])
     [merlon(P, x, y, TP, 0) for x in (-.4, .4) for y in (-1.02, 1.02)]; return P, 6.6
@@ -158,8 +163,8 @@ def gatetop():
         X, Y, WW, HH = CELL['cor']; U = lambda p: [((X + .05 + ((v[0] + 5) * .42) % 4.0 if False else X + .05 + (v[0] + 5) * .42 - (0 if p[0][0] < 0 else .4)) / 8, (Y + HH - .02 - (v[2] - SP) * .415) / 8) for v in p]
         for (a, z), (b, y) in zip(pt, pt[1:]):
             f = [(a, -1.2, z), (b, -1.2, y), (b, -1.2, TP), (a, -1.2, TP)]; P.q(f, W1, U(f), a=.15); P.q([(p[0], 1.2, p[2]) for p in f][::-1], W1, U(f)[::-1], a=.15); P.q([(a, -1.2, z), (a, 1.2, z), (b, 1.2, y), (b, -1.2, y)], CO[4])
-            for g, e in ((-1, 0), (1, 1)): q = [(a, g * 1.27, z), (b, g * 1.27, y), (b, g * 1.27, y + .24), (a, g * 1.27, z + .24)]; P.q(q if g < 0 else q[::-1], WH2); q2 = [(a, g * 1.2, z), (b, g * 1.2, y), (b, g * 1.27, y), (a, g * 1.27, z)]; P.q(q2[::-1] if g < 0 else q2, WH3)
-        P.q([(cx - AW, -1.2, TP), (cx + AW, -1.2, TP), (cx + AW, 1.2, TP), (cx - AW, 1.2, TP)], CO[1]); P.box(T(cx, 0, TP - .5), AW * 2 + .1, 2.54, .12, TIM); [merlon(P, cx + x, y, TP, 0) for x in (-1.1, 0, 1.1) for y in (-1.02, 1.02)]
+            for g, e in ((-1, 0), (1, 1)): q = [(a, g * 1.27, z), (b, g * 1.27, y), (b, g * 1.27, y + .24), (a, g * 1.27, z + .24)]; P.q(q if g < 0 else q[::-1], WH2); q2 = [(a, g * 1.2, z), (b, g * 1.2, y), (b, g * 1.27, y), (a, g * 1.27, z)]; P.q(q2 if g < 0 else q2[::-1], WH3)
+        P.q([(cx - AW, -1.2, TP), (cx + AW, -1.2, TP), (cx + AW, 1.2, TP), (cx - AW, 1.2, TP)], CO[1]); P.box(T(cx, 0, TP - .5), AW * 2 + .1, 2.54, .12, TIM); [merlon(P, cx + x, y, TP, 0, .56) for x in (-.8, .8) for y in (-1.02, 1.02)]
         for g in (-1, 1): q = [Vector((cx - AW - .02, g * 1.28, TP + .06)), Vector((cx + AW + .02, g * 1.28, TP + .06)), Vector((cx + AW + .02, g * 1.28, AP + .1)), Vector((cx - AW - .02, g * 1.28, AP + .1))]; P.hull(q[::-1] if g < 0 else q)
         [P.q([(cx, g * 1.29, AP + .16), (cx + .24 * -g, g * 1.29, AP + .42), (cx, g * 1.29, AP + .68), (cx - .24 * -g, g * 1.29, AP + .42)], SEA) for g in (-1, 1)]; lathe(P, cx, 0, SP + .3, [(.06, 0), (.26, .12), (.26, .5), (.05, .72)], [GLD, YEL, GLD], 6, .04, GLD); P.box(T(cx, 0, SP + 1.0), .03, .03, AP - SP - 1.0, BLK)
     return P, 6.6
@@ -196,9 +201,9 @@ def hullshape(P, L, W, H, bow, stern, tx, c_in, rim, ink, n=9, m=4, keel=0):   #
     if ink: B = [st(i, ink) for i in range(n)]; [P.hull([B[i][k], B[i][k + 1], B[i + 1][k + 1], B[i + 1][k]]) for i in range(n - 1) for k in range(K - 1)]; [P.hull([B[i][0], B[i + 1][0], I[i + 1][0] + Vector((0, 0, .02)), I[i][0] + Vector((0, 0, .02))]) or P.hull([I[i][1] + Vector((0, 0, .02)), I[i + 1][1] + Vector((0, 0, .02)), B[i + 1][-1], B[i][-1]]) for i in range(n - 1)]; P.hull(B[0])
     return A
 def sambuk():   # سنبوك خشبي بمقدمة طويلة ومؤخرة عالية وشراع مثلث. طوله 7.4
-    P = Piece(); hullshape(P, 7.4, 2.3, 1.25, 1.5, .85, 'hul', rgb('#B98A5A'), CREAM, .07, 9, 4, -.35)
+    P = Piece(); hullshape(P, 7.4, 2.3, 1.25, 1.5, .85, 'hul', rgb('#B98A5A'), CREAM, .07, 9, 3, -.35)
     P.box(T(-2.75, 0, .55), 1.5, 1.7, .95, WOOD3, 1, .05); P.box(T(-2.75, 0, 1.5), 1.75, 1.95, .1, SEA, 1, .05); P.box(T(.9, 0, .3), 1.2, 1.1, .45, WOOD, 1, .045); P.box(T(-.7, .1, .3), .7, .7, .5, rgb('#C08A4E'), 1, .04); jar(P, -1.5, -.5, .3, .22)
-    mt, mb = Vector((1.15, 0, 5.6)), Vector((.55, 0, .3)); beam(P, mb, mt, .09, WOOD2, .045); ya, yb = Vector((2.9, .16, 1.75)), Vector((-1.75, .16, 6.5)); beam(P, ya, yb, .065, WOOD2, .04); ck = Vector((-2.6, .5, 2.0)); N = 5
+    mt, mb = Vector((1.15, 0, 5.6)), Vector((.55, 0, .3)); beam(P, mb, mt, .09, WOOD2, .045); ya, yb = Vector((2.9, .16, 1.75)), Vector((-1.75, .16, 6.5)); beam(P, ya, yb, .065, WOOD2, .04); ck = Vector((-2.6, .5, 2.0)); N = 4
     def sl(i, j, o=0): t = j / 4; a = ya.lerp(yb, i / N); b = ya.lerp(ck, i / N); p = a.lerp(b, t); return p + Vector((0, .75 * math.sin(math.pi * t * .9 + .15) * math.sin(math.pi * min(1, i / N + .15)) + o, 0))
     for i in range(N):
         for j in range(4): q = [sl(i, j), sl(i + 1, j), sl(i + 1, j + 1), sl(i, j + 1)]; c = rgb('#F6E2BE') if i % 2 else rgb('#FFF3DC'); P.q(q, c, None, 1, .12); P.q([v + Vector((0, -.03, 0)) for v in q[::-1]], mix(c, WH3, .3), None, 1, .12)
@@ -218,11 +223,11 @@ def torus(P, M, r, q, c, n=14, m=5, a0=0, a1=6.28319, ink=.05, cc=None):   # ح�
     rg = lambda k, l=0: [M @ Vector(((r + (q + l) * math.cos(6.28319 * j / m)) * math.cos(a0 + (a1 - a0) * k / n), (q + l) * math.sin(6.28319 * j / m), (r + (q + l) * math.cos(6.28319 * j / m)) * math.sin(a0 + (a1 - a0) * k / n))) for j in range(m)]
     A = [rg(k) for k in range(n + 1)]; [P.q([A[k][(j + 1) % m], A[k + 1][(j + 1) % m], A[k + 1][j], A[k][j]], cc(k) if cc else c, None, 1, .5) for k in range(n) for j in range(m)]; B = [rg(k, ink) for k in range(n + 1)]; ink and [P.hull([B[k][(j + 1) % m], B[k + 1][(j + 1) % m], B[k + 1][j], B[k][j]]) for k in range(n) for j in range(m)]
     if a1 - a0 < 6.2: P.q(A[0], c); P.q(A[-1][::-1], c)
-def plinth(P, r=1.05, h=.5): lathe(P, 0, 0, 0, [(r + .1, 0), (r + .1, .12), (r, .16), (r, h)], WH2, 10, .05, WH)
+def plinth(P, r=1.05, h=.5): lathe(P, 0, 0, 0, [(r + .1, 0), (r, h)], WH2, 9, .05, WH)
 def art0():   # مجسم «الموج»: أقواس متداخلة تكبر كأنها موجة، من ابتكارنا
-    P = Piece(); plinth(P); [torus(P, T(-.45 + k * .3, 0, .45, 0), .62 + k * .42, .13 + k * .012, c, 9, 4, .0, 3.14159, .045) for k, c in enumerate((WH, SEA2, SEA, NVY))]; return P, 2.8
+    P = Piece(); plinth(P); [torus(P, T(-.45 + k * .3, 0, .45, 0), .62 + k * .42, .13 + k * .012, c, 8, 4, .0, 3.14159, .045) for k, c in enumerate((WH, SEA2, SEA, NVY))]; return P, 2.8
 def art1():   # مجسم «البوصلة»: حلقتان متعامدتان وكرة على برج ألواح ملتفّة، من ابتكارنا
-    P = Piece(); plinth(P); [P.box(T(0, 0, .5 + k * .2, k * .26), 1.15 - k * .07, .5, .2, (SEA, WH, RED, WH)[k % 4], 1, .04) for k in range(6)]; torus(P, T(0, 0, 2.75, .6), .72, .1, GLD, 10, 4); torus(P, T(0, 0, 2.75, .6 + 1.5708), .72, .1, NVY, 10, 4); lathe(P, 0, 0, 2.42, [(.16, 0), (.32, .18), (.32, .46), (.16, .64)], YEL, 9, .045, YEL); return P, 3.5
+    P = Piece(); plinth(P); [P.box(T(0, 0, .5 + k * .2, k * .26), 1.15 - k * .07, .5, .2, (SEA, WH, RED, WH)[k % 4], 1, .04) for k in range(6)]; torus(P, T(0, 0, 2.75, .6), .72, .1, GLD, 9, 4); torus(P, T(0, 0, 2.75, .6 + 1.5708), .72, .1, NVY, 9, 4); lathe(P, 0, 0, 2.42, [(.16, 0), (.32, .18), (.32, .46), (.16, .64)], YEL, 9, .045, YEL); return P, 3.5
 def jetbase():   # قاعدة النافورة البحرية
     P = Piece(); lathe(P, 0, 0, -1, [(3.2, 0), (3.0, 1.5), (2.2, 1.7), (2.0, 2.6), (1.0, 2.8), (.7, 3.6)], [GRY2, GRY, WH, WH2, WH], 12, .12, SEA2); return P, 3
 
@@ -240,20 +245,20 @@ def stall(k, far=0):   # بسطة 3.3×1.5: 0 بهارات وعطارة، 1 تم
     P.box(T(0, -.44, .55), 3.16, .08, .24, WOOD, 1, .03)
     if k == 0:
         for i in range(5): x = -1.24 + i * .62; P.box(T(x, -.12, .78), .54, .56, .14, rgb('#D9A65C')); mound(P, x, -.12, .91, .26, .36, SPICE[i], 6)
-        [lathe(P, -1.2 + i * .6, .4, .78, [(.15, 0), (.15, .32), (.08, .44)], (rgb('#BFE3E8'), rgb('#E9C98A'))[i % 2], 5, 0, GLD) for i in range(5)]; sack(P, -1.3, -.95, 0, .3, .5, SPICE[3], 6); sack(P, 1.28, -.92, 0, .32, .55, SPICE[1], 6)
+        [lathe(P, -1.0 + i * 1.0, .4, .78, [(.15, 0), (.15, .32), (.08, .44)], (rgb('#BFE3E8'), rgb('#E9C98A'))[i % 2], 5, 0, GLD) for i in range(3)]; sack(P, 1.28, -.92, 0, .32, .55, SPICE[3], 6)
     else:
         for i, q in enumerate((rgb('#7A3E1E'), rgb('#E88A2A'), RED, rgb('#8FBF3E'))):
-            x = -1.14 + i * .76; P.box(T(x, -.1, .76), .68, .66, .16, rgb('#C08A4E'), 1.05, .025); mound(P, x, -.1, .9, .27, .2, q, 6, 0); [ball(P, x + a, -.1 + b, 1.0, .12, vary(q, .1)) for a, b in ((-.12, -.13), (.14, .08))]
+            x = -1.14 + i * .76; P.box(T(x, -.1, .76), .68, .66, .16, rgb('#C08A4E'), 1.05, .025); mound(P, x, -.1, .9, .27, .2, q, 6, 0); ball(P, x + .06, -.14, 1.04, .13, vary(q, .1))
         [(P.box(T(x, -.55, 1.86), .02, .02, .3, BLK), lathe(P, x, -.55, 1.5, [(.05, 0), (.14, .08), (.14, .26), (.04, .38)], [GLD, q, GLD], 6, .028, GLD)) for x, q in ((-1.0, YEL), (0, RED), (1.0, SEA2))]
     return P, 2.7
 def kiosk(k):   # كشك الكورنيش 2.6×2: 0 آيسكريم، 1 بليلة. المجسم الكبير فوق السقف هو العلامة
     P = Piece(); c = (PNK, YEL)[k]; clad(P, 0, 0, 0, 2.6, 2.0, .95, 'zel', 0, .75, W1, 0, 1, WH2, .5); P.box(T(0, -.12, .95), 2.8, 2.2, .1, WH, 1, .045); [P.box(T(x, y, 1.05), .16, .16, 1.25, WH, 1, .03) for x in (-1.2, 1.2) for y in (-.9, .9)]; P.box(T(0, .86, 1.05), 2.3, .1, 1.25, SEA2); e = lambda q, z: ring4(2.6, 2.0, z, q); P.rings([e(.06, 0), e(.06, .96)], ink=1)
-    P.box(T(0, 0, 2.28), 3.1, 2.5, .16, WH, 1, .055, None, True); n = 8; [P.q([(-1.55 + i * .3875, -1.27, 2.3), (-1.55 + i * .3875 + .06, -1.3, 2.08), (-1.55 + i * .3875 + .33, -1.3, 2.08), (-1.55 + (i + 1) * .3875, -1.27, 2.3)], (c, WH)[i % 2]) for i in range(n)]; [P.q([(-1.55 + (i + 1) * .3875, 1.27, 2.3), (-1.55 + i * .3875 + .33, 1.3, 2.08), (-1.55 + i * .3875 + .06, 1.3, 2.08), (-1.55 + i * .3875, 1.27, 2.3)], (c, WH)[i % 2]) for i in range(n)]
+    P.box(T(0, 0, 2.28), 3.1, 2.5, .16, WH, 1, .055, None, True); n = 8; [P.q([(-1.55 + i * .3875, -1.27, 2.3), (-1.55 + i * .3875 + .06, -1.3, 2.08), (-1.55 + i * .3875 + .33, -1.3, 2.08), (-1.55 + (i + 1) * .3875, -1.27, 2.3)], (c, WH)[i % 2]) for i in range(n)]
     if k == 0:
         lathe(P, 0, 0, 2.42, [(.1, 0), (.46, 1.0), (.54, 1.06)], [rgb('#E2A24E'), rgb('#C98436')], 9, .05, rgb('#C98436')); [lathe(P, x, y, 3.4, [(r * .8, 0), (r, r * .5), (r * .72, r * 1.2), (r * .2, r * 1.5)], q, 9, .05, q, None, 1) for x, y, r, q in ((-.24, .05, .42, rgb('#FFF6E3')), (.26, 0, .4, rgb('#F49AB1')))]; lathe(P, 0, -.02, 3.86, [(.32, 0), (.38, .18), (.26, .44), (.06, .56)], rgb('#8A5636'), 9, .05, rgb('#8A5636'), None, 1); ball(P, 0, -.02, 4.5, .1, RED)
         [lathe(P, -.8 + i * .4, -.75, 1.05, [(.12, 0), (.15, .1)], GRY, 6, 0, (rgb('#FFF6E3'), rgb('#F49AB1'), rgb('#8A5636'), rgb('#A7D48A'), YEL)[i]) for i in range(5)]
     else:
-        lathe(P, 0, 0, 2.42, [(.4, 0), (.42, .1), (.95, .62), (1.02, .7)], [SEA, SEA, WH], 11, .055, WH2); [ball(P, .62 * q * math.cos(a), .62 * q * math.sin(a), 3.16 + (1 - q) * .16, .24, (rgb('#EBCB86'), rgb('#DDB566'))[i % 2]) for i, (a, q) in enumerate(((0, 1), (1.25, 1), (2.5, 1), (3.77, 1), (5.03, 1), (.5, .2)))]; [P.box(T(x, y, 3.34, a), .12, .3, .1, q) for x, y, a, q in ((.2, .3, .4, RED), (-.3, -.1, 1.2, GRN), (.1, -.35, 2.2, RED))]
+        lathe(P, 0, 0, 2.42, [(.4, 0), (.42, .1), (.95, .62), (1.02, .7)], [SEA, SEA, WH], 11, .055, WH2); [ball(P, .62 * q * math.cos(a), .62 * q * math.sin(a), 3.16 + (1 - q) * .16, .27, (rgb('#EBCB86'), rgb('#DDB566'))[i % 2]) for i, (a, q) in enumerate(((0, 1), (1.57, 1), (3.14, 1), (4.71, 1), (.5, .15)))]; [P.box(T(x, y, 3.34, a), .12, .3, .1, q) for x, y, a, q in ((.2, .3, .4, RED), (-.3, -.1, 1.2, GRN), (.1, -.35, 2.2, RED))]
         lathe(P, -.6, -.55, 1.05, [(.3, 0), (.34, .3), (.36, .34)], GRY2, 9, .03, rgb('#EBCB86')); [lathe(P, .2 + i * .34, -.75, 1.05, [(.08, 0), (.13, .12)], WH, 7, .02, rgb('#EBCB86')) for i in range(2)]
     return P, 4.5
 def column(): # عمود حلقة السمك
@@ -291,8 +296,8 @@ def hung(n, w, h, c0, posts, far=0):   # قماش أو شبك منشور على 
     e = [Vector((X(0) - .05, .0, .13)), Vector((X(N) + .05, .0, .13)), Vector((X(N) + .05, 0, h + .03)), Vector((X(0) - .05, 0, h + .03))]; P.hull([v + Vector((0, .2, 0)) for v in e[::-1]]); P.hull([v + Vector((0, -.2, 0)) for v in e]); return P, h + .16
 def minaret():   # جامع أبيض بمئذنة في الأفق خارج الخريطة: معلم يُرى ولا يُدخل
     P = Piece(); quadbox(P, 11, 9, 0, 4.6, ('u3', 'u3', 'u3', 'u3')); P.q(ring4(11, 9, 4.6), WH2); P.box(T(0, 0, 4.5), 11.3, 9.3, .4, WH3); P.rings([ring4(11, 9, 0, .12), ring4(11, 9, 5.0, .25)], ink=1); P.hull(ring4(11, 9, 5.0, .25))
-    lathe(P, 1, 0, 4.9, [(2.3, 0), (2.3, .7), (2.15, 1.5), (1.5, 2.5), (.5, 3.1)], [WH2, WH, WH, WH], 8, .1, WH, None, 1); beam(P, (1, 0, 7.9), (1, 0, 9.0), .06, GLD, .03); torus(P, T(1, 0, 9.3), .28, .05, GLD, 9, 4, 2.0, 7.2, .03)
-    x, y = -4, -3; P.box(T(x, y, 0), 2.2, 2.2, 7.4, WH, 1, .1); P.box(T(x, y, 7.4), 2.7, 2.7, .4, WH3, 1, .08); lathe(P, x, y, 7.8, [(.95, 0), (.88, 4.6), (1.4, 5.1), (1.4, 5.5), (.62, 5.55), (.6, 7.4), (.85, 7.6), (.62, 8.1), (.1, 9.2)], [WH, WH2, WH3, WH2, WH, WH2, WH, WH], 8, .09, WH); beam(P, (x, y, 16.9), (x, y, 17.8), .06, GLD, .03); torus(P, T(x, y, 18.1), .28, .05, GLD, 9, 4, 2.0, 7.2, .03); return P, 18
+    lathe(P, 1, 0, 4.9, [(2.3, 0), (2.3, .7), (2.15, 1.5), (1.5, 2.5), (.5, 3.1)], [WH2, WH, WH, WH], 8, .1, WH, None, 1); beam(P, (1, 0, 7.9), (1, 0, 9.0), .06, GLD, .03); torus(P, T(1, 0, 9.3), .28, .06, GLD, 6, 4, 2.0, 7.2, 0)
+    x, y = -4, -3; P.box(T(x, y, 0), 2.2, 2.2, 7.4, WH, 1, .1); P.box(T(x, y, 7.4), 2.7, 2.7, .4, WH3, 1, .08); lathe(P, x, y, 7.8, [(.95, 0), (.88, 4.6), (1.4, 5.1), (1.4, 5.5), (.62, 5.55), (.6, 7.4), (.85, 7.6), (.62, 8.1), (.1, 9.2)], [WH, WH2, WH3, WH2, WH, WH2, WH, WH], 7, .09, WH); beam(P, (x, y, 16.9), (x, y, 17.8), .06, GLD, .03); torus(P, T(x, y, 18.1), .28, .06, GLD, 6, 4, 2.0, 7.2, 0); return P, 18
 
 # ---------------------------------------------------------------- أشكال التنكّر: نسخة واحدة للاعب ولأغراض الخريطة، فلا يفرّق بينهما أحد
 def cat():   # قطة واقفة: كتل ناعمة وخطوط على الظهر، بلا ملامح
@@ -304,7 +309,7 @@ def blob(P, x, y, z, rx, ry, rz, c, n=8, ink=.05, lv=((.55, -.84), (.95, -.35), 
     rg = lambda q, h, l=0: [Vector((x + (rx * q + l) * math.cos(6.28319 * k / n), y + (ry * q + l) * math.sin(6.28319 * k / n), z + rz * h + (l if h > .5 else -l if h < -.5 else 0))) for k in range(n)]; A = [rg(*v) for v in lv]; P.rings(A, c, None, 1); P.q(A[-1], c, None, 1); P.q(A[0][::-1], c, None, 1)
     if ink: B = [rg(*v, ink) for v in lv]; P.rings(B, ink=1); P.hull(B[-1]); P.hull(B[0][::-1])
 def gull():   # نورس واقف بلا ملامح
-    P = Piece(); g = rgb('#9FB2C2'); blob(P, 0, .04, .66, .28, .46, .26, WH, 8); blob(P, 0, -.36, 1.04, .2, .2, .2, WH, 7); beam(P, (0, -.28, .78), (0, -.35, .95), .13, WH, .04, 0); lathe(P, 0, 0, 0, [(.01, 0), (.01, .01)], WH, 3); A = [Vector((a, -.52, b)) for a, b in ((-.07, 1.0), (.07, 1.0), (.06, 1.1), (-.06, 1.1))]; t = Vector((0, -.8, .98)); [P.q([A[k], A[(k + 1) % 4], t], WH2) for k in range(4)]; B = [Vector((v.x * 1.7, v.y + .02, 1.05 + (v.z - 1.05) * 1.8)) for v in A]; t2 = Vector((0, -.89, .97)); [P.hull([B[k], B[(k + 1) % 4], t2]) for k in range(4)]
+    P = Piece(); g = rgb('#9FB2C2'); blob(P, 0, .04, .66, .28, .46, .26, WH, 8); blob(P, 0, -.36, 1.04, .2, .2, .2, WH, 7); beam(P, (0, -.28, .78), (0, -.35, .95), .13, WH, .04, 0); A = [Vector((a, -.52, b)) for a, b in ((-.07, 1.0), (.07, 1.0), (.06, 1.1), (-.06, 1.1))]; t = Vector((0, -.8, .98)); [P.q([A[k], A[(k + 1) % 4], t], WH2) for k in range(4)]; B = [Vector((v.x * 1.7, v.y + .02, 1.05 + (v.z - 1.05) * 1.8)) for v in A]; t2 = Vector((0, -.89, .97)); [P.hull([B[k], B[(k + 1) % 4], t2]) for k in range(4)]
     for s in (-1, 1): q = [Vector((s * .27, -.22, .84)), Vector((s * .34, -.1, .56)), Vector((s * .26, .4, .56)), Vector((s * .1, .82, .7)), Vector((s * .22, .3, .86))]; P.q(q if s > 0 else q[::-1], g); m = sum(q, Vector()) / 5; h = [m + (v - m) * 1.14 + Vector((s * .02, 0, 0)) for v in q]; P.hull(h if s > 0 else h[::-1]); k = [Vector((s * .11, .84, .7)), Vector((s * .24, .45, .62)), Vector((s * .2, .45, .8))]; P.q(k if s > 0 else k[::-1], BLK); beam(P, (s * .11, 0, .44), (s * .11, -.02, .04), .03, rgb('#F0A630'), .015, 0); P.box(T(s * .11, -.08, 0), .16, .24, .04, rgb('#F0A630'), 1, .015)
     return P, 1.3
 def gfly():   # نورس طائر: جناحان وجسم، هيئة بسيطة في السماء
@@ -331,7 +336,7 @@ def lamp():   # فانوس كبير واقف: نحاس وزجاج ملوّن
     P.rings([A(.455, .28), A(.56, .72), A(.475, 1.26)], ink=1); [[beam(P, L[i][k], L[i + 1][k], .035, GLD, 0, 0) for i in range(2)] for k in range(n)]; [beam(P, L[1][k], L[1][(k + 1) % n], .028, GLD, 0, 0) for k in range(n)]; lathe(P, 0, 0, 1.24, [(.54, 0), (.5, .1), (.3, .34), (.1, .48), (.08, .6)], [GLD, rgb('#C9932C'), GLD, GLD], n, .05, GLD); torus(P, T(0, 0, 1.98), .15, .035, GLD, 10, 4, 0, 6.28319, .03); return P, 2.15
 def boat():   # قارب صغير مرفوع على الرمل
     P = Piece(); hullshape(P, 2.5, 1.25, .62, .35, .06, 'hul', rgb('#CFA36C'), YEL, .055, 7, 3, .05); [P.box(T(x, 0, .42), .2, 1.0, .07, WOOD3, 1, .025) for x in (-.6, .2)]; beam(P, (-.9, -.32, .62), (1.0, .3, .78), .035, WOOD, .02); P.box(T(-.95, .1, .3), .3, .5, .3, rgb('#E88A2A'), 1, .03); [P.box(T(x, 0, 0), .16, .9, .12, WOOD2, 1, .025) for x in (-.55, .45)]; return P, 1
-def spice(): P = Piece(); sack(P, 0, .1, 0, .52, .8, SPICE[1], 9, .05, .95); sack(P, -.36, -.42, 0, .27, .46, SPICE[0], 7, .04); sack(P, .4, -.38, 0, .25, .4, SPICE[2], 7, .04); beam(P, (.1, .1, 1.2), (.42, .3, 1.55), .035, WOOD2, .02); return P, 1.5
+def spice(): P = Piece(); sack(P, 0, .1, 0, .52, .8, SPICE[1], 8, .05, .95); sack(P, -.36, -.42, 0, .27, .46, SPICE[0], 6, .04); sack(P, .4, -.38, 0, .25, .4, SPICE[2], 6, .04); beam(P, (.1, .1, 1.2), (.42, .3, 1.55), .035, WOOD2, .02); return P, 1.5
 
 def pieces():
     for q in (0, 1): R.seed(5); bake(f'ha{q}', *house(HA, 'rail', q), .9, True, .7); bake(f'hb{q}', *house(HB, 'teeth', q), .9, True, .7); bake(f'hc{q}', *house(HC, 'step', q), .9, True, .7); bake(f'ros{q}', *rosh(q), .45, False, .75); bake(f'scr{q}', *screen(q), .4, False, .7)
