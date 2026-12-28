@@ -6,7 +6,7 @@
 from forge import *
 from nature import blob, bloom, blade, tuft, flower, stone as pebble
 from dilam import mud
-CR, TAN, RUST, RUST2 = rgb('#E9D2AC'), rgb('#DDA66C'), rgb('#C8743F'), rgb('#A9552C'); PL, PL2, PL3 = rgb('#E8CC9A'), rgb('#F3DFB8'), rgb('#C9A46C'); WHT, WHT2 = rgb('#FBF4E4'), rgb('#E9D3BE'); CUT = rgb('#8C6146')
+CR, TAN, RUST, RUST2 = rgb('#E9D2AC'), rgb('#DDA66C'), rgb('#C8743F'), rgb('#A9552C'); PL, PL2, PL3 = rgb('#E8CC9A'), rgb('#F3DFB8'), rgb('#C9A46C'); WHT, WHT2 = rgb('#FBF4E4'), rgb('#E9D3BE'); CUT = rgb('#75676B')
 P1, P2, P3, P4 = rgb('#1E6A45'), rgb('#2F8B4C'), rgb('#58B04F'), rgb('#B0DA5C'); BK, BK2, BK3 = rgb('#9C6B40'), rgb('#6F4A2C'), rgb('#C29260'); KH, KH2, KH3 = rgb('#E6C67F'), rgb('#C79A4E'), rgb('#A3773A'); CL, CL2, CL3 = rgb('#C8693A'), rgb('#A94F28'), rgb('#E08E58'); PUR = rgb('#7E3F8F'); STN, STN2, STN3 = rgb('#D8CDB4'), rgb('#B9AB8E'), rgb('#94876E'); BL = rgb('#3E6FB8')
 
 # ---------------------------------------------------------------- لوحة الألوان
@@ -80,7 +80,9 @@ def crag(P, x, y, pr, n=12, amp=.13, sx=1., sy=1., ink=.075, ph=0., top=None, ji
     for i in range(len(pr) - 1):
         a, b = rg(i), rg(i + 1); lo = pr[i + 1][1] <= 3.35; u0, u1 = (0, 3.3) if lo else (3, max(9.5, zm)); v0, v1 = (max(0, min(1, (q[1] - u0) / (u1 - u0))) for q in (pr[i], pr[i + 1]))
         for k in range(n): m = (k + 1) % n; P.q([a[k], a[m], b[m], b[k]], W1, band('rkl' if lo else 'rku', k * 4.97 / n, 4.97 / n, v0, max(v1, v0 + .1)), 0, face)
-    t = rg(len(pr) - 1); P.q(t, top or mix(RUST, TAN, .35), None, 0, face)
+    t = rg(len(pr) - 1)
+    if top == CUT: m = sum(t, Vector()) / n; a = [m + (v - m) * .9 for v in t]; P.rings([t, a], mix(TAN, CR, .3)); P.q(a, CUT)
+    else: P.q(t, top or mix(RUST, TAN, .35), None, 0, face)
     if ink: s = [i for i in range(len(pr)) if i in (0, len(pr) - 1) or len(pr) < 5 or i % 2 == 0]; E = [rg(i, ink) for i in s]; E[-1] = [v + Vector((0, 0, ink)) for v in E[-1]]; P.rings(E, ink=1); P.hull(E[-1])
 def pillar(far=0):   # عمود المغارة من الأرض إلى مستوى القص، ونصف قطره 2.2
     P = Piece(); crag(P, 0, 0, [(2.36, 0), (2.12, .5), (2.0, 1.7), (2.06, 2.6), (2.1, 3.2)] if not far else [(2.3, 0), (2.05, 1.5), (2.1, 3.2)], 6 if far else 15, .085, top=CUT)
@@ -131,8 +133,8 @@ def qgate():   # باب السور: عقد وباب خشب. مغلق، زينة 
 def shopm(n, awn):   # وحدة دكان 2.6: الواجهة المرسومة، ودكّة خشب عليها بضاعة، ومظلة خوص أو قماش
     P = Piece(); plate(P, side(0, 0, 0, 0), 2.6, 3.2, n, .02, 0, .5); P.box(T(0, -.2, 0), 2.1, .42, .34, BK, 1, .045); P.box(T(0, -.2, .34), 2.2, .5, .06, BK3)
     if n == 'shA': [P.box(T(x, -.2, .4 + k * .13), .5, .36, .12, c, 1, .03 if k == 0 else 0) for x, cs in ((-.7, (RUST, WHT, PUR)), (-.1, (BL, KH)), (.62, (rgb('#B5453B'), WHT, P2, KH))) for k, c in enumerate(cs)]
-    elif n == 'shB': [lathe(P, x, -.2, .4, [(.2, 0), (.26, .22), (.24, .26)], KH2, 7, .035, KH2) or lathe(P, x, -.2, .62, [(.22, 0), (.03, .2)], c, 7, 0, c) for x, c in ((-.75, rgb('#7A3B1E')), (-.2, YEL), (.35, rgb('#C23B22')), (.85, rgb('#6E8B3A')))]
-    else: [jar(P, x, -.2, .4, r, c) for x, r, c in ((-.8, .17, CL), (-.35, .13, CL3), (.85, .18, CL))]; lathe(P, .25, -.2, .4, [(.2, 0), (.28, .3), (.3, .34)], KH, 8, .035, KH3)
+    elif n == 'shB': [lathe(P, x, -.2, .4, [(.2, 0), (.26, .24)], KH2, 6, .035, KH2) or lathe(P, x, -.2, .62, [(.22, 0), (.03, .2)], c, 6, 0, c) for x, c in ((-.75, rgb('#7A3B1E')), (-.2, YEL), (.35, rgb('#C23B22')), (.85, rgb('#6E8B3A')))]
+    else: [lathe(P, x, -.2, .4, [(r * .6, 0), (r, r * .8), (r * .5, r * 1.8), (r * .65, r * 2.1)], c, 6, .035, DARK) for x, r, c in ((-.7, .18, CL), (.8, .19, CL3))]; lathe(P, .1, -.2, .4, [(.2, 0), (.29, .32)], KH, 7, .035, KH3)
     if awn:
         A = [Vector(v) for v in ((-1.05, -.02, 2.46), (1.05, -.02, 2.46), (1.05, -.82, 2.12), (-1.05, -.82, 2.12))]; u = uv(awn, .05, .1, .95, .5); P.q([A[3], A[2], A[1], A[0]], W1, u); P.q(A, KH3); D = Vector((0, 0, -.16)); P.q([A[3] + D, A[2] + D, A[2], A[3]], W1, uv(awn, .05, .55, .95, .7)); l = .05; e = [Vector(v) for v in ((-1.05 - l, 0, 2.46 + l), (1.05 + l, 0, 2.46 + l), (1.05 + l, -.82 - l, 2.12 + l), (-1.05 - l, -.82 - l, 2.12 + l), (-1.05 - l, -.82 - l, 1.96 - l), (1.05 + l, -.82 - l, 1.96 - l))]; P.hull([e[3], e[2], e[1], e[0]]); P.hull([e[4], e[5], e[2], e[3]]); P.hull([e[4], e[3], e[0]]); P.hull([e[2], e[5], e[1]])
     return P, 3.2
@@ -157,8 +159,8 @@ def arc():   # عقد داخل الممر: يبقى ظاهرًا إذا اختف
 def lantern(P, x, y, z): beam(P, (x, y, z), (x, y, z + .6), .02, BK2, 0); lathe(P, x, y, z - .34, [(.05, 0), (.13, .06), (.13, .3), (.18, .33), (.04, .44)], [BK2, YEL, BK2, BK2], 6, .035, BK2)
 def lamp():   # فانوس على وتد للمغارة
     P = Piece(); beam(P, (0, 0, 0), (0, -.02, 1.5), .045, BK2, .035); beam(P, (0, -.02, 1.45), (0, -.4, 1.55), .03, BK2, .03); lantern(P, 0, -.38, 1.35); return P, 1.6
-def cube():   # كتلة دكاكين: صندوق لياسة طوله وعرضه وارتفاعه 1
-    P = Piece(); clad(P, 0, 0, 0, 1, 1, 1, 'plas', .3, 2.4, W1, 0, 1, PL3, .3); return P, 1
+def cube():   # كتلة دكاكين: صندوق لياسة طوله وعرضه وارتفاعه 1، وأعلاها مقصوص بحافة فاتحة كأعمدة المغارة
+    P = Piece(); clad(P, 0, 0, 0, 1, 1, 1, 'plas', .3, 2.4, W1, 0, 1, PL2, .3); q = lambda k: [Vector((x * k, y * k, 1.0005)) for x, y in ((-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5))]; P.q(q(.9), mix(PL3, CUT, .55), None, 0, 0); return P, 1
 def rtop():   # سطح كتلة الدكاكين 5.2×5.2 فوق 3.2: حافة وملقف هواء وحصير
     P = Piece(); clad(P, 0, 0, 3.15, 5.2, 5.2, .75, 'plas', .1, .5, W1, .07, 1, PL2, 1, 0, .4); P.box(T(0, 0, 3.9), 4.6, 4.6, .02, PL3); [P.box(T(x, y, 3.9), a, b, .28, PL2, 1, .05) for x, y, a, b in ((0, -2.5, 5.2, .2), (0, 2.5, 5.2, .2), (-2.5, 0, .2, 4.8), (2.5, 0, .2, 4.8))]
     clad(P, 1.2, .9, 3.9, 1.1, 1.1, 1.3, 'plas', .7, .5, W1, .06, .94, PL2); plate(P, side(1.2, .34, 4.45, 0), .7, .55, 'lat', .03, 0); plate(P, side(.65, .9, 4.45, 3), .7, .55, 'lat', .03, 0); M = T(-1.0, -.7, 3.93, .3); P.q([M @ Vector(v) for v in ((-1, -.7, 0), (1, -.7, 0), (1, .7, 0), (-1, .7, 0))], W1, uv('kha')); return P, 5.2
@@ -185,7 +187,8 @@ def terr():   # مصطبة خارج الحدود: جدار حجر وطين قد�
     return P, 1.1
 def bridge():   # قنطرة جذوع نخل عرضها 3.2 وطولها فوق الماء 2.6، ودرابزين حبل منخفض
     P = Piece(); 
-    for k in range(9): x = -1.44 + k * .36; z = -.01; beam(P, (x, -1.32, z), (x, 1.32, z), .13, vary((BK, BK3)[k % 2], .06), .045)
+    for k in range(8): P.box(T(-1.42 + k * .405, 0, -.03), .385, 2.64, .15 + (k % 3) * .012, vary((BK, BK3)[k % 2], .07))
+    P.rings([[Vector((x * 1.68, y * 1.38, z)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for z in (-.02, .2)], ink=1)
     [P.box(T(0, s * 1.05, .08), 3.24, .2, .12, BK2, 1, .04) for s in (-1, 1)]
     for s in (-1, 1): [P.box(T(s * 1.6, y, 0), .15, .15, .74, BK, .85, .04) for y in (-1.15, 1.15)]; beam(P, (s * 1.6, -1.2, .6), (s * 1.6, 1.2, .6), .045, KH2, .035)
     return P, .8
@@ -294,7 +297,7 @@ def pieces():
     B('qwall', 1, qwall, 1.4, True, .7); B('qtow', 1, qtower, 1.6, True, .7); B('qdome', 1, qdome, 2.4, True, .7); B('qgate', 1, qgate, 1.4, True, .7)
     B('shA', 1, lambda: shopm('shA', 'kha'), .7); B('shB', 1, lambda: shopm('shB', None), .7); B('shC', 1, lambda: shopm('shC', 'khb'), .7); B('bay', 1, bay, 1.2, True, .8); B('arc', 1, arc, 1.0, True, .7); B('cube', 1, cube, .4, False, .3); B('rtop', 1, rtop, 1.0, False, .8); B('vault', 1, rvault, .9, False, .7); B('port', 1, rport, .5, False, .3); B('lamp', 1, lamp, .4)
     B('ain', 1, ain, 1.0, True, .8); B('curb', 1, curb, .5); B('terr', 1, terr, .8); B('brg', 1, bridge, .6)
-    B('nkl0', 4, nakhl, 1.3, True, .8); B('nkl1', 4, lambda: nakhl(1), 1.3, True, .8); B('nkl2', 4, lambda: nakhl(2), 1.3, True, .8); B('fsl0', 6, fasil, .7); B('fsl1', 6, lambda: fasil(1), .7); B('rice0', 1, rice, .8, True, .8); B('rice1', 1, lambda: rice(1), .8, True, .8); B('alf0', 2, alfa, .7); B('alf1', 2, lambda: alfa(1), .7)
-    B('lime0', 2, lime, .8); B('lime1', 2, lambda: lime(1), .8); B('tuft', 7, tuft, .3); B('flo0', 8, lambda: flower(PUR, rgb('#F49AB1')), .3); B('flo1', 8, lambda: flower(YEL, WHT), .3)
+    B('nkl0', 4, nakhl, 1.3, True, .8); B('nkl1', 4, lambda: nakhl(1), 1.3, True, .8); B('nkl2', 4, lambda: nakhl(2), 1.3, True, .8); B('fsl0', 6, fasil, .7); B('rice0', 1, rice, .8, True, .8); B('rice1', 1, lambda: rice(1), .8, True, .8); B('alf0', 2, alfa, .7); B('alf1', 2, lambda: alfa(1), .7)
+    B('lime0', 2, lime, .8); B('lime1', 2, lambda: lime(1), .8); B('tuft', 7, tuft, .3); B('flo0', 8, lambda: flower(rgb('#A566B5'), YEL), .3)
     B('mata', 1, lambda: mat('kha'), .7); B('matb', 1, lambda: mat('khb'), .7); B('arpost', 1, arpost, .8); B('arroof', 1, arroof, .8, False, .7); B('kiln', 1, kiln, 1.0); B('rack', 1, rack, .6); B('stall0', 1, lambda: stall(0), .9); B('stall1', 1, lambda: stall(1), .9); B('cart', 1, cart, .7); B('donk', 1, donkey, .7); B('nqta', 1, nqta, 1.2, True, .7); B('dakka', 1, dakka, .7); B('edge', 1, edge, .8, True, .8)
 if __name__ == '__main__': run('ahsa', sheet, pieces)
