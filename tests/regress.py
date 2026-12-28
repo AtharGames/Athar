@@ -168,6 +168,14 @@ def _(b):
         const e=[...box.querySelectorAll('.rx-field .tg')];out[g.kind]=e.length===g.N&&e.every(x=>getComputedStyle(x).opacity==='1')}
       box.remove();return out})()""")
     eq(len(r) >= 3 and all(r.values()), True, f'الأشياء المطلوب عدّها ظاهرة {r}'); return p
+@case('segal', 'صفوف النقاط لا تطير من لوحتها إذا تحركت اللوحة')
+def _(b):
+    p = P(b, 'segal', quiz=None); p.wait(500); r = p.js("""(async()=>{FZ.show('screen-stage');const s=document.querySelector('#sideScore'),w=(n)=>new Promise(r=>setTimeout(r,n)),
+      row=(u,v)=>`<div class="srow" data-u="${u}" data-p="${v}" style="--w:50%"><span class="pos">1</span><span class="nm"><b>${u}</b></span><span class="pts">${v}</span></div>`;
+      const mv=()=>[...s.querySelectorAll('.srow')].flatMap(x=>x.getAnimations().filter(a=>a.effect.getKeyframes().some(k=>/translateY/.test(k.transform||''))).map(a=>a.effect.getKeyframes()[0].transform));
+      s.innerHTML='<h4>ف</h4>'+row('a',5)+row('b',3);await w(900);s.style.marginTop='200px';await w(60);s.innerHTML='<h4>ف</h4>'+row('a',9)+row('b',3);await w(30);const same=mv();await w(900);
+      s.innerHTML='<h4>ف</h4>'+row('b',12)+row('a',9);await w(30);const sw=mv();s.style.marginTop='';return [same.length,sw.length]})()""")
+    eq(r, [0, 2], 'لا حركة عند ثبات الترتيب، وحركتان عند تبادله'); return p
 @case('segal', 'كشف السعر وكشف الدبوس لا يتشاركان التخطيط')
 def _(b):
     p = P(b, 'segal', quiz=None); eq(p.js("""(()=>{const d=document.createElement('div');d.innerHTML='<div class="pr-rev"></div><div class="pr-rev pr-geo"></div>';document.body.append(d);
