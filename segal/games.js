@@ -157,8 +157,8 @@ window.FZ_GAMES = (() => {
   }
 
   // إيقاع الكشف المرتّب (الرسم والوصف): البقية بسرعة، وأفضل ثلاثة على مهل
-  const TOP = 1750, restGap = (n) => Math.max(160, 1300 / Math.max(1, n - 3));
-  const rankCue = (n) => (n ? 500 + Math.max(0, n - 3) * (380 + restGap(n)) + (Math.min(3, n) - 1) * TOP + 1130 : 500);
+  const TOP = 1750, restMs = (n) => Math.max(140, Math.min(380, 1100 / Math.max(1, n - 3))), restGap = (n) => Math.max(120, Math.min(420, 900 / Math.max(1, n - 3)));
+  const rankCue = (n) => (n ? 500 + Math.max(0, n - 3) * (restMs(n) + restGap(n)) + (Math.min(3, n) - 1) * TOP + 1130 : 500);
   // ---------- تحدي الرسم: الكشف بالتشويق للجميع ----------
   const loadImg = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
   // تعليق محلي لو ما فيه ذكاء
@@ -201,7 +201,7 @@ window.FZ_GAMES = (() => {
           card.classList.remove('wait');
         }
         FX.pop(top ? 700 : 520);
-        await countTo($('.dr-sim', card), sim[pid] || 0, top ? 680 : 380);
+        await countTo($('.dr-sim', card), sim[pid] || 0, top ? 680 : restMs(n));
         if (!alive()) return;
         const nt = $('.dr-note', card); if (nt.textContent) nt.hidden = false;
         if (i === n - 1) {
@@ -295,7 +295,7 @@ window.FZ_GAMES = (() => {
           li.classList.remove('wait');
         }
         FX.pop(top ? 700 : 520);
-        await countTo($('.ds-sc', li), sc[pid] || 0, top ? 680 : 380);
+        await countTo($('.ds-sc', li), sc[pid] || 0, top ? 680 : restMs(n));
         if (!alive()) return;
         li.style.setProperty('--p', ((sc[pid] || 0) / 100).toFixed(3));
         const hb = $('.ds-hits', li); hb.hidden = false;
@@ -362,7 +362,7 @@ window.FZ_GAMES = (() => {
         g.insertBefore(ln, g.firstChild);
         add(`<g class="pr-drop">${pinSvg(0, 0, col)}</g>`, x, y);
         FX.pop(top ? 700 : 520);
-        await countKm($('.pr-km b', li), r.err, top ? 680 : 380);
+        await countKm($('.pr-km b', li), r.err, top ? 680 : restMs(n));
         if (!alive()) return;
         $$('[hidden]', li).forEach((x) => { x.hidden = false; });
         if (r.ex) FX.clap(3);
@@ -1131,7 +1131,7 @@ window.FZ_GAMES = (() => {
         drawPad(el, c);
       },
       phoneRev(el, c) { drawReveal(el, c, { done: c.done, mine: c.me, load: c.loadA }); },
-      cue: (d, rev) => rankCue(Object.keys(rev.sim || {}).length) + 250
+      cue: (d, rev) => rankCue(Object.keys(rev.sim || {}).length) + 500
     },
 
     // ---------- ٦) قرّب من الرقم ----------
@@ -1209,7 +1209,7 @@ window.FZ_GAMES = (() => {
         c.onEnd(() => { if (ta.value.trim()) send(); });
       },
       phoneRev(el, c) { descReveal(el, c, { done: c.done, mine: c.me, load: c.loadA }); },
-      cue: (d, rev) => rankCue(Object.keys(rev.sc || {}).length) + 150
+      cue: (d, rev) => rankCue(Object.keys(rev.sc || {}).length) + 350
     },
 
     // ---------- ٨) ثبّت الدبوس ----------
@@ -1285,7 +1285,7 @@ window.FZ_GAMES = (() => {
         sgBox(el, c, { fmt: () => '📍', pick: !member && !locked ? (v) => { const p = ll(v); if (!p) return; cur = p; drawMine(); if (btn) btn.disabled = false; } : null });
       },
       phoneRev(el, c) { pinReveal(el, c, { done: c.done, mine: c.me, game: this }); },
-      cue: (d, rev) => rankCue(Object.keys(rev.ans || {}).length) + 700
+      cue: (d, rev) => rankCue(Object.keys(rev.ans || {}).length) + 850
     },
 
     // ---------- ٩) رتّبها صح ----------

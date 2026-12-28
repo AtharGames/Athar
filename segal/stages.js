@@ -84,13 +84,17 @@ window.FZ_STAGES = (() => {
   let live = null;
   function flow(root) {
     const t = { fast: F.reduced(), subs: new Set(), alive: () => root.isConnected };
-    t.wait = (ms) => new Promise((r) => {
+    // جدول زمني لا انتظارات متراكمة: تأخر خطوة على جهاز بطيء يُسترد من التي بعدها، فيبقى الكشف مع الجوالات
+    let due = performance.now();
+    const next = (ms) => { const n = performance.now(); due = Math.max(due, n - 350) + ms; return Math.max(0, due - n); };
+    t.wait = (ms0) => new Promise((r) => {
+      const ms = next(ms0);
       if (t.fast) { setTimeout(r, F.reduced() ? Math.min(ms, 80) : 0); return; }
       const f = () => { clearTimeout(h); t.subs.delete(f); r(); }, h = setTimeout(f, ms); t.subs.add(f);
     });
     t.tween = (ms, fn) => new Promise((r) => {
-      const t0 = performance.now();
-      const step = (now) => { const k = t.fast || !root.isConnected ? 1 : Math.min(1, Math.max(0, now - t0) / ms); fn(k); if (k < 1) requestAnimationFrame(step); else r(); };
+      const t0 = performance.now(), dur = Math.max(1, next(ms));
+      const step = (now) => { const k = t.fast || !root.isConnected ? 1 : Math.min(1, Math.max(0, now - t0) / dur); fn(k); if (k < 1) requestAnimationFrame(step); else r(); };
       if (t.fast) { fn(1); r(); } else requestAnimationFrame(step);
     });
     t.end = () => { if (live === t) live = null; };
@@ -411,7 +415,7 @@ window.FZ_STAGES = (() => {
   ST.add('pin', {
     name: 'طاولة الخرائط', c: '#9C6B32', c2: '#F6DFAE', c0: '#1C1207', gate: 'split', snd: ['k-page', 0.9, 0.85],
     set: () => `<b class="sp-lines"></b><b class="sp-rose">${rose}</b>`, aura: () => `<i class="ma-rose">${rose}</i>`,
-    pick: () => 'دبوسكم ثابت على الخريطة',
+    pick: (d, v, o) => (o.m && o.m.ind ? 'دبوسك ثابت على الخريطة' : 'دبوسكم ثابت على الخريطة'),
     me: (o, r) => { const n = near(o, r, 'كم', (x) => `${num(Math.round(x.err))} <small>كم</small>`, KM[o.d.m] || KM.arab); if (n.stat) n.stat[0] = o.m.ind ? 'بينك وبينه' : 'بينكم وبينه'; return Object.assign(n, { extra: `<div class="me-ans"><small>المكان</small><b>${esc(o.d.p)}</b></div>` }); }
   });
 

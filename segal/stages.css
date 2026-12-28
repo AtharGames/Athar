@@ -512,6 +512,8 @@ body[data-stage]{--st:#8257E5; --st2:#FFD34D; --st-num:var(--gold); --st-dim:1; 
 
 /* ديكور الجوال وقت الانتظار: أصغر وتحت الوجوه لا خلفها */
 .play :is(.sp-rose,.so-box,.ss-spot,.sm-scroll,.sw-pad,.sd-pots,.sh-bino,.sn-reel,.sn-mine){scale:.74; transform-origin:50% 100%;}
+.play:has(.sw-av:nth-child(7)) :is(.sp-rose,.so-box,.ss-spot,.sm-scroll,.sw-pad,.sd-pots,.sh-bino,.sn-reel,.sf-roll){opacity:.18;}
+@media (max-height:700px){.play[data-stage="pin"] .pg-body > .hint{display:none;}}
 @media (max-height:700px){.play :is(.sp-rose,.so-box,.ss-spot,.sm-scroll,.sw-pad,.sd-pots,.sh-bino,.sn-reel,.sn-mine){scale:.5;}}
 
 /* =========================================================
