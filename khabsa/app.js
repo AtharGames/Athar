@@ -19,7 +19,7 @@
   const newKey = () => { for (;;) { const a = new Uint8Array(4); crypto.getRandomValues(a); const k = [...a].map((x) => EN[x % 16]).join(''); if (!Names.bad(toAr(k))) return k; } };
 
   let ME = store.get('id'); if (!/^[a-z0-9]{8}$/.test(ME || '')) { ME = rnd(8); store.set('id', ME); }
-  const prof = { n: store.get('name') || '', av: Cast.valid(((store.get('av') || '') + '00').slice(0, 4)) ? (store.get('av') + '00').slice(0, 4) : '' + (Math.random() * 8 | 0) + (Math.random() * 8 | 0) + '00' };
+  const prof = { n: store.get('name') || '', av: Cast.valid(store.get('av2')) ? store.get('av2') : Cast.old(store.get('av')) || Cast.rand() }; // av2 رمز الكراتين، وav ما حفظه الجهاز قبلها
 
   const MAX = 10;          // أكثر عدد في الغرفة
   let A = null;            // الغرفة الحالية
@@ -88,7 +88,7 @@
   const howto = (id) => {
     const gs = [...worlds(), ...games()]; let g = Core.list[id] || Core.list[key.split('|')[0] === 'L' && A && A.s.gs.split(',').length === 1 ? A.s.g : 'golf'];
     sheet(`${gs.length > 1 ? `<div class="chips row1">${gs.map((x) => `<button data-g="${x.id}">${x.name}</button>`).join('')}</div>` : ''}<div id="hd" class="col"></div><details><summary>القواعد كاملة</summary><ul id="ru"></ul></details><div class="row"><button class="btn s grow" data-no>فهمت</button><button class="btn s crm" id="re">أعد الشرح</button></div>`, (s) => {
-      const go = () => { const run = Symbol(), hd = $('#hd', s); s._r = run; if (g.ui.stop) g.ui.stop(); s.querySelectorAll('[data-g]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.g === g.id)); $('#ru', s).innerHTML = g.RULES.map((t) => `<li>${t}</li>`).join('') + (g.vs ? `<li><b>في الفرق:</b> ${g.vs.tip}</li>` : '') + PTS; g.demo(hd, '02', (ms, f) => setTimeout(() => { if (s._r === run && hd.isConnected) f(); }, ms), '61'); };
+      const go = () => { const run = Symbol(), hd = $('#hd', s); s._r = run; if (g.ui.stop) g.ui.stop(); s.querySelectorAll('[data-g]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.g === g.id)); $('#ru', s).innerHTML = g.RULES.map((t) => `<li>${t}</li>`).join('') + (g.vs ? `<li><b>في الفرق:</b> ${g.vs.tip}</li>` : '') + PTS; g.demo(hd, '000k', (ms, f) => setTimeout(() => { if (s._r === run && hd.isConnected) f(); }, ms), '9103'); };
       go(); $('#re', s).onclick = go; s.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => { g = Core.list[b.dataset.g]; go(); }; });
     }, () => Object.values(Core.list).forEach((x) => x.ui.stop && x.ui.stop()));
   };
@@ -148,34 +148,37 @@
   /* ---------- الاسم والشخصية ---------- */
   // معاينة مجسّمة للشخصية على قاعدة، تدور بالإصبع. تبقى الرسمة المسطّحة إن لم يدعمها الجوال
   function preview(box) {
-    if (!W3.ok()) return; let S = null, h = null, was = '', spin = .35, by = 0, dn = null, pop = 0; const off = () => { live = false; if (S) S.stop(); S = null; }; let live = true;
+    if (!W3.ok()) return; // عرض صغير يعيد نفسه: يحيّي ويركض ويغضب ويدوخ وينام
+    const ACT = [['idle', 'happy'], ['wave', 'happy'], ['idle', 'sly'], ['run', 'happy'], ['idle', 'think'], ['idle', 'shock'], ['cheer', 'happy'], ['idle', 'wink'], ['fall', 'dizzy'], ['idle', 'angry'], ['idle', 'sour'], ['idle', 'sleep'], ['idle', 'idle']];
+    let S = null, h = null, was = '', spin = .35, by = 0, dn = null, pop = 0, at0 = -9, sc = 0; const off = () => { live = false; if (S) S.stop(); S = null; }; let live = true;
     W3.load().then((K) => { if (!live || !box.isConnected) return; const { T, C } = K; S = K.stage(box, { ground: false, clear: true, fov: 30, reach: 4 }); const hemi = S.scene.children.find((x) => x.isHemisphereLight); hemi.intensity = 1.5; S.sun.intensity = 2.5; S.sun.position.set(-7, 11, 9);
       const b = new T.Group(); b.add(K.at(K.cyl(1.25, 1.36, .34, '#D9A66A', 30, .06), 0, -.17)); b.add(K.at(K.cyl(1.27, 1.27, .08, C.cream, 30, .02), 0, -.03)); S.add(K.dress(K.bake(b)));
-      box.classList.add('live'); const set = () => { if (was === prof.av) return; const first = !was; was = prof.av; if (h) S.scene.remove(h); h = K.hero(prof.av); S.add(h); h.mood('happy'); pop = first ? 0 : 1; if (!first) h.anim('cheer'); }; set();
-      S.loop((t, dt) => { set(); pop = Math.max(0, pop - dt * 1.6); if (pop === 0) h.anim(t % 7 < 1.6 ? 'wave' : 'idle'); h.tick(t); by += (spin - by) * Math.min(1, dt * 9); h.rotation.y = by + (dn || still ? 0 : Math.sin(t * .8) * .38); const k = 1 + Math.sin(pop * 9) * pop * .12; h.scale.set(2 - k, k, 2 - k); S.look([0, 2.1, 6.1], [0, 1.02, 0]); }); }).catch(() => {});
+      box.classList.add('live'); const set = () => { if (was === prof.av) return; const first = !was; was = prof.av; if (h) S.scene.remove(h); h = K.hero(prof.av); S.add(h); pop = first ? 0 : 1; at0 = -9; }; set();
+      S.loop((t, dt) => { set(); pop = Math.max(0, pop - dt * .7); if (pop > 0) h.anim('cheer').mood('happy'); else { if (at0 < 0) { at0 = t; sc = 1; } if (t - at0 > 2.3) { at0 = t; sc = (sc + 1) % ACT.length; } h.anim(ACT[sc][0]).mood(ACT[sc][1]); } h.tick(t); by += (spin - by) * Math.min(1, dt * 9); h.rotation.y = by + (dn || still ? 0 : Math.sin(t * .8) * .38); const k = 1 + Math.sin(pop * 14) * pop * .10; h.scale.set(2 - k, k, 2 - k); S.look([0, 2.2, 6.9], [0, 1.16, 0]); }); }).catch(() => {});
     box.onpointerdown = (e) => { dn = [e.clientX, spin]; try { box.setPointerCapture(e.pointerId); } catch { /* تجاهل */ } }; box.onpointermove = (e) => { if (dn) spin = dn[1] + (e.clientX - dn[0]) * .02; }; box.onpointerup = box.onpointercancel = () => { dn = null; };
     pv = { stop: off };
   }
   function who(code, mode, pre) {
     key = 'who';
     paint('home', `<div class="top"><button class="ic" id="bk" aria-label="رجوع">${I.back}</button>${code ? `<span class="tag">غرفة ${toAr(code)}</span>` : ''}${mute()}</div>
-      <div class="me"><div class="hero" id="hr"><div id="h2"></div></div><div class="col"><h1>من أنت؟</h1><label>اسمك<input id="nm" maxlength="12" autocomplete="off" placeholder="12 حرفًا كحد أعلى" value="${esc(prof.n)}"></label></div></div>
+      <div class="me"><div class="hero" id="hr"><div id="h2"></div><button class="mixme" id="rnd"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 14h8c10 0 12 20 22 20h6M6 34h8c4 0 7-3 9-7M27 20c2-3 5-6 9-6h6M36 8l7 6-7 6M36 28l7 6-7 6"/></svg>فاجئني</button></div><div class="col"><h1>من أنت؟</h1><label>اسمك<input id="nm" maxlength="12" autocomplete="off" placeholder="12 حرفًا كحد أعلى" value="${esc(prof.n)}"></label></div></div>
       ${mode === 'solo' ? '<div id="gm" class="col"></div>' : pre ? `<div class="gbtn"><span>اللعبة</span><b>${FAST[pre] ? FAST[pre][0] : Core.list[pre].name}</b></div>` : ''}
       <div class="tabs" role="tablist">${['الشكل', 'اللون', 'الوجه', 'الرأس'].map((t, i) => `<button role="tab" data-t="${i}">${t}</button>`).join('')}</div>
       <div id="pk"></div>
       <button class="btn push" id="ok">${{ make: 'سوّ الغرفة', join: 'ادخل', solo: 'نبدأ' }[mode]}</button>`);
     const only = pre || q.get('only'); let five = !!FAST[only], vsm = only === 'vs' || q.get('vs') === '1', one = Core.list[only] ? only : '', gm = one && Core.list[one].world ? one : 'quick', maps = 0, at = +q.get('at') || 0; if (gm !== 'quick') one = '';
     const opts = () => { const b = $('#gm'); if (!b) return; b.innerHTML = `${modes(gm)}${gm === 'quick' ? optRow(one ? Core.list[one].name : `الكل (${games().length})`, (!one || one === 'golf') && mapName(maps), five) : placeRow(gm, at)}${vsRow(vsm)}`; b.querySelectorAll('[data-vs]').forEach((x) => { x.onclick = () => { vsm = x.dataset.vs === '1'; Snd.play('tap2'); opts(); }; }); if ($('#q5')) $('#q5').onclick = () => { five = !five; one = ''; Snd.play('card'); opts(); }; b.querySelectorAll('[data-mode]').forEach((x) => { x.onclick = () => { gm = x.dataset.mode; Snd.play('tap2'); opts(); }; }); b.querySelectorAll('[data-place]').forEach((x) => { x.onclick = () => { at = +x.dataset.place; Snd.play('tap2'); opts(); }; }); if ($('#og')) $('#og').onclick = () => pickGames(one ? [one] : [], false, (l) => { one = l[0] || ''; five = false; opts(); }); if ($('#mp')) $('#mp').onclick = () => pickMaps(maps, (m) => { maps = m; if (m && !one) one = 'golf'; opts(); }); }; opts();
-    let tab = 0; const keep = {}, colors = Cast.COL.map((_, i) => `لون ${i + 1}`);
-    // العباءة لها غطاء ورأس بدل العلامة والقبعة، فلكل نوع آخر اختياراته
-    const kind = (av) => (Cast.isAba(av) ? 1 : 0), set = (i, v) => { const a = prof.av; if (i) return a.slice(0, i) + v + a.slice(i + 1); const h = v + a[1]; return h + (kind(h) === kind(a) ? a.slice(2) : keep[kind(h)] || '00'); };
+    let tab = 0, seen = -1; const colors = Cast.COL.map((_, i) => `لون ${i + 1}`), set = (i, v) => prof.av.slice(0, i) + v + prof.av.slice(i + 1);
     const draw = () => {
-      const ab = Cast.isAba(prof.av), names = [Cast.NAMES, colors, ab ? Cast.VEILS : Cast.MARKS, ab ? Cast.WRAPS : Cast.HATS]; keep[+ab] = prof.av.slice(2);
+      // [رمز الخانة، الاسم]. مع العباءة لا يظهر من علامات الوجه إلا النظارتان
+      const ab = Cast.isAba(prof.av), list = [Cast.NAMES.map((n, i) => [i.toString(36), n]), colors.map((n, i) => ['' + i, n]), Cast.MARKS.map((n, i) => ['' + i, n]).filter(([v]) => !ab || '045'.includes(v)), Cast.HEADS][tab], pk = $('#pk'), box = $('.pick', pk), keep = seen === tab && box ? box.scrollLeft : null;
       $('#h2').innerHTML = Cast.svg(prof.av, 'happy');
       app.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-selected', +b.dataset.t === tab));
-      $('#pk').innerHTML = tab === 1 ? `<div class="sw">${Cast.COL.map((c, i) => `<button data-v="${i}" aria-label="${names[1][i]}" aria-pressed="${prof.av[1] === '' + i}" style="background:${c}"></button>`).join('')}</div>` : `<div class="pick p${tab}${ab ? ' ab' : ''}">${names[tab].map((n, i) => `<button data-v="${i}" aria-label="${n}" aria-pressed="${prof.av[tab] === '' + i}">${tab ? Cast.svg(set(tab, i), 'idle', false) : Cast.svg(set(0, i), prof.av[0] === '' + i ? 'wink' : 'idle')}<span>${n}</span></button>`).join('')}</div>`;
-      app.querySelectorAll('[data-v]').forEach((b) => { b.onclick = () => { prof.av = set(tab, b.dataset.v); Snd.play(tab === 1 ? 'stick' : tab === 3 ? 'cloth' : 'card', .7); draw(); }; });
+      pk.innerHTML = tab === 1 ? `<div class="sw">${Cast.COL.map((c, i) => `<button data-v="${i}" aria-label="${colors[i]}" aria-pressed="${prof.av[1] === '' + i}" style="background:${c}"></button>`).join('')}</div>` : `<div class="pick${list.length < 9 ? ' few' : ''}">${list.map(([v, n]) => `<button data-v="${v}" aria-label="${n}" aria-pressed="${prof.av[tab] === v}">${Cast.svg(set(tab, v), prof.av[tab] === v ? 'wink' : 'idle', false)}<span>${n}</span></button>`).join('')}</div>`;
+      const el = $('.pick', pk), on = el && $('[aria-pressed=true]', el); if (el) { if (keep !== null) el.scrollLeft = keep; if (on) { const a = on.getBoundingClientRect(), b = el.getBoundingClientRect(); if (a.left < b.left || a.right > b.right) el.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2; } } seen = tab;
+      pk.querySelectorAll('[data-v]').forEach((b) => { b.onclick = () => { prof.av = set(tab, b.dataset.v); Snd.play(tab === 1 ? 'stick' : tab === 3 ? 'cloth' : 'card', .7); draw(); }; });
     };
+    $('#rnd').onpointerdown = (e) => e.stopPropagation(); $('#rnd').onclick = () => { let v = prof.av; while (v[0] === prof.av[0]) v = Cast.rand(); prof.av = v; seen = -1; Snd.play('tape', .8, 1.2); draw(); };
     draw(); preview($('#hr'));
     app.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => { tab = +b.dataset.t; Snd.play('tap2', .5); draw(); }; });
     $('#bk').onclick = home;
@@ -183,7 +186,7 @@
       const n = Names.clean($('#nm').value);
       if (!n) { $('#nm').focus(); return toast('اكتب اسمك أول'); }
       if (Names.bad(n)) { $('#nm').focus(); return toast('اختر اسمًا غيره يا غالي'); }
-      prof.n = n; store.set('name', n); store.set('av', prof.av);
+      prof.n = n; store.set('name', n); store.set('av2', prof.av);
       if (mode === 'solo') return solo(gm === 'quick' ? one : gm, gm === 'quick' ? maps : at, gm === 'quick' && five, vsm);
       const b = $('#ok'); b.disabled = true; b.textContent = 'لحظة…';
       const slow = setTimeout(() => toast('الاتصال بطيء، ننتظر…'), 6000);
@@ -212,8 +215,10 @@
     if (Object.keys(p).some((i) => i !== ME && Names.norm(p[i].n) === Names.norm(prof.n))) throw oops('فيه واحد بنفس الاسم، غيّره شوي');
     await sit(net, k, p[ME]);
   }
+  // يكتب اللاعب، ثم يضيف تتمّة شكله إلى كسر وقت دخوله (الوقت نفسه من الخادم). الإضافة ذرية فلا تمحو فريقًا كُتب قبلها
+  async function seatIn(net, path, full, o) { const [av, e] = Cast.pack(full); await net.set(path, Object.assign(o, { av, j: o.j ? Core.withExtra(o.j, e) : net.TS })); if (e && Core.extra(o.j) !== e) await net.tx(path + '/j', (j) => (typeof j === 'number' ? Core.withExtra(j, e) : j)).catch((x) => console.warn('[khabsa] av', x && x.message)); }
   async function sit(net, k, old) {
-    await net.set(`${k}/p/${ME}`, Object.assign({}, old, { n: prof.n, av: Cast.pack(prof.av), j: old ? old.j : net.TS, on: true }));
+    await seatIn(net, `${k}/p/${ME}`, prof.av, Object.assign({}, old, { n: prof.n, on: true }));
     store.set('seat', k); open(net, k, ME);
   }
   async function rejoin(k) {
@@ -223,9 +228,9 @@
   }
   function solo(one, maps, five, vs) {
     const net = Net.memory(), k = 'solo', s = Core.lobby(ME, one ? (turny(one, vs) ? 2 : 3) : 5, Date.now(), rnd(10), packGs(one ? [one] : games().map((g) => g.id), maps, five, vs)), p = {};
-    const used = [prof.av[0]], pool = Core.shuffle([0, 1, 2, 3, 4, 5, 6, 7], Math.random).filter((x) => !used.includes('' + x));
-    p[ME] = { n: prof.n, av: Cast.pack(prof.av), j: vs ? Core.withSide(1, 0) : 1, on: true };
-    ['طرد', 'شريط', 'بكرة', 'كرتونة', 'ملصق'].slice(0, one && Core.list[one].world ? 5 : 3).forEach((n, i) => { p['bot0000' + i] = { n, av: '' + pool[i] + ((+prof.av[1] + 2 * i + 1) % 8) + (Math.random() * 8 | 0) + [3, 4, 2, 1, 0][i], j: vs ? Core.withSide(2 + i, i % 2 ? 0 : 1) : 2 + i, on: true, b: true }; });
+    const pool = Core.shuffle(Cast.NAMES.map((_, i) => i.toString(36)), Math.random).filter((x) => x !== prof.av[0]), man = (av, j, t, o) => { const [a, e] = Cast.pack(av), q = Core.withExtra(j, e); return Object.assign({ av: a, j: vs ? Core.withSide(q, t) : q, on: true }, o); };
+    p[ME] = man(prof.av, 1, 0, { n: prof.n });
+    ['طرد', 'شريط', 'بكرة', 'كرتونة', 'ملصق'].slice(0, one && Core.list[one].world ? 5 : 3).forEach((n, i) => { p['bot0000' + i] = man(pool[i] + ((+prof.av[1] + 2 * i + 1) % 8) + (Math.random() * 8 | 0) + '3k01h'[i], 2 + i, i % 2 ? 0 : 1, { n, b: true }); });
     net.set(k + '/s', Core.start(s, p, Date.now(), true)); net.set(k + '/p', p); open(net, k, ME);
   }
   // اللعب الفردي: نحفظ الجولة في التبويب، ونوقف ساعتها وقت التحديث
@@ -243,7 +248,7 @@
     R.subs.push(net.offset(guard((v) => { R.off = v; })));
     R.subs.push(net.status(guard((v) => { R.conn = v; netBar(); if (v && me && R.seen) net.presence(`${k}/p/${me}/on`).catch(() => {}); })));
     R.subs.push(net.watch(k + '/p', guard((v) => {
-      R.p = {}; Object.keys(v || {}).forEach((i) => { R.p[i] = Object.assign({}, v[i], { av: Cast.open(v[i].av) }); });
+      R.p = {}; Object.keys(v || {}).forEach((i) => { R.p[i] = Object.assign({}, v[i], { av: Cast.open(v[i].av, Core.extra(v[i].j)) }); });
       if (me) {
         const m = R.p[me];
         if (m && !R.seen) { R.seen = true; net.presence(`${k}/p/${me}/on`).catch(() => {}); }
@@ -287,7 +292,7 @@
   const SD = Cast.SIDE, vsOn = () => !!(A && A.s && Core.has(A.s, 'vs')); let tint = null;
   const P = () => { if (!vsOn()) return A.p; const k = A.s.act || ''; if (tint && tint.p === A.p && tint.k === k) return tint.o; const S = Core.sides(A.p), o = {}; Object.keys(A.p).forEach((i) => { const t0 = Core.side(A.s, i), t = t0 < 0 ? S[i] : t0; o[i] = Object.assign({}, A.p[i], { av: A.p[i].av[0] + SD[t].c + (A.p[i].av + '00').slice(2, 4), tm: t }); }); tint = { p: A.p, k, o }; return o; };
   const myside = () => (A.me && P()[A.me] ? P()[A.me].tm : -1);
-  const setSides = (m) => Promise.all(Object.keys(m).filter((i) => A.p[i]).map((i) => A.net.set(`${A.k}/p/${i}/j`, Core.withSide(A.p[i].j, m[i])))).catch((e) => console.warn('[khabsa] side', e && e.message));
+  const setSides = (m) => Promise.all(Object.keys(m).filter((i) => A.p[i]).map((i) => A.net.tx(`${A.k}/p/${i}/j`, (j) => (typeof j === 'number' ? Core.withSide(j, m[i]) : j)))).catch((e) => console.warn('[khabsa] side', e && e.message));
   // من دخل بلا فريق يضمّه جهاز القائد للأقل عددًا، مرة واحدة
   const placeNew = () => { if (!vsOn() || !isBoss()) return; const S = Core.sides(A.p), l = Core.ids(A.p), nw = l.filter((i) => Core.flag(A.p[i]) < 0 && !(A.put || (A.put = {}))[i]); if (!nw.length) return; const n = [0, 0], m = {}; l.forEach((i) => { if (!nw.includes(i)) n[S[i]]++; }); nw.forEach((i) => { const t = n[1] < n[0] ? 1 : 0; n[t]++; m[i] = t; A.put[i] = 1; }); setSides(m); };
   const people = () => Core.online(A.p).filter((k) => !A.p[k].b);
@@ -381,11 +386,11 @@
       if ($('#og')) $('#og').onclick = () => pickGames(five ? games().map((g) => g.id) : GL, true, (l) => setGs(l, mk));
       if ($('#mp')) $('#mp').onclick = () => pickMaps(mk, (m) => setGs(m ? ['golf', ...GL.filter((i) => i !== 'golf')] : GL, m));
       app.querySelectorAll('[data-kick]').forEach((x) => { x.onclick = () => { const id = x.dataset.kick, bt = A.p[id].b, go = async () => { if (!A) return; if (!bt) await A.net.set(`${A.k}/x/${id}`, true); A.net.remove(`${A.k}/p/${id}`); }; bt ? go() : ask(`نطلّع ${nm(id)}؟`, 'ما يقدر يرجع لهالغرفة من نفس الجهاز.', 'إيه، طلّعه', 'لا، خلّه', go); }; });
-      $('#bot').onclick = () => { const free = (at) => '' + (Core.shuffle([0, 1, 2, 3, 4, 5, 6, 7], Math.random).find((v, k) => k === 7 || !ids.some((i) => A.p[i].av[at] === '' + v))), have = ids.map((i) => A.p[i].n), n = ['طرد', 'شريط', 'بكرة', 'كرتونة', 'ملصق', 'مقص', 'صمغ', 'خيط', 'طابع'].find((x) => !have.includes(x)); if (n) A.net.set(`${A.k}/p/b${rnd(7)}`, { n, av: free(0) + free(1) + (Math.random() * 8 | 0) + (Math.random() * 5 | 0), j: A.net.TS, on: true, b: true }); };
+      $('#bot').onclick = () => { const free = (at, m) => Core.shuffle([...Array(m)].map((_, v) => v.toString(36)), Math.random).find((v, k) => k === m - 1 || !ids.some((i) => A.p[i].av[at] === v)), have = ids.map((i) => A.p[i].n), n = ['طرد', 'شريط', 'بكرة', 'كرتونة', 'ملصق', 'مقص', 'صمغ', 'خيط', 'طابع'].find((x) => !have.includes(x)); if (n) seatIn(A.net, `${A.k}/p/b${rnd(7)}`, free(0, Cast.n) + free(1, 8) + Cast.rand().slice(2), { n, on: true, b: true }); };
       $('#st').onclick = () => { Snd.play('tape'); move((c) => Core.start(Object.assign({}, c, { host: A.me }), A.p, 0, false)); };
     },
     demo() {
-      const g = Core.game(A.s), av = A.me ? P()[A.me].av : P()[Core.online(A.p)[0]].av, other = P()[Core.online(A.p).find((i) => i !== A.me && (!vsOn() || P()[i].tm !== myside()))] || { av: '61' }, c = ctx();
+      const g = Core.game(A.s), av = A.me ? P()[A.me].av : P()[Core.online(A.p)[0]].av, other = P()[Core.online(A.p).find((i) => i !== A.me && (!vsOn() || P()[i].tm !== myside()))] || { av: '9103' }, c = ctx();
       paint('play', `<div class="top"><button class="ic" data-quit aria-label="اطلع">${I.x}</button><span class="tag">${g.name}</span>${mute()}</div><div id="hd" class="col"></div>${vsOn() && g.vs ? `<p class="vtip">${Cast.badge(0)}<span>${g.vs.tip}</span>${Cast.badge(1)}</p>` : ''}${A.tv ? '' : '<button class="btn push" id="sk">تخطّ، فاهمها</button>'}`); W3.who = names();
       curtain(g.name); g.demo($('#hd'), av, c.later, other.av, !!g.world && !Core.opt(A.s, g.id)); // الأخير: حمّل قطع المكان الأول لأن الجولة فيه
       const k = $('#sk'); if (!k) return;

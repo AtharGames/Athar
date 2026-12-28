@@ -309,7 +309,7 @@ body.tv .ps-chip{font-size:40px}.ps-tv{position:absolute;z-index:4;bottom:14px;i
   const STEPS = ['اهرب من الدلو', 'معك؟ المس غيرك', 'لا ينفجر وهو معك'];
   function demo(root, av, wait, av2 = '61') { size(2);
     if (cur) cur.stop(); style(); root.innerHTML = `<h1 id="dt">${STEPS[0]}</h1><div class="steps"><span class="on"></span><span></span><span></span></div><div id="fld" class="dm" style="position:relative;margin-top:12px">${FIELD}</div>`;
-    const F = root.querySelector('.field'), chip = root.querySelector('.ps-chip'), rim = root.querySelector('.ps-rim'), hand = document.createElement('div'); hand.className = 'stick on'; hand.innerHTML = '<i></i>'; hand.style.left = '50%'; hand.style.top = '89%'; hand.style.scale = '.8'; F.append(hand); if (av2 === av) av2 = av[0] + (+av[1] + 3) % 8; const av3 = ((+av[0] + 3) % 8) + '' + ((+av[1] + 5) % 8);
+    const F = root.querySelector('.field'), chip = root.querySelector('.ps-chip'), rim = root.querySelector('.ps-rim'), hand = document.createElement('div'); hand.className = 'stick on'; hand.innerHTML = '<i></i>'; hand.style.left = '50%'; hand.style.top = '89%'; hand.style.scale = '.8'; F.append(hand); if (av2 === av) av2 = av[0] + (+av[1] + 3) % 8; const av3 = ((Cast.part(av, 0) + 3) % 16).toString(36) + ((+av[1] + 5) % 8);
     let V = null, live = true, t0 = 0, who = 'foe', step = 0, burst = false, seen = false;
     const st = (i) => { const h = root.querySelector('#dt'); if (!h) return; step = i; h.textContent = STEPS[i]; root.querySelectorAll('.steps span').forEach((x, j) => x.classList.toggle('on', j <= i)); };
     // مسارات بالزمن (ثوانٍ): [ز، س، ع]

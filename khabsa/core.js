@@ -43,14 +43,18 @@
 
   // حجم الشخصية نسبةً إلى الساحة: كلما زاد العدد كبرت الساحات
   const room = (n) => (n <= 3 ? 1 : n <= 5 ? .92 : n <= 7 ? .84 : .76);
-  const ids = (p) => Object.keys(p || {}).sort((a, b) => (p[a].j - p[b].j) || (a < b ? -1 : 1));
+  const ids = (p) => Object.keys(p || {}).sort((a, b) => (Math.floor(p[a].j) - Math.floor(p[b].j)) || (a < b ? -1 : 1));
   const online = (p) => ids(p).filter((k) => p[k].on);
   const actOf = (s) => (s.act ? s.act.split(/[,|]/) : []);
   const has = (s, m) => (s.gs || '').split(',').includes(m);
-  /* فريق اللاعب محفوظ في كسر رقم دخوله p.j (‎.25 الأول، ‎.5 الثاني)، والترتيب لا يتأثر. ومن لم يُحدَّد فبالتناوب */
-  const flag = (x) => { const f = x.j - Math.floor(x.j); return f > .2 && f < .3 ? 0 : f > .45 && f < .55 ? 1 : -1; };
+  /* كسر رقم الدخول p.j يحمل شيئين، والترتيب لا يتأثر: الفريق (‎.25 الأول، ‎.5 الثاني)، ومن لم يُحدَّد فبالتناوب،
+     وفوقه تتمّة شكل الكرتون وغطائه e (0 إلى 79) بخطوة ‎.0005 (انظر Cast.pack). إن ضاع الكسر بقي كرتون صالح من الثمانية الأولى */
+  const STEP = .0005, frac = (j) => (j || 0) - Math.floor(j || 0), base = (f) => (f > .45 ? .5 : f > .2 ? .25 : 0);
+  const flag = (x) => { const f = frac(x.j); return f > .2 && f < .3 ? 0 : f > .45 && f < .55 ? 1 : -1; };
+  const extra = (j) => { const f = frac(j), e = Math.round((f - base(f)) / STEP); return e > 0 && e < 80 ? e : 0; };
+  const withExtra = (j, e) => Math.floor(j) + base(frac(j)) + (e || 0) * STEP;
   const sides = (p) => { const o = {}; ids(p).forEach((k, i) => { const f = flag(p[k]); o[k] = f < 0 ? i % 2 : f; }); return o; };
-  const withSide = (j, t) => Math.floor(j) + (t ? .5 : .25);
+  const withSide = (j, t) => Math.floor(j) + (t ? .5 : .25) + extra(j) * STEP;
   // في الجولة نفسها الفريقان في act: «لاعبو الأول|لاعبو الثاني»، فكل الألعاب تعرفهما من الحالة وحدها
   const sm = {}; const side = (s, id) => { const k = s.act || ''; if (!k.includes('|')) return -1; let m = sm[k]; if (!m) { m = sm[k] = {}; k.split('|').forEach((t, i) => t.split(',').forEach((x) => { m[x] = i; })); } return m[id] === undefined ? -1 : m[id]; };
   const vs = (s) => (s.act || '').includes('|');
@@ -202,5 +206,5 @@
     return step(s, { ph: 'lobby', d: 0, gm: s.gm + 1, r: 0, seed, sc: null, res: null, duel: null, win: null, act: null }, now);
   }
 
-  return { MODS, FIVE, TEAM, TPTS, TLAST, has, flag, sides, withSide, side, vs, mate, foe, sum, kin, stand, left, duelOf, champs, quick, T, GAP, LIFT, MIS, mischief, room, opt, names, tag, gameAt, list: G, reg, game, rng, shuffle, ids, online, actOf, keyOf, rankPts, squeeze, seats, lobby, start, next, ready, finish, again };
+  return { MODS, FIVE, TEAM, TPTS, TLAST, has, flag, sides, withSide, extra, withExtra, side, vs, mate, foe, sum, kin, stand, left, duelOf, champs, quick, T, GAP, LIFT, MIS, mischief, room, opt, names, tag, gameAt, list: G, reg, game, rng, shuffle, ids, online, actOf, keyOf, rankPts, squeeze, seats, lobby, start, next, ready, finish, again };
 });
