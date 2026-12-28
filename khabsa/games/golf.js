@@ -56,7 +56,7 @@
   }
 
   // ملعب أبراج الحمام: قطعه من بلندر تُحمّل عند هذا الملعب وحده. وإن تأخرت أو فشلت فتح الملعب بشكله القديم
-  const kit = (L) => (L.round.some((r) => r[3] === 'pigeon') && window.Kit ? Promise.race([Kit.load('dilam'), new Promise((r) => setTimeout(r, 1500))]).catch(() => 0) : Promise.resolve());
+  const kit = () => Sets.load('golf'); // قطع بلندر (sets/golf.js)، بحد انتظار ثانية ونصف
 
   /* عرض ملعب باللعب بالدور.
      o: { K عدّة 3D أو null, ids ترتيب الخانات, me, info(id) → {col,name,av}, tick(), W() الأدوار [..], turn(E) → من عليه الدور, shoot(i, سجل) , can() , hud(E, turn, T) } */
@@ -136,7 +136,7 @@
         try { cur = mk(K); } catch (e) { console.warn('[khabsa] 3d', e && e.message); cur = mk(null); } intro(); };
       const intro = () => { const left = G.INTRO + 600 - (c.now() - c.s.t0); if (left < 700) return; const d = document.createElement('div'); d.className = 'intro'; d.innerHTML = `<b>${L.n}</b><span>${L.tip}</span>`; box.querySelector('.field').append(d); setTimeout(() => d.remove(), left); };
       const deep = !LIGHT && W3.ok();
-      if (deep) { box.innerHTML = '<div class="field"></div>'; W3.load().then((K) => kit(L).then(() => open(K)), () => open(null)); } else { open(null); !LIGHT && W3.ok() && setTimeout(() => W3.load().catch(() => {}), 2500); }
+      if (deep) { box.innerHTML = '<div class="field"></div>'; W3.load().then((K) => kit().then(() => open(K)), () => open(null)); } else { open(null); !LIGHT && W3.ok() && setTimeout(() => W3.load().catch(() => {}), 2500); }
       c.onTimeout(() => { const E = st.E; if (E && mine && !(c.a && c.a[c.me] && c.a[c.me].f) && !st.fin[c.me]) { st.fin[c.me] = 1; c.submit('f', G.final(E, c.me)); } });
     },
     html: (c) => { const n = Core.actOf(c.s).length, L = G.HOLES[G.pick(c.s)]; return `<div id="fld"></div><div class="under gu"><div id="turn"><span>لحظة…</span></div>${plays(c) ? `<div id="hits" role="img">${'<i></i>'.repeat(G.maxFor(n) + (L.more || 0))}</div>` : ''}</div>`; },
@@ -170,7 +170,7 @@
     const open = (K) => { if (V || !root.isConnected || !root.querySelector('#dt')) return; const mk = (k) => view(root.querySelector('#fld'), L, { K: k, ids: ['d', 'x'], me: 'd', tick: tk, W: () => W, info: (id) => (id === 'd' ? { col: Cast.COL[+av[1]], name: '', av } : { col: Cast.COL[(+av2[1] === +av[1] ? +av2[1] + 3 : +av2[1]) % 8], name: '', av: av2 }), turn: () => (W.length < 2 ? 'd' : null), can: () => true, shoot: null });
       try { V = cur = mk(K); } catch (e) { console.warn('[khabsa] 3d', e && e.message); V = cur = mk(null); } root.querySelector('.field').append(hand); };
     const pull = (px, py) => { const [l, t] = V ? V.pos(180 + px, 402 + py * .3) : [50, 84]; if (V) V.ghost({ dx: -px, dy: -py, pow: Math.hypot(px, py) / PULL, id: -1 }); hand.style.left = l + '%'; hand.style.top = t + '%'; };
-    hand.style.left = '50%'; hand.style.top = '84%'; !LIGHT && W3.ok() ? W3.load().then(open, () => open(null)) : open(null);
+    hand.style.left = '50%'; hand.style.top = '84%'; !LIGHT && W3.ok() ? Sets.open('golf', root).then(open, () => open(null)) : open(null);
     for (let i = 0; i <= 14; i++) wait(500 + i * 107, () => pull(0, 74 * i / 14));
     wait(2700, () => { if (!V) open(null); if (!V) return; V.ghost(null); hand.classList.add('up'); W.push(G.record(V.E, 'd', G.shot(V.E.balls.d, 0, -1, .66, tk()))); Snd.play('tap1'); }); wait(3300, () => st(1)); wait(4700, () => st(2));
     wait(6600, () => { hand.style.opacity = 0; });

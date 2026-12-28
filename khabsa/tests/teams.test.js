@@ -1,6 +1,6 @@
 // وضع الفرق ولعبة سريعة بلا مشهد. node khabsa/tests/teams.test.js [مرات]
 const fs = require('fs'), path = require('path'), A = require('assert'), D = path.join(__dirname, '..') + '/'; global.window = global; global.self = global; global.Core = require(D + 'core.js'); global.addEventListener = () => {}; global.matchMedia = () => ({ matches: false }); global.Live = { track: () => ({ push() {}, at: () => null }) }; global.W3 = { ok: () => false }; global.Cast = { svg: () => '' }; global.Snd = { play() {} };
-for (const f of ['realm', 'farm', 'imam', 'habsha', 'thalj', 'wagha']) (0, eval)(fs.readFileSync(D + 'worlds/' + f + '.js', 'utf8'));
+for (const f of ['realm', 'farm', 'imam', 'places', 'habsha', 'thalj', 'wagha']) (0, eval)(fs.readFileSync(D + 'worlds/' + f + '.js', 'utf8'));
 const C = Core, K = +process.argv[2] || 6, [T0, T1] = C.TEAM;
 const mk = (n, t = (i) => i % 2) => Object.fromEntries([...Array(n)].map((_, i) => ['bot0000' + i, { n: 'ل' + i, av: '00', j: C.withSide(1000 + i, t(i)), on: true, b: true }]));
 const f = (o, n, t, d) => ({ f: { o, n, t, d } });

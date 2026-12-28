@@ -23,7 +23,7 @@
   const SYM = [
     { n: 'النجمة', c: '#F7C94B', d: poly(5, 45, 20) },
     { n: 'القلب', c: '#E8593F', d: 'M50 88C20 66 8 50 8 33C8 18 19 10 30 10C40 10 47 16 50 23C53 16 60 10 70 10C81 10 92 18 92 33C92 50 80 66 50 88Z' },
-    { n: 'السمكة', c: '#4DB2E3', d: 'M5 50C16 22 48 18 69 41L95 22V78L69 59C48 82 16 78 5 50Z', eye: [27, 45, 6] },
+    { n: 'السمكة', c: '#4DB2E3', d: 'M5 50C16 22 48 18 69 41L95 22V78L69 59C48 82 16 78 5 50Z' },
     { n: 'المثلث', c: '#3FA64A', d: 'M50 10L93 86H7Z' },
     { n: 'الوردة', c: '#B07BE0', d: petals(), eye: [50, 51, 11] },
     { n: 'البرق', c: '#6E5742', d: 'M60 5L16 57H43L34 95L84 39H55Z' }
@@ -128,29 +128,31 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
     const wave = K.canvasTex(256, 256, (x) => { x.fillStyle = C.blue; x.fillRect(0, 0, 256, 256); x.fillStyle = '#62BFEA'; x.fillRect(0, 40, 256, 74); x.fillRect(0, 170, 256, 50); x.lineCap = 'round'; x.lineWidth = 7; [[20, 30, 60, '#E8F8FF'], [130, 72, 84, '#E8F8FF'], [44, 128, 46, C.foam], [176, 150, 52, C.foam], [84, 196, 72, '#E8F8FF'], [196, 236, 34, C.foam]].forEach(([a, b, l, c]) => { x.strokeStyle = c; x.beginPath(); x.moveTo(a, b); x.lineTo(a + l, b); x.stroke(); }); });
     wave.wrapS = wave.wrapT = T.RepeatWrapping; wave.repeat.set(24.4, 3.4);
     const sea = new T.Mesh(new T.PlaneGeometry(220, 26), K.wet(new T.MeshToonMaterial({ map: wave, gradientMap: grad }))); sea.rotation.x = -Math.PI / 2; sea.receiveShadow = true; add(sea);
+    const Y = Sets.tile && Sets.tile(K, S, { BK, FAR, NEAR, HALF }); // قطع بلندر (sets/tile.js)، وبلا الحزمة يبقى الشكل القديم
     // الضفتان وما عليهما
     const fix = new T.Group(), put = (x, a, y, z, ry) => { fix.add(K.at(x, a, y, z, ry)); return x; };
-    put(K.box(220, 2, 120, '#79C653', 0), 0, BK - 1, FAR - 60); put(K.box(220, 1.1, .3, '#8A6A3C'), 0, BK - .75, FAR + .02); put(K.box(220, .22, .5, C.leaf2), 0, BK - .04, FAR);
-    put(K.box(220, 2, 30, '#79C653', 0), 0, BK - 1, NEAR + 15); put(K.box(220, .22, .5, C.leaf2), 0, BK - .04, NEAR);
+    put(K.box(220, 2, 120, '#79C653', 0), 0, BK - 1, FAR - 60); if (!Y) { put(K.box(220, 1.1, .3, '#8A6A3C'), 0, BK - .75, FAR + .02); put(K.box(220, .22, .5, C.leaf2), 0, BK - .04, FAR); }
+    put(K.box(220, 2, 30, '#79C653', 0), 0, BK - 1, NEAR + 15); if (Y) Y.banks(); else { put(K.box(220, .22, .5, C.leaf2), 0, BK - .04, NEAR);
     [-1, 1].forEach((s) => { const b = K.openBox(6.5, 1.35, 1.9); put(b, s * 6.5, BK, -13.2); put(K.box(1.6, .5, .05, C.red), s * 6.5, BK + .72, -12.16); put(K.crate(2.4, 2, 2), s * 8.6, BK, -16.4, s * .2); put(K.crate(1.6, 1.3, 1.6), s * 8.5, BK + 2.05, -16.4, -s * .3); put(K.tree(1.4), s * 5.2, BK, -17.4); put(K.tree(1.8), s * 11.8, BK, -17.6); put(K.stone(.8), s * 9.9, 0, FAR + .75); put(K.stone(.6), s * 10.4, 0, 9.4); });
     [[15.5, -15.6, 1.9], [20, -20, 2.4], [26, -16.5, 2.1], [32, -22, 2.6], [40, -18, 2.3], [16, 15, 2], [23, 17.5, 2.4]].forEach(([x, z, r], i) => [-1, 1].forEach((q) => put(K.tree(r), q * (x + (i % 2 ? q : 0)), BK, z))); [-1, 1].forEach((q) => { put(K.crate(2.4, 1.8, 2.2), q * 18, BK, -14.4, q * .4); put(K.stone(.9), q * 14.6, 0, FAR + 1.4); put(K.stone(.7), q * 20.4, 0, 8.6); }); // أطراف الشاشات العريضة
     put(K.crate(2.6, 1.5, 2), -1.2, BK, -17.8, .2); put(K.crate(2, 2.3, 2), 1.4, BK, -18.4, -.25); put(K.tree(1.8), .4, BK, -22); put(K.tree(2.2), -7, BK, -24); put(K.tree(2.2), 7.6, BK, -25);
     put(K.crate(2.2, 1.2, 1.6), -7.6, BK, NEAR + 1.5, .25); put(K.crate(1.8, 1, 1.5), 7.9, BK, NEAR + 1.5, -.3);
-    const rr = Core.rng('meadow'); for (let i = 0; i < 26; i++) { const top = i < 14, x = (rr() - .5) * 26, z = top ? -15.2 - rr() * 5 : NEAR + .7 + rr() * 1.5; if (Math.abs(x) > 5.8 && !top) continue; put(i % 3 ? K.tuft() : K.flower([C.cream, C.yel, '#F49AB1'][i % 9 / 3 | 0]), x, BK, z); }
+    const rr = Core.rng('meadow'); for (let i = 0; i < 26; i++) { const top = i < 14, x = (rr() - .5) * 26, z = top ? -15.2 - rr() * 5 : NEAR + .7 + rr() * 1.5; if (Math.abs(x) > 5.8 && !top) continue; put(i % 3 ? K.tuft() : K.flower([C.cream, C.yel, '#F49AB1'][i % 9 / 3 | 0]), x, BK, z); } }
     [-1, 1].forEach((s) => put(K.cyl(.13, .13, 2.6, C.dark, 8), s * 1.7, BK + 1, -13)); add(K.bake(fix));
     // اللوحة: تقلب وتعرض الرمز المطلوب
     const tex = SYM.map((s) => K.canvasTex(256, 256, (x) => paint(x, 256, s))), ask = K.canvasTex(256, 256, (x) => { x.fillStyle = C.light; x.fillRect(0, 0, 256, 256); x.fillStyle = C.ink; x.font = '400 200px Lalezar,Tahoma,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('؟', 128, 128); });
+    if (Y) Y.glaze(tex);
     const sign = K.bake(K.box(3.7, 3.7, .35, C.kraft, .11)), face = new T.Mesh(new T.PlaneGeometry(3.25, 3.25), new T.MeshBasicMaterial({ map: ask })); face.position.z = .2; sign.add(face); const post = K.group(sign); post.position.set(0, BK + 1.75, -12.1); post.rotation.x = -.72; add(post);
     // البلاطات: نسخ متكررة، فالرسم خفيف
     const one = K.box(HALF * 2 - .1, .55, HALF * 2 - .1, C.kraft, .1), inst = (g, m, sh) => { const q = new T.InstancedMesh(g, m, N); q.frustumCulled = false; if (sh) q.castShadow = q.receiveShadow = true; add(q); return q; };
-    const tb = inst(one.children[0].geometry, one.children[0].material, 1), tk = inst(one.children[1].geometry, one.children[1].material), pg = new T.PlaneGeometry(HALF * 2 - .42, HALF * 2 - .42); pg.rotateX(-Math.PI / 2);
+    const tb = Y ? inst(...Y.slab(), 1) : inst(one.children[0].geometry, one.children[0].material, 1), tk = Y ? tb : inst(one.children[1].geometry, one.children[1].material), pg = new T.PlaneGeometry(HALF * 2 - .42, HALF * 2 - .42); pg.rotateX(-Math.PI / 2);
     const td = tex.map((t) => inst(pg, new T.MeshToonMaterial({ map: t, gradientMap: grad }))); td.forEach((q) => { q.receiveShadow = true; });
     const M = new T.Matrix4(), PP = new T.Vector3(), QT = new T.Quaternion(), E = new T.Euler(), V1 = new T.Vector3(), lag = [...Array(N)].map((_, k) => (k * 7 % 10) / 10 * .13), ZERO = new T.Matrix4().makeScale(0, 0, 0), shot = Array(N).fill(-1);
     // حلقات الماء، وزورق كرتون وبطة
     const rings = [...Array(14)].map(() => { const m = new T.Mesh(new T.RingGeometry(.72, 1, 24), new T.MeshBasicMaterial({ color: '#F2FBFF', transparent: true, opacity: 0, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.userData.u = 9; add(m); return m; }); let rn = 0;
     const ripple = (x, z, s) => { const m = rings[rn++ % rings.length]; m.position.set(x, .06, z); m.userData.u = 0; m.userData.s = s; };
-    const boat = (() => { const g = K.group(K.at(K.box(2.4, .55, 1.1, C.kraft), 0, .2), K.at(K.box(2, .06, .8, C.dark, 0), 0, .5)), f = K.flag(C.red, 1.7); f.scale.setScalar(.8); f.position.set(-.3, .4, 0); const q = K.bake(g); q.add(f); q.cloth = f.cloth; q.position.z = -10.3; return add(q); })();
-    const duck = (() => { const g = K.group(K.at(K.ball(.55, C.yel), 0, .3), K.at(K.ball(.36, C.yel), .42, .95), K.at(K.cone(.14, .32, '#F08A3C', 8, .04), .86, .9)); g.children[2].rotation.z = -1.57; [-1, 1].forEach((s) => g.add(K.at(K.ball(.07, C.ink, 0), .66, 1.06, s * .22))); return add(K.bake(g)); })();
+    const boat = Y ? Y.boat() : (() => { const g = K.group(K.at(K.box(2.4, .55, 1.1, C.kraft), 0, .2), K.at(K.box(2, .06, .8, C.dark, 0), 0, .5)), f = K.flag(C.red, 1.7); f.scale.setScalar(.8); f.position.set(-.3, .4, 0); const q = K.bake(g); q.add(f); q.cloth = f.cloth; q.position.z = -10.3; return add(q); })();
+    const duck = Y ? Y.duck() : (() => { const g = K.group(K.at(K.ball(.55, C.yel), 0, .3), K.at(K.ball(.36, C.yel), .42, .95), K.at(K.cone(.14, .32, '#F08A3C', 8, .04), .86, .9)); g.children[2].rotation.z = -1.57; return add(K.bake(g)); })();
     // علامتي: حلقة وسهم وكلمة أنت
     const rg = (a, b, c, y) => { const m = new T.Mesh(new T.RingGeometry(a, b, 28), new T.MeshBasicMaterial({ color: c })); m.rotation.x = -Math.PI / 2; m.position.y = y; return m; }, mark = K.group(rg(.8, 1.02, '#fff', .06), rg(.7, 1.12, C.ink, .04)), arrow = K.cone(.3, .5, C.red, 4, .08); arrow.rotation.x = Math.PI; const you = K.label('أنت', { h: 1.05, bg: C.yel, top: true }); you.renderOrder = 12; mark.visible = arrow.visible = you.visible = false; S.add(mark, arrow, you);
 
@@ -186,7 +188,7 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
     S.loop((ts, sdt) => {
       if (!live) return; const t = o.now(), dt = Math.max(0, Math.min(.4, (t - n0) / 1000)); n0 = t; const st = tiles(t), qs = Math.floor(ts * 12) / 12; top(t, st);
       su += sdt; const f = Math.min(1, su / .3); if (f > .5) { const m = sw === null ? ask : tex[sw]; if (face.material.map !== m) face.material.map = m; } sign.rotation.y = still ? 0 : (f < .5 ? f : f - 1) * Math.PI; sign.scale.setScalar(st.w && !still ? 1 + Math.max(0, .5 - su) * .5 : 1);
-      wave.offset.x = -Math.floor(ts * 10) / 10 * .16; boat.position.set(((ts * 1.5 + 13) % 44) - 22, .05 + Math.sin(qs * 3) * .06, -10.25); boat.rotation.z = Math.sin(qs * 2) * .05; boat.cloth.rotation.y = Math.sin(qs * 5) * .3; duck.position.set(16 - ((ts * .9 + 12) % 32), Math.sin(qs * 3.3) * .06 - .1, 10.05); duck.rotation.y = Math.PI;
+      if (Y) Y.tick(ts); wave.offset.x = -Math.floor(ts * 10) / 10 * .16; boat.position.set(((ts * 1.5 + 13) % 44) - 22, .05 + Math.sin(qs * 3) * .06, -10.25); boat.rotation.z = Math.sin(qs * 2) * .05; boat.cloth.rotation.y = Math.sin(qs * 5) * .3; duck.position.set(16 - ((ts * .9 + 12) % 32), Math.sin(qs * 3.3) * .06 - .1, 10.05); duck.rotation.y = Math.PI;
       rings.forEach((m) => { const u = (m.userData.u += sdt); m.visible = u < .7; if (m.visible) { m.scale.setScalar(m.userData.s * (.5 + u * 1.5)); m.material.opacity = .9 * (1 - u / .7); } });
       const L = o.actors(t, dt); let left = 0, me = null, seat = null;
       L.forEach((a, i) => { const h = H[a.id] || (H[a.id] = mk(a, i)), g = h.g, air = st.hole && t > st.c.drop + LATE && !on(st.c, a.x, a.z, EDGE); if (!a.out) left++;
@@ -271,7 +273,7 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
           if (now() < START - 700) { const e = document.createElement('div'); e.className = 'intro'; e.innerHTML = '<b>البلاطة الآمنة</b><span>قف على الرمز المطلوب</span>'; F.append(e); setTimeout(() => e.remove(), START - now()); }
         }
       };
-      if (!W3.ok()) return dead(); W3.load().then(open).catch((e) => { console.warn('[khabsa] 3d', e && e.message); dead(); });
+      if (!W3.ok()) return dead(); Sets.open('golf').then(open).catch((e) => { console.warn('[khabsa] 3d', e && e.message); dead(); });
     },
     update() { if (UI.sync) UI.sync(); },
 
@@ -314,7 +316,7 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
     wait(2300, () => st(1)); wait(5400, () => st(2));
     const V = { stop() { UI.stop(); } };
     if (!W3.ok()) { const f = root.querySelector('.field'); f.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:18px;cursor:default'; f.innerHTML = SYM.map((s) => `<div style="background:${s.c};border:3px solid #2B2118;padding:12%;display:grid">${svg(s)}</div>`).join(''); return V; }
-    W3.load().then((K) => {
+    Sets.open('golf', root).then((K) => {
       if (my !== gen || !root.isConnected) return;
       cur = view(root.querySelector('#fld'), K, { demo: true, plan: P, now, say(ev, a) { sounds(ev); if (ev === 'wet') { Snd.play('splash'); cur.pop(a.x, a.z, 'بلللت!', 'blue'); } if (ev === 'win') Snd.play('stamp'); },
         actors(t) { run(A[0], TX(goal), TZ(goal), 2900, 4500, t); run(A[1], TX(11), TZ(11), 3300, 4000, t); if (t > 5750 && !A[1].out) A[1].out = { o: 0 }; if (t > 6900 && !A[0].out) A[0].out = { o: 1 }; hand.style.opacity = t > 2500 && t < 4800 ? 1 : 0; const k = Math.max(0, Math.min(1, (t - 2700) / 350)); hand.style.left = 66 + k * 12 + '%'; hand.style.top = 80 - k * 12 + '%'; return A; } });

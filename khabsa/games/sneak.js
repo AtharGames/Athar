@@ -1,7 +1,8 @@
 /* =========================================================
    خبصة | لا يشوفك
-   سفرة في حارة من جدة التاريخية، وفوقها روشن فيه قط زعلان. اضغط مطوّلًا وكُل، وإذا طلّ القط ارفع إصبعك وتجمّد.
-   مواعيد القط كلها محسوبة من بذرة الجولة. كل جهاز يحكم على لاعبه فقط، ولا نرسل إلا تقدّمه.
+   سفرة في حارة من جدة التاريخية، وفوقها روشن فيه حارس كرتوني زعلان. اضغط مطوّلًا وكُل، وإذا طلّ الحارس ارفع إصبعك وتجمّد.
+   المكان والحارس في sets/sneak.js من قطع بلندر (kits/sneak.py)، والأشكال هنا بديل إن لم تصل.
+   مواعيد الحارس كلها محسوبة من بذرة الجولة. كل جهاز يحكم على لاعبه فقط، ولا نرسل إلا تقدّمه.
    m = { p المأكول من ألف, e يأكل الآن, u متى يفك تجمّده (مث من بداية الجولة), c كم مرة شافه }
    ========================================================= */
 (() => {
@@ -9,9 +10,9 @@
   const TIME = 30000, START = 2400, GRACE = 180, TAIL = 130, LOCK = 2000, BACK = .12, GOOD = 18600;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cap = (v, a, b) => Math.max(a, Math.min(b, v)), pick = (a) => a[Math.random() * a.length | 0], ease = (u) => 1 - Math.pow(1 - cap(u, 0, 1), 3);
-  const SAY = { got: ['شافك القط!', 'مسكك متلبّس!', 'فمك مليان!'], done: ['خلّصت صحنك!', 'بالعااافية!', 'كفو يا ذيب!'] };
+  const SAY = { got: ['شافك الحارس!', 'مسكك متلبّس!', 'فمك مليان!'], done: ['خلّصت صحنك!', 'بالعااافية!', 'كفو يا ذيب!'] };
 
-  /* ---------- مواعيد القط: دالة صافية من البذرة ----------
+  /* ---------- مواعيد الحارس: دالة صافية من البذرة ----------
      كل موعد { a بداية الصرير, b يطلّ, c يقفل, f مجرد خدعة } */
   const memo = {};
   const rate = (h) => .8 + .5 * Math.min(1, h / 1200);         // اللقمة تسرع كلما طوّلت
@@ -83,16 +84,8 @@ body.tv .snk #fld{width:min(calc(100dvh - 46px),760px);height:calc(100dvh - 46px
   const HAND = '<svg viewBox="0 0 60 70"><path d="M22 34V11c0-7 11-7 11 0v19l17 5c5 2 7 6 6 11l-4 20H22L7 45c-3-6 4-10 8-6z" fill="#FFF6E3" stroke="#2B2118" stroke-width="4" stroke-linejoin="round"/></svg>';
 
   /* ---------- قطع اللعبة ---------- */
-  const WOOD = '#9A5F34', TEAL = '#3E9C93', FUR = '#E8984A', FUR2 = '#B5652A';
-  function catOf(K, E) {
-    const { T, C, at, box, ball, group, flat } = K, disc = (r, c, z, s = 24) => { const m = new T.Mesh(new T.CircleGeometry(r, s), flat(c)); m.position.z = z; return m; };
-    const b = new T.Group(); b.add(at(box(1.9, 1.35, 1, FUR), 0, 0, 0)); [-1, 1].forEach((s) => { const e = E.extrude([[-.32, 0], [.32, 0], [s * .12, .56]], .3, FUR); b.add(at(e, s * .62, .66, 0)); b.add(at(E.tri(.3, .3, '#F2B8A0'), s * .64, .7, .27)); });
-    [-.32, 0, .32].forEach((x, i) => b.add(at(box(.13, i === 1 ? .42 : .3, .03, FUR2, 0), x, .5, .515))); [-1, 1].forEach((s) => [0, 1].forEach((k) => b.add(at(box(.3, .1, .03, FUR2, 0), s * .8, -.08 - k * .2, .515)))); b.add(at(box(.62, .34, .14, C.cream, .04), 0, -.36, .56)); b.add(at(box(.2, .13, .06, '#F08A8A', .03), 0, -.2, .66)); b.add(at(box(.34, .05, .03, C.ink, 0), 0, -.42, .645)); [-1, 1].forEach((s) => [0, 1].forEach((k) => { const w = box(.6, .035, .02, C.ink, 0); w.rotation.z = s * (k ? -.16 : .1); b.add(at(w, s * 1.05, -.28 - k * .14, .56)); }));
-    [-1, 1].forEach((s) => b.add(at(box(.42, .34, .5, C.cream), s * .66, -.86, .55)));
-    const g = group(K.bake(b)), eye = [-1, 1].map((s) => { const e = group(disc(.31, C.ink, 0), disc(.25, '#FFF', .012), at(disc(.12, C.ink, .024), 0, 0, .024)); at(e, s * .42, .1, .53); g.add(e); return e; }), brow = [-1, 1].map((s) => { const e = box(.62, .15, .1, C.ink, 0); at(e, s * .42, .42, .6); e.rotation.z = s * .34; g.add(e); return e; });
-    g.look = (x, y, sq) => { eye.forEach((e) => { e.children[2].position.set(x * .11, y * .11, .024); e.scale.y = sq; }); brow.forEach((e, i) => { e.position.y = .1 + .33 * sq; e.rotation.z = (i ? 1 : -1) * (.2 + .24 * sq); }); }; return g;
-  }
-  // بيت القط: الروشن الكبير يفتح ويقفل
+  const WOOD = '#9A5F34', TEAL = '#3E9C93';
+  // بيت الحارس القديم (بديل): الروشن الكبير يفتح ويقفل
   function catHouse(K, E) {
     const { T, C, at, box, group } = K, P = E.P, g = new T.Group(), s = new T.Group();
     s.add(at(box(5.4, 9.4, 3, P.plas), 0, 4.7, -1.5)); s.add(at(box(5.8, .3, 3.3, P.plas), 0, 9.5, -1.5)); [-2, -1, 0, 1, 2].forEach((x) => s.add(at(box(.5, .5, .4, P.plas), x * 1.15, 9.9, 0)));
@@ -103,16 +96,20 @@ body.tv .snk #fld{width:min(calc(100dvh - 46px),760px);height:calc(100dvh - 46px
     [-1.62, 1.62].forEach((x) => s.add(at(box(.36, 2.6, .95, WOOD), x, y, .3))); s.add(at(box(3.6, .36, .95, WOOD), 0, y + 1.32, .3)); s.add(at(box(4.2, .22, 1.5, P.wood2), 0, y + 1.62, .5)); for (let i = 0; i < 4; i++) { const e = E.extrude([[-.42, 0], [.42, 0], [.42, -.2], [0, -.5], [-.42, -.2]], .08, WOOD, .05); s.add(at(e, (i - 1.5) * 1, y + 1.52, 1.22)); }
     const hole = new T.Mesh(new T.PlaneGeometry(2.9, 2.4), K.flat('#1C120C')); at(hole, 0, y, .06); s.add(hole); g.add(K.bake(s));
     const leaf = [-1, 1].map((q) => { const p = new T.Group(), l = new T.Group(); l.add(box(1.4, 2.24, .1, TEAL, .05)); [-.3, .3].forEach((a) => [-.62, .06, .72].forEach((b) => { l.add(at(box(.46, .5, .13, P.wood2, 0), a, b, 0)); l.add(at(box(.36, .07, .16, TEAL, 0), a, b, 0)); l.add(at(box(.07, .42, .16, TEAL, 0), a, b, 0)); })); const k = K.bake(l); k.position.x = -q * .71; p.add(k); at(p, q * 1.44, y - .02, .74); g.add(p); return p; });
-    const cat = catOf(K, E); g.add(cat); const tail = [...Array(5)].map((_, i) => { const p = new T.Group(); p.add(at(box(.26, .42, .26, i % 2 ? FUR2 : FUR, .05), 0, -.2, 0)); return p; }); tail.forEach((p, i) => { if (i) { p.position.y = -.4; tail[i - 1].add(p); } }); at(tail[0], 1.15, y - 1.5, 1.24); g.add(tail[0]);
-    // o فتحة الدرفتين 0..1، k خروج القط 0..1
-    g.pose = (t, o, k, sh, lk) => { leaf.forEach((p, i) => { p.rotation.y = (i ? 1 : -1) * o * 2.35 + (sh ? Math.sin(t * 46 + i * 2) * .07 * sh : 0); }); cat.visible = o > .04; cat.position.set(0, y - .3 - (1 - k) * .5 + k * .12, .1 + k * 1.5); cat.scale.setScalar(.86 + k * .5); cat.rotation.set(.16 * k, lk * .3, 0); tail.forEach((p, i) => { p.rotation.z = sh || o > .1 ? (i ? 0 : .1) : Math.sin(t * 2.2 - i * .7) * .22; }); };
-    g.eyeY = y; g.cat = cat; return g;
+    const cat = Sets.guard(K, null); g.add(cat); 
+    // o فتحة الدرفتين 0..1، k خروج الحارس 0..1
+    g.pose = (t, o, k, sh, lk) => { leaf.forEach((p, i) => { p.rotation.y = (i ? 1 : -1) * o * 2.35 + (sh ? Math.sin(t * 46 + i * 2) * .07 * sh : 0); }); cat.visible = o > .04; cat.position.set(0, y - .3 - (1 - k) * .5 + k * .12, .1 + k * 1.5); cat.scale.setScalar(.86 + k * .5); cat.rotation.set(.16 * k, lk * .3, 0); cat.fume(k, t); };
+    g.eyeY = y; g.cat = cat; Sets.sneakSign(K, g, y); return g;
   }
-  function trayOf(K, E, me) {
+  function trayOf(K, E, me, B) {
+    if (B) { const { g, rg, it } = Sets.sneakTray(K, B, me); return feed(g, rg, it); }
     const { T, at, box, ball, cyl, group } = K, g = new T.Group(), dish = K.bake(group(at(cyl(1.02, .9, .14, me ? '#F7D774' : '#DDE4E6', 26), 0, .1), at(cyl(.88, .88, .02, me ? '#FBE8AE' : '#F3F7F8', 26, 0), 0, .185))); g.add(dish);
     const rice = ball(.74, '#FFF1C9', .06), rg = group(rice); rg.position.y = .17; g.add(rg); const top = new T.Group(); top.add(K.bake(group(...[...Array(9)].map((_, i) => { const a = i * 2.4, q = .18 + (i % 4) * .13, m = box(.12, .05, .06, i % 3 ? '#F2A33A' : '#B9642C', 0); m.rotation.y = a; return at(m, Math.cos(a) * q, Math.sqrt(Math.max(0, .548 - q * q)) * .62, Math.sin(a) * q); })))); rg.add(top);
     const sam = () => { const q = E.extrude([[-.27, 0], [.27, 0], [0, .4]], .2, '#E2A445', .05); q.rotation.x = -.5; return K.bake(group(q)); }, date = () => { const q = ball(.17, '#8A4B25', .045); q.scale.set(1, .8, 1.35); q.position.y = .12; return K.bake(group(q)); }, tom = () => K.bake(group(at(ball(.16, '#E8593F', .045), 0, .13, 0), at(cyl(.05, .05, .06, '#3D9A44', 6, 0), 0, .3, 0)));
-    const it = [...Array(10)].map((_, i) => { const a = i / 10 * 6.283 + .3, m = [sam, date, tom, sam, date][i % 5](); at(m, Math.cos(a) * .72, .17, Math.sin(a) * .72, -a + 1.57); g.add(m); return m; }), ord = [2, 7, 0, 5, 9, 4, 1, 6, 3, 8];
+    const it = [...Array(10)].map((_, i) => { const a = i / 10 * 6.283 + .3, m = [sam, date, tom, sam, date][i % 5](); at(m, Math.cos(a) * .72, .17, Math.sin(a) * .72, -a + 1.57); g.add(m); return m; }); return feed(g, rg, it);
+  }
+  // الصحن ينقص مع الأكل
+  function feed(g, rg, it) { const ord = [2, 7, 0, 5, 9, 4, 1, 6, 3, 8];
     g.set = (p) => { ord.forEach((k, i) => { it[k].visible = p < (i + .8) / 10.4; }); const s = Math.pow(cap(1 - p, 0, 1), .45); rg.visible = p < .985; rg.scale.set(.25 + .75 * s, Math.max(.05, s * .72 + .02), .25 + .75 * s); }; g.set(0); return g;
   }
 
@@ -126,48 +123,52 @@ body.tv .snk #fld{width:min(calc(100dvh - 46px),760px);height:calc(100dvh - 46px
     const L = o.list.slice(), mi = L.findIndex((p) => p.me); if (mi >= 0) { const m = L.splice(mi, 1)[0]; L.splice(Math.floor(nf / 2), 0, m); }
     const HZ = two ? -10.6 : -7.4, ZB = -4.7, YB = 1.15, half = nf * LW / 2, W2 = Math.max(half + .5, 3.6);
     const spot = (i) => (i < nf ? [(i - (nf - 1) / 2) * LW, 0, 0] : [((i - nf) - (n - nf - 1) / 2) * LW, YB, ZB]);
+    // المكان من بلندر (sets/sneak.js)، وإن لم تصل القطع فالحارة القديمة
+    const B = Rkn.open(K, S, 'sneak'); let house, boat, boat2, X = null;
+    if (!B) {
     // أرض الحارة: بلاط حجري
     const pave = K.canvasTex(512, 512, (x) => { x.fillStyle = '#E9DABB'; x.fillRect(0, 0, 512, 512); const r = Core.rng('pave'); for (let j = 0; j < 8; j++) for (let i = -1; i < 5; i++) { x.fillStyle = ['#EFE3C8', '#E3D2AE', '#EADCBE', '#E6D6B6'][r() * 4 | 0]; x.fillRect(i * 128 + (j % 2) * 64 + 3, j * 64 + 3, 122, 58); } }); pave.wrapS = pave.wrapT = T.RepeatWrapping; pave.repeat.set(5, 5);
     const fl = new T.Mesh(new T.PlaneGeometry(42, 40), new T.MeshToonMaterial({ map: pave, gradientMap: K.mat('#fff').gradientMap })); fl.rotation.x = -Math.PI / 2; fl.position.set(0, .015, 5); fl.receiveShadow = true; S.add(fl);
     // البحر في آخر الحارة وسنبوك
     const sea = new T.Mesh(new T.PlaneGeometry(200, 90), K.wet(new T.MeshBasicMaterial({ color: '#3FB3D6' }))); sea.rotation.x = -Math.PI / 2; sea.position.set(0, .03, HZ - 54); S.add(sea); for (let i = 0; i < 9; i++) put(box(3 + i % 3 * 1.6, .03, .22, '#BFE9FA', 0), (i * 7.3 % 40) - 20, .05, HZ - 12 - i * 3.2); put(box(60, .5, .7, '#CDBB95'), 0, .1, HZ - 9.2);
-    const boat = K.bake(E.sambuk(1.75)); boat.position.set(-7.4, -.1, HZ - 15); boat.rotation.y = .25; S.add(boat); const boat2 = K.bake(E.sambuk(1.2)); boat2.position.set(8.6, -.1, HZ - 22); boat2.rotation.y = Math.PI - .2; S.add(boat2);
+    boat = K.bake(E.sambuk(1.75)); boat.position.set(-7.4, -.1, HZ - 15); boat.rotation.y = .25; S.add(boat); boat2 = K.bake(E.sambuk(1.2)); boat2.position.set(8.6, -.1, HZ - 22); boat2.rotation.y = Math.PI - .2; S.add(boat2);
     // البيوت
-    const house = catHouse(K, E); house.position.set(0, 0, HZ); S.add(house);
+    house = catHouse(K, E); house.position.set(0, 0, HZ); S.add(house);
     put(E.jeddahHouse(4, 8.6, 3, WOOD), -8.5, 0, HZ - .2, .16); put(E.jeddahHouse(4, 7.2, 3, TEAL, '#FBE3C2'), 8.6, 0, HZ - .4, -.16);
     [[-11.6, 9.4, HZ + 5.4, 1.1, '#5C8FB0', '#FFF3DC'], [11.8, 10, HZ + 5.2, -1.1, WOOD, '#FFF3DC']].forEach(([x, h, z, r, c, b]) => put(E.jeddahHouse(4.4, h, 3, c, b), x, 0, z, r)); put(E.jeddahHouse(3, 6.4, 2.6, '#C2574A', '#F8EAD0'), 14.6, 0, HZ - 6, -.3); put(E.jeddahHouse(3, 5.6, 2.6, TEAL), -15, 0, HZ - 6, .3);
     // حبل فوانيس بين البيوت
     [-1, 1].forEach((s) => { for (let i = 0; i <= 6; i++) { const u = i / 6, x = s * (2.9 + u * 4.6), y = 8 - Math.sin(u * Math.PI) * 1.2 + u * .1, z = HZ + .9 + u * .5; if (i < 6) { const k = box(.82, .05, .05, C.ink, 0); k.rotation.z = s * -Math.cos(u * Math.PI + .26) * .62; put(k, x + s * .38, y - Math.cos(u * Math.PI + .26) * .3, z); } if (i % 2) { put(box(.34, .42, .34, i === 3 ? '#F2A33A' : C.yel, .05), x, y - .38, z); put(K.cone(.27, .2, E.P.wood2, 4, .03), x, y - .06, z); } } });
     [-1, 1].forEach((s) => { put(E.lantern(3), s * (W2 + 1.5), 0, -2.4); put(E.barrel(), s * (W2 + 1.6), 0, HZ + 2.2); put(E.barrel(WOOD), s * (W2 + 2.5), 0, HZ + 2.7); }); put(E.basket('#E8593F'), -(W2 + .4), 0, HZ + 2.6, 0, 1.1); put(E.basket('#F2C94C'), W2 + .3, 0, HZ + 2.3, 0, 1.1); put(E.palm(5), -5.1, 0, HZ - 3.4); put(E.palm(4.2), 5.3, 0, HZ - 4.4);
+    }
     // السفرة والمخدات
     const sheet = (w) => K.canvasTex(1024, 256, (x) => { x.fillStyle = C.cream; x.fillRect(0, 0, 1024, 256); x.fillStyle = '#E8593F'; x.fillRect(0, 0, 1024, 26); x.fillRect(0, 230, 1024, 26); const k = Math.round(w * 2.2), q = 1024 / k; for (let i = 0; i < k; i++) { x.fillStyle = i % 2 ? '#3E9C93' : '#F7C94B'; [44, 212].forEach((y) => { x.beginPath(); x.moveTo(i * q + q / 2, y - 14); x.lineTo(i * q + q - 3, y); x.lineTo(i * q + q / 2, y + 14); x.lineTo(i * q + 3, y); x.fill(); }); } x.fillStyle = '#F3DFB8'; for (let i = 0; i < k; i += 2) x.fillRect(i * q, 66, q, 124); });
     const row = (y, z, w) => { const b = box(w, .06, 2.7, C.cream, .06); put(b, 0, y + .04, z + 1.85); const m = new T.Mesh(new T.PlaneGeometry(w, 2.7), new T.MeshToonMaterial({ map: sheet(w), gradientMap: K.mat('#fff').gradientMap })); m.rotation.x = -Math.PI / 2; m.position.set(0, y + .078, z + 1.85); m.receiveShadow = true; S.add(m); };
-    row(0, 0, nf * LW + .5); if (two) { put(box((n - nf) * LW + 2.2, YB, 5.4, '#E3CFA6'), 0, YB / 2, ZB + .7); put(box((n - nf) * LW + 2.2, .12, .1, '#C9B082', 0), 0, YB * .5, ZB + 3.43); row(YB, ZB, (n - nf) * LW + .5); }
-    const CC = ['#C8473A', '#3E7F9C', '#8C5BA8', '#4F9B47'], beans = L.map((p, i) => { const [x, y, z] = spot(i); put(box(1.85, .5, 1.5, p.me ? C.yel : CC[i % 4]), x, y + .27, z - .1); put(box(1.85, .08, .1, C.cream, 0), x, y + .27, z + .7); return [x, y, z]; });
-    S.add(K.bake(fix));
-    // نظرة القط: ضوء يفرش خلف الجالسين وعلى الأرض حولهم، فلا يغطي وجوههم
+    row(0, 0, nf * LW + .5); if (two) { put(box((n - nf) * LW + 2.2, YB, 5.4, '#E3CFA6'), 0, YB / 2, ZB + .7); B || put(box((n - nf) * LW + 2.2, .12, .1, '#C9B082', 0), 0, YB * .5, ZB + 3.43); row(YB, ZB, (n - nf) * LW + .5); }
+    const CC = ['#C8473A', '#3E7F9C', '#8C5BA8', '#4F9B47'], beans = L.map((p, i) => { const [x, y, z] = spot(i); if (!B) { put(box(1.85, .5, 1.5, p.me ? C.yel : CC[i % 4]), x, y + .27, z - .1); put(box(1.85, .08, .1, C.cream, 0), x, y + .27, z + .7); } return [x, y, z]; });
+    S.add(K.bake(fix)); if (B) { X = Sets.sneak(S, K, B, { HZ, W2, half, two, nf, n, LW, YB, ZB, beans: beans.map(([x, y, z], i) => ({ x, y, z, k: L[i].me ? 4 : i % 4 })) }); house = X.house; }
+    // نظرة الحارس: ضوء يفرش خلف الجالسين وعلى الأرض حولهم، فلا يغطي وجوههم
     const zb = two ? ZB - 1.3 : -1.25, bw = half + 1.2, bg = new T.BufferGeometry(); bg.setAttribute('position', new T.Float32BufferAttribute([-.5, house.eyeY - .5, HZ + 1.3, .5, house.eyeY - .5, HZ + 1.3, bw, .06, zb, -bw, .06, zb, bw + .7, .06, 4.2, -bw - .7, .06, 4.2], 3)); bg.setIndex([0, 3, 2, 0, 2, 1, 3, 5, 4, 3, 4, 2]);
     const beam = new T.Mesh(bg, new T.MeshBasicMaterial({ color: '#FFE66B', transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false, fog: false })); S.add(beam);
 
     /* اللاعبون */
     const V = L.map((p, i) => {
-      const [x, y, z] = beans[i], h = K.hero(p.av), g = new T.Group(), up = h.children[0], F = up.children[1], fs = F.geometry.parameters.height, col = Cast.isAba(p.av) ? Cast.ABA : Cast.COL[+p.av[1]]; g.add(h); g.position.set(x, y + UP, z); S.add(g); const big = p.me ? 1.06 : 1; g.scale.setScalar(big);
-      const ck = [-1, 1].map((s) => { const b = K.ball(.21 * fs, col, .055), k = group(b); k.position.set(s * .4 * fs, F.position.y - .16 * fs, F.position.z - .02); up.add(k); k.scale.setScalar(.01); return k; });
-      const toon = []; up.children[0].traverse((m) => { if (m.isMesh && m.material.isMeshToonMaterial) toon.push([m, m.material]); }); ck.forEach((k) => k.traverse((m) => { if (m.isMesh && m.material.isMeshToonMaterial) toon.push([m, m.material]); }));
-      const tray = trayOf(K, E, p.me); tray.position.set(x, y + .08, z + 2.05); S.add(tray); const bite = K.bake(group(K.ball(.17, '#E2A445', .05))); S.add(bite);
+      const [x, y, z] = beans[i], h = K.hero(p.av), g = new T.Group(), up = h.parts.up, F = h.parts.form, fs = F.fs, col = Cast.COL[+p.av[1]]; g.add(h); g.position.set(x, y + UP, z); S.add(g); const big = p.me ? 1.06 : 1; g.scale.setScalar(big);
+      const ck = [-1, 1].map((s) => { const b = K.ball(.21 * fs, col, .055), k = group(b); k.position.set(s * .44 * fs, F.fy - .14 * fs, F.fz - .02); up.add(k); k.scale.setScalar(.01); return k; });
+      const toon = []; ck.forEach((k) => k.traverse((m) => { if (m.isMesh && m.material.isMeshToonMaterial) toon.push([m, m.material]); }));
+      const tray = trayOf(K, E, p.me, B); tray.position.set(x, y + .08, z + 2.05); S.add(tray); const bite = K.bake(group(K.ball(.17, '#E2A445', .05))); S.add(bite);
       const nm = String(p.name || ''), tag = p.me ? K.label('أنت', { bg: C.yel, h: .74, top: true }) : nm ? K.label(nm.length > 10 ? nm.slice(0, 9) + '..' : nm, { h: two ? .66 : .7, top: true }) : null; if (tag) { const m = LW * .96; if (tag.scale.x > m) tag.scale.multiplyScalar(m / tag.scale.x); tag.position.set(x, y + 2.95, z); S.add(tag); }
-      return { p, h, g, up, L: h.children[1], R: h.children[2], al: up.children[2], ar: up.children[3], ck, toon, tray, bite, tag, x, y, z, fy: F.position.y, fz: F.position.z, sp: null, full: 0, got: false, gt: 0, done: false, stone: false, ph: i * 1.7, nb: 0 };
+      return { p, h, g, up, L: h.parts.L, R: h.parts.R, al: h.parts.al, ar: h.parts.ar, ck, toon, tray, bite, tag, x, y, z, fy: F.fy, fz: F.fz, sp: null, full: 0, got: false, gt: 0, done: false, stone: false, ph: i * 1.7, nb: 0 };
     });
-    const mood = (v, m) => { if (v.mood !== m) { v.mood = m; v.h.mood(m); } }, stone = (v, on) => { if (v.stone === on) return; v.stone = on; v.toon.forEach(([m, a]) => { m.material = on ? K.mat('#AEB9BE') : a; }); };
+    const mood = (v, m) => { if (v.mood !== m) { v.mood = m; v.h.mood(m); } }, stone = (v, on) => { if (v.stone === on) return; v.stone = on; v.h.tint(on ? '#AEB9BE' : null); v.toon.forEach(([m, a]) => { m.material = on ? K.mat('#AEB9BE') : a; }); };
     let key = '', lkx = 0, bo = 0, nr = 0;
     S.loop((t, dt) => {
       nr++; const now = o.now(), q = evAt(o.P, now), tk = still ? 0 : Math.floor(t * 14) / 14; let op = 0, k = 0, sh = 0, ph = 'eat';
       if (q) { if (now < q.b) { sh = .4 + .6 * (now - q.a) / (q.b - q.a); op = .035 + .03 * sh; ph = 'tell'; } else if (q.f) { op = Math.max(0, .07 * (1 - (now - q.b) / 120)); } else if (now < q.c) { op = ease((now - q.b) / 110); k = ease((now - q.b) / 170); ph = 'look'; } else { op = 1 - ease((now - q.c) / 200); k = 1 - ease((now - q.c) / 160); } }
       if (now < START && ph === 'eat') ph = 'wait'; const id = ph + (q ? q.a : ''); if (id !== key) { const was = key; key = id; o.ev(ph === 'eat' && q && q.f && was.startsWith('tell') ? 'fake' : ph, q); }
-      // عين القط تلفّ على الجالسين، وتثبت على من انكشف
+      // عين الحارس تلفّ على الجالسين، وتثبت على من انكشف
       const got = V.filter((v) => v.got && now - v.gt < 900)[0], aim = got ? cap(got.x / Math.max(3, half), -1, 1) : Math.sin(now / 260); lkx += (aim - lkx) * Math.min(1, dt * 14);
-      house.pose(tk, op, k, still ? 0 : sh, lkx); house.cat.look(lkx, -.75, got ? .62 : 1); bo += ((ph === 'look' ? .42 : 0) - bo) * Math.min(1, dt * 22); beam.material.opacity = bo; beam.visible = bo > .01;
-      boat.position.y = -.1 + Math.sin(tk * 1.8) * .09; boat.rotation.z = Math.sin(tk * 1.5) * .03; boat2.position.x = 8.6 - (t * .25 % 6);
+      house.pose(tk, op, k, still ? 0 : sh, lkx); house.sign(ph, t, sh, op); house.cat.look(lkx, -.75, got ? .62 : 1); bo += ((ph === 'look' ? .42 : 0) - bo) * Math.min(1, dt * 22); beam.material.opacity = bo; beam.visible = bo > .01;
+      if (X) X.tick(t, ph); else { boat.position.y = -.1 + Math.sin(tk * 1.8) * .09; boat.rotation.z = Math.sin(tk * 1.5) * .03; boat2.position.x = 8.6 - (t * .25 % 6); }
       V.forEach((v) => {
         const s = o.st(v.p, now), frz = ph === 'look' && now > q.b + 90, eat = s.e && !frz && !s.got && !s.done; if (v.sp === null) v.sp = s.p; v.sp += (s.p - v.sp) * Math.min(1, dt * (v.p.me ? 16 : 6)); v.tray.set(s.done ? 1 : v.sp);
         if (s.got !== v.got) { v.got = s.got; if (s.got) { v.gt = now; v.full = 1; if (!v.first || t > .5) { o.ev('got', v.p); S.puff(v.x, v.y + 1.3, v.z + .6, ['#C9D2D6', '#9FABB0', C.cream], v.p.me ? 14 : 7, 3); } } else { o.ev('free', v.p); S.puff(v.x, v.y + 1.2, v.z + .5, ['#AEB9BE', '#8E9A9F'], v.p.me ? 16 : 8, 3.6); } } v.first = 1;
@@ -178,7 +179,7 @@ body.tv .snk #fld{width:min(calc(100dvh - 46px),760px);height:calc(100dvh - 46px
         else if (s.got) { mood(v, 'shock'); v.h.anim('idle').tick(0); v.up.scale.set(1, 1, 1); v.up.rotation.x = .16; v.ar.rotation.set(-1.9, 0, .1); v.al.rotation.set(-.9, 0, -.2); v.bite.visible = true; v.bite.position.set(v.x + .34, v.y + UP + v.fy + .02, v.z + v.fz + .5); const u = (now - v.gt) / 1000; if (u < .35 || u > 1.55) v.g.position.x = v.x + (still ? 0 : Math.sin(t * 70) * .05); }
         else if (frz) { mood(v, 'think'); v.h.anim('idle').tick(0); v.up.scale.set(1, 1, 1); v.up.rotation.set(0, 0, 0); v.al.rotation.set(.1, 0, -.16); v.ar.rotation.set(.1, 0, .16); }
         else if (eat) { mood(v, 'happy'); v.h.anim('idle').tick(t); const w = tk * 13 + v.ph, u = still ? .5 : (w / 6.283) % 1, r = u < .5 ? u * 2 : 2 - u * 2; v.up.rotation.x = .3 - r * .16; v.ar.rotation.set(-.75 - r * 1.35, 0, .12); v.al.rotation.set(-.7, 0, -.25); if (u < .5) { v.bite.visible = true; v.bite.position.set(v.x + .5 - r * .3, v.y + .75 + r * (v.fy + UP - .6), v.z + 1.45 - r * (1.2 - v.fz)); } if (u < v.nb && v.p.me) o.ev('bite', v.p); v.nb = u; }
-        else { mood(v, now < START ? 'happy' : ph === 'tell' ? 'sly' : 'idle'); v.h.anim('idle').tick(t); }
+        else { mood(v, now < START ? 'happy' : ph === 'tell' ? 'sly' : 'idle'); v.h.anim('idle').tick(t); if (ph === 'tell') Rkn.act.duck(v.h, sh, t + v.ph); }
         // جالس: الرجلان ممدودتان تحت السفرة
         if (!s.done) { v.L.rotation.x = v.R.rotation.x = -1.35; v.L.position.y = v.R.position.y = .5; }
         if (v.tag) v.tag.position.y = v.y + (s.done ? 3.4 : 2.95);
@@ -191,7 +192,7 @@ body.tv .snk #fld{width:min(calc(100dvh - 46px),760px);height:calc(100dvh - 46px
   const popper = (F) => (at, html, cls = '', ms = 1200) => { const e = document.createElement('div'), P = F.querySelector('.pops'), m = cls.includes('mini') ? 13 : 28; while (P.children.length > 2) P.firstChild.remove(); e.className = 'say ' + cls; e.style.left = cap(at[0], m, 100 - m) + '%'; e.style.top = cap(at[1], 14, 88) + '%'; e.innerHTML = html; P.append(e); setTimeout(() => e.remove(), ms); };
   const buzz = (n) => { if (navigator.vibrate && !(navigator.userActivation && !navigator.userActivation.hasBeenActive)) try { navigator.vibrate(n); } catch { /* تجاهل */ } };
   // لوحة الحالة فوق، مشتركة بين اللعب والشرح
-  const CHIP = { wait: 'استعد!', eat: 'كُل كُل!', tell: 'القط صاحي؟', look: 'ولا حركة!' };
+  const CHIP = { wait: 'استعد!', eat: 'كُل كُل!', tell: 'الحارس صاحي؟', look: 'ولا حركة!' };
   const chip = (F, ph) => { F.dataset.s = ph; F.querySelector('.skc').textContent = CHIP[ph]; };
   const sound = (k) => { if (k === 'tell') { Snd.play('slide', .9, .55); Snd.play('tap1', .7, .7); } else if (k === 'look') { Snd.play('lid', 1, .85); Snd.play('stamp', .6, 1.3); } else if (k === 'eat') Snd.play('card', .6, .8); else if (k === 'fake') Snd.play('tap2', .7, .7); };
 
@@ -226,8 +227,8 @@ body.tv .snk #fld{width:min(calc(100dvh - 46px),760px);height:calc(100dvh - 46px
     const kd = (e) => { if ((e.code !== 'Space' && e.code !== 'Enter') || (e.target && e.target.closest && e.target.closest('.top,#sheet'))) return; e.preventDefault(); if (!e.repeat) { space = true; press(true, e); } }, ku = (e) => { if (e.code === 'Space' || e.code === 'Enter') { space = false; press(false, e); } };
     if (mine && ok3) { [btn, F].forEach((x) => { x.addEventListener('pointerdown', dn); x.addEventListener('pointerup', upp); x.addEventListener('pointercancel', upp); x.addEventListener('lostpointercapture', upp); x.oncontextmenu = (e) => e.preventDefault(); }); addEventListener('keydown', kd); addEventListener('keyup', ku); addEventListener('blur', off); document.addEventListener('visibilitychange', hid); }
     if (!ok3) F.insertAdjacentHTML('beforeend', '<p class="skno">جوالك ما يدعم هالجولة</p>');
-    else W3.load().then((K) => { if (!live || !box.isConnected) return; V = api.V = scene(K, F.querySelector('.layer'), { list, P, now, st, tv: c.tv, ev }); hud(); }).catch((e) => { console.warn('[khabsa] 3d', e && e.message); if (live) F.insertAdjacentHTML('beforeend', '<p class="skno">ما قدرنا نفتح المشهد، والجاية دورك</p>'); });
-    const left = START - now(); if (left > 700 && ok3) { const d = document.createElement('div'); d.className = 'intro'; d.innerHTML = `<b>جدة التاريخية</b><span>${mine ? 'كُل، وإذا طلّ القط تجمّد' : 'مين يخلّص صحنه أول؟'}</span>`; F.append(d); setTimeout(() => d.remove(), left); }
+    else Promise.all([W3.load(), Rkn.load('sneak')]).then(([K]) => { if (!live || !box.isConnected) return; V = api.V = scene(K, F.querySelector('.layer'), { list, P, now, st, tv: c.tv, ev }); hud(); }).catch((e) => { console.warn('[khabsa] 3d', e && e.message); if (live) F.insertAdjacentHTML('beforeend', '<p class="skno">ما قدرنا نفتح المشهد، والجاية دورك</p>'); });
+    const left = START - now(); if (left > 700 && ok3) { const d = document.createElement('div'); d.className = 'intro'; d.innerHTML = `<b>جدة التاريخية</b><span>${mine ? 'كُل، وإذا طلّ الحارس تجمّد' : 'مين يخلّص صحنه أول؟'}</span>`; F.append(d); setTimeout(() => d.remove(), left); }
     if (mine) c.onTimeout(() => { if (told) return; if (!ok3) return finish({ o: 0, n: 0, t: TIME, d: 0 }); step(B, P, TIME); after(); if (told) return; finish(last(B)); chip(F, 'wait'); F.querySelector('.skc').textContent = 'خلص الوقت!'; hud(); });
     const api = cur = { B, P, now, press, V: null, stop() { if (!live) return; live = false; cancelAnimationFrame(raf); removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('blur', off); document.removeEventListener('visibilitychange', hid); if (V) V.stop(); if (cur === api) cur = null; } };
     hud(); raf = requestAnimationFrame(frame);
@@ -249,14 +250,14 @@ body.tv .snk #fld{width:min(calc(100dvh - 46px),760px);height:calc(100dvh - 46px
     html(c) { style(); const me = plays(c); return `<div class="snk ${me ? '' : 'w'}"><div id="fld">${fieldHTML}</div>${me ? btnHTML() : c.tv ? '' : '<p class="c">تفرّج عليهم، ودورك الجولة الجاية</p>'}</div>`; },
     show(c) {
       const R = c.s.res, o = R.ord.split(',').filter((i) => c.p[i]), top = o[0], any = R.ok[top], me = c.me && R.ok[c.me] !== undefined, pos = o.indexOf(c.me), h = Core.rng(c.s.k + 'v')(), pk = (a) => a[Math.floor(h * a.length)], f = (i) => c.a && c.a[i] && c.a[i].f;
-      const t = !any ? 'القط شبع نظر!' : me && pos === 0 ? (f(top) && !f(top).d ? 'ولا شافك أحد!' : pk(['أسرع لقمة في الحارة!', 'كفو! صحنك يلمع', 'خلّصت قبلهم كلهم!'])) : me && pos === o.length - 1 && o.length > 2 ? pk(['القط حفظ شكلك!', 'صحنك يسلّم عليك', 'القط يبي يتعرف عليك']) : f(top) && !f(top).d ? `${c.nm(top)} ما شافه أحد!` : `${c.nm(top)} أسرعهم لقمة!`;
+      const t = !any ? 'الحارس شبع نظر!' : me && pos === 0 ? (f(top) && !f(top).d ? 'ولا شافك أحد!' : pk(['أسرع لقمة في الحارة!', 'كفو! صحنك يلمع', 'خلّصت قبلهم كلهم!'])) : me && pos === o.length - 1 && o.length > 2 ? pk(['الحارس حفظ شكلك!', 'صحنك يسلّم عليك', 'الحارس يبي يتعرف عليك']) : f(top) && !f(top).d ? `${c.nm(top)} ما شافه أحد!` : `${c.nm(top)} أسرعهم لقمة!`;
       const lose = o.length > 2 || !any ? o[o.length - 1] : null, sub = (i) => { const x = f(i), g = x ? `، ${times(x.d)}` : ''; return R.n[i] >= 1000 ? `${((x ? x.t - START : 0) / 1000).toFixed(1)} ثانية${g}` : `أكل ${Math.floor(R.n[i] / 10)}%${g}`; };
       return `<h1>${t}</h1><div class="res" style="--n:${o.length}">${o.map((i, n) => `<div class="line in1 ${i === c.me ? 'me' : ''}" style="animation-delay:${.25 + (o.length - 1 - n) * .28}s"><div class="${i === lose ? 'boxed' : n === 0 && any ? 'fly' : ''}">${Cast.svg(c.p[i].av, i === lose ? 'shock' : n === 0 ? 'happy' : R.ok[i] ? 'wink' : 'idle', i !== lose)}${i === lose ? '<i></i>' : ''}</div><span class="nm">${c.nm(i)}<small>${sub(i)}</small></span>${R.done ? `<span class="pt">+${R.gain[i] || 0}</span>` : ''}</div>`).join('')}</div>`;
     }
   };
 
   /* ---------- الشرح: نفس المشهد، ويد تضغط ---------- */
-  const STEPS = ['اضغط مطوّلًا وكُل', 'طلّ القط؟ ارفع إصبعك', 'أول من يخلّص يفوز'];
+  const STEPS = ['اضغط مطوّلًا وكُل', 'طلّ الحارس؟ ارفع إصبعك', 'أول من يخلّص يفوز'];
   function demo(root, av, wait, av2 = '61') {
     style(); if (cur) cur.stop();
     root.innerHTML = `<h1 id="dt">${STEPS[0]}</h1><div class="steps"><span class="on"></span><span></span><span></span></div><div id="fld" class="dm">${fieldHTML}</div>`;
@@ -268,14 +269,14 @@ body.tv .snk #fld{width:min(calc(100dvh - 46px),760px);height:calc(100dvh - 46px
     wait(600, () => { hold(true); Snd.play('tap2', .5); }); wait(700, () => { A.e.e = true; }); wait(2700, () => st(1)); wait(3250, () => hold(false)); wait(3760, () => { A.e.got = true; A.e.e = false; }); wait(5800, () => { A.e.got = false; hold(true); st(2); }); wait(6300, () => { A.e.e = true; }); wait(8100, () => { hold(false); A.d.done = true; });
     let l = performance.now(); const iv = setInterval(() => { if (!F.isConnected) return api.stop(); const n = performance.now(), d = (n - l) / 1000; l = n; if (A.d.e) A.d.p = Math.min(1, A.d.p + d * .205); if (A.e.e) A.e.p = Math.min(.8, A.e.p + d * .12); const ph = F.dataset.s || 'eat', s = A.d.done ? 'done' : A.d.e ? 'hold' : ph === 'look' ? 'look' : ph === 'tell' ? 'tell' : 'eat'; btn.dataset.s = s === 'hold' ? 'eat' : s; sp.textContent = BTN[s]; btn.style.setProperty('--p', A.d.p.toFixed(3)); }, 60);
     const api = cur = { stop() { if (!live) return; live = false; clearInterval(iv); if (V) V.stop(); if (cur === api) cur = null; } };
-    if (W3.ok()) W3.load().then((K) => { if (!live || !F.isConnected) return; V = scene(K, F.querySelector('.layer'), { list: [{ id: 'd', me: true, av, name: '' }, { id: 'e', av: av2, name: '' }], P, now, demo: true, low: 1.7, st: (p) => A[p.id], ev: (k, d) => { if (k === 'bite') Snd.play('snip', .18, .8); else if (['eat', 'tell', 'look'].includes(k)) { chip(F, k); sound(k); } else if (k === 'got') { Snd.play('thud', .8, .8); pops(V ? V.at('e') : [30, 60], 'شافك!', 'red', 1400); } else if (k === 'done') { Snd.play('cup'); pops(V ? V.at('d') : [60, 50], 'خلّصت!', 'gold', 1800); } } }); }).catch(() => {});
-    else F.insertAdjacentHTML('afterbegin', '<p class="skno">اضغط وكُل، وإذا طلّ القط ارفع إصبعك</p>');
+    if (W3.ok()) Promise.all([W3.load(), Rkn.load('sneak', root)]).then(([K]) => { if (!live || !F.isConnected) return; V = scene(K, F.querySelector('.layer'), { list: [{ id: 'd', me: true, av, name: '' }, { id: 'e', av: av2, name: '' }], P, now, demo: true, low: 1.7, st: (p) => A[p.id], ev: (k, d) => { if (k === 'bite') Snd.play('snip', .18, .8); else if (['eat', 'tell', 'look'].includes(k)) { chip(F, k); sound(k); } else if (k === 'got') { Snd.play('thud', .8, .8); pops(V ? V.at('e') : [30, 60], 'شافك!', 'red', 1400); } else if (k === 'done') { Snd.play('cup'); pops(V ? V.at('d') : [60, 50], 'خلّصت!', 'gold', 1800); } } }); }).catch(() => {});
+    else F.insertAdjacentHTML('afterbegin', '<p class="skno">اضغط وكُل، وإذا طلّ الحارس ارفع إصبعك</p>');
     return api;
   }
 
   // الفرق: لقمات الفريق كلها بالمئة، وكل انكشاف ينقص 5، ومن خلّص بدري يزيد فريقه
-  const VS = { tip: 'نجمع لقمات الفريق، وكل ما شافك القط نقصت من فريقك 5', unit: 'لقمة', score: (s, a) => Core.sum(s, (i) => { const x = (a && a[i]) || {}, f = x.f, m = x.m; return Math.max(0, (f ? f.n : m ? Math.min(999, m.p) : 0) / 10 - 5 * ((f ? f.d : m && m.c) || 0) + (f && f.o ? 25 * (1 - f.t / TIME) : 0)); }) };
+  const VS = { tip: 'نجمع لقمات الفريق، وكل ما شافك الحارس نقصت من فريقك 5', unit: 'لقمة', score: (s, a) => Core.sum(s, (i) => { const x = (a && a[i]) || {}, f = x.f, m = x.m; return Math.max(0, (f ? f.n : m ? Math.min(999, m.p) : 0) / 10 - 5 * ((f ? f.d : m && m.c) || 0) + (f && f.o ? 25 * (1 - f.t / TIME) : 0)); }) };
   Core.reg({ id: 'sneak', lead: true, vs: VS, name: 'لا يشوفك', time: TIME, STEPS, plan, step, eater, rank, demo, ui: UI, START, GRACE, LOCK, BACK, seen,
-    RULES: ['اضغط مطوّلًا وكُل صحنك، وكل ما طوّلت أسرعت اللقمة', 'إذا صرّ الروشن فالقط بيطلّ، ارفع إصبعك وتجمّد. وأحيانًا يخدعك', 'إذا شافك وأنت تاكل تتجمّد ثانيتين ويزيد صحنك، ثم اضغط من جديد', 'أول من يخلّص صحنه يفوز، وإن خلص الوقت فالأكثر أكلًا'],
+    RULES: ['اضغط مطوّلًا وكُل صحنك، وكل ما طوّلت أسرعت اللقمة', 'إذا صرّ الروشن فالحارس بيطلّ، ارفع إصبعك وتجمّد. وأحيانًا يخدعك', 'إذا شافك وأنت تاكل تتجمّد ثانيتين ويزيد صحنك، ثم اضغط من جديد', 'أول من يخلّص صحنه يفوز، وإن خلص الوقت فالأكثر أكلًا'],
     done: (x) => !!(x && x.f), badge: (x) => (x && x.f ? (x.f.o ? '100' : Math.floor(x.f.n / 10)) : x && x.m ? Math.floor(x.m.p / 10) : '') });
 })();

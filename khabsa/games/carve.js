@@ -16,21 +16,21 @@
 
   /* ---------- التماثيل: # يبقى. dots زينة على الأصل: [عمود، صف، نصف القطر، لون] ---------- */
   const ART = [
-    { n: 'جمل', g: ['....##', '.##.#.', '#####.', '#####.', '#...#.', '#...#.'], dots: [[4.75, -.1, .11, 'k']] },
+    { n: 'جمل', g: ['....##', '.##.#.', '#####.', '#####.', '#...#.', '#...#.'], dots: [[2.4, 2.5, .36, 'r']] },
     { n: 'دلّة', g: ['..##..', '####.#', '#.####', '#.##..', '####..', '.####.'], dots: [[2.5, -.02, .16, 'r']] },
     { n: 'نخلة', g: ['.####.', '######', '#.##.#', '..##..', '..##..', '.####.'], dots: [[1.4, 1.3, .17, 'o'], [3.6, 1.3, .17, 'o'], [2.5, 1.45, .17, 'o']] },
     { n: 'سنبوك', g: ['..#...', '..##..', '..###.', '..#...', '######', '.####.'], dots: [[1, 4.5, .1, 'k'], [2.5, 4.5, .1, 'k'], [4, 4.5, .1, 'k']] },
     { n: 'قصر طين', g: ['#.##.#', '#.##.#', '######', '##..##', '##..##', '##..##'], dots: [[0, 1, .12, 'k'], [5, 1, .12, 'k'], [2, 1.2, .12, 'k'], [3, 1.2, .12, 'k']] },
-    { n: 'صقر', g: ['..##..', '..####', '..###.', '.####.', '####..', '#.#...'], dots: [[2.9, 0, .12, 'k'], [4.75, 1, .19, 'o'], [2.4, 2.7, .1, 'd'], [2.1, 3.3, .1, 'd'], [3, 3.2, .1, 'd']] },
+    { n: 'صقر', g: ['..##..', '..####', '..###.', '.####.', '####..', '#.#...'], dots: [[2.4, 2.7, .1, 'd'], [2.1, 3.3, .1, 'd'], [3, 3.2, .1, 'd']] },
     { n: 'كرسي', g: ['#.....', '#.....', '#.....', '#####.', '#...#.', '#...#.'], dots: [[1.5, 3, .13, 'r'], [2.5, 3, .13, 'r'], [3.5, 3, .13, 'r']] },
     { n: 'مفتاح', g: ['.###..', '.#.#..', '.###..', '..#...', '..###.', '..##..'], dots: [] },
-    { n: 'سمكة', g: ['......', '#..##.', '##.###', '######', '##.###', '#..##.'], dots: [[4.4, 2.1, .14, 'k'], [3.1, 3.4, .1, 'r'], [2.4, 3, .1, 'r']] },
+    { n: 'سمكة', g: ['......', '#..##.', '##.###', '######', '##.###', '#..##.'], dots: [[3.1, 3.4, .1, 'r'], [2.4, 3, .1, 'r']] },
     { n: 'فانوس', g: ['..##..', '.####.', '.#..#.', '.#..#.', '.####.', '######'], dots: [[2.5, 1, .15, 'o']] },
-    { n: 'فيل', g: ['.####.', '######', '######', '#.####', '#.#..#', '#.#..#'], dots: [[1.1, 1.1, .13, 'k'], [2.6, 1.5, .24, 'd']] },
+    { n: 'فيل', g: ['.####.', '######', '######', '#.####', '#.#..#', '#.#..#'], dots: [] },
     { n: 'خيمة', g: ['..##..', '.####.', '.####.', '######', '##..##', '##..##'], dots: [[1.5, 2, .12, 'r'], [2.5, 2, .12, 'r'], [3.5, 2, .12, 'r']] },
     { n: 'مظلة', g: ['..##..', '.####.', '######', '..#...', '..#...', '.##...'], dots: [[1, 2, .13, 'r'], [2.5, 1.5, .13, 'r'], [4, 2, .13, 'r']] },
     { n: 'وانيت', g: ['......', '..##..', '..###.', '######', '######', '.#..#.'], dots: [[1, 4.75, .3, 'k'], [4, 4.75, .3, 'k'], [3.1, 1.55, .2, 'c']] },
-    { n: 'سلحفاة', g: ['......', '.###..', '#####.', '######', '#####.', '.#..#.'], dots: [[5, 3, .1, 'k'], [1.4, 2.2, .16, 'd'], [2.6, 2.4, .16, 'd'], [1.8, 3.2, .16, 'd']] },
+    { n: 'سلحفاة', g: ['......', '.###..', '#####.', '######', '#####.', '.#..#.'], dots: [[1.4, 2.2, .16, 'd'], [2.6, 2.4, .16, 'd'], [1.8, 3.2, .16, 'd']] },
     { n: 'سلّم', g: ['#...#.', '#####.', '#...#.', '#####.', '#...#.', '#####.'], dots: [] }
   ];
   const DOT = { k: '#2B2118', r: '#E8593F', o: '#E08A2C', d: '#C08347', c: '#A9E2F4' };
@@ -101,6 +101,8 @@ body.tv #fld.cv.dm{width:calc((100dvh - 260px)*.8);height:auto}`;
     const R1 = '#C9824A', R2 = '#D9955A', R3 = '#B56F3B', TOP = '#EDBE86';
 
     /* المكان: مصطبتان من الصخر الرملي، وجبل الفيل خلفهما */
+    const B = Rkn.open(K, S, 'salt'); let X = null; // الورشة من بلندر (sets/carve.js)، وإلا فالشكل القديم
+    if (B) X = Sets.carve(S, K, B, { PY, LY, solo }); else {
     const fx = new T.Group(), put = (g, x, y, z, ry = 0, s = 1) => { K.at(g, x, y, z, ry); if (s !== 1) g.scale.setScalar(s); fx.add(g); return g; }, rr = Core.rng('ula');
     const shelf = (y0, y1, z, d, w) => { let x = -w / 2; while (x < w / 2) { const q = 3 + rr() * 2.6, j = rr() * .7; put(K.box(q, y1 - y0, d, [R1, R2, R1, R3][rr() * 4 | 0], .09), x + q / 2, (y0 + y1) / 2 - .02, z - d / 2 + j); [.3, .62].forEach((k) => put(K.box(q * .86, .1, .05, '#A8632F', 0), x + q / 2, y0 + (y1 - y0) * k, z + j + .03)); put(K.box(q + .04, .26, d + .3, TOP, .05), x + q / 2, y1 - .1, z - d / 2 + j); x += q; } };
     shelf(0, LY[0], -9.4, 5, 44); shelf(LY[0], LY[1], -14.6, 6, 50);
@@ -111,6 +113,7 @@ body.tv #fld.cv.dm{width:calc((100dvh - 260px)*.8);height:auto}`;
     put(E.basket(), -5.6, 0, .6); put(E.lantern(2.4), 12.1, 0, .6); put(K.crate(1.5, 1.1, 1.3), -6.8, 0, -1.6, .3);
     const ped = (x) => { put(K.box(7, PY - .28, 3, R3, .1), x, (PY - .28) / 2, 0); put(K.box(7.4, .3, 3.4, TOP, .1), x, PY - .15, 0); }; ped(0); if (solo) ped(7.9);
     S.add(K.bake(fx));
+    }
 
     /* مكعبات كل التماثيل في شبكتين فقط */
     const MAX = NN * (L.length + 2) + 90, ug = new T.BoxGeometry(1, 1, 1), face = K.canvasTex(128, 128, (x) => { x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 128); x.fillStyle = 'rgba(176,116,60,.34)'; [[30, 36, 5], [86, 28, 3.5], [58, 78, 4], [98, 92, 5], [26, 98, 3.5]].forEach(([a, b, q]) => { x.beginPath(); x.ellipse(a, b, q * 1.5, q, .3, 0, 7); x.fill(); }); x.strokeStyle = 'rgba(70,46,26,.92)'; x.lineWidth = 7; x.strokeRect(0, 0, 128, 128); }), bm = new T.MeshToonMaterial({ color: '#fff', map: face, gradientMap: K.mat('#fff').gradientMap }), im = new T.InstancedMesh(ug, bm, MAX), ik = new T.InstancedMesh(ug, K.flat(K.INK, { side: T.BackSide }), MAX); im.castShadow = im.receiveShadow = true; im.frustumCulled = ik.frustumCulled = false; im.setColorAt(0, new T.Color('#fff')); S.add(im, ik);
@@ -158,7 +161,7 @@ body.tv #fld.cv.dm{width:calc((100dvh - 260px)*.8);height:auto}`;
       far: { x: 2.2, y: 9.2, w: 21, h: 21, e: .2, a: -.25 }, work: { x: 0, y: PY + 3.22, w: 7.1, h: 9, e: .13, a: -.07 }, end: { x: 3.95, y: 6.9, w: 15.2, h: 15.4, e: .2, a: 0 }, crowd: { x: 0, y: 8.7, w: 17.4, h: 17.4, e: .2, a: 0 }
     };
     S.loop((t, dt) => {
-      if (!live) return; const n = o.now(), R0 = o.r0(), rv = (n - R0) / 1000, tl = o.tl; cnt = 0;
+      if (!live) return; if (X) X.tick(t); const n = o.now(), R0 = o.r0(), rv = (n - R0) / 1000, tl = o.tl; cnt = 0;
       /* الكاميرا */
       const ps = !solo ? (n < tl.mem - 900 ? POSE.far : POSE.crowd) : n < tl.mem - 900 ? POSE.far : rv > 0 ? POSE.end : POSE.work;
       if (!cam) cam = Object.assign({}, still || n > tl.mem ? ps : POSE.far); const k = still ? 1 : 1 - Math.exp(-dt * 4.2); Object.keys(cam).forEach((q) => { cam[q] += (ps[q] - cam[q]) * k; });
@@ -248,7 +251,7 @@ body.tv #fld.cv.dm{width:calc((100dvh - 260px)*.8);height:auto}`;
     const list = ids.filter((i) => !mine || i !== c.me).map((i) => ({ id: i, av: c.p[i].av, name: c.p[i].n })), RS = {};
     const st = (p) => { const x = rec(p.id), o = dec(cut(x)), show = R0 !== Infinity; if (show && !RS[p.id] && now() > R0 + 1000) RS[p.id] = { out: o, r: x && x.f ? { n: x.f.n } : score(P, o) }; const q = RS[p.id]; return { out: q ? q.out : o, k: sum(o), done: !!(x && x.s && x.s[0]), off: !(c.p[p.id] && c.p[p.id].on), res: q ? q.r : null }; };
     if (!ok3) { F.insertAdjacentHTML('beforeend', '<h2 class="c" style="position:absolute;inset:0;display:grid;place-items:center;padding:24px;background:#E3AF72">جوالك ما يدعم هالجولة، والجاية دورك</h2>'); if (btn) btn.remove(); }
-    else W3.load().then((K) => { if (!live || !box.isConnected) return; V = scene(K, F.querySelector('.layer'), { P, tl: TL, now, r0, me: mine ? { av: c.p[c.me].av, out: () => A.out, res: mres, done: () => A.done } : null, list, st, ev }); api.V = V; }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
+    else Rkn.go('salt').then((K) => { if (!live || !box.isConnected) return; V = scene(K, F.querySelector('.layer'), { P, tl: TL, now, r0, me: mine ? { av: c.p[c.me].av, out: () => A.out, res: mres, done: () => A.done } : null, list, st, ev }); api.V = V; }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
     const left = TL.mem - now(); if (left > 700 && ok3) { const d = document.createElement('div'); d.className = 'intro'; d.innerHTML = `<b>العلا</b><span>${mine ? 'احفظ التمثال وانحت مثله' : 'مين ينحت نسخة طبق الأصل؟'}</span>`; F.append(d); setTimeout(() => d.remove(), left); }
     if (mine) c.onTimeout(() => { if (!A.done) { A.done = true; A.t = TL.end; } close(); });
     iv = setInterval(step, 100);
@@ -292,7 +295,7 @@ body.tv #fld.cv.dm{width:calc((100dvh - 260px)*.8);height:auto}`;
     iv = setInterval(() => { if (!F.isConnected) return api.stop(); if (!V) return; const n = now(), a = tl.carve + 250, b = tl.end - 250; if (n < a) return; const k = (n - a) / (b - a) * path.length, j = Math.min(path.length - 1, Math.floor(k)); for (let i = 0; i <= j; i++) if (!out[path[i]]) { out[path[i]] = 1; V.chunk(path[i]); V.tap(path[i] % N + .5, (path[i] / N | 0) + .5); Snd.play('stick', .6, .9 + (i % 4) * .1); } const q = V.scr(path[j] % N, path[j] / N | 0); hand.style.opacity = n < b + 200 ? 1 : 0; hand.style.left = q[0] + '%'; hand.style.top = q[1] + '%'; }, 60);
     const api = cur = { stop() { if (!live) return; live = false; clearInterval(iv); if (V) V.stop(); if (cur === api) cur = null; } };
     if (!W3.ok()) { F.innerHTML = `<div style="position:absolute;inset:0;display:grid;place-items:center;background:#E3AF72"><div style="height:60%">${thumb(P)}</div></div>`; return api; }
-    W3.load().then((K) => { if (!live || !F.isConnected) return; V = scene(K, F.querySelector('.layer'), { P, tl, now, r0: () => (now() >= R0 ? R0 : Infinity), me: { av, out: () => out, res: () => score(P, out), done: () => now() > tl.end }, list: [{ id: 'd2', av: av2, name: '' }], st: () => { const n = now(); return { out: bad, k: Math.round(cap((n - tl.carve) / 2600, 0, 1) * 13), done: n > 5900, res: n > R0 + 900 ? score(P, bad) : null }; }, ev(k, d) { if (k === 'open' || k === 'hide' || k === 'reveal') Snd.play('cloth'); if (k === 'land') Snd.play('thud'); if (k === 'good') { Snd.play('stamp'); const e = document.createElement('div'); e.className = 'say gold'; e.style.cssText = 'left:50%;top:14%'; e.textContent = 'طبق الأصل!'; F.querySelector('.pops').append(e); } if (k === 'ofall') Snd.play('thud', .5, 1.2); void d; } }); }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
+    Rkn.go('salt', root).then((K) => { if (!live || !F.isConnected) return; V = scene(K, F.querySelector('.layer'), { P, tl, now, r0: () => (now() >= R0 ? R0 : Infinity), me: { av, out: () => out, res: () => score(P, out), done: () => now() > tl.end }, list: [{ id: 'd2', av: av2, name: '' }], st: () => { const n = now(); return { out: bad, k: Math.round(cap((n - tl.carve) / 2600, 0, 1) * 13), done: n > 5900, res: n > R0 + 900 ? score(P, bad) : null }; }, ev(k, d) { if (k === 'open' || k === 'hide' || k === 'reveal') Snd.play('cloth'); if (k === 'land') Snd.play('thud'); if (k === 'good') { Snd.play('stamp'); const e = document.createElement('div'); e.className = 'say gold'; e.style.cssText = 'left:50%;top:14%'; e.textContent = 'طبق الأصل!'; F.querySelector('.pops').append(e); } if (k === 'ofall') Snd.play('thud', .5, 1.2); void d; } }); }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
     return api;
   }
 
