@@ -154,14 +154,14 @@
     W3.load().then((K) => { if (!live || !box.isConnected) return; const { T, C } = K; S = K.stage(box, { ground: false, clear: true, fov: 30, reach: 4 }); const hemi = S.scene.children.find((x) => x.isHemisphereLight); hemi.intensity = 1.5; S.sun.intensity = 2.5; S.sun.position.set(-7, 11, 9);
       const b = new T.Group(); b.add(K.at(K.cyl(1.25, 1.36, .34, '#D9A66A', 30, .06), 0, -.17)); b.add(K.at(K.cyl(1.27, 1.27, .08, C.cream, 30, .02), 0, -.03)); S.add(K.dress(K.bake(b)));
       box.classList.add('live'); const set = () => { if (was === prof.av) return; const first = !was; was = prof.av; if (h) S.scene.remove(h); h = K.hero(prof.av); S.add(h); pop = first ? 0 : 1; at0 = -9; }; set();
-      S.loop((t, dt) => { set(); pop = Math.max(0, pop - dt * .7); if (pop > 0) h.anim('cheer').mood('happy'); else { if (at0 < 0) { at0 = t; sc = 1; } if (t - at0 > 2.3) { at0 = t; sc = (sc + 1) % ACT.length; } h.anim(ACT[sc][0]).mood(ACT[sc][1]); } h.tick(t); by += (spin - by) * Math.min(1, dt * 9); h.rotation.y = by + (dn || still ? 0 : Math.sin(t * .8) * .38); const k = 1 + Math.sin(pop * 14) * pop * .10; h.scale.set(2 - k, k, 2 - k); S.look([0, 2.2, 6.9], [0, 1.16, 0]); }); }).catch(() => {});
+      S.loop((t, dt) => { set(); pop = Math.max(0, pop - dt * .7); if (pop > 0) h.anim('cheer').mood('happy'); else { if (at0 < 0) { at0 = t; sc = 1; } if (t - at0 > 2.3) { at0 = t; sc = (sc + 1) % ACT.length; } h.anim(ACT[sc][0]).mood(ACT[sc][1]); } h.tick(t); by += (spin - by) * Math.min(1, dt * 9); h.rotation.y = by + (dn || still ? 0 : Math.sin(t * .8) * .38); const k = 1 + Math.sin(pop * 14) * pop * .10; h.scale.set(2 - k, k, 2 - k); S.look([0, 2.1, 6.3], [0, 1.13, 0]); }); }).catch(() => {});
     box.onpointerdown = (e) => { dn = [e.clientX, spin]; try { box.setPointerCapture(e.pointerId); } catch { /* تجاهل */ } }; box.onpointermove = (e) => { if (dn) spin = dn[1] + (e.clientX - dn[0]) * .02; }; box.onpointerup = box.onpointercancel = () => { dn = null; };
     pv = { stop: off };
   }
   function who(code, mode, pre) {
     key = 'who';
     paint('home', `<div class="top"><button class="ic" id="bk" aria-label="رجوع">${I.back}</button>${code ? `<span class="tag">غرفة ${toAr(code)}</span>` : ''}${mute()}</div>
-      <div class="me"><div class="hero" id="hr"><div id="h2"></div><button class="mixme" id="rnd"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 14h8c10 0 12 20 22 20h6M6 34h8c4 0 7-3 9-7M27 20c2-3 5-6 9-6h6M36 8l7 6-7 6M36 28l7 6-7 6"/></svg>فاجئني</button></div><div class="col"><h1>من أنت؟</h1><label>اسمك<input id="nm" maxlength="12" autocomplete="off" placeholder="12 حرفًا كحد أعلى" value="${esc(prof.n)}"></label></div></div>
+      <div class="me"><div class="hero" id="hr"><div id="h2"></div></div><div class="col"><div class="mixr"><h1>من أنت؟</h1><button class="mixme" id="rnd"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 14h8c10 0 12 20 22 20h6M6 34h8c4 0 7-3 9-7M27 20c2-3 5-6 9-6h6M36 8l7 6-7 6M36 28l7 6-7 6"/></svg>فاجئني</button></div><label>اسمك<input id="nm" maxlength="12" autocomplete="off" placeholder="12 حرفًا كحد أعلى" value="${esc(prof.n)}"></label></div></div>
       ${mode === 'solo' ? '<div id="gm" class="col"></div>' : pre ? `<div class="gbtn"><span>اللعبة</span><b>${FAST[pre] ? FAST[pre][0] : Core.list[pre].name}</b></div>` : ''}
       <div class="tabs" role="tablist">${['الشكل', 'اللون', 'الوجه', 'الرأس'].map((t, i) => `<button role="tab" data-t="${i}">${t}</button>`).join('')}</div>
       <div id="pk"></div>
@@ -174,11 +174,11 @@
       const ab = Cast.isAba(prof.av), list = [Cast.NAMES.map((n, i) => [i.toString(36), n]), colors.map((n, i) => ['' + i, n]), Cast.MARKS.map((n, i) => ['' + i, n]).filter(([v]) => !ab || '045'.includes(v)), Cast.HEADS][tab], pk = $('#pk'), box = $('.pick', pk), keep = seen === tab && box ? box.scrollLeft : null;
       $('#h2').innerHTML = Cast.svg(prof.av, 'happy');
       app.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-selected', +b.dataset.t === tab));
-      pk.innerHTML = tab === 1 ? `<div class="sw">${Cast.COL.map((c, i) => `<button data-v="${i}" aria-label="${colors[i]}" aria-pressed="${prof.av[1] === '' + i}" style="background:${c}"></button>`).join('')}</div>` : `<div class="pick${list.length < 9 ? ' few' : ''}">${list.map(([v, n]) => `<button data-v="${v}" aria-label="${n}" aria-pressed="${prof.av[tab] === v}">${Cast.svg(set(tab, v), prof.av[tab] === v ? 'wink' : 'idle', false)}<span>${n}</span></button>`).join('')}</div>`;
+      pk.innerHTML = tab === 1 ? `<div class="sw">${Cast.COL.map((c, i) => `<button data-v="${i}" aria-label="${colors[i]}" aria-pressed="${prof.av[1] === '' + i}" style="background:${c}"></button>`).join('')}</div>` : `<div class="pick p${tab}${list.length < 9 ? ' few' : ''}">${list.map(([v, n]) => `<button data-v="${v}" aria-label="${n}" aria-pressed="${prof.av[tab] === v}">${Cast.svg(tab ? set(tab, v) : v + prof.av.slice(1, 3) + '0', prof.av[tab] === v ? 'wink' : 'idle', false)}<span>${n}</span></button>`).join('')}</div>`;
       const el = $('.pick', pk), on = el && $('[aria-pressed=true]', el); if (el) { if (keep !== null) el.scrollLeft = keep; if (on) { const a = on.getBoundingClientRect(), b = el.getBoundingClientRect(); if (a.left < b.left || a.right > b.right) el.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2; } } seen = tab;
       pk.querySelectorAll('[data-v]').forEach((b) => { b.onclick = () => { prof.av = set(tab, b.dataset.v); Snd.play(tab === 1 ? 'stick' : tab === 3 ? 'cloth' : 'card', .7); draw(); }; });
     };
-    $('#rnd').onpointerdown = (e) => e.stopPropagation(); $('#rnd').onclick = () => { let v = prof.av; while (v[0] === prof.av[0]) v = Cast.rand(); prof.av = v; seen = -1; Snd.play('tape', .8, 1.2); draw(); };
+    $('#rnd').onclick = () => { let v = prof.av; while (v[0] === prof.av[0]) v = Cast.rand(); prof.av = v; seen = -1; Snd.play('tape', .8, 1.2); draw(); };
     draw(); preview($('#hr'));
     app.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => { tab = +b.dataset.t; Snd.play('tap2', .5); draw(); }; });
     $('#bk').onclick = home;
