@@ -90,7 +90,20 @@ def wallq(P, x0, z0, x1, z1, y, n, du=1., ny=1, k=1, nx=None, c=W1, a=1.):   # �
     for i in range(nx):
         for j in range(ny): a0, a1 = x0 + (x1 - x0) * i / nx, x0 + (x1 - x0) * (i + 1) / nx; b0, b1 = z0 + (z1 - z0) * j / ny, z0 + (z1 - z0) * (j + 1) / ny; q = (i * .37 + j * .21) % (1 - k + .001) if k < 1 else 0; P.q([(a0, y, b0), (a1, y, b0), (a1, y, b1), (a0, y, b1)], c, cuv(n, q, 0, q + k, 1), 0, a)
 def hullbox(P, x0, y0, z0, x1, y1, z1, l=.07, top=1): e = lambda z: [Vector(p) for p in ((x0 - l, y0 - l, z), (x1 + l, y0 - l, z), (x1 + l, y1 + l, z), (x0 - l, y1 + l, z))]; A, B = e(z0), e(z1 + l); P.rings([A, B], ink=1); top and P.hull(B)
-def make(name, sheet, pieces, q=72):   # مثل run، وبلوحة أصغر حجمًا
-    import forge; from PIL import Image; old = forge.shoot
-    def shoot(S): old(S); Image.open(TMP + '/atlas.png').convert('RGB').save(TMP + '/atlas.webp', quality=q, method=6)
+def make(name, sheet, pieces, q=72, drop=()):   # مثل run، وبلوحة أصغر حجمًا. drop خانات لا تستعملها هذه الحزمة فتُصمت لتصغر
+    import forge; from PIL import Image, ImageDraw; old = forge.shoot
+    def shoot(S):
+        old(S); I = Image.open(TMP + '/atlas.png').convert('RGB'); d = ImageDraw.Draw(I)
+        for n in drop: x, y, w, h = CELL[n]; d.rectangle([x * 128, y * 128, (x + w) * 128 - 1, (y + h) * 128 - 1], fill=(200, 160, 110))
+        I.save(TMP + '/atlas.webp', quality=q, method=6)
     forge.shoot = shoot; forge.run(name, sheet, pieces)
+def pt(P, M, w, h, n, c=W1, t=.04, i=.02, a=1.):   # لوح ملوّن
+    m = len(P.f); plate(P, M, w, h, n, t, i, a); P.f[m:] = [(p, c, u, s, q) for p, _, u, s, q in P.f[m:]]
+def dallah(P, x, y, z, s=1., n=12, ink=.045, c=BRS, ry=0):   # دلة نجدية: بطن وخصر ومنقار هلالي ومقبض
+    L = [(.36, 0), (.44, .06), (.47, .24), (.38, .48), (.22, .72), (.2, .8), (.27, .96), (.3, 1.06)]; lathe(P, x, y, z, [(r * s, h * s) for r, h in L], [mix(c, BRS2, .5), c, mix(c, BRSL, .3), c, mix(c, BRS2, .35), c, c], n, ink * min(1, s + .3), mix(c, BRSL, .5)); lathe(P, x, y, z + 1.06 * s, [(.3 * s, 0), (.2 * s, .12 * s), (.05 * s, .3 * s), (.07 * s, .36 * s), (.02 * s, .5 * s)], [c, mix(c, BRSL, .4), c, c], max(6, n - 4), ink * .7)
+    d = Vector((math.cos(ry), math.sin(ry), 0)); o = Vector((x, y, z)); pts = [o + d * (.2 * s) + Vector((0, 0, .62 * s)), o + d * (.52 * s) + Vector((0, 0, .82 * s)), o + d * (.78 * s) + Vector((0, 0, .98 * s)), o + d * (.86 * s) + Vector((0, 0, .86 * s))]; [beam(P, p, q, r * s, c, ink * .6 if n > 9 else 0, 1) for p, q, r in zip(pts, pts[1:], (.085, .06, .04))]
+    pts = [o - d * (.2 * s) + Vector((0, 0, .92 * s)), o - d * (.55 * s) + Vector((0, 0, .9 * s)), o - d * (.62 * s) + Vector((0, 0, .5 * s)), o - d * (.42 * s) + Vector((0, 0, .26 * s))]; [beam(P, p, q, .045 * s, mix(c, BLK, .55), ink * .5 if n > 9 else 0, 0) for p, q in zip(pts, pts[1:])]
+def crate(P, M, w, d, h, u='crt', ink=.05, top=None):   # صندوق خشب بألواح
+    P.box(M, w, d, h, W1, 1, ink, lambda q: cuv(u, 0, 0, 1 if q % 2 == 0 else .7, 1)); P.f[-1] = (P.f[-1][0], top or WOOD2, None, 0, 1)
+def tbox(P, M, w, d, h, u, top, tap=1., ink=0, bev=0, a=1., bot=False):   # صندوق جوانبه من اللوحة وسطحه بلون صريح
+    m = len(P.f); P.box(M, w, d, h, W1, tap, ink, u, bot, bev, a); P.f[m:] = [(p, top if q is None else c, q, s, t) for p, c, q, s, t in P.f[m:]]
