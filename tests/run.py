@@ -35,8 +35,9 @@ def static():
         for f in [ROOT / g / 'index.html', ROOT / g / 'app.js']:
             for line in f.read_text().splitlines() if f.exists() else []:
                 if '🎲' in line or ('النرد' in line and not re.search(r'//|/\*|<!--', line)): bad.append(f'{g}: ذكر للنرد في {f.name}'); break
-    # الشرح المتحرك والتتويج يتشاركان الصفحة: صنف .fin للتتويج وحده
-    if re.search(r"['\".]fin\b['\" .{]", (ROOT / 'assets/athar-explain.js').read_text() + (ROOT / 'assets/athar-explain.css').read_text()): bad.append('athar-explain يستعمل صنف التتويج fin')
+    # الشرح المتحرك والتتويج يتشاركان الصفحة: صنف .fin طبقة سوداء تغطي الشاشة، فهو للتتويج وحده
+    for f in [ROOT / 'assets/athar-explain.js', ROOT / 'assets/athar-explain.css'] + [p for g in GAMES if g != 'khabsa' for p in sorted((ROOT / g).glob('*.js')) + sorted((ROOT / g).glob('*.css')) if p.name != 'finale.js']:
+        if re.search(r"['\"]fin['\"]|\.fin(?![\w-])\s*[.{ ,:>]", f.read_text()): bad.append(f'{f.relative_to(ROOT)}: يستعمل صنف التتويج fin')
     if subprocess.run(['node', 'khabsa/tests/core.test.js'], cwd=ROOT, capture_output=True).returncode: bad.append('khabsa: اختبار القواعد والنقاط (node khabsa/tests/core.test.js)')
     return bad
 

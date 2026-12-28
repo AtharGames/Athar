@@ -156,6 +156,11 @@ def _(b):
     play(); p.click('#homeBtn'); p.click('#cfY'); p.click('#discardBtn'); p.click('#cfY'); p.again(1000); eq(p.q.is_visible('#resumeCard'), False, 'بطاقة المتابعة')
     play(); p.click('#endBtn'); p.click('#cfY'); p.wait(2000); p.again(2600); eq(p.q.get_by_text('نرجّعك لمكانك').count(), 0, 'ستارة الرجوع'); return p
 # ---------- سِجَال ----------
+@case('segal', 'زر «ابدأ الجولة» يشتغل بعد نهاية الشرح المتحرك')
+def _(b):
+    p = P(b, 'segal', quiz=None); p.put('fazaa-settings', {'play': 'solo', 'aiV': 1, 'playlist': [{'id': 'number', 'on': True, 'rounds': 1}, {'id': 'odd', 'on': False, 'rounds': 1}]})
+    p.open('segal/?net=local'); p.wait(900); p.click('#openRoom'); p.q.wait_for_selector('#screen-lobby.active'); p.click('#startShow'); p.q.wait_for_selector('.dm.dm-fin, .dm.fin', timeout=20000); p.wait(500)
+    p.click('#nextBtn'); p.wait(1200); eq(p.q.locator('#stage .q-big').count() > 0, True, 'بدأت الجولة'); return p
 @case('segal', 'سرعة البديهة: ما نعدّه ظاهر في كل أنواع العدّ')
 def _(b):
     p = P(b, 'segal', quiz=None); r = p.js("""(()=>{const S=FZ_SCENE,G=FZ_GAMES.GAMES.reflex,out={},box=document.createElement('div');document.body.append(box);
