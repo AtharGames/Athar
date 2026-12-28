@@ -5,7 +5,7 @@
    ========================================================= */
 (() => {
   'use strict';
-  const F = window.FZ, Net = window.FazaaNet, GM = window.FZ_GAMES;
+  const F = window.FZ, Net = window.FazaaNet, GM = window.FZ_GAMES, ST = window.FZ_STAGES;
   const { $, $$, esc, ar, num, plus, FX, store } = F;
   const G = GM.GAMES;
   const ME_KEY = 'fazaa-me';
@@ -20,7 +20,7 @@
   let S = null, T = {}, P = {}, SCORE = null;
   let offset = 0, timer = 0, watchers = [], offMine = null, offLead = null, offSugg = null, sugg = {}, suggCbs = [], endCbs = [], ended = false;
   let rendered = '';       // مفتاح آخر عرض حتى ما نعيد الرسم بلا داعي
-  let mineAns = null, leadAns = null, myBomb = null, endKey = '';
+  let mineAns = null, leadAns = null, myBomb = null, endKey = '', offCrowd = null, crowdGot = [], sending = null, lastBeat = 0, roundId = '';
   const now = () => Date.now() + offset;
   const room = () => me && me.room;
 
@@ -104,7 +104,7 @@
 
   // ---------- المتابعة ----------
   function start() {
-    S = null; rendered = '';
+    S = null; rendered = ''; roundId = '';
     watchers.forEach((w) => w()); watchers = [];
     $('#meName').textContent = me.name; $('#meRoom').textContent = 'غرفة ' + ar(me.room);
     if (!Net.local) Net.presence(`${me.room}/p/${me.pid}/on`, true, false).catch(() => {});
@@ -127,13 +127,15 @@
     F.keepAwake(); window.__fzAwake = true;
   }
   function kicked() {
-    [offMine, offLead, offSugg].forEach((f) => f && f()); offMine = offLead = offSugg = null; // يترك مكانه في الاتصال
+    [offMine, offLead, offSugg, offCrowd].forEach((f) => f && f()); offMine = offLead = offSugg = offCrowd = null; // يترك مكانه في الاتصال
+    ST.clear();
     watchers.forEach((w) => w()); watchers = [];
     clearInterval(timer);
     F.show('screen-join');
     F.toast('أُخرجت من الغرفة');
   }
   function closed() {
+    ST.clear();
     watchers.forEach((w) => w()); watchers = [];
     clearInterval(timer);
     meStore.del(ME_KEY); me = me ? { name: me.name } : null; if (me) meStore.put(ME_KEY, me);
@@ -161,15 +163,21 @@
 
   // جولة جديدة: نتابع إجابتي وإجابة قائدي
   function onRound() {
-    endCbs = []; ended = false; mineAns = null; leadAns = null; sugg = {};
+    endCbs = []; ended = false;
+    // نفس الجولة تغيّرت مرحلتها (قفل ثم كشف): جوابي ومن أرسل يبقيان كما هما
+    const rid = S ? S.r + '|' + (S.sub || '') : '';
+    if (rid !== roundId) {
+      roundId = rid; mineAns = null; leadAns = null; sugg = {}; sending = null; crowdGot = []; lastBeat = 0;
+      if (offCrowd) { offCrowd(); offCrowd = null; }
+    }
     if (offMine) { offMine(); offMine = null; }
     if (offSugg) { offSugg(); offSugg = null; }
     if (offLead) { offLead(); offLead = null; }
     if (!S || !S.r || (S.ph !== 'play' && S.ph !== 'lock' && S.ph !== 'reveal')) return;
-    offMine = Net.watch(`${me.room}/a/${S.r}/${me.pid}`, (v) => { const was = mineAns; mineAns = v ? v.v : null; if (was !== mineAns && S.ph === 'play' && S.g === 'mines') render(true); });
+    offMine = Net.watch(`${me.room}/a/${S.r}/${me.pid}`, (v) => { const was = mineAns; mineAns = v ? v.v : null; if (was !== mineAns && S.ph === 'play' && S.g === 'mines') render(true); else if (was == null && mineAns != null) showWait(); });
     const m = whoAmI();
     if (S.m === 'team' && m.leader && !m.isLeader) {
-      offLead = Net.watch(`${me.room}/a/${S.r}/${m.leader}`, (v) => { leadAns = v ? v.v : null; leadNote(); });
+      offLead = Net.watch(`${me.room}/a/${S.r}/${m.leader}`, (v) => { leadAns = v ? v.v : null; leadNote(); if (leadAns != null) showWait(); });
     }
     // اقتراحات أعضاء فريقي (القائد يعتمد الإجابة النهائية)
     if (suggestOn()) {
@@ -204,6 +212,8 @@
     if (!force && key === rendered) return;
     rendered = key;
     clearInterval(timer);
+    // لون الجوال وديكوره يتبع مسرح الفقرة على الشاشة الكبيرة
+    if (['intro', 'play', 'lock', 'reveal', 'board'].includes(S.ph)) ST.use(S.g, S.ph); else ST.clear();
     if (S.ph !== 'reveal' && window.FZ_BANK) FZ_BANK.close();
     if (S.ph === 'lobby' && m.ind) return waitView(`${CAST.of(me.pid, null, 'big')}<h2>أهلًا ${esc(me.name)}</h2><p><span class="tchip" style="--tc:${m.color}">👤 تلعب لنفسك</span></p><p class="muted">انتظر المقدّم يبدأ السِّجال…</p>`);
     if (S.ph === 'lobby') return waitView(`${CAST.of(me.pid, null, 'big')}<h2>أهلًا ${esc(me.name)}</h2><p>أنت في فريق <span class="tchip" style="--tc:${m.color}">${esc(m.teamName)}</span>${m.isLeader ? '<br><b class="lead-badge">👑 أنت قائد الفريق</b>' : ''}</p><p class="muted">انتظر المقدّم يبدأ السِجَال…</p><button class="btn btn-ghost" id="chgTeam">غيّر فريقي</button>`, () => { $('#chgTeam').onclick = () => { watchers.forEach((w) => w()); watchers = []; teamScreen(true); }; });
@@ -235,17 +245,21 @@
       ${window.FZ_DEMO && FZ_DEMO.has(S.g) ? FZ_DEMO.sumHtml(S.g, m.ind) + '<p class="muted">الشرح على شاشة العرض 📺</p>' : `<p class="how">${esc(GM.howOf(g, m.ind))}</p>`}<p>${roleLine(g, m)}</p>${jokerLine(m)}<p class="muted">الفقرة ${ar((S.gi || 0) + 1)} من ${ar(S.gn || 1)}</p>`);
     FX.swoosh();
   }
+  // في المسارح يكفي القائد تاجه، والتفصيل ظهر في شاشة الشرح
+  const shortRole = (g, m) => (!m.ind && m.isLeader && g.mode === 'team' ? '<b class="lead-badge">👑 القائد</b>' : '');
   function bar(g, m) {
     const parts = [`<span class="pb-g">${g.ico} ${esc(g.name)}</span>`];
     if (S.rn) parts.push(`<small>${ar((S.ri || 0) + 1)}/${ar(S.rn)}</small>`);
-    $('#pbar').innerHTML = `${parts.join('')}<span class="pb-role">${roleLine(g, m)}</span><span id="pTimer"></span>`;
+    $('#pbar').innerHTML = `${parts.join('')}<span class="pb-role">${ST.id ? shortRole(g, m) : roleLine(g, m)}</span><span id="pTimer"></span>`;
   }
   function tickTimer(onView) {
     const t = () => {
       if (!S || S.ph !== 'play') { $('#pTimer') && ($('#pTimer').innerHTML = ''); return; }
       const left = (S.at + S.dl * 1000 - now()) / 1000;
       const el = $('#pTimer');
-      if (el) el.innerHTML = S.at > now() ? F.ring(1, '…', 'pre') : F.ring(left / S.dl, F.clock(left), left <= 5 ? 'hot' : '');
+      if (el) { if (S.at > now()) F.setRing(el, 1, '…', 'pre'); else F.setRing(el, left / S.dl, F.clock(left), left <= 5 ? 'hot' : ''); }
+      const n = Math.ceil(left);
+      if (left > 0 && n <= 5 && n !== lastBeat) { lastBeat = n; ST.beat(n, { waiting: mineAns != null || sending != null || leadAns != null }); }
       if (onView && S.vw && now() >= S.at + S.vw * 1000) { const f = onView; onView = null; f(); }
       if (!ended && left <= 1.3) { ended = true; endCbs.forEach((f) => { try { f(); } catch (e) { console.error(e); } }); }
     };
@@ -263,15 +277,34 @@
   function submit(v) {
     if (!S || (S.ph !== 'play' && S.ph !== 'lock')) { F.toast('انتهى الوقت'); return Promise.resolve(false); }
     const r = S.r;
+    if (ST.id) { sending = String(v); setTimeout(showWait, F.reduced() ? 0 : 190); } // نترك لحظة يُرى فيها الزر وهو ينضغط
     return Net.set(`${me.room}/a/${r}/${me.pid}`, { v: String(v), t: Net.TS })
-      .then(() => { mineAns = String(v); FX.pop(700); F.vibrate(30); sentNote(); return true; })
-      .catch((e) => { console.warn(e); F.toast(S && S.ph === 'play' ? 'ما وصلت، حاول مرة ثانية' : 'انتهى الوقت'); return false; });
+      .then(() => { if (S && S.r === r) { mineAns = String(v); sending = null; } FX.pop(700); F.vibrate(30); sentNote(); showWait(); return true; })
+      .catch((e) => {
+        console.warn(e); F.toast(S && S.ph === 'play' ? 'ما وصلت، حاول مرة ثانية' : 'انتهى الوقت');
+        // ما وصلت والوقت باقٍ: ترجع الأزرار حتى يقدر يعيد
+        if (ST.id && S && S.r === r) { sending = null; if (S.ph === 'play' && mineAns == null) render(true); }
+        return false;
+      });
+  }
+  // انتظار حي بعد الإرسال (في المسارح): من أرسل ومن بقي. نقرأ من أرسل فقط بعد ما ينقفل جوابنا
+  const mustSend = () => (S.m === 'team' ? Object.keys(T).map((t) => T[t].l).filter((pid) => pid && P[pid] && P[pid].on !== false) : Object.keys(P).filter((pid) => P[pid].on !== false));
+  function showWait() {
+    if (!ST.id || !S || (S.ph !== 'play' && S.ph !== 'lock')) return;
+    const v = mineAns != null ? mineAns : sending != null ? sending : leadAns, body = $('#pgame .pg-body'); if (v == null || !body) return;
+    const m = whoAmI(), lead = mineAns == null && sending == null;
+    if (!offCrowd && (mineAns != null || lead) && ST.st(S.g).crowd !== false) {
+      const r = S.r;
+      offCrowd = Net.watch(`${me.room}/a/${r}`, (x) => { if (!S || S.r !== r) return; crowdGot = Object.keys(x || {}); const b = $('#pgame .pg-body'); if (b) ST.crowd(b, crowdGot, mustSend()); });
+    }
+    suggCbs = [];
+    ST.waiting(body, { P, id: S.g, d: parse(S.d) || {}, v, me: m, arrived: mineAns != null, team: lead, lock: S.ph === 'lock', who: mustSend(), got: crowdGot.length ? crowdGot : mineAns != null ? [me.pid] : [], tc: (pid) => (m.ind || !P[pid] || !T[P[pid].t] ? F.pcolor(pid) : T[P[pid].t].c), seed: +S.r + me.pid.charCodeAt(1) });
   }
   function sentNote() {
-    const n = $('#sentNote'); if (n) { n.hidden = false; n.textContent = 'وصلت إجابتك ✓'; }
+    const n = $('#sentNote'); if (n && !ST.id) { n.hidden = false; n.textContent = 'وصلت إجابتك ✓'; }
   }
   function leadNote() {
-    const n = $('#sentNote'); if (!n) return;
+    const n = $('#sentNote'); if (!n || ST.id) return;
     if (leadAns != null) { n.hidden = false; n.textContent = 'أرسل القائد الإجابة ✓'; }
   }
 
@@ -291,12 +324,18 @@
       const body = $('.pg-body', el);
       const waitText = g.mode === 'duel' ? `يرسم الآن: ${Object.keys(S.dw || {}).map((p) => (P[p] ? P[p].n : '')).filter(Boolean).join('، ')}` : '';
       g.phone(body, { d, me: m, can, sent: mineAns, submit, view, r: S.r, P, T, waitText, suggest: suggestOn() && S.ph === 'play' ? suggest : null, sugg: () => sugg, onSugg: (f) => suggCbs.push(f), dl: S.dl, left: () => (S.at + S.dl * 1000 - now()) / 1000, onEnd: (f) => endCbs.push(f) });
-      if (S.m === 'team' && !m.isLeader) {
+      if (S.m === 'team' && !m.isLeader && !(ST.id && suggestOn())) {
         const ln = m.leader && P[m.leader] ? '«' + esc(P[m.leader].n) + '»' : '';
         body.insertAdjacentHTML('beforeend', suggestOn() ? `<p class="consult">🗣️ اقترح إجابتك، والقائد ${ln} يشوف اقتراحاتكم ويعتمد الإجابة النهائية</p>` : `<p class="consult">🗣️ تشاوروا! ${ln ? 'القائد ' + ln + ' يرسل' : ''}</p>`);
         leadNote();
       }
       if (mineAns != null) sentNote();
+      if (ST.id) {
+        ST.fitAll();
+        if (mineAns != null || sending != null || leadAns != null) showWait();
+        else if (S.ph === 'lock') ST.hush(body, 'خلص الوقت!');
+        return;
+      }
       if (S.ph === 'lock') body.insertAdjacentHTML('beforeend', '<div class="judging">⏳ نجمع الإجابات…</div>');
     };
     draw();
@@ -321,12 +360,19 @@
     const rk = S.r + '|' + S.g + '|' + (S.k || '').length;
     if (keep && el.dataset.rk === rk && $('.pg-body.reveal', el)) return;
     el.dataset.rk = keep ? rk : '';
-    el.innerHTML = '<div class="pg-body reveal"></div>';
+    // في المسارح: بطاقة نتيجتي ملء الشاشة، والتفاصيل المشتركة تحتها لمن يلعب بلا شاشة كبيرة
+    const stage = ST.has(S.g);
+    el.innerHTML = stage ? '<section class="st-me" aria-live="polite"></section><section class="st-more"><h3>تفاصيل الجولة</h3><div class="pg-body reveal"></div></section>' : '<div class="pg-body reveal"></div>';
     const body = $('.pg-body', el);
+    const card = stage ? ST.card($('.st-me', el), { id: S.g, d, rev, m, P, T, bank: !!bank, seed: +S.r + me.pid.charCodeAt(2) }) : null;
+    if (stage) window.scrollTo(0, 0);
     const got = (rev.pp && rev.pp[me.pid]) || (g.mode !== 'solo' && rev.tp && rev.tp[m.team]);
-    const fin = () => { if (body.isConnected) body.insertAdjacentHTML('afterbegin', myPts(m, rev)); };
-    const after = () => (bank ? FZ_BANK.show({ info: bank, T, me: m.team, done: fin }) : fin());
-    try { g.phoneRev(body, { d, rev, me: m, P, T, ind: m.ind, done: g.anim ? after : null, loadA: () => Net.get(me.room + '/a/' + S.r) }); } catch (e) { console.error(e); }
+    const fin = () => { if (!body.isConnected) return; if (card) card.fin(); else body.insertAdjacentHTML('afterbegin', myPts(m, rev)); };
+    const after = () => (bank ? FZ_BANK.show({ info: bank, T, me: m.team, done: fin, quick: (S.ri || 0) + 1 < (S.rn || 1) }) : fin());
+    try { g.phoneRev(body, { d, rev, me: m, P, T, ind: m.ind, quiet: stage,
+      // أقل من نصف ثانية بعد الشاشة الكبيرة، حتى ما يسبقها جوال ويحرق الجواب
+      cue: card && g.cue ? () => S.at + 450 - now() : null, hit: card ? card.hit : null, place: card ? () => setTimeout(card.place, 250) : null,
+      done: g.anim ? () => { if (card) setTimeout(after, 280); else after(); } : null, loadA: () => Net.get(me.room + '/a/' + S.r) }); } catch (e) { console.error(e); if (card) { card.hit(); card.fin(); } }
     if (g.anim) return;
     if (bank) { setTimeout(() => { if (body.isConnected && S.ph === 'reveal') after(); else fin(); }, 1500); return; }
     fin();

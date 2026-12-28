@@ -90,7 +90,7 @@ window.FZ_CUP = (() => {
         if (o.cup && j.u.medal) j.e.querySelector('.cu-med').innerHTML = `${plusT(j.u.medal)} بطولة${j.u.joker ? ' <b class="cu-jk">الجوكر ×٢</b>' : ''}`;
         else if (o.cup && j.u.joker) j.e.querySelector('.cu-med').innerHTML = '<b class="cu-jk">راح الجوكر</b>';
       });
-      tl.play('smash', 0.45, 1.25); tl.play('wbig', 0.55); if (!tl.fast) FX.clap(5);
+      tl.play('smash', 0.45, 1.25); tl.play('wbig', 0.55); if (!tl.fast) { FX.clap(5); if (window.FZ_STAGES) FZ_STAGES.cheer(el, J.filter((j) => j.u.gp === best).map((j) => j.u)); }
       await tl.wait(o.cup ? 2300 : 1900);
       const box = el.querySelector('.cu-jars');
       if (!tl.fast && box) { box.classList.add('out'); await tl.wait(300); }

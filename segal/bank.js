@@ -7,7 +7,7 @@
      تعادل ← ما تنكسر وتكبر للجولة الجاية. وفي آخر جولة تستعمل الحصالة تنكسر كاملة (الألغام لا تستعملها)
    الخاسر ما ياخذ شي من الجولة.
      FZ_BANK.compute(raw, ids, carry, last) ← { final, info }
-     FZ_BANK.show({ info, T, me, done })     ← عرض متحرك فوق الصفحة
+     FZ_BANK.show({ info, T, me, done, quick }) ← عرض متحرك فوق الصفحة (quick: نسخة ٣ ثوانٍ داخل جولات الفقرة، والكاملة لآخر جولة. النقاط نفسها)
    ========================================================= */
 window.FZ_BANK = (() => {
   'use strict';
@@ -87,7 +87,7 @@ window.FZ_BANK = (() => {
   // ---------- العرض المتحرك ----------
   let cur = null;
   function close() { if (cur) cur.finish(true); }
-  function show({ info, T = {}, me = null, done } = {}) {
+  function show({ info, T = {}, me = null, done, quick = false } = {}) {
     close();
     if (!info || !info.ids) { if (done) done(); return; }
     const { ar, esc, plus, num } = F();
@@ -109,7 +109,7 @@ window.FZ_BANK = (() => {
     const msg = ov.querySelector('.bk-msg'), stage = ov.querySelector('.bk-stage');
     let alive = true, finished = false, count = 0;
     const setCount = (v) => { count = v; cnt.textContent = num(Math.round(v)); };
-    const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? Math.min(ms, 80) : ms));
+    const wait = (ms, q = ms) => new Promise((r) => setTimeout(r, reduced ? Math.min(ms, 80) : quick ? q : ms));
     const finish = (silent) => {
       if (finished) return; finished = true; alive = false;
       ov.classList.add('out');
@@ -138,22 +138,22 @@ window.FZ_BANK = (() => {
     (async () => {
       requestAnimationFrame(() => ov.classList.add('in'));
       play('pop', 0.7);
-      await wait(500);
+      await wait(500, 160);
       if (info.carry) { setCount(info.carry); jar.classList.add('bump'); }
-      await wait(info.carry ? 500 : 150);
+      await wait(info.carry ? 500 : 150, 0);
       // ١) العملات من الفرق إلى الحصالة
       const jobs = [];
       let k = 0;
       const per = {};
-      ids.forEach((t) => { const v = info.raw[t] || 0; per[t] = v > 0 ? Math.max(1, Math.min(9, Math.ceil(v / 20))) : 0; });
+      ids.forEach((t) => { const v = info.raw[t] || 0; per[t] = v > 0 ? Math.max(1, Math.min(quick ? 3 : 9, Math.ceil(v / 20))) : 0; });
       const maxN = Math.max(0, ...ids.map((t) => per[t]));
       for (let i = 0; i < maxN; i++) {
         ids.forEach((t) => {
           if (i >= per[t]) return;
           const chip = ov.querySelector(`.bk-team[data-t="${CSS.escape(String(t))}"]`);
           const step = (info.raw[t] || 0) / per[t];
-          const d = (k++) * 120;
-          jobs.push(coin(at(chip, 0.5, 0.2), slot(), { delay: d }).then(() => {
+          const d = (k++) * (quick ? 55 : 120);
+          jobs.push(coin(at(chip, 0.5, 0.2), slot(), { delay: d, dur: quick ? 380 : 560 }).then(() => {
             if (!alive) return;
             setCount(count + step); play(k % 2 ? 'coin1' : 'coin2', 0.8);
             jar.classList.remove('bump'); void jar.offsetWidth; jar.classList.add('bump');
@@ -163,34 +163,32 @@ window.FZ_BANK = (() => {
       await Promise.all(jobs);
       if (!alive) return;
       setCount(info.pot);
-      await wait(400);
+      await wait(400, 60);
       if (!alive) return;
       // ٢) التشويق: الحصالة تهتز
       if (info.tier === 'none') {
         msg.innerHTML = 'ما أحد جمع نقاط هالجولة… الحصالة تنتظر';
-        await wait(1800); return finish();
+        await wait(1800, 1300); return finish();
       }
       jar.classList.add('shake');
-      for (let i = 0; i < 6 && alive; i++) { F().FX.tick(0.18); await wait(160); }
+      for (let i = 0; i < (quick ? 2 : 6) && alive; i++) { F().FX.tick(0.18); await wait(160, 110); }
       jar.classList.remove('shake');
       if (!alive) return;
       if (info.tier === 'tie') {
         jar.classList.add('wiggle');
         msg.innerHTML = `<b>تعادل!</b> ما أحد كسرها، والحصالة تكبر للجولة الجاية`;
         play('pop', 0.8); F().FX.whistle && F().FX.whistle();
-        await wait(2600); return finish();
+        await wait(2600, 1500); return finish();
       }
       // ٣) المطرقة والكسر
       stage.classList.add('swing');
-      await wait(330); play('hit', 1);
+      await wait(330, 300); play('hit', 1);
       jar.classList.add('cracked');
-      await wait(380);
-      stage.classList.remove('swing'); void stage.offsetWidth; stage.classList.add('swing');
-      await wait(330);
+      if (!quick) { await wait(380); stage.classList.remove('swing'); void stage.offsetWidth; stage.classList.add('swing'); await wait(330); }
       if (!alive) return;
       play('smash', 1); jar.classList.add('broke'); stage.classList.add('flash');
       if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) { /* */ }
-      await wait(200);
+      await wait(200, 90);
       // ٤) العملات تطير للفائز
       play('whoosh', 0.8);
       const c0 = slot(); c0.y += 40;
@@ -198,7 +196,7 @@ window.FZ_BANK = (() => {
       const burst = [];
       wins.forEach((t) => {
         const chip = ov.querySelector(`.bk-team[data-t="${CSS.escape(String(t))}"]`);
-        for (let i = 0; i < 16; i++) burst.push(coin({ x: c0.x + (Math.random() - 0.5) * 60, y: c0.y + (Math.random() - 0.5) * 30 }, at(chip, 0.5, 0.4), { delay: i * 45, lift: 120 + Math.random() * 80, dur: 640, size: 18 + Math.random() * 8 }).then(() => alive && play(i % 2 ? 'coin1' : 'coin2', 0.6)));
+        for (let i = 0; i < (quick ? 9 : 16); i++) burst.push(coin({ x: c0.x + (Math.random() - 0.5) * 60, y: c0.y + (Math.random() - 0.5) * 30 }, at(chip, 0.5, 0.4), { delay: i * (quick ? 24 : 45), lift: 120 + Math.random() * 80, dur: quick ? 420 : 640, size: 18 + Math.random() * 8 }).then(() => alive && play(i % 2 ? 'coin1' : 'coin2', 0.6)));
       });
       // الفرق الخاسرة تبهت
       ids.forEach((t) => {
@@ -214,7 +212,7 @@ window.FZ_BANK = (() => {
         const chip = ov.querySelector(`.bk-team[data-t="${CSS.escape(String(t))}"]`);
         chip.classList.add('won');
         const g = chip.querySelector('.got'), target = info.take[t] || 0, T0 = performance.now();
-        const step = (now) => { if (!alive) return; const p = Math.min(1, (now - T0) / 700); g.textContent = plus(Math.round(target * p)); if (p < 1) requestAnimationFrame(step); };
+        const step = (now) => { if (!alive) return; const p = Math.min(1, (now - T0) / (quick ? 380 : 700)); g.textContent = plus(Math.round(target * p)); if (p < 1) requestAnimationFrame(step); };
         requestAnimationFrame(step);
       });
       setCount(info.left);
@@ -223,7 +221,7 @@ window.FZ_BANK = (() => {
       F().FX.clap(5);
       const conf = document.getElementById('confetti');
       if (conf && (me == null || wins.map(String).includes(String(me)))) F().confetti(conf, { count: 120 });
-      await wait(3200);
+      await wait(3200, 1000);
       finish();
     })();
   }

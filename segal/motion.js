@@ -180,7 +180,7 @@ window.FZ_MO = (() => {
       }
     }
     // الجوال فقط: نتيجتي أنا
-    if (root.id !== 'pgame') return;
+    if (root.id !== 'pgame' || root.querySelector('.st-me')) return; // في المسارح لها بطاقتها (stages.js)
     const me = root.querySelector('.rx-me.ok, .rx-me.no, .my-wrong');
     if (!me) { mineKey.delete(root); return; }
     const kind = me.classList.contains('ok') ? 'ok' : 'no';

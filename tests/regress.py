@@ -173,6 +173,11 @@ def _(b):
     p = P(b, 'segal', quiz=None); eq(p.js("""(()=>{const d=document.createElement('div');d.innerHTML='<div class="pr-rev"></div><div class="pr-rev pr-geo"></div>';document.body.append(d);
       const r=[...d.children].map(x=>getComputedStyle(x).display);d.remove();return r})()"""), ['flex', 'grid'], 'تخطيط السعر ثم الدبوس')
     eq('pr-rev pr-geo' in p.js("fetch('games.js').then(r=>r.text())"), True, 'صنف كشف الدبوس'); return p
+@case('segal', 'أدق وصف: الكلمات المربوطة بالواو تُحسب مثل المفصولة')
+def _(b):
+    p = P(b, 'segal', quiz=None); r = p.js("""(()=>{const S=FZ_SCENE;let a=0,b=0,c=0;for(let s=1;s<=30;s++){const f=S.scene(s).facts,w=f.filter(x=>x.have||x.n>0||x.text).map(x=>x.w[0]).filter(x=>!x.includes(' '));
+      a+=S.describeScore(w.join('، '),f).score;b+=S.describeScore(w.map((x,i)=>(i?'و':'')+'ال'+x).join(' '),f).score;c+=S.describeScore(w.map((x,i)=>(i?'و':'')+x).join(' '),f).score}return [a,b,c].map(x=>Math.round(x/30))})()""")
+    eq(min(r[1], r[2]) >= r[0] - 2, True, f'متوسط الوصف بالفواصل ثم «والـ» ثم «و» {r}'); return p
 # ---------- البنوك والأسئلة ----------
 @case('bank', 'Enter بعد التقييم لا يجيب عن السؤال التالي')
 def _(b):

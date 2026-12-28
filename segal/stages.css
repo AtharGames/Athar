@@ -1,0 +1,509 @@
+/* =========================================================
+   سِجَال | «لكل فقرة مسرحها» (stages.js)
+   ١) لون المسرح في كل ثيم   ٢) الديكور والبوابة   ٣) تخطيط الشاشة الكبيرة: لوحة تملأ الشاشة ونص يُقرأ من بعيد
+   ٤) الجوال تحت الإبهام     ٥) آخر الثواني والقفل   ٦) الانتظار الحي وبطاقة «نتيجتك»
+   ٧) كل مسرح: السوق (price)، ميدان الرماية (reflex)، حلبة البرق (quick)
+   كل شيء هنا تحت body[data-stage]، فالفقرة التي بلا مسرح تبقى على شكل الساحة العام.
+   ========================================================= */
+
+/* ---------- ١) اللون: يُشتق من لونين (--st الأساسي و --st2 المساند) ---------- */
+body[data-stage]{--st:#8257E5; --st2:#FFD34D; --st-num:var(--gold); --st-dim:1; --st-on:#fff;}
+[data-theme="fest"] body[data-stage]{
+  --st0:color-mix(in oklab, var(--st) 16%, #07040F);
+  --bg:var(--st0);
+  --solid:color-mix(in oklab, var(--st) 36%, var(--st0)); --booth:color-mix(in oklab, var(--st) 26%, var(--st0));
+  --surface:color-mix(in oklab, var(--st2) 10%, transparent); --surface-2:color-mix(in oklab, var(--st2) 19%, transparent);
+  --line:color-mix(in oklab, var(--st2) 30%, transparent);
+  --st-sky:linear-gradient(180deg, color-mix(in oklab, var(--st) 58%, var(--st0)) 0%, color-mix(in oklab, var(--st) 26%, var(--st0)) 52%, var(--st0) 100%);
+}
+[data-theme="light"] body[data-stage]{
+  --bg:#fff; --solid:#fff; --booth:color-mix(in oklab, var(--st) 5%, #fff);
+  --surface:color-mix(in oklab, var(--st) 8%, #fff); --surface-2:color-mix(in oklab, var(--st) 16%, #fff);
+  --line:color-mix(in oklab, var(--st) 38%, transparent); --edge:color-mix(in oklab, var(--st) 30%, #fff);
+  --st-sky:linear-gradient(180deg, color-mix(in oklab, var(--st) 26%, #fff) 0%, color-mix(in oklab, var(--st) 9%, #fff) 60%, #fff 100%);
+  --st-num:#8A5200; --st-dim:.5;
+}
+[data-theme="navy"] body[data-stage]{
+  --bg:color-mix(in oklab, var(--st) 14%, #0A2463); --solid:color-mix(in oklab, var(--st) 22%, #0F2F7A); --booth:color-mix(in oklab, var(--st) 16%, #0C2A70);
+  --surface:color-mix(in oklab, var(--st2) 9%, transparent); --surface-2:color-mix(in oklab, var(--st2) 17%, transparent); --line:color-mix(in oklab, var(--st2) 28%, transparent);
+  --st-sky:linear-gradient(180deg, color-mix(in oklab, var(--st) 44%, #0A2463) 0%, color-mix(in oklab, var(--st) 12%, #0A2463) 62%, #081D52 100%);
+  --st-dim:.5;
+}
+[data-theme="blue"] body[data-stage]{
+  --bg:color-mix(in oklab, var(--st) 12%, #1A63CC); --solid:color-mix(in oklab, var(--st) 20%, #1450AE); --booth:color-mix(in oklab, var(--st) 18%, #1552B0);
+  --surface:rgba(4,30,92,.24); --surface-2:rgba(4,30,92,.38); --line:color-mix(in oklab, var(--st2) 46%, transparent);
+  --st-sky:linear-gradient(180deg, color-mix(in oklab, var(--st) 46%, #1450AE) 0%, color-mix(in oklab, var(--st) 14%, #1A63CC) 62%, #1A63CC 100%);
+  --st-dim:.5;
+}
+
+/* ---------- ٢) الديكور خلف اللعب والبوابة ---------- */
+.st-set{position:absolute; inset:0; overflow:hidden; background:var(--st-sky); display:none;}
+[data-stage] .st-set{display:block;}
+.st-set b{position:absolute; display:block; font-weight:400;} .st-set svg{display:block; width:100%; height:100%; overflow:visible;}
+[data-stage] .sky::after{opacity:0;}                     /* النقش العام يفسح المكان لديكور المسرح */
+[data-stage] .sky .lights{z-index:1;}
+.st-set b{opacity:var(--st-dim);}
+/* البوابة: قطعتان تغطيان الشاشة ثم تنفرجان */
+.st-gate{position:fixed; inset:0; z-index:70; overflow:hidden; pointer-events:auto; contain:strict;}
+.st-gate i{position:absolute; inset:0; background:var(--st); will-change:transform;}
+.st-gate.g-split i{inset-inline:auto; width:50.5%;} .st-gate.g-split i:first-child{right:0; animation:stR .5s cubic-bezier(.7,0,.2,1) .07s both;} .st-gate.g-split i:last-child{left:0; animation:stL .5s cubic-bezier(.7,0,.2,1) .07s both;}
+@keyframes stR{to{transform:translateX(102%);}} @keyframes stL{to{transform:translateX(-102%);}}
+.st-gate.g-up i:last-child{display:none;} .st-gate.g-up i{inset:0 0 -4rem; animation:stU .5s cubic-bezier(.7,0,.2,1) .07s both;}
+@keyframes stU{to{transform:translateY(-104%);}}
+.st-gate.g-slash i{inset:-6%;} .st-gate.g-slash i:first-child{clip-path:polygon(62% 0,100% 0,100% 100%,30% 100%,52% 52%,40% 50%); animation:stR .46s cubic-bezier(.7,0,.2,1) .1s both;} .st-gate.g-slash i:last-child{clip-path:polygon(0 0,62% 0,40% 50%,52% 52%,30% 100%,0 100%); animation:stL .46s cubic-bezier(.7,0,.2,1) .1s both;}
+
+/* ---------- ٣) الشاشة الكبيرة ---------- */
+.st-box{position:relative; display:flex; flex-direction:column;}
+.stage-head .g-track{flex:1;}
+@media (min-width:901px){
+  .host[data-stage] main{padding:.75rem clamp(.75rem,1.6vw,2rem) .75rem;}
+  .host[data-stage] #screen-stage.active{flex:1; display:flex; flex-direction:column;}
+  .host[data-stage] .stage-wrap{position:relative; flex:1; max-width:none; grid-template-columns:minmax(0,1fr) 14.5rem; gap:1.25rem;}
+  .host[data-stage] .stage-main{gap:.625rem;}
+  .host[data-stage] .stage-head{flex-wrap:nowrap; min-height:3.75rem;}
+  .host[data-stage] .g-ico{width:3.75rem; height:3.75rem; font-size:2rem;}
+  .host[data-stage] .g-title b{font-size:1.9rem; line-height:1.2; white-space:nowrap;} .host[data-stage] .g-title small{font-size:1.1rem; white-space:nowrap;}
+  .host[data-stage] .g-track i{width:2.125rem; height:2.125rem; font-size:.95rem;}
+  .host[data-stage] .st-box{flex:1 1 0; min-height:23rem;}
+  .host[data-stage] .stage{flex:1 1 0; min-height:0; border-radius:1.75rem;}
+  .host[data-stage]:not([data-ph="intro"]) .stage{container-type:size;}
+  /* العدّاد في رأس عمود النتائج: أكبر رقم على الشاشة، بلا أن يزاحم السؤال */
+  .host[data-stage] .g-live{position:absolute; inset-inline-end:0; top:0; width:14.5rem; height:12rem; flex-direction:column; justify-content:center; gap:.25rem;}
+  .host[data-stage] #timer .ring{width:8.75rem; height:8.75rem;} .host[data-stage] #timer .ring b{font-size:3.5rem; line-height:1;}
+  .host[data-stage] #timer .ring circle{stroke-width:4;} .host[data-stage] #timer .r-bg{fill:color-mix(in srgb, var(--booth) 80%, transparent);}
+  .host[data-stage] .answered{order:2; font-size:1.2rem; line-height:1.3; color:var(--text);} .host[data-stage] .answered b{font-size:1.7rem; color:var(--st-num);}
+  .st-rd{display:none;}
+  .host[data-stage] #timer:empty + .st-rd{display:flex; flex-direction:column; align-items:center; line-height:1.15; color:var(--text);} .st-rd b{font-size:3.4rem; font-weight:800; color:var(--st-num);} .st-rd small{font-size:1.15rem; color:var(--text-2);}
+  .host[data-stage] .side-score{margin-top:12.5rem; top:12.5rem; padding:.625rem;}
+  .host[data-stage] .srow{padding:.5rem;} .host[data-stage] .srow .nm b{font-size:1.15rem;} .host[data-stage] .srow .pts{font-size:1.5rem;}
+  .host[data-stage] .srow:nth-child(n+9) ~ .srow,.host[data-stage] .side-score:has(.srow:nth-child(9)) .srow{padding:.25rem .5rem; margin-bottom:.25rem;} .host[data-stage] .side-score:has(.srow:nth-child(9)) .srow .pts{font-size:1.15rem;} .host[data-stage] .side-score:has(.srow:nth-child(9)) .srow .nm b{font-size:.98rem;}
+  .host[data-stage] .stage-foot{min-height:3.875rem; flex-wrap:nowrap;}
+  .host[data-stage] .who-av{font-size:1.75rem;} .host[data-stage] .who:has(.who-av:nth-child(12)) .who-av{font-size:1.3rem;}
+  .host[data-stage] .tdot{font-size:1.15rem; padding:.375rem 1rem;}
+}
+.who-av.done{animation:stHop .5s var(--ease-back) both;} @keyframes stHop{0%{transform:translateY(0) scale(.8);} 45%{transform:translateY(-16px) scale(1.12);} 100%{transform:translateY(-4px);}}
+
+/* =========================================================
+   ٧-أ) السوق: دكان بمظلة مقلّمة ورف وعارضة خشب
+   ========================================================= */
+.sp-wall{inset:0; background:radial-gradient(30rem 20rem at 4% 104%, rgba(255,170,60,.34), transparent 72%), radial-gradient(44rem 20rem at 74% 0, rgba(255,190,100,.26), transparent 72%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M30 12 50 46H10z' fill='%23FFE3B3' opacity='.13'/%3E%3Cpath d='M0 54h60' stroke='%23FFE3B3' stroke-width='3' opacity='.12'/%3E%3C/svg%3E") 0 4.6rem/3.4rem 3.4rem repeat-x;}
+.sp-sacks{bottom:-.4rem; left:.5rem; width:15.5rem; aspect-ratio:340/190;}
+.sp-tag{overflow:visible;}
+@keyframes stSwing{from{transform:rotate(-4deg);} to{transform:rotate(4deg);}}
+.st-has-top .st-box::before{content:""; position:absolute; z-index:3; pointer-events:none; top:-.625rem; inset-inline:-.75rem; height:4.875rem; background:var(--st-top) 0 0/5.5rem 100% round; filter:drop-shadow(0 .5rem 0 rgba(0,0,0,.2)); transform-origin:50% 0;}
+.st-in.st-has-top .st-box::before{animation:stUnroll .56s cubic-bezier(.3,1.35,.5,1) .06s both;} @keyframes stUnroll{from{transform:scaleY(.12);}}
+[data-stage="price"] .st-box::after{content:""; position:absolute; z-index:3; pointer-events:none; bottom:-.5rem; inset-inline:-.75rem; height:2rem; border-radius:.5rem; background:var(--st-foot) 0 0/15rem 100% repeat-x; box-shadow:0 .4375rem 0 rgba(0,0,0,.28);}
+@media (min-width:901px){
+  .host[data-stage="price"] .stage{padding:5.25rem 2rem 2.5rem; border:0; background:radial-gradient(60% 80% at 72% 60%, color-mix(in oklab, var(--st2) 22%, transparent), transparent 70%), linear-gradient(180deg, color-mix(in oklab, #000 26%, var(--booth)), var(--booth) 30%);}
+  .host[data-stage="price"] .stage > .pcard.big{display:grid; grid-template:"art txt" minmax(0,1fr) "art tag" auto "bands bands" auto / minmax(0,42cqw) minmax(0,1fr); gap:.5rem 2rem; width:100%; height:100%; margin:0; padding:0; background:none; border:0; box-shadow:none;}
+  .host[data-stage="price"] .pcard.big .pc-art{grid-area:art; width:100%; height:100%; aspect-ratio:auto; min-height:0; background:none;}
+  .host[data-stage="price"] .pcard.big .pc-art svg{width:auto; max-width:100%; height:100%; margin:auto; filter:drop-shadow(0 1rem 0 rgba(0,0,0,.18));}
+  .host[data-stage="price"] .pcard.big .pc-txt{grid-area:txt; min-height:0; align-self:stretch; display:flex; flex-direction:column; justify-content:center; gap:.25rem;}
+  .host[data-stage="price"] .pcard.big .pc-txt b{line-height:1.3; font-weight:800;} .host[data-stage="price"] .pcard.big .pc-txt small{font-size:1.6rem;}
+  .host[data-stage="price"] .pcard.big .pc-tag{grid-area:tag; margin:0 0 1rem; padding:.375rem 2.75rem .5rem 1.75rem; gap:.75rem; border-radius:.75rem 3rem 3rem .75rem; box-shadow:0 .375rem 0 var(--gold-dk); position:relative; transform-origin:100% 50%; animation:stSwing 1.9s ease-in-out infinite alternate;}
+  .host[data-stage="price"] .pc-tag::before{content:""; position:absolute; right:1.1rem; top:50%; width:.875rem; height:.875rem; margin-top:-.4375rem; border-radius:50%; background:var(--st0, #1B0A0E); box-shadow:inset 0 0 0 .1875rem var(--gold-dk);}
+  .host[data-stage="price"] .pcard.big .pc-tag span{font-size:4.25rem; line-height:1.15;} .host[data-stage="price"] .pcard.big .pc-tag i{font-size:2.1rem;}
+  .host[data-stage="price"] .pcard.big .pc-bands{grid-area:bands; margin:.25rem 0 0; gap:.75rem;}
+  .host[data-stage="price"] .pc-bands .bd{font-size:1.4rem; padding:.25rem 1.1rem; border-width:3px; background:color-mix(in srgb, var(--bc) 30%, var(--booth));}
+}
+
+/* =========================================================
+   ٧-ب) ميدان الرماية: لوحة قش بحلقات الهدف
+   ========================================================= */
+.sr-far{inset:0; background:repeating-radial-gradient(circle at 9% 96%, color-mix(in oklab, var(--st) 70%, transparent) 0 3rem, transparent 3rem 6rem); opacity:.3;}
+.sr-big{left:-3.5rem; bottom:-5.5rem; width:19rem; aspect-ratio:1;} .sr-big i{position:absolute; right:50%; top:calc(50% - .8rem); width:9.5rem; transform:rotate(142deg); transform-origin:100% 50%;}
+@media (min-width:901px){
+  .host[data-stage="reflex"] .stage:has(> :is(.rx-cmd,.rx-rev)){display:grid; grid-template:"cmd pic" minmax(0,1fr) "opts pic" auto / minmax(0,1fr) auto; gap:0 1.5rem; align-items:stretch;}
+  .host[data-stage="reflex"] .stage{padding:1rem 1.25rem 1rem 1.75rem; border:.625rem solid #E3B667; box-shadow:0 .5rem 0 #9A6A2A, inset 0 0 0 .1875rem #9A6A2A, var(--shadow); overflow:hidden; isolation:isolate;}
+  .host[data-stage="reflex"] .stage::before{content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(270deg, var(--booth) 0 12%, transparent 46%), repeating-radial-gradient(circle at 27% 50%, color-mix(in oklab, var(--st) 56%, var(--booth)) 0 6.5rem, var(--booth) 6.5rem 13rem);}
+  .host[data-stage="reflex"] .stage .rx-cmd{grid-area:cmd; min-height:0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.375rem; padding:.5rem; font-size:1rem; background:none; border:0; text-align:center;}
+  .host[data-stage="reflex"] .rx-cmd small{font-size:2rem; font-weight:700; color:var(--text-2); line-height:1.35;} .host[data-stage="reflex"] .rx-cmd b{line-height:1.22; font-weight:800; color:var(--st-num);}
+  .host[data-stage="reflex"] .stage .rx-grid{grid-area:pic; width:auto; height:100cqh; aspect-ratio:1; gap:.75rem; grid-template-rows:repeat(3,minmax(0,1fr));}
+  .host[data-stage="reflex"] .rx-grid .rx-cell{aspect-ratio:auto; min-height:0; border-radius:1.25rem;} .host[data-stage="reflex"] .rx-grid .rx-cell svg{width:78%; height:78%;}
+  .host[data-stage="reflex"] .rx-word{font-size:2.6rem;}
+  .host[data-stage="reflex"] .stage .rx-field{grid-area:pic; width:min(62cqw, 158cqh); align-self:center; border-radius:1.25rem;}
+  .host[data-stage="reflex"] .stage .rx-opts{grid-area:opts; grid-template-columns:1fr 1fr; width:100%; padding-bottom:.5rem;} .host[data-stage="reflex"] .rx-opts .rx-cell{min-height:5.75rem;} .host[data-stage="reflex"] .rx-num{font-size:3.6rem; line-height:1;}
+}
+
+/* =========================================================
+   ٧-ج) حلبة البرق: لوحة مقصوصة الزوايا وخط سباق
+   ========================================================= */
+.sq-bands{inset:0; background:repeating-linear-gradient(118deg, transparent 0 9rem, color-mix(in oklab, var(--st) 60%, transparent) 9rem 11.5rem, transparent 11.5rem 13rem, color-mix(in oklab, var(--st) 34%, transparent) 13rem 14rem); opacity:calc(var(--st-dim)*.75);}
+.sq-b1{left:1.5rem; bottom:-1.5rem; width:11rem; aspect-ratio:230/372; transform:rotate(9deg);}
+@media (min-width:901px){
+  .host[data-stage="quick"] .st-box{--k:2.75rem;}
+  .host[data-stage="quick"] .st-box::before{content:""; position:absolute; inset:-.3125rem; background:linear-gradient(100deg, var(--st2), var(--st) 40%, var(--st) 60%, var(--st2)); clip-path:polygon(var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k));}
+  .host[data-stage="quick"] .stage{gap:.75rem; padding:1.25rem 1.75rem 2.375rem; border:0; border-radius:0; box-shadow:none; background:linear-gradient(180deg, color-mix(in oklab, var(--st) 14%, var(--booth)), var(--booth)); clip-path:polygon(var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k)); isolation:isolate;}
+  .host[data-stage="quick"] .stage::after{content:""; position:absolute; z-index:-1; inset:auto 0 0; height:1.25rem; background:var(--st-foot) 0 0/2.5rem 100% repeat-x; opacity:.75;}
+  .host:is([data-stage="quick"],[data-stage="hawk"],[data-stage="proverb"]) .stage > .q-cat{font-size:1.15rem; padding:.125rem 1rem;}
+  .host:is([data-stage="quick"],[data-stage="hawk"],[data-stage="proverb"]) .stage > .q-gold{font-size:1.4rem;}
+  .host:is([data-stage="quick"],[data-stage="hawk"],[data-stage="proverb"]) .stage > .q-big{flex:1 1 0; min-height:0; width:100%; max-width:none; display:flex; align-items:center; justify-content:center; padding:0 .5rem; line-height:1.4; font-weight:800; text-wrap:balance;}
+  .host:is([data-stage="quick"],[data-stage="hawk"],[data-stage="proverb"]) .mc-host{max-width:none; gap:.875rem;} .host[data-stage] .mc-host.n3{grid-template-columns:repeat(3,minmax(0,1fr));} .host[data-stage] .mc-host.n3.long{grid-template-columns:1fr;}
+  .host:is([data-stage="quick"],[data-stage="hawk"],[data-stage="proverb"]) .mc-host .mc-opt{height:19cqh; min-height:0; padding:.25rem 1.25rem .25rem 1rem; gap:1rem; border-width:3px; border-radius:1rem; line-height:1.3; font-weight:800; overflow:hidden;} .host[data-stage="quick"] .mc-host.n3.long .mc-opt{height:13.5cqh;}
+  .host:is([data-stage="quick"],[data-stage="hawk"],[data-stage="proverb"]) .mc-host .mc-opt i{width:3.5rem; height:3.5rem; font-size:1.9rem; font-weight:800; border-radius:.875rem; background:var(--st2); color:#0B1440;}
+}
+
+/* =========================================================
+   ٤) الجوال تحت الإبهام: السؤال فوق، والأزرار تملأ النصف السفلي
+   ========================================================= */
+.play[data-stage] main{padding:0 .75rem max(.75rem, env(safe-area-inset-bottom)); max-width:36rem; width:100%; margin-inline:auto;}
+.play[data-stage] .screen.active{flex:1; display:flex; flex-direction:column;}
+.play[data-stage] .sky .lights{display:none;}
+.play[data-stage] .topbar{padding:.25rem .75rem; min-height:3rem; border-bottom:0; background:color-mix(in srgb, var(--bg) 58%, transparent); backdrop-filter:none; transition:background .3s ease;}
+.play[data-stage] .brand .logo{display:none;} .play[data-stage] .brand-text{flex-direction:row; align-items:center; gap:.5rem;} .play[data-stage] .brand-text strong{font-size:1.05rem;}
+.play[data-stage] .icon-btn{width:2.375rem; height:2.375rem;}
+.play[data-stage]:is([data-ph="play"],[data-ph="lock"],[data-ph="reveal"]) .theme-switch{display:none;}   /* يبقى في الانتظار والشرح */
+.play[data-stage] .pbar{margin:0; padding:.375rem .125rem; background:none; border:0; border-radius:0; gap:.5rem; flex-wrap:nowrap; min-height:4rem;}
+.play[data-stage] .pb-g{font-size:1.15rem; white-space:nowrap;} .play[data-stage] .pbar > small{font-size:1rem; font-weight:700;} .play[data-stage] .pb-role{text-align:center;} .play[data-stage] .pb-role .lead-badge{font-size:.9rem; white-space:nowrap;}
+.play[data-stage] #pTimer .ring{width:3.75rem; height:3.75rem;} .play[data-stage] #pTimer .ring b{font-size:1.5rem;} .play[data-stage] #pTimer .r-bg{fill:color-mix(in srgb, var(--bg) 70%, transparent);}
+.play[data-stage] .pgame{flex:1; display:flex; flex-direction:column; contain:layout style;}
+.play[data-stage] .pgame > .pg-body{flex:1; gap:.75rem; min-height:0;}
+.play[data-stage] .sent-note{display:none;}
+.play[data-stage].st-has-top main::before{content:""; flex:none; height:2.25rem; margin:0 -.75rem -.25rem; background:var(--st-top) 0 0/2.75rem 100% round; filter:drop-shadow(0 .3rem 0 rgba(0,0,0,.18)); transform-origin:50% 0; pointer-events:none;}
+.st-in.play.st-has-top main::before{animation:stUnroll .56s cubic-bezier(.3,1.35,.5,1) .06s both;}
+/* الخيارات */
+.play[data-stage] .pg-body > .q-big{flex:1 1 0; min-height:5.5rem; width:100%; max-width:none; display:flex; align-items:center; justify-content:center; margin:0; line-height:1.45; font-weight:800; text-wrap:balance;}
+.play[data-stage] .pg-body > .mc{flex:1.7 1 0; display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:minmax(5.25rem,1fr); gap:.75rem; max-height:31rem; width:100%;}
+.play[data-stage] .pg-body > .mc:is(.long,.n3){grid-template-columns:1fr; grid-auto-rows:minmax(3.75rem,1fr);}
+.play[data-stage] .pg-body .mc-opt{min-height:0; border-width:3px; border-radius:1.375rem; font-size:1.3rem; font-weight:800; line-height:1.35; padding:.625rem .75rem; user-select:none; touch-action:manipulation;}
+.play[data-stage] .pg-body .mc:not(.long,.n3) .mc-opt{flex-direction:column; justify-content:center; text-align:center; gap:.5rem;} .play[data-stage] .pg-body .mc:not(.long,.n3) .mc-opt span{flex:none;}
+.play[data-stage] .pg-body .mc-opt i{width:2.75rem; height:2.75rem; font-size:1.4rem; font-weight:800; border-radius:.875rem; background:var(--st2); color:#0B1440;}
+.play[data-stage] .pg-body .mc.long .mc-opt{font-size:1.1rem;}
+/* الضغطة تُرى فورًا، والباقي ينسحب */
+.play[data-stage] .pg-body .mc-opt[aria-pressed="true"]{background:var(--gold); color:var(--gold-ink); border-color:#fff; box-shadow:0 5px 0 var(--gold-dk); opacity:1;}
+.play[data-stage] .pg-body .mc:has([aria-pressed="true"]) .mc-opt[aria-pressed="false"],.play[data-stage] .pg-body .rx-grid:has(.picked) .rx-cell:not(.picked),.play[data-stage] .pg-body .rx-opts:has(.picked) .rx-cell:not(.picked){opacity:.25; transform:scale(.94);}
+
+/* لوحة الأرقام */
+.play[data-stage] .num-in{display:grid; grid-template-columns:repeat(3,1fr) 1.25fr; grid-template-rows:auto; grid-auto-rows:minmax(3.1rem, 8.4dvh); gap:.5rem; width:100%; max-width:none; direction:ltr;}
+.play[data-stage] .num-in .num-box{grid-column:1/-1; grid-row:1; height:4.25rem;} .play[data-stage] .num-in .num-box input{height:100%; font-size:2.3rem; font-weight:800; border-width:3px; border-color:var(--gold); caret-color:var(--gold); padding:0 4.5rem;} .play[data-stage] .num-in .num-box small{font-size:1.05rem; font-weight:700; max-width:none; direction:rtl;}
+.play[data-stage] .num-in .st-pad{display:contents;} .play[data-stage] .st-pad button{border-radius:1rem; border:2px solid var(--line); background:var(--solid); box-shadow:0 4px 0 var(--edge); font-size:1.75rem; font-weight:800; line-height:1; touch-action:manipulation; user-select:none; transition:transform .06s ease;}
+.play[data-stage] .st-pad button.on,.play[data-stage] .st-pad button:active{transform:translateY(3px) scale(.96); background:var(--gold); color:var(--gold-ink); box-shadow:0 1px 0 var(--gold-dk);} .st-pad .bk svg{width:1.9rem; height:1.9rem; margin:auto; display:block; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
+.play[data-stage] .num-in > .btn{grid-column:4; grid-row:2/6; direction:rtl; padding:.5rem; font-size:1.2rem; font-weight:800; line-height:1.4; white-space:normal; border-radius:1rem;}
+.play[data-stage] .sg-box{order:0; max-width:none; margin:0; padding:.375rem .625rem;} .play[data-stage] .sg-box > b{display:none;} .play[data-stage] .sg-list{flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding:.125rem 0 .25rem;} .play[data-stage] .sg-list .dim{line-height:2;} .play[data-stage] .sg-chip{flex:none;}
+.play[data-stage] .consult{order:0; padding:.25rem .625rem; font-size:.86rem; border:0; background:none;}
+.play[data-stage] .num-in{order:3;}
+
+/* =========================================================
+   ٥) آخر خمس ثوانٍ، ولحظة القفل
+   ========================================================= */
+.st-hot{position:fixed; inset:0; z-index:57; pointer-events:none; opacity:0; box-shadow:inset 0 0 0 .5rem var(--bad), inset 0 0 7rem .5rem color-mix(in srgb, var(--bad) 70%, transparent);}
+.st-hot.on{animation:stHot .95s ease-out both;} @keyframes stHot{0%{opacity:0;} 12%{opacity:var(--o,.5);} 100%{opacity:0;}}
+#timer .ring.hot,#pTimer .ring.hot{animation:stTick 1s ease-in-out infinite;} @keyframes stTick{0%,100%{transform:none;} 12%{transform:scale(1.14);}}
+[data-stage] .ring.hot b{animation:none;}
+.st-hush{position:absolute; inset:0; z-index:6; display:grid; place-items:center; border-radius:inherit; background:color-mix(in srgb, var(--bg) 62%, transparent); animation:stDim .18s ease both;}
+@keyframes stDim{from{opacity:0;}}
+.st-hush b{padding:.5rem 2.25rem; border-radius:1.25rem; border:.375rem solid var(--gold); background:var(--solid); color:var(--text); font-size:clamp(2rem,6.4vw,4.6rem); font-weight:800; line-height:1.4; rotate:-4deg; box-shadow:0 .5rem 0 var(--gold-dk), 0 2rem 4rem rgba(0,0,0,.4); animation:stStamp .3s cubic-bezier(.16,1,.3,1) both;}
+@keyframes stStamp{from{opacity:0; transform:scale(2.3);} 45%{opacity:1;}}
+.play .pg-body{position:relative;} .play .st-hush{inset:0 -.75rem;}
+
+/* =========================================================
+   ٦-أ) انتظار حي بعد الإرسال
+   ========================================================= */
+.st-wait{flex:1; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.875rem; text-align:center; padding-bottom:1rem;}
+.st-wait:not(.still) > *{animation:moIn .45s var(--ease-back) both;} .st-wait:not(.still) > :nth-child(2){animation-delay:60ms;} .st-wait:not(.still) > :nth-child(3){animation-delay:110ms;} .st-wait:not(.still) > :nth-child(4){animation-delay:170ms;}
+.sw-me{position:relative; display:grid; place-items:center; width:11rem; height:11rem;} .sw-me .av.big{width:8.5rem; height:8.5rem; animation:swBob .62s cubic-bezier(.3,0,.5,1) infinite alternate;} @keyframes swBob{to{transform:translateY(-.875rem);}}
+.sw-me > i{position:absolute; inset:.75rem; border-radius:50%; border:.25rem solid var(--st2); opacity:0; animation:swRing 1.9s ease-out infinite;} .sw-me > i + i{animation-delay:.95s;} @keyframes swRing{0%{opacity:.8; transform:scale(.8);} 100%{opacity:0; transform:scale(1.35);}}
+.st-wait.lock .sw-me .av.big{animation-duration:.24s;} .st-wait.lock .sw-crowd{opacity:.4;}
+.sw-t{font-size:1.75rem; font-weight:800; line-height:1.3;}
+.sw-pick{display:flex; align-items:center; gap:.75rem; padding:.5rem 1.25rem; min-height:3.75rem; border-radius:1.25rem; border:2px dashed var(--st2); background:var(--surface); max-width:100%;} .sw-pick small{color:var(--text-2); font-size:1rem;} .sw-pick > b{font-size:1.35rem; line-height:1.4;} .sw-pick > b small{font-size:.7em;}
+.rx-pick{display:inline-grid !important; width:4.25rem; height:4.25rem; aspect-ratio:auto; border-radius:1rem; box-shadow:0 .25rem 0 rgba(0,0,0,.25); vertical-align:middle;} .rx-pick svg{width:80% !important; height:80% !important;} .rx-pick .rx-word{font-size:1rem;} .rx-pick .rx-num{font-size:2.2rem; line-height:1;} .rx-pick .rx-emo{font-size:2.2rem;}
+.sw-crowd{width:100%;} .sw-crowd p{font-size:1.15rem; font-weight:700;} .sw-n{font-size:2.2rem; color:var(--st-num); line-height:1;}
+.sw-avs{display:flex; flex-wrap:wrap; justify-content:center; gap:.375rem; margin-top:.375rem;} .sw-av .av{margin:0; width:2.75rem; height:2.75rem;} .sw-av{opacity:.32; filter:grayscale(.8);} .sw-av.in{opacity:1; filter:none; animation:stHop .5s var(--ease-back) both;} .sw-av.in .av{box-shadow:0 0 0 .1875rem #1FA971;}
+@media (max-height:700px){.st-wait{gap:.5rem;} .sw-me{width:8.5rem; height:8.5rem;} .sw-me .av.big{width:6.75rem; height:6.75rem;} .sw-t{font-size:1.45rem;}}
+
+/* =========================================================
+   ٦-ب) «نتيجتك على جوالك»: لون يفيض من شخصيتك ويملأ الشاشة
+   ========================================================= */
+.play[data-stage][data-ph="reveal"] .pbar{display:none;} .play[data-stage][data-ph="reveal"] main{padding-bottom:0;}
+.play[data-stage][data-ph="reveal"].st-has-top main::before{display:none;}
+.st-me{--mc:color-mix(in oklab, var(--st) 40%, #120A22); position:relative; isolation:isolate; flex:none; min-height:calc(100dvh - 3rem); margin:0 -.75rem; padding:.5rem 1rem 1rem; display:flex; flex-direction:column; align-items:center; justify-content:space-evenly; gap:.5rem; text-align:center; color:#fff; overflow:hidden;}
+.st-me[data-r="ok"]{--mc:#0E9F5E;} .st-me[data-r="mid"]{--mc:#D07A08;} .st-me[data-r="no"]{--mc:#8A3A55;} .st-me[data-r="none"]{--mc:#4B5377;}
+.play[data-me="ok"] .topbar{background:#0B8A51; color:#fff;} .play[data-me="mid"] .topbar{background:#B86A05; color:#fff;} .play[data-me="no"] .topbar{background:#77314A; color:#fff;} .play[data-me="none"] .topbar{background:#414867; color:#fff;}
+.me-flood{position:absolute; z-index:-1; left:50%; top:8.5rem; width:170vmax; height:170vmax; margin:-85vmax; border-radius:50%; background:radial-gradient(circle, color-mix(in oklab, var(--mc) 72%, #fff) 0, var(--mc) 24%, color-mix(in oklab, var(--mc) 70%, #000) 62%); transform:scale(0);}
+.st-me:not([data-r="wait"]) .me-flood{transform:none; animation:meFlood .5s cubic-bezier(.3,0,.2,1) both;} @keyframes meFlood{from{transform:scale(.06);}}
+.me-top{display:flex; flex-direction:column; align-items:center; gap:.125rem;}
+.me-art{position:relative; display:grid; place-items:center; width:11.5rem; height:11.5rem;} .me-art .av.big{position:relative; z-index:1; width:8.25rem; height:8.25rem; box-shadow:0 .375rem 0 rgba(0,0,0,.35);} .me-art > i{position:absolute;}
+.st-me[data-r="wait"] .av.big{animation:swBob .24s cubic-bezier(.3,0,.5,1) infinite alternate;} .st-me[data-r="ok"] .av.big{animation:mePop .55s var(--ease-back) both, swBob .55s cubic-bezier(.3,0,.5,1) .6s 6 alternate;} .st-me:is([data-r="no"],[data-r="none"]) .av.big{animation:meSag .5s ease both;} .st-me[data-r="mid"] .av.big{animation:mePop .55s var(--ease-back) both;}
+@keyframes mePop{0%{transform:scale(.7);}} @keyframes meSag{to{transform:translateY(.375rem) rotate(-6deg);}}
+.me-t{font-size:2.9rem; font-weight:800; line-height:1.2; text-shadow:0 .1875rem 0 rgba(0,0,0,.25);} .st-me[data-r="wait"] .me-t{font-size:1.75rem;} .st-me:not([data-r="wait"]) .me-t{animation:moWord .45s var(--ease-out) .08s both;}
+.me-l{min-height:1.7em; font-size:1.15rem; font-weight:700; opacity:.95;}
+.me-p{display:flex; align-items:baseline; justify-content:center; gap:.625rem; line-height:1;} .me-p b{font-size:5.25rem; font-weight:800; color:#FFE27A; text-shadow:0 .25rem 0 rgba(0,0,0,.28); font-variant-numeric:tabular-nums;} .me-p small{font-size:1.2rem; font-weight:700;}
+.st-me[data-r="wait"] :is(.me-p,.me-s,.me-x,.me-more){visibility:hidden;} .st-me:not([data-r="wait"]) .me-p{animation:moIn .5s var(--ease-back) .14s both;} .st-me:is([data-r="no"],[data-r="none"]) .me-p b{color:#fff; font-size:3.75rem; opacity:.9;}
+.me-s{display:flex; justify-content:center; gap:.75rem; width:100%;} .me-s > div{flex:0 1 10rem; padding:.5rem .75rem .625rem; border-radius:1.25rem; background:rgba(0,0,0,.24); border:2px solid rgba(255,255,255,.24); animation:moIn .45s var(--ease-back) .24s both;} .me-s small{display:block; font-size:.98rem; opacity:.9;} .me-s b{display:block; font-size:1.8rem; font-weight:800; line-height:1.25; font-variant-numeric:tabular-nums;} .me-s b small{display:inline; font-size:1rem;}
+.me-r.on b{animation:mePop .5s var(--ease-back) both;} .st-me.first .me-r{background:#FFC94A; color:#2A1A00; border-color:#fff;} .st-me.first .me-r small{opacity:1;}
+.me-x:empty,.me-team:empty{display:none;} .me-x{width:100%; display:flex; flex-direction:column; align-items:center; gap:.625rem;} .me-ans{display:flex; align-items:center; gap:.75rem; padding:.5rem 1.25rem; border-radius:1.25rem; background:rgba(0,0,0,.24); max-width:100%;} .me-ans small{font-size:1rem; opacity:.9;} .me-ans b{font-size:1.3rem; line-height:1.4;}
+.me-cmp{display:flex; justify-content:center; gap:.75rem; width:100%;} .me-cmp > div{flex:0 1 10rem;} .me-cmp small{font-size:.95rem; opacity:.9;} .me-cmp b{display:block; font-size:1.4rem; line-height:1.3;} .me-cmp b small{font-size:.75em;}
+.me-x .pr-gauge{width:min(100%,21rem); height:1.75rem; margin-bottom:1.1rem; background:rgba(0,0,0,.3); border-color:rgba(255,255,255,.35);} .me-x .pr-gauge .lab{color:#fff; font-size:.85rem;} .me-x .pr-gauge .mk.me{width:1.75rem; height:1.75rem; margin:-.875rem 0 0 -.875rem; background:#fff; border:.3125rem solid #150B2E; outline:0; animation:mkDrop .5s cubic-bezier(.2,.9,.3,1.4) .5s both;}
+.me-team span{display:inline-block; padding:.25rem 1.25rem; border-radius:62rem; background:var(--tc); border:2px solid rgba(255,255,255,.6); font-size:1.15rem; font-weight:700; text-shadow:0 1px 2px rgba(0,0,0,.4); animation:moPop .45s var(--ease-back) both;}
+.me-more{min-height:2.75rem; padding:.25rem 1.5rem; border-radius:62rem; border:0; background:rgba(0,0,0,.22); color:#fff; font-size:1rem; font-weight:700;} .me-more::after{content:""; display:inline-block; width:.5rem; height:.5rem; margin-inline-start:.625rem; border:solid currentColor; border-width:0 .1875rem .1875rem 0; transform:rotate(45deg) translate(-.125rem,-.125rem);}
+.st-more{padding:1.25rem 0 1rem;} .st-more h3{text-align:center; font-size:1.2rem; margin-bottom:.75rem; color:var(--text-2);}
+.play[data-stage] .st-more .pg-body{gap:.75rem;}
+@media (max-height:700px){.me-art{width:8.5rem; height:8.5rem;} .me-art .av.big{width:6.25rem; height:6.25rem;} .me-flood{top:6.5rem;} .me-t{font-size:2.3rem;} .me-l{font-size:1.05rem;} .me-p b{font-size:3.9rem;} .st-me{gap:.25rem;} .me-s b{font-size:1.5rem;} .me-x .pr-gauge{height:1.4rem;}}
+
+/* ---------- الشاشات الأخرى في المسرح على الجوال: الشرح والنتيجة ---------- */
+.play[data-stage] .wait-card{margin:auto; width:100%; background:color-mix(in srgb, var(--booth) 90%, transparent);}
+[data-stage] .booth-sign::before{background:repeating-linear-gradient(90deg, var(--st2) 0 18px, var(--st) 18px 36px);}
+
+/* =========================================================
+   مؤثرات الكشف على الشاشة الكبيرة
+   ========================================================= */
+.st-fx{position:fixed; inset:0; z-index:58; pointer-events:none; overflow:hidden;}
+.st-arrow{position:absolute; left:0; top:0; will-change:transform; filter:drop-shadow(0 .5rem .25rem rgba(0,0,0,.3));} .st-arrow svg,.st-stuck svg{display:block; width:100%; overflow:visible;}
+.st-stuck{position:absolute; right:50%; top:calc(50% - .75rem); width:min(118%,12rem); transform:rotate(168deg); transform-origin:100% 50%; z-index:2; animation:stWobble .5s ease-out both; filter:drop-shadow(0 .375rem .1875rem rgba(0,0,0,.28));}
+@keyframes stWobble{0%{transform:rotate(168deg);} 20%{transform:rotate(173deg);} 40%{transform:rotate(164deg);} 60%{transform:rotate(170deg);} 80%{transform:rotate(167deg);} 100%{transform:rotate(168deg);}}
+.st-bolt svg{position:absolute; inset:0;} .st-bolt path{fill:none; stroke:#fff; stroke-width:9; stroke-linejoin:miter; animation:stZap .5s steps(1) both;} .st-bolt path.g{stroke:#FFE14D; stroke-width:26; opacity:.8;}
+@keyframes stZap{0%{opacity:1;} 22%{opacity:.25;} 34%{opacity:1;} 62%{opacity:.4;} 80%{opacity:0;}}
+.st-bolt > i{position:absolute; inset:0; background:#DDE8FF; animation:stFlash .42s ease-out both;} @keyframes stFlash{0%{opacity:.5;} 100%{opacity:0;}}
+/* التخطي: كل ما بقي يكتمل فورًا */
+.st-now *,.st-now *::before,.st-now *::after{animation-duration:.01s !important; animation-delay:0s !important; transition-duration:.01s !important; transition-delay:0s !important;}
+
+/* لوحة الأسرع */
+.st-race{display:flex; flex-direction:column; gap:.5rem; width:100%;}
+.rc-row{position:relative; display:flex; align-items:center; gap:.625rem; min-height:3.5rem; padding:.25rem .875rem .25rem .75rem; border-radius:1rem; background:var(--solid); border:2px solid var(--line); border-inline-start:.5rem solid var(--tc); animation:moRow .42s var(--ease-out) calc(var(--i)*130ms + 60ms) both;}
+.rc-row > i{font-style:normal; font-weight:800; font-size:1.4rem; width:1.5rem; text-align:center; color:var(--text-2);} .rc-row .av{margin:0; width:2.75rem; height:2.75rem;} .rc-n{flex:1; display:flex; align-items:center; gap:.5rem; min-width:0;} .rc-n b{font-size:1.4rem; white-space:nowrap;} .rc-row em{font-style:normal; font-weight:800; font-size:1.55rem; font-variant-numeric:tabular-nums; white-space:nowrap;} .rc-row em small{font-size:.65em;} .rc-row strong{font-size:1.2rem; color:var(--st-num); min-width:3rem; text-align:left;}
+.rc-row.first{min-height:5rem; background:linear-gradient(270deg, color-mix(in srgb, var(--gold) 34%, var(--solid)), var(--solid)); border-color:var(--gold); border-inline-start-color:var(--tc); box-shadow:0 .375rem 0 var(--gold-dk);} .rc-row.first > i{color:var(--st-num); font-size:2rem;} .rc-row.first .av{width:3.75rem; height:3.75rem;} .rc-row.first .rc-n b{font-size:1.9rem;} .rc-row.first em{font-size:2.4rem; color:var(--st-num);}
+.rc-sum{font-size:1.3rem; font-weight:700; margin-top:.5rem;} .rc-sum b{color:var(--st-num); font-size:1.7rem;}
+.rc-none{display:flex; flex-direction:column; gap:.25rem; align-items:center; padding:1rem 2rem; border-radius:1.25rem; background:var(--surface); border:2px solid var(--line);} .rc-none b{font-size:2.4rem;} .rc-none span{font-size:1.3rem;} .rc-none span b{font-size:1.6rem; color:var(--st-num);}
+.st-race.end .rc-row.first .av{animation:swBob .4s cubic-bezier(.3,0,.5,1) 6 alternate;}
+
+@media (prefers-reduced-motion: reduce){
+  .st-hot,.st-gate,.st-fx{display:none !important;} .sw-me > i,.sw-me .av.big,.st-me .av.big,.pcard.big .pc-tag{animation:none !important;}
+}
+
+/* =========================================================
+   المسارح الثلاثة على الجوال
+   ========================================================= */
+/* الديكور الكبير يظهر في الشرح والانتظار، ويختفي خلف أزرار اللعب حتى لا يزاحمها */
+.play[data-stage]:is([data-ph="play"],[data-ph="lock"]) :is(.sp-sacks,.sr-big){display:none;}
+.play .sp-sacks{left:50%; width:19rem; margin-left:-9.5rem;} .play .sp-wall{background-position:0 0,0 0,0 5.6rem;}
+.play .sq-b1{left:auto; right:-2.5rem; top:2.5rem; bottom:auto; width:13rem; opacity:calc(var(--st-dim)*.26); transform:rotate(12deg);}
+.play .sr-far{background:repeating-radial-gradient(circle at 50% 70%, color-mix(in oklab, var(--st) 70%, transparent) 0 2.75rem, transparent 2.75rem 5.5rem);} .play .sr-big{left:50%; bottom:-9rem; width:21rem; margin-left:-10.5rem;}
+
+/* سرعة البديهة */
+.play[data-stage="reflex"] .pg-body > .rx-cmd{flex:1 1 0; min-height:5rem; width:100%; position:static; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; padding:0; font-size:1rem; background:none; border:0;}
+.play[data-stage="reflex"] .rx-cmd small{font-size:1.2rem; font-weight:700; color:var(--text-2);} .play[data-stage="reflex"] .rx-cmd b{font-weight:800; line-height:1.28; color:var(--st-num);}
+.play[data-stage="reflex"] .pg-body > .rx-grid{flex:none; gap:.625rem; grid-auto-rows:clamp(5.75rem, 15.6dvh, 9.25rem);}
+.play[data-stage="reflex"] .rx-grid .rx-cell{aspect-ratio:auto; min-height:0; border-radius:1.375rem;} .play[data-stage="reflex"] .rx-word{font-size:1.75rem;}
+.play[data-stage="reflex"] .pg-body:has(> .rx-field) > .rx-cmd{flex:0 0 auto; min-height:0; flex-direction:row; align-items:baseline; gap:.5rem;} .play[data-stage="reflex"] .pg-body > .rx-field{flex:none; border-radius:1.375rem;}
+.play[data-stage="reflex"] .pg-body > .rx-opts{flex:1 1 0; min-height:10rem; max-height:21rem; grid-template-columns:1fr 1fr; grid-auto-rows:1fr; gap:.75rem;} .play[data-stage="reflex"] .pg-body > .rx-opts .rx-cell{min-height:0; border-radius:1.375rem;} .play[data-stage="reflex"] .pg-body > .rx-opts .rx-num{font-size:3.2rem; line-height:1;}
+
+/* كم السعر؟ */
+.play[data-stage="price"] .pg-body > .pcard{flex:1 1 0; min-height:7rem; width:100%; display:grid; grid-template:"art txt" minmax(0,1fr) "bands bands" auto / 42% minmax(0,1fr); gap:.5rem .75rem; padding:0; text-align:start; justify-items:stretch; background:none; border:0; border-radius:0; box-shadow:none;}
+.play[data-stage="price"] .pg-body > .pcard .pc-art{grid-area:art; width:100%; height:100%; min-height:0; aspect-ratio:auto; background:radial-gradient(closest-side, color-mix(in oklab, var(--st2) 26%, transparent), transparent);} .play[data-stage="price"] .pcard .pc-art svg{width:100%; height:100%;}
+.play[data-stage="price"] .pg-body > .pcard .pc-txt{grid-area:txt; min-height:0; align-self:stretch; display:flex; flex-direction:column; justify-content:center;} .play[data-stage="price"] .pc-txt b{line-height:1.35; font-weight:800;} .play[data-stage="price"] .pc-txt small{font-size:1rem;}
+.play[data-stage="price"] .pg-body > .pcard .pc-tag{display:none;}   /* الخانة تحتها مباشرة هي بطاقة السعر */
+.play[data-stage="price"] .pg-body > .pcard .pc-bands{grid-area:bands; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.375rem; margin:0;} .play[data-stage="price"] .pcard .bd{flex-direction:column; justify-content:center; gap:0; padding:.125rem .125rem .1875rem; border-radius:.75rem; font-size:.8rem; line-height:1.35; text-align:center;} .play[data-stage="price"] .pcard .bd .aart{display:none;}
+.play[data-stage] .num-box input:focus-visible{outline:0; box-shadow:0 0 0 .25rem color-mix(in srgb, var(--gold) 35%, transparent);}
+@media (max-height:700px){
+  .play[data-stage] .pbar{min-height:3.375rem; padding:.125rem;} .play[data-stage] #pTimer .ring{width:3.25rem; height:3.25rem;} .play[data-stage] #pTimer .ring b{font-size:1.3rem;}
+  .play[data-stage] .pgame > .pg-body{gap:.5rem;} .play[data-stage] .num-in .num-box{height:3.5rem;} .play[data-stage] .num-in .num-box input{font-size:1.9rem;} .play[data-stage] .num-in{gap:.4375rem;} .play[data-stage="price"] .pg-body > .pcard{min-height:5.5rem;}
+}
+
+/* =========================================================
+   الكشف على الشاشة الكبيرة
+   ========================================================= */
+@media (min-width:901px){
+  /* ميدان الرماية: السهم في الخانة، والأسرع في لوحة جنبها */
+  .host[data-stage="reflex"] .stage:has(> .rx-rev){grid-template:"cmd pic" auto "opts pic" auto "ann pic" minmax(0,1fr) / minmax(0,1fr) auto; gap:.5rem 1.5rem;}
+  .host[data-stage="reflex"] .rx-rev{display:contents;}
+  .host[data-stage="reflex"] .stage .rx-rev > .rx-cmd{flex-flow:row wrap; align-items:baseline; gap:0 .75rem; min-height:4.5rem;} .host[data-stage="reflex"] .rx-rev > .rx-cmd small{font-size:1.6rem;} .host[data-stage="reflex"] .rx-rev > .rx-cmd b{font-size:2.75rem;}
+  .host[data-stage="reflex"] .rx-rev > .rx-opts{grid-template-columns:repeat(4,1fr); padding:0;} .host[data-stage="reflex"] .rx-rev > .rx-opts .rx-cell{min-height:4.5rem;} .host[data-stage="reflex"] .rx-rev > .rx-opts .rx-num{font-size:2.8rem;}
+  .host[data-stage="reflex"] .rx-ann{grid-area:ann; width:100%; min-height:0; justify-content:center; gap:.375rem;}
+  .host[data-stage="reflex"] .rx-cell.is-right{outline:.5rem solid var(--ok); outline-offset:0; z-index:2;} .host[data-stage="reflex"] .rx-cell.is-dim{opacity:.22;} .host[data-stage="reflex"] .rx-cell .cnt{top:.5rem; left:.5rem; min-width:2.5rem; font-size:1.4rem; line-height:1.6; border-radius:.75rem;}
+  .host[data-stage="reflex"] .rc-lane{flex:none;} .host[data-stage="reflex"] .rc-row strong{display:none;} .host[data-stage="reflex"] .rc-row .tchip{display:none;}
+  .rx-field.show .tg{transform-box:view-box; transform-origin:0 0;}   /* النبض بالشفافية فقط: لا يزيح النجمة عن رقمها */
+
+  /* حلبة البرق: البرق على الجواب، والأسرع يتسابقون */
+  .host[data-stage="quick"] .stage > .rx-rev{flex:1; min-height:0; width:100%; justify-content:space-between; gap:.5rem;}
+  .host[data-stage="quick"] .rx-rev > .q-gold{font-size:1.1rem; padding:.125rem 1rem;} .host[data-stage="quick"] .rx-rev > .q-big{max-width:none; font-size:1.9rem; line-height:1.35; font-weight:800;} .host[data-stage="quick"] .rx-rev > .cite{font-size:1.05rem;}
+  .host[data-stage="quick"] .rx-rev .mc-host{gap:.625rem;} .host[data-stage="quick"] .rx-rev .mc-host .mc-opt{height:12cqh; position:relative;} .host[data-stage="quick"] .rx-rev .mc-host.n3.long .mc-opt{height:10cqh;} .host[data-stage="quick"] .rx-rev .mc-opt i{width:2.75rem; height:2.75rem; font-size:1.5rem;}
+  .host[data-stage="quick"] .rx-rev .mc-opt::before{content:""; position:absolute; z-index:0; inset-block:0; inset-inline-start:0; width:calc(var(--sh,0)*100%); background:rgba(255,255,255,.16); transition:width .6s var(--ease-out) .1s;} .host[data-stage="quick"] .rx-rev .mc-opt > *{position:relative; z-index:1;} .host[data-stage="quick"] .rx-rev .mc-opt > .mo-rip{position:absolute;}
+  .host[data-stage="quick"] .mc-opt .cnt{min-width:2.75rem; font-size:1.5rem; line-height:1.6; background:rgba(0,0,0,.3);}
+  .mc-opt.zap{animation:stZapO .13s linear var(--z,0ms) both;} @keyframes stZapO{0%,80%{border-color:var(--st2); background:color-mix(in srgb, var(--st2) 38%, var(--solid));}}
+  .host[data-stage="quick"] .rx-ann{width:100%; min-height:15.5rem; justify-content:flex-end; gap:.25rem;}
+  .host[data-stage="quick"] .st-race{gap:.375rem;} .host[data-stage="quick"] .rc-row{min-height:3.6rem;} .host[data-stage="quick"] .rc-row.first{min-height:4.5rem;}
+  .host[data-stage="quick"] .rc-lane{position:relative; flex:1 1 40%; height:3.25rem; container-type:inline-size; border-bottom:.1875rem dashed var(--line);} .host[data-stage="quick"] .rc-lane::after{content:""; position:absolute; left:0; inset-block:0; width:.75rem; background:var(--st-foot) 0 0/1.5rem .75rem; opacity:.85;}
+  .host[data-stage="quick"] .rc-run{position:absolute; right:0; top:0; z-index:1;} .host[data-stage="quick"] .st-race.go .rc-run{transform:translateX(calc(var(--x)*(3.75rem - 100cqw))); transition:transform .62s cubic-bezier(.3,.1,.2,1) .06s;} .host[data-stage="quick"] .rc-n{flex:0 0 auto; min-width:9rem;}
+  .host[data-stage="quick"] .rc-row:not(.first) .rc-run .av{width:3rem; height:3rem;}
+
+  /* السوق: بطاقة السعر تنختم، والتخمينات تتدلى حول الصحيح */
+  .host[data-stage="price"] .pr-rev{display:grid; width:100%; height:100%; grid-template:"top truth" 8.75rem "gauge gauge" auto "list list" minmax(0,1fr) / minmax(0,1fr) auto; gap:.25rem 1.5rem; align-items:center; justify-items:stretch;}
+  .host[data-stage="price"] .pr-top{grid-area:top; gap:1.25rem;} .host[data-stage="price"] .pr-art{width:11.5rem; background:none;} .host[data-stage="price"] .pr-name b{font-size:2rem; line-height:1.3;} .host[data-stage="price"] .pr-name small{font-size:1.2rem;}
+  .host[data-stage="price"] .pr-truth{grid-area:truth; min-width:20rem; padding:.375rem 3.5rem .625rem 2rem; position:relative; border:0; border-radius:1rem 4.5rem 4.5rem 1rem; background:var(--gold); color:var(--gold-ink); box-shadow:0 .5rem 0 var(--gold-dk);} .host[data-stage="price"] .pr-truth::before{content:""; position:absolute; right:1.5rem; top:50%; width:1.1rem; height:1.1rem; margin-top:-.55rem; border-radius:50%; background:#1B0A0E; box-shadow:inset 0 0 0 .25rem var(--gold-dk);}
+  .host[data-stage="price"] .pr-truth small{color:inherit; font-size:1.2rem; line-height:1.3;} .host[data-stage="price"] .pr-truth b{color:inherit; font-size:5rem; line-height:1.1; font-weight:800; white-space:nowrap;} .host[data-stage="price"] .pr-truth b i{color:inherit; font-size:.38em;}
+  .host[data-stage="price"] .pr-rev.t-on .pr-truth{transform:none; box-shadow:0 .5rem 0 var(--gold-dk); animation:stStamp .34s cubic-bezier(.16,1,.3,1) both;}
+  .host[data-stage="price"] .pr-rev > .pc-bands{display:none;}   /* نقاط كل نطاق مكتوبة داخله */
+  .host[data-stage="price"] .pr-gauge{grid-area:gauge; height:2.5rem; margin:3.5rem 0 3.75rem;} .host[data-stage="price"] .pr-gauge .lab{bottom:auto; top:50%; transform:translateY(-50%); font-size:1.15rem; color:var(--text);} .host[data-stage="price"] .pr-gauge .lab.lo{left:1rem;} .host[data-stage="price"] .pr-gauge .lab.hi{right:1rem;}
+  .host[data-stage="price"] .pr-gauge .mid{width:.5rem; margin-left:-.25rem; top:-.75rem; bottom:-.75rem;}
+  .zone > b{position:absolute; right:.5rem; top:50%; transform:translateY(-50%); font-size:1.1rem; font-weight:800; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.7);}
+  .host[data-stage="price"] .pr-gauge .mk{width:1.5rem; height:1.5rem; margin:-.75rem 0 0 -.75rem; border:.25rem solid #fff;}
+  .host[data-stage="price"] .pr-gauge .mk > span{position:absolute; left:50%; top:calc(100% + .75rem); transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; min-width:5.5rem; padding:.125rem .75rem .25rem; border-radius:.75rem; background:var(--c); color:#fff; line-height:1.15; white-space:nowrap; direction:rtl; box-shadow:0 .25rem 0 color-mix(in srgb, var(--c) 60%, #000); text-shadow:0 1px 2px rgba(0,0,0,.35);} .host[data-stage="price"] .pr-gauge .mk > span::before{content:""; position:absolute; bottom:100%; left:50%; width:.1875rem; height:.875rem; margin-left:-.09375rem; background:#fff;}
+  .host[data-stage="price"] .mk > span b{font-size:1.55rem; font-weight:800;} .host[data-stage="price"] .mk > span small{font-size:.98rem; font-weight:700;}
+  .host[data-stage="price"] .mk.lv1 > span{top:auto; bottom:calc(100% + .75rem);} .host[data-stage="price"] .mk.lv1 > span::before{bottom:auto; top:100%;} .host[data-stage="price"] .mk.lv2 > span{display:none;}
+  .host[data-stage="price"] .pr-list{grid-area:list; align-self:center; max-height:none; overflow:visible; gap:.375rem;} .host[data-stage="price"] .pr-row{font-size:1.2rem; line-height:1.4; padding:.1875rem 1rem; border-width:2px; border-inline-start:.5rem solid var(--bc); box-shadow:none;} .host[data-stage="price"] .pr-row .guess{font-size:1.6rem;} .host[data-stage="price"] .pr-row small{font-size:1.15rem;} .host[data-stage="price"] .pr-row .band{font-size:1.05rem;} .host[data-stage="price"] .pr-row strong{font-size:1.5rem; color:var(--st-num); min-width:3.5rem;} .host[data-stage="price"] .pr-row .rk{width:2rem; height:2rem; font-size:1.15rem;} .host[data-stage="price"] .pr-row .tchip{font-size:1.15rem;}
+  .host[data-stage="price"] .pr-row.best{border-color:var(--gold); background:color-mix(in srgb, var(--gold) 24%, var(--booth));}
+  .host[data-stage="price"] .pr-rev:is(.n4,.n5,.n6,.n7,.n8,.n9,.n10,.n11,.n12) .pr-list{display:grid; grid-template-columns:1fr 1fr; gap:.25rem .75rem;} .host[data-stage="price"] .pr-rev:is(.n4,.n5,.n6,.n7,.n8,.n9,.n10,.n11,.n12) .pr-row{font-size:1rem; padding:.125rem .625rem; min-width:0;} .host[data-stage="price"] .pr-rev:is(.n7,.n8,.n9,.n10,.n11,.n12) .pr-row small{display:none;}
+}
+
+/* =========================================================
+   رسمة كل مسرح حول شخصيتك في بطاقة النتيجة، ونقشه خلفها
+   ========================================================= */
+.me-w{margin-top:.75rem;} .st-me:not([data-r="wait"]) .me-w{display:none;}
+.st-me::before{content:""; position:absolute; z-index:-1; inset:0; opacity:.12; pointer-events:none;}
+[data-stage="reflex"] .st-me::before{background:repeating-radial-gradient(circle at 50% 8.5rem, #fff 0 2.5rem, transparent 2.5rem 5rem);}
+[data-stage="quick"] .st-me::before{background:repeating-linear-gradient(118deg, transparent 0 5rem, #fff 5rem 6.75rem, transparent 6.75rem 8rem, #fff 8rem 8.75rem);}
+[data-stage="price"] .st-me::before{opacity:1; inset:0 0 auto; height:2.25rem; background:var(--st-top) 0 0/2.75rem 100% round;}
+.st-me:not([data-r="wait"])::before{z-index:0;} .st-me > :not(.me-flood){position:relative; z-index:1;}
+.ma-g{inset:0;} .ma-g svg,.ma-b svg,.ma-t svg{display:block; width:100%; height:100%; overflow:visible;} .st-me:is([data-r="no"],[data-r="none"]) .ma-g{filter:grayscale(.7); opacity:.55;}
+.ma-a{right:50%; top:calc(50% - .75rem); width:9rem; z-index:2; transform:rotate(142deg) translateX(-3.25rem); transform-origin:100% 50%; opacity:0;} .ma-a svg{width:100%; display:block; overflow:visible;}
+.st-me[data-r="ok"] .ma-a{opacity:1; animation:maHit .32s cubic-bezier(.45,0,.8,.5) both;} @keyframes maHit{from{transform:rotate(142deg) translateX(-26rem);}}
+.st-me[data-r="no"] .ma-a{opacity:.85; right:-3.5rem; top:6.5rem; transform:rotate(118deg); animation:maMiss .4s cubic-bezier(.45,0,.8,.5) both;} @keyframes maMiss{from{transform:translate(9rem,-14rem) rotate(118deg);}}
+.ma-b{top:1rem; width:4.25rem; height:7rem;} .ma-b.a{left:-2.5rem; transform:rotate(-8deg);} .ma-b.b{right:-2.5rem; transform:scaleX(-1) rotate(-8deg);} .st-me[data-r="wait"] .ma-b{opacity:.45; animation:maFlick .5s steps(2) infinite;} @keyframes maFlick{50%{opacity:.9;}} .st-me[data-r="ok"] .ma-b svg{animation:mePop .4s var(--ease-back) both;} .st-me:is([data-r="no"],[data-r="none"]) .ma-b{filter:grayscale(1); opacity:.4;}
+.ma-t{top:-1.25rem; width:3.75rem; height:6.75rem; transform-origin:50% 0; animation:stSwing 1.4s ease-in-out infinite alternate;} .ma-t.a{left:-2.25rem;} .ma-t.b{right:-2.25rem; animation-delay:-.7s;} .st-me:not([data-r="wait"]) .ma-t text{opacity:0;} .st-me[data-r="wait"] .ma-t{animation-duration:.5s;} .st-me:is([data-r="no"],[data-r="none"]) .ma-t{filter:grayscale(.8); opacity:.6;}
+[data-stage="price"] .st-me{padding-top:2.75rem;} [data-stage="price"] .me-flood{top:10.75rem;}
+@media (max-height:700px){.ma-t{width:3rem; height:5.25rem;} .ma-b{width:3.25rem; height:5.5rem;} .ma-a{width:7rem;} [data-stage="price"] .st-me{padding-top:2.5rem;} [data-stage="price"] .st-me::before{height:1.75rem;} [data-stage="price"] .me-flood{top:8.5rem;}}
+
+/* =========================================================
+   الشرح والنتيجة على الشاشة الكبيرة
+   ========================================================= */
+@media (min-width:901px){
+  .host[data-stage] .g-intro:not(.has-demo){max-width:none; width:100%; display:grid; grid-template:"sign steps" auto "sign how" auto "sign roles" auto / minmax(0,38%) minmax(0,1fr); gap:1rem 2.25rem; align-items:center; align-content:center; text-align:start;}
+  .host[data-stage] .g-intro:not(.has-demo) .booth-sign{grid-area:sign; justify-self:center; padding:2.5rem 2.25rem 1.5rem; gap:.5rem;} .host[data-stage] .g-intro:not(.has-demo) .b-ico{font-size:9rem;} .host[data-stage] .g-intro:not(.has-demo) .booth-sign h2{font-size:3.25rem; white-space:nowrap;} .host[data-stage] .booth-sign .mode-badge{font-size:1.2rem; padding:.25rem 1.1rem;}
+  .host[data-stage] .g-intro:not(.has-demo) .dm-sum{grid-area:steps; flex-direction:column; align-items:stretch; gap:.75rem;} .host[data-stage] .g-intro:not(.has-demo) .dm-sum em{display:none;}
+  .host[data-stage] .g-intro:not(.has-demo) .dm-sum span{gap:1rem; padding:.625rem 1.5rem; border-radius:1.5rem; font-size:2.1rem; line-height:1.4; background:var(--solid); animation:moRow .5s var(--ease-out) both; animation-delay:calc(var(--i)*140ms + 250ms);} .host[data-stage] .g-intro:not(.has-demo) .dm-sum i{font-size:1.35em;}
+  .host[data-stage] .g-intro:not(.has-demo) .how{grid-area:how; margin:0; max-width:none; font-size:1.3rem; line-height:1.65; color:var(--text);} .host[data-stage] .g-intro:not(.has-demo) .roles{grid-area:roles; margin:0; justify-content:flex-start; font-size:1.25rem;} .host[data-stage] .roles .tchip{font-size:1.2rem;}
+
+  /* الشرح المتحرك كله داخل اللوحة */
+  .host[data-stage] .g-intro.has-demo{max-width:none; height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center;} .host[data-stage] #demoBox{width:100%;} .host[data-stage] .has-demo .dm{margin-top:0;} .host[data-stage] .has-demo .dm-cap{font-size:2.6rem; line-height:1.4;}
+  .host[data-stage] .has-demo .dm-scene{grid-template-columns:11rem minmax(0,1fr) 11rem;} .host[data-stage] .has-demo .dm-board{min-height:min(19rem,32vh);} .host[data-stage] .has-demo .dm-act > b{font-size:1.25rem;}
+  .host[data-stage="price"] .has-demo .dm-board{min-height:min(15rem,25vh);} .host[data-stage="price"] .has-demo > .mode-badge{display:none;}
+  .host[data-stage] .has-demo .dm-end{margin-top:.5rem;} .host[data-stage] .has-demo .dm-sum span{font-size:1.25rem;} .host[data-stage] .has-demo > .mode-badge{font-size:1.05rem;} .host[data-stage] .has-demo .full-how[open]{position:absolute; inset:auto 1rem 1rem; padding:.5rem 1.5rem 1rem; border-radius:1.25rem; background:var(--solid); border:2px solid var(--line); z-index:7;} .host[data-stage] .has-demo .full-how summary{padding:.25rem;} .host[data-stage] .has-demo .roles{font-size:1.1rem;}
+  .host[data-stage] .stage-main:has(.has-demo) .stage-foot{background:none; padding:0; position:static; backdrop-filter:none;}
+
+  .host #screen-board.active{flex:1; display:flex; flex-direction:column;}
+  .host #screen-board .board{flex:1; width:100%; max-width:76rem; display:flex; flex-direction:column; gap:.5rem;} .host #screen-board .board h2{font-size:2.6rem; line-height:1.25;} .host #screen-board .board-sub{margin:0; font-size:1.6rem; min-height:1.7em;} .host #screen-board .board-sub b{padding:0 .75rem; border-radius:.75rem; background:var(--solid);}
+  .host #screen-board .cu-board{position:relative; flex:1; min-height:0; display:flex; flex-direction:column; justify-content:center; padding:1rem 1.5rem; border-radius:1.75rem; background:color-mix(in srgb, var(--booth) 88%, transparent); border:2px solid var(--line);}
+  .host #screen-board .cu-jars{grid-template-columns:repeat(var(--n),minmax(0,14rem));} .host #screen-board .cu-glass{height:clamp(8rem, calc(100dvh - 37rem), 24rem);} .host #screen-board .cu-jars{min-height:0; padding-top:1.75rem;} .host #screen-board .cu-n{font-size:3.4rem;} .host #screen-board .cu-jar > strong{font-size:1.7rem;}
+  .host #screen-board .cu-row{padding:.75rem 1.5rem;} .host #screen-board .cu-nm b{font-size:1.6rem;} .host #screen-board .cu-gap{font-size:1.05rem;} .host #screen-board .cu-pt b{font-size:2.2rem;} .host #screen-board .cu-pt small{font-size:1rem;} .host #screen-board .cu-pos{font-size:2.1rem;}
+  .host #screen-board .cu-rank:not(:has(.cu-row:nth-child(5))) .cu-row{padding-block:1.35rem;} .host #screen-board .cu-rank:not(:has(.cu-row:nth-child(5))) :is(.cu-nm b){font-size:2.1rem;} .host #screen-board .cu-rank:not(:has(.cu-row:nth-child(5))) .cu-pt b{font-size:3rem;} .host #screen-board .cu-rank:not(:has(.cu-row:nth-child(5))) .cu-rav{font-size:1.9rem;} .host #screen-board .cu-rank:not(:has(.cu-row:nth-child(5))) .cu-bar{height:1.75rem;}
+  .host #screen-board .players-top{margin:0;} .host #screen-board .players-top h4{margin:0; display:inline;} .host #screen-board .players-top ol{display:inline-flex; vertical-align:middle; margin-inline-start:.75rem; gap:.75rem;}
+  .host #screen-board .board-actions{position:static; margin:.25rem 0 0;}
+}
+.st-champ{position:absolute; z-index:6; inset-inline:0; top:38%; margin:auto; width:max-content; max-width:92%; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.25rem 1rem; padding:.625rem 2.5rem .75rem; border-radius:1.5rem; background:var(--gold); color:var(--gold-ink); border:.375rem solid #fff; box-shadow:0 .625rem 0 var(--gold-dk), 0 2rem 4rem rgba(0,0,0,.5); rotate:-3deg; animation:stStamp .4s cubic-bezier(.16,1,.3,1) both;}
+.st-champ small{font-size:1.6rem; font-weight:700;} .st-champ b{font-size:3.4rem; font-weight:800; line-height:1.25; padding:0 1.25rem; border-radius:1rem; background:var(--tc); color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.3);}
+.st-jump .st-set b{animation:stJump .8s var(--ease-back) both;} @keyframes stJump{0%{translate:0 0;} 35%{translate:0 -1.75rem;} 100%{translate:0 0;}}
+@media (prefers-reduced-motion: reduce){.ma-t,.ma-b,.ma-a,.st-jump .st-set b,.st-champ{animation:none !important;}}
+
+/* =========================================================
+   الفقرات التي بلا مسرح بعد: كل شيء داخل الشاشة، وزر المقدّم ظاهر دائمًا
+   ========================================================= */
+@media (min-width:901px){
+  .host:not([data-stage]) .stage-foot{position:sticky; bottom:.5rem; z-index:5; padding:.375rem .75rem; border-radius:1.125rem; background:color-mix(in srgb, var(--solid) 90%, transparent);}
+  .host:not([data-stage]) main{padding-block:.75rem;} .host:not([data-stage]) .stage{padding:1rem 1.25rem;}
+  .host:not([data-stage]) .stage .hk-wrap.look{width:auto; height:calc(100dvh - 18.5rem); max-width:100%;} .host:not([data-stage]) .hk-rev{gap:.375rem;} .host:not([data-stage]) .hk-rev .hk-wrap{height:calc(100dvh - 37rem); min-height:11rem;} .host:not([data-stage]) .hk-rev .mc-opt{min-height:3.25rem;}
+  .host:not([data-stage]) .stage > .map-wrap{width:auto;} .host:not([data-stage]) .stage > .map-wrap .map{width:auto; max-width:100%; height:calc(100dvh - 26rem);} .host:not([data-stage]) .pin-pic{width:auto;} .host:not([data-stage]) .pin-pic img{width:auto; max-width:14rem; max-height:7rem;}
+  .host:not([data-stage]) .scene-wrap.big{width:auto; max-width:100%;} .host:not([data-stage]) .scene-wrap.big > :is(svg,img){width:auto; max-width:100%; height:calc(100dvh - 18.5rem);}
+  .host:not([data-stage]) .mines-host .mines{width:min(100%, calc(100dvh - 24rem));} .host:not([data-stage]) .draw-host .frame{width:min(100%, calc((100dvh - 25rem) * 1.28));}
+}
+
+.me-x .zone > b{display:none;}
+
+/* بوابات أخرى: side تنسحب لوحة واحدة، vsplit تنفتح لفوق وتحت */
+.st-gate.g-side i:last-child{display:none;} .st-gate.g-side i:first-child{animation:stR .5s cubic-bezier(.7,0,.2,1) .07s both;}
+.st-gate.g-vsplit i{inset:auto 0; height:50.5%;} .st-gate.g-vsplit i:first-child{top:0; animation:stU .5s cubic-bezier(.7,0,.2,1) .07s both;} .st-gate.g-vsplit i:last-child{bottom:0; animation:stD .5s cubic-bezier(.7,0,.2,1) .07s both;} @keyframes stD{to{transform:translateY(104%);}}
+
+/* =========================================================
+   ٧-د) قرّب من الرقم: ورشة القياس، وشريط متر على طول اللوحة
+   ========================================================= */
+.sn-grid{inset:0; background:repeating-linear-gradient(0deg, color-mix(in srgb, var(--st2) 12%, transparent) 0 1px, transparent 1px 2rem), repeating-linear-gradient(90deg, color-mix(in srgb, var(--st2) 12%, transparent) 0 1px, transparent 1px 2rem);}
+.sn-reel{left:1rem; bottom:.5rem; width:13.5rem; aspect-ratio:220/200;} .play .sn-reel{left:50%; margin-left:-7rem; width:14rem; bottom:1rem;} .play:is([data-ph="play"],[data-ph="lock"]) .sn-reel{display:none;}
+.nb-tape{position:absolute; inset-inline:0; top:50%; height:3.25rem; margin-top:-1.625rem; border-radius:.375rem; background:var(--st-foot) 0 0/6.25rem 100% repeat-x; box-shadow:0 .375rem 0 rgba(0,0,0,.3);}
+.nb-line{position:relative; width:100%; height:13rem; direction:ltr; --ty:32%;} .nb-line .nb-tape,.nb-mk{top:var(--ty) !important;} .nb-marks{position:absolute; inset:0;}
+.nb-mk{position:absolute; top:50%; width:0; height:0;} .nb-mk::before{content:""; position:absolute; left:-.1875rem; width:.375rem; top:-1.625rem; height:3.25rem; background:var(--c); box-shadow:0 0 0 2px #fff;}
+.nb-mk > span{position:absolute; left:0; top:2.1rem; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; padding:.125rem .875rem .25rem; border-radius:.75rem; background:var(--c); color:#fff; line-height:1.15; white-space:nowrap; direction:rtl; text-shadow:0 1px 2px rgba(0,0,0,.35); box-shadow:0 .25rem 0 color-mix(in srgb, var(--c) 60%, #000); animation:mkDrop .42s cubic-bezier(.2,.9,.3,1.3) both;} .nb-mk > span b{font-size:1.6rem; font-weight:800;} .nb-mk > span small{font-size:1rem; font-weight:700;} @keyframes nbUp{from{opacity:0; transform:translate(-50%,-2rem);}}
+.nb-mk > span{animation-name:nbUp;} .nb-mk.lv1 > span{top:5.25rem;} .nb-mk.lv2 > span{top:auto; bottom:2.1rem;} .nb-mk.lv3 > span{display:none;} .nb-mk.me > span{outline:.1875rem solid var(--gold); outline-offset:2px;}
+.nb-truth{position:absolute; z-index:3; top:0; bottom:0; width:0; opacity:0;} .nb-truth::before{content:""; position:absolute; left:-.25rem; width:.5rem; top:0; bottom:0; border-radius:.25rem; background:var(--ok); box-shadow:0 0 0 .1875rem #fff;}
+.nb-truth b{position:absolute; left:0; top:-3.25rem; transform:translateX(-50%); padding:0 1.5rem; border-radius:1rem; background:#1FA971; color:#fff; border:.25rem solid #fff; font-size:3.4rem; font-weight:800; line-height:1.35; white-space:nowrap; direction:rtl; box-shadow:0 .375rem 0 #11805A;} .nb-truth b i{font-style:normal; font-size:.42em;}
+.t-on .nb-truth{opacity:1; animation:nbDrop .42s cubic-bezier(.3,1.5,.5,1) both;} @keyframes nbDrop{from{transform:translateY(-16rem);}} .nb-rev.wait .nb-tape{animation:nbShake .12s linear infinite alternate;} @keyframes nbShake{from{transform:translateX(-2px);} to{transform:translateX(2px);}}
+.nb-list .rk{font-style:normal; font-weight:800; width:2rem; height:2rem; flex:none; display:grid; place-items:center; border-radius:50%; background:var(--surface-2);} .nb-list .first .rk{background:var(--gold); color:var(--gold-ink);}
+.nb-rev{display:flex; flex-direction:column; align-items:center; width:100%; gap:.75rem;} .play .nb-line{height:12rem; margin-top:3rem;} .play .nb-truth b{font-size:1.7rem; top:-2.25rem;} .play .nb-mk > span b{font-size:1.05rem;} .play .nb-mk > span small{font-size:.8rem;}
+.ma-r{inset:.375rem; border-radius:50%; border:1rem solid #FFC928; box-shadow:inset 0 0 0 .1875rem #3A2500, 0 0 0 .1875rem #3A2500;} .ma-r::after{content:""; position:absolute; inset:-.8rem; border-radius:50%; background:repeating-conic-gradient(#3A2500 0 1.6deg, transparent 1.6deg 12deg); -webkit-mask:radial-gradient(closest-side, transparent 88%, #000 89%); mask:radial-gradient(closest-side, transparent 88%, #000 89%);} .st-me[data-r="wait"] .ma-r{animation:lgTurn 5s linear infinite;}
+[data-stage="number"] .st-me::before{background:repeating-linear-gradient(90deg, #fff 0 2px, transparent 2px 1.5rem);}
+@media (min-width:901px){
+  .host[data-stage="number"] .stage{gap:1rem; padding:1.5rem 2rem 1.75rem; border:.25rem solid color-mix(in srgb, var(--st) 80%, #fff 20%);}
+  .host[data-stage="number"] .stage > .q-big{flex:1 1 0; min-height:0; width:100%; max-width:none; display:flex; align-items:center; justify-content:center; line-height:1.4; font-weight:800; text-wrap:balance;}
+  .nb-play{position:relative; width:calc(100% + 4rem); height:11.5rem;} .nb-play .nb-tape{height:6.5rem; margin-top:-3.25rem; background-size:12rem 100%; animation:nbRoll 9s linear infinite;} @keyframes nbRoll{to{background-position:12rem 0;}} .nb-q{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); padding:0 2.5rem; border-radius:1.5rem; background:var(--solid); border:.375rem solid var(--gold); color:var(--st-num); font-size:5.5rem; font-weight:800; line-height:1.5; box-shadow:0 .5rem 0 var(--gold-dk);} .nb-q i{font-style:normal; font-size:.45em; color:var(--text);}
+  .host[data-stage="number"] .stage > .nb-rev{flex:1; min-height:0; justify-content:space-between; gap:.5rem;} .host[data-stage="number"] .nb-rev .q-big{font-size:2.1rem; max-width:none; line-height:1.35; font-weight:800;} .host[data-stage="number"] .nb-line{flex:none; height:16.5rem; margin-top:3.25rem;} .host[data-stage="number"] .nb-tape{height:4rem; margin-top:-2rem;}
+  .host[data-stage="number"] .nb-mk > span{top:2.5rem;} .host[data-stage="number"] .nb-mk.lv1 > span{top:6.6rem;} .host[data-stage="number"] .nb-mk.lv2 > span{top:auto; bottom:2.5rem;} .host[data-stage="number"] .nb-mk > span b{font-size:2.1rem;} .host[data-stage="number"] .nb-mk > span small{font-size:1.2rem;}
+  .host[data-stage="number"] .nb-list{max-width:none; min-height:9rem; display:grid; grid-template-columns:repeat(auto-fit,minmax(26rem,1fr)); gap:.375rem .75rem; align-content:end;} .host[data-stage="number"] .nb-list li{padding:.25rem 1rem; font-size:1.3rem; min-width:0;} .host[data-stage="number"] .nb-list li.first{grid-column:1/-1;} .host[data-stage="number"] .nb-list .guess{font-size:1.7rem;} .host[data-stage="number"] .nb-list small{font-size:1.2rem;} .host[data-stage="number"] .nb-list strong{font-size:1.7rem; color:var(--st-num);} .host[data-stage="number"] .nb-list .tchip{font-size:1.2rem;}
+}
+
+/* أزرار العضو «اقترح»: إطار منقّط وبلا لون الإرسال، والقائد يرى وجوه من اقترح على كل خيار */
+.mc-sug{order:0; margin:0; padding:.125rem 1rem; border-radius:62rem; border:2px dashed var(--st2); font-weight:700; font-size:1.05rem;}
+.play[data-stage] .pg-body .mc.sug .mc-opt{border-style:dashed; box-shadow:none; background:var(--surface);} .play[data-stage] .pg-body .mc.sug .mc-opt i{background:transparent; border:2px solid var(--st2); color:var(--text);}
+.play[data-stage] .pg-body .mc.sug .mc-opt[aria-pressed="true"]{background:var(--surface-2); color:var(--text); border-color:var(--gold); box-shadow:none;} .play[data-stage] .pg-body .mc.sug:has([aria-pressed="true"]) .mc-opt[aria-pressed="false"]{opacity:.7; transform:none;}
+.mc-who{text-decoration:none; display:flex; justify-content:center;} .mc-who:empty{display:none;} .mc-who .av{margin:0 -.2rem; width:2rem; height:2rem; border-width:2px;} .mc-who span{flex:none !important; animation:moPop .35s var(--ease-back) both;}
+
+/* =========================================================
+   ٧-هـ) عين الصقر: قمة جبل ومنظار، والصورة تملأ اللوحة
+   ========================================================= */
+.sh-peaks{inset:auto 0 0; height:26rem;} .sh-peaks svg{height:100%; width:100%; min-width:70rem;} .sh-bino{left:1.25rem; bottom:.75rem; width:13rem; aspect-ratio:240/200;} .play .sh-bino{left:50%; margin-left:-7rem; width:14rem; bottom:1.5rem;} .play:is([data-ph="play"],[data-ph="lock"]) .sh-bino{display:none;}
+.hk-wrap.look::after{content:""; position:absolute; inset:.875rem; pointer-events:none; background:linear-gradient(#fff,#fff) 0 0/3rem .375rem, linear-gradient(#fff,#fff) 0 0/.375rem 3rem, linear-gradient(#fff,#fff) 100% 0/3rem .375rem, linear-gradient(#fff,#fff) 100% 0/.375rem 3rem, linear-gradient(#fff,#fff) 0 100%/3rem .375rem, linear-gradient(#fff,#fff) 0 100%/.375rem 3rem, linear-gradient(#fff,#fff) 100% 100%/3rem .375rem, linear-gradient(#fff,#fff) 100% 100%/.375rem 3rem; background-repeat:no-repeat; opacity:.9; filter:drop-shadow(0 0 3px rgba(0,0,0,.6)); animation:hkFrame 1.1s ease-in-out infinite alternate;} @keyframes hkFrame{to{inset:1.5rem;}}
+.play[data-stage="hawk"] .hk-wrap.look{width:calc(100% + 1.5rem); margin:auto -.75rem; border-radius:0;}
+.ma-lens{inset:.25rem; border-radius:50%; border:1.125rem solid #1B3440; box-shadow:0 0 0 .25rem #7FD6F5, inset 0 0 0 .25rem #7FD6F5;} [data-stage="hawk"] .st-me::before{background:radial-gradient(circle at 50% 8.5rem, transparent 0 7rem, #fff 7rem 7.25rem, transparent 7.25rem 11rem, #fff 11rem 11.25rem, transparent 11.25rem);}
+@media (min-width:901px){
+  .host[data-stage="hawk"] .stage{padding:1rem 1.5rem 1.25rem; border:.5rem solid #2F5A6B;} .host[data-stage="hawk"] .stage:has(> .hk-wrap.look){padding:0; overflow:hidden; background:#04202C;}
+  .host[data-stage="hawk"] .stage > .hk-wrap.look{width:auto; height:100cqh; max-width:100%; border-radius:1.25rem; box-shadow:none;} .host[data-stage="hawk"] .look-tag{font-size:1.6rem; padding:.125rem 1.25rem; z-index:2; top:1.5rem; right:1.5rem;}
+  .host[data-stage="hawk"] .hk-rev{display:grid; width:100%; height:100%; grid-template:"img q" auto "img ans" auto "img res" minmax(0,1fr) / minmax(0,60cqw) minmax(0,1fr); gap:.75rem 1.5rem; align-items:center; justify-items:center;}
+  .host[data-stage="hawk"] .hk-rev .hk-wrap{grid-area:img; width:100%; height:auto; max-height:100%;} .host[data-stage="hawk"] .hk-rev .q-big{grid-area:q; font-size:1.8rem; font-weight:800; max-width:none; line-height:1.4;} .host[data-stage="hawk"] .hk-ans{grid-area:ans; font-size:2.75rem; line-height:1.4; padding:.125rem 1.5rem;} .host[data-stage="hawk"] .hk-res{grid-area:res; align-self:start;}
+  .host[data-stage="hawk"] .hk-res .mc-host{grid-template-columns:1fr; gap:.375rem;} .host[data-stage="hawk"] .hk-res .mc-host .mc-opt{height:9cqh;} .host[data-stage="hawk"] .hk-res .mc-host .mc-opt i{width:2.25rem; height:2.25rem; font-size:1.2rem;} .host[data-stage] .tres{font-size:1.3rem; padding:.25rem 1rem;}
+}
+
+/* =========================================================
+   ٧-و) وش في اللقطة؟: شريط فيلم بثقوبه
+   ========================================================= */
+.sf-roll{left:1rem; bottom:1rem; width:11.5rem; aspect-ratio:1;} .sf-roll svg{animation:lgTurn 14s linear infinite; transform-origin:50% 50%;} .sf-roll.two{left:9.5rem; bottom:-1.75rem; width:7rem;} .sf-strip{inset:auto 0 0; height:1.9rem; background:var(--st-foot) 0 0/2.5rem 100% repeat-x;}
+.play .sf-roll{left:50%; margin-left:-7rem; bottom:2.5rem;} .play .sf-roll.two{left:50%; margin-left:2rem; bottom:.5rem;} .play:is([data-ph="play"],[data-ph="lock"]) .sf-roll{display:none;}
+[data-stage="snap"] .sn-wrap{border:0; box-shadow:0 0 0 .25rem #F3E3FF, 0 .75rem 2rem rgba(0,0,0,.4); border-radius:.75rem;} [data-stage="snap"] .sn-pts{position:static; font-size:1.25rem; padding:.125rem 1.25rem;}
+.play[data-stage="snap"] .sn-wrap{width:calc(100% + 1.5rem); margin:0 -.75rem; border-radius:0; box-shadow:none;} .play[data-stage="snap"] .pg-body > .q-big{min-height:3.75rem; flex:.5 1 0;} .play[data-stage="snap"] .sn-pts{margin-top:-.25rem;}
+.ma-reel{inset:.125rem;} .ma-reel svg{width:100%; height:100%; animation:lgTurn 9s linear infinite; transform-origin:50% 50%;} [data-stage="snap"] .st-me::before{opacity:.9; inset:0 0 auto; height:1.75rem; background:var(--st-foot) 0 0/2.25rem 100% repeat-x;} [data-stage="snap"] .st-me{padding-top:2.25rem;}
+@media (min-width:901px){
+  .host[data-stage="snap"] .stage{padding:3.25rem 1.5rem; border:0; border-radius:.75rem; background:#120620;} .host[data-stage="snap"] .stage::before,.host[data-stage="snap"] .stage::after{content:""; position:absolute; inset-inline:0; height:2.25rem; top:.375rem; background:var(--st-foot) 0 0/3rem 100% round;} .host[data-stage="snap"] .stage::after{top:auto; bottom:.375rem;}
+  .host[data-stage="snap"] .stage:has(> .sn-wrap),.host[data-stage="snap"] .stage > .sn-rev{display:grid; grid-template:"img q" minmax(0,1fr) "img mc" auto "img pts" auto / auto minmax(0,1fr); gap:.75rem 1.75rem; align-items:center; justify-items:center;}
+  .host[data-stage="snap"] .stage .sn-wrap{grid-area:img; width:min(61cqw, calc((100cqh - 6.5rem) * 1.6)); height:auto;} .host[data-stage="snap"] .stage .q-big{grid-area:q; font-size:2.2rem; font-weight:800; line-height:1.35; max-width:none; text-wrap:balance;} .host[data-stage="snap"] .stage > .q-big{height:100%; width:100%; min-height:0; display:flex; align-items:center; justify-content:center;} .host[data-stage="snap"] .sn-pts{grid-area:pts; font-size:2rem; padding:.125rem 1.75rem;}
+  .host[data-stage="snap"] .stage > .mc-host{grid-area:mc; grid-template-columns:1fr; gap:.625rem;} .host[data-stage="snap"] .mc-host .mc-opt{height:10.5cqh; min-height:0; border-width:3px; padding:.25rem 1rem;} .host[data-stage="snap"] .mc-host .mc-opt i{width:3rem; height:3rem; font-size:1.6rem; font-weight:800; background:var(--st2); color:#2A0F45;}
+  .host[data-stage="snap"] .stage > .sn-rev{height:100%; width:100%; grid-template:"img q" auto "img ans" auto "img why" auto "img res" minmax(0,1fr) / auto minmax(0,1fr);} .host[data-stage="snap"] .hk-ans{grid-area:ans; font-size:2.75rem; line-height:1.4; padding:.125rem 1.5rem;} .host[data-stage="snap"] .od-why{grid-area:why; font-size:1.3rem;} .host[data-stage="snap"] .sn-res{grid-area:res;}
+}
+
+/* =========================================================
+   ٧-ز) تحدي الرسم: مرسم، وصبغ يسيل من فوق، والرسمات في صف واحد
+   ========================================================= */
+.sd-pots{left:1rem; bottom:.25rem; width:13.5rem; aspect-ratio:240/210;} .play .sd-pots{left:50%; margin-left:-7rem; width:14rem; bottom:.5rem;} .play:is([data-ph="play"],[data-ph="lock"]) .sd-pots{display:none;}
+[data-stage="draw"].st-has-top .st-box::before{height:4.25rem; background-size:11rem 100%; top:-.25rem; inset-inline:0; border-radius:1.75rem 1.75rem 0 0;} .play[data-stage="draw"].st-has-top main::before{height:2rem; background-size:6.5rem 100%;}
+.sw-pic{display:block; width:12rem; border-radius:.75rem; background:#fff;} .sw-pick:has(.sw-pic){flex-direction:column; gap:.25rem;}
+.ma-blot{inset:-.25rem; background:#FFC94A; border-radius:46% 54% 58% 42%/52% 44% 56% 48%; box-shadow:2.5rem -1rem 0 -3.4rem #5CC2F5, -3.75rem 2.25rem 0 -3.6rem #3CC48A;} .st-me[data-r="wait"] .ma-blot{animation:lgTurn 6s linear infinite;}
+.play[data-stage="draw"] .pg-body{justify-content:center;} .play[data-stage="draw"] .pg-body > .frame:not(.ref){width:min(100%,24rem); transform:none;} .play[data-stage="draw"] .frame.ref{max-width:min(12.5rem, 22dvh);} .play[data-stage="draw"] .pad{max-width:min(35rem, 62dvh);}
+@media (max-height:700px){.play[data-stage="draw"] .sw{width:1.6rem; height:1.6rem;} .play[data-stage="draw"] .tool{width:2.4rem; height:2.4rem;} .play[data-stage="draw"] .frame.ref{max-width:7.5rem;} .play[data-stage="draw"] .pad{max-width:52dvh; gap:.375rem;}}
+@media (min-width:901px){
+  .host[data-stage="draw"] .stage{padding:4rem 1.5rem 1.25rem; border:0;}
+  .host[data-stage="draw"] .draw-host{height:100%; justify-content:center;} .host[data-stage="draw"] .draw-host .frame{width:auto; padding:.75rem .75rem .375rem;} .host[data-stage="draw"] .draw-host .frame :is(svg,img){height:calc(100cqh - 11rem); width:auto; max-width:100%;} .host[data-stage="draw"] .draw-host figcaption{font-size:1.5rem;} .host[data-stage="draw"] .drawer{font-size:1.7rem;}
+  .host[data-stage="draw"] .dr-rev{height:100%; display:grid; grid-template:"orig grid" minmax(0,1fr) "judge judge" auto / 30cqw minmax(0,1fr); gap:.5rem 1.25rem; align-items:center; justify-items:center;} .host[data-stage="draw"] .dr-rev .judge{grid-area:judge; font-size:1rem;} .host[data-stage="draw"] .dr-rev .frame.orig{grid-area:orig; width:100%;}
+  .host[data-stage="draw"] .dr-grid{grid-area:grid; grid-template-columns:repeat(auto-fit,minmax(12rem,1fr)); gap:1.25rem .875rem;} .host[data-stage="draw"] .dr-grid.many{grid-template-columns:repeat(4,1fr); gap:.875rem .5rem;} .host[data-stage="draw"] .dr-grid.many .dr-note{display:none;}
+  .host[data-stage="draw"] .dr-rev.row{display:flex; flex-flow:row wrap; justify-content:center; align-content:center; gap:.75rem 1.25rem;} .host[data-stage="draw"] .row .dr-grid{display:contents;} .host[data-stage="draw"] .row .frame{flex:0 0 calc((100cqw - 6.5rem)/3); width:auto; transform:none; border-top-width:.875rem;} .host[data-stage="draw"] .row .frame.orig{order:2;} .host[data-stage="draw"] .row .judge{order:9; flex-basis:100%;}
+  .host[data-stage="draw"] .row .dr-card{outline:.375rem solid var(--tc);} .host[data-stage="draw"] .row .dr-card.win{outline-color:var(--gold);} .host[data-stage="draw"] .row .dr-sim{font-size:2.75rem; line-height:1.2; flex-basis:100%;} .host[data-stage="draw"] .row figcaption{font-size:1.3rem;} .host[data-stage="draw"] .row .tchip{font-size:1.2rem;} .host[data-stage="draw"] .row .dr-note{font-size:1.15rem;} .host[data-stage="draw"] .row .dr-rk{width:2.75rem; height:2.75rem; font-size:1.4rem;} .host[data-stage="draw"] .orig figcaption{font-size:1.4rem;}
+}
+
+/* =========================================================
+   ٧-ح) أدق وصف: دفتر بسلك وورق مسطّر
+   ========================================================= */
+.sw-lines{inset:0; background:repeating-linear-gradient(0deg, color-mix(in srgb, var(--st2) 14%, transparent) 0 2px, transparent 2px 2.5rem), linear-gradient(90deg, transparent calc(100% - 7rem), color-mix(in srgb, #F25C54 40%, transparent) calc(100% - 7rem) calc(100% - 6.8rem), transparent calc(100% - 6.8rem));}
+.sw-pad{left:1rem; bottom:.75rem; width:13rem; aspect-ratio:240/200;} .play .sw-pad{left:50%; margin-left:-7rem; width:14rem; bottom:1rem;} .play:is([data-ph="play"],[data-ph="lock"]) .sw-pad{display:none;}
+[data-stage="describe"].st-has-top .st-box::before{height:2.75rem; background-size:2.5rem 100%; top:-1.375rem; inset-inline:1.5rem; filter:none;} .play[data-stage="describe"].st-has-top main::before{height:1.5rem; background-size:1.5rem 100%;}
+.ma-note{inset:-.25rem 0; border-radius:.75rem; background:repeating-linear-gradient(0deg, #C7DB9A 0 2px, #F7F4DC 2px 1.5rem); transform:rotate(-7deg); box-shadow:0 .375rem 0 rgba(0,0,0,.25);} [data-stage="describe"] .st-me::before{background:repeating-linear-gradient(0deg, #fff 0 2px, transparent 2px 2.25rem);}
+.me-hits{display:flex; flex-wrap:wrap; justify-content:center; gap:.375rem;} .me-hits small{align-self:center;} .me-hits span{padding:.125rem .75rem; border-radius:62rem; background:rgba(255,255,255,.2); font-weight:700; font-size:.95rem;}
+.play[data-stage="describe"] .scene-wrap{width:calc(100% + 1.5rem); max-width:none; margin:0 -.75rem; border-radius:0; border-width:.25rem 0; box-shadow:none;} .play[data-stage="describe"] .desc-in{flex:1;} .play[data-stage="describe"] .desc-in textarea{flex:1; min-height:7rem; font-size:1.15rem; line-height:2rem; background:repeating-linear-gradient(0deg, transparent 0 calc(2rem - 1px), color-mix(in srgb, var(--st2) 30%, transparent) calc(2rem - 1px) 2rem) 0 .5rem, var(--solid); background-attachment:local;} .play[data-stage="describe"] .desc-in .btn{min-width:60%; font-size:1.2rem; min-height:3.5rem;}
+@media (min-width:901px){
+  .host[data-stage="describe"] .stage{padding:1.875rem 1.5rem 1.25rem;} .host[data-stage="describe"] .stage > .scene-wrap.big{width:auto; max-width:100%; box-shadow:0 .5rem 0 rgba(0,0,0,.3); border:.5rem solid #F7F4DC;} .host[data-stage="describe"] .stage > .scene-wrap.big > :is(svg,img){height:calc(100cqh - 1rem); width:auto; max-width:100%; object-fit:cover;}
+  .host[data-stage="describe"] .ds-rev{height:100%; grid-template:"pic list" minmax(0,1fr) "judge judge" auto / 37cqw minmax(0,1fr); gap:.5rem 1.5rem;} .host[data-stage="describe"] .ds-list{grid-area:list; height:100%; overflow:hidden; padding:1.25rem .5rem 0 .75rem; gap:.75rem;} .host[data-stage="describe"] .ds-pic{grid-area:pic; align-self:center; position:static;} .host[data-stage="describe"] .ds-rev .judge{grid-area:judge; text-align:center;}
+  .host[data-stage="describe"] .ds-card{flex:none; padding:.625rem 1rem .875rem;} .host[data-stage="describe"] .ds-txt{font-size:1.25rem; line-height:1.7; max-height:5.2em; overflow:hidden;} .host[data-stage="describe"] .ds-meter b{font-size:2.6rem; line-height:1; color:var(--st-num);} .host[data-stage="describe"] .ds-card .tchip{font-size:1.2rem;} .host[data-stage="describe"] .ds-hits :is(span,b){font-size:1.05rem;} .host[data-stage="describe"] .ds-note{font-size:1.15rem;}
+}
