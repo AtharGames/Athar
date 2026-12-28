@@ -207,7 +207,7 @@ def jalsa():   # جلسة بر: زولية ومراكي حول الدلة
 def slim(q=60): from PIL import Image; Image.open(TMP + '/atlas.png').convert('RGB').save(TMP + '/atlas.webp', quality=q, method=6)   # لوحة أخف للألعاب السريعة
 KRA, KRA2, KRA3, TAPE = rgb('#D9A566'), rgb('#B97F40'), rgb('#E9BF85'), rgb('#F2E3B6')
 def kart(P, w, h, d, tape=TAPE, ink=.05, y=0, r=.05):   # كرتون مقفول: طيّات وشريط وسهمان «هذا الوجه لأعلى»
-    soft(P, 0, y, 0, w, h, d, [KRA2, KRA, mix(KRA, KRA3, .4)], r, ink, None, KRA3); t = min(w, d) * .26; T_ = y + h
+    soft(P, 0, y, 0, w, h, d, [KRA2, KRA, mix(KRA, KRA3, .4)], r, ink, None, KRA3, .5); t = min(w, d) * .26; T_ = y + h
     f = lambda pts, c: P.q([G(v) for v in pts], c, a=.25); e = .006
     f([(-w / 2 + r, T_ + e, .012), (w / 2 - r, T_ + e, .012), (w / 2 - r, T_ + e, -.012), (-w / 2 + r, T_ + e, -.012)], KRA2); f([(-w / 2 + r, T_ + e * 2, t / 2), (w / 2 - r, T_ + e * 2, t / 2), (w / 2 - r, T_ + e * 2, -t / 2), (-w / 2 + r, T_ + e * 2, -t / 2)], tape)
     for s in (-1, 1):
