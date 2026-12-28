@@ -1,6 +1,6 @@
 """نُقرة | خط الإنتاج: مجسمات العالم ← فرد الإضاءة ← خبزها في Cycles ← ملفات صغيرة للجوال.
 كل عالم ملف (dilam.py …) يملأ World ثم ينادي run(). QUICK=1 تجربة سريعة بإضاءة خشنة."""
-from forge import *; import numpy as np, subprocess, sys, time, re
+from forge import *; import numpy as np, subprocess, sys, time, re, hashlib
 from mathutils.bvhtree import BVHTree
 LOOK = json.loads((ROOT / 'look.json').read_text()); QUICK = bool(os.environ.get('QUICK')); ONLY = os.environ.get('ONLY', '').split(',') if os.environ.get('ONLY') else None
 LMAX = 1.7; GRAIN = {'wood', 'straw', 'leaf'}
@@ -40,9 +40,10 @@ def fine(m, step=.36):
         for b in range(nv):
             for a in range(nu): k = o + b * w + a; n.f.append((k, k + 1, k + w + 1, k + w)); n.m.append(m.m[i]); n.p.append(p)
     return n
-def heal(a, S, small=44., big=44., far=.3):
+def heal(a, S, im, sun, small=44., big=44., far=.3):
     """رقعة أصغر من أربع نقاط في صورة الضوء (شرفة برج، أو حافة صندوق) تختلط بجارتها في الصورة، وجارتها قد تكون بطن جدار أسود.
-    فنعطي كل مثلث فيها ضوء أقرب وجه واضح يشبهه اتجاهًا. S عرض صورة الشمس بالنقاط"""
+    فنعطي كل مثلث فيها ضوء أقرب وجه واضح يشبهه اتجاهًا. S عرض صورة الشمس (sun) بالنقاط، وim صورة الضوء المنعكس: بها نعرف الأسطح المدفونة
+    تحت غيرها (لا يصلها شيء) فلا نأخذ منها"""
     from scipy.spatial import cKDTree; from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
     vb = np.array(a['vb']); ib = np.array(a['ib']).astype(np.int64).reshape(-1, 3); P = vb[:, :6].copy().view('<u2').reshape(-1, 3) * (float(a['ex']) / 65535); U = vb[:, 16:20].copy().view('<u2').reshape(-1, 2) / 65536 * S; T = U[ib]; e1, e2 = T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]; ar = np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]) / 2
     # الرقعة: كل المثلثات المتصلة في صورة الضوء (رؤوس بالموضع نفسه فيها)
@@ -50,12 +51,17 @@ def heal(a, S, small=44., big=44., far=.3):
     bad = np.where(A < small)[0]; good = np.where((A >= big) & (ar > 9))[0]
     if not len(bad) or not len(good): return a, 0
     Q = P[ib]; N = np.cross(Q[:, 1] - Q[:, 0], Q[:, 2] - Q[:, 0]); N /= np.linalg.norm(N, axis=1)[:, None] + 1e-12; C = Q.mean(1)
+    # رقعة صغيرة مجتمعة (طوق كأس، أو وجه جرّة) تأخذ كلها ضوء نقطة واحدة، فلا تظهر قطعًا فاتحة وداكنة
+    u_, li = np.unique(lb[bad], return_inverse=True); li = li.ravel(); lo_ = np.full((len(u_), 3), 1e9); hi_ = -lo_; np.minimum.at(lo_, li, Q[bad].min(1)); np.maximum.at(hi_, li, Q[bad].max(1)); one = (np.linalg.norm(hi_ - lo_, axis=1) < .9)[li]; cs = np.zeros((len(u_), 3)); ns = np.zeros((len(u_), 3)); np.add.at(cs, li, C[bad]); np.add.at(ns, li, N[bad]); cs /= np.bincount(li)[:, None]; ln = np.linalg.norm(ns, axis=1)[:, None]; one &= (ln[:, 0] / np.bincount(li) > .8)[li]; C[bad[one]] = cs[li[one]]; N[bad[one]] = (ns / (ln + 1e-12))[li[one]]
     # الوجه الكبير (أرض الساحة) يُؤخذ ضوؤه من أقرب نقطة فيه، لا من وسطه البعيد: نوزّع على كل وجه نقاطًا كل ثلث متر
     ed = np.linalg.norm(Q[good] - np.roll(Q[good], 1, 1), axis=2).max(1); nn = np.clip(np.ceil(ed / .34), 1, 24).astype(int); XP, XU, XN = [], [], []
     for n in np.unique(nn):
         L = [((i + 1 / 3) / n, (j + 1 / 3) / n) for i in range(n) for j in range(n - i)] + [((i + 2 / 3) / n, (j + 2 / 3) / n) for i in range(n - 1) for j in range(n - 1 - i)]; B = np.array([(1 - u - v, u, v) for u, v in L]); G = good[nn == n]
         XP.append(np.einsum('bk,tkc->tbc', B, Q[G]).reshape(-1, 3)); XU.append(np.einsum('bk,tkc->tbc', B, T[G]).reshape(-1, 2)); XN.append(np.repeat(N[G], len(B), 0))
-    XP, XU, XN = map(np.concatenate, (XP, XU, XN)); D, J = cKDTree(XP).query(C[bad], k=min(64, len(XP))); sc = (XN[J] * N[bad][:, None]).sum(2) - far * D; at = XU[J[np.arange(len(bad)), sc.argmax(1)]]
+    XP, XU, XN = map(np.concatenate, (XP, XU, XN)); D, J = cKDTree(XP).query(C[bad], k=min(96, len(XP))); near = (XN[J] * N[bad][:, None]).sum(2)
+    g = im.max(2) if im.ndim == 3 else im; k = g.shape[0] / S; lum = g[np.clip((XU[:, 1] * k).astype(int), 0, g.shape[0] - 1), np.clip((XU[:, 0] * k).astype(int), 0, g.shape[1] - 1)].astype(np.float32)[J]; like = np.where(near > .72, lum, 0.); lit = like >= .55 * np.sort(like, 1)[:, -8:-7]; sc = near - far * D - (~lit) * 9.
+    # من أقرب تسع نقاط نأخذ الوسطى ضوءًا، فلا تأخذ القطعة ظلًا صغيرًا مرّ بجانبها
+    R_ = np.arange(len(bad)); nk = min(9, J.shape[1]); o = np.argsort(-sc, 1)[:, :nk]; n_ = np.clip(lit.sum(1), 1, nk); tot = lum + sun[np.clip(XU[:, 1].astype(int), 0, S - 1), np.clip(XU[:, 0].astype(int), 0, S - 1)].astype(np.float32)[J]; tv = np.take_along_axis(tot, o, 1); tv[np.arange(nk)[None] >= n_[:, None]] = 1e9; at = XU[J[R_, o[R_, np.argsort(tv, 1)[R_, (n_ - 1) // 2]]]]
     nv = vb[ib[bad].ravel()].copy(); uv = np.clip(np.round(at / S * 65536), 0, 65535).astype('<u2'); nv[:, 16:20] = np.repeat(uv, 3, 0).view(np.uint8).reshape(-1, 4); ib = ib.copy(); ib[bad] = np.arange(len(vb), len(vb) + 3 * len(bad)).reshape(-1, 3); r = dict(a); r['vb'] = np.concatenate([vb, nv]); r['ib'] = ib.ravel().astype(np.uint32); return r, len(bad)
 
 class World:
@@ -259,12 +265,17 @@ class World:
             cv2.imwrite(str(tmp / f'{k}_i.png'), im[:, :, ::-1]); cv2.imwrite(str(tmp / f'{k}_s.png'), sn); a = s.arrays(s.o[k]); np.savez(tmp / f'{k}.npz', **{q: np.array(v) for q, v in a.items()}); dn[k] = mk[k]; sf.write_text(json.dumps(dn)); say('خُبز', k, S, 'رؤوس', len(a['vb']), 'مثلثات', len(a['ib']) // 3)
         fixed_ = 0
         for k in s.dc: np.savez(tmp / f'{k}_d.npz', **{q: np.array(v) for q, v in s.arrays(s.stick(k, np.load(tmp / f'{k}.npz'))).items()})
-        for k in [q for k in s.o for q in ([k, k + '_d'] if k in s.dc else [k])]: z = np.load(tmp / f'{k}.npz'); a_ = {q: z[q] for q in z.files}; a_, nh = (a_, 0) if k.endswith('_d') else heal(a_, s.size[k] // (2 if QUICK else 1)); fixed_ += nh; meshes.append(dict(n=k, kind='chunk', a=a_))
+        for k in [q for k in s.o for q in ([k, k + '_d'] if k in s.dc else [k])]: z = np.load(tmp / f'{k}.npz'); a_ = {q: z[q] for q in z.files}; a_, nh = (a_, 0) if k.endswith('_d') else heal(a_, s.size[k] // (2 if QUICK else 1), cv2.imread(str(tmp / f'{k}_i.png')), cv2.imread(str(tmp / f'{k}_s.png'), cv2.IMREAD_GRAYSCALE)); fixed_ += nh; meshes.append(dict(n=k, kind='chunk', a=a_))
         say('رقع صغيرة أُعطيت ضوء جارتها', fixed_)
+        ak = hashlib.md5(repr(sorted(mk.items())).encode() + b''.join(np.array([c for v in o.data.vertices for c in v.co], np.float32).tobytes() + np.array(o.matrix_world, np.float32).tobytes() for o in [*s.mo, *s.po.values()])).hexdigest(); cf = tmp / 'ao.npz'; ca = dict(np.load(cf)) if cf.exists() else {}; ca = ca if str(ca.get('key')) == ak else {'key': np.array(ak)}
+        def kept(k, f):
+            if k not in ca: ca[k] = np.asarray(f())
+            return ca[k]
         def iso(o): s.only(s.room(sum((o.matrix_world @ Vector(c) for c in o.bound_box), Vector()) / 8)); return s.aobake(o) # القطعة تُظلَّل بما حولها في مكانها
-        for (h, i, m), o in zip(s.mv, s.mo): meshes.append(dict(n=f'm{h}_{i}', kind='mover', hole=h, mv=i, a=s.arrays(o, False, None if getattr(m, 'noao', 0) else iso(o))))
+        for (h, i, m), o in zip(s.mv, s.mo): meshes.append(dict(n=f'm{h}_{i}', kind='mover', hole=h, mv=i, a=s.arrays(o, False, None if getattr(m, 'noao', 0) else kept(f'm{h}_{i}', lambda: iso(o)))))
         [setattr(o, 'hide_render', True) for o in list(s.o.values()) + s.io] # النسخ الأصلية تُظلَّل وحدها
-        for k, o in s.po.items(): meshes.append(dict(n=k, kind='proto', sway=s.pr[k][1], a=s.arrays(o, False, s.aobake(o)))); o.hide_render = True
+        for k, o in s.po.items(): meshes.append(dict(n=k, kind='proto', sway=s.pr[k][1], a=s.arrays(o, False, kept('p_' + k, lambda: s.aobake(o))))); o.hide_render = True
+        np.savez(cf, **ca)
         if getattr(s, 'wt', None): m = Mesh(); m.add(s.wt[0], s.wt[2], 'teal'); v = np.array(s.wt[0]); lo = v.min(0); ex = max(.0015 * 65535, float((v.max(0) - lo).max()) * 1.0001); buf = np.zeros((len(v), 20), np.uint8); buf[:, 0:6] = np.round((v - lo) / ex * 65535).astype('<u2').view(np.uint8).reshape(-1, 6); buf[:, 7] = np.array(s.wt[1]) * 255; buf[:, 8:10] = 0; meshes.append(dict(n='water', kind='water', a=dict(lo=lo, hi=v.max(0), ex=ex, vb=buf, ib=np.array(s.wt[2], np.uint32).ravel())))
         li = s.lit(); names = list(s.po); I = np.array([[names.index(q[0]), *q[1:8], a, b] for q, (a, b) in zip(s.ins, li)], np.float32) if s.ins else np.zeros((0, 10), np.float32)
         raw = open(tmp / 'raw.bin', 'wb'); H = dict(id=s.id, grain=[s.L['mats'][k][3] in GRAIN for k in s.names], lmax=LMAX, sun=[*s.sundir()], meshes=[], inst=len(I)); off = 0
