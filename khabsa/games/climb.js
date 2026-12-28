@@ -156,7 +156,7 @@ body.tv .climb .cgau{bottom:16px;width:22px;left:18px;top:22px}body.tv .cgau i{w
         v.trip = Math.max(0, v.trip - dt); const u = v.trip / .55;
         v.h.rotation.set(0, 0, 0); if (u > 0 && !still) { v.h.rotation.z = Math.sin(u * 12.56) * .55; v.h.position.y = Math.sin(u * Math.PI) * .25; } else { v.h.position.y = 0; if (mode === 'go') v.h.rotation.x = -.06; }
         mood(v, u > 0 ? 'dizzy' : mode === 'wet' ? 'shock' : mode === 'top' ? 'happy' : h < 2.2 ? 'shock' : red > .5 ? 'think' : 'idle');
-        v.h.anim(u > 0 || mode === 'wet' ? 'fall' : mode === 'top' ? 'cheer' : Math.abs(v.c - v.vc) > .02 ? 'run' : 'idle').tick(t);
+        v.h.anim(u > 0 || mode === 'wet' ? 'fall' : mode === 'top' ? 'cheer' : Math.abs(v.c - v.vc) > .02 ? 'run' : 'idle').tick(t); if (Q && !(u > 0) && mode !== 'wet' && mode !== 'top') Q.cling(v.h, t, Math.abs(v.c - v.vc) > .02);
         if (v.tag) { v.tag.position.set(v.x, v.g.position.y + (v.p.me ? 2.95 : 2.75), v.g.position.z + .2); }
         const hh = cap(mode === 'top' ? N : mode === 'wet' ? 0 : h, 0, N); hs.push(hh); if (v.p.me) mine = hh;
       });
