@@ -198,7 +198,7 @@ window.FZ_STAGES = (() => {
       $('.me-t', el).textContent = r.title || HEAD[r.st]; $('.me-l', el).textContent = line;
       const pb = $('.me-p b', el); $('.me-p small', el).textContent = r.unit || (o.bank ? 'تنصب في الحصالة' : 'نقطة');
       count(pb, r.pts, 720);
-      $('.me-s', el).innerHTML = (r.stat ? `<div><small>${r.stat[0]}</small><b>${r.stat[1]}</b></div>` : '') + `<div class="me-r"><small>${r.rank ? 'ترتيبك' : 'أصابوا'}</small><b>…</b></div>`;
+      $('.me-s', el).innerHTML = (r.stat ? `<div><small>${r.stat[0]}</small><b>${r.stat[1]}</b></div>` : '') + `<div class="me-r"><small>${r.rank ? 'ترتيبك' : o.id === 'mines' ? 'صمدوا' : 'أصابوا'}</small><b>…</b></div>`;
       $('.me-x', el).innerHTML = r.extra || '';
       if (r.st === 'ok') { FX.right(); F.vibrate([35, 45, 70]); } else if (r.st === 'mid') { FX.pop(700); F.vibrate(45); } else if (r.st === 'no') { FX.play('k-card', 0.5, 0.8); F.vibrate(45); }
     };
@@ -405,6 +405,60 @@ window.FZ_STAGES = (() => {
     }
   });
 
+  // ---------- ثبّت الدبوس: طاولة خرائط وبوصلة ----------
+  const rose = svg('0 0 200 200', '<circle cx="100" cy="100" r="96" fill="#C8973F"/><circle cx="100" cy="100" r="82" fill="#F8EBCB"/><circle cx="100" cy="100" r="82" fill="none" stroke="#8A5F1E" stroke-width="4"/><path d="M100 24v14M100 162v14M24 100h14M162 100h14M46 46l10 10M144 144l10 10M46 154l10-10M144 56l10-10" stroke="#8A5F1E" stroke-width="6" stroke-linecap="round"/><g class="needle"><path d="M100 34l16 66H84z" fill="#D9403A"/><path d="M100 166l16-66H84z" fill="#3B4A5C"/></g><circle cx="100" cy="100" r="9" fill="#C8973F" stroke="#8A5F1E" stroke-width="3"/>');
+  const KM = { sa: [60, 200], arab: [200, 700], world: [500, 1800] };
+  ST.add('pin', {
+    name: 'طاولة الخرائط', c: '#9C6B32', c2: '#F6DFAE', c0: '#1C1207', gate: 'split', snd: ['k-page', 0.9, 0.85],
+    set: () => `<b class="sp-lines"></b><b class="sp-rose">${rose}</b>`, aura: () => `<i class="ma-rose">${rose}</i>`,
+    pick: () => 'دبوسكم ثابت على الخريطة',
+    me: (o, r) => { const n = near(o, r, 'كم', (x) => `${num(Math.round(x.err))} <small>كم</small>`, KM[o.d.m] || KM.arab); if (n.stat) n.stat[0] = o.m.ind ? 'بينك وبينه' : 'بينكم وبينه'; return Object.assign(n, { extra: `<div class="me-ans"><small>المكان</small><b>${esc(o.d.p)}</b></div>` }); }
+  });
+
+  // ---------- رتّبها صح: رفوف ----------
+  const board4 = '<svg viewBox="0 0 160 30" width="160" height="30" preserveAspectRatio="none"><path d="M0 0h160v30H0z" fill="#8F4A17"/><path d="M0 0h160v8H0z" fill="#D98C48"/><path d="M0 18q40-5 80 0t80 0" stroke="#6E3510" stroke-width="2.4" fill="none"/></svg>';
+  const boxes = svg('0 0 260 200', '<path d="M0 182h260v14H0z" fill="#8F4A17"/><path d="M0 182h260v5H0z" fill="#D98C48"/><rect x="14" y="112" width="70" height="70" rx="6" fill="#FFC94A"/><path d="M42 112h14v26H42z" fill="#E59A1C"/><rect x="92" y="78" width="80" height="104" rx="6" fill="#5CC2F5"/><path d="M92 100h80v16H92z" fill="#fff" opacity=".6"/><rect x="180" y="128" width="66" height="54" rx="6" fill="#3CC48A"/><path d="M206 128h14v20h-14z" fill="#11805A"/><rect x="26" y="62" width="50" height="50" rx="6" fill="#F25C54"/><path d="M44 62h13v18H44z" fill="#B83F39"/>');
+  ST.add('order', {
+    name: 'الرفوف', c: '#E2661A', c2: '#FFE0B0', c0: '#210C02', gate: 'up', snd: ['k-deal', 0.9], foot: board4,
+    set: () => `<b class="so-shelves"></b><b class="so-box">${boxes}</b>`, aura: () => '<i class="ma-steps"><u></u><u></u><u></u><u></u></i>',
+    pick: (d, v) => `<span class="so-pick">${String(v).split(',').map((i, k) => `<span><i>${ar(k + 1)}</i>${esc(String(d.items[+i] || '').split('|')[0])}</span>`).join('')}</span>`,
+    me: ({ rev, m }) => {
+      const n = (rev.nc || {})[m.pid]; if (n == null) return {};
+      return { st: n === 4 ? 'ok' : n ? 'mid' : 'no', title: n === 4 ? 'ترتيب مثالي!' : n ? `${n === 1 ? 'وحدة' : n === 2 ? 'ثنتين' : 'ثلاث'} في مكانها` : 'ولا وحدة!', line: n === 4 ? 'كل بطاقة في رفّها' : n ? 'قرّبت، والجاية تكمّلها' : 'معليش، الجايات أكثر', top: 'الأول!', stat: ['في مكانها', `${ar(n)} <small>من ٤</small>`] };
+    }
+  });
+
+  // ---------- الكلمة الدخيلة: صف كشافات ----------
+  const lampS = (c) => `<g><path d="M20 0h12v22H20z" fill="#5A2148"/><path d="M6 20h40l6 34H0z" fill="#7B2C63"/><ellipse cx="26" cy="56" rx="27" ry="9" fill="${c}"/></g>`;
+  const rig = '<svg viewBox="0 0 176 78" width="176" height="78"><path d="M0 4h176v9H0z" fill="#3B1230"/><path d="M0 4l22 9 22-9 22 9 22-9 22 9 22-9 22 9 22-9" stroke="#7B2C63" stroke-width="3" fill="none"/>' + `<g transform="translate(62 12)">${lampS('#FFF3B0')}</g></svg>`;
+  const spot = svg('0 0 220 210', '<path d="M60 60 150 24l60 170H20z" fill="#FFE14D" opacity=".28"/><g transform="rotate(-20 100 50)"><path d="M58 16h72l16 58H42z" fill="#7B2C63"/><ellipse cx="94" cy="76" rx="54" ry="15" fill="#FFF3B0"/></g><path d="M92 74 84 190M96 74l40 116" stroke="#5A2148" stroke-width="9" stroke-linecap="round"/><path d="M66 192h92" stroke="#7B2C63" stroke-width="9" stroke-linecap="round"/>');
+  const odT = (x) => { const [t, e = ''] = String(x || '').split('|'); return `${e ? `${e} ` : ''}${esc(t)}`; };
+  ST.add('odd', {
+    name: 'الكشافات', c: '#B4208A', c2: '#FFE14D', c0: '#1A0516', gate: 'vsplit', snd: ['s-spark', 0.7, 0.9], top: rig,
+    set: () => `<b class="ss-beams"></b><b class="ss-spot">${spot}</b>`, aura: () => '<i class="ma-beam"></i>', pick: (d, v) => odT(d.w[+v]),
+    me: ({ d, rev }, r) => ({ top: 'الأسرع!', extra: r.st === 'ok' ? `<div class="me-why">${esc((rev.k || {}).why || '')}</div>` : right(`<b>${odT(d.w[(rev.k || {}).ans])}</b>`) })
+  });
+
+  // ---------- أكمِل المثل: مخطوطة ----------
+  const border = '<svg viewBox="0 0 80 44" width="80" height="44"><path d="M0 0h80v44H0z" fill="#0F5A38"/><path d="M0 4h80M0 40h80" stroke="#F5D98B" stroke-width="3"/><path d="M40 7 58 22 40 37 22 22z" fill="none" stroke="#F5D98B" stroke-width="3.4"/><path d="M40 14l9 8-9 8-9-8z" fill="#F5D98B"/><path d="M0 7 18 22 0 37M80 7 62 22l18 15" fill="none" stroke="#F5D98B" stroke-width="3.4"/></svg>';
+  const scroll = svg('0 0 240 200', '<path d="M42 30h150v140H42z" fill="#F8EBCB"/><rect x="26" y="14" width="182" height="26" rx="13" fill="#C8973F"/><rect x="26" y="160" width="182" height="26" rx="13" fill="#C8973F"/><circle cx="26" cy="27" r="11" fill="#8A5F1E"/><circle cx="208" cy="27" r="11" fill="#8A5F1E"/><circle cx="26" cy="173" r="11" fill="#8A5F1E"/><circle cx="208" cy="173" r="11" fill="#8A5F1E"/><path d="M66 66h104M66 90h104M66 114h64" stroke="#7A5A2A" stroke-width="7" stroke-linecap="round"/><path d="M84 114h30" stroke="#D9403A" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 12"/><path d="M232 34q-46 26-72 102l-6 24 18-18q48-44 60-108z" fill="#1E9E63"/><path d="M226 46q-40 34-70 110" stroke="#0F5A38" stroke-width="4" fill="none"/>');
+  ST.add('proverb', {
+    name: 'المخطوطة', c: '#1B7F4F', c2: '#F5D98B', c0: '#041A0F', gate: 'side', snd: ['write', 0.7], top: border,
+    set: () => `<b class="sm-orn"></b><b class="sm-scroll">${scroll}</b>`, aura: () => '<i class="ma-star8"></i>', pick: pickOpt, me: mcMe('الأسرع!')
+  });
+
+  // ---------- الألغام: برّ ليلي ----------
+  const dunes = svg('0 0 1280 300', '<path d="M0 300V150Q200 60 430 140T900 110t380 50v140z" fill="#8A7650" opacity=".45"/><path d="M0 300V210q220-90 470-10t420-20 390 10v110z" fill="#6E5C3A" opacity=".8"/><path d="M0 300v-46q300-60 640-6t640-14v66z" fill="#3E3322"/>');
+  const flagS = svg('0 0 200 200', '<path d="M20 176q80-40 160 0z" fill="#C9A968"/><circle cx="100" cy="146" r="40" fill="#2B2F45"/><path d="M100 96v14M62 118l10 9M138 118l-10 9" stroke="#2B2F45" stroke-width="12" stroke-linecap="round"/><circle cx="86" cy="132" r="9" fill="#fff" opacity=".35"/><path d="M100 98q4-26 30-28" stroke="#C9A968" stroke-width="7" fill="none" stroke-linecap="round"/><path class="fz-sp" d="M132 52l6 12 12 6-12 6-6 12-6-12-12-6 12-6z" fill="#FFD34D"/><path d="M20 176q80-40 160 0z" fill="#C9A968" opacity=".9"/>');
+  ST.add('mines', {
+    name: 'البر الليلي', c: '#4E58B4', c2: '#F2D08A', c0: '#0B0E24', gate: 'vsplit', snd: ['k-dig', 0.9], crowd: false,
+    set: () => `<b class="sn-stars"></b><b class="sn-moon"></b><b class="sn-dunes">${dunes}</b><b class="sn-mine">${flagS}</b>`, aura: () => '<i class="ma-halo"></i>',
+    me: ({ d, rev, key, m }) => {
+      const out = (rev.out || []).includes(key), pot = (rev.pot || {})[key] || 0, all = Object.keys(rev.pot || {}), alive = all.filter((k) => !(rev.out || []).includes(k));
+      return { st: out ? 'no' : 'ok', pts: out ? 0 : pot, title: out ? 'بووم!' : m.ind ? 'نجوت!' : 'نجوتوا!', line: out ? 'لغم خبّاه غيركم، والجاية أحذر' : 'أعصاب من حديد', top: 'آخر الصامدين!', rank: out ? 0 : 1 + alive.filter((k) => (rev.pot[k] || 0) > pot).length, of: all.length, right: alive.length, tie: alive.length > 1, stat: null, unit: 'نقطة' };
+    }
+  });
+
   setTimeout(() => { try { window.FZ.FX.preload(['s-awning', 's-thunk', 's-bow', 's-spark', 'k-stamp', 'k-card', 'hit', 'whoosh']); } catch (e) { /* بلا صوت */ } }, 1400);
 
   // ---------- قرّب من الرقم: ورشة القياس ----------
@@ -433,6 +487,13 @@ window.FZ_STAGES = (() => {
     ['.host .stage > .q-big', '.q-big', 1.5, 2.8, 'snap'],
     ['.host .stage .mc-host .mc-opt span', '.mc-opt', 1.35, 2.5],
     ['.host .stage > .pcard .pc-txt b', '.pc-txt', 2.75, 4.6, 'price'],
+    ['.host .stage .pl-n', '.pin-qt', 2.75, 4.8, 'pin'],
+    ['.host .stage > .q-big', '.q-big', 2.75, 4, 'order odd'],
+    ['.host .cards-row .oc-t', '.ocard', 1.3, 2.4, 'order'],
+    ['.host .stage .od-t', '.od-tile', 1.6, 3.2, 'odd'],
+    ['.host .pv-rev .verse', '.pv-box', 2.2, 4, 'proverb'],
+    ['.host .stage > .pv-box .verse', '.pv-box', 2.75, 4, 'proverb'],
+    ['.play .pg-body > .pv-box .verse', '.pv-box', 1.2, 1.9, 'proverb'],
     // الجوال: السؤال أكبر ما يسعه النصف العلوي
     ['.play .pg-body > .rx-cmd b', '.rx-cmd', 1.7, 3.6, 'reflex'],
     ['.play .pg-body > .q-big', '.q-big', 1.2, 2.3],

@@ -20,7 +20,7 @@
   let S = null, T = {}, P = {}, SCORE = null;
   let offset = 0, timer = 0, watchers = [], offMine = null, offLead = null, offSugg = null, sugg = {}, suggCbs = [], endCbs = [], ended = false;
   let rendered = '';       // مفتاح آخر عرض حتى ما نعيد الرسم بلا داعي
-  let mineAns = null, leadAns = null, myBomb = null, endKey = '', offCrowd = null, crowdGot = [], sending = null, lastBeat = 0, roundId = '';
+  let mineAns = null, leadAns = null, myBomb = null, endKey = '', offCrowd = null, crowdGot = [], sending = null, lastBeat = 0, roundId = '', roundPh = '';
   const now = () => Date.now() + offset;
   const room = () => me && me.room;
 
@@ -167,9 +167,11 @@
     // نفس الجولة تغيّرت مرحلتها (قفل ثم كشف): جوابي ومن أرسل يبقيان كما هما
     const rid = S ? S.r + '|' + (S.sub || '') : '';
     if (rid !== roundId) {
+      if (S && S.ph === 'play' && S.g !== 'mines' && roundPh === 'play') F.toast('المقدّم بدّل السؤال');
       roundId = rid; mineAns = null; leadAns = null; sugg = {}; sending = null; crowdGot = []; lastBeat = 0;
       if (offCrowd) { offCrowd(); offCrowd = null; }
     }
+    roundPh = S ? S.ph : '';
     if (offMine) { offMine(); offMine = null; }
     if (offSugg) { offSugg(); offSugg = null; }
     if (offLead) { offLead(); offLead = null; }
@@ -290,7 +292,7 @@
   // انتظار حي بعد الإرسال (في المسارح): من أرسل ومن بقي. نقرأ من أرسل فقط بعد ما ينقفل جوابنا
   const mustSend = () => (S.m === 'team' ? Object.keys(T).map((t) => T[t].l).filter((pid) => pid && P[pid] && P[pid].on !== false) : Object.keys(P).filter((pid) => P[pid].on !== false));
   function showWait() {
-    if (!ST.id || !S || (S.ph !== 'play' && S.ph !== 'lock')) return;
+    if (!ST.id || !S || S.g === 'mines' || (S.ph !== 'play' && S.ph !== 'lock')) return;
     const v = mineAns != null ? mineAns : sending != null ? sending : leadAns, body = $('#pgame .pg-body'); if (v == null || !body) return;
     const m = whoAmI(), lead = mineAns == null && sending == null;
     if (!offCrowd && (mineAns != null || lead) && ST.st(S.g).crowd !== false) {
@@ -396,13 +398,17 @@
       const nm = (ak) => (d.unit === 'team' ? (T[ak] ? T[ak].n : '') : (P[ak] ? P[ak].n : ''));
       const col = (ak) => (d.unit === 'team' ? (T[ak] ? T[ak].c : '#888') : F.pcolor(ak));
       const order = (d.order || []).slice().sort((a, b) => ((d.out || []).includes(a) - (d.out || []).includes(b)) || (((d.pot || {})[b] || 0) - ((d.pot || {})[a] || 0)));
-      el.innerHTML = `<div class="pg-body reveal"><div class="m-turn end">🔍 نكشف أماكن الألغام…</div>${GM.minesBoard({ n, rev: d.rev })}
-        <ol class="mx-list end">${order.map((ak, i) => { const out = (d.out || []).includes(ak); return `<li class="mx-row ${out ? 'out' : 'won'} ${ak === m.unit ? 'me' : ''}" style="--tc:${col(ak)};--d:${i}"><i class="mx-dot"></i><b>${esc(nm(ak))}</b><span>${out ? '💥 انفجر' : '🛡️ نجا'}</span><em>${out ? '٠' : '+' + ar((d.pot || {})[ak] || 0)}</em></li>`; }).join('')}</ol></div>`;
-      const body = $('.pg-body', el);
+      const card0 = '<section class="st-me" aria-live="polite"></section><section class="st-more"><h3>تفاصيل الجولة</h3>';
+      el.innerHTML = `${ST.has('mines') ? card0 : ''}<div class="pg-body reveal"><div class="m-turn end">🔍 نكشف أماكن الألغام…</div>${GM.minesBoard({ n, rev: d.rev })}
+        <ol class="mx-list end">${order.map((ak, i) => { const out = (d.out || []).includes(ak); return `<li class="mx-row ${out ? 'out' : 'won'} ${ak === m.unit ? 'me' : ''}" style="--tc:${col(ak)};--d:${i}"><i class="mx-dot"></i><b>${esc(nm(ak))}</b><span>${out ? '💥 انفجر' : '🛡️ نجا'}</span><em>${out ? '٠' : '+' + ar((d.pot || {})[ak] || 0)}</em></li>`; }).join('')}</ol></div>${ST.has('mines') ? '</section>' : ''}`;
+      const body = $('.pg-body', el), key = d.unit === 'team' ? m.team : me.pid;
+      const card = ST.has('mines') ? ST.card($('.st-me', el), { id: 'mines', d, rev, m, P, T, key, seed: +S.r + me.pid.charCodeAt(2) }) : null;
+      if (card) window.scrollTo(0, 0);
       GM.minesEndAnim($('.mines', el), { bombs: rev.bombs || {}, owners: rev.owners || {}, T }).then(() => {
         if (!body.isConnected) return;
         const t = $('.m-turn', body); if (t) t.textContent = '🏁 نهاية الجولة';
         const l = $('.mx-list', body); if (l) l.classList.add('show');
+        if (card) { card.hit(); setTimeout(card.fin, 700); return; }
         body.insertAdjacentHTML('afterbegin', myPts(m, rev));
         const got = (rev.pp && rev.pp[me.pid]) || (rev.tp && rev.tp[m.team]);
         if (got > 0) { FX.clap(4); F.confetti($('#confetti'), { count: 60 }); } else FX.wrong();
