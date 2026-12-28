@@ -298,7 +298,7 @@
       offCrowd = Net.watch(`${me.room}/a/${r}`, (x) => { if (!S || S.r !== r) return; crowdGot = Object.keys(x || {}); const b = $('#pgame .pg-body'); if (b) ST.crowd(b, crowdGot, mustSend()); });
     }
     suggCbs = [];
-    ST.waiting(body, { id: S.g, d: parse(S.d) || {}, v, me: m, arrived: mineAns != null, team: lead, lock: S.ph === 'lock', who: mustSend(), got: crowdGot.length ? crowdGot : mineAns != null ? [me.pid] : [], tc: (pid) => (m.ind || !P[pid] || !T[P[pid].t] ? F.pcolor(pid) : T[P[pid].t].c), seed: +S.r + me.pid.charCodeAt(1) });
+    ST.waiting(body, { P, id: S.g, d: parse(S.d) || {}, v, me: m, arrived: mineAns != null, team: lead, lock: S.ph === 'lock', who: mustSend(), got: crowdGot.length ? crowdGot : mineAns != null ? [me.pid] : [], tc: (pid) => (m.ind || !P[pid] || !T[P[pid].t] ? F.pcolor(pid) : T[P[pid].t].c), seed: +S.r + me.pid.charCodeAt(1) });
   }
   function sentNote() {
     const n = $('#sentNote'); if (n && !ST.id) { n.hidden = false; n.textContent = 'وصلت إجابتك ✓'; }
@@ -324,7 +324,7 @@
       const body = $('.pg-body', el);
       const waitText = g.mode === 'duel' ? `يرسم الآن: ${Object.keys(S.dw || {}).map((p) => (P[p] ? P[p].n : '')).filter(Boolean).join('، ')}` : '';
       g.phone(body, { d, me: m, can, sent: mineAns, submit, view, r: S.r, P, T, waitText, suggest: suggestOn() && S.ph === 'play' ? suggest : null, sugg: () => sugg, onSugg: (f) => suggCbs.push(f), dl: S.dl, left: () => (S.at + S.dl * 1000 - now()) / 1000, onEnd: (f) => endCbs.push(f) });
-      if (S.m === 'team' && !m.isLeader) {
+      if (S.m === 'team' && !m.isLeader && !(ST.id && suggestOn())) {
         const ln = m.leader && P[m.leader] ? '«' + esc(P[m.leader].n) + '»' : '';
         body.insertAdjacentHTML('beforeend', suggestOn() ? `<p class="consult">🗣️ اقترح إجابتك، والقائد ${ln} يشوف اقتراحاتكم ويعتمد الإجابة النهائية</p>` : `<p class="consult">🗣️ تشاوروا! ${ln ? 'القائد ' + ln + ' يرسل' : ''}</p>`);
         leadNote();

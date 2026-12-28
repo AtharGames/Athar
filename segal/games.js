@@ -156,6 +156,9 @@ window.FZ_GAMES = (() => {
     })();
   }
 
+  // إيقاع الكشف المرتّب (الرسم والوصف): البقية بسرعة، وأفضل ثلاثة على مهل
+  const TOP = 1750, restGap = (n) => Math.max(160, 1300 / Math.max(1, n - 3));
+  const rankCue = (n) => (n ? 500 + Math.max(0, n - 3) * (380 + restGap(n)) + (Math.min(3, n) - 1) * TOP + 1130 : 500);
   // ---------- تحدي الرسم: الكشف بالتشويق للجميع ----------
   const loadImg = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
   // تعليق محلي لو ما فيه ذكاء
@@ -173,7 +176,7 @@ window.FZ_GAMES = (() => {
     const order = Object.keys(sim).sort((a, b) => (sim[a] - sim[b]) || ((rv.rank || {})[b] - (rv.rank || {})[a]));
     const n = order.length, myPid = mine && mine.pid;
     const col = (pid) => (c.P[pid] ? (c.ind ? window.FZ.pcolor(pid) : teamColor(c.T, c.P[pid].t)) : '#888');
-    el.innerHTML = `<div class="dr-rev"><figure class="frame orig">${t.svg}<figcaption>الأصل: ${esc(t.title)}</figcaption></figure>
+    el.innerHTML = `<div class="dr-rev ${n > 0 && n < 3 ? 'row' : ''}"><figure class="frame orig">${t.svg}<figcaption>الأصل: ${esc(t.title)}</figcaption></figure>
       <div class="dr-grid ${n > 4 ? 'many' : ''}">${n ? '' : '<p class="empty">ما وصلت رسمات</p>'}</div>
       <p class="judge">${rv.by === 'ai' ? '🤖 حكم الذكاء الاصطناعي' : '🔍 حكم آلي بمقارنة الألوان والأماكن'}${mine ? '' : aiNote(rv)}</p></div>`;
     const root = $('.dr-rev', el), grid = $('.dr-grid', root);
@@ -187,29 +190,30 @@ window.FZ_GAMES = (() => {
         const pid = order[i], top = n - i <= 3, rank = n - i, me = myPid != null && pid === myPid;
         const card = document.createElement('figure');
         card.className = `frame dr-card ${top ? 'top wait' : ''} ${me ? 'me' : ''}`;
-        card.style.setProperty('--tc', col(pid));
+        card.style.setProperty('--tc', col(pid)); card.style.order = i % 2 ? 1 : 3; // في الصف الواحد: رسمة، الأصل، رسمة
         card.innerHTML = `<i class="dr-rk">${ar(rank)}</i><img src="${src(pid)}" alt="رسمة ${esc(pname(c.P, pid))}">
           <figcaption><span class="tchip" style="--tc:${col(pid)}">${esc(pname(c.P, pid))}</span>${whoTag(c, pid)}<b class="dr-sim">٠٪</b><em>${plus((c.pp || rv.pp || {})[pid] || 0)}</em></figcaption>
           <p class="dr-note" hidden>${esc((rv.notes || {})[pid] || '')}</p>`;
         grid.prepend(card);
         if (top) {
           if (rank === 1) FX.play('riser', 0.55);
-          for (let k = 0; k < 5 && alive(); k++) { FX.tick(0.2); await wait(170); }
+          for (let k = 0; k < 3 && alive(); k++) { FX.tick(0.2); await wait(150); }
           card.classList.remove('wait');
         }
         FX.pop(top ? 700 : 520);
-        await countTo($('.dr-sim', card), sim[pid] || 0, top ? 900 : 450);
+        await countTo($('.dr-sim', card), sim[pid] || 0, top ? 680 : 380);
         if (!alive()) return;
         const nt = $('.dr-note', card); if (nt.textContent) nt.hidden = false;
         if (i === n - 1) {
+          await wait(ST.left(c)); if (!alive()) return; if (c.hit) c.hit();
           card.classList.add('win'); card.insertAdjacentHTML('afterbegin', '<span class="dr-crown">👑</span>'); FX.play('stamp', 0.7);
           FX.clap(5);
           if (!c.quiet && (myPid == null || me)) window.FZ.confetti(document.getElementById('confetti'), { count: 110 });
         }
-        await wait(top ? 900 : Math.max(180, 1400 / Math.max(1, n - 3)));
+        await wait(top ? 620 : restGap(n));
       }
       await wait(700);
-      tl.end(); if (alive() && done) done();
+      if (c.hit && !n) c.hit(); if (c.place) c.place(); tl.end(); if (alive() && done) done();
     })();
   }
 
@@ -287,24 +291,25 @@ window.FZ_GAMES = (() => {
         list.prepend(li);
         if (top) {
           if (rank === 1) FX.play('riser', 0.55);
-          for (let k = 0; k < 5 && alive(); k++) { FX.tick(0.2); await wait(170); }
+          for (let k = 0; k < 3 && alive(); k++) { FX.tick(0.2); await wait(150); }
           li.classList.remove('wait');
         }
         FX.pop(top ? 700 : 520);
-        await countTo($('.ds-sc', li), sc[pid] || 0, top ? 900 : 450);
+        await countTo($('.ds-sc', li), sc[pid] || 0, top ? 680 : 380);
         if (!alive()) return;
         li.style.setProperty('--p', ((sc[pid] || 0) / 100).toFixed(3));
         const hb = $('.ds-hits', li); hb.hidden = false;
         const nt = $('.ds-note', li); if (nt.textContent) nt.hidden = false;
         if (i === n - 1) {
+          await wait(ST.left(c)); if (!alive()) return; if (c.hit) c.hit();
           li.classList.add('win'); li.insertAdjacentHTML('afterbegin', '<span class="dr-crown">👑</span>'); FX.play('stamp', 0.7);
           FX.clap(5);
           if (!c.quiet && (myPid == null || me)) window.FZ.confetti(document.getElementById('confetti'), { count: 110 });
         }
-        await wait(top ? 1100 : Math.max(180, 1400 / Math.max(1, n - 3)));
+        await wait(top ? 620 : restGap(n));
       }
       await wait(700);
-      tl.end(); if (alive() && done) done();
+      if (c.hit && !n) c.hit(); if (c.place) c.place(); tl.end(); if (alive() && done) done();
     })();
   }
 
@@ -1114,7 +1119,8 @@ window.FZ_GAMES = (() => {
         el.innerHTML = `<figure class="frame ref">${t.svg}</figure>${PAD}`;
         drawPad(el, c);
       },
-      phoneRev(el, c) { drawReveal(el, c, { done: c.done, mine: c.me, load: c.loadA }); }
+      phoneRev(el, c) { drawReveal(el, c, { done: c.done, mine: c.me, load: c.loadA }); },
+      cue: (d, rev) => rankCue(Object.keys(rev.sim || {}).length) + 250
     },
 
     // ---------- ٦) قرّب من الرقم ----------
@@ -1191,7 +1197,8 @@ window.FZ_GAMES = (() => {
         // إرسال تلقائي قبل نهاية الوقت
         c.onEnd(() => { if (ta.value.trim()) send(); });
       },
-      phoneRev(el, c) { descReveal(el, c, { done: c.done, mine: c.me, load: c.loadA }); }
+      phoneRev(el, c) { descReveal(el, c, { done: c.done, mine: c.me, load: c.loadA }); },
+      cue: (d, rev) => rankCue(Object.keys(rev.sc || {}).length) + 150
     },
 
     // ---------- ٨) ثبّت الدبوس ----------

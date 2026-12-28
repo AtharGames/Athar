@@ -288,7 +288,7 @@ window.FZ_STAGES = (() => {
   }
   // [النص، صندوقه، أصغر، أكبر] لكل مسرح: يُعاد مع تغيّر الشاشة أو وصول الخط
   const FITS = [];
-  const fitAll = () => { if (cur) FITS.forEach(([sel, box, a, b, on]) => { if (!on || on === cur) fit($$(sel), box, a, b); }); };
+  const fitAll = () => { if (cur) FITS.forEach(([sel, box, a, b, on]) => { if (!on || on.split(' ').includes(cur)) fit($$(sel), box, a, b); }); };
   let fitT = 0; const refit = () => { cancelAnimationFrame(fitT); fitT = requestAnimationFrame(fitAll); };
   window.addEventListener('resize', refit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
@@ -376,6 +376,35 @@ window.FZ_STAGES = (() => {
     me: (o, r) => { const a = (o.rev.ans || {})[o.m.unit], b = mcMe('أول من عرفها!')(o, r); if (a && a.ok) b.stat = ['المكشوف', `${ar(a.n)} <small>من ٢٤</small>`]; return b; }
   });
 
+  // ---------- تحدي الرسم: مرسم وصبغ يسيل ----------
+  const drip = '<svg viewBox="0 0 176 78" width="176" height="78" preserveAspectRatio="none"><path d="M0 0h44v40a9 9 0 0 1-18 0v-6a6 6 0 0 0-12 0v24a7 7 0 0 1-14 0z" fill="#FFC94A"/><path d="M44 0h44v30a8 8 0 0 0-16 0v34a8 8 0 0 1-16 0V34a6 6 0 0 0-12 0z" fill="#3CC48A"/><path d="M88 0h44v52a8 8 0 0 1-16 0V32a6 6 0 0 0-12 0v12a8 8 0 0 1-16 0z" fill="#5CC2F5"/><path d="M132 0h44v36a7 7 0 0 0-14 0v30a8 8 0 0 1-16 0V32a7 7 0 0 0-14 0z" fill="#F25C54"/><path d="M0 0h176v10H0z" fill="#fff" opacity=".25"/></svg>';
+  const pots = svg('0 0 240 210', '<path d="M88 92 60 10l14-6 34 86z" fill="#C98F4E"/><path d="M56 14 48-14q16-6 22 14z" fill="#5CC2F5"/><path d="M112 92 118 0h15l-2 92z" fill="#E3B667"/><path d="M117 4q-4-24 9-34 12 12 8 34z" fill="#F25C54"/><path d="M142 92l36-78 13 7-32 74z" fill="#C98F4E"/><path d="M177 18q4-22 22-26 2 18-9 33z" fill="#FFC94A"/><path d="M68 84h110l-12 118H80z" fill="#F6E7D4"/><path d="M66 78h114v18H66z" fill="#fff"/><path d="M80 130h88v30H78z" fill="#D9417E"/><circle cx="34" cy="186" r="20" fill="#3CC48A"/><circle cx="208" cy="190" r="16" fill="#5CC2F5"/>');
+  const pic = (v) => (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v) ? `<img class="sw-pic" src="${v}" alt="رسمتك">` : '');
+  ST.add('draw', {
+    name: 'المرسم', c: '#D9417E', c2: '#FFE3C2', c0: '#1F0714', gate: 'up', snd: ['k-pencil', 0.9], top: drip, crowd: false,
+    set: () => `<b class="sd-pots">${pots}</b>`, aura: () => '<i class="ma-blot"></i>', pick: (d, v) => pic(v),
+    me: ({ rev, m, P }, r) => {
+      const S = rev.sim || {}, id = S[m.pid] != null ? m.pid : Object.keys(S).find((p) => P[p] && String(P[p].t) === m.team), own = id === m.pid; if (!id) return m.ind ? {} : { title: 'ما وصلت رسمة' };
+      const v = S[id], T = v >= 65 ? ['لوحة فنان!', 'طلعت قريبة من الأصل'] : v >= 40 ? ['قريبة!', 'الفكرة واضحة، والجاية أدق'] : ['فن تجريدي!', 'الوقت ظلمك، عوّضها'];
+      return { st: v >= 65 || (rev.rank || {})[id] === 0 ? 'ok' : v >= 40 ? 'mid' : 'no', pts: (rev.pp || {})[id] || 0, title: T[0], line: own ? T[1] : `رسّامكم ${esc(P[id].n)}`, top: 'أحسن رسمة!', rank: ((rev.rank || {})[id] || 0) + 1, of: Object.keys(S).length, tie: false, stat: ['التشابه', `${ar(v)}٪`] };
+    }
+  });
+
+  // ---------- أدق وصف: دفتر ملاحظات ----------
+  const spiral = '<svg viewBox="0 0 40 44" width="40" height="44" preserveAspectRatio="none"><path d="M0 22h40v22H0z" fill="#F7F4DC" opacity=".16"/><circle cx="20" cy="31" r="6" fill="#0F1A08"/><path d="M20 31V12a7 7 0 0 1 9-6" stroke="#E8EFD6" stroke-width="5" fill="none" stroke-linecap="round"/></svg>';
+  const pencil = svg('0 0 240 200', '<path d="M8 40h150v150H8z" fill="#F7F4DC"/><path d="M8 40h150v20H8z" fill="#C7DB9A"/><path d="M26 84h112M26 106h112M26 128h84M26 150h98" stroke="#7FA04A" stroke-width="6" stroke-linecap="round"/><g transform="rotate(38 170 90)"><path d="M156-6h30v132l-15 32-15-32z" fill="#FFC94A"/><path d="M166-6h10v132h-10z" fill="#E59A1C"/><path d="M156 126h30l-15 32z" fill="#F6E7D4"/><path d="M165 145h12l-6 13z" fill="#2B2F3A"/><path d="M156-26h30v20h-30z" fill="#F07DB6"/></g>');
+  ST.add('describe', {
+    name: 'دفتر الملاحظات', c: '#5F8E22', c2: '#EEF3C4', c0: '#0F1A08', gate: 'side', snd: ['k-page', 0.9], top: spiral, crowd: false,
+    set: () => `<b class="sw-lines"></b><b class="sw-pad">${pencil}</b>`, aura: () => '<i class="ma-note"></i>',
+    pick: (d, v) => esc(String(v).slice(0, 70)) + (String(v).length > 70 ? '…' : ''),
+    me: ({ rev, m }, r) => {
+      const v = (rev.sc || {})[m.pid]; if (v == null) return {};
+      const h = (rev.hits || {})[m.pid] || [], n = Object.values(rev.sc).filter((x) => x > v).length + 1;
+      const T = v >= 65 ? ['عينك كاميرا!', 'ما فاتك شي'] : v >= 35 ? ['وصف حلو!', 'زد التفاصيل وتفوز'] : ['بداية', 'العدد واللون والمكان كلها تنحسب'];
+      return { st: v >= 65 || (n === 1 && v >= 20) ? 'ok' : v >= 35 ? 'mid' : 'no', title: T[0], line: T[1], top: 'أدق وصف!', rank: n, of: Object.keys(rev.sc).length, stat: ['الدقة', `${ar(v)} <small>من ١٠٠</small>`], extra: h.length ? `<div class="me-hits"><small>أصبت:</small>${h.slice(0, 7).map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : '' };
+    }
+  });
+
   setTimeout(() => { try { window.FZ.FX.preload(['s-awning', 's-thunk', 's-bow', 's-spark', 'k-stamp', 'k-card', 'hit', 'whoosh']); } catch (e) { /* بلا صوت */ } }, 1400);
 
   // ---------- قرّب من الرقم: ورشة القياس ----------
@@ -400,7 +429,8 @@ window.FZ_STAGES = (() => {
   // أهم نص في كل مسرح: أكبر ما يسعه مكانه، ولا ينزل عن ٢٫٧٥rem (٤٤px على ١٢٨٠)
   ST.FITS.push(
     ['.host .stage > .rx-cmd b', '.rx-cmd', 2.75, 6.5, 'reflex'],
-    ['.host .stage > .q-big', '.q-big', 2.75, 4.4],
+    ['.host .stage > .q-big', '.q-big', 2.75, 4.4, 'quick hawk number'],
+    ['.host .stage > .q-big', '.q-big', 1.5, 2.8, 'snap'],
     ['.host .stage .mc-host .mc-opt span', '.mc-opt', 1.35, 2.5],
     ['.host .stage > .pcard .pc-txt b', '.pc-txt', 2.75, 4.6, 'price'],
     // الجوال: السؤال أكبر ما يسعه النصف العلوي
