@@ -37,8 +37,9 @@ window.FZ_MORE = (() => {
   // الجوال: آخر قيمة فقط، وكتابة واحدة كل ٤٥٠ ملي ثانية على الأكثر
   let pT = 0, pV = null, pTm = 0, pR = '';
   const put = () => { clearTimeout(pTm); pTm = 0; pT = Date.now(); const m = mine(); if (m.room) Net.set(`${m.room}/sg/${pR}/${m.pid}`, { v: pV, t: Net.TS }).catch(() => {}); };
-  function push(r, v) { pV = String(v).slice(0, 40); pR = r; const w = 450 - (Date.now() - pT); if (w <= 0) put(); else if (!pTm) pTm = setTimeout(put, w); }
-  const flush = () => { if (pTm) put(); };
+  function push(c, v) { pV = String(v).slice(0, 40); pR = c.r; const w = c.left() < 0.7 ? 0 : 450 - (Date.now() - pT); if (w <= 0) put(); else if (!pTm) pTm = setTimeout(put, w); }
+  // آخر ضغطة معلّقة: تُرسل قبل نهاية الوقت بلحظة. وإن أُقفلت الجولة بدري (سحبة كاملة أو «أنهِ الوقت») تُهمل، فالقواعد لا تقبلها بعد القفل
+  const flush = (c) => { if (!pTm) return; if (c.left() > 1.5) { clearTimeout(pTm); pTm = 0; } else put(); };
   /* تقدّم اللاعب في الجولة يبقى لو أُعيد رسم الشاشة، ويرجع من الغرفة لو حدّث الصفحة وسط الجولة.
      ready: ما نقبل ضغطة قبل ما نعرف وين وصل */
   const memo = {};
@@ -238,10 +239,10 @@ window.FZ_MORE = (() => {
     },
     phone(el, c) {
       const M = MODE[c.d.m], st = mem(c, { p: '' }, (s, v) => { s.p = [...new Set(v + s.p)].join(''); });
-      el.innerHTML = `<div class="mr-live tr-ph m-${c.d.m}"><p class="tr-rule">${M.rule}</p><p class="mr-look">عيونك على الشاشة الكبيرة</p><button type="button" class="big-tap" data-bot><b>${M.btn}</b></button></div>`; c.onEnd(flush);
+      el.innerHTML = `<div class="mr-live tr-ph m-${c.d.m}"><p class="tr-rule">${M.rule}</p><p class="mr-look">عيونك على الشاشة الكبيرة</p><button type="button" class="big-tap" data-bot><b>${M.btn}</b></button></div>`; c.onEnd(() => flush(c));
       $('.big-tap', el).addEventListener('pointerdown', (e) => {
         e.preventDefault(); const ms = elapsed(c), i = itemAt(c.d, ms); if (!st.ready || c.left() <= 0 || ms > c.d.e + 400) return;
-        again(e.currentTarget, 'hit'); F.vibrate(18); FX.tick(0.25); if (i < 0 || st.p.includes(S36(i))) return; st.p += S36(i); push(c.r, st.p);
+        again(e.currentTarget, 'hit'); F.vibrate(18); FX.tick(0.25); if (i < 0 || st.p.includes(S36(i))) return; st.p += S36(i); push(c, st.p);
       });
     },
     phoneRev(el, c) { const total = 450 + oops(c.rev).top.length * OOP; follow(el, c, { total, at: total, html: `<div class="tr-more">${trTable(c, trRows(c))}</div>` }); }
@@ -350,7 +351,8 @@ window.FZ_MORE = (() => {
           const R = readQ(sg); v = valQ(c, us, R.V);
           Object.keys(R.V).forEach((p) => { const o = old[p] || [0, 0]; if (R.V[p] > o[0]) { kick(root, p, 'pull'); FX.tick(0.16); } if (R.W[p] > o[1]) kick(root, p, 'slip'); old[p] = [R.V[p], R.W[p]]; });
         }
-        if (pull(root, us, v, m) && !over) { over = true; FX.clap(4); setTimeout(endNow, 380); }
+        if (pull(root, us, v, m) && !over) { over = true; FX.clap(4); setTimeout(endNow, 520); // مهلة حتى توقف الجوالات قبل القفل
+        }
       });
     },
     reveal(el, c) {
@@ -366,7 +368,7 @@ window.FZ_MORE = (() => {
     },
     phone(el, c) {
       if (!(c.d.u || []).includes(c.me.pid)) { el.innerHTML = `<div class="mr-live mr-watch">${CAST.of(c.me.pid, 1, 'big')}<h3>شجّع هالجولة!</h3><p class="mr-look">بدأت قبل ما تدخل، ودورك في الجاية</p></div>`; return; }
-      c.onEnd(flush); (c.d.m === 'h' ? ropeH : ropeQ)(el, c);
+      c.onEnd(() => flush(c)); (c.d.m === 'h' ? ropeH : ropeQ)(el, c);
     },
     phoneRev(el, c) {
       const us = units(c, c.d.m), { pts } = ropePts(us, c.rev.v || {}, c.d.m), rows = us.map((u) => ({ u, pts: pts[u.k] })).sort((a, b) => b.pts - a.pts);
@@ -377,6 +379,16 @@ window.FZ_MORE = (() => {
     if (m === 'h') return us.map((u) => `<span style="--tc:${u.c}">${esc(u.n)} <b>${ar((c.rev.f || {})[u.k] || 0)}</b> شدّة كاملة</span>`).join('');
     const V = c.rev.V || {}, b = Object.keys(V).filter((p) => c.P[p]).sort((x, y) => V[y] - V[x])[0]; return b && V[b] ? `<span style="--tc:${col(c, b)}">أقوى شدّاد: ${nm(c, b)} <b>${ar(V[b])}</b> صح</span>` : '';
   }
+  // الحبل المصغّر: يعرف وضع فريقه وعيونه على جواله، ويوقف الضغط لحظة السحبة الكاملة (st.over)
+  function mini(el, c, my, us, st) {
+    const m = c.d.m, max = TOP[m]; let stop = null;
+    stop = Net.watch(`${room()}/sg/${c.r}`, (sg) => {
+      const e = $('.hb-mini', el); if (!e) { if (stop) stop(); return; } if (!my) return;
+      const v = m === 'h' ? valH(c, us, pour(c.r, sg || {})).v : valQ(c, us, readQ(sg).V), best = Math.max(0, ...us.filter((u) => u !== my).map((u) => v[u.k]));
+      const x = us.length === 2 ? Math.max(-1, Math.min(1, (v[my.k] - best) / koOf(m, us))) : Math.min(1, v[my.k] / max) * 2 - 1;
+      e.style.setProperty('--x', x.toFixed(3)); e.style.setProperty('--tc', my.c); if (us.length === 2 ? Math.abs(x) >= 1 : Math.max(v[my.k], best) >= max) st.over = true;
+    });
+  }
   function ropeQ(el, c) {
     const Q = c.d.q, off = uid(c.me.pid) % Q.length, us = units(c, 'q'), my = us.find((u) => u.m.includes(c.me.pid));
     el.innerHTML = '<div class="mr-live hb-ph"><div class="hb-mini"><i></i></div><div class="hb-q"></div></div>'; const box = $('.hb-q', el);
@@ -384,27 +396,23 @@ window.FZ_MORE = (() => {
       const n = (st.ok + st.no + off) % Q.length, q = Q[n];
       box.innerHTML = `<div class="q-big">${esc(q[0])}</div><div class="hb-two">${[0, 1].map((j) => `<button type="button" class="hb-o tactile" data-bot data-j="${j}" data-n="${n}"><b>${esc(q[1 + j])}</b></button>`).join('')}</div><p class="hb-cnt"><i class="g">${ar(st.ok)} صح</i><i class="b">${ar(st.no)} غلط</i></p>`;
       $$('.hb-o', box).forEach((b) => b.addEventListener('pointerdown', (e) => {
-        e.preventDefault(); if (!st.ready || elapsed(c) < 0 || Date.now() < st.till || c.left() < 0.5 || box.dataset.busy) return;
+        e.preventDefault(); if (!st.ready || st.over || elapsed(c) < 0 || Date.now() < st.till || c.left() < 0.5 || box.dataset.busy) return;
         const ok = H(c.d.s, n, +b.dataset.j) === q[3]; box.dataset.busy = '1'; b.classList.add(ok ? 'ok' : 'no');
         if (ok) { st.ok++; F.vibrate(25); FX.pop(520 + (st.ok % 6) * 60); } else { st.no++; st.till = Date.now() + SLIP; F.vibrate([40, 30, 40]); FX.wrong(); box.classList.add('slip'); }
-        push(c.r, `${st.ok}.${st.no}`); setTimeout(() => { delete box.dataset.busy; box.classList.remove('slip'); if (box.isConnected) draw(); }, ok ? 260 : SLIP);
+        push(c, `${st.ok}.${st.no}`); setTimeout(() => { delete box.dataset.busy; box.classList.remove('slip'); if (box.isConnected) draw(); }, ok ? 260 : SLIP);
       }));
     };
     const st = mem(c, { ok: 0, no: 0, till: 0 }, (s, v) => { const [a, b] = v.split('.').map(Number); s.ok += a || 0; s.no += b || 0; }, () => { if (box.isConnected) draw(); }); draw();
-    // الحبل المصغّر: يعرف وضع فريقه وعيونه على السؤال
-    let stop = null; stop = Net.watch(`${room()}/sg/${c.r}`, (sg) => {
-      const m = $('.hb-mini', el); if (!m) { if (stop) stop(); return; } if (!my) return;
-      const v = valQ(c, us, readQ(sg).V), best = Math.max(0, ...us.filter((u) => u !== my).map((u) => v[u.k])), x = us.length === 2 ? Math.max(-1, Math.min(1, (v[my.k] - best) / koOf('q', us))) : Math.min(1, v[my.k] / TOP.q) * 2 - 1;
-      m.style.setProperty('--x', x.toFixed(3)); m.style.setProperty('--tc', my.c);
-    });
+    mini(el, c, my, us, st);
   }
   function ropeH(el, c) {
-    const my = units(c, 'h').find((u) => u.m.includes(c.me.pid)), st = mem(c, { t: [], till: 0 }, (s, v) => { s.t = v.split(',').concat(s.t); });
-    el.innerHTML = `<div class="mr-live hb-ph"><p class="hb-team" style="--tc:${my ? my.c : '#888'}">أنت مع ${esc(my ? my.n : '')}</p><p class="mr-look">عدّوا بصوت واحد، واضغطوا مع بعض</p><button type="button" class="big-tap hop" data-bot><b>هوب!</b></button></div>`;
+    const us = units(c, 'h'), my = us.find((u) => u.m.includes(c.me.pid)), st = mem(c, { t: [], till: 0 }, (s, v) => { s.t = v.split(',').concat(s.t); });
+    el.innerHTML = `<div class="mr-live hb-ph"><p class="hb-team" style="--tc:${my ? my.c : '#888'}">أنت مع ${esc(my ? my.n : '')}</p><div class="hb-mini"><i></i></div><p class="mr-look">عدّوا بصوت واحد، واضغطوا مع بعض</p><button type="button" class="big-tap hop" data-bot><b>هوب!</b></button></div>`;
     $('.big-tap', el).addEventListener('pointerdown', (e) => {
-      e.preventDefault(); const ms = elapsed(c); if (!st.ready || ms < 0 || Date.now() < st.till || c.left() < 0.4) return;
-      st.till = Date.now() + REST; st.t.push(Math.round(ms / 10).toString(36)); e.currentTarget.classList.remove('rest'); again(e.currentTarget, 'hit'); e.currentTarget.classList.add('rest'); F.vibrate(35); FX.tick(0.3); push(c.r, st.t.slice(-7).join(','));
+      e.preventDefault(); const ms = elapsed(c); if (!st.ready || st.over || ms < 0 || Date.now() < st.till || c.left() < 0.4) return;
+      st.till = Date.now() + REST; st.t.push(Math.round(ms / 10).toString(36)); e.currentTarget.classList.remove('rest'); again(e.currentTarget, 'hit'); e.currentTarget.classList.add('rest'); F.vibrate(35); FX.tick(0.3); push(c, st.t.slice(-7).join(','));
     });
+    mini(el, c, my, us, st);
   }
   ST.add('habl', {
     name: 'ساحة الرمل', c: '#B79B6C', c2: '#F2574C', c0: '#1D150A', gate: 'split', snd: ['s-bow', 0.8, 0.7],
@@ -450,13 +458,14 @@ window.FZ_MORE = (() => {
     const T = shape(s), base = norm(even(pts, 90)), S = SHAPES[s]; let best = 9;
     (S.flip ? [1, -1] : [1]).forEach((f) => { for (let g = -12; g <= 12; g += 4) { const c = Math.cos((g * Math.PI) / 180), n = Math.sin((g * Math.PI) / 180), Q = base.map((p) => [f * p[0] * c - p[1] * n, f * p[0] * n + p[1] * c]); best = Math.min(best, (near(Q, T, true) + near(T, Q, false)) / 2); } });
     const L = long(base) / long(s === 'ksa' ? smooth(T) : T, true), over = Math.max(0, L - 1.22), less = Math.max(0, 0.8 - L);
-    return Math.round(100 * Math.exp(-Math.pow(best / (S.hard ? 0.22 : 0.2), 1.15)) * Math.exp(-3.2 * over - 2.2 * less));
+    return Math.round(100 * Math.exp(-Math.pow(best / (S.hard ? 0.165 : 0.145), S.hard ? 1.7 : 1.5)) * Math.exp(-3.2 * over - 2.2 * less));
   }
   const pack = (a) => even(a, 60).map((p) => p.map((v) => String(Math.max(0, Math.min(99, Math.round(v)))).padStart(2, '0')).join('')).join('');
   const unpack = (v) => { const o = [], t = String(v || '').replace(/\D/g, ''); for (let i = 0; i + 3 < t.length; i += 4) o.push([+t.slice(i, i + 2), +t.slice(i + 2, i + 4)]); return o; };
   const path = (a, z = 1) => 'M' + a.map((p) => `${(p[0] * z).toFixed(1)} ${(p[1] * z).toFixed(1)}`).join('L');
   // ظل الشكل الصحيح، وفوقه خط اللاعب
-  const sheet = (s, v) => { const p = unpack(v); return `<svg class="db-pic" viewBox="-52 -52 104 104" aria-hidden="true"><path class="gh" d="${path(shape(s), 26)}Z"/>${p.length > 1 ? `<path class="ln" pathLength="100" d="${path(norm(p), 26)}"/>` : ''}</svg>`; };
+  const fit = (s) => { const S = shape(s), m = (k) => Math.max(...S.map((p) => Math.abs(p[k]))); return Math.min(39 / m(1), 56 / m(0)); };
+  const sheet = (s, v) => { const p = unpack(v), z = fit(s); return `<svg class="db-pic" viewBox="-62 -44 124 88" aria-hidden="true"><path class="gh" d="${path(shape(s), z)}Z"/>${p.length > 1 ? `<path class="ln" pathLength="100" d="${path(norm(p), z)}"/>` : ''}</svg>`; };
   const order = (rev) => { const S = rev.s || {}, ids = Object.keys(S).sort((a, b) => ((rev.pp || {})[a] || 0) - ((rev.pp || {})[b] || 0) || (a < b ? -1 : 1)), n = ids.length, k = Math.min(1, 9 / Math.max(1, n)); let at = 450; return { L: ids.map((p, i) => { const top = n - i <= 3, ms = top ? 1850 : Math.round(900 * k), x = { p, top, ms, at: at + Math.round(ms * 0.75) }; at += ms; return x; }), total: at }; };
 
   reg('darba', {
@@ -475,7 +484,7 @@ window.FZ_MORE = (() => {
       setTimeout(() => FX.play('k-pencil', 0.6), 250);
     },
     reveal(el, c) {
-      const { L } = order(c.rev), n = L.length, s = SHAPES[c.d.s]; el.innerHTML = `<div class="db rev"><h3 class="mr-t">${s.n}</h3><div class="db-grid" style="--n:${Math.max(4, n > 6 ? Math.ceil(n / 2) : n)}" data-two="${n > 6 ? 1 : 0}"></div></div>`;
+      const { L } = order(c.rev), n = L.length, s = SHAPES[c.d.s]; el.innerHTML = `<div class="db rev"><h3 class="mr-t">${s.n}</h3><div class="db-grid" style="--n:${Math.max(3, n > 4 ? Math.ceil(n / 2) : n)}" data-two="${n > 4 ? 1 : 0}"></div></div>`;
       const root = $('.db', el), g = $('.db-grid', root), say = $('.mr-t', root), t = ST.flow(root);
       (async () => {
         await t.wait(450); if (!n) { say.textContent = 'ما وصلت ولا رسمة'; snd(t).wrong(); await t.wait(700); }
