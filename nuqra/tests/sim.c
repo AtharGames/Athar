@@ -34,7 +34,7 @@ typedef struct { Shape s; double a[3], z0, z1; int on; Val f; } Wind;
 typedef struct { double v[2]; int on; Val f; } Belt;
 typedef struct { double x, y, z, r, t, out[3], d[3], v0, v1, k; int per, ph; int op; Val open; } Gate;
 typedef struct { int K, slow, ns; double *st; double tee[3], cup[3], low, box[4]; Tris T; double gx, gy, gc; int gw, gh, *at, *list; int np; Post *P; int nm; Mover *M; int nl; Pool *L; int nw; Wind *W; int nb; Belt *B; int ng; Gate *Q; } Course;
-typedef struct { int m, on, rest, t, pt, cool, hot, g, why, own, lf; double x, y, z, vx, vy, vz, wx, wy, wz, sx, sy, sz, lx, ly, lz; } Ball;
+typedef struct { int m, on, rest, t, pt, cool, hot, g, why, own, lf, fl; double x, y, z, vx, vy, vz, wx, wy, wz, sx, sy, sz, lx, ly, lz; } Ball;
 typedef struct { double m[12], p[12]; int go, set; } MV;
 typedef struct { const Course *C; int tick, clock, sab, k, from, n, busy; double t0; Ball b[NB]; MV mv[24]; double cP, cX, cY, cZ, cQx, cQy, cQz; int cM, cI, cn, gather, cand[4096]; } Sim;
 
@@ -129,13 +129,13 @@ static void freeAt(Sim *S, double x, double y, double z, int me, double *o) {
   o[0] = x; o[1] = y; o[2] = z; if (okAt(S, x, y, z, me)) return;
   for (int r = 1; r < 9; r++) for (int k = 0; k < 8; k++) { double a = TAU * (k / 8.0 + r * 0.07), qx = x + dcos(a) * r * 0.13, qy = y + dsin(a) * r * 0.13; if (okAt(S, qx, qy, z, me)) { o[0] = qx; o[1] = qy; return; } }
 }
-static void out_(Ball *b, int why) { if (why == 3) { b->sx = b->lx; b->sy = b->ly; b->sz = b->lz; } b->m = 3; b->t = 0; b->why = why; b->vx = b->vy = b->vz = b->wx = b->wy = b->wz = 0; }
+static void out_(Ball *b, int why) { if (why == 3) { b->sx = b->lx; b->sy = b->ly; b->sz = b->lz; } b->m = 3; b->t = 0; b->fl++; b->why = why; b->vx = b->vy = b->vz = b->wx = b->wy = b->wz = 0; }
 static int calm(const Sim *S, const Ball *b) { const Course *C = S->C;
   if (S->busy) for (int k = 0; k < C->nm; k++) { const double *B = C->M[k].reach; if (S->mv[k].go && b->x > B[0] - 0.15 && b->x < B[2] + 0.15 && b->y > B[1] - 0.15 && b->y < B[3] + 0.15) return 0; }
   for (int k = 0; k < C->nw; k++) if (inside(&C->W[k].s, b->x, b->y)) return 0; return 1; }
 static void sub(Sim *S, Ball *b, double t) {
   const Course *C = S->C; if (b->rest >= REST && b->on < 0 && calm(S, b)) return; double ax = 0, ay = 0, az = 0;
-  for (int k = 0; k < C->nw; k++) { const Wind *w = C->W + k; if (b->z > w->z0 && b->z < w->z1 && inside(&w->s, b->x, b->y)) { double f = w->on ? val(&w->f, t, S) : 1; ax += w->a[0] * f; ay += w->a[1] * f; az += w->a[2] * f; } }
+  if (b->fl < 2) for (int k = 0; k < C->nw; k++) { const Wind *w = C->W + k; if (b->z > w->z0 && b->z < w->z1 && inside(&w->s, b->x, b->y)) { double f = w->on ? val(&w->f, t, S) : 1; ax += w->a[0] * f; ay += w->a[1] * f; az += w->a[2] * f; } }
   double qx = C->cup[0] - b->x, qy = C->cup[1] - b->y, qd = qx * qx + qy * qy;
   if (qd < 0.16 && qd > 1e-6 && b->z < C->cup[2] + 0.2 && b->z > C->cup[2]) { double v2 = b->vx * b->vx + b->vy * b->vy; if (v2 < 5) { double q = sqrt(qd); ax += qx / q * 0.9; ay += qy / q * 0.9; } }
   b->vx += ax * DT; b->vy += ay * DT; b->vz += (az - G) * DT;
@@ -147,7 +147,7 @@ static void sub(Sim *S, Ball *b, double t) {
     double nx = S->cX, ny = S->cY, nz = S->cZ, sx = 0, sy = 0, sz = 0, cP = S->cP; int M = S->cM, tri = S->cI;
     if (who >= 0) { const MV *q = S->mv + who; if (q->go) { const double *m = q->m, *p = q->p; double dx = S->cQx - m[9], dy = S->cQy - m[10], dz = S->cQz - m[11], lx = m[0] * dx + m[3] * dy + m[6] * dz, ly = m[1] * dx + m[4] * dy + m[7] * dz, lz = m[2] * dx + m[5] * dy + m[8] * dz;
       sx = (S->cQx - (p[0] * lx + p[1] * ly + p[2] * lz + p[9])) / DT; sy = (S->cQy - (p[3] * lx + p[4] * ly + p[5] * lz + p[10])) / DT; sz = (S->cQz - (p[6] * lx + p[7] * ly + p[8] * lz + p[11])) / DT; } }
-    if (who < 0 && tri >= 0 && C->nb) { int bl = C->T.belt[tri]; if (bl) { const Belt *B = C->B + bl - 1; double f = B->on ? val(&B->f, t, S) : 1; sx = B->v[0] * f; sy = B->v[1] * f; } }
+    if (who < 0 && tri >= 0 && C->nb && b->fl < 2) { int bl = C->T.belt[tri]; if (bl) { const Belt *B = C->B + bl - 1; double f = B->on ? val(&B->f, t, S) : 1; sx = B->v[0] * f; sy = B->v[1] * f; } }
     b->x += nx * cP; b->y += ny * cP; b->z += nz * cP;
     double rx = b->vx - sx, ry = b->vy - sy, rz = b->vz - sz, vn = rx * nx + ry * ny + rz * nz;
     if (vn < 0) { double e = vn < -0.45 ? ME[M] : 0, jn = -(1 + e) * vn; b->vx += jn * nx; b->vy += jn * ny; b->vz += jn * nz;
@@ -186,14 +186,14 @@ static void step(Sim *S) {
       if (gone) continue; if (!still) b->t++; if (b->g == 2) { if (b->rest < (held(C, b) ? REST - 1 : REST)) b->rest++; } else b->rest = 0;
       if (b->t > S->C->slow + FORCE && b->rest < REST) { b->vx = b->vy = b->vz = b->wx = b->wy = b->wz = 0; if (b->g) b->rest = REST; else { out_(b, 2); continue; } }
       if (b->g && b->on < 0 && S->tick % 6 == 0 && !still) mark(S, b, 1); if (b->rest == REST && !still) { if (b->on < 0) mark(S, b, 0); if (b->lf && (b->on >= 0 || b->lx != b->x || b->ly != b->y)) { b->sx = b->lx; b->sy = b->ly; b->sz = b->lz; } }
-    } else if (b->m == 3) { if (++b->t >= OUTT) { double p[3]; freeAt(S, b->sx, b->sy, b->sz, i, p); b->m = 1; b->x = p[0]; b->y = p[1]; b->z = p[2]; b->t = 0; b->rest = 0; b->on = -1; b->hot = 0; b->cool = 0; }
+    } else if (b->m == 3) { if (++b->t >= OUTT) { double p[3]; const double *T = C->tee; if (b->fl < 4) freeAt(S, b->sx, b->sy, b->sz, i, p); else freeAt(S, T[0], T[1], T[2] + R, i, p); b->m = 1; b->x = p[0]; b->y = p[1]; b->z = p[2]; b->t = 0; b->rest = 0; b->on = -1; b->hot = 0; b->cool = 0; }
     } else if (b->m == 4) { const Gate *q = C->Q + b->pt; b->t++; if (q->per ? b->t > 8 && S->tick % q->per == q->ph : b->t >= q->t) { double v = b->wx * q->k, w = v < q->v0 ? q->v0 : v > q->v1 ? q->v1 : v; b->m = 1; b->x = q->out[0]; b->y = q->out[1]; b->z = q->out[2]; b->vx = q->d[0] * w; b->vy = q->d[1] * w; b->vz = q->d[2] * w; b->wx = -b->vy / R; b->wy = b->vx / R; b->wz = 0; b->t = 0; b->rest = 0; b->cool = 24; } } }
 }
 static void strike(Sim *S, int i, double a, double pw) { Ball *b = S->b + i;
   if (b->m == 0) { double p[3]; const double *T = S->C->tee; freeAt(S, T[0], T[1], T[2] + R, i, p); b->m = 1; b->x = p[0]; b->y = p[1]; b->z = p[2]; b->vx = b->vy = b->vz = b->wx = b->wy = b->wz = 0; b->rest = REST; b->sx = p[0]; b->sy = p[1]; b->sz = p[2]; b->on = -1; }
   if (b->m != 1) return; double w = TAU * a / 16384, v = speedOf(pw), c = dcos(w), s = dsin(w), vx = c * v, vy = s * v, vz = 0; S->cP = 0; near_(S, b->x, b->y, b->z - 0.012, 1);
   if (S->cP > 0 && S->cZ > 0.6) { double d = vx * S->cX + vy * S->cY; vz = -d / S->cZ; double L = sqrt(vx * vx + vy * vy + vz * vz), f = L > 0 ? v / L : 0; vx *= f; vy *= f; vz *= f; }
-  b->vx += vx; b->vy += vy; b->vz += vz; b->wx += -vy / R; b->wy += vx / R; b->rest = 0; b->t = 0; b->cool = 0; b->own = 1; b->lx = b->sx; b->ly = b->sy; b->lz = b->sz; b->lf = 1; }
+  b->vx += vx; b->vy += vy; b->vz += vz; b->wx += -vy / R; b->wy += vx / R; b->rest = 0; b->t = 0; b->cool = 0; b->own = 1; b->fl = 0; b->lx = b->sx; b->ly = b->sy; b->lz = b->sz; b->lf = 1; }
 static int quiet(const Sim *S) { for (int i = 0; i < S->n; i++) { const Ball *b = S->b + i; if (b->m == 3 || b->m == 4 || (b->m == 1 && b->rest < REST)) return 0; } return !(S->tick < S->t0 + TRANS + 1); }
 
 /* كاشف الاختراق المستقل */

@@ -151,7 +151,7 @@
 
   /* =========================== المحاكاة =========================== */
   // حال الكرة: 0 لم تبدأ، 1 في اللعب، 2 دخلت، 3 سقطت وترجع، 4 في بوابة أو أنبوب
-  const newBall = () => ({ m: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, rest: 0, on: -1, sx: 0, sy: 0, sz: 0, lx: 0, ly: 0, lz: 0, lf: 1, t: 0, pt: -1, cool: 0, hot: 0, own: 0, g: 0, why: 0 });
+  const newBall = () => ({ m: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, rest: 0, on: -1, sx: 0, sy: 0, sz: 0, lx: 0, ly: 0, lz: 0, lf: 1, t: 0, pt: -1, cool: 0, hot: 0, own: 0, g: 0, why: 0, fl: 0 });
   const KEYS = Object.keys(newBall());
 
   class Sim {
@@ -192,7 +192,7 @@
       const w = TAU * a / 16384, v = speedOf(pw), c = dcos(w), s = dsin(w), n = this.under(b);
       // الضربة على سطح مائل تتبع ميله
       let vx = c * v, vy = s * v, vz = 0; if (n) { const d = vx * n[0] + vy * n[1]; vz = -d / n[2]; const L = Math.sqrt(vx * vx + vy * vy + vz * vz), f = L > 0 ? v / L : 0; vx *= f; vy *= f; vz *= f; }
-      b.vx += vx; b.vy += vy; b.vz += vz; b.wx += -vy / R; b.wy += vx / R; b.rest = 0; b.t = 0; b.own = 1; b.lx = b.sx; b.ly = b.sy; b.lz = b.sz; b.lf = 1; b.cool = 0;
+      b.vx += vx; b.vy += vy; b.vz += vz; b.wx += -vy / R; b.wy += vx / R; b.rest = 0; b.t = 0; b.own = 1; b.fl = 0; b.lx = b.sx; b.ly = b.sy; b.lz = b.sz; b.lf = 1; b.cool = 0;
       this.say('hit', i, pw); return true;
     }
     place(i) { const T = this.C.tee, b = this.balls[i], p = this.free(T[0], T[1], T[2] + R, i); b.m = 1; b.x = p[0]; b.y = p[1]; b.z = p[2]; b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0; b.rest = REST; b.sx = b.lx = p[0]; b.sy = b.ly = p[1]; b.sz = b.lz = p[2]; b.lf = 1; b.on = -1; }
@@ -257,7 +257,8 @@
       // ساكنة على أرض ثابتة ولا شيء يقترب: لا حساب
       if (b.rest >= REST && b.on < 0 && this.calm(b)) return;
       let ax = 0, ay = 0, az = 0;
-      for (let k = 0; k < C.winds.length; k++) { const w = C.winds[k]; if (b.z > w.z0 && b.z < w.z1 && inside(w, b.x, b.y)) { const f = w.on === undefined ? 1 : val(w.on, t, this.S); ax += w.a[0] * f; ay += w.a[1] * f; az += (w.a[2] || 0) * f; } }
+      // fl: كم مرة سقطت منذ آخر ضربة. من الثانية لا يدفعها الهواء ولا السير حتى يضربها صاحبها، وإلا رجعت وسقطت بلا نهاية
+      if (b.fl < 2) for (let k = 0; k < C.winds.length; k++) { const w = C.winds[k]; if (b.z > w.z0 && b.z < w.z1 && inside(w, b.x, b.y)) { const f = w.on === undefined ? 1 : val(w.on, t, this.S); ax += w.a[0] * f; ay += w.a[1] * f; az += (w.a[2] || 0) * f; } }
       const cup = C.cup, qx = cup[0] - b.x, qy = cup[1] - b.y, qd = qx * qx + qy * qy; // ميل خفيف جدًا حول الحفرة
       if (qd < 0.16 && qd > 1e-6 && b.z < cup[2] + 0.2 && b.z > cup[2]) { const v2 = b.vx * b.vx + b.vy * b.vy; if (v2 < 5) { const q = Math.sqrt(qd); ax += qx / q * 0.9; ay += qy / q * 0.9; } }
       b.vx += ax * DT; b.vy += ay * DT; b.vz += (az - G) * DT;
@@ -272,7 +273,7 @@
           const q = this.mv[who]; if (q.go) { const m = q.m, p = q.p, dx = cQx - m[9], dy = cQy - m[10], dz = cQz - m[11], lx = m[0] * dx + m[3] * dy + m[6] * dz, ly = m[1] * dx + m[4] * dy + m[7] * dz, lz = m[2] * dx + m[5] * dy + m[8] * dz;
             sx = (cQx - (p[0] * lx + p[1] * ly + p[2] * lz + p[9])) / DT; sy = (cQy - (p[3] * lx + p[4] * ly + p[5] * lz + p[10])) / DT; sz = (cQz - (p[6] * lx + p[7] * ly + p[8] * lz + p[11])) / DT; }
         }
-        if (who < 0 && tri >= 0 && C.belt) { const bl = C.belt[tri]; if (bl) { const B = C.belts[bl - 1], f = B.on === undefined ? 1 : val(B.on, t, this.S); sx = B.v[0] * f; sy = B.v[1] * f; } }
+        if (who < 0 && tri >= 0 && C.belt && b.fl < 2) { const bl = C.belt[tri]; if (bl) { const B = C.belts[bl - 1], f = B.on === undefined ? 1 : val(B.on, t, this.S); sx = B.v[0] * f; sy = B.v[1] * f; } }
         b.x += nx * cP; b.y += ny * cP; b.z += nz * cP;
         const rx = b.vx - sx, ry = b.vy - sy, rz = b.vz - sz, vn = rx * nx + ry * ny + rz * nz;
         if (vn < 0) {
@@ -301,7 +302,7 @@
       } else b.on = -1;
     }
     // سقطت: ماء أو هاوية (1 ماء، 2 خارج الملعب، 3 سيل وصلها وهي ساكنة، 4 انحشرت)
-    out(b, i, why) { if (why === 3) { b.sx = b.lx; b.sy = b.ly; b.sz = b.lz; } b.m = 3; b.t = 0; b.why = why; b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0; this.say('out', i, why); }
+    out(b, i, why) { if (why === 3) { b.sx = b.lx; b.sy = b.ly; b.sz = b.lz; } b.m = 3; b.t = 0; b.fl++; b.why = why; b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0; this.say('out', i, why); }
 
     /* ---------- نبضة ---------- */
     step() {
@@ -337,7 +338,7 @@
           if (b.g && b.on < 0 && this.tick % 6 === 0 && !still) this.mark(b, true);
           if (b.rest === REST && !still) { if (b.on < 0) this.mark(b); if (b.lf && (b.on >= 0 || b.lx !== b.x || b.ly !== b.y)) { b.sx = b.lx; b.sy = b.ly; b.sz = b.lz; } } // وقفت في طريق قطعة متحركة أو فوقها؟ مكان رجوعها أقرب أرض آمنة مرّت بها، لا أول الحفرة
         } else if (b.m === 3) {
-          if (++b.t >= OUT) { const p = this.free(b.sx, b.sy, b.sz, i); b.m = 1; b.x = p[0]; b.y = p[1]; b.z = p[2]; b.t = 0; b.rest = 0; b.on = -1; b.hot = 0; b.cool = 0; this.say('back', i); }
+          if (++b.t >= OUT) { const T = C.tee, p = b.fl < 4 ? this.free(b.sx, b.sy, b.sz, i) : this.free(T[0], T[1], T[2] + R, i); b.m = 1; b.x = p[0]; b.y = p[1]; b.z = p[2]; b.t = 0; b.rest = 0; b.on = -1; b.hot = 0; b.cool = 0; this.say('back', i); }
         } else if (b.m === 4) {
           const q = C.gates[b.pt];
           b.t++; if (q.per ? b.t > 8 && this.tick % q.per === q.ph : b.t >= q.t) { const o = q.out, v = b.wx * (q.k === undefined ? 0.8 : q.k), w = v < q.v0 ? q.v0 : v > q.v1 ? q.v1 : v; b.m = 1; b.x = o[0]; b.y = o[1]; b.z = o[2]; b.vx = q.d[0] * w; b.vy = q.d[1] * w; b.vz = q.d[2] * w; b.wx = -b.vy / R; b.wy = b.vx / R; b.wz = 0; b.t = 0; b.rest = 0; b.cool = 24; this.say('exit', i, b.pt); }
