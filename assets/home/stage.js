@@ -46,7 +46,7 @@ window.AtharStage = (() => {
       snd('stamp'); big.classList.add('c1'); await api.wait(280); big.classList.add('c2'); await api.wait(240); big.classList.add('open'); snd('page'); await api.wait(220); big.classList.add('out'); await api.wait(520);
       nw.classList.remove('is-talk'); nw.classList.add(e.lie ? 'is-sly' : 'is-ok');
       const who = e.lie ? 'ناورت شوي!' : 'قلت لكم!';
-      api.say(take ? (ok ? `كفو! +${ar(e.v)} لكم. ${who}` : `أفا! راحت عليكم. ${who}`) : (ok ? `ورّطتوا الخصم! ${who}` : `يا ساتر! عطيتوه الخصم. ${who}`)); api.end('ظرف ثاني');
+      api.say(take ? (ok ? `كفو! \u2066+${ar(e.v)}\u2069 لكم. ${who}` : `أفا! راحت عليكم. ${who}`) : (ok ? `ورّطتوا الخصم! ${who}` : `يا ساتر! عطيتوه الخصم. ${who}`)); api.end('ظرف ثاني');
     };
     $('.take', w).onclick = () => choose(true); $('.give', w).onclick = () => choose(false);
   }
@@ -88,14 +88,14 @@ window.AtharStage = (() => {
     const way = pick(['turn', 'shade', 'shape']), base = way === 'turn' ? pick(['arrow', 'drop']) : pick(['arrow', 'star', 'dia', 'drop']), hue = pick([['#FF8A5B', '#FFC94A'], ['#3ED0DE', '#8FF0A8'], ['#FFC94A', '#FF8A5B']]), other = way === 'shape' ? pick(Object.keys(SHAPE).filter((k) => k !== base)) : base, turn = base === 'arrow' ? 180 : 90, odd = rnd(9);
     box.innerHTML = Array.from({ length: 9 }, (_, i) => { const x = i === odd; return `<button type="button" disabled aria-label="${x ? 'شكل مختلف' : 'شكل'} ${ar(i + 1)}"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${SHAPE[x ? other : base]}" fill="${x && way === 'shade' ? hue[1] : hue[0]}"${x && way === 'turn' ? ` transform="rotate(${turn} 20 20)"` : ''}/></svg></button>`; }).join('');
     const reset = () => { api.foot('<button type="button" class="btn wide" data-start>جاهزين؟ يلا!</button>'); $('[data-start]', w).onclick = start; }; let at = 0;
-    const start = () => { api.foot(''); api.say('ركّزوا…'); api.later(() => { box.classList.remove('wait'); $$('button', box).forEach((b) => { b.disabled = false; }); snd('deal'); requestAnimationFrame(() => { at = performance.now(); }); }, 500 + rnd(500)); };
+    const start = () => { api.foot(''); api.say('ركّزوا…'); api.later(() => { box.classList.remove('wait'); $$('button', box).forEach((b) => { b.disabled = false; }); snd('deal'); api.say('وين المختلف؟', true); requestAnimationFrame(() => { at = performance.now(); }); }, 500 + rnd(500)); };
     box.onclick = (e) => { const b = e.target.closest('button'); if (!b || !at) return; const i = $$('button', box).indexOf(b); if (i !== odd) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); api.say('مو هذي! ركّزوا'); return; } const s = (performance.now() - at) / 1000; at = 0; b.classList.add('yes'); box.classList.add('done'); $$('button', box).forEach((x) => { x.disabled = true; }); snd('stamp'); api.say(`${ar(s.toFixed(2))} ثانية! ${s < 1 ? 'ضربة معلّم' : s < 2 ? 'مين يكسرها؟' : 'سخّنّا… نعيدها؟'}`, true); api.end(); };
     api.pause = () => { if (!at && box.classList.contains('wait')) { api.clear(); reset(); } }; reset();
   }
 
   /* ---------- حقل الألغام: ثلاث حفرات، بنسب اللعبة وقيمها (١٤ زيادة، ١٠ خصم، ٦ قنابل لكل ٣٠) ---------- */
   function mines(w, api) {
-    const V = [100, 125, 150, 175, 200], deck = mix([...Array(4).fill('gain'), ...Array(3).fill('loss'), ...Array(2).fill('bomb')]); let us = 0, them = 200, left = 3; const f = document.createElement('div'); f.className = 'field'; const sg = (n) => `${n < 0 ? '−' : ''}${ar(Math.abs(n))}`;
+    const V = [100, 125, 150, 175, 200], deck = mix([...Array(4).fill('gain'), ...Array(3).fill('loss'), ...Array(2).fill('bomb')]); let us = 0, them = 200, left = 3; const f = document.createElement('div'); f.className = 'field'; const sg = (n) => `\u2066${n < 0 ? '−' : ''}${ar(Math.abs(n))}\u2069`; // الإشارة تبقى قبل الرقم داخل النص العربي
     f.innerHTML = deck.map((_, i) => `<button type="button" aria-label="مربع ${ar(i + 1)}">${ar(i + 1)}</button>`).join(''); $('.play', w).append(f); api.say('عندكم ثلاث حفرات. اغلبوا الخصم!'); const score = () => api.foot(`<span class="side"><i style="--sc:#2FCB8E"></i>أنتم <strong><bdi dir="ltr">${sg(us)}</bdi></strong></span><span class="side"><i style="--sc:#FF6B57"></i>الخصم <strong><bdi dir="ltr">${sg(them)}</bdi></strong></span>`); score();
     f.onclick = (e) => {
       const b = e.target.closest('button'); if (!b || b.disabled || !left) return; const k = deck[$$('button', f).indexOf(b)], v = pick(V); left--; b.disabled = true; b.dataset.v = k; snd('dig', 0.7);
@@ -129,8 +129,8 @@ window.AtharStage = (() => {
     if (busy) return; busy = true; const W = stage.clientWidth, H = stage.clientHeight, R = stage.getBoundingClientRect(), o = from ? from.getBoundingClientRect() : { left: R.left, top: R.top, width: 0, height: 0 }, x0 = o.left + o.width / 2 - R.left, y0 = o.top + o.height / 2 - R.top;
     const u = parseFloat(getComputedStyle(document.documentElement).fontSize) * 7, need1 = ((W + H) / 2 / (u / Math.SQRT2)) * 1.08, spot = [[0.3, 0.52], [0.7, 0.52], [0.5, 0.3]], logo = document.querySelector('.brand .logo-main').offsetWidth ? '.logo-main' : '.logo-rev', L = document.querySelector('.brand ' + logo).getBoundingClientRect(), lx = L.left + L.width / 2 - R.left, ly = L.top + 6 - R.top;
     const d = COL.map((c) => { const e = document.createElement('i'); e.className = 'fly'; e.style.background = c; stage.append(e); return e; }), T = (x, y, s, r) => `translate3d(${x}px,${y}px,0) rotate(${r}deg) scale(${s})`;
-    const inA = d.map((e, i) => { const [sx, sy] = spot[i]; return e.animate([{ transform: T(x0, y0, 0.05, -135), easing: 'cubic-bezier(.2,.8,.4,1)' }, { transform: T(W * sx, H * sy, 0.95, 45), offset: 0.5, easing: 'cubic-bezier(.7,0,.9,.6)' }, { transform: T(W * (i === 2 ? 0.5 : sx), H * (i === 2 ? 0.5 : sy), i === 2 ? need1 : need1 * 0.8, 45) }], { duration: 330, delay: i * 14, fill: 'both' }); });
-    const ready = Promise.resolve(load(id)); await Promise.all([inA[2].finished, ready]).catch(() => {}); const w = build(id); put(w); w.classList.add('show');
+    const inA = d.map((e, i) => { const [sx, sy] = spot[i]; return e.animate([{ transform: T(x0, y0, 0.05, -135), easing: 'cubic-bezier(.2,.8,.4,1)' }, { transform: T(W * sx, H * sy, 0.95, 45), offset: 0.5, easing: 'cubic-bezier(.7,0,.9,.6)' }, { transform: T(W * (i === 2 ? 0.5 : sx), H * (i === 2 ? 0.5 : sy), i === 2 ? need1 : need1 * 0.8, 45) }], { duration: 300, delay: i * 12, fill: 'both' }); });
+    let w = null; const ready = Promise.resolve(load(id)).then(() => { w = build(id); }); await Promise.all([inA[2].finished, ready]).catch(() => {}); if (!w) { d.forEach((e) => e.remove()); busy = false; return; } put(w); w.classList.add('show');
     d.slice().reverse().forEach((e, i) => { stage.append(e); e.animate([{ transform: T(W / 2, H / 2, i ? need1 * 0.8 : need1, 45), easing: 'cubic-bezier(.3,0,.2,1)' }, { transform: T(lx, ly, 0.03, 225) }], { duration: 200, delay: i * 12, fill: 'both' }).finished.then(() => e.remove(), () => e.remove()); });
     setTimeout(() => { busy = false; w.classList.remove('show'); }, 330);
   }

@@ -21,6 +21,8 @@ button,input,select{font:inherit;} button{cursor:pointer;}
 /* شعار شاشة البداية يهبط على شعار الشريط: هذا الصندوق يعطيه المكان والمقاس */
 .hero-logo{position:absolute; inset-inline-start:-.0625rem; top:calc(50% - .765rem); width:2.25rem; height:2.25rem; pointer-events:none;}
 .top-tools{display:flex; align-items:center; gap:.625rem;}
+/* مساحة لمس ٤٤ للأزرار المشتركة دون تغيير شكلها */
+.topbar .acc-btn{min-width:2.75rem; min-height:2.75rem;} .topbar .theme-switch{gap:1rem;} .topbar .theme-dot{position:relative;} .topbar .theme-dot::after{content:""; position:absolute; inset:-.5625rem;}
 
 /* العنوان، والدخول بالرمز */
 .intro{display:grid; grid-template-columns:1fr auto; align-items:center; gap:0 .75rem; padding:.625rem 1rem .75rem;}
@@ -51,23 +53,24 @@ button,input,select{font:inherit;} button{cursor:pointer;}
 .jump a{display:grid; place-items:center; min-height:2.75rem; padding:0 .75rem; border-radius:.625rem; color:var(--text); font-weight:700; font-size:1rem; text-decoration:none;} .jump a[aria-current="true"]{background:var(--text); color:var(--bg);} [data-theme="blue"] .jump a[aria-current="true"]{color:#0E3F96;}
 
 /* ---------- الشرائح ---------- */
+.games{display:flex; flex-direction:column;} .soon{order:99;}
 .games-group,[id$="-h"]{scroll-margin-top:3.5rem;}
 .group-head{padding:.625rem 1rem .5rem;} .group-head h2{font-size:1.3rem; line-height:1.35;} .group-head p{color:var(--text-2); font-size:.95rem; line-height:1.45;}
-.game-card{position:relative; display:grid; grid-template-columns:minmax(0,1fr) 7.875rem; align-items:center; height:4.25rem; background:var(--wb); color:var(--wi); text-decoration:none; overflow:hidden; transition:background .3s, color .3s;}
+.game-card{position:relative; display:grid; grid-template-columns:minmax(0,1fr) 7.875rem; align-items:center; height:4.25rem; content-visibility:auto; contain-intrinsic-size:auto 4.25rem; background:var(--wb); color:var(--wi); text-decoration:none; overflow:hidden; transition:background .3s, color .3s;}
 .game-card .game-body{display:grid; grid-template-columns:auto auto 1fr; align-items:baseline; gap:0 .5rem; padding-inline:1rem .25rem; min-width:0;}
 .game-body h2{font-size:1.28rem; line-height:1.3; white-space:nowrap;} .game-body .n{font-size:.84rem; white-space:nowrap;} .game-body .hook{grid-column:1/-1; font-size:.92rem; line-height:1.4; white-space:nowrap;}
 .game-body .full{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);}
 .game-card > .game-art{order:2; height:100%; aspect-ratio:auto; clip-path:polygon(0 0,100% 0,calc(100% - .875rem) 100%,0 100%);}
-.game-art{aspect-ratio:16/9; position:relative; overflow:hidden; background:var(--surface-2); display:grid; place-items:center; --surface-2:#DCEBFB; --cell:#BFD6F2; --line:rgba(10,36,99,.16); --text:#0A2463;}
+.game-art{aspect-ratio:16/9; position:relative; overflow:hidden; background:var(--surface-2); display:grid; place-items:center; --surface-2:#DCEBFB; --cell:#BFD6F2; --line:rgba(10,36,99,.16); --text:#0A2463; color:#0A2463;}
 .game-card[data-new] .game-body::after{content:"جديد"; grid-area:1/3; justify-self:end; align-self:center; background:#FFC233; color:#0A2463; border-radius:.375rem; padding:0 .4375rem .0625rem; font-size:.78rem; font-weight:700; line-height:1.55;}
 .game-card::before{content:""; position:absolute; z-index:2; inset-inline-start:0; top:50%; width:1.375rem; height:1.375rem; translate:72% -50%; rotate:45deg; scale:0; border-radius:.25rem; background:#FFC233; transition:scale .35s var(--af-spring,ease);} .game-card.on::before,a.game-card:focus-visible::before{scale:1;}
 .game-card .game-body{transition:translate .35s var(--af-spring,ease);} .game-card.on .game-body{translate:-.5rem 0;}
 a.game-card:focus-visible{outline-offset:-4px; outline-color:#FFC233;}
 /* ما يناسبهم يبقى بلونه، والباقي يخفت ولا يختفي (والنص يبقى مقروءًا) */
-.game-card.dim{background:var(--dim); color:var(--dim-ink);} .game-card.dim .game-art{filter:grayscale(1); opacity:.4;} .game-card.dim[data-new] .game-body::after{background:none; color:inherit; padding:0;}
+.game-card.dim{background:var(--dim); color:var(--dim-ink);} .game-card.dim .game-art{opacity:.3;} .game-card.dim[data-new] .game-body::after{background:none; color:inherit; padding:0;}
 .game-card.won::before{scale:1;} .game-card.won{animation:won .7s var(--af-spring,ease) both; z-index:3;} @keyframes won{30%{transform:scale(1.05);}}
 .soon{background:var(--surface-2); color:var(--text);} .game-card > .art-soon{background:none; place-items:center;} .art-soon span{font-size:2rem; line-height:1; font-weight:700; color:var(--text-2);} [data-theme="navy"] .soon .art-soon span,[data-theme="blue"] .soon .art-soon span{color:#fff;}
-/* الرسوم ساكنة في القائمة، وتتحرك عند المرور أو أول ظهور */
+/* الرسوم ساكنة في القائمة، وتتحرك عند المرور، أو لما يقف التمرير على شريحة */
 .list .game-card:not(:hover,.seen) .game-art *{animation-play-state:paused !important;}
 /* مقاسات تخص الشريحة الصغيرة */
 .list .art-tarabee,.recent-row .art-tarabee{gap:3px; padding:6px 24%;} .list .art-four{gap:2px; padding:2px;} .list .art-four > div{border-radius:3px;}
@@ -76,7 +79,7 @@ a.game-card:focus-visible{outline-offset:-4px; outline-color:#FFC233;}
 .works{padding:1rem 1rem 0;} .works h2{font-size:1.2rem; margin-bottom:.375rem;}
 .work-band{display:grid; grid-template-columns:5.5rem 1fr; align-items:center; gap:0 .875rem; padding:.625rem; border-radius:.875rem; background:#0c2a29; color:#fff; text-decoration:none;}
 .work-art{display:grid; grid-row:1/3;} .work-art svg{width:100%; height:auto;} .work-body h3{font-size:1.3rem; line-height:1.3; color:#f0cf85;} .work-body p{font-size:.88rem; line-height:1.5;} .work-body .tags{display:none;} .work-go{font-weight:700; color:#f0cf85; text-decoration:underline; text-underline-offset:.3em;}
-.foot{text-align:center; padding:1rem; color:var(--text-2); font-size:.85rem;} .foot .credits{font-size:.8rem;} .foot a{color:inherit; display:inline-block; padding:.375rem 0;}
+.foot{text-align:center; padding:1rem; color:var(--text-2); font-size:.85rem;} .foot .credits{font-size:.8rem;} .foot a{color:inherit; display:inline-block; padding:.75rem 0;}
 
 @media (max-width:560px){.top-tools .acc-n{display:none;} .top-tools .acc-btn{padding:4px;}}
 @media (min-width:600px) and (max-width:899px){.games{display:grid; grid-template-columns:1fr 1fr;} .lucky{width:auto; min-width:16rem;}}
@@ -84,7 +87,7 @@ a.game-card:focus-visible{outline-offset:-4px; outline-color:#FFC233;}
 /* ---------- شاشة العرض: المسرح ثابت، والقائمة بجانبه ---------- */
 @media (min-width:900px){
   .topbar{position:sticky; top:0; background:var(--bg); padding-inline:1.5rem; min-height:3.75rem; z-index:30;} [data-theme="blue"] .topbar{background:#1A63CC;}
-  main{display:grid; grid-template-columns:minmax(25rem,38vw) minmax(0,1fr); align-items:start;} .list{order:1; min-width:0;} .stage{order:2; position:sticky; top:3.75rem;}
+  main{display:grid; grid-template-columns:minmax(25rem,38vw) minmax(0,1fr); align-items:start;} .list{order:1; min-width:0;} .stage{order:2;}
   .intro{padding:.5rem 1.5rem 1rem;} .intro h1{font-size:2.5rem;} .lead{font-size:1.1rem;} .code{padding-inline:1.5rem;}
   .say{padding:.875rem 1.5rem 1.375rem;} .say .line{font-size:1.6rem;} .say-n{font-size:1.05rem;} .recent h2,.works{padding-inline:1.5rem;} .recent-row{padding-inline:1.5rem;}
   .jump{top:3.75rem; padding-inline:1rem;} .games-group,[id$="-h"]{scroll-margin-top:7.25rem;}
@@ -255,7 +258,6 @@ a.game-card:focus-visible{outline-offset:-4px; outline-color:#FFC233;}
 @keyframes fazaaVolley{0%,10%{transform:rotate(0);} 50%,60%{transform:rotate(180deg);} 100%{transform:rotate(360deg);}}
 @keyframes fazaaChase{50%{opacity:.35;}}
 @keyframes fazaaSpark{0%,40%,100%{transform:scale(1);} 50%{transform:scale(1.5) rotate(45deg);}}
-.art-soon span{font-size:4rem; font-weight:700; color:var(--text-2); opacity:.5;}
 .art-haraj{background:linear-gradient(180deg,#1A1F27,#14171C);}
 .art-haraj svg{width:100%; height:100%;}
 .art-haraj .rope{fill:none; stroke:#C9C2B0; stroke-width:1; opacity:.7;}
