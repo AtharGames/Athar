@@ -104,6 +104,7 @@ body.cu-on{overflow:hidden;} body.cu-on .confetti{z-index:130;}
 .cu-pick label{display:grid; grid-template-columns:auto 1fr auto; gap:.75rem; align-items:center; cursor:pointer;} .cu-pick label > i{font-style:normal; font-size:2rem; line-height:1;}
 .cu-pick b{display:block; font-size:1.08rem;} .cu-pick small{display:block; color:var(--text-2); font-size:.9rem; line-height:1.55;}
 .cu-pick .cu-len{display:flex; flex-wrap:wrap; gap:.5rem;} .cu-pick:not(.on) .cu-len{display:none;}
+.stage-foot .cu-jbox{order:-1; flex:1 0 100%; margin:0;} @media (min-width:901px){.stage-foot .cu-jbox{order:0;}}
 .cu-jbox{margin-top:.75rem; padding:.75rem .875rem; border-radius:1.125rem; border:2px dashed var(--gold); text-align:center;}
 .cu-jbox p{margin:0 0 .5rem;} .cu-jbox .cu-js{display:flex; flex-wrap:wrap; justify-content:center; gap:.5rem;}
 .cu-jbox button{min-height:2.75rem; padding:.375rem 1rem; border-radius:.875rem; border:2px solid var(--tc); background:color-mix(in srgb, var(--tc) 16%, transparent); color:var(--text); font:inherit; font-weight:700; cursor:pointer;}

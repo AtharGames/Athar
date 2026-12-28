@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>سِجَال: فقرات ومسابقات سريعة للفرق | أثَر للألعاب</title>
-<meta name="description" content="سِجَال: ساحة فقرات سريعة للفرق، كل مشارك يدخل بجواله، وقائد لكل فريق في الفقرات الجماعية. ١٣ فقرة: كم السعر، سرعة البديهة، عين الصقر، أسئلة السرعة، تحدي الرسم، الألغام وغيرها.">
+<meta name="description" content="سِجَال: ساحة فقرات سريعة للفرق، كل مشارك يدخل بجواله، وقائد لكل فريق في الفقرات الجماعية. ١٧ فقرة: كم السعر، سرعة البديهة، عين الصقر، أسئلة السرعة، تحدي الرسم، الألغام وغيرها.">
 <meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href="https://athar-games.com/segal/">
 <link rel="icon" href="../favicon.ico" sizes="48x48">
@@ -43,9 +43,11 @@
 <link rel="stylesheet" href="../assets/athar-art.css">
 <link rel="stylesheet" href="../assets/athar-explain.css">
 <link rel="stylesheet" href="../assets/athar-finale.css">
-<link rel="stylesheet" href="style.css?v=202612252">
-<link rel="stylesheet" href="motion.css?v=202612240">
-<link rel="stylesheet" href="cup.css">
+<link rel="stylesheet" href="style.css?v=202612281">
+<link rel="stylesheet" href="motion.css?v=202612281">
+<link rel="stylesheet" href="cup.css?v=202612281">
+<link rel="stylesheet" href="stages.css?v=202612281">
+<link rel="stylesheet" href="more.css?v=202612281">
 <script src="../assets/athar-analytics.js" defer></script>
 </head>
 <body class="host">
@@ -125,15 +127,17 @@
       <div class="stage-main">
         <div class="stage-head">
           <div class="g-title"><span class="g-ico" id="gIco"></span><div><b id="gName"></b><small id="gMeta"></small></div></div>
+          <div class="g-track" id="gTrack"></div>
           <div class="g-live">
             <span class="answered" id="answered"></span>
             <div id="timer"></div>
+            <div class="st-rd" id="stRd"></div>
           </div>
         </div>
-        <div class="g-track" id="gTrack"></div>
-        <div class="stage" id="stage"></div>
+        <div class="st-box"><div class="stage" id="stage"></div></div>
         <div class="stage-foot">
           <button class="btn btn-ghost" id="skipBtn">تخطَّ الفقرة</button>
+          <button class="btn btn-ghost" id="swapBtn" hidden>سؤال غيره</button>
           <span class="who" id="whoStrip"></span>
           <button class="btn btn-gold tactile" id="nextBtn">التالي</button>
         </div>
@@ -241,22 +245,24 @@
 <script src="../assets/athar-quiz.js" defer></script>
 <script src="../assets/athar-net.js?v=202612261" defer></script>
 <script src="net.js?v=202612241" defer></script>
-<script src="shared.js?v=202612240" defer></script>
+<script src="shared.js?v=202612281" defer></script>
 <script src="cast.js?v=202612240" defer></script>
-<script src="content.js?v=202612240" defer></script>
+<script src="content.js?v=202612280" defer></script>
 <script src="maps.js?v=202612240" defer></script>
 <script src="reflex-art.js?v=202612240" defer></script>
-<script src="scenes.js?v=202612240" defer></script>
-<script src="bank.js?v=202612252" defer></script>
-<script src="price-art.js?v=202612240" defer></script>
-<script src="snap-art.js?v=202612240" defer></script>
-<script src="demo.js?v=202612240" defer></script>
-<script src="games.js?v=202612251" defer></script>
+<script src="scenes.js?v=202612281" defer></script>
+<script src="bank.js?v=202612281" defer></script>
+<script src="price-art.js?v=202612280" defer></script>
+<script src="snap-art.js?v=202612280" defer></script>
+<script src="demo.js?v=202612282" defer></script>
+<script src="stages.js?v=202612282" defer></script>
+<script src="games.js?v=202612281" defer></script>
+<script src="more.js?v=202612281" defer></script>
 <script src="ai.js?v=202612240" defer></script>
 <script src="lib/qrcode.js?v=202612240" defer></script>
-<script src="cup.js" defer></script>
-<script src="app.js?v=202612252" defer></script>
-<script src="motion.js?v=202612251" defer></script>
+<script src="cup.js?v=202612281" defer></script>
+<script src="app.js?v=202612282" defer></script>
+<script src="motion.js?v=202612282" defer></script>
 <script src="../assets/athar-finale.js?v=3" defer></script>
 <script src="finale.js?v=3" defer></script>
 <script src="../assets/athar-explain.js" defer></script>
