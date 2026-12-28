@@ -73,9 +73,14 @@ window.FZ_LAB = (() => {
   // النتيجة على جوالي
   const myLine = (kind, big, small = '') => `<div class="lb-mine ${kind}"><b>${big}</b>${small ? `<small>${small}</small>` : ''}</div>`;
   // جدول ترتيب مختصر للكشف
-  const rank = (c, rows, fmt) => `<ol class="lb-rank">${rows.map((x, i) => `<li style="--tc:${col(c, x.pid)};--i:${i}" class="${x.me ? 'me' : ''}">${CAST.of(x.pid, x.pts > 0 ? (i ? 1 : 0) : 3)}<b>${nm(c, x.pid)}</b><span>${fmt ? fmt(x) : ''}</span><em>${F.plus(x.pts || 0)}</em></li>`).join('')}</ol>`;
+  const rank = (c, rows, fmt) => `<ol class="lb-rank ${rows.length > 8 ? 'many' : ''}">${rows.map((x, i) => `<li style="--tc:${col(c, x.pid)};--i:${i}" class="${x.me ? 'me' : ''}">${CAST.of(x.pid, x.pts > 0 ? (i ? 1 : 0) : 3)}<b>${nm(c, x.pid)}</b><span>${fmt ? fmt(x) : ''}</span><em>${F.plus(x.pts || 0)}</em></li>`).join('')}</ol>`;
   const memo = {}; // حالة الجولة على الجوال: تبقى لو أُعيد الرسم في وسطها
   const mem = (r, d) => { if (!memo[r]) { Object.keys(memo).forEach((k) => delete memo[k]); memo[r] = d; } return memo[r]; };
 
-  return { reg, HOST, room, online, sides, endNow, watch, readLive, push, ind, col, nm, face, setMood, wait, secs, count, party, loop, elapsed, myLine, rank, mem, toLatin };
+  // جوابي المرسل يبقى ظاهرًا على جوالي لحظة «نجمع الإجابات» (المحرك يصفّره ثوانيَ عند القفل)
+  let last = {};
+  const submit = (c, v) => { last = { r: c.r, v }; return c.submit(v); };
+  const sent = (c) => (c.sent != null ? c.sent : last.r === c.r ? last.v : null);
+
+  return { submit, sent, reg, HOST, room, online, sides, endNow, watch, readLive, push, ind, col, nm, face, setMood, wait, secs, count, party, loop, elapsed, myLine, rank, mem, toLatin };
 })();

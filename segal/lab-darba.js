@@ -52,12 +52,12 @@
   L.reg('darba', {
     name: 'بضربة وحدة', ico: '✏️', rounds: 3, time: 12,
     idea: 'ارسمها بضربة إصبع وحدة، والحكم يعطيك نسبتك',
-    how: 'يطلع اسم شكل، وترسمه بإصبعك بضربة وحدة: إذا رفعت إصبعك انتهيت. الحكم يقيس قربك من الشكل، ونسبتك هي نقاطك. وآخر جولة خريطة المملكة من ذاكرتك!',
+    how: 'يطلع اسم شكل، وترسمه بإصبعك بضربة وحدة: إذا رفعت إصبعك انتهيت. الحكم يقيس قربك من الشكل، ونسبتك هي نقاطك. الجولة الثانية مغمّض: خطك ما يبان لك. والأخيرة خريطة المملكة من ذاكرتك!',
     make(c) {
-      const r = rng(c.seed), used = this.used = c.rounds > 1 && !c.first ? this.used || [] : [], last = c.last && c.rounds > 1;
+      const r = rng(c.seed), used = this.used = c.rounds > 1 ? this.used || [] : [], last = c.last && c.rounds > 1, blind = used.length === 1 && !last;
       let s = last ? 'ksa' : used.includes('circle') ? r.pick(['star', 'moon', 'house', 'fish', 'square'].filter((x) => !used.includes(x))) : 'circle';
       if (!SHAPES[s]) s = 'star'; used.push(s); if (last) this.used = [];
-      return { d: { s }, k: {} };
+      return { d: { s, b: blind ? 1 : 0 }, k: {} };
     },
     score(c) {
       const pp = {}; Object.keys(c.A || {}).forEach((p) => { if (c.P[p]) pp[p] = match(unpack(c.A[p].v), c.d.s); });
@@ -65,7 +65,7 @@
     },
     host(el, c) {
       const s = SHAPES[c.d.s];
-      el.innerHTML = `<div class="db"><div class="db-paper"><p>ارسموا بضربة وحدة</p><b>${s.n}</b>${s.hard ? '<small>من ذاكرتكم!</small>' : ''}<svg viewBox="0 0 300 24"><path pathLength="100" d="M6 14Q80 2 150 13T294 9"/></svg></div></div>`;
+      el.innerHTML = `<div class="db"><div class="db-paper"><p>ارسموا بضربة وحدة</p><b>${s.n}</b>${s.hard ? '<small>من ذاكرتكم!</small>' : c.d.b ? '<small>مغمّض! خطك ما يبان لك</small>' : ''}<svg viewBox="0 0 300 24"><path pathLength="100" d="M6 14Q80 2 150 13T294 9"/></svg></div></div>`;
       setTimeout(() => FX.play('k-pencil', 0.6), 250);
     },
     reveal(el, c) {
@@ -88,15 +88,16 @@
       })();
     },
     phone(el, c) {
-      const s = SHAPES[c.d.s], lock = c.sent != null;
-      el.innerHTML = `<div class="db-ph"><div class="q-big">ارسم: <b class="place">${s.n}</b></div><p class="hint">${lock ? 'وصلت! الحكم يقيس…' : s.hard ? 'من ذاكرتك، وبضربة وحدة' : 'بضربة وحدة: إذا رفعت إصبعك انتهيت'}</p><canvas class="db-c" width="600" height="600" data-draw="${c.d.s}" aria-label="لوحة الرسم"></canvas></div>`;
+      const s = SHAPES[c.d.s], lock = L.sent(c) != null; let sent = false;
+      el.innerHTML = `<div class="db-ph"><div class="q-big">ارسم: <b class="place">${s.n}</b></div><p class="hint">${lock ? 'وصلت! الحكم يقيس…' : c.d.b ? 'مغمّض! ارسم وخطك ما يبان لك' : s.hard ? 'من ذاكرتك، وبضربة وحدة' : 'بضربة وحدة: إذا رفعت إصبعك انتهيت'}</p><canvas class="db-c" width="600" height="600" data-draw="${c.d.s}" aria-label="لوحة الرسم"></canvas></div>`;
       const cv = $('.db-c', el), x = cv.getContext('2d'); x.lineCap = x.lineJoin = 'round'; x.lineWidth = 16; x.strokeStyle = c.me.color;
-      const draw = (a) => { x.clearRect(0, 0, 600, 600); if (a.length < 2) return; x.beginPath(); a.forEach((p, i) => (i ? x.lineTo(p[0] * 6, p[1] * 6) : x.moveTo(p[0] * 6, p[1] * 6))); x.stroke(); };
-      if (lock) { draw(unpack(c.sent)); cv.classList.add('off'); return; }
-      let a = null, sent = false;
+      const draw = (a) => { x.clearRect(0, 0, 600, 600); if (a.length < 2 || (c.d.b && !lock && !sent)) return; x.beginPath(); a.forEach((p, i) => (i ? x.lineTo(p[0] * 6, p[1] * 6) : x.moveTo(p[0] * 6, p[1] * 6))); x.stroke(); };
+      if (lock) { draw(unpack(L.sent(c))); cv.classList.add('off'); return; }
+      if (c.d.b) cv.classList.add('blind');
+      let a = null;
       const pos = (e) => { const r = cv.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100]; };
       const len = (q) => q.reduce((t, p, i) => (i ? t + Math.hypot(p[0] - q[i - 1][0], p[1] - q[i - 1][1]) : 0), 0);
-      const send = () => { if (sent || !a || len(a) < 25) return; sent = true; cv.classList.add('off'); F.vibrate(25); c.submit(pack(a)); };
+      const send = () => { if (sent || !a || len(a) < 25) return; sent = true; draw(a); cv.classList.add('off'); F.vibrate(25); L.submit(c, pack(a)); };
       cv.addEventListener('pointerdown', (e) => { if (sent) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch { /* تجاهل */ } a = [pos(e)]; draw(a); });
       cv.addEventListener('pointermove', (e) => { if (!a || sent) return; const p = pos(e), q = a[a.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.6) return; a.push(p); draw(a); });
       const up = () => { if (!a || sent) return; if (len(a) < 25) { a = null; draw([]); return; } send(); };

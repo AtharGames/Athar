@@ -88,7 +88,7 @@
         if (!alive()) return;
         sky.innerHTML = worst.length ? '' : '<p class="tr-who"><b>ولا غلطة! عيون صقور</b></p>'; sky.classList.toggle('gone', !!worst.length);
         const rows = Object.keys(rv.hit || {}).map((p) => ({ pid: p, pts: c.pp[p] || 0 })).sort((a, b) => b.pts - a.pts);
-        $('.tr-res', root).innerHTML = rows.length ? L.rank(c, rows, (x) => `<i class="g">${ar(rv.hit[x.pid])}</i><i class="b">${ar(rv.bad[x.pid].length)}</i>`) : '<p class="empty">محد ضغط!</p>';
+        $('.tr-rule', root).textContent = 'عيون مين أصدق؟'; $('.tr-res', root).innerHTML = rows.length ? L.rank(c, rows, (x) => `<i class="g">${ar(rv.hit[x.pid])}</i><i class="b">${ar(rv.bad[x.pid].length)}</i>`) : '<p class="empty">محد ضغط!</p>';
         FX.play('stamp', 0.7); if (rows.length) { FX.clap(5); L.party(90); }
         await L.wait(1100); if (alive() && c.done) c.done();
       })();

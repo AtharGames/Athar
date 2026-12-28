@@ -40,11 +40,11 @@
       })();
     },
     phone(el, c) {
-      const has = mask(c.d.s, c.me.pid) === c.d.h, lock = c.sent != null, ids = Object.keys(c.P).filter((p) => p !== c.me.pid && c.P[p].on !== false);
-      el.innerHTML = `<div class="kh-ph"><button type="button" class="kh-peek">${fist(false)}<b>اضغط مطوّلًا وشف يدك</b></button><p class="hint">${lock ? 'صوتك وصل. لا تبيّن شي!' : 'لا تتكلم… مين تشك فيه؟'}</p><div class="kh-grid">${ids.map((p) => `<button type="button" class="kh-b tactile ${lock && c.sent === p ? 'picked' : ''}" data-p="${p}" ${lock ? 'disabled' : 'data-bot'}>${L.face(c, p)}</button>`).join('')}</div></div>`;
+      const has = mask(c.d.s, c.me.pid) === c.d.h, lock = L.sent(c) != null, ids = Object.keys(c.P).filter((p) => p !== c.me.pid && c.P[p].on !== false);
+      el.innerHTML = `<div class="kh-ph"><button type="button" class="kh-peek">${fist(false)}<b>اضغط مطوّلًا وشف يدك</b></button><p class="hint">${lock ? 'صوتك وصل. لا تبيّن شي!' : 'لا تتكلم… مين تشك فيه؟'}</p><div class="kh-grid">${ids.map((p) => `<button type="button" class="kh-b tactile ${lock && L.sent(c) === p ? 'picked' : ''}" data-p="${p}" ${lock ? 'disabled' : 'data-bot'}>${L.face(c, p)}</button>`).join('')}</div></div>`;
       const pk = $('.kh-peek', el), show = (o) => { pk.innerHTML = `${fist(o, has)}<b>${o ? (has ? 'الخاتم معك! لا تبيّن' : 'يدك فاضية') : 'اضغط مطوّلًا وشف يدك'}</b>`; pk.classList.toggle('has', o && has); };
       pk.addEventListener('pointerdown', (e) => { e.preventDefault(); show(true); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach((x) => pk.addEventListener(x, () => show(false)));
-      $$('.kh-b', el).forEach((b) => b.addEventListener('click', () => { if (b.disabled) return; $$('.kh-b', el).forEach((x) => { x.disabled = true; }); b.classList.add('picked'); FX.tick(0.25); c.submit(b.dataset.p); }));
+      $$('.kh-b', el).forEach((b) => b.addEventListener('click', () => { if (b.disabled) return; $$('.kh-b', el).forEach((x) => { x.disabled = true; }); b.classList.add('picked'); FX.tick(0.25); L.submit(c, b.dataset.p); }));
     },
     phoneRev(el, c) {
       const rv = c.rev, me = c.me.pid; el.innerHTML = '<div class="kr-me"><p class="lb-look">عيونك على الشاشة…</p></div>'; const box = $('.kr-me', el);
@@ -75,10 +75,10 @@
       })();
     },
     phone(el, c) {
-      const st = L.mem(c.r, {}), lock = c.sent != null;
+      const st = L.mem(c.r, {}), lock = L.sent(c) != null;
       el.innerHTML = `<div class="kh-ph"><div class="q-big">${c.d.q}</div><div class="km-y"><button type="button" class="btn tactile" data-bot data-v="1">أنا منهم</button><button type="button" class="btn tactile" data-bot data-v="0">لا، مو أنا</button></div><p class="hint">كم واحد بيقول «أنا منهم»؟</p><div class="km-n">${Array.from({ length: c.d.n + 1 }, (_, i) => `<button type="button" class="chip" data-n="${i}" ${st.y == null || lock ? 'disabled' : 'data-bot'}>${ar(i)}</button>`).join('')}</div><p class="lb-look">${lock ? 'وصلت، واسمك ما يظهر' : ''}</p></div>`;
       $$('.km-y button', el).forEach((b) => { b.disabled = lock || st.y != null; b.setAttribute('aria-pressed', String(st.y === b.dataset.v)); b.addEventListener('click', () => { st.y = b.dataset.v; this.phone(el, c); FX.tick(0.2); }); });
-      $$('.km-n button', el).forEach((b) => b.addEventListener('click', () => { if (b.disabled) return; $$('.km-n button', el).forEach((x) => { x.disabled = true; }); b.classList.add('on'); c.submit(`${st.y},${b.dataset.n}`); }));
+      $$('.km-n button', el).forEach((b) => b.addEventListener('click', () => { if (b.disabled) return; $$('.km-n button', el).forEach((x) => { x.disabled = true; }); b.classList.add('on'); L.submit(c, `${st.y},${b.dataset.n}`); }));
     },
     phoneRev(el, c) {
       const rv = c.rev, me = c.me.pid, g = (rv.g || {})[me]; el.innerHTML = '<div class="kr-me"><p class="lb-look">عيونك على الشاشة…</p></div>'; const box = $('.kr-me', el);

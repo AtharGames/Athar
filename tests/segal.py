@@ -1,13 +1,15 @@
 """سِجَال: بطولة كاملة بثلاث فرق وثلاثة جوالات، مع الجوكر وكشف الترتيب وإعلان الفائز، ومطابقة نقاط البطولة."""
 import json, time
-from common import BASE, SEEN
+from common import BASE, ROOT, SEEN
+import re
+LAB = [g for f in sorted((ROOT / 'segal').glob('lab-*.js')) for g in re.findall(r"L\.reg\('([a-z]+)'", f.read_text())]  # الفقرات الجديدة تُطفأ هنا: تُختبر وحدها
 AR = '٠١٢٣٤٥٦٧٨٩'; en = lambda s: ''.join(str(AR.index(c)) if c in AR else c for c in s)
 ANSWER = """([k,i])=>{const v=e=>e.offsetParent&&!e.disabled;const g=s=>[...document.querySelectorAll('.screen.active '+s)].filter(v);
  for(const s of ['.mc-opt','.od-tile','.rx-cell']){const l=g(s);if(l.length){l[(k*3+i)%l.length].click();return}}
  const n=g('input');if(n.length){n[0].value=String(40+i*17+k);n[0].dispatchEvent(new Event('input',{bubbles:true}));const t=g('button.btn');if(t.length)t[t.length-1].click()}}"""
 async def session(b, w, h, games=('number', 'odd', 'quick')):
     bad = []; c = await b.new_context(viewport={'width': w, 'height': h}, accept_downloads=True); await c.add_init_script(SEEN)
-    cfg = {'play': 'teams', 'teams': 3, 'cup': True, 'bank': False, 'aiV': 1, 'ai': False, 'speed': 0.75, 'playlist': [{'id': g, 'on': True, 'rounds': 1} for g in games] + [{'id': g, 'on': False, 'rounds': 1} for g in 'price reflex hawk quick draw number describe pin order proverb mines snap odd'.split() if g not in games]}
+    cfg = {'play': 'teams', 'teams': 3, 'cup': True, 'bank': False, 'aiV': 1, 'ai': False, 'speed': 0.75, 'playlist': [{'id': g, 'on': True, 'rounds': 1} for g in games] + [{'id': g, 'on': False, 'rounds': 1} for g in 'price reflex hawk quick draw number describe pin order proverb mines snap odd'.split() + LAB if g not in games]}
     await c.add_init_script(f"localStorage.getItem('fazaa-settings')||localStorage.setItem('fazaa-settings',{json.dumps(json.dumps(cfg))})")
     async def tab(n, url, ww, hh):
         q = await c.new_page(); await q.set_viewport_size({'width': ww, 'height': hh}); q.on('pageerror', lambda e: bad.append(f'{n}: {str(e)[:160]}')); await q.goto(BASE() + url); return q

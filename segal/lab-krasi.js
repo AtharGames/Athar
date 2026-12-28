@@ -80,12 +80,12 @@
       })();
     },
     phone(el, c) {
-      const lock = c.sent != null;
+      const lock = L.sent(c) != null;
       el.innerHTML = `<div class="q-big">وين تجلس؟</div><p class="hint">${lock ? 'سرّك محفوظ، لا تعلّم أحد' : 'اختر بالسر، وخمّن وين بيروحون'}</p>
-        <div class="kr-grid">${c.d.v.map((v, i) => `<button type="button" class="kr-pick tactile ${v > 100 ? 'gold' : ''} ${lock && +c.sent === i ? 'picked' : ''}" ${lock ? 'disabled' : 'data-bot'} data-i="${i}">${chair(i, v > 100)}<b>${ar(v)}</b></button>`).join('')}</div>`;
+        <div class="kr-grid">${c.d.v.map((v, i) => `<button type="button" class="kr-pick tactile ${v > 100 ? 'gold' : ''} ${lock && +L.sent(c) === i ? 'picked' : ''}" ${lock ? 'disabled' : 'data-bot'} data-i="${i}">${chair(i, v > 100)}<b>${ar(v)}</b></button>`).join('')}</div>`;
       $$('.kr-pick', el).forEach((b) => b.addEventListener('click', () => {
         if (b.disabled) return;
-        $$('.kr-pick', el).forEach((x) => { x.disabled = true; }); b.classList.add('picked'); FX.tick(0.25); c.submit(b.dataset.i);
+        $$('.kr-pick', el).forEach((x) => { x.disabled = true; }); b.classList.add('picked'); FX.tick(0.25); L.submit(c, b.dataset.i);
       }));
     },
     phoneRev(el, c) {

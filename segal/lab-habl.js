@@ -70,7 +70,7 @@
   const man = (c, p) => `<span class="hb-p" data-p="${p}" style="--tc:${L.col(c, p)}">${window.FZ_CAST.of(p, 1)}</span>`;
   function scene(c, us) {
     if (us.length === 2) return `<div class="hb tug" style="--x:0"><div class="hb-names"><b style="--tc:${us[0].c}">${esc(us[0].n)}</b><b style="--tc:${us[1].c}">${esc(us[1].n)}</b></div>
-      <div class="hb-field"><i class="hb-line a"></i><i class="hb-line m"></i><i class="hb-line b"></i><div class="hb-rope"><i class="knot"></i><div class="side r">${us[0].m.map((p) => man(c, p)).join('')}</div><div class="side l">${us[1].m.map((p) => man(c, p)).join('')}</div></div>${us.map((u, i) => `<b class="hop ${i ? 'l' : 'r'}" data-k="${u.k}" style="--tc:${u.c}">هوب!</b>`).join('')}</div></div>`;
+      <div class="hb-field"><i class="hb-line a"></i><i class="hb-line m"></i><i class="hb-line b"></i><div class="hb-rope"><i class="knot"></i><div class="side r">${us[0].m.map((p) => man(c, p)).join('')}</div><div class="side l">${us[1].m.map((p) => man(c, p)).join('')}</div></div>${us.map((u, i) => `<b class="hb-hop ${i ? 'l' : 'r'}" data-k="${u.k}" style="--tc:${u.c}">هوب!</b>`).join('')}</div></div>`;
     return `<div class="hb climb n${Math.min(12, us.length)}">${us.map((u) => `<div class="hb-col" data-k="${u.k}" style="--tc:${u.c};--h:0"><i class="flag"></i><i class="rp"></i><div class="who">${u.m.slice(0, 3).map((p) => man(c, p)).join('')}</div><b>${esc(u.n)}</b></div>`).join('')}</div>`;
   }
   function paint(root, us, v, m) {
@@ -100,7 +100,7 @@
         let v; if (m === 'h') {
           us.forEach((u) => u.m.forEach((p) => { const n = String((sg[p] || {}).v || '').split(',').pop(); if (n && old[p] !== n) { old[p] = n; kick(root, p, 'pull'); } }));
           const h = valH(us, pour(sg)); v = h.v;
-          us.forEach((u) => { if (h.f[u.k] > (full[u.k] || 0)) { const e = $(`.hop[data-k="${u.k}"]`, root); if (e) { e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); } FX.play('hit', 0.45, 0.9); } full[u.k] = h.f[u.k]; });
+          us.forEach((u) => { if (h.f[u.k] > (full[u.k] || 0)) { const e = $(`.hb-hop[data-k="${u.k}"]`, root); if (e) { e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); } FX.play('hit', 0.45, 0.9); } full[u.k] = h.f[u.k]; });
         } else {
           const R = readQ(sg); v = valQ(us, R.V);
           Object.keys(R.V).forEach((p) => { const o = old[p] || [0, 0]; if (R.V[p] > o[0]) { kick(root, p, 'pull'); FX.tick(0.16); } if (R.W[p] > o[1]) kick(root, p, 'slip'); old[p] = [R.V[p], R.W[p]]; });

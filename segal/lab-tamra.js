@@ -7,7 +7,7 @@
   'use strict';
   const L = window.FZ_LAB; if (!L) return;
   const F = window.FZ, { $, $$, ar, rng, FX } = F;
-  const LV = [{ n: 3, k: 6, D: 520, two: 0 }, { n: 4, k: 8, D: 420, two: 0.25 }, { n: 5, k: 10, D: 340, two: 0.45 }];
+  const LV = [{ n: 4, k: 6, D: 520, two: 0 }, { n: 4, k: 8, D: 420, two: 0.25 }, { n: 5, k: 10, D: 340, two: 0.45 }];
   const LEAD = 2300, GAP = 60; let step = 0;
 
   const cup = (i) => `<svg class="tm-c" viewBox="0 0 100 96" aria-hidden="true"><path d="M30 8h40l4 8H26z" fill="#E9DFC8" stroke="#8A6A2E" stroke-width="3" stroke-linejoin="round"/><path d="M26 15h48q3 44 17 72H9q14-28 17-72z" fill="#FFFDF6" stroke="#8A6A2E" stroke-width="3.5" stroke-linejoin="round"/><path d="M19 58h62l5 15H14z" fill="#1F7A54"/><path d="M19 58l6 15 7-15 7 15 7-15 7 15 7-15 7 15 7-15 6 15" fill="none" stroke="#F2C14E" stroke-width="3" stroke-linejoin="round"/><path d="M33 24q-2 18-7 30" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M9 87h82" stroke="#C8963A" stroke-width="5" stroke-linecap="round"/></svg>`;
@@ -78,9 +78,9 @@
     },
     phone(el, c) {
       if (c.view) { el.innerHTML = '<div class="tm-ph"><p class="lb-eyes">عيونك على الشاشة!</p><p class="hint">لا ترمش… التمرة تتحرك</p></div>'; return; }
-      const lock = c.sent != null;
-      el.innerHTML = `<div class="q-big">وين التمرة؟</div><div class="tm-pick n${c.d.n}">${Array.from({ length: c.d.n }, (_, i) => `<button type="button" class="tm-b tactile ${lock && +c.sent === i ? 'picked' : ''}" ${lock ? 'disabled' : 'data-bot'} data-i="${i}">${cup(i)}<b>${ar(i + 1)}</b></button>`).join('')}</div><p class="hint">نفس ترتيبها على الشاشة</p>`;
-      $$('.tm-b', el).forEach((b) => b.addEventListener('click', () => { if (b.disabled) return; $$('.tm-b', el).forEach((x) => { x.disabled = true; }); b.classList.add('picked'); FX.tick(0.25); c.submit(b.dataset.i); }));
+      const lock = L.sent(c) != null;
+      el.innerHTML = `<div class="q-big">وين التمرة؟</div><div class="tm-pick n${c.d.n}">${Array.from({ length: c.d.n }, (_, i) => `<button type="button" class="tm-b tactile ${lock && +L.sent(c) === i ? 'picked' : ''}" ${lock ? 'disabled' : 'data-bot'} data-i="${i}">${cup(i)}<b>${ar(i + 1)}</b></button>`).join('')}</div><p class="hint">نفس ترتيبها على الشاشة</p>`;
+      $$('.tm-b', el).forEach((b) => b.addEventListener('click', () => { if (b.disabled) return; $$('.tm-b', el).forEach((x) => { x.disabled = true; }); b.classList.add('picked'); FX.tick(0.25); L.submit(c, b.dataset.i); }));
     },
     phoneRev(el, c) {
       const rv = c.rev, me = c.me.pid, my = (rv.picks || {})[me], ok = my === rv.e;

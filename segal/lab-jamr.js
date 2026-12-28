@@ -7,7 +7,7 @@
   'use strict';
   const L = window.FZ_LAB; if (!L) return;
   const F = window.FZ, { $, $$, ar, plus, rng, FX } = F;
-  const PTS = [100, 80, 65, 50, 40, 30, 25, 20, 15, 10], GRACE = 250;
+  const PTS = [100, 80, 65, 50, 40, 30, 25, 20, 15, 10], GRACE = 120;
 
   const dallah = (tc) => `<svg class="jm-d" viewBox="0 0 120 130" aria-hidden="true"><g class="stm"><path d="M52 18q-8-8 0-16M66 16q8-8 0-15" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/></g>
     <g class="lid"><path d="M44 40h34l-7-15H51z" fill="#E8C66B" stroke="#7A5210" stroke-width="3" stroke-linejoin="round"/><circle cx="61" cy="20" r="6" fill="${tc}" stroke="#7A5210" stroke-width="3"/></g>
@@ -74,7 +74,7 @@
         if (!alive()) return;
         root.classList.add('done'); $$('.mk', root).forEach((m) => m.classList.add('on')); FX.play('stamp', 0.8);
         const w = safe[0], near = w ? T - rv.ans[w] : 0;
-        say.innerHTML = !w ? 'فارت على الكل!' : near < 1500 ? `${L.nm(c, w)} شالها قبل الفوران بـ${L.secs(near, 2)} ثانية!` : `${L.nm(c, w)} أصبركم`;
+        say.innerHTML = !w ? 'فارت على الكل!' : near < 60 ? `${L.nm(c, w)} شالها على آخر لحظة!` : near < 1500 ? `${L.nm(c, w)} شالها قبل الفوران بـ${L.secs(near, 2)} ثانية!` : `${L.nm(c, w)} أصبركم`;
         await L.wait(700); if (!alive()) return;
         const rows = safe.map((p) => ({ pid: p, pts: c.pp[p] })).concat(burnt.map((p) => ({ pid: p, pts: 0 })));
         $('.jm-res', root).innerHTML = L.rank(c, rows, (r) => (safe.includes(r.pid) ? `${L.secs(rv.ans[r.pid])} ث` : 'فارت'));
@@ -83,17 +83,17 @@
       })();
     },
     phone(el, c) {
-      const lock = c.sent != null;
+      const lock = L.sent(c) != null;
       el.innerHTML = `<div class="jm-ph lb-notime ${lock ? 'off' : ''}"><div class="jm-mine">${dallah(L.col(c, c.me.pid))}</div>${lock ? '<p class="lb-look">شلتها! عينك على الباقين</p>' : '<button type="button" class="jm-btn" data-bot data-late><b>شيلها!</b></button><p class="lb-look">كل ما صبرت زادت نقاطك… بس لا تفور</p>'}</div>`;
       const b = $('.jm-btn', el); if (!b) return;
-      b.addEventListener('pointerdown', (e) => { e.preventDefault(); const ms = L.elapsed(c); if (b.disabled || ms < 300) return; b.disabled = true; $('.jm-ph', el).classList.add('off'); F.vibrate(30); FX.play('k-cup', 0.8); c.submit(String(Math.round(ms))); });
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); const ms = L.elapsed(c); if (b.disabled || ms < 300) return; b.disabled = true; $('.jm-ph', el).classList.add('off'); F.vibrate(30); FX.play('k-cup', 0.8); L.submit(c, String(Math.round(ms))); });
     },
     phoneRev(el, c) {
       const rv = c.rev, me = c.me.pid, i = (rv.safe || []).indexOf(me), a = (rv.ans || {})[me];
       el.innerHTML = '<div class="kr-me"><p class="lb-look">عيونك على الشاشة…</p></div>'; const box = $('.kr-me', el);
       (async () => {
         await L.wait(400 + ((rv.safe || []).length < Object.keys(rv.pp || {}).length ? 1300 : 2600) + 500); if (!box.isConnected) return;
-        box.innerHTML = i === 0 ? L.myLine('ok', 'أصبركم!', `شلتها قبل الفوران بـ${L.secs(rv.T - a, 2)} ث`) : i > 0 ? L.myLine('ok', `الـ${ar(i + 1)} في الصبر`, `كان باقي ${L.secs(rv.T - a)} ث`) : L.myLine('no', 'فارت دلّتك!', `فارت بعد ${L.secs(rv.T)} ث`);
+        box.innerHTML = i === 0 ? L.myLine('ok', 'أصبركم!', rv.T - a < 60 ? 'شلتها على آخر لحظة' : `شلتها قبل الفوران بـ${L.secs(rv.T - a, 2)} ث`) : i > 0 ? L.myLine('ok', `الـ${ar(i + 1)} في الصبر`, `كان باقي ${L.secs(rv.T - a)} ث`) : L.myLine('no', 'فارت دلّتك!', `فارت بعد ${L.secs(rv.T)} ث`);
         if (i === 0) L.party(60); if (i >= 0) FX.right(); else FX.wrong();
         await L.wait(800); if (box.isConnected && c.done) c.done();
       })();
