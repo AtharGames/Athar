@@ -12,14 +12,17 @@ def tyre_tracks(m, pts, z=.004, g=.15, w=.05): [m.join(sweep([(s * g + w, z), (s
 
 # ١) نار حاتم: أثافي بازلت حول الجمر
 h = H[ID['nar']]; h.lanes().rims().tee(); Q = Mesh(); r_ = random.Random(3)
-Q.join(lathe([(.74, .006), (.6, .012), (.004, .02)], 32, 'ember', cap=False), T(0, 6.2, 0)); # فوق الأرض بشعرة: كانت تختفي تحتها فيبدو الجمر باهتًا
-Q.join(lathe([(.725, .0), (.725, -.3), (.004, -.3)], 32, 'ped', cap=False), T(0, 6.2, 0))
-for k in range(26): a = r_.uniform(0, TAU); q = .64 * math.sqrt(r_.random()); Q.join(rock(r_.uniform(.05, .1), k, 1, 'basalt' if k % 3 else 'ember', .3, .42), T(q * cos(a), 6.2 + q * sin(a), .0))
-for k in range(5): a = TAU * k / 5 + .3; Q.join(tube([(.12 * cos(a), 6.2 + .12 * sin(a), .03), (.6 * cos(a + .25), 6.2 + .6 * sin(a + .25), .022)], .038, 6, 'basalt'))
+# سرير الجمر: رماد داكن في الطرف، ثم جمر متعرج الحافة، ثم قلب متوهج، وفحم متناثر وألسنة لهب قصيرة تمر الكرة من بينها. (كان قرصًا ورديًا عليه أعواد، يشبه الفطيرة)
+Q.join(lathe([(.74, .006), (.62, .013), (.004, .015)], 36, 'dark', cap=False), T(0, 6.2, 0)); Q.join(lathe([(.725, .0), (.725, -.3), (.004, -.3)], 32, 'ped', cap=False), T(0, 6.2, 0))
+def blob_(R, wob, z, n, mat, sd): # بقعة بحافة متعرجة، ووسطها أعلى بشعرة
+    P = [(R * (1 + wob * (sin(3 * a + sd) * .5 + sin(7 * a + sd * 2.3) * .32 + sin(12 * a + sd * 4.1) * .18))) for a in [TAU * k / n for k in range(n)]]; Q.add([(P[k] * cos(TAU * k / n), 6.2 + P[k] * sin(TAU * k / n), z) for k in range(n)] + [(0, 6.2, z + .006)], [(k, (k + 1) % n, n) for k in range(n)], mat)
+blob_(.56, .16, .018, 44, 'ember', 1.1); blob_(.27, .24, .026, 30, 'glow', 2.7)
+for k in range(30): a = r_.uniform(0, TAU); q = .2 + .46 * math.sqrt(r_.random()); Q.join(rock(r_.uniform(.03, .062), k, 1, 'dark' if k % 4 else 'basalt', .34, .6), T(q * cos(a), 6.2 + q * sin(a), .018))
+for k in range(6): a = TAU * k / 6 + .4; q = .16 + .2 * (k % 2); H_ = .2 - .05 * (k % 3); Q.join(lathe([(.035, 0), (.055, H_ * .28), (.032, H_ * .62), (.003, H_)], 7, 'glow' if k % 2 else 'ember', cap=False), T(q * cos(a), 6.2 + q * sin(a), .018, rx=.2 * sin(a), ry=-.16 * cos(a)))
 h.dec.join(lathe([(.80, .003), (.745, .003)], 40, 'gold', cap=False), T(0, 6.2, 0)); h.dec.join(lathe([(1.74, .003), (1.70, .003)], 48, 'inlay', cap=False), T(0, 6.2, 0)); h.fix.join(Q)
 for j, a in enumerate(h.arts(t='post', skin='athfiya')):
     s_ = lathe([(.455, .0), (.475, .1), (.465, .3), (.43, .48), (.33, .59), (.17, .63), (.003, .635)], 16, 'basalt', cap=False); o = Vector((j * 4.1, 2.2, 7)); s_.v = [tuple(Vector(p) * (1 + .05 * noise.noise(Vector(p) * 3.2 + o))) for p in s_.v]; h.mv[0].join(s_, T(a['x'], a['y'], 0)); an = math.atan2(a['y'] - 6.2, a['x'])
-    h.mv[0].join(lathe([(.5, .004), (.475, .04), (.44, .004)], 16, 'ember', cap=False), T(a['x'], a['y'], 0)) # وهج عند قاعدة الحجر. لا خط على وجهه حتى لا يشبه ملامح
+    h.mv[0].join(lathe([(.47, .003), (.52, .012), (.5, .004)], 16, 'dark', cap=False), T(a['x'], a['y'], 0)) # رماد عند قاعدة الحجر. لا خط على وجهه حتى لا يشبه ملامح
 commit('nar', 1.8)
 
 # ٢) الأسوار الثلاثة: أنصاف سور طين بشرفات بيضاء، تغوص في شق ظاهر
