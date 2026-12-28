@@ -1,0 +1,8 @@
+// كل مخرج في كل ساحة: كم في المئة من ضربات الخروج العادية (٥٠ و٦٠ و٧٠٪) تسقط في المكان التالي: node exits.js عالم[.حفرة] …
+const N = (process.env.ROOT || require('path').join(__dirname, '..')) + '/'; const Course=require(N+'js/course.js'),P=require(N+'js/sim.js'),W=require(N+'js/worlds.js'),{Sim,R,TPS}=P;
+for(const q0 of process.argv.slice(2)){const [w,only]=q0.split('.');W.get(w).holes.forEach((h,i)=>{if(only&&+only!==i+1)return;const C=Course.compile(h);(C.sah||[]).forEach((a,ai)=>{const e=a.e,dx=e[3],dy=e[4];if(!dx&&!dy)return;const row=[];const W0={};
+ for(const pw of [500,600,700]){let n=0,fell=0;for(let k=0;k<C.K;k++)for(const bk of [1,2,3])for(const sd of [-0.35,0,0.35])for(const da of [-2.5,0,2.5])for(const ph of [0,133]){
+  const p=[e[0]-dx*bk-dy*sd,e[1]-dy*bk+dx*sd,e[2]+R+0.004];const s=new Sim(C,{log:false});s.tick=300+ph;s.S={k,from:k,t0:-9999};s.mv.forEach((q,j)=>{q.set=-1;P.pose(C.movers[j],s.tick,s.S,q.m);q.p.set(q.m)});s.add();const b=s.balls[0];if(!s.okAt(p[0],p[1],p[2],0))continue;b.m=1;[b.x,b.y,b.z]=p;[b.sx,b.sy,b.sz]=p;[b.lx,b.ly,b.lz]=p;b.rest=P.REST;
+  const ang=Math.atan2(e[1]+dy*0.3-p[1],e[0]+dx*0.3-p[0])+da*Math.PI/180;s.strike(0,((Math.round(ang/(Math.PI*2)*16384)%16384)+16384)%16384,pw);let g=0,f0=b.fl,lp=null;while(g<24*TPS){lp=[b.x,b.y];s.step();g++;if(b.fl>f0)break;if(b.m===2||(g>30&&s.quiet()))break;}n++;if(b.fl>f0){fell++;const c=lp.map(v=>Math.round(v)).join(',');W0[c]=(W0[c]||0)+1;}}
+ row.push(n?Math.round(fell/n*100):-1);}
+ const m=Math.max(...row);if(m>=25)console.log(`${w} ${i+1}/${ai+1}  سقوط٪ عند ٥٠ و٦٠ و٧٠: ${row.join('، ')}   ${Object.entries(W0).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([c,v])=>c+'×'+v).join(' ')}`);});});console.log('—',q0);}
