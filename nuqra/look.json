@@ -243,7 +243,7 @@
         "cloud2": ["#AFBDEB", "#DDE6FF", 0.0, "plaster", 0.12, 0.06],
         "glow": ["#FFC45E", "#FFE9B0", 0.0, "clay", 1, 0, 1.3],
         "lamp": ["#FFD27A", "#FFF3CC", 0.0, "clay", 1, 0, 2.0],
-        "qahwa": ["#7A4322", "#C98A4E", 1.0, "clay", 0.6, 0.12],
+        "qahwa": ["#A9662B", "#E3B06A", 1.0, "clay", 0.6, 0.12],
         "foam": ["#E9C48E", "#FFF0D2", 0.6, "clay", 0.6, 0.12],
         "porcelain": ["#FAF6F0", "#FFFFFF", 1.0, "clay", 0.8, 0.06],
         "honey": ["#F5A21A", "#FFDF8A", 1.0, "clay", 0.7, 0.06, 0.16],
