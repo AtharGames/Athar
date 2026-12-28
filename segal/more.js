@@ -49,6 +49,7 @@ window.FZ_MORE = (() => {
     Net.get(`${room()}/sg/${r}/${c.me.pid}`).then(go, () => go()); setTimeout(go, 1500);
     return st;
   }
+  // c.can تخص القائد في نظام team، والفقرة الحية يلعبها الكل، فلا نسأل عنها فيها
   // إنهاء الجولة قبل وقتها من مسارها المعتاد (زر «أنهِ الوقت»)
   const endNow = () => { const b = $('#nextBtn'); if (b && !b.disabled) b.click(); };
 
@@ -239,7 +240,7 @@ window.FZ_MORE = (() => {
       const M = MODE[c.d.m], st = mem(c, { p: '' }, (s, v) => { s.p = [...new Set(v + s.p)].join(''); });
       el.innerHTML = `<div class="mr-live tr-ph m-${c.d.m}"><p class="tr-rule">${M.rule}</p><p class="mr-look">عيونك على الشاشة الكبيرة</p><button type="button" class="big-tap" data-bot><b>${M.btn}</b></button></div>`; c.onEnd(flush);
       $('.big-tap', el).addEventListener('pointerdown', (e) => {
-        e.preventDefault(); const ms = elapsed(c), i = itemAt(c.d, ms); if (!st.ready || !c.can || ms > c.d.e + 400) return;
+        e.preventDefault(); const ms = elapsed(c), i = itemAt(c.d, ms); if (!st.ready || c.left() <= 0 || ms > c.d.e + 400) return;
         again(e.currentTarget, 'hit'); F.vibrate(18); FX.tick(0.25); if (i < 0 || st.p.includes(S36(i))) return; st.p += S36(i); push(c.r, st.p);
       });
     },
@@ -383,7 +384,7 @@ window.FZ_MORE = (() => {
       const n = (st.ok + st.no + off) % Q.length, q = Q[n];
       box.innerHTML = `<div class="q-big">${esc(q[0])}</div><div class="hb-two">${[0, 1].map((j) => `<button type="button" class="hb-o tactile" data-bot data-j="${j}" data-n="${n}"><b>${esc(q[1 + j])}</b></button>`).join('')}</div><p class="hb-cnt"><i class="g">${ar(st.ok)} صح</i><i class="b">${ar(st.no)} غلط</i></p>`;
       $$('.hb-o', box).forEach((b) => b.addEventListener('pointerdown', (e) => {
-        e.preventDefault(); if (!st.ready || !c.can || elapsed(c) < 0 || Date.now() < st.till || c.left() < 0.5 || box.dataset.busy) return;
+        e.preventDefault(); if (!st.ready || elapsed(c) < 0 || Date.now() < st.till || c.left() < 0.5 || box.dataset.busy) return;
         const ok = H(c.d.s, n, +b.dataset.j) === q[3]; box.dataset.busy = '1'; b.classList.add(ok ? 'ok' : 'no');
         if (ok) { st.ok++; F.vibrate(25); FX.pop(520 + (st.ok % 6) * 60); } else { st.no++; st.till = Date.now() + SLIP; F.vibrate([40, 30, 40]); FX.wrong(); box.classList.add('slip'); }
         push(c.r, `${st.ok}.${st.no}`); setTimeout(() => { delete box.dataset.busy; box.classList.remove('slip'); if (box.isConnected) draw(); }, ok ? 260 : SLIP);
@@ -401,7 +402,7 @@ window.FZ_MORE = (() => {
     const my = units(c, 'h').find((u) => u.m.includes(c.me.pid)), st = mem(c, { t: [], till: 0 }, (s, v) => { s.t = v.split(',').concat(s.t); });
     el.innerHTML = `<div class="mr-live hb-ph"><p class="hb-team" style="--tc:${my ? my.c : '#888'}">أنت مع ${esc(my ? my.n : '')}</p><p class="mr-look">عدّوا بصوت واحد، واضغطوا مع بعض</p><button type="button" class="big-tap hop" data-bot><b>هوب!</b></button></div>`;
     $('.big-tap', el).addEventListener('pointerdown', (e) => {
-      e.preventDefault(); const ms = elapsed(c); if (!st.ready || !c.can || ms < 0 || Date.now() < st.till || c.left() < 0.4) return;
+      e.preventDefault(); const ms = elapsed(c); if (!st.ready || ms < 0 || Date.now() < st.till || c.left() < 0.4) return;
       st.till = Date.now() + REST; st.t.push(Math.round(ms / 10).toString(36)); e.currentTarget.classList.remove('rest'); again(e.currentTarget, 'hit'); e.currentTarget.classList.add('rest'); F.vibrate(35); FX.tick(0.3); push(c.r, st.t.slice(-7).join(','));
     });
   }
