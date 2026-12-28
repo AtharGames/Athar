@@ -155,6 +155,24 @@ def _(b):
     def play(): p.click('#startBtn'); p.wait(300); p.click('#pickRand'); p.click('#pickGo'); p.wait(1500)
     play(); p.click('#homeBtn'); p.click('#cfY'); p.click('#discardBtn'); p.click('#cfY'); p.again(1000); eq(p.q.is_visible('#resumeCard'), False, 'بطاقة المتابعة')
     play(); p.click('#endBtn'); p.click('#cfY'); p.wait(2000); p.again(2600); eq(p.q.get_by_text('نرجّعك لمكانك').count(), 0, 'ستارة الرجوع'); return p
+# ---------- سِجَال ----------
+@case('segal', 'زر «ابدأ الجولة» يشتغل بعد نهاية الشرح المتحرك')
+def _(b):
+    p = P(b, 'segal', quiz=None); p.put('fazaa-settings', {'play': 'solo', 'aiV': 1, 'playlist': [{'id': 'number', 'on': True, 'rounds': 1}, {'id': 'odd', 'on': False, 'rounds': 1}]})
+    p.open('segal/?net=local'); p.wait(900); p.click('#openRoom'); p.q.wait_for_selector('#screen-lobby.active'); p.click('#startShow'); p.q.wait_for_selector('.dm.dm-fin, .dm.fin', timeout=20000); p.wait(500)
+    p.click('#nextBtn'); p.wait(1200); eq(p.q.locator('#stage .q-big').count() > 0, True, 'بدأت الجولة'); return p
+@case('segal', 'سرعة البديهة: ما نعدّه ظاهر في كل أنواع العدّ')
+def _(b):
+    p = P(b, 'segal', quiz=None); r = p.js("""(()=>{const S=FZ_SCENE,G=FZ_GAMES.GAMES.reflex,out={},box=document.createElement('div');document.body.append(box);
+      for(let s=1;s<4000&&Object.keys(out).length<4;s++){const g=S.reflex(s);if(g.mode!=='count'||out[g.kind]!=null)continue;box.innerHTML=G.grid({s});
+        const e=[...box.querySelectorAll('.rx-field .tg')];out[g.kind]=e.length===g.N&&e.every(x=>getComputedStyle(x).opacity==='1')}
+      box.remove();return out})()""")
+    eq(len(r) >= 3 and all(r.values()), True, f'الأشياء المطلوب عدّها ظاهرة {r}'); return p
+@case('segal', 'كشف السعر وكشف الدبوس لا يتشاركان التخطيط')
+def _(b):
+    p = P(b, 'segal', quiz=None); eq(p.js("""(()=>{const d=document.createElement('div');d.innerHTML='<div class="pr-rev"></div><div class="pr-rev pr-geo"></div>';document.body.append(d);
+      const r=[...d.children].map(x=>getComputedStyle(x).display);d.remove();return r})()"""), ['flex', 'grid'], 'تخطيط السعر ثم الدبوس')
+    eq('pr-rev pr-geo' in p.js("fetch('games.js').then(r=>r.text())"), True, 'صنف كشف الدبوس'); return p
 # ---------- البنوك والأسئلة ----------
 @case('bank', 'Enter بعد التقييم لا يجيب عن السؤال التالي')
 def _(b):

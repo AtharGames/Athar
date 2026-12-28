@@ -17,6 +17,8 @@ def static():
         r = subprocess.run(['node', '--check', f], cwd=ROOT, capture_output=True, text=True)
         if r.returncode: bad.append(f'{f}: {r.stderr.strip().splitlines()[-1][:120]}')
     if subprocess.run(['node', 'bank/tools/split.js', '--check'], cwd=ROOT, capture_output=True).returncode: bad.append('ملفات تقسيم البنك قديمة: node bank/tools/split.js')
+    if subprocess.run(['node', 'tools/asila.js', '--check'], cwd=ROOT, capture_output=True).returncode: bad.append('صفحات الأسئلة المكتوبة قديمة: node tools/asila.js')
+    if 'asila/' in (ROOT / 'index.html').read_text(): bad.append('الرئيسية فيها رابط لصفحات الأسئلة، وهي للبحث فقط')
     # بيانات البنكين: كل سؤال بخيارات له إجابة ضمنها، وبلا خيار مكرر
     js = "global.window={};for(const f of ['bank','diwan'])require('./'+f+'/data.js');let b=[];for(const [n,B] of [['بنك أثر',window.ATHAR_BANK],['ديوان',window.DIWAN_DATA]])for(const q of B.questions){if(!Array.isArray(q[4])||q[4].length<2)continue;if(!(q[5]>=0&&q[5]<q[4].length))b.push(n+' '+q[7]+': رقم الإجابة خارج الخيارات');}console.log(JSON.stringify(b.slice(0,10)))"
     r = subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, text=True); bad += __import__('json').loads(r.stdout or '["تعذّرت قراءة البنكين"]')
@@ -35,8 +37,9 @@ def static():
         for f in [ROOT / g / 'index.html', ROOT / g / 'app.js']:
             for line in f.read_text().splitlines() if f.exists() else []:
                 if '🎲' in line or ('النرد' in line and not re.search(r'//|/\*|<!--', line)): bad.append(f'{g}: ذكر للنرد في {f.name}'); break
-    # الشرح المتحرك والتتويج يتشاركان الصفحة: صنف .fin للتتويج وحده
-    if re.search(r"['\".]fin\b['\" .{]", (ROOT / 'assets/athar-explain.js').read_text() + (ROOT / 'assets/athar-explain.css').read_text()): bad.append('athar-explain يستعمل صنف التتويج fin')
+    # الشرح المتحرك والتتويج يتشاركان الصفحة: صنف .fin طبقة سوداء تغطي الشاشة، فهو للتتويج وحده
+    for f in [ROOT / 'assets/athar-explain.js', ROOT / 'assets/athar-explain.css'] + [p for g in GAMES if g != 'khabsa' for p in sorted((ROOT / g).glob('*.js')) + sorted((ROOT / g).glob('*.css')) if p.name != 'finale.js']:
+        if re.search(r"['\"]fin['\"]|\.fin(?![\w-])\s*[.{ ,:>]", f.read_text()): bad.append(f'{f.relative_to(ROOT)}: يستعمل صنف التتويج fin')
     if subprocess.run(['node', 'khabsa/tests/core.test.js'], cwd=ROOT, capture_output=True).returncode: bad.append('khabsa: اختبار القواعد والنقاط (node khabsa/tests/core.test.js)')
     return bad
 
