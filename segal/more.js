@@ -67,9 +67,10 @@ window.FZ_MORE = (() => {
   // جدول ترتيب قصير
   const rank = (c, rows, cell) => `<ol class="mr-rank ${rows.length > 6 ? 'many' : ''}">${rows.map((x, i) => `<li style="--tc:${col(c, x.p)};--i:${i}" class="${c.me && c.me.pid === x.p ? 'me' : ''}">${CAST.of(x.p, x.pts > 0 ? (i ? 1 : 0) : 3)}<b>${nm(c, x.p)}</b><span>${cell(x)}</span><em>${plus(x.pts)}</em></li>`).join('')}</ol>`;
   /* الجوال وقت الكشف: بطاقتي تنقلب في لحظتي على الشاشة. total لحظة نهاية الكشف (cue)، و at لحظتي منه */
-  function follow(el, c, { total, at, html }) {
-    el.innerHTML = html; const base = c.cue ? c.cue() - total : 0, w = (ms) => new Promise((r) => setTimeout(r, Math.max(0, ms))); // انتظار الشاشة لا يُختصر مع «تقليل الحركة»، وإلا سبقها الجوال وكشف الجواب
-    (async () => { await w(base + at); if (!el.isConnected) return; if (c.hit) c.hit(); await w(total - at + 350); if (!el.isConnected) return; if (c.place) c.place(); await w(500); if (el.isConnected && c.done) c.done(); })();
+  function follow(el, c, { total, at, html, then }) {
+    // تفاصيل الكل لا تنكتب إلا بعد نهاية كشف الشاشة: اللاعب يقدر يسحب جواله لتحت ويقرأها
+    const fill = () => { el.innerHTML = html; if (then) then(); }; el.innerHTML = '<p class="mr-soon">التفاصيل بعد ما يخلص الكشف</p>'; const base = c.cue ? c.cue() - total : 0, w = (ms) => new Promise((r) => setTimeout(r, Math.max(0, ms))); // انتظار الشاشة لا يُختصر مع «تقليل الحركة»، وإلا سبقها الجوال وكشف الجواب
+    (async () => { await w(base + at); if (!el.isConnected) return; if (c.hit) c.hit(); await w(total - at + 350); if (!el.isConnected) return; fill(); if (c.place) c.place(); await w(500); if (el.isConnected && c.done) c.done(); })();
   }
   const uid = (p) => [...String(p)].reduce((a, x) => a + x.charCodeAt(0), 0);
 
@@ -141,7 +142,7 @@ window.FZ_MORE = (() => {
     },
     phoneRev(el, c) {
       const { L, total } = sit(c.d, c.rev.picks), my = L.find((s) => s.who.includes(c.me.pid));
-      follow(el, c, { total, at: my ? my.at : total, html: `<div class="kr rev still">${seatRow(c.d)}</div>` }); seated(c, el, c.d, c.rev.picks);
+      follow(el, c, { total, at: my ? my.at : total, html: `<div class="kr rev still">${seatRow(c.d)}</div>`, then: () => seated(c, el, c.d, c.rev.picks) });
     }
   });
   const SADU = '<svg viewBox="0 0 96 36" width="96" height="36" preserveAspectRatio="none"><path d="M0 0h96v36H0z" fill="#8E1F2F"/><path d="M0 0h96v5H0zM0 31h96v5H0z" fill="#17090F"/><path d="M0 5h96v3H0zM0 28h96v3H0z" fill="#F6E7D0"/><path d="M0 28 12 9l12 19zM24 28 36 9l12 19zM48 28 60 9l12 19zM72 28 84 9l12 19z" fill="#17090F"/><path d="M12 28l5-8 5 8zM36 28l5-8 5 8zM60 28l5-8 5 8zM84 28l5-8 5 8z" fill="#F6E7D0"/><path d="M12 14l4 6-4 6-4-6zM36 14l4 6-4 6-4-6zM60 14l4 6-4 6-4-6zM84 14l4 6-4 6-4-6z" fill="#E59A1C"/></svg>';

@@ -218,6 +218,12 @@ def _(b):
 def _(b):
     p = P(b, 'segal', quiz=None); p.q.emulate_media(reduced_motion='reduce'); r = p.js("""(async()=>{const e=document.createElement('div');document.body.append(e);FZ_STAGES.flow(e);const t=performance.now(),c=(me)=>({me,cue:()=>t+600-performance.now()});await FZ_STAGES.until(c(null));const h=performance.now()-t;await FZ_STAGES.until(c({}));return [h<300,performance.now()-t>=590]})()""")
     eq(r, [True, True], 'الشاشة لا تنتظر، والجوال ينتظرها'); return p
+@case('segal', 'تفاصيل الجولة على الجوال لا تظهر قبل نهاية كشف الشاشة')
+def _(b):
+    p = P(b, 'segal', quiz=None); r = p.js("""(async()=>{const e=document.createElement('div');document.body.append(e);const t0=performance.now(),P={a:{n:'أحمد',t:'0'},b:{n:'بدر',t:'1'}},T={0:{n:'x',c:'#111'},1:{n:'y',c:'#222'}},w=(n)=>new Promise(r=>setTimeout(r,n));
+      FZ_GAMES.GAMES.habl.phoneRev(e,{d:{m:'q',u:['a','b'],q:[]},rev:{v:{0:3,1:1},V:{a:3,b:1},W:{}},P,T,ind:false,me:{pid:'a',ind:false},cue:()=>t0+1500-performance.now()});
+      await w(700);const before=/x|y/.test(e.textContent);await w(1700);return [before,/x/.test(e.textContent)]})()""")
+    eq(r, [False, True], 'قبل النهاية ثم بعدها'); return p
 # ---------- البنوك والأسئلة ----------
 @case('bank', 'Enter بعد التقييم لا يجيب عن السؤال التالي')
 def _(b):

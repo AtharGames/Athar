@@ -150,3 +150,4 @@
 @media (prefers-reduced-motion:reduce){
   .tr .cl,.tr-it,.tr-it.out,.tr-fly,.tr-fly .tr-img,.wing,.ma-wing,.kr-seat,.kr-top .mr-f,.hb-p,.hb-hop.on,.db-card,.db-pic .ln,.db-paper path,.mr-rank li,.big-tap.hit,.big-tap.rest,.tr-line .mr-f.up,.ma-seat,.ma-rope,.ma-line{animation:none !important;} .hb-rope,.kr-ch g{transition:none;}
 }
+.mr-soon{margin:0; padding:2rem 1rem; text-align:center; opacity:.8;}
