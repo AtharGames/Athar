@@ -429,7 +429,7 @@ cx, cy, _ = SET['lake']; zc = low(cx, cy, 5.6) + .1; PN = [(cx + 4.4 * (1 + .18 
 for k in range(16): a = TAU * k / 16 + rn.uniform(-.12, .12); q = rn.uniform(1.25, 1.6); x, y = cx + 4.4 * q * cos(a), cy + 3.2 * q * sin(a); W.inst(('palmA', 'palmC', 'palmB')[k % 3], x, y, gz_(x, y) - .05, k * 1.7, rn.uniform(.85, 1.15), rn.uniform(-1, 1))
 for k in range(44): a = rn.uniform(0, TAU); q = rn.uniform(1.12, 1.62); x, y = cx + 4.4 * q * cos(a), cy + 2.9 * q * sin(a); W.inst(('reedA', 'diflah', 'reedB', 'reedA')[k % 4], x, y, max(gz_(x, y), zc) - .02, k, rn.uniform(.7, 1.25), rn.uniform(-1, 1), 1)
 # واحة آخر الوادي: نخيل ودفلى وقصب خلف حلقة الكأس وعلى جانبيها (لا أمامها حتى لا تحجب اللاعب)، ونخيل على جانبي بستان النخيل
-ow = HW('infiraj', (0, 11.4, 0)); RAD = math.radians; ok_ = lambda x, y, r: _clear(x, y, r) and all(math.hypot(x - a, y - b) > c * .92 + r * .6 for a, b, c in RB); nn = [0, 0, 0]
+ow = HW('infiraj', (0, 11.4, 0)); RAD = math.radians; ok_ = lambda x, y, r: _clear(x, y, r) and not ROADS.block(x, y, 99) and all(math.hypot(x - a, y - b) > c * .92 + r * .6 for a, b, c in RB); nn = [0, 0, 0]
 for k, (a, q) in enumerate(((8, 5.0), (24, 4.6), (40, 5.6), (55, 4.5), (70, 5.9), (86, 4.7), (101, 6.0), (117, 4.5), (133, 5.6), (150, 4.6), (166, 5.4), (184, 4.9), (78, 7.4), (110, 7.6), (-10, 5.6), (196, 5.8))):
     x, y = ow.x + q * cos(RAD(a)), ow.y + q * sin(RAD(a))
     if ok_(x, y, .45): W.inst(('palmC', 'palmA', 'palmB')[k % 3], x, y, gz_(x, y) - .05, k * 1.7, rn.uniform(.9, 1.2), rn.uniform(-1, 1)); nn[0] += 1
@@ -439,7 +439,7 @@ for k in range(46):
 SG = [a for a in W.D['holes'][ID['infiraj']]['art'] if a.get('kind') == 'saha'][2]
 for k in range(12): # البستان مرفوع عن الأرض، فلا يظهر من النخل إلا الطويل
     s_ = -1 if k % 2 else 1; u, v = s_ * (SG['W'] / 2 + 1.75 + .35 * (k % 3)), 1.4 + (k // 2) * (SG['L'] - 2.4) / 5; p = HW('infiraj', tuple(SG['o'][i] + (SG['x'][i] if i < 2 else 0) * u + (SG['y'][i] if i < 2 else 0) * v for i in range(3)))
-    if _clear(p.x, p.y, .4): W.inst('palmC', p.x, p.y, gz_(p.x, p.y) - .05, k * 2.1, max(1.0, (p.z - gz_(p.x, p.y) + 1.9) / 4.6), rn.uniform(-1, 1)); nn[2] += 1
+    if _clear(p.x, p.y, .4) and not ROADS.block(p.x, p.y, 99): W.inst('palmC', p.x, p.y, gz_(p.x, p.y) - .05, k * 2.1, max(1.0, (p.z - gz_(p.x, p.y) + 1.9) / 4.6), rn.uniform(-1, 1)); nn[2] += 1 # لا نخلة تطلع من أرض حفرة أخرى
 print('نخيل الواحة والبستان', nn)
 # جسر الحبال بين جبلين
 cx, cy, _ = SET['span']; zs_ = max(gz_(cx - 4.6, cy), gz_(cx + 4.6, cy)); [D_.join(pillar(r_, hh, s_, -1.2, 18, gz_(cx + x, cy + y), dome=.35), T(cx + x, cy + y, gz_(cx + x, cy + y))) for x, y, r_, hh, s_ in ((-4.7, 0, 2.1, 7.9, 31), (4.7, .4, 2.2, 8.1, 37))]; D_.join(ropebridge((cx - 3.3, cy, zs_ + 7.7), (cx + 3.1, cy + .3, zs_ + 7.9), .8, .5))
