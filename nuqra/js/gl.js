@@ -60,7 +60,7 @@ void main() {
 in vec3 vP; in vec3 vN; in vec4 vC; in vec4 vE; in vec3 vU; in vec4 vG; in vec2 vL; in vec3 vA; in vec3 vO; in vec3 vM; out vec4 o;
 uniform sampler2DArray uDet; uniform float uDim; // حفرة غير التي نلعبها: تخفت وتبرد حتى لا تختلط بساحتنا
 #ifdef LM
-uniform sampler2D uInd, uSunM; uniform float uMax;
+uniform sampler2D uInd, uSunM; uniform float uMax, uLate; // uLate: الحفر لم تصل بعد، فلا نرسم ظلالها على الأرض وحدها
 #endif
 #ifdef FADE
 uniform float uFade;
@@ -85,6 +85,7 @@ void main() {
   if (near > .01 && abs(dt) > 1e-9) { vec3 t = (dx * uy.y - dy * ux.y) / dt, b = (dy * ux.x - dx * uy.x) / dt; B = normalize(N - (normalize(t) * (d.g - .5) + normalize(b) * (d.b - .5)) * vG.y * 1.1); }
 #ifdef LM
   vec3 ind = pow(texture(uInd, vL).rgb, vec3(2.2)) * uMax; float sun = pow(texture(uSunM, vL).r, 1.6); ind *= (1. + (dot(B, N) - 1.) * 1.5) * vec3(1. + uTop.w, 1. + uHor.w, 1. + uGnd.w); sun *= clamp(1. + (dot(B, uSun.xyz) - dot(N, uSun.xyz)) * 1.4, 0., 1.6);
+  if (uLate > .002) { ind = mix(ind, mix(uA1.rgb, uA0.rgb, B.z * .5 + .5), uLate); sun = mix(sun, max(dot(B, uSun.xyz), 0.), uLate); }
 #else
   float ao = vA.x; vec3 ind = mix(uA1.rgb, uA0.rgb, B.z * .5 + .5) * mix(.3, 1., ao) * vA.z; float nl = max(dot(B, uSun.xyz), 0.), sun = nl * vA.y;
 #ifdef INST

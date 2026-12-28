@@ -315,13 +315,9 @@ class Journey:
         s.fix.join(tube([tuple(c - u * (w + .1) + UP * (z + H)), tuple(c + u * (w + .1) + UP * (z + H))], .06, 7, L['beam'])); [s.fix.join(tube([tuple(c + u * e * w + UP * (z - .3)), tuple(c + u * e * w + UP * (z + H + .16))], .07, 7, L['beam'])) for e in (-1, 1)]
     def cross(s, x, y): # يمين الدرب عند نقطة: عمودي على أقرب منصة
         a = min((a for a, p, z in s.pads), key=lambda a: Polygon(a['pts']).distance(Point(x, y))); P = a['pts']; E = [(Vector((*P[(i + 1) % len(P)], 0)) - Vector((*P[i], 0))) for i in range(len(P))]; e = max(E, key=lambda v: v.length); return Vector((-e.y, e.x, 0)).normalized()
-    def conveyor(s, a): # سير بأسطوانات وأسهم
+    def conveyor(s, a): # سير بأسطوانات. أسهمه تجري في اللعبة نفسها (play.js)، فلا تُرسم هنا أسهم ثابتة تختلط بها
         h = s.h; L = s.L; z = plane(a['z']); P = [Vector((*p, z(*p))) for p in a['pts']]; h.slab(a, L['belt'], L['iron'], .12); A, B, C_, D_ = P; ln = (D_ - A).length; n = round(ln / .5)
         for j in range(n + 1): t = j / n; p, q = A.lerp(D_, t), B.lerp(C_, t); e = (q - p).normalized() * .1; s.fix.join(tube([tuple(p - e - UP * .13), tuple(q + e - UP * .13)], .06, 7, L['iron']))
-        up = (D_ - A).normalized(); sd = (B - A).normalized(); c = (A + B) / 2; nrm = sd.cross(up).normalized() * .006; k = int(ln / .85)
-        for j in range(k):
-            o = c + up * (.5 + j * (ln - .7) / k)
-            for e in (-1, 1): q = [o + up * .2, o + sd * e * .42 - up * .06, o + sd * e * .42 - up * .2, o + up * .06]; s.dec.add([tuple(v + nrm) for v in q], [(0, 1, 2, 3)], L['gold'])
         for t in (.0, .5, 1): # قوائم
             for e in (A.lerp(D_, t), B.lerp(C_, t)):
                 s.G = s.gz(e.x, e.y)
