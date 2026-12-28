@@ -49,7 +49,7 @@ def bayt():   # بيت الروشن 5.4×9.4×3، وواجهته عند y=0. ا�
     P.box(T(0, Y, 9.3), w + .34, d + .3, .24, CRM, 1, .06); wallq(P, -2.6, 8.35, 2.6, 9.2, -.03, 'gyp', 2.6, 1); P.box(T(0, -.02, 8.27), 5.3, .1, .08, W1); n = 7
     for k in range(n): x = -w / 2 + .3 + k * (w - .6) / (n - 1); P.box(T(x, .1, 9.54), .62, .3, .22, CRM, 1, .05); P.box(T(x, .1, 9.74), .36, .28, .26, CRM, .5, .05)
     # الأرضي: باب بعقد وزخرفة، ودرج، وشباكان بشبك
-    arch(P, 0, 0, 0, 1.34, 1.72, .16, TL2, 8, .24, CRM); plate(P, side(0, -.02, .16, 0), 1.26, 1.62, 'door', .05, .01); [star2(P, 0, -.05, 1.98, .42, k) for k in range(1)]; P.box(T(0, -.3, 0), 2.1, .62, .16, rgb('#E3D2AE'), 1, .05); P.box(T(0, -.55, 0), 2.6, .5, .08, rgb('#D8C6A4'), 1, .04)
+    arch(P, 0, 0, 0, 1.34, 1.72, .16, TL2, 8, .24, CRM); plate(P, side(0, -.02, .16, 0), 1.26, 1.62, 'door', .05, .01); star2(P, 0, -.05, 1.98, .42); P.box(T(0, -.3, 0), 2.1, .62, .16, rgb('#E3D2AE'), 1, .05); P.box(T(0, -.55, 0), 2.6, .5, .08, rgb('#D8C6A4'), 1, .04)
     for s in (-1, 1):
         x = s * 1.82; arch(P, x, 0, 1.15, .84, .86, .1, rgb('#4A3A30'), 6, .12, CRM, .04); plate(P, side(x, -.02, 1.17, 0), .8, .84, 'lat', .05, .01); P.f[-5:] = [(p, TKL, u, m, a) for p, _, u, m, a in P.f[-5:]]; P.box(T(x, -.12, 1.02), 1.12, .3, .12, TK, 1, .04)
     # الروشن: كوابيل، وقاعدة محفورة، وعمودان بخرط جانبي، وتاج بشراشف
@@ -66,7 +66,7 @@ def bayt():   # بيت الروشن 5.4×9.4×3، وواجهته عند y=0. ا�
     P.box(T(0, -.36, z + 1.7), 3.5, 1.0, .5, TK, .97, .05); [(plate(P, side(-1.32 + k * .66, -.87, z + 1.75, 0), .58, .4, 'lat', .03, .01), P.f.__setitem__(slice(-5, None), [(p, TKL, u, m, a) for p, _, u, m, a in P.f[-5:]])) for k in range(5)]; P.box(T(0, -.36, z + 2.2), 3.8, 1.2, .12, TK2, 1, .05); P.box(T(0, -.3, z + 2.32), 3.4, .9, .26, TK, .55, .05)
     P.q([(-1.46, -.05, z - 1.25), (1.46, -.05, z - 1.25), (1.46, -.05, z + 1.2), (-1.46, -.05, z + 1.2)], DK, None, 0, 0); [P.box(T(s * 1.28, -.14, z - 1.2), .36, .12, 2.36, BUR, .8) for s in (-1, 1)]
     leafb(P, 2.3, -.05, 8.6, 5, 3); leafb(P, -2.5, -.05, 3.0, 3, 5); return P, 10
-def star2(P, x, y, z, r, k):   # مروحة العقد فوق الباب
+def star2(P, x, y, z, r):   # مروحة العقد فوق الباب
     M = side(x, y, z - .3, 0); n = 7
     for i in range(n): a, b = math.pi * (i + .12) / n, math.pi * (i + .88) / n; P.q([M @ Vector(p) for p in ((.12 * math.cos((a + b) / 2), .12 * math.sin((a + b) / 2), .07), (r * 1.3 * math.cos(a), r * 1.3 * math.sin(a), .05), (r * 1.3 * math.cos(b), r * 1.3 * math.sin(b), .05))], (YEL, CREAM)[i % 2])
 def leaf():   # درفة الروشن: محورها x=0 وتمتد إلى 1.42، ووسطها z=0
@@ -88,7 +88,7 @@ def sanbuk():   # سنبوك بشراع مثلث. طوله نحو 5
         L = [[Vector((x - (l if i == 0 else 0), -(w + l), z + l)), Vector((x, -(w * .78 + l), (z + k) / 2)), Vector((x, 0, k - l)), Vector((x, w * .78 + l, (z + k) / 2)), Vector((x, w + l, z + l))] for i, (x, w, z, k) in enumerate(zip(X, W, Z, K))]
         for i in range(6):
             for j in range(4): q = [L[i][j], L[i][j + 1], L[i + 1][j + 1], L[i + 1][j]][::-1]; P.hull(q) if ink else P.q(q, W1, cuv('hull', i / 6, .5 if j in (0, 3) else 0, (i + 1) / 6, 1 if j in (0, 3) else .5), 1)
-        b = [L[0][0], L[0][4], L[0][3], L[0][2], L[0][1]]; P.hull(b) if ink else P.q(b, W1, None) if 0 else P.q(b, TK_)
+        b = [L[0][0], L[0][4], L[0][3], L[0][2], L[0][1]]; P.hull(b) if ink else P.q(b, TK_)
     P.q([(x, -w * .92, z - .16) for x, w, z in zip(X, W, Z)] + [(x, w * .92, z - .16) for x, w, z in list(zip(X, W, Z))[::-1]], rgb('#C99A62')); [beam(P, (X[i], s * W[i], Z[i] + .02), (X[i + 1], s * W[i + 1], Z[i + 1] + .02), .05, (YEL, TL)[i % 2], 0, 0) for i in range(6) for s in (-1, 1)]
     beam(P, (.1, 0, .6), (.35, 0, 4.5), .07, TK, .035); beam(P, (-1.7, 0, 1.9), (1.9, 0, 4.9), .05, TKL, .03); A, B, C = Vector((-1.65, 0, 1.95)), Vector((1.85, 0, 4.85)), Vector((-1.5, -.35, 1.5)); D = Vector((2.0, -.25, 1.9)); g = [[A.lerp(B, i / 4).lerp(A.lerp(D, i / 4), j / 3) + Vector((0, -.38 * math.sin(math.pi * i / 4) * math.sin(math.pi * j / 3 * .8), 0)) for i in range(5)] for j in range(4)]; cloth(P, g, CREAM, None, .3); [cloth(P, [[p + Vector((0, -.015, 0)) for p in r] for r in ([g[1][1:4], g[2][1:4]])], RED, None, .3)]
     P.box(T(-1.5, 0, .9), .9, .8, .5, TK, 1, .04); P.box(T(-1.5, 0, 1.4), 1.1, 1, .1, TL, 1, .04); jar(P, .9, .2, .8, .18); return P, 5
@@ -105,7 +105,7 @@ def barrel():
 def stall():   # بسطة صغيرة تحت مظلة: بهار وفواكه. 2.6 عرضًا
     P = Piece(); P.box(T(0, 0, 0), 2.6, 1.0, .72, W1, 1, .05, lambda q: cuv('wood', 0, 0, (.65, .25)[q % 2], .8)); P.box(T(0, 0, .72), 2.75, 1.15, .08, TKL, 1, .045)
     for k, c in enumerate((rgb('#D9382E'), YEL, rgb('#7A4A24'), LEAF)): basket(P, -.96 + k * .64, -.12, .78, .28, .2, [c, mix(c, W1, .15)], 8, .13, 4, k)
-    [beam(P, (x, y, 0), (x, y, z), .045, TK2, .03) for x in (-1.3, 1.3) for y, z in ((-.62, 2.0), (.5, 2.45))]; g = [[(-1.45 + i * .58, .6 - j * .48, 2.52 - j * .17 - .06 * (i % 2)) for i in range(6)] for j in range(4)]; cloth(P, g, W1, lambda i, j: cuv('str2', i / 5, 1 - j / 3, (i + 1) / 5, 1 - (j + 1) / 3)); [P.q([(-1.45 + i * .58, -.85, 2.0), (-1.45 + (i + 1) * .58, -.85, 2.0), (-1.45 + (i + .5) * .58, -.87, 1.76)][::-1] if 0 else [(-1.45 + i * .58, -.85, 2.02), (-1.45 + (i + .5) * .58, -.87, 1.76), (-1.45 + (i + 1) * .58, -.85, 2.02)], (TL, CREAM)[i % 2], a=.3) for i in range(5)]; return P, 2.5
+    [beam(P, (x, y, 0), (x, y, z), .045, TK2, .03) for x in (-1.3, 1.3) for y, z in ((-.62, 2.0), (.5, 2.45))]; g = [[(-1.45 + i * .58, .6 - j * .48, 2.52 - j * .17 - .06 * (i % 2)) for i in range(6)] for j in range(4)]; cloth(P, g, W1, lambda i, j: cuv('str2', i / 5, 1 - j / 3, (i + 1) / 5, 1 - (j + 1) / 3)); [P.q([(-1.45 + i * .58, -.85, 2.02), (-1.45 + (i + .5) * .58, -.87, 1.76), (-1.45 + (i + 1) * .58, -.85, 2.02)], (TL, CREAM)[i % 2], a=.3) for i in range(5)]; return P, 2.5
 def quay():   # حافة الرصيف: وحدة 6 أمتار بحجر وعمود رسو
     P = Piece(); clad(P, 0, 0, 0, 6, .8, .5, 'stone', 0, .33, W1, 0, 1, rgb('#EFE3C8'), 1, 0, .6); e = lambda z: [Vector(p) for p in ((-3, -.46, z), (3, -.46, z), (3, .46, z), (-3, .46, z))]; A, B = e(0), e(.57); P.hull([A[0], A[1], B[1], B[0]]); P.hull(B); lathe(P, 1.6, 0, .5, [(.2, 0), (.16, .3), (.24, .36), (.24, .46)], TK2, 8, .045); return P, 1
 def guard():   # الحارس: كرتونة كبيرة مفتوحة من فوق، وسطها عند الأصل. 2.1×1.15×1.5
@@ -124,7 +124,7 @@ def dish(rim):   # صحن خزف: نصف قطره 1.02
     for k in range(n): m = (k + 1) % n; P.q([A[k], A[m], B[m], B[k]], rim, [UA[k], UA[m], UB[m], UB[k]], 0, .5); P.q([B[k], B[m], C[m], C[k]], rim, [UB[k], UB[m], UC[m], UC[k]], 0, .5)
     P.rings([ring(0, 0, -.02, .68, n), ring(0, 0, .16, 1.09, n), ring(0, 0, .2, 1.08, n), ring(0, 0, .17, .97, n)], ink=1); return P, .2
 def samb():   # سمبوسة
-    P = Piece(); c = rgb('#E2A445'); F = [Vector(p) for p in ((-.3, -.13, .0), (.3, -.13, .0), (0, -.02, .42))]; G = [Vector(p) for p in ((-.3, .15, 0), (.3, .15, 0), (0, .06, .42))]; M = Vector((0, -.2, .13)); [P.q([F[k], F[(k + 1) % 3], M], (c, mix(c, W1, .2), c)[k]) for k in range(3)]; P.q([G[1], G[0], G[2]], mix(c, WOOD, .3)); [P.q([F[(k + 1) % 3], F[k], G[k], G[(k + 1) % 3]][::-1] if 0 else [F[k], G[k], G[(k + 1) % 3], F[(k + 1) % 3]], mix(c, WOOD, .2)) for k in range(3)]
+    P = Piece(); c = rgb('#E2A445'); F = [Vector(p) for p in ((-.3, -.13, .0), (.3, -.13, .0), (0, -.02, .42))]; G = [Vector(p) for p in ((-.3, .15, 0), (.3, .15, 0), (0, .06, .42))]; M = Vector((0, -.2, .13)); [P.q([F[k], F[(k + 1) % 3], M], (c, mix(c, W1, .2), c)[k]) for k in range(3)]; P.q([G[1], G[0], G[2]], mix(c, WOOD, .3)); [P.q([F[k], G[k], G[(k + 1) % 3], F[(k + 1) % 3]], mix(c, WOOD, .2)) for k in range(3)]
     f = lambda V, y: [Vector((p.x * 1.2, y, p.z * 1.16 - .03)) for p in V]; A, B = f(F, -.18), f(G, .2); P.hull(A); P.hull(B[::-1]); [P.hull([A[k], B[k], B[(k + 1) % 3], A[(k + 1) % 3]]) for k in range(3)]; [P.box(T(x, -.17, z), .03, .02, .03, rgb('#FFF1C9')) for x, z in ((-.1, .1), (.08, .16), (.0, .27), (.14, .06))]; return P, .4
 def date():
     P = Piece(); A = [ring(0, 0, 0, r, 6) for r in (.09, .16, .16, .08)]; c = rgb('#7A3F1E'); Yv = (-.24, -.1, .12, .24); A = [[Vector((v.x, y, .13 + v.y * .85)) for v in q] for q, y in zip(A, Yv)]; A = [q[::-1] for q in A]; P.rings(A, [c, mix(c, W1, .12), c], None, 1); P.q(A[-1], c); P.q(A[0][::-1], YEL); B = [[Vector((v.x * 1.28, v.y * 1.18, .13 + (v.z - .13) * 1.28)) for v in q] for q in A]; P.rings(B, ink=1); P.hull(B[-1]); P.hull(B[0][::-1]); P.box(T(-.03, -.02, .25), .05, .22, .03, mix(c, W1, .5)); return P, .3
