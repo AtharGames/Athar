@@ -16,8 +16,8 @@
   class Hole {
     /* o: { order:[معرّفات], mode, time (ثوانٍ أو 0), cap (أو 0), sab, clock, away:{} } */
     constructor(C, o) {
-      this.C = C; this.o = Object.assign({ mode: 'turn', time: 30, cap: 8, sab: 1 }, o); this.cap = capOf(this.o.cap, C.par); this.order = o.order.slice(); this.n = this.order.length; this.all = this.o.mode === 'all'; this.log = []; this.sounds = [];
-      this.sim = new Sim(C, { clock: this.all && C.K > 1 ? o.clock || CLOCK : 0, sab: !!this.o.sab }); for (let i = 0; i < this.n; i++) this.sim.add();
+      this.C = C; this.o = Object.assign({ mode: 'turn', time: 30, cap: 8, sab: 1 }, o); this.o.clock = this.o.clock || CLOCK; this.cap = capOf(this.o.cap, C.par); this.order = o.order.slice(); this.n = this.order.length; this.all = this.o.mode === 'all'; this.log = []; this.sounds = [];
+      this.sim = new Sim(C, { clock: this.all && C.K > 1 ? this.o.clock : 0, sab: !!this.o.sab }); for (let i = 0; i < this.n; i++) this.sim.add();
       this.G = { ph: 'aim', cur: 0, t0: 0, end: 0, str: this.order.map(() => 0), fin: this.order.map(() => 0), out: this.order.map(() => 0), go: this.order.map(() => 0), dl: this.order.map(() => 0), away: this.order.map(() => 0), adv: 1, last: -1, li: 0, by: this.order.map(() => -1) };
       if (this.all) this.G.dl.fill(this.time()); else this.begin(0); this.snaps = [this.shot()];
     }
@@ -56,7 +56,7 @@
       else if (G.ph === 'shift' && s.quiet() && T - G.t0 > 4) { this.ins(); const j = this.next(i); if (j < 0 || this.active().every((q) => G.away[q])) this.over(); else this.begin(j); }
       s.step(); if (G.ph !== 'over') this.ins();
     }
-    capped(i) { const G = this.G; if (!G.fin[i] && this.cap && G.str[i] >= this.cap) { G.fin[i] = 2; G.out[i] = this.sim.tick; this.sim.balls[i].m = 0; } }
+    capped(i) { const G = this.G; if (!G.fin[i] && this.cap && G.str[i] >= this.cap) { G.fin[i] = 2; G.out[i] = this.sim.tick; this.sim.balls[i].m = 0; this.sounds.push(['cap', i]); } }
     stepAll(T) {
       const G = this.G, s = this.sim; s.step(); this.ins();
       for (let i = 0; i < this.n; i++) { if (G.fin[i]) continue; const b = s.balls[i], still = b.m === 0 || (b.m === 1 && b.rest >= REST); if (!still) { G.dl[i] = 1e9; continue; } if (G.dl[i] === 1e9) { this.capped(i); if (G.fin[i]) continue; G.dl[i] = T + this.time(); } if (!G.away[i] && T >= G.dl[i]) { G.str[i]++; this.sounds.push(['late', i]); G.dl[i] = T + this.time(); this.capped(i); } }
