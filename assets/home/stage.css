@@ -56,11 +56,11 @@
 .ms{position:absolute; z-index:2; inset-inline:0; top:2%; text-align:center; font-weight:700; font-size:3rem; line-height:1.1; pointer-events:none; font-variant-numeric:tabular-nums;} .ms small{font-size:1.2rem;} .bell.low{inset:auto 0 0; height:72%;}
 
 /* سِجَال: المس المختلف */
-.odd{height:100%; aspect-ratio:1; max-width:100%; margin:0 auto; display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem;} .odd button{border:0; border-radius:.875rem; background:#3A2D74; padding:12%; min-height:2.75rem; min-width:0; box-shadow:0 .25rem 0 #150E33;} .odd button:active{transform:translateY(.1875rem); box-shadow:0 .0625rem 0 #150E33;} .odd svg{width:100%; height:100%; display:block;}
+.odd{height:100%; aspect-ratio:1; max-width:100%; margin:0 auto; display:grid; grid-template:repeat(3,minmax(0,1fr))/repeat(3,1fr); gap:.5rem;} .odd button{border:0; border-radius:.875rem; background:#3A2D74; padding:12%; min-height:2.75rem; min-width:0; box-shadow:0 .25rem 0 #150E33;} .odd button:active{transform:translateY(.1875rem); box-shadow:0 .0625rem 0 #150E33;} .odd svg{width:100%; height:100%; display:block;}
 .odd .no{animation:oddNo .3s ease;} @keyframes oddNo{25%{transform:translateX(-6px);} 70%{transform:translateX(5px);}} .odd .yes{background:#FFC94A;} .odd.done button:not(.yes){opacity:.4;} .odd.wait svg{visibility:hidden;}
 
 /* حقل الألغام */
-.w-mines{background:linear-gradient(#241C14 0 58%,#4A3820);} .field{height:100%; aspect-ratio:1.15; max-width:100%; margin:0 auto; display:grid; grid-template-columns:repeat(3,1fr); gap:.4375rem;}
+.w-mines{background:linear-gradient(#241C14 0 58%,#4A3820);} .field{height:100%; aspect-ratio:1.15; max-width:100%; margin:0 auto; display:grid; grid-template:repeat(3,minmax(0,1fr))/repeat(3,1fr); gap:.4375rem;}
 .field button{border:0; border-radius:.625rem; min-height:2.75rem; min-width:0; padding:0; background:#E2C48C; color:#4A3514; font-weight:700; font-size:1.35rem; box-shadow:0 .25rem 0 #8E6C38; font-variant-numeric:tabular-nums;} .field button:active{transform:translateY(.1875rem);} .field button:disabled{cursor:default;} .field.done button:not([data-v]){opacity:.55;}
 .field [data-v]{animation:dig .4s var(--af-spring,ease) both; box-shadow:none;} @keyframes dig{from{transform:scale(.5) rotate(-8deg);}} .field [data-v="gain"]{background:#1F7A4C; color:#fff;} .field [data-v="loss"]{background:#B3261E; color:#fff;} .field [data-v="bomb"]{background:#17110B; color:#FFD34D; font-size:1rem; line-height:1.2;} .field svg{display:block; height:52%; margin:0 auto;}
 .boom{animation:boom .45s ease;} @keyframes boom{20%{transform:translate(-7px,4px);} 45%{transform:translate(6px,-5px);} 70%{transform:translate(-4px,2px);}}
