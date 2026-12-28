@@ -28,6 +28,8 @@ Sets.climb = (K, S, o) => {
       bird = Sets.birds(K, S, [{ x: -5, y: YT + 5, z: ZT - 4, r: 6, s: .9, v: .45 }, { x: 6, y: YT * .5 + 6, z: ZT * .5, r: 7, s: .8, v: .4 }], { tip: '#8C8F98' });
     },
     pole(put, x, h, z) { put(K.cyl(.09, .11, 5.4, C.cream, 8), x, h + 2.7, z); put(K.ball(.2, C.yel, .05), x, h + 5.5, z); },
+    // يتشبّث بحبلي الجانبين: يداه مفرودتان تتبادلان المسك، وجسمه يميل مع كل درجة
+    cling(h, t, up) { if (K.still) return; const p = h.parts, k = up ? 1 : .35, s = Math.sin(t * (up ? 13 : 3.2)); p.al.rotation.z = -1.35 - s * .45 * k; p.ar.rotation.z = 1.35 - s * .45 * k; p.al.rotation.x = p.ar.rotation.x = -.35; p.up.rotation.z += s * .09 * k; p.up.rotation.x += up ? .1 : .03; },
     boat: () => { const g = new T.Group(), m = B.mesh('boat'), d = B.mesh('duck'); g.add(m); d.scale.setScalar(.62); d.position.set(-2.4, -.05, .5); g.add(d); return g; },
     tick(t) { wind.tick(t); bird.tick(t); }
   };
