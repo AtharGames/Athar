@@ -1,0 +1,65 @@
+/* صفحات الأسئلة المكتوبة (تصل إليها نتائج البحث). الصفحات مولّدة من tools/asila.js */
+*{box-sizing:border-box; margin:0; padding:0;}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth; scroll-padding-top:4.5rem;}
+body{font-family:"Thmanyah Sans","IBM Plex Sans Arabic",system-ui,sans-serif; font-weight:500; line-height:1.7; color:var(--text); background:var(--bg); min-height:100vh;}
+a{color:inherit;}
+button{font:inherit; color:inherit; cursor:pointer; background:none; border:0;}
+:focus-visible{outline:3px solid var(--hl); outline-offset:3px; border-radius:.5rem;}
+.top,main,.foot{width:min(100% - 2rem, 46rem); margin-inline:auto;}
+.top{display:flex; align-items:center; justify-content:space-between; gap:1rem; padding-block:1rem;}
+.brand{display:flex; align-items:center; gap:.625rem; font-weight:700; text-decoration:none;}
+.brand img{width:2.25rem; height:auto;}
+.crumb{font-size:.9375rem; color:var(--text-2);}
+h1{font-size:clamp(1.75rem, 6.4vw, 2.625rem); line-height:1.35; font-weight:700; margin-block:.25rem .75rem; text-wrap:balance;}
+.lead{font-size:1.125rem; color:var(--text-2); max-width:38rem;}
+h2{font-size:1.4375rem; line-height:1.4; font-weight:700;}
+section{margin-top:2.25rem;}
+
+/* شريط الأقسام يبقى أعلى الشاشة أثناء القراءة */
+.bar{position:sticky; top:0; z-index:5; display:flex; flex-wrap:nowrap; align-items:center; gap:.5rem; margin-top:1.25rem; padding-block:.625rem; background:var(--bg); border-bottom:1px solid var(--line);}
+.jump{display:flex; gap:.25rem; overflow-x:auto; flex:1; min-width:0; scrollbar-width:none;}
+.jump::-webkit-scrollbar{display:none;}
+.jump a{flex:none; min-width:2.5rem; text-align:center; padding:.375rem .75rem; border-radius:62rem; text-decoration:none; color:var(--text-2);}
+.jump a:hover{background:var(--surface-2); color:var(--text);}
+.btn{flex:none; display:inline-block; padding:.4375rem 1rem; border-radius:62rem; border:1.5px solid var(--line); text-decoration:none; font-weight:700; white-space:nowrap; background:var(--surface);}
+.btn:hover{border-color:var(--accent);}
+.btn.main{background:var(--accent); color:var(--on-accent); border-color:var(--accent);}
+[hidden]{display:none !important;}
+
+/* الأسئلة */
+ol{list-style:none; counter-reset:none; margin-top:.5rem;}
+.q{position:relative; padding:1.25rem 2.75rem 1.25rem 0; border-bottom:1px solid var(--line);}
+.q::before{content:attr(data-n); position:absolute; right:0; top:1.3125rem; min-width:1.875rem; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums;}
+.q h3{font-size:1.1875rem; line-height:1.6; font-weight:700;}
+.op{list-style:none; display:grid; grid-template-columns:1fr 1fr; gap:.125rem 1rem; margin-top:.375rem; color:var(--text-2);}
+.op li{position:relative; padding-right:1rem;}
+.op li::before{content:""; position:absolute; right:0; top:.75em; width:.375rem; height:.375rem; transform:rotate(45deg); border-radius:1px; background:var(--hl);}
+.an{margin-top:.5rem;}
+.an b{color:var(--accent); font-weight:700;}
+.an span{font-weight:700;}
+/* إخفاء الأجوبة: لمسة على السؤال تكشف جوابه */
+.hush .q{cursor:pointer;}
+.hush .q:not(.on) .an span{color:transparent; background:var(--surface-2); border-radius:.375rem; user-select:none;}
+
+/* الدعوة إلى اللعب */
+.play{margin-top:2.25rem; padding:1.25rem 1.375rem; border-radius:1.125rem; background:var(--surface-2); display:grid; gap:.875rem;}
+.play p{color:var(--text-2);} .play .go{display:flex; flex-wrap:wrap; gap:.5rem;}
+.play .btn{color:var(--text);} .play .btn.main{color:var(--on-accent);}
+
+.cards,.more ul{list-style:none; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr)); gap:.625rem; margin-top:.875rem;}
+.cards a,.more a{display:flex; align-items:baseline; justify-content:space-between; gap:.75rem; height:100%; padding:.8125rem 1rem; border-radius:.875rem; background:var(--surface); border:1px solid var(--line); text-decoration:none;}
+.cards a:hover,.more a:hover{border-color:var(--accent);}
+.cards span{flex:none; font-size:.875rem; color:var(--text-2);}
+.foot{margin-top:3rem; padding-block:1.5rem 2.5rem; border-top:1px solid var(--line); color:var(--text-2); font-size:.9375rem;}
+
+@media (max-width:26rem){.q{padding-right:2.25rem;} .op{gap:.125rem .75rem;} #print{display:none;}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+
+/* الورق: أسئلة وخيارات وأجوبة بلا أزرار */
+@media print{
+  html{font-size:11pt;} body{background:#fff; color:#000;}
+  .top .theme-switch,.bar,.play,.more,.crumb,.foot a{display:none !important;}
+  .foot::after{content:"athar-games.com";}
+  .q{break-inside:avoid; padding-block:.5rem;} .op,.lead,.an b,.q::before{color:#000;}
+  .hush .an{display:none;}
+}
