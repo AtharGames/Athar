@@ -179,7 +179,7 @@ body.tv .snk #fld{width:min(calc(100dvh - 46px),760px);height:calc(100dvh - 46px
         else if (s.got) { mood(v, 'shock'); v.h.anim('idle').tick(0); v.up.scale.set(1, 1, 1); v.up.rotation.x = .16; v.ar.rotation.set(-1.9, 0, .1); v.al.rotation.set(-.9, 0, -.2); v.bite.visible = true; v.bite.position.set(v.x + .34, v.y + UP + v.fy + .02, v.z + v.fz + .5); const u = (now - v.gt) / 1000; if (u < .35 || u > 1.55) v.g.position.x = v.x + (still ? 0 : Math.sin(t * 70) * .05); }
         else if (frz) { mood(v, 'think'); v.h.anim('idle').tick(0); v.up.scale.set(1, 1, 1); v.up.rotation.set(0, 0, 0); v.al.rotation.set(.1, 0, -.16); v.ar.rotation.set(.1, 0, .16); }
         else if (eat) { mood(v, 'happy'); v.h.anim('idle').tick(t); const w = tk * 13 + v.ph, u = still ? .5 : (w / 6.283) % 1, r = u < .5 ? u * 2 : 2 - u * 2; v.up.rotation.x = .3 - r * .16; v.ar.rotation.set(-.75 - r * 1.35, 0, .12); v.al.rotation.set(-.7, 0, -.25); if (u < .5) { v.bite.visible = true; v.bite.position.set(v.x + .5 - r * .3, v.y + .75 + r * (v.fy + UP - .6), v.z + 1.45 - r * (1.2 - v.fz)); } if (u < v.nb && v.p.me) o.ev('bite', v.p); v.nb = u; }
-        else { mood(v, now < START ? 'happy' : ph === 'tell' ? 'sly' : 'idle'); v.h.anim('idle').tick(t); }
+        else { mood(v, now < START ? 'happy' : ph === 'tell' ? 'sly' : 'idle'); v.h.anim('idle').tick(t); if (ph === 'tell') Rkn.act.duck(v.h, sh, t + v.ph); }
         // جالس: الرجلان ممدودتان تحت السفرة
         if (!s.done) { v.L.rotation.x = v.R.rotation.x = -1.35; v.L.position.y = v.R.position.y = .5; }
         if (v.tag) v.tag.position.y = v.y + (s.done ? 3.4 : 2.95);

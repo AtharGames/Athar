@@ -15,10 +15,9 @@ Sets.salt = (S, K, B, o) => {
   [-1, 1].forEach((s) => { for (let i = 0; i < 5; i++) put('msn', s * 7.5, 0, -4.4 + i * 2.05, s > 0 ? 0 : Math.PI, 1, i % 2 ? { tint: '#FFE9C8' } : {}); put('fns', s * 6.6, 0, -5.9, s, 1.08); }); put('mbk', -1.1, 0, W0 + .9, .4, 1.15); put('dlh', 5.4, 0, W0 + 1.0, .5, .8); put('kob', 6.0, 0, W0 + 1.35, 0, .55); put('kob', 4.75, 0, W0 + 1.4, 0, .55);
   o.seats.forEach((p, i) => { const r = .95 * Q + .12; put('qad', p.x, 0, p.z, i, [r, .32, r], { tint: i % 2 ? '#BFE9DF' : '#FFE9B0' }); });
   B.done(); const back = new T.Mesh(new T.PlaneGeometry(60, 40), K.mat('#8A5B33')); back.position.set(0, 10, BW - 3); S.add(back); const under = new T.Mesh(new T.PlaneGeometry(60, 60), K.mat('#A8743F')); under.rotation.x = -Math.PI / 2; under.position.y = -.05; under.receiveShadow = true; S.add(under);
-  const G = [[-6.6, 2.45, -5.5, 3.6], [6.6, 2.45, -5.5, 3.6], [-3.1, 1.25, W0 + 1.1, 3.2]].map(([x, y, z, d], i) => { const g = K.glow(d, i === 2 ? '#FF8A2C' : '#FFC24A', .6); g.position.set(x, y, z); S.add(g); return g; });
   // شمس العصر من النوافذ المثلثة، وهباء يطفو فيها
-  Rkn.shafts(K, S, [-4.6, -1.54, 1.54, 4.6].map((x) => ({ a: [x, 6.5, W0 + .1], b: [x + 3.4, .2, W0 + 6.5], w0: .3, w1: 1.15 })), '#FFDf9C'.toUpperCase(), .2); const mote = Rkn.motes(K, S, { box: [-6, .6, W0 + .6, 6, 5.2, W0 + 7], n: 30, size: .13, op: .55, up: .018 });
+  Rkn.shafts(K, S, [-4.6, -1.54, 1.54, 4.6].map((x) => ({ a: [x, 6.5, W0 + .1], b: [x + 3.4, .2, W0 + 6.5], w0: .3, w1: 1.15 })), '#FFDf9C'.toUpperCase(), .2); const mote = Rkn.motes(K, S, { glows: [[-6.6, 2.45, -5.5, 3.8], [6.6, 2.45, -5.5, 3.8], [-3.1, 1.25, W0 + 1.1, 3.4, '#FF8A2C'], [-1.02, 2.5, W0 + .35, 1.8]], box: [-6, .6, W0 + .6, 6, 5.2, W0 + 7], n: 30, size: .13, op: .55, up: .018 });
   const steam = Rkn.steam(K, S, [{ x: -3.35, y: 2.0, z: W0 + .75, r: .13, h: 1.3, n: 4 }, { x: -2.8, y: 1.8, z: W0 + .9, r: .1, h: 1.1, n: 3 }, { x: -1.1, y: .85, z: W0 + .9, r: .12, h: 2.2, n: 6, v: .2 }, { x: 0, y: 1.35, z: CZ, r: .15, h: 1.5, n: 5 }], { op: .3 });
   const tray = B.one('snp'); tray.scale.set(TR, 1, TR); tray.position.y = .04; const pot = B.one('brd');
-  return { tray, pot, cup: () => B.one('kob'), tick(t) { B.tick(t); mote(t); steam(t); if (!K.still) { const q = Math.floor(t * 12) / 12; G.forEach((g, i) => { g.material.opacity = (i === 2 ? .55 : .5) + .09 * Math.sin(q * (i === 2 ? 11 : 6) + i * 2); }); } } };
+  return { tray, pot, cup: () => B.one('kob'), tick(t) { B.tick(t); mote(t); steam(t); } };
 };
