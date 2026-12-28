@@ -40,7 +40,7 @@ def fine(m, step=.36):
         for b in range(nv):
             for a in range(nu): k = o + b * w + a; n.f.append((k, k + 1, k + w + 1, k + w)); n.m.append(m.m[i]); n.p.append(p)
     return n
-def heal(a, S, im, sun, small=44., big=44., far=.3):
+def heal(a, S, im, sun, small=44., big=44., far=.3, tri=9):
     """رقعة أصغر من أربع نقاط في صورة الضوء (شرفة برج، أو حافة صندوق) تختلط بجارتها في الصورة، وجارتها قد تكون بطن جدار أسود.
     فنعطي كل مثلث فيها ضوء أقرب وجه واضح يشبهه اتجاهًا. S عرض صورة الشمس (sun) بالنقاط، وim صورة الضوء المنعكس: بها نعرف الأسطح المدفونة
     تحت غيرها (لا يصلها شيء) فلا نأخذ منها"""
@@ -48,7 +48,7 @@ def heal(a, S, im, sun, small=44., big=44., far=.3):
     vb = np.array(a['vb']); ib = np.array(a['ib']).astype(np.int64).reshape(-1, 3); P = vb[:, :6].copy().view('<u2').reshape(-1, 3) * (float(a['ex']) / 65535); U = vb[:, 16:20].copy().view('<u2').reshape(-1, 2) / 65536 * S; T = U[ib]; e1, e2 = T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]; ar = np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]) / 2
     # الرقعة: كل المثلثات المتصلة في صورة الضوء (رؤوس بالموضع نفسه فيها)
     key = np.unique(np.concatenate([vb[:, :6], vb[:, 16:20]], 1), axis=0, return_inverse=True)[1].ravel(); t = key[ib]; nk = key.max() + 1; g = coo_matrix((np.ones(len(t) * 2), (np.concatenate([t[:, 0], t[:, 1]]), np.concatenate([t[:, 1], t[:, 2]]))), shape=(nk, nk)); lb = connected_components(g, directed=False)[1][t[:, 0]]; A = np.bincount(lb, ar)[lb]
-    bad = np.where(A < small)[0]; good = np.where((A >= big) & (ar > 9))[0]
+    bad = np.where(A < small)[0]; good = np.where((A >= big) & (ar > tri))[0]
     if not len(bad) or not len(good): return a, 0
     Q = P[ib]; N = np.cross(Q[:, 1] - Q[:, 0], Q[:, 2] - Q[:, 0]); N /= np.linalg.norm(N, axis=1)[:, None] + 1e-12; C = Q.mean(1)
     # رقعة صغيرة مجتمعة (طوق كأس، أو وجه جرّة) تأخذ كلها ضوء نقطة واحدة، فلا تظهر قطعًا فاتحة وداكنة
@@ -64,6 +64,14 @@ def heal(a, S, im, sun, small=44., big=44., far=.3):
     R_ = np.arange(len(bad)); nk = min(9, J.shape[1]); o = np.argsort(-sc, 1)[:, :nk]; n_ = np.clip(lit.sum(1), 1, nk); tot = lum + sun[np.clip(XU[:, 1].astype(int), 0, S - 1), np.clip(XU[:, 0].astype(int), 0, S - 1)].astype(np.float32)[J]; tv = np.take_along_axis(tot, o, 1); tv[np.arange(nk)[None] >= n_[:, None]] = 1e9; at = XU[J[R_, o[R_, np.argsort(tv, 1)[R_, (n_ - 1) // 2]]]]
     nv = vb[ib[bad].ravel()].copy(); uv = np.clip(np.round(at / S * 65536), 0, 65535).astype('<u2'); nv[:, 16:20] = np.repeat(uv, 3, 0).view(np.uint8).reshape(-1, 4); ib = ib.copy(); ib[bad] = np.arange(len(vb), len(vb) + 3 * len(bad)).reshape(-1, 3); r = dict(a); r['vb'] = np.concatenate([vb, nv]); r['ib'] = ib.ravel().astype(np.uint32); return r, len(bad)
 
+def healed(a, S, im, sn):
+    """المرور الأول يأخذ الضوء من الأوجه الواسعة. ومطبّ كله أوجه صغيرة لا يجد حوله إلا الأرض المدفونة تحته، فتسودّ حلقته:
+    ما بقي مظلمًا من الأوجه الناظرة إلى أعلى نأخذ له من الأوجه الأصغر إن كانت أضوأ بوضوح"""
+    A, n = heal(a, S, im, sn)
+    if not n: return a, 0
+    B, _ = heal(a, S, im, sn, tri=3); v0 = len(a['vb']); g = im.max(2) if im.ndim == 3 else im; k = g.shape[0]; lum = lambda q: (lambda uv: g[np.clip((uv[:, 1] * k).astype(int), 0, k - 1), np.clip((uv[:, 0] * k).astype(int), 0, k - 1)].astype(np.float32))(q['vb'][v0::3, 16:20].copy().view('<u2').reshape(-1, 2) / 65536)
+    P = A['vb'][v0:, :6].copy().view('<u2').reshape(-1, 3, 3).astype(np.float64); N = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); up = N[:, 2] > .6 * (np.linalg.norm(N, axis=1) + 1e-9); la, lb = lum(A), lum(B); w = np.repeat(up & (la < 85) & (lb > 1.6 * np.maximum(la, 20)), 3)
+    A['vb'][v0:][w, 16:20] = B['vb'][v0:][w, 16:20]; return A, n
 class World:
     def __init__(s, wid):
         s.id = wid; s.L = LOOK['worlds'][wid]; s.names = [k for k in s.L['mats'] if k != '_']; s.idx = {k + t: i for i, k in enumerate(s.names) for t in ('', '~')}; # الاسم~ : الخامة نفسها بلا ظل
@@ -275,7 +283,7 @@ class World:
             cv2.imwrite(str(tmp / f'{k}_i.png'), im[:, :, ::-1]); cv2.imwrite(str(tmp / f'{k}_s.png'), sn); a = s.arrays(s.o[k]); np.savez(tmp / f'{k}.npz', **{q: np.array(v) for q, v in a.items()}); dn[k] = mk[k]; sf.write_text(json.dumps(dn)); say('خُبز', k, S, 'رؤوس', len(a['vb']), 'مثلثات', len(a['ib']) // 3)
         fixed_ = 0
         for k in s.dc: np.savez(tmp / f'{k}_d.npz', **{q: np.array(v) for q, v in s.arrays(s.stick(k, np.load(tmp / f'{k}.npz'))).items()})
-        for k in [q for k in s.o for q in ([k, k + '_d'] if k in s.dc else [k])]: z = np.load(tmp / f'{k}.npz'); a_ = {q: z[q] for q in z.files}; a_, nh = (a_, 0) if k.endswith('_d') else heal(a_, s.size[k] // (2 if QUICK else 1), cv2.imread(str(tmp / f'{k}_i.png')), cv2.imread(str(tmp / f'{k}_s.png'), cv2.IMREAD_GRAYSCALE)); fixed_ += nh; meshes.append(dict(n=k, kind='chunk', a=a_))
+        for k in [q for k in s.o for q in ([k, k + '_d'] if k in s.dc else [k])]: z = np.load(tmp / f'{k}.npz'); a_ = {q: z[q] for q in z.files}; a_, nh = (a_, 0) if k.endswith('_d') else healed(a_, s.size[k] // (2 if QUICK else 1), cv2.imread(str(tmp / f'{k}_i.png')), cv2.imread(str(tmp / f'{k}_s.png'), cv2.IMREAD_GRAYSCALE)); fixed_ += nh; meshes.append(dict(n=k, kind='chunk', a=a_))
         say('رقع صغيرة أُعطيت ضوء جارتها', fixed_)
         ak = hashlib.md5(repr(sorted(mk.items())).encode() + b''.join(np.array([c for v in o.data.vertices for c in v.co], np.float32).tobytes() + np.array(o.matrix_world, np.float32).tobytes() for o in [*s.mo, *s.po.values()])).hexdigest(); cf = tmp / 'ao.npz'; ca = dict(np.load(cf)) if cf.exists() else {}; ca = ca if str(ca.get('key')) == ak else {'key': np.array(ak)}
         def kept(k, f):
