@@ -26,7 +26,7 @@ async def solo(b,w,h):
     await p.goto(SOLO); await p.wait_for_timeout(600); await p.click('#solo'); await p.fill('#nm','محمد'); await p.click('#ok'); await p.wait_for_selector('#sk'); await p.wait_for_timeout(4600); await p.screenshot(path=f'{OUT}/sneak-demo-{h}.png'); await p.evaluate("document.querySelector('#sk')&&document.querySelector('#sk').click()")
     await p.wait_for_function(READY,timeout=20000); await p.screenshot(path=f'{OUT}/sneak-intro-{h}.png'); await fits(p,f'{w}×{h}')
     # يطمع في أول طلّة فينكشف، ثم ينتبه
-    await p.evaluate(AUTO,-450); await p.wait_for_function(f'(({CUR})||{{}}).c>0',timeout=15000); x=await p.evaluate(CUR); await p.wait_for_timeout(450); await p.screenshot(path=f'{OUT}/sneak-got-{h}.png'); ok(x['c']==1,f"ينكشف من يأكل والقط يطلّ (عند {x['t']:.0f})")
+    await p.evaluate(AUTO,-450); await p.wait_for_function(f'(({CUR})||{{}}).c>0',timeout=15000); x=await p.evaluate(CUR); await p.wait_for_timeout(450); await p.screenshot(path=f'{OUT}/sneak-got-{h}.png'); ok(x['c']==1,f"ينكشف من يأكل والحارس يطلّ (عند {x['t']:.0f})")
     p1=x['p']; await p.wait_for_timeout(700); y=await p.evaluate(CUR); ok(y['t']>y['u'] or abs(y['p']-p1)<.002,'المتجمّد ما يأكل'); await p.evaluate('window._e=200')
     await p.wait_for_function(f"(()=>{{const u=Core.list.sneak.ui.cur;if(!u)return true;const t=u.now();return u.P.E.some(e=>!e.f&&t>e.b+300&&t<e.c&&t>u.B.u+300)}})()",timeout=20000); await p.screenshot(path=f'{OUT}/sneak-look-{h}.png')
     await p.wait_for_function(f"(({CUR})||{{out:1}}).out",timeout=32000); x=await p.evaluate(CUR); ok(x and x['out'] and x['c']==1,f"بعدها ما انكشف ثانية، ونتيجته {x and x['out']}"); await p.wait_for_timeout(700); await p.screenshot(path=f'{OUT}/sneak-done-{h}.png')
@@ -44,7 +44,7 @@ async def roomy(b):
     for _ in range(2): await A.p.click('#bot'); await asyncio.sleep(.5)
     s=await go(k,[A,B],'sneak'); ia,ib=await A.id(),await B.id(); ok(len(s['act'].split(','))==4,'أربعة في الجولة')
     for x in(A,B): await x.p.wait_for_function(READY,timeout=25000)
-    e=[await x.p.evaluate("JSON.stringify(Core.list.sneak.ui.cur.P)") for x in(A,B)]; ok(e[0]==e[1],'نفس مواعيد القط عند اللاعبين')
+    e=[await x.p.evaluate("JSON.stringify(Core.list.sneak.ui.cur.P)") for x in(A,B)]; ok(e[0]==e[1],'نفس مواعيد الحارس عند اللاعبين')
     await A.p.evaluate(AUTO,250); await B.p.evaluate(AUTO,-420); await B.p.wait_for_function(f'({CUR}).c>0',timeout=15000); await asyncio.sleep(.6); await A.p.screenshot(path=f'{OUT}/sneak-room.png')
     x=await B.p.evaluate(CUR); m=db(f"{k}/a/{s['k']}/{ib}/m"); ok(m['c']==1 and abs(m['u']-x['u'])<3,f'انكشاف عبدالرحمن وصل للجميع {m}')
     await B.p.evaluate('window._e=250'); await asyncio.sleep(4); await B.p.evaluate('window._stop=1'); await asyncio.sleep(.7); x=await B.p.evaluate(CUR); await B.p.reload(); await B.p.wait_for_timeout(500)
@@ -52,7 +52,7 @@ async def roomy(b):
     await B.p.wait_for_function(f'({CUR})!==null',timeout=20000); y=await B.p.evaluate(CUR); ok(abs(y['p']-x['p'])<.04 and y['c']==x['c'],f"بعد التحديث رجع لصحنه: {x['p']:.2f} ثم {y['p']:.2f}، ومرات الانكشاف {y['c']}"); await B.p.evaluate(AUTO,250); await B.p.wait_for_timeout(1500); await B.p.screenshot(path=f'{OUT}/sneak-back.png')
     await check(k,A,[A,B]); await A.p.screenshot(path=f'{OUT}/sneak-room-show.png')
     # الجولة الثانية: محمد ما يلمس، وعبدالرحمن يضغط طول الوقت بلا توقف
-    await A.p.evaluate('window._stop=1'); await B.p.evaluate('window._e=-99999'); s=await until(k,lambda s:s['ph']=='play' and s['r']==1,25); s=await until(k,lambda s:s['ph']=='show' and s['r']==1,45); a=db(f"{k}/a/{s['k']}"); print({i[:4]:a[i]['f'] for i in a}); ok(s['res']['n'][ia]==0 and s['res']['gain'][ia]==1,'اللي ما أكل: صفر ونقطة مشاركة'); ok(a[ib]['f']['d']>=3 and a[ib]['f']['t']>21500,'الطماع اللي يأكل والقط يطلّ ينكشف كل مرة ويتأخر')
+    await A.p.evaluate('window._stop=1'); await B.p.evaluate('window._e=-99999'); s=await until(k,lambda s:s['ph']=='play' and s['r']==1,25); s=await until(k,lambda s:s['ph']=='show' and s['r']==1,45); a=db(f"{k}/a/{s['k']}"); print({i[:4]:a[i]['f'] for i in a}); ok(s['res']['n'][ia]==0 and s['res']['gain'][ia]==1,'اللي ما أكل: صفر ونقطة مشاركة'); ok(a[ib]['f']['d']>=3 and a[ib]['f']['t']>21500,'الطماع اللي يأكل والحارس يطلّ ينكشف كل مرة ويتأخر')
     for p in(A,B): await p.c.close()
     db(k,'DELETE')
 async def tv(b):
