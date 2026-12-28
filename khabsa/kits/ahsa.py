@@ -70,7 +70,7 @@ def sheet():
     x, y, w, h = cell('white', 7.4, 7.4, .4, .4); S.poly([(x - .3, y - .3), (x + w + .3, y - .3), (x + w + .3, y + h + .3), (x - .3, y + h + .3)], W1, .3); return S
 
 # ---------------------------------------------------------------- جبل القارة
-def crag(P, x, y, pr, n=12, amp=.13, sx=1., sy=1., ink=.075, ph=0., top=None, jit=.045, face=1., rag=.0):   # صخرة مطوية: حلقات (نصف قطر، ارتفاع). كل ثلاث زوايا فص بارز وبينها شق، كالأعمدة المتلاصقة. rag تفاوت ارتفاع القمة
+def crag(P, x, y, pr, n=12, amp=.13, sx=1., sy=1., ink=.075, ph=0., top=None, jit=.045, face=1., rag=.0, rust=0):   # صخرة مطوية: حلقات (نصف قطر، ارتفاع). كل ثلاث زوايا فص بارز وبينها شق، كالأعمدة المتلاصقة. rag تفاوت ارتفاع القمة
     J, Z = [], []
     for k in range(n):
         if k % 3 == 0: e, z = R.uniform(.5, 1), R.uniform(-1, .4)
@@ -78,10 +78,13 @@ def crag(P, x, y, pr, n=12, amp=.13, sx=1., sy=1., ink=.075, ph=0., top=None, ji
     I = [[1 + R.uniform(-jit, jit) for _ in range(n)] for _ in pr]; zm = pr[-1][1]; z0 = pr[0][1]
     rg = lambda i, l=0: [Vector((x + (pr[i][0] * J[k] * I[i][k] + l) * math.cos(6.28319 * k / n + ph) * sx, y + (pr[i][0] * J[k] * I[i][k] + l) * math.sin(6.28319 * k / n + ph) * sy, pr[i][1] + Z[k] * max(0, (pr[i][1] - z0) / (zm - z0) * 2 - 1))) for k in range(n)]
     for i in range(len(pr) - 1):
-        a, b = rg(i), rg(i + 1); lo = pr[i + 1][1] <= 3.35; u0, u1 = (0, 3.3) if lo else (3, max(9.5, zm)); v0, v1 = (max(0, min(1, (q[1] - u0) / (u1 - u0))) for q in (pr[i], pr[i + 1]))
+        a, b = rg(i), rg(i + 1); lo = pr[i + 1][1] <= 3.35 and not rust; u0, u1 = (0, 3.3) if lo else (z0 - .6, zm) if rust else (3, max(9.5, zm)); v0, v1 = (max(0, min(1, (q[1] - u0) / (u1 - u0))) for q in (pr[i], pr[i + 1]))
         for k in range(n): m = (k + 1) % n; P.q([a[k], a[m], b[m], b[k]], W1, band('rkl' if lo else 'rku', k * 4.97 / n, 4.97 / n, v0, max(v1, v0 + .1)), 0, face)
     t = rg(len(pr) - 1)
-    if top == CUT: m = sum(t, Vector()) / n; a = [m + (v - m) * .9 for v in t]; P.rings([t, a], mix(TAN, CR, .3)); P.q(a, CUT)
+    if top == CUT:   # رأس العمود حين يختفي السقف: صخرة مدوّرة بلون أعلى الجبل
+        m = sum(t, Vector()) / n; up = lambda k, h: [m + (v - m) * k + Vector((0, 0, h + (.07 if q % 3 else -.05))) for q, v in enumerate(t)]; a, b = up(.8, .24), up(.42, .4); c = [mix(TAN, RUST, .35), mix(TAN, RUST, .7), mix(RUST, TAN, .25)]; X0, Y0, W0, H0 = CELL['rku']; w = lambda q: [((X0 + W0 / 2 + v.x * .5) / 8, (Y0 + H0 / 2 + v.y * .32) / 8) for v in q]
+        for A, B, d in ((t, a, 0), (a, b, 1)): [P.q(q, W1 if d else mix(W1, RUST, .1), w(q), 0, .5) for q in ([A[k], A[(k + 1) % n], B[(k + 1) % n], B[k]] for k in range(n))]
+        P.q(b, W1, w(b), 0, .5)
     else: P.q(t, top or mix(RUST, TAN, .35), None, 0, face)
     if ink: s = [i for i in range(len(pr)) if i in (0, len(pr) - 1) or len(pr) < 5 or i % 2 == 0]; E = [rg(i, ink) for i in s]; E[-1] = [v + Vector((0, 0, ink)) for v in E[-1]]; P.rings(E, ink=1); P.hull(E[-1])
 def pillar(far=0):   # عمود المغارة من الأرض إلى مستوى القص، ونصف قطره 2.2
@@ -101,7 +104,7 @@ def cliff(far=0):   # جرف من أعمدة متلاصقة: واجهة الجب
     crag(P, .4, 3.4, [(6, 0), (5.6, 5), (5.2, 10.2), (3, 12)], 7 if far else 9, .08, 1.12, .62, ink=.09, rag=1); return P, 13.6
 def spire():   # صخرة برأس كالفطر، قائمة وحدها
     P = Piece(); crag(P, 0, 0, [(1.9, 0), (1.45, .8), (1.15, 2.6), (1.02, 4.2), (1.7, 4.9), (1.9, 6.1), (1.2, 7)], 10, .1); return P, 7
-def boulder(): P = Piece(); crag(P, 0, 0, [(1.0, -.05), (1.12, .45), (.95, 1), (.5, 1.3)], 8, .07, ink=.06, top=TAN); return P, 1.3
+def boulder(): P = Piece(); crag(P, 0, 0, [(1.0, -.05), (1.1, .4), (1.0, .85), (.55, 1.3)], 9, .11, 1.12, .9, ink=.06, rag=.45, rust=1); return P, 1.3
 
 # ---------------------------------------------------------------- قصر إبراهيم
 def teeth(P, M, w, n, s=.34, c=PL2, t=.5):   # أسنان مثلثة على حافة السور
@@ -197,7 +200,7 @@ def bridge():   # قنطرة جذوع نخل عرضها 3.2 وطولها فوق 
 def nakhl(far=0, H=6.2):   # نخلة حساوية: جذع مائل طويل، وسعف كثيف متدلٍّ تلمع أطرافه، وعذوق حمراء. far=1 متوسطة، 2 بعيدة
     P = Piece(); n = (7, 4, 3)[far]; seg = (6, 2, 1)[far]; bx = lambda t: .75 * t * t; rad = lambda t: .25 - .08 * t + .08 * max(0, 1 - t * 7); rg = lambda t, l=0: [Vector((bx(t) + (rad(t) + l) * math.cos(6.28319 * k / n), (rad(t) + l) * math.sin(6.28319 * k / n), t * H)) for k in range(n)]
     P.rings([rg(i / seg) for i in range(seg + 1)], W1, lambda i, k: band('bark', i * .7 + k * .28, .36, 0, 1), 1); far < 2 and P.rings([rg(i / max(1, seg // 2), .05) for i in range(max(1, seg // 2) + 1)], ink=1)
-    top = Vector((bx(1), 0, H)); N = (16, 12, 9)[far]; m = (4, 2, 1)[far]
+    top = Vector((bx(1), 0, H)); N = (16, 12, 9)[far]; m = (4, 3, 1)[far]
     for f in range(N):
         a = 6.28319 * f / N + R.uniform(-.12, .12); j = f % 3; up = ((.78, .36, -.05), (.7, .3, -.1), (.5, .18, -.16))[far][j] + R.uniform(-.06, .06); L = (2.15, 2.5, 2.2)[j] * (1.04 if far else 1); d = Vector((math.cos(a), math.sin(a), 0)); s = Vector((-math.sin(a), math.cos(a), 0)); c0 = (P3, P2, P1)[j]; sp = lambda t: top + d * (L * t * (1 - .14 * t)) + Vector((0, 0, L * (up * t * 1.7 - (.66 + up * .8) * t * t)))
         if far == 2:
@@ -222,7 +225,7 @@ def rice(far=0):   # حزمة أرز حساوي: أوراق مقوّسة طوي�
     P = Piece(); r = random.Random(5); N = 6 if far else 14; G, G2 = rgb('#6FB343'), rgb('#C6DC62')
     for k in range(N): a = r.random() * 6.28; q = r.random() * .5; blade(P, q * math.cos(a), q * math.sin(a), a + r.uniform(-.8, .8), 1.2 + r.random() * .42, .1 if far else .055, .5 + r.random() * .3, vary(mix(G, P2, r.random() * .6), .06), G2)
     for k in range(3 if far else 6):
-        a = r.random() * 6.28; q = r.random() * .42; d = Vector((math.cos(a), math.sin(a), 0)); s = Vector((-math.sin(a), math.cos(a), 0)) * (.1 if far else .065); o = Vector((q * math.cos(a), q * math.sin(a), 0)); h = 1.45 + r.random() * .25; A = o + d * .16 + Vector((0, 0, h)); B = o + d * .42 + Vector((0, 0, h + .02)); C = o + d * .62 + Vector((0, 0, h - .32)); c = (rgb('#C9803A'), rgb('#B5562E'), rgb('#E2B04A'))[k % 3]; u = Vector((0, 0, .05))
+        a = r.random() * 6.28; q = r.random() * .42; d = Vector((math.cos(a), math.sin(a), 0)); s = Vector((-math.sin(a), math.cos(a), 0)) * (.1 if far else .065); o = Vector((q * math.cos(a), q * math.sin(a), 0)); h = 1.45 + r.random() * .25; A = o + d * .16 + Vector((0, 0, h)); B = o + d * .42 + Vector((0, 0, h + .02)); C = o + d * .62 + Vector((0, 0, h - .32)); c = (rgb('#CF9A48'), rgb('#B8693A'), rgb('#E2B855'))[k % 3]; u = Vector((0, 0, .05))
         P.q([A, B - s, C, B + s], c, a=.3); P.q([A, B + s, C, B - s], mix(c, BK2, .35), a=.3)
         if not far: P.q([o, A + s * .16, A - s * .16], P3, a=.4); P.q([o, A - s * .16, A + s * .16], P3, a=.4)
     return P, 1.7
