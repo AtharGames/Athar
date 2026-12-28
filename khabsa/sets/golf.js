@@ -20,12 +20,12 @@ Sets.golf = (K, S, E, L, o) => {
     roof: (w, d) => box('lid', w + .66, 1.1, d), tun: (col) => wrap(B.mesh('tun', { col })), crate: (w, h, d) => box('crate', w, h, d),
     plant(i, x, y) { if (sand) return false; if (i % 3) return false; B.put(i % 2 ? 'flo' : 'flo2', X(x), 0, Z(y), i, 1.1); return true; },
     // حول الملعب: مدرّج الجمهور ورايات، وشجر ونخل يمتد للشاشة العريضة
-    around() {
+    around(fixed) {
       if (!L.th) for (let i = 0; i < 5; i++) B.put('stand', -7.6 + i * 3.8, BASE, -14);
       if (!L.back) { [[-12.5, -9, 1.5], [12.8, -4, 1.7], [-13, 3, 1.3], [12.4, 8, 1.4], [-9, -18.5, 1.9], [2, -19.5, 1.6], [10, -18, 2]].forEach(([x, z, q], i) => B.put('tree', x, BASE, z, i, q * .84)); [[-11.6, -3, 1], [11.8, 2, 1.1], [-11.4, 9, 1], [11.6, 12, 1], [-5, -17, 1.1], [6, -17.4, 1.1]].forEach(([x, z, q], i) => B.put('bush', x, BASE, z, i * 2, q)); }
       const far = sand ? ['palm', 'rock2', 'palm'] : L.back === 'ahsa' ? ['palm', 'palm', 'bush'] : ['tree', 'tree', 'bush', 'rock', 'tree'], campus = ['flats', 'villas', 'oldflats'].includes(L.back);
       for (let i = 0; i < 30; i++) { const s = i % 2 ? 1 : -1, x = s * (campus ? 21 + r() * 14 : 15.5 + r() * 18), z = -24 + r() * 40, k = far[r() * far.length | 0]; if (L.back === 'jeddah' && x < 0) continue; B.put(k, x, BASE, z, r() * 6, k === 'tree' ? 1.1 + r() * .7 : k === 'palm' ? .75 + r() * .35 : .8 + r() * .7); } if (!L.back) for (let i = 0; i < 9; i++) B.put('tree', -16 + i * 4 + r() * 2, BASE, -23 - r() * 4, r() * 6, 1.4 + r() * .5);
-      B.done(); const y = BASE + 3.3, F = []; if (!L.back) { [-9.7, 9.7].forEach((x) => S.add(K.at(K.bake(K.cyl(.09, .11, 3.4, E.P.wood2, 8, .05)), x, BASE + 1.7, -14.4))); F.push(...Sets.rope([-9.7, y, -14.4], [9.7, y, -14.4], { n: 17, sag: .9, s: .62 })); } if (F.length) wind = Sets.cloth(K, S, F);
+      B.done(); const y = BASE + 3.3, F = []; if (!L.back) { [-9.7, 9.7].forEach((x) => fixed.add(K.at(K.cyl(.09, .11, 3.4, E.P.wood2, 8, .05), x, BASE + 1.7, -14.4))); F.push(...Sets.rope([-9.7, y, -14.4], [9.7, y, -14.4], { n: 17, sag: .9, s: .62 })); } if (F.length) wind = Sets.cloth(K, S, F, { shadow: false });
       bird = Sets.birds(K, S, [{ x: -4, y: 6.4, z: -13, r: 8, s: .7, v: .42 }, { x: 5, y: 7.2, z: -15, r: 7, s: .6, v: .5 }], { tip: '#8C8F98' });
     },
     palm: (x, z, h) => B.put('palm', x, BASE, z, x, h / 4.2), back: (id, x, z, s, ry = 0, q) => B.put(id, x, BASE, z, ry, s, q),

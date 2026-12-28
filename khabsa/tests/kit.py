@@ -4,7 +4,7 @@ import asyncio,sys,os,glob
 D=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,D)
 from lib import *
 KB=400
-WORLD={'thalj':['rijal'],'thalj.1':['nature','imam'],'habsha':['nature','dilam'],'habsha.1':['nature','imam'],'golf':['dilam']} # حزم كل عالم
+WORLD={'thalj':['rijal'],'thalj.1':['nature','imam'],'habsha':['nature','dilam'],'habsha.1':['nature','imam'],'golf':['golf']} # حزم كل عالم
 OPEN="""async (gs)=>{const n=gs.split('.')[0],p={};for(let i=0;i<4;i++)p['b'+i]={n:'ل'+i,av:'0000',j:i,on:true,b:i>0};const s=Core.next(Core.start(Core.lobby('b0',3,0,'قطع',gs),p,0,true),p,{},0);s.t0=0;const z=document.createElement('div');z.style.cssText='position:fixed;inset:0;z-index:999';z.innerHTML='<div id="fld"></div>';document.body.append(z);
  const t0=Date.now();Realm.play({s,p,a:{},w:{},me:'b0',tv:false,now:()=>20000+Date.now()-t0,boss:()=>false,onTimeout(){},live:()=>true,put(){},submit(){},share:()=>Promise.resolve(true)},z,Core.list[n].T.R);for(let i=0;i<300&&!(Realm.cur&&Realm.cur.V);i++)await new Promise(r=>setTimeout(r,50));if(!Realm.cur||!Realm.cur.V)return null;
  const wait=Date.now()-t0;await new Promise(r=>setTimeout(r,900));let k=0,m=0;Realm.cur.V.S.scene.traverse(o=>{if(o.isMesh){m++;if(o.material&&String(o.material.name).startsWith('kit-'))k++}});return {k,m,wait}}"""
@@ -29,11 +29,11 @@ async def main():
             ok(home==0,name+': لا تُحمّل في الرئيسية'); ok(bool(r) and r['m']>20,f'{name}: العالم يفتح {r}'); ok(bool(r) and (r['k']>0)==kit,name+(': القطع ظاهرة' if kit else ': الشكل القديم')); S=sorted({q.split('/kits/')[1].split('.bin')[0] for q in Q}); ok(S==sorted(WORLD[gs]),f'{name}: طلب حزم عالمه فقط {S}'); w=r and r['wait']; ok(bool(r) and w<(9000 if mode=='slow' else 60000),f'{name}: مدة الفتح {w}'); await x.c.close()
         for gs in ('thalj','thalj.1','habsha','habsha.1'): await run('سليم '+gs,gs,'ok',True); await run('مقطوع '+gs,gs,'cut',False)
         await run('تالف','habsha','bad',False); await run('بطيء','thalj','slow',False); await run('متصفح قديم','habsha.1','ok',False,True)
-        # القولف: ملعب أبراج الحمام وحده يطلب حزمة الدلم، وإن انقطعت يفتح بالأبراج القديمة
-        for name,hole,cut,ask in (('قولف الحمام','الحمام',0,1),('قولف الحمام مقطوع','الحمام',1,1),('قولف المصمك','المصمك',0,0)):
+        # القولف: كل ملعب يطلب حزمة golf وحدها (وفيها برج الحمام)، وإن انقطعت يفتح بالأشكال القديمة
+        for name,hole,cut,ask in (('قولف الحمام','الحمام',0,1),('قولف الحمام مقطوع','الحمام',1,1),('قولف المصمك','المصمك',0,1)):
             x=await new(b,name); Q=[]; await x.c.route('**/kits/*.bin*',(lambda r: r.abort()) if cut else (lambda r: r.continue_())); x.c.on('request',lambda r: Q.append(r.url) if '/kits/' in r.url else None); await x.open(); n=len(errs)
             r=await x.p.evaluate(GOLF,hole); await x.p.wait_for_timeout(2500); k=await x.p.evaluate("()=>window.__kit||0")
-            ok(bool(r) and hole in r,f'{name}: {r}'); ok((len(Q)>0)==bool(ask) and all('dilam' in q for q in Q),f'{name}: طلبات {len(Q)}'); ok((k>0)==bool(ask and not cut),name+(': الأبراج الجديدة' if ask and not cut else ': بلا قطع')); ok(not [e for e in errs[n:] if '3d' in e],name+' بلا أخطاء'); await x.c.close()
+            ok(bool(r) and hole in r,f'{name}: {r}'); ok((len(Q)>0)==bool(ask) and all('/golf.bin' in q for q in Q),f'{name}: طلبات {len(Q)}'); ok((k>0)==bool(ask and not cut),name+(': القطع الجديدة' if ask and not cut else ': بلا قطع')); ok(not [e for e in errs[n:] if '3d' in e],name+' بلا أخطاء'); await x.c.close()
         # نقش الأسطح (img/naqsh.webp): لا يُحمّل في الرئيسية ولا مع «رسم خفيف»، ومع انقطاعه تبقى الأسطح ملساء واللعبة تعمل، وألوان الأرض لا تتغير في المتوسط
         z=os.path.getsize(D+'/../img/naqsh.webp')/1024; ok(z<200,f'naqsh.webp حجمه {z:.0f} كيلوبايت (الحد 200)')
         for name,cut,low,want in (('نقش سليم',0,0,1),('نقش مقطوع',1,0,1),('نقش مع رسم خفيف',0,1,0)):
