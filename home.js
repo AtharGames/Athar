@@ -1,5 +1,6 @@
 /* =========================================================
-   الصفحة الرئيسية: الثيمات، دخول البطاقات، واختيار لعبة عشوائيًا
+   الصفحة الرئيسية: الثيمات، الشرائح والمسرح، الجملة، الرمز، وآخر ما لعبتوا
+   (لحظات المسرح في assets/home/stage.js)
    ========================================================= */
 (() => {
   'use strict';
@@ -20,42 +21,91 @@
 /* زر حساب أثَر في الشريط العلوي */
 if (window.AtharAccount) window.AtharAccount.mount(document.getElementById('accountSlot'));
 
-/* البطاقات تدخل بتتابع، ورسمتها تتحرك مرة عند ظهورها (الجوال ما فيه مرور بالمؤشر) */
+/* الشرائح: رسمتها تتحرك مرة عند أول ظهور، وعلى شاشة العرض المرور عليها يبدّل المسرح لها */
 (() => {
   'use strict';
-  const cards = [...document.querySelectorAll('a.game-card')];
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cards = [...document.querySelectorAll('a.game-card')], stage = document.getElementById('stage'), S = window.AtharStage;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, wide = matchMedia('(min-width:900px)');
   if (!calm && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver((es) => {
-      es.filter((e) => e.isIntersecting).forEach((e, k) => {
-        const c = e.target; io.unobserve(c);
-        c.style.setProperty('--dl', k * 70 + 'ms'); c.classList.remove('wait'); c.classList.add('came', 'in', 'seen');
-        setTimeout(() => c.classList.remove('in', 'seen'), 1700 + k * 70);
-      });
-    }, { rootMargin: '0px 0px -8% 0px' });
-    cards.forEach((c) => { if (c.getBoundingClientRect().top > innerHeight * 0.9) c.classList.add('wait'); io.observe(c); });
+    const io = new IntersectionObserver((es) => es.filter((e) => e.isIntersecting).forEach((e) => { const c = e.target; io.unobserve(c); c.classList.add('seen'); setTimeout(() => c.classList.remove('seen'), 1500); }), { rootMargin: '0px 0px -10% 0px' });
+    cards.forEach((c) => io.observe(c));
   }
-
-  // «اختر لنا لعبة»: الضوء يمر على البطاقات ويبطئ ويقف على وحدة
-  const btn = document.getElementById('luckyBtn'); if (!btn) return;
-  const games = cards.filter((c) => !c.closest('.g-banks')), F = window.AtharFeel;
-  let going = false, last = null;
-  btn.addEventListener('click', async () => {
-    if (going) return; going = true;
-    games.forEach((c) => c.classList.remove('lit', 'won', 'wait'));
-    const open = games.filter((c) => !c.classList.contains('off')), pool = open.length > 1 ? open.filter((c) => c !== last) : open, goal = pool[Math.floor(Math.random() * pool.length)]; last = goal;
-    const path = calm ? [goal] : [...pool.filter((c) => c !== goal).sort(() => Math.random() - 0.5).slice(0, 7), goal];
-    for (let i = 0; i < path.length; i++) {
-      if (i) path[i - 1].classList.remove('lit');
-      path[i].classList.add('lit'); path[i].scrollIntoView({ block: 'center', behavior: i === path.length - 1 && !calm ? 'smooth' : 'auto' });
-      if (F) F.play(i === path.length - 1 ? 'deal' : 'tap1', { vol: i === path.length - 1 ? 0.75 : 0.45 });
-      await new Promise((r) => setTimeout(r, calm ? 0 : 110 + i * i * 9));
-    }
-    goal.classList.add('won'); goal.focus({ preventScroll: true });
-    if (window.AtharSound) window.AtharSound.chirp(0, 3200);
-    setTimeout(() => goal.classList.remove('lit', 'won'), 2600);
-    going = false;
+  if (!S) return;
+  let t = 0; const later = (c, ms) => { clearTimeout(t); t = setTimeout(() => S.show(c.getAttribute('href').replace('/', '')), ms); };
+  cards.forEach((c) => {
+    c.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && wide.matches) later(c, 130); });
+    c.addEventListener('pointerleave', () => clearTimeout(t));
+    c.addEventListener('focus', () => { if (wide.matches && c.matches(':focus-visible')) later(c, 130); });
   });
+  const mark = (id) => cards.forEach((c) => c.classList.toggle('on', wide.matches && c.getAttribute('href') === `${id}/`));
+  stage.addEventListener('stage', (e) => mark(e.detail)); wide.addEventListener('change', () => mark(S.id)); mark(S.id);
+})();
+
+/* الجملة: «حنّا ستة، معنا شاشة وحدة، ونبي شي خفيف». الأنسب يطلع أول قسمه، والباقي يخفت ولا يختفي.
+   العدد من data-n المكتوب على الشريحة، والأجهزة من القسم (وdata-on="both" لما يصلح للاثنين)، والمزاج من data-k */
+(() => {
+  'use strict';
+  const box = document.getElementById('say'); if (!box) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, sel = ['sayN', 'sayD', 'sayK'].map((i) => document.getElementById(i)), out = document.getElementById('sayOut'), hint = out.textContent;
+  const ar = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]), en = (t) => t.replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 1632);
+  const games = [...document.querySelectorAll('.g-host a.game-card, .g-phones a.game-card')].map((el, i) => {
+    const n = en(el.dataset.n || ''), r = n.match(/(\d+)–(\d+)/), team = /فرق|مجموعات|فريقان/.test(n);
+    return { el, i, sec: el.closest('.g-host') ? 'host' : 'phones', both: el.dataset.on === 'both', k: (el.dataset.k || '').split(' '), team, min: r ? +r[1] : /فريقان/.test(n) ? 2 : 0, max: r ? +r[2] : /فريقان/.test(n) ? 2 : Infinity };
+  });
+  function fits(g, n, d, k) {
+    if (k && !g.k.includes(k)) return false;
+    if (d && g.sec !== d && !g.both) return false;
+    if (!n || g.max === Infinity) return true;
+    const v = +n.slice(1);
+    if (n[0] === 't') return g.team && v >= g.min && v <= g.max;
+    return g.team ? v >= g.min : v >= g.min && v <= g.max; // الأشخاص يتوزعون على فرق، فيكفي شخص لكل فريق
+  }
+  const roll = (s) => { const w = s.closest('.word'), t = s.selectedOptions[0].textContent; w.querySelectorAll('.out').forEach((x) => x.remove()); const o = w.querySelector('.w-t'); if (calm) { o.textContent = t; return; } const n = document.createElement('span'); n.className = 'w-t in'; n.textContent = t; o.className = 'out'; o.after(n); setTimeout(() => o.remove(), 340); };
+  function sort() {
+    const [n, d, k] = sel.map((s) => s.value), on = !!(n || d || k), near = (r) => r.bottom > -200 && r.top < innerHeight + 200;
+    const at = calm ? null : new Map(games.map((g) => [g, g.el.getBoundingClientRect()]));
+    games.forEach((g) => { g.ok = fits(g, n, d, k); g.el.classList.toggle('dim', !g.ok); });
+    ['host', 'phones'].forEach((s) => { const l = games.filter((g) => g.sec === s).sort((a, b) => b.ok - a.ok || a.i - b.i), p = l[0].el.parentNode, end = p.querySelector('.soon'); l.forEach((g) => p.insertBefore(g.el, end)); });
+    const c = games.filter((g) => g.ok).length;
+    out.textContent = !on ? hint : c === 0 ? 'ما فيه لعبة تجمعها كلها. غيّروا كلمة، والباقي قدّامكم.' : c === 1 ? 'لعبة وحدة تناسبكم، وهي فوق.' : c === 2 ? 'لعبتان تناسبكم، وتلقونها أول القسم.' : `${ar(c)} ${c < 11 ? 'ألعاب' : 'لعبة'} تناسبكم، وتلقونها أول كل قسم.`;
+    if (at) { const mv = games.map((g) => ({ g, a: at.get(g), b: g.el.getBoundingClientRect() })).filter((m) => (near(m.a) || near(m.b)) && (Math.abs(m.a.top - m.b.top) > 1 || Math.abs(m.a.left - m.b.left) > 1)); mv.forEach((m) => m.g.el.animate([{ transform: `translate(${m.a.left - m.b.left}px,${m.a.top - m.b.top}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' })); }
+  }
+  sel.forEach((s) => s.addEventListener('change', () => { roll(s); sort(); }));
+  if (sel.some((s) => s.value)) { sel.forEach((s) => { s.closest('.word').querySelector('.w-t').textContent = s.selectedOptions[0].textContent; }); sort(); } // المتصفح يتذكر الاختيار عند الرجوع
+
+  // «اختر لنا لعبة»: من اللي يناسب الجملة، والمسرح يكشفها
+  const btn = document.getElementById('luckyBtn'), S = window.AtharStage; let last = null;
+  if (btn) btn.addEventListener('click', async () => {
+    const ok = games.filter((g) => g.ok !== false), pool = (ok.length ? ok : games).filter((g, _, l) => l.length === 1 || g !== last), g = pool[Math.floor(Math.random() * pool.length)]; last = g; const id = g.el.getAttribute('href').replace('/', '');
+    if (matchMedia('(max-width:899px)').matches) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+    else g.el.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+    games.forEach((x) => x.el.classList.remove('won')); g.el.classList.add('won'); setTimeout(() => g.el.classList.remove('won'), 2400);
+    if (S) { await S.show(id, { dots: true, from: btn }); const a = document.querySelector('.stage .foot-b a, .stage .foot-b button'); if (a) a.focus({ preventScroll: true }); }
+    if (window.AtharSound) window.AtharSound.chirp(0, 3200);
+  });
+})();
+
+/* «عندي رمز»: نفس روابط الدعوة الموجودة. الأرقام الخمسة مشتركة بين أربع ألعاب فنسأل عن اللعبة، وخبصة رمزها أربعة حروف */
+(() => {
+  'use strict';
+  const btn = document.getElementById('codeBtn'), box = document.getElementById('codeBox'), inp = document.getElementById('codeIn'), msg = document.getElementById('codeMsg'), go = document.getElementById('codeGo'), kind = document.getElementById('codeKind'); if (!btn || !box) return;
+  const GO = [['segal', 'segal/play.html?r='], ['lamma', 'lamma/?r='], ['buzzer', 'buzzer/play.html?r='], ['huroof', 'huroof/play.html?r=']];
+  const AR = 'بدرسصطعفقكلمنهوي', EN = 'abcdefghijklmnop'; // حروف رموز خبصة كما في khabsa/app.js
+  let letters = false;
+  const digits = (t) => t.replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 1632).replace(/[۰-۹]/g, (d) => d.charCodeAt(0) - 1776).replace(/\D/g, '');
+  const khabsa = (t) => { const k = [...t.replace(/[\s\u0640\u064B-\u065F]/g, '').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و')].map((c) => EN[AR.indexOf(c)] || '?').join(''); return /^[a-p]{4}$/.test(k) ? k : ''; };
+  const link = (id, href) => { const c = document.querySelector(`a.game-card[href="${id}/"]`), a = document.createElement('a'), art = c.querySelector('.game-art').cloneNode(true); a.href = href; a.append(art, c.querySelector('h2').textContent); return a; };
+  const ask = letters => (letters ? 'أربعة حروف عربية، وندخلكم خبصة.' : 'خمسة أرقام، وبعدها نسألكم عن اللعبة.');
+  function read() {
+    const code = letters ? khabsa(inp.value) : digits(inp.value), ok = letters ? !!code : code.length === 5; go.hidden = !ok; go.replaceChildren();
+    if (!ok) { msg.textContent = ask(letters); return false; }
+    go.classList.toggle('one', letters); if (letters) { go.append(link('khabsa', `khabsa/?g=${code}`)); msg.textContent = 'تمام! المسوا خبصة وادخلوا.'; } else { GO.forEach(([id, u]) => go.append(link(id, u + code))); msg.textContent = 'أي لعبة على الشاشة؟'; }
+    return true;
+  }
+  btn.addEventListener('click', () => { const open = box.hidden; box.hidden = !open; btn.setAttribute('aria-expanded', String(open)); if (open) inp.focus(); });
+  inp.addEventListener('input', read);
+  kind.addEventListener('click', () => { letters = !letters; inp.value = ''; inp.inputMode = letters ? 'text' : 'numeric'; inp.maxLength = letters ? 8 : 5; inp.placeholder = letters ? '٤ حروف' : '٥ أرقام'; kind.textContent = letters ? 'رمزي أرقام' : 'رمزي حروف'; read(); inp.focus(); });
+  box.addEventListener('submit', (e) => { e.preventDefault(); if (read()) { const a = go.querySelector('a'); if (letters) a.click(); else a.focus(); } else msg.textContent = letters ? 'الرمز ناقص أو فيه حرف غلط، راجعوه.' : `الرمز خمسة أرقام، وكتبتوا ${String(digits(inp.value).length).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d])}.`; });
 })();
 
 /* مؤشر القسم: يتلوّن رابط القسم اللي أنتم فيه */
@@ -63,33 +113,8 @@ if (window.AtharAccount) window.AtharAccount.mount(document.getElementById('acco
   'use strict';
   const links = [...document.querySelectorAll('.jump a')], secs = links.map((a) => document.querySelector(a.getAttribute('href')).closest('.games-group'));
   if (!('IntersectionObserver' in window)) return;
-  const mark = () => {
-    let at = -1; secs.forEach((s, i) => { if (!s.classList.contains('off') && s.getBoundingClientRect().top < innerHeight * 0.45) at = i; });
-    links.forEach((a, i) => { if (i === at) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
-  };
-  let t = 0; addEventListener('scroll', () => { if (!t) t = requestAnimationFrame(() => { t = 0; mark(); }); }, { passive: true }); mark();
-})();
-
-/* تصفية الألعاب بنوعها: الباقي ينساب لمكانه الجديد */
-(() => {
-  'use strict';
-  const box = document.getElementById('kinds'); if (!box) return; box.hidden = false;
-  const btns = [...box.querySelectorAll('button')], cards = [...document.querySelectorAll('.g-host .game-card, .g-phones .game-card')];
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function pick(k) {
-    const at = new Map(cards.filter((c) => c.offsetParent).map((c) => [c, c.getBoundingClientRect()]));
-    btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
-    if (k) document.body.dataset.kind = k; else delete document.body.dataset.kind;
-    cards.forEach((c) => { c.classList.remove('wait', 'in'); c.classList.toggle('off', !!k && !(c.dataset.k || '').split(' ').includes(k)); });
-    document.querySelectorAll('.g-host, .g-phones').forEach((g) => g.classList.toggle('off', !g.querySelector('a.game-card:not(.off)')));
-    if (calm) return;
-    cards.filter((c) => c.offsetParent).forEach((c, i) => {
-      const a = at.get(c), b = c.getBoundingClientRect(); if (b.top > innerHeight + 200) return;
-      const from = a ? { transform: `translate(${a.left - b.left}px,${a.top - b.top}px)` } : { transform: 'translateY(26px) scale(.9)', opacity: 0 };
-      c.animate([from, { transform: 'none', opacity: 1 }], { duration: a ? 420 : 460, delay: a ? 0 : Math.min(i, 6) * 40, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
-    });
-  }
-  box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; pick(b.dataset.k); b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: calm ? 'auto' : 'smooth' }); });
+  const seen = new Map(), mark = () => { let at = -1; secs.forEach((s, i) => { if (seen.get(s)) at = i; }); links.forEach((a, i) => { if (i === at) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); };
+  const io = new IntersectionObserver((es) => { es.forEach((e) => seen.set(e.target, e.isIntersecting)); mark(); }, { rootMargin: '-40% 0px -59% 0px' }); secs.forEach((s) => io.observe(s));
 })();
 
 /* آخر ما لعبتوا على هذا الجهاز: أربع ألعاب، الأحدث أولًا */
@@ -99,7 +124,7 @@ if (window.AtharAccount) window.AtharAccount.mount(document.getElementById('acco
   const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v : []; } catch { return []; } };
   const cardOf = (id) => /^[a-z]+$/.test(id) && document.querySelector(`a.game-card[href="${id}/"]`);
   document.addEventListener('click', (e) => {
-    const c = e.target.closest('a.game-card, .recent-row a'); if (!c) return;
+    const c = e.target.closest('a.game-card, .recent-row a, .stage a[data-go]'); if (!c) return;
     const id = c.getAttribute('href').replace('/', '');
     try { localStorage.setItem(KEY, JSON.stringify([id, ...read().filter((x) => x !== id)].slice(0, 4))); } catch { /* تجاهل */ }
   });
