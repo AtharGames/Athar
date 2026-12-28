@@ -209,7 +209,7 @@ for j in range(4): d.join(box(-.62 + j * .312, -4.24, .01, -.62 + (j + 1) * .312
 d.join(box(-.64, -4.26, .2, .64, -4.14, .27, 'wood')); commit(8, 1.5)
 
 # ============ الرحلات: ما يحمل كل مسار يدل على حفرته ============
-LAND = Roads(H); STY = [dict(carry='wood', body='wood2', under='wood'), dict(carry='truss', body='metal', under='metal', house='burj'), dict(carry='tower', house='burj'), dict(carry='trunk', body='mud'), dict(carry='arch', body='mud', house='bayt'), dict(carry='truss', body='teal', under='teal', house='dakka'), dict(carry='wood', body='wood2', under='wood', house='dakka'), dict(carry='arch', body='mud', house='bayt', step=3.8), dict(carry='stone', body='s2', under='s1')]
+LAND = Roads(H); STY = [dict(carry='wood', body='wood2', under='wood'), dict(carry='truss', body='metal', under='metal', house='burj'), dict(carry='tower', house='burj'), dict(carry='trunk', body='mud'), dict(carry='arch', body='mud', house='bayt'), dict(carry='truss', body='teal', under='teal', house='dakka', araba='kais'), dict(carry='wood', body='wood2', under='wood', house='dakka'), dict(carry='arch', body='mud', house='bayt', step=3.8, araba='sallah'), dict(carry='stone', body='s2', under='s1', araba='kais')]
 JR = [Journey(W, H[i], i, STY[i], 7) for i in range(9)]; [j.build(LAND.block) for j in JR]
 FOOT = unary_union([Polygon([tuple((j.h.M @ Vector((x, y, 0)))[:2]) for x, y in f.exterior.coords]) for j in JR for f in j.foot])
 
