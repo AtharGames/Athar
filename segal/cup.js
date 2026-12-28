@@ -90,14 +90,14 @@ window.FZ_CUP = (() => {
         if (o.cup && j.u.medal) j.e.querySelector('.cu-med').innerHTML = `${plusT(j.u.medal)} بطولة${j.u.joker ? ' <b class="cu-jk">الجوكر ×٢</b>' : ''}`;
         else if (o.cup && j.u.joker) j.e.querySelector('.cu-med').innerHTML = '<b class="cu-jk">راح الجوكر</b>';
       });
-      tl.play('smash', 0.45, 1.25); tl.play('wbig', 0.55); if (!tl.fast) FX.clap(5);
+      tl.play('smash', 0.45, 1.25); tl.play('wbig', 0.55); if (!tl.fast) { FX.clap(5); if (window.FZ_STAGES) FZ_STAGES.cheer(el, J.filter((j) => j.u.gp === best).map((j) => j.u)); }
       await tl.wait(o.cup ? 2300 : 1900);
       const box = el.querySelector('.cu-jars');
       if (!tl.fast && box) { box.classList.add('out'); await tl.wait(300); }
     };
 
     const rank = async () => {
-      el.innerHTML = `<ol class="cu-rank">${old.map((u, i) => row(u, o, i, main(o, u.was), u.was.pts)).join('')}</ol>`;
+      el.innerHTML = `<ol class="cu-rank${old.length > 6 ? ' two' : ''}" style="--rows:${old.length > 6 ? Math.ceil(old.length / 2) : old.length}">${old.map((u, i) => row(u, o, i, main(o, u.was), u.was.pts)).join('')}</ol>`;
       const list = el.firstElementChild, R = new Map([...list.children].map((r) => [r.dataset.u, r]));
       const bar = (u, v) => R.get(u.id).style.setProperty('--w', (v / maxNow * 100).toFixed(1) + '%');
       old.forEach((u, i) => { const r = R.get(u.id); r.style.setProperty('--d', (old.length - 1 - i) * 90 + 'ms'); bar(u, main(o, u.was)); });
@@ -114,12 +114,12 @@ window.FZ_CUP = (() => {
       });
       await tl.wait(420);
       // التجاوز: كل صف ينزلق لمكانه الجديد، والصاعد يرتفع فوق غيره
-      const from = new Map([...R].map(([k, r]) => [k, r.getBoundingClientRect().top]));
+      const from = new Map([...R].map(([k, r]) => [k, r.getBoundingClientRect()]));
       units.forEach((u) => list.append(R.get(u.id)));
       el.querySelectorAll('.cu-add').forEach((c) => c.remove());
       let moved = 0;
       units.forEach((u, i) => {
-        const r = R.get(u.id), dy = from.get(u.id) - r.getBoundingClientRect().top, up = old.indexOf(u) - i;
+        const r = R.get(u.id), f = from.get(u.id), b = r.getBoundingClientRect(), dy = f.top - b.top, dx = f.left - b.left, at = `translate(${dx}px,${dy}px)`, up = old.indexOf(u) - i;
         r.classList.toggle('first', i === 0 && main(o, u) > 0);
         r.querySelector('.cu-pos').textContent = ar(place(o, u));
         const mv = r.querySelector('.cu-mv');
@@ -127,12 +127,12 @@ window.FZ_CUP = (() => {
         const gapE = r.querySelector('.cu-gap');
         if (i === 0) gapE.textContent = main(o, u) > 0 ? (units[1] && same(o, units[1], u) ? 'الصدارة مشتركة' : 'في الصدارة') : '';
         else { const g = main(o, units[0]) - main(o, u); gapE.textContent = g > 0 ? `باقي ${num(g)} عن الصدارة` : o.cup && units[0].pts > u.pts ? `الفرق ${num(units[0].pts - u.pts)} نقطة` : main(o, u) > 0 ? 'الصدارة مشتركة' : ''; }
-        if (Math.abs(dy) > 2 && !tl.fast) {
+        if (Math.abs(dy) + Math.abs(dx) > 2 && !tl.fast) {
           moved++;
           if (up > 0) r.classList.add('rise');
           r.animate(up > 0
-            ? [{ transform: `translateY(${dy}px)` }, { transform: `translateY(${dy}px) scale(1.035)`, offset: 0.2 }, { transform: 'translateY(-4px) scale(1.035)', offset: 0.78 }, { transform: 'none' }]
-            : [{ transform: `translateY(${dy}px)` }, { transform: `translateY(${dy}px)`, offset: 0.2 }, { transform: 'none' }], { duration: 950, easing: OUT });
+            ? [{ transform: at }, { transform: `${at} scale(1.035)`, offset: 0.2 }, { transform: 'translateY(-4px) scale(1.035)', offset: 0.78 }, { transform: 'none' }]
+            : [{ transform: at }, { transform: at, offset: 0.2 }, { transform: 'none' }], { duration: 950, easing: OUT });
         }
       });
       if (moved) { tl.play('whoosh', 0.7); await tl.wait(820); tl.play('k-stamp', 0.6); }

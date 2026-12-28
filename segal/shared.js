@@ -255,6 +255,14 @@ window.FZ = (() => {
   // حلقة الوقت (SVG) — k من ١ إلى ٠
   const ring = (k, label, cls = '') => `<div class="ring ${cls}" style="--k:${Math.max(0, Math.min(1, k)).toFixed(3)}"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="r-bg" cx="22" cy="22" r="19"/><circle class="r-fg" cx="22" cy="22" r="19" pathLength="100"/></svg><b>${label}</b></div>`;
 
+  // تحديث الحلقة في مكانها: يمشي القوس بنعومة بدل ما يُرسم من جديد كل ربع ثانية
+  function setRing(el, k, label, cls = '') {
+    const r = el.firstElementChild;
+    if (!r || !r.classList.contains('ring')) { el.innerHTML = ring(k, label, cls); return; }
+    r.className = 'ring ' + cls; r.style.setProperty('--k', Math.max(0, Math.min(1, k)).toFixed(3));
+    const b = r.lastElementChild; if (b.textContent !== label) b.textContent = label;
+  }
+
   // رايات الساحة (زينة): مثلثات بألوان الفرق على حبل
   function bunting(n = 14) {
     let s = '<svg class="bunting" viewBox="0 0 ' + n * 40 + ' 46" preserveAspectRatio="none" aria-hidden="true"><path class="rope" d="M0 6 Q' + n * 20 + ' 22 ' + n * 40 + ' 6"/>';
@@ -268,6 +276,6 @@ window.FZ = (() => {
   return {
     $, $$, S, FX, store, ar, toLatin, esc, num, plus, clock, parseNum, rng, R, shuffle, uid,
     TEAM_COLORS, TEAM_NAMES, teamList, members, pcolor, RANK_PTS, rankBy, speedPts, km,
-    THEME_KEY, GAME_THEMES, setTheme, initChrome, show, toast, confirmBox, confetti, reduced, keepAwake, vibrate, ring, bunting
+    THEME_KEY, GAME_THEMES, setTheme, initChrome, show, toast, confirmBox, confetti, reduced, keepAwake, vibrate, ring, setRing, bunting
   };
 })();

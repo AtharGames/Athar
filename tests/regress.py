@@ -155,6 +155,86 @@ def _(b):
     def play(): p.click('#startBtn'); p.wait(300); p.click('#pickRand'); p.click('#pickGo'); p.wait(1500)
     play(); p.click('#homeBtn'); p.click('#cfY'); p.click('#discardBtn'); p.click('#cfY'); p.again(1000); eq(p.q.is_visible('#resumeCard'), False, 'بطاقة المتابعة')
     play(); p.click('#endBtn'); p.click('#cfY'); p.wait(2000); p.again(2600); eq(p.q.get_by_text('نرجّعك لمكانك').count(), 0, 'ستارة الرجوع'); return p
+# ---------- سِجَال ----------
+@case('segal', 'زر «ابدأ الجولة» يشتغل بعد نهاية الشرح المتحرك')
+def _(b):
+    p = P(b, 'segal', quiz=None); p.put('fazaa-settings', {'play': 'solo', 'aiV': 1, 'playlist': [{'id': 'number', 'on': True, 'rounds': 1}, {'id': 'odd', 'on': False, 'rounds': 1}]})
+    p.open('segal/?net=local'); p.wait(900); p.click('#openRoom'); p.q.wait_for_selector('#screen-lobby.active'); p.click('#startShow'); p.q.wait_for_selector('.dm.dm-fin, .dm.fin', timeout=20000); p.wait(500)
+    p.click('#nextBtn'); p.wait(1200); eq(p.q.locator('#stage .q-big').count() > 0, True, 'بدأت الجولة'); return p
+@case('segal', 'سرعة البديهة: ما نعدّه ظاهر في كل أنواع العدّ')
+def _(b):
+    p = P(b, 'segal', quiz=None); r = p.js("""(()=>{const S=FZ_SCENE,G=FZ_GAMES.GAMES.reflex,out={},box=document.createElement('div');document.body.append(box);
+      for(let s=1;s<4000&&Object.keys(out).length<4;s++){const g=S.reflex(s);if(g.mode!=='count'||out[g.kind]!=null)continue;box.innerHTML=G.grid({s});
+        const e=[...box.querySelectorAll('.rx-field .tg')];out[g.kind]=e.length===g.N&&e.every(x=>getComputedStyle(x).opacity==='1')}
+      box.remove();return out})()""")
+    eq(len(r) >= 3 and all(r.values()), True, f'الأشياء المطلوب عدّها ظاهرة {r}'); return p
+@case('segal', 'صفوف النقاط لا تطير من لوحتها إذا تحركت اللوحة')
+def _(b):
+    p = P(b, 'segal', quiz=None); p.wait(500); r = p.js("""(async()=>{FZ.show('screen-stage');const s=document.querySelector('#sideScore'),w=(n)=>new Promise(r=>setTimeout(r,n)),
+      row=(u,v)=>`<div class="srow" data-u="${u}" data-p="${v}" style="--w:50%"><span class="pos">1</span><span class="nm"><b>${u}</b></span><span class="pts">${v}</span></div>`;
+      const mv=()=>[...s.querySelectorAll('.srow')].flatMap(x=>x.getAnimations().filter(a=>a.effect.getKeyframes().some(k=>/translateY/.test(k.transform||''))).map(a=>a.effect.getKeyframes()[0].transform));
+      s.innerHTML='<h4>ف</h4>'+row('a',5)+row('b',3);await w(900);s.style.marginTop='200px';await w(60);s.innerHTML='<h4>ف</h4>'+row('a',9)+row('b',3);await w(30);const same=mv();await w(900);
+      s.innerHTML='<h4>ف</h4>'+row('b',12)+row('a',9);await w(30);const sw=mv();s.style.marginTop='';return [same.length,sw.length]})()""")
+    eq(r, [0, 2], 'لا حركة عند ثبات الترتيب، وحركتان عند تبادله'); return p
+@case('segal', 'كشف السعر وكشف الدبوس لا يتشاركان التخطيط')
+def _(b):
+    p = P(b, 'segal', quiz=None); eq(p.js("""(()=>{const d=document.createElement('div');d.innerHTML='<div class="pr-rev"></div><div class="pr-rev pr-geo"></div>';document.body.append(d);
+      const r=[...d.children].map(x=>getComputedStyle(x).display);d.remove();return r})()"""), ['flex', 'grid'], 'تخطيط السعر ثم الدبوس')
+    eq('pr-rev pr-geo' in p.js("fetch('games.js').then(r=>r.text())"), True, 'صنف كشف الدبوس'); return p
+@case('segal', 'أدق وصف: الكلمات المربوطة بالواو تُحسب مثل المفصولة')
+def _(b):
+    p = P(b, 'segal', quiz=None); r = p.js("""(()=>{const S=FZ_SCENE;let a=0,b=0,c=0;for(let s=1;s<=30;s++){const f=S.scene(s).facts,w=f.filter(x=>x.have||x.n>0||x.text).map(x=>x.w[0]).filter(x=>!x.includes(' '));
+      a+=S.describeScore(w.join('، '),f).score;b+=S.describeScore(w.map((x,i)=>(i?'و':'')+'ال'+x).join(' '),f).score;c+=S.describeScore(w.map((x,i)=>(i?'و':'')+x).join(' '),f).score}return [a,b,c].map(x=>Math.round(x/30))})()""")
+    eq(min(r[1], r[2]) >= r[0] - 2, True, f'متوسط الوصف بالفواصل ثم «والـ» ثم «و» {r}'); return p
+@case('segal', 'الفقرات الأربع الجديدة: كاملة بمسارحها وشرحها، ومطفأة في القائمة الافتراضية')
+def _(b):
+    p = P(b, 'segal', quiz=None); p.open('segal/?net=local'); p.wait(900)
+    eq(p.js("""(()=>{const I=['krasi','tar','habl','darba'],G=FZ_GAMES.GAMES;return I.map(i=>[G[i].fresh===true,FZ_GAMES.ORDER.includes(i),FZ_STAGES.has(i),FZ_DEMO.has(i),['make','score','host','reveal','phone','phoneRev'].every(k=>typeof G[i][k]==='function'),G[i].idea.length<60].every(Boolean))})()"""), [True] * 4, 'كل فقرة كاملة')
+    p.click('#openRoom'); p.q.wait_for_selector('#screen-lobby.active'); p.wait(400); p.click('#setBtn'); p.wait(500)
+    eq(p.js("[...document.querySelectorAll('.pl li')].filter(l=>!l.classList.contains('off')).length"), 13, 'المفعّل افتراضيًا'); return p
+@case('segal', 'زحمة كراسي: لحالك تأخذ نقاط الكرسي، ومع غيرك صفر للكل')
+def _(b):
+    p = P(b, 'segal', quiz=None); eq(p.js("""(()=>{const G=FZ_GAMES.GAMES.krasi,P={a:{},b:{},c:{}},A={a:{v:'0'},b:{v:'0'},c:{v:'2'},x:{v:'1'}};const r=G.score({A,P,d:{v:[100,60,20]}});return [r.pp.a,r.pp.b,r.pp.c,r.pp.x===undefined]})()"""), [0, 0, 20, True], 'النقاط'); return p
+@case('segal', 'بضربة وحدة: الخربشة صفر، والرسمة القريبة عالية، والدائرة لا تنفع مكان الخريطة')
+def _(b):
+    p = P(b, 'segal', quiz=None); r = p.js("""(()=>{const M=FZ_MORE,on=(s)=>M.shape(s).map(([x,y])=>[50+x*26,50+y*26]),z=Array.from({length:120},(_,i)=>[15+i*0.58,i%8<4?20+(i%4)*15:80-(i%4)*15]);
+      return {full:['circle','car','ksa'].map(s=>M.match(M.unpack(M.pack(on(s))),s)),mess:['circle','car','ksa'].map(s=>M.match(z,s)),wrong:M.match(on('circle'),'ksa'),line:M.match([[10,50],[30,50],[50,50],[60,50],[70,50],[80,50],[85,50],[90,50]],'square')}})()""")
+    eq(min(r['full']) >= 95 and max(r['mess']) <= 5 and r['wrong'] <= 40 and r['line'] <= 10, True, f'حكم الرسم {r}'); return p
+@case('segal', 'شد الحبل: الضغط مع بعض أقوى من الضغط المتفرق')
+def _(b):
+    p = P(b, 'segal', quiz=None); r = p.js("""(()=>{const S=(f)=>({a:new Set([1,2,3,4,5].map(i=>i*1000)),b:new Set([1,2,3,4,5].map(i=>i*1000+f(i)))}),M=FZ_MORE;const t=M.heaves(['a','b'],S(i=>60)),x=M.heaves(['a','b'],S(i=>300+i*40)),lag=M.heaves(['a','b'],S(i=>140));return [t.sum,t.full,x.sum<t.sum,lag.full]})()""")
+    eq(r, [5, 5, True, 5], 'قوة الشدّات'); return p
+@case('segal', 'قيمة تالفة من جوال لا تجمّد شد الحبل ولا تزيد نقاط أحد')
+def _(b):
+    p = P(b, 'segal', quiz=None); r = p.js("""(async()=>{const N=FazaaNet,og=N.get,G=FZ_GAMES.GAMES,P={a:{n:'a',t:'0',on:true},b:{n:'b',t:'1',on:true}},T={0:{n:'x',c:'#111'},1:{n:'y',c:'#222'}};let sg={};
+      N.get=async(k)=>k.endsWith('/s/r')?'9':sg;const run=async(g,d,k,v)=>{sg=v;return (await G[g].score({d,k,P,T,ind:false})).pp};
+      const h=await run('habl',{m:'h',u:['a','b']},{},{a:{v:'!,-5,zzzzzz,'},b:{v:null}}),q=await run('habl',{m:'q',u:['a','b'],q:[]},{},{a:{v:'Infinity.0'},b:{v:'-3.x'}}),
+        t=await run('tar',{m:'fly',T:[],e:0},{ok:Array.from({length:14},(_,i)=>i<7?1:0),it:[]},{a:{v:'0'.repeat(40)},b:{v:'0123456'}});N.get=og;return [Object.values(h),Object.values(q),t.a,t.b]})()""")
+    eq(r, [[0, 0], [100, 0], 10, 100], 'النقاط بعد قيم تالفة'); return p
+@case('segal', 'رموز الكلمة الدخيلة لها رسوم الموقع كلها')
+def _(b):
+    p = P(b, 'segal', quiz=None); eq(p.js("""(()=>{const s=new Set();const w=(x)=>{if(typeof x==='string'){const m=x.split('|');if(m.length===2&&/\\p{Extended_Pictographic}/u.test(m[1]))s.add(m[1])}else if(x&&typeof x==='object')Object.values(x).forEach(w)};w(window.FZ_CONTENT.BANK.odd);return [s.size>20,[...s].filter(e=>!AtharArt.has(e))]})()"""), [True, []], 'رمز بلا رسمة'); return p
+@case('segal', '«تقليل الحركة» لا يجعل الجوال يسبق الشاشة')
+def _(b):
+    p = P(b, 'segal', quiz=None); p.q.emulate_media(reduced_motion='reduce'); r = p.js("""(async()=>{const e=document.createElement('div');document.body.append(e);FZ_STAGES.flow(e);const t=performance.now(),c=(me)=>({me,cue:()=>t+600-performance.now()});await FZ_STAGES.until(c(null));const h=performance.now()-t;await FZ_STAGES.until(c({}));return [h<300,performance.now()-t>=590]})()""")
+    eq(r, [True, True], 'الشاشة لا تنتظر، والجوال ينتظرها'); return p
+@case('segal', 'تفاصيل الجولة على الجوال لا تظهر قبل نهاية كشف الشاشة')
+def _(b):
+    p = P(b, 'segal', quiz=None); r = p.js("""(async()=>{const e=document.createElement('div');document.body.append(e);const t0=performance.now(),P={a:{n:'أحمد',t:'0'},b:{n:'بدر',t:'1'}},T={0:{n:'x',c:'#111'},1:{n:'y',c:'#222'}},w=(n)=>new Promise(r=>setTimeout(r,n));
+      FZ_GAMES.GAMES.habl.phoneRev(e,{d:{m:'q',u:['a','b'],q:[]},rev:{v:{0:3,1:1},V:{a:3,b:1},W:{}},P,T,ind:false,me:{pid:'a',ind:false},cue:()=>t0+1500-performance.now()});
+      await w(700);const before=/x|y/.test(e.textContent);await w(1700);return [before,/x/.test(e.textContent)]})()""")
+    eq(r, [False, True], 'قبل النهاية ثم بعدها'); return p
+@case('segal', 'البطولة: ضغطة الفأرة تصل زر الجوكر وقت الشرح')
+def _(b):
+    p = P(b, 'segal', quiz=None); p.q.set_viewport_size({'width': 1280, 'height': 800}); p.put('fazaa-settings', {'play': 'teams', 'teams': 2, 'cup': True, 'aiV': 1, 'demo': True, 'playlist': [{'id': 'draw', 'on': True, 'rounds': 1}, {'id': 'odd', 'on': True, 'rounds': 1}]})
+    p.open('segal/?net=local'); p.wait(900); p.click('#openRoom'); p.q.wait_for_selector('#screen-lobby.active'); p.click('#startShow'); p.wait(1500)
+    x = p.q.locator('.cu-jbox button').first.bounding_box(); p.q.mouse.click(x['x'] + x['width'] / 2, x['y'] + x['height'] / 2); p.wait(300)
+    eq(p.q.locator('.cu-jbox button').first.get_attribute('aria-pressed'), 'true', 'الجوكر انضغط'); return p
+@case('segal', 'نتائج الفقرة: الزر داخل الشاشة مهما كان العدد')
+def _(b):
+    p = P(b, 'segal', quiz=None, calm=True); p.q.set_viewport_size({'width': 1280, 'height': 800}); r = p.js("""(async()=>{const out=[];FZ.show('screen-board');document.body.dataset.stage='odd';for(const n of [2,4,6,10]){const U=Array.from({length:n},(_,i)=>({id:'p'+i,n:'لاعب '+i,c:'#8257E5',gp:50-i,medal:0,pts:200-i*10,cup:0,was:{pts:100,cup:0}}));
+      await FZ_CUP.board(document.querySelector('#boardList'),{units:U,ind:true,cup:false,av:()=>'',members:()=>[]}).done;let ok=false;for(let k=0;k<20&&!ok;k++){ok=document.querySelector('#boardNext').getBoundingClientRect().bottom<=innerHeight&&document.querySelectorAll('.cu-row').length===n;if(!ok)await new Promise(r=>setTimeout(r,100))}out.push(ok)}return out})()""")
+    eq(r, [True] * 4, 'الزر ظاهر مع ٢ و٤ و٦ و١٠'); return p
 # ---------- البنوك والأسئلة ----------
 @case('bank', 'Enter بعد التقييم لا يجيب عن السؤال التالي')
 def _(b):

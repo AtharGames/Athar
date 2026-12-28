@@ -180,7 +180,7 @@ window.FZ_MO = (() => {
       }
     }
     // الجوال فقط: نتيجتي أنا
-    if (root.id !== 'pgame') return;
+    if (root.id !== 'pgame' || root.querySelector('.st-me')) return; // في المسارح لها بطاقتها (stages.js)
     const me = root.querySelector('.rx-me.ok, .rx-me.no, .my-wrong');
     if (!me) { mineKey.delete(root); return; }
     const kind = me.classList.contains('ok') ? 'ok' : 'no';
@@ -279,11 +279,13 @@ window.FZ_MO = (() => {
   }
   // صفوف الترتيب: تنزلق لمكانها الجديد والنقاط تعدّ من القديم
   let board = new Map();
+  // المكان داخل اللوحة نفسها: لو قيس من الشاشة طارت الصفوف كلما تحركت اللوحة أو كانت حركة سابقة ماشية
+  const rowTop = (r) => { const h = r.parentNode.firstElementChild; return r.offsetTop - (h ? h.offsetTop : 0); };
   function snapBoard(side) {
     board = new Map();
     side.querySelectorAll('.srow').forEach((r) => {
       const n = r.querySelector('.nm b'), p = r.querySelector('.pts');
-      if (n && p) board.set(r.dataset.u, { top: r.getBoundingClientRect().top, pts: +r.dataset.p || 0, w: r.style.getPropertyValue('--w') });
+      if (n && p) board.set(r.dataset.u, { top: rowTop(r), pts: +r.dataset.p || 0, w: r.style.getPropertyValue('--w') });
     });
   }
   function animateBoard(side) {
@@ -293,7 +295,7 @@ window.FZ_MO = (() => {
       if (!n || !p) return;
       const o = old.get(r.dataset.u);
       if (!o) return;
-      const dy = o.top - r.getBoundingClientRect().top;
+      const dy = o.top - rowTop(r);
       if (Math.abs(dy) > 2) r.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.16,1,.3,1)' });
       const nv = +r.dataset.p || 0;
       if (nv !== o.pts && p.firstChild && p.firstChild.nodeType === 3) {
@@ -340,7 +342,7 @@ window.FZ_MO = (() => {
     const meta = $('#gMeta');
     if (meta) new MutationObserver(() => {
       const t = meta.textContent || '';
-      if (t.includes('الجولة')) roundBanner(`<i>${($('#gIco') || {}).textContent || ''}</i>${($('#gName') || {}).textContent || ''}`, t, false);
+      if (t.includes('الجولة') && !t.includes('بالدور')) roundBanner(`<i>${($('#gIco') || {}).textContent || ''}</i>${($('#gName') || {}).textContent || ''}`, t, false);
     }).observe(meta, { childList: true, characterData: true, subtree: true });
     // الانتقال للنتائج والختام: شعاع يمسح الشاشة
     document.querySelectorAll('.screen').forEach((s) => new MutationObserver(() => {
