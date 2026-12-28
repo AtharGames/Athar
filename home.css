@@ -1,103 +1,125 @@
 /* =========================================================
    الصفحة الرئيسية لأثَر للألعاب
+   ١) الشريط  ٢) المسرح (لحظاته في assets/home/stage.css وstage.js)  ٣) العنوان والرمز والجملة
+   ٤) الشرائح: كل لعبة شريحة بلون عالمها ورسمتها  ٥) رسوم الألعاب كما هي
    الهوية المشتركة في assets/athar.css
    ========================================================= */
 *{box-sizing:border-box; margin:0; padding:0;}
-body{
-  min-height:100vh; min-height:100dvh;
-  background:var(--bg-paint); background-attachment:fixed;
-  color:var(--text);
-  font-family:"Thmanyah Sans","IBM Plex Sans Arabic",system-ui,sans-serif;
-  font-weight:500; line-height:1.7;
-  display:flex; flex-direction:column;
-}
-h1,h2{font-weight:700;}
-button{font:inherit; cursor:pointer;}
-:focus-visible{outline:3px solid var(--hl); outline-offset:3px;}
+:root,[data-theme="light"]{--band:#FFC233; --band-ink:#0A2463; --chip:#fff; --chip-ink:#0A2463; --chip-edge:#B98204; --dim:#E3EAF4; --dim-ink:#3F5479;}
+[data-theme="navy"]{--band:#14357F; --band-ink:#fff; --chip:#FFC233; --chip-ink:#0A2463; --chip-edge:#8A6204; --dim:#122E6E; --dim-ink:#C3D3EE;}
+[data-theme="blue"]{--band:#0E3F96; --band-ink:#fff; --chip:#fff; --chip-ink:#0A2463; --chip-edge:#7E9CCB; --dim:#1955B2; --dim-ink:#E3EEFF;}
+html,body{overflow-x:clip;}
+body{min-height:100vh; min-height:100dvh; background:var(--bg); color:var(--text); font-family:"Thmanyah Sans","IBM Plex Sans Arabic",system-ui,sans-serif; font-weight:500; line-height:1.6;}
+[data-theme="blue"] body{background:#1A63CC;}
+h1,h2,h3{font-weight:700;}
+button,input,select{font:inherit;} button{cursor:pointer;}
+:focus-visible{outline:4px solid var(--hl-2); outline-offset:3px;}
 
 /* الشريط العلوي */
-.topbar{
-  display:flex; align-items:center; justify-content:space-between; gap:.75rem;
-  padding:.625rem clamp(.875rem,3vw,1.75rem); border-bottom:1px solid var(--line);
+.topbar{position:relative; z-index:20; display:flex; align-items:center; justify-content:space-between; gap:.75rem; min-height:3.375rem; padding:.25rem 1rem;}
+.brand{position:relative; display:flex; align-items:center; gap:.5rem;} .brand .logo{height:2.5rem; width:auto;} .brand-name{font-weight:700; font-size:1.1rem;}
+/* شعار شاشة البداية يهبط على شعار الشريط: هذا الصندوق يعطيه المكان والمقاس */
+.hero-logo{position:absolute; inset-inline-start:-.0625rem; top:calc(50% - .765rem); width:2.25rem; height:2.25rem; pointer-events:none;}
+.top-tools{display:flex; align-items:center; gap:.625rem;}
+/* مساحة لمس ٤٤ للأزرار المشتركة دون تغيير شكلها */
+.topbar .acc-btn{min-width:2.75rem; min-height:2.75rem;} .topbar .theme-switch{gap:1rem;} .topbar .theme-dot{position:relative;} .topbar .theme-dot::after{content:""; position:absolute; inset:-.5625rem;}
+
+/* العنوان، والدخول بالرمز */
+.intro{display:grid; grid-template-columns:1fr auto; align-items:center; gap:0 .75rem; padding:.625rem 1rem .75rem;}
+.intro h1{font-size:clamp(1.75rem,8.2vw,2.125rem); line-height:1.3;} .lead{grid-column:1/-1; color:var(--text-2); font-size:1rem;}
+.code-btn{min-height:2.75rem; padding:0 1rem .125rem; border-radius:.75rem; border:2px solid var(--text); background:none; color:var(--text); font-weight:700; font-size:1rem;} .code-btn[aria-expanded="true"]{background:var(--text); color:var(--bg);} [data-theme="blue"] .code-btn[aria-expanded="true"]{color:#0E3F96;}
+.code{display:grid; grid-template-columns:1fr auto; gap:.375rem .625rem; align-items:center; padding:0 1rem 1rem;} .code[hidden]{display:none;} .code label,.code-msg,.code-go{grid-column:1/-1;}
+.code label{font-weight:700;} .code input{width:100%; min-height:3.25rem; border-radius:.75rem; border:2px solid var(--text-2); background:var(--solid); color:var(--text); font-weight:700; font-size:1.5rem; text-align:center; letter-spacing:0;} .code input::placeholder{color:var(--text-2); opacity:.8; font-weight:500; font-size:1.1rem;}
+.code-kind{min-height:2.75rem; padding:0 .5rem; border:0; background:none; color:var(--text); font-weight:700; text-decoration:underline; text-underline-offset:.3em;} .code-msg{color:var(--text-2); font-size:.95rem;}
+.code-go{display:grid; grid-template-columns:repeat(4,1fr); gap:.5rem;} .code-go[hidden]{display:none;} .code-go a{display:grid; justify-items:center; gap:.25rem; min-height:4.75rem; color:var(--text); font-weight:700; font-size:.86rem; line-height:1.3; text-align:center; text-decoration:none;} .code-go .game-art{width:100%; border-radius:.625rem; overflow:hidden;} .code-go.one{grid-template-columns:7rem;}
+.btn{min-height:3.25rem; padding:.125rem 1.25rem .25rem; border:0; border-radius:.875rem; font-weight:700; font-size:1.12rem; line-height:1.3; display:inline-grid; place-items:center; text-align:center; text-decoration:none; color:#0A2463; background:#FFC233; box-shadow:0 .3125rem 0 #B98204; transition:transform .1s, box-shadow .1s;} .btn:active{transform:translateY(.25rem); box-shadow:0 .0625rem 0 #B98204;}
+
+/* الجملة: كل كلمة قائمة أصلية من المتصفح فوقها كلمة مرسومة، فتعمل باللمس ولوحة المفاتيح والقارئ الآلي */
+.say{padding:.75rem 1rem 1.125rem; background:var(--band); color:var(--band-ink);}
+.say .line{font-weight:700; font-size:clamp(1.3rem,6.1vw,1.6rem); line-height:2.12;}
+.word{position:relative; display:inline-grid; vertical-align:baseline; line-height:1.3; padding:.12em .5em .22em; margin:0 .08em; border-radius:.45em; background:var(--chip); color:var(--chip-ink); box-shadow:0 .14em 0 var(--chip-edge); overflow:hidden; white-space:nowrap;}
+.word::after{content:""; position:absolute; inset:-.3em 0;} .word:focus-within{outline:4px solid var(--band-ink); outline-offset:2px;} .word span{grid-area:1/1;}
+.word select{position:absolute; inset:-.3em 0; width:100%; height:calc(100% + .6em); opacity:0; cursor:pointer; font-size:1rem; z-index:1;} .word option{color:#0A2463; background:#fff;}
+.word .out{animation:wUp .34s cubic-bezier(.4,0,.1,1) both;} .word .in{animation:wCome .34s cubic-bezier(.4,0,.1,1) both;} @keyframes wUp{to{transform:translateY(-120%);}} @keyframes wCome{from{transform:translateY(120%);}}
+.say-n{font-size:.98rem; line-height:1.5; margin:.25rem 0 .75rem;} .lucky{width:100%;} [data-theme="light"] .lucky{background:#0A2463; color:#fff; box-shadow:0 .3125rem 0 #04133A;}
+
+/* آخر ما لعبتوا */
+.recent{padding:.75rem 0 0;} .recent[hidden]{display:none;} .recent h2{font-size:1.05rem; padding:0 1rem .25rem;}
+.recent-row{display:flex; gap:.5rem; overflow-x:auto; scrollbar-width:none; padding:0 1rem .25rem;} .recent-row a{flex:none; display:flex; align-items:center; gap:.625rem; min-height:3.25rem; padding:.25rem .25rem .25rem .875rem; border-radius:.75rem; background:var(--surface-2); color:var(--text); text-decoration:none; font-weight:700;}
+.recent-row .game-art{width:4.75rem; border-radius:.5rem; overflow:hidden; pointer-events:none;}
+
+/* القفز بين الأقسام */
+.jump{position:sticky; top:0; z-index:15; display:grid; grid-template-columns:auto 1.4fr 1fr; background:var(--bg); padding:.25rem .5rem;} [data-theme="blue"] .jump{background:#1A63CC;}
+.jump a{display:grid; place-items:center; min-height:2.75rem; padding:0 .75rem; border-radius:.625rem; color:var(--text); font-weight:700; font-size:1rem; text-decoration:none;} .jump a[aria-current="true"]{background:var(--text); color:var(--bg);} [data-theme="blue"] .jump a[aria-current="true"]{color:#0E3F96;}
+
+/* ---------- الشرائح ---------- */
+.games{display:flex; flex-direction:column;} .soon{order:99;}
+.games-group,[id$="-h"]{scroll-margin-top:3.5rem;}
+.group-head{padding:.625rem 1rem .5rem;} .group-head h2{font-size:1.3rem; line-height:1.35;} .group-head p{color:var(--text-2); font-size:.95rem; line-height:1.45;}
+.game-card{position:relative; display:grid; grid-template-columns:minmax(0,1fr) 7.875rem; align-items:center; height:4.25rem; content-visibility:auto; contain-intrinsic-size:auto 4.25rem; background:var(--wb); color:var(--wi); text-decoration:none; overflow:hidden; transition:background .3s, color .3s;}
+.game-card .game-body{display:grid; grid-template-columns:auto auto 1fr; align-items:baseline; gap:0 .5rem; padding-inline:1rem .25rem; min-width:0;}
+.game-body h2{font-size:1.28rem; line-height:1.3; white-space:nowrap;} .game-body .n{font-size:.84rem; white-space:nowrap;} .game-body .hook{grid-column:1/-1; font-size:.92rem; line-height:1.4; white-space:nowrap;}
+.game-body .full{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);}
+.game-card > .game-art{order:2; height:100%; aspect-ratio:auto; clip-path:polygon(0 0,100% 0,calc(100% - .875rem) 100%,0 100%);}
+.game-art{aspect-ratio:16/9; position:relative; overflow:hidden; background:var(--surface-2); display:grid; place-items:center; --surface-2:#DCEBFB; --cell:#BFD6F2; --line:rgba(10,36,99,.16); --text:#0A2463; color:#0A2463;}
+.game-card[data-new] .game-body::after{content:"جديد"; grid-area:1/3; justify-self:end; align-self:center; background:#FFC233; color:#0A2463; border-radius:.375rem; padding:0 .4375rem .0625rem; font-size:.78rem; font-weight:700; line-height:1.55;}
+.game-card::before{content:""; position:absolute; z-index:2; inset-inline-start:0; top:50%; width:1.375rem; height:1.375rem; translate:72% -50%; rotate:45deg; scale:0; border-radius:.25rem; background:#FFC233; transition:scale .35s var(--af-spring,ease);} .game-card.on::before,a.game-card:focus-visible::before{scale:1;}
+.game-card .game-body{transition:translate .35s var(--af-spring,ease);} .game-card.on .game-body{translate:-.5rem 0;}
+a.game-card:focus-visible{outline-offset:-4px; outline-color:#FFC233;}
+/* ما يناسبهم يبقى بلونه، والباقي يخفت ولا يختفي (والنص يبقى مقروءًا) */
+.game-card.dim{background:var(--dim); color:var(--dim-ink);} .game-card.dim .game-art{opacity:.3;} .game-card.dim[data-new] .game-body::after{background:none; color:inherit; padding:0;}
+.game-card.won::before{scale:1;} .game-card.won{animation:won .7s var(--af-spring,ease) both; z-index:3;} @keyframes won{30%{transform:scale(1.05);}}
+.soon{background:var(--surface-2); color:var(--text);} .game-card > .art-soon{background:none; place-items:center;} .art-soon span{font-size:2rem; line-height:1; font-weight:700; color:var(--text-2);} [data-theme="navy"] .soon .art-soon span,[data-theme="blue"] .soon .art-soon span{color:#fff;}
+/* الرسوم ساكنة في القائمة، وتتحرك عند المرور، أو لما يقف التمرير على شريحة */
+.list .game-card:not(:hover,.seen) .game-art *{animation-play-state:paused !important;}
+/* مقاسات تخص الشريحة الصغيرة */
+.list .art-tarabee,.recent-row .art-tarabee{gap:3px; padding:6px 24%;} .list .art-four{gap:2px; padding:2px;} .list .art-four > div{border-radius:3px;}
+
+/* من أعمالنا، والتذييل */
+.works{padding:1rem 1rem 0;} .works h2{font-size:1.2rem; margin-bottom:.375rem;}
+.work-band{display:grid; grid-template-columns:5.5rem 1fr; align-items:center; gap:0 .875rem; padding:.625rem; border-radius:.875rem; background:#0c2a29; color:#fff; text-decoration:none;}
+.work-art{display:grid; grid-row:1/3;} .work-art svg{width:100%; height:auto;} .work-body h3{font-size:1.3rem; line-height:1.3; color:#f0cf85;} .work-body p{font-size:.88rem; line-height:1.5;} .work-body .tags{display:none;} .work-go{font-weight:700; color:#f0cf85; text-decoration:underline; text-underline-offset:.3em;}
+.foot{text-align:center; padding:1rem; color:var(--text-2); font-size:.85rem;} .foot .credits{font-size:.8rem;} .foot a{color:inherit; display:inline-block; padding:.75rem 0;}
+
+@media (max-width:560px){.top-tools .acc-n{display:none;} .top-tools .acc-btn{padding:4px;}}
+@media (min-width:600px) and (max-width:899px){.games{display:grid; grid-template-columns:1fr 1fr;} .lucky{width:auto; min-width:16rem;}}
+
+/* ---------- شاشة العرض: المسرح ثابت، والقائمة بجانبه ---------- */
+@media (min-width:900px){
+  .topbar{position:sticky; top:0; background:var(--bg); padding-inline:1.5rem; min-height:3.75rem; z-index:30;} [data-theme="blue"] .topbar{background:#1A63CC;}
+  main{display:grid; grid-template-columns:minmax(25rem,38vw) minmax(0,1fr); align-items:start;} .list{order:1; min-width:0;} .stage{order:2;}
+  .intro{padding:.5rem 1.5rem 1rem;} .intro h1{font-size:2.5rem;} .lead{font-size:1.1rem;} .code{padding-inline:1.5rem;}
+  .say{padding:.875rem 1.5rem 1.375rem;} .say .line{font-size:1.6rem;} .say-n{font-size:1.05rem;} .recent h2,.works{padding-inline:1.5rem;} .recent-row{padding-inline:1.5rem;}
+  .jump{top:3.75rem; padding-inline:1rem;} .games-group,[id$="-h"]{scroll-margin-top:7.25rem;}
+  .group-head{padding:1rem 1.5rem .625rem;} .group-head h2{font-size:1.5rem;} .group-head p{font-size:1.05rem;}
+  .game-card{height:4.75rem; grid-template-columns:minmax(0,1fr) 9rem;} .game-card .game-body{padding-inline-start:1.5rem;} .game-body h2{font-size:1.45rem;} .game-body .n{font-size:.95rem;} .game-body .hook{font-size:1.02rem;}
+  .foot{padding:1.5rem;}
 }
-.brand{display:flex; align-items:center; gap:.625rem;}
-.brand .logo{height:3.25rem; width:auto;}
-.brand-name{font-weight:700; font-size:1.3rem;}
 
-main{flex:1; width:min(100%,65rem); margin:0 auto; padding:clamp(1rem,4vw,2.5rem);}
-
-/* ---------- خلفية كرتونية ---------- */
-:root,[data-theme="light"]{--fb-op:.22; --blob-1:#FFE3A3; --blob-2:#CDEBFF; --blob-3:#FFD3D0; --hill-1:#D6EBFF; --hill-2:#E8F3FF;}
-[data-theme="navy"]{--fb-op:.18; --blob-1:rgba(245,184,32,.22); --blob-2:rgba(92,194,245,.24); --blob-3:rgba(232,85,78,.2); --hill-1:#123581; --hill-2:#0F2C6E;}
-[data-theme="blue"]{--fb-op:.2; --blob-1:rgba(255,227,163,.4); --blob-2:rgba(255,255,255,.28); --blob-3:rgba(255,211,208,.35); --hill-1:#2A62D6; --hill-2:#3474DD;}
-html,body{overflow-x:clip;}
-.fun-bg{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;}
-.topbar, main, footer{position:relative; z-index:1;}
-.fun-bg .blob{position:absolute; border-radius:50%; filter:blur(10px); opacity:.2;}
-.fun-bg .b1{width:44vmax; height:44vmax; left:-14vmax; top:-14vmax; background:var(--blob-1);}
-.fun-bg .b2{width:50vmax; height:50vmax; right:-18vmax; top:18vh; background:var(--blob-2);}
-.fun-bg .b3{width:36vmax; height:36vmax; left:22vw; bottom:-20vmax; background:var(--blob-3);}
-.fun-bg .fd{position:absolute; width:var(--s); height:var(--s); border-radius:50%; background:var(--c); opacity:.2; border:2px solid rgba(10,36,99,.35);}
-.fun-bg .fb{--z:calc(var(--s) * 1.7); position:absolute; width:var(--z); height:var(--z); margin:calc(var(--z) / -2) 0 0 calc(var(--z) / -2); opacity:var(--fb-op);
-  transform:rotate(var(--r)); animation:fbFloat 6s ease-in-out infinite; animation-delay:calc(var(--k) * -.7s);}
-.fun-bg .fb svg{width:100%; height:100%; display:block; filter:drop-shadow(0 4px 0 rgba(10,36,99,.18));}
-@keyframes fbFloat{50%{transform:translateY(-12px) rotate(calc(var(--r) + 6deg));}}
-.fun-bg .hills{opacity:.35; position:absolute; left:0; right:0; bottom:0; width:100%; height:clamp(4.375rem,14vh,9.375rem);}
-.fun-bg .h1{fill:var(--hill-1);} .fun-bg .h2{fill:var(--hill-2);}
-/* على الجوال: رموز أصغر وأبهت حتى لا تزاحم البطاقات */
-@media (max-width:640px){
-  .fun-bg .fb{--fb-op:.14; width:calc(var(--s) * .7); height:calc(var(--s) * .7); margin:calc(var(--s) * -.35) 0 0 calc(var(--s) * -.35);}
-}
-@media (prefers-reduced-motion:reduce){.fun-bg .fb{animation:none;}}
-
-/* الواجهة */
-.hero{text-align:center; margin-bottom:clamp(1.5rem,5vw,2.75rem); animation:rise .5s ease both;}
-.hero-logo{width:clamp(8.75rem,22vw,11.875rem); height:auto; margin:0 auto .625rem; animation:floaty 5s ease-in-out infinite;}
-.hero h1{font-size:clamp(2.2rem,7vw,3.6rem); line-height:1.3;}
-.lead{color:var(--text-2); font-size:clamp(1rem,2.4vw,1.2rem); max-width:40ch; margin:.375rem auto 0;}
-@keyframes floaty{50%{transform:translateY(-8px);}}
-@keyframes rise{from{opacity:0; transform:translateY(14px);}}
-
-/* بطاقات الألعاب */
-.games{display:grid; grid-template-columns:repeat(auto-fill,minmax(18.125rem,1fr)); gap:1.125rem;}
-.game-card{
-  display:flex; flex-direction:column; overflow:hidden;
-  background:var(--surface); border:1px solid var(--line); border-radius:1.5rem;
-  color:inherit; text-decoration:none; box-shadow:var(--shadow);
-  transition:transform .25s cubic-bezier(.3,1.5,.5,1), box-shadow .25s ease;
-  animation:rise .5s .1s ease both;
-}
-a.game-card:hover{transform:translateY(-6px); box-shadow:0 18px 40px rgba(10,36,99,.18);}
-a.game-card:active{transform:translateY(-2px) scale(.99);}
-
-.game-art{aspect-ratio:16/9; background:var(--surface-2); display:grid; place-items:center;}
-.art-tarabee{
-  grid-template-columns:repeat(5,1fr); gap:.375rem; padding:1.125rem 22%;
-  place-items:stretch; align-content:center;
-}
+/* =========================================================
+   رسوم الألعاب: كل لعبة رسمتها وحركتها، وتستعملها الشريحة والمسرح و«لعبتوها مؤخرًا»
+   ========================================================= */
+.art-tarabee{ grid-template-columns:repeat(5,1fr); gap:.375rem; padding:1.125rem 22%; place-items:stretch; align-content:center; }
 .art-tarabee i{display:block; aspect-ratio:1; border-radius:22%; background:var(--cell);}
 .art-tarabee i.a{background:#E8554E;}
 .art-tarabee i.b{background:#E59A1C;}
 .art-tarabee i.c{background:#1FA971;}
-a.game-card:is(:hover,.seen) .art-tarabee i{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
-a.game-card:is(:hover,.seen) .art-tarabee i:nth-child(3n){animation-delay:.06s;}
-a.game-card:is(:hover,.seen) .art-tarabee i:nth-child(3n+1){animation-delay:.12s;}
-a.game-card:is(:hover,.seen) .art-tarabee .cube.drop{animation:trDrop .6s cubic-bezier(.3,1.5,.5,1) both; animation-delay:var(--d);}
-a.game-card:is(:hover,.seen) .art-tarabee .cube.still{transform-box:fill-box; transform-origin:center; animation:trFlip .6s ease-in-out .5s both;}
+:is(a.game-card:hover,.seen) .art-tarabee i{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
+:is(a.game-card:hover,.seen) .art-tarabee i:nth-child(3n){animation-delay:.06s;}
+:is(a.game-card:hover,.seen) .art-tarabee i:nth-child(3n+1){animation-delay:.12s;}
+:is(a.game-card:hover,.seen) .art-tarabee .cube.drop{animation:trDrop .6s cubic-bezier(.3,1.5,.5,1) both; animation-delay:var(--d);}
+:is(a.game-card:hover,.seen) .art-tarabee .cube.still{transform-box:fill-box; transform-origin:center; animation:trFlip .6s ease-in-out .5s both;}
 @keyframes trDrop{from{transform:translateY(-46px); opacity:0;}}
 @keyframes trFlip{50%{transform:scaleX(0);}}
 @keyframes pop{0%{transform:scale(.6);} 100%{transform:none;}}
-
-@keyframes grow{0%{transform:scaleY(.3);}}
-
-/* سهمك الصاعد: مؤشر ينزل ثم يصعد */
-/* سهمك الصاعد: رسم كرتوني بأعمدة وسهم سمين صاعد وعملات */
 .art-sahm{--ink:#0A2463;}
 [data-theme="navy"] .art-sahm,[data-theme="blue"] .art-sahm{--ink:#061230;}
 .art-sahm svg{width:86%; height:84%; overflow:visible;}
 .art-sahm .grid{fill:none; stroke:var(--line); stroke-width:1.5; stroke-dasharray:4 4;}
 .art-sahm .bars rect{stroke:var(--ink); stroke-width:2.5;}
-.art-sahm .b-red{fill:#EF4444;} .art-sahm .b-gold{fill:#F5B820;} .art-sahm .b-green{fill:#22C55E;}
+.art-sahm .b-red{fill:#EF4444;}
+.art-sahm .b-gold{fill:#F5B820;}
+.art-sahm .b-green{fill:#22C55E;}
 .art-sahm .shine{fill:none; stroke:#fff; stroke-width:2.5; stroke-linecap:round; opacity:.55;}
 .art-sahm .a-out{fill:none; stroke:var(--ink); stroke-width:11; stroke-linecap:round; stroke-linejoin:round;}
 .art-sahm .a-in{fill:none; stroke:#22C55E; stroke-width:6; stroke-linecap:round; stroke-linejoin:round;}
@@ -105,20 +127,13 @@ a.game-card:is(:hover,.seen) .art-tarabee .cube.still{transform-box:fill-box; tr
 .art-sahm .coins ellipse{fill:#F5B820; stroke:var(--ink); stroke-width:2;}
 .art-sahm .spark path{fill:#F5B820; stroke:var(--ink); stroke-width:1; transform-box:fill-box; transform-origin:center;}
 .art-sahm .bars g{transform-box:fill-box; transform-origin:50% 100%;}
-a.game-card:is(:hover,.seen) .art-sahm .bars g{animation:sahmBar .5s cubic-bezier(.3,1.7,.5,1) both; animation-delay:calc(var(--i) * 80ms);}
-a.game-card:is(:hover,.seen) .art-sahm .arrow{animation:sahmArrow .6s cubic-bezier(.3,1.7,.5,1) .25s both;}
-a.game-card:is(:hover,.seen) .art-sahm .spark path{animation:sahmTwinkle .8s ease-in-out .4s both;}
+:is(a.game-card:hover,.seen) .art-sahm .bars g{animation:sahmBar .5s cubic-bezier(.3,1.7,.5,1) both; animation-delay:calc(var(--i) * 80ms);}
+:is(a.game-card:hover,.seen) .art-sahm .arrow{animation:sahmArrow .6s cubic-bezier(.3,1.7,.5,1) .25s both;}
+:is(a.game-card:hover,.seen) .art-sahm .spark path{animation:sahmTwinkle .8s ease-in-out .4s both;}
 @keyframes sahmBar{from{transform:scaleY(.2);}}
 @keyframes sahmArrow{from{transform:translate(-8px,8px); opacity:.3;}}
 @keyframes sahmTwinkle{0%{transform:scale(0);} 60%{transform:scale(1.4);} 100%{transform:scale(1);}}
-
-/* من سيربح التيلفون: هاتف أبو قرص على أرضية استوديو بنفسجية */
-.art-phone{
-  background:
-    repeating-radial-gradient(circle at 50% 120%, transparent 0 22px, rgba(255,255,255,.08) 22px 24px),
-    radial-gradient(80% 70% at 50% 0%, #8B5CF6, transparent 70%),
-    linear-gradient(160deg,#2E1065,#4C1D95);
-}
+.art-phone{ background: repeating-radial-gradient(circle at 50% 120%, transparent 0 22px, rgba(255,255,255,.08) 22px 24px), radial-gradient(80% 70% at 50% 0%, #8B5CF6, transparent 70%), linear-gradient(160deg,#2E1065,#4C1D95); }
 .art-phone .phone{width:54%; height:auto; overflow:visible; margin-top:5%;}
 .art-phone .ph-shadow{fill:#000; opacity:.3;}
 .art-phone .ph-body{fill:#7C3AED;}
@@ -131,15 +146,16 @@ a.game-card:is(:hover,.seen) .art-sahm .spark path{animation:sahmTwinkle .8s eas
 .art-phone .ph-cord circle{fill:none; stroke:#C4B5FD; stroke-width:3;}
 .art-phone .ph-waves path{fill:none; stroke:#F5B820; stroke-width:5; stroke-linecap:round; opacity:0;}
 .art-phone .ph-handset{transform-origin:110px 64px;}
-a.game-card:is(:hover,.seen) .art-phone .ph-handset{animation:phRing .9s ease-in-out;}
-a.game-card:is(:hover,.seen) .art-phone .ph-waves path{animation:phWaves .9s ease-out;}
+:is(a.game-card:hover,.seen) .art-phone .ph-handset{animation:phRing .9s ease-in-out;}
+:is(a.game-card:hover,.seen) .art-phone .ph-waves path{animation:phWaves .9s ease-out;}
 @keyframes phRing{0%,100%{transform:none;} 10%,30%,50%,70%{transform:translateY(-7px) rotate(-5deg);} 20%,40%,60%,80%{transform:translateY(-7px) rotate(5deg);}}
 @keyframes phWaves{0%,100%{opacity:0;} 15%,75%{opacity:1;}}
-
 .art-snakes svg{width:100%; height:100%; display:block;}
-/* لوحة كلاسيكية خلف صورة البطل */
-.art-snakes .tr{fill:#E5484D;} .art-snakes .ty{fill:#F2C230;} .art-snakes .tg{fill:#2FA862;}
-.art-snakes .tb{fill:#3B82F6;} .art-snakes .tw{fill:#FFFFFF;}
+.art-snakes .tr{fill:#E5484D;}
+.art-snakes .ty{fill:#F2C230;}
+.art-snakes .tg{fill:#2FA862;}
+.art-snakes .tb{fill:#3B82F6;}
+.art-snakes .tw{fill:#FFFFFF;}
 .art-snakes .veil{fill:#F3F9FF; opacity:.66;}
 .art-snakes .shadow{fill:#0A2463; opacity:.16;}
 .art-snakes .rail{fill:none; stroke:#8A5226; stroke-width:9; stroke-linecap:round;}
@@ -150,12 +166,10 @@ a.game-card:is(:hover,.seen) .art-phone .ph-waves path{animation:phWaves .9s eas
 .art-snakes .head{transform-origin:146px 44px; animation:snkSway 3s ease-in-out infinite;}
 .art-snakes .strip text{font-family:inherit;}
 .art-snakes .stars path{fill:#F59E0B;}
-a.game-card:is(:hover,.seen) .art-snakes .strip{animation:snkReel 1s cubic-bezier(.2,.7,.25,1) both;}
+:is(a.game-card:hover,.seen) .art-snakes .strip{animation:snkReel 1s cubic-bezier(.2,.7,.25,1) both;}
 @keyframes snkSway{0%,100%{transform:rotate(-6deg);} 50%{transform:rotate(7deg);}}
 @keyframes snkReel{to{transform:translateY(-120px);}}
 @media (prefers-reduced-motion:reduce){.art-snakes .head,.art-snakes .strip{animation:none !important;}}
-@keyframes wiggle{30%{transform:translateX(-3px);} 60%{transform:translateX(3px);}}
-
 .art-crime{background:#0C0E12;}
 .art-crime svg{width:100%; height:100%;}
 .art-crime .body{fill:none; stroke:#F4F1EA; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; opacity:.9;}
@@ -163,18 +177,16 @@ a.game-card:is(:hover,.seen) .art-snakes .strip{animation:snkReel 1s cubic-bezie
 .art-crime .mk path{fill:#F2C230;}
 .art-crime .tape path{fill:#F2C230;}
 .art-crime .tape .ink{fill:none; stroke:#141414; stroke-width:4;}
-a.game-card:is(:hover,.seen) .art-crime .tape{animation:tapeShake .5s ease both;}
+:is(a.game-card:hover,.seen) .art-crime .tape{animation:tapeShake .5s ease both;}
 @keyframes tapeShake{30%{transform:translateY(2px) rotate(.6deg);} 60%{transform:translateY(-1px) rotate(-.4deg);}}
-
-/* جرس أثَر */
 .art-buzzer{background:linear-gradient(160deg,#0A2463,#1547A8);}
 .art-buzzer svg{width:100%; height:100%;}
 .art-buzzer .base{fill:#06183F;}
 .art-buzzer .cap{fill:#5CC2F5; transform-origin:80px 66px; transition:transform .15s ease;}
 .art-buzzer .shine{fill:none; stroke:#fff; stroke-width:4; stroke-linecap:round; opacity:.55;}
 .art-buzzer .waves path{fill:none; stroke:#BFE3FC; stroke-width:4; stroke-linecap:round; opacity:.7;}
-a.game-card:is(:hover,.seen) .art-buzzer .cap{transform:scaleY(.82);}
-a.game-card:is(:hover,.seen) .art-buzzer .waves{animation:buzzWave .6s ease infinite alternate;}
+:is(a.game-card:hover,.seen) .art-buzzer .cap{transform:scaleY(.82);}
+:is(a.game-card:hover,.seen) .art-buzzer .waves{animation:buzzWave .6s ease infinite alternate;}
 @keyframes buzzWave{to{opacity:.25;}}
 .art-fleet{background:linear-gradient(160deg,#062B4F,#0E7490);}
 .art-fleet svg{width:100%; height:100%;}
@@ -187,8 +199,8 @@ a.game-card:is(:hover,.seen) .art-buzzer .waves{animation:buzzWave .6s ease infi
 .art-fleet .sweep{fill:#8FD0FA; opacity:.45; transform-origin:42px 46px;}
 .art-fleet .ship{fill:#fff;}
 .art-fleet .blip{fill:#F97316;}
-a.game-card:is(:hover,.seen) .art-fleet .sweep{animation:fleetSweep 1.6s linear infinite;}
-a.game-card:is(:hover,.seen) .art-fleet .grid .hit{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both; transform-box:fill-box; transform-origin:center;}
+:is(a.game-card:hover,.seen) .art-fleet .sweep{animation:fleetSweep 1.6s linear infinite;}
+:is(a.game-card:hover,.seen) .art-fleet .grid .hit{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both; transform-box:fill-box; transform-origin:center;}
 @keyframes fleetSweep{to{transform:rotate(360deg);}}
 .art-huroof{background:linear-gradient(160deg,#1547A8,#3B98EA);}
 .art-huroof svg{width:100%; height:100%;}
@@ -197,22 +209,24 @@ a.game-card:is(:hover,.seen) .art-fleet .grid .hit{animation:pop .5s cubic-bezie
 .art-huroof .rl,.art-huroof .cl{stroke:rgba(30,111,224,.22); stroke-width:1.4;}
 .art-huroof .mg{stroke:rgba(229,72,77,.6); stroke-width:1.6;}
 .art-huroof .ink{fill:none; stroke:#1E6FE0; stroke-width:2.4; stroke-linecap:round; stroke-dasharray:90; stroke-dashoffset:0;}
-.art-huroof .pb{fill:#F5B700;} .art-huroof .pt{fill:#F4D9A8;} .art-huroof .pe{fill:#F08A9B;}
+.art-huroof .pb{fill:#F5B700;}
+.art-huroof .pt{fill:#F4D9A8;}
+.art-huroof .pe{fill:#F08A9B;}
 .art-huroof .pen{transition:transform .4s ease;}
 .art-huroof .lc{fill:#fff; stroke:#E5484D; stroke-width:2.5;}
 .art-huroof .lt{fill:#E5484D; font-size:17px; font-weight:700; font-family:inherit;}
-a.game-card:is(:hover,.seen) .art-huroof .pen{animation:huroofPen 1s ease-in-out infinite alternate;}
-a.game-card:is(:hover,.seen) .art-huroof .ink{animation:huroofInk 1.2s ease both;}
+:is(a.game-card:hover,.seen) .art-huroof .pen{animation:huroofPen 1s ease-in-out infinite alternate;}
+:is(a.game-card:hover,.seen) .art-huroof .ink{animation:huroofInk 1.2s ease both;}
 @keyframes huroofPen{to{transform:translate(-14px,-4px) rotate(-3deg);}}
 @keyframes huroofInk{from{stroke-dashoffset:90;}}
-
-/* معارك: خريطة حملة على رَقّ وراية تنغرس فوق الحصن */
 .art-maarek{background:#E9DBBB;}
 .art-maarek svg{width:100%; height:100%;}
 .art-maarek .sea{fill:#CFE5F6;}
 .art-maarek .land{fill:#F4EAD3;}
 .art-maarek .rg{opacity:.62;}
-.art-maarek .r1{fill:#E8554E;} .art-maarek .r2{fill:#E59A1C;} .art-maarek .r3{fill:#1FA971;}
+.art-maarek .r1{fill:#E8554E;}
+.art-maarek .r2{fill:#E59A1C;}
+.art-maarek .r3{fill:#1FA971;}
 .art-maarek .bd{fill:none; stroke:rgba(90,66,36,.5); stroke-width:1; stroke-dasharray:3 2;}
 .art-maarek .coast{fill:none; stroke:#5A4224; stroke-width:1.6;}
 .art-maarek .fort path{fill:#FFFFFF; stroke:#0A2463; stroke-width:1.4; stroke-linejoin:round;}
@@ -220,12 +234,10 @@ a.game-card:is(:hover,.seen) .art-huroof .ink{animation:huroofInk 1.2s ease both
 .art-maarek .pole{stroke:#0A2463; stroke-width:1.6; stroke-linecap:round;}
 .art-maarek .cloth{fill:#C8252C;}
 .art-maarek .flag{transform-origin:80px 41px;}
-a.game-card:is(:hover,.seen) .art-maarek .flag{animation:maarekPlant .6s cubic-bezier(.5,0,.6,1.4) both;}
-a.game-card:is(:hover,.seen) .art-maarek .cloth{transform-box:fill-box; transform-origin:0 50%; animation:maarekWave .8s ease-in-out .5s infinite alternate;}
+:is(a.game-card:hover,.seen) .art-maarek .flag{animation:maarekPlant .6s cubic-bezier(.5,0,.6,1.4) both;}
+:is(a.game-card:hover,.seen) .art-maarek .cloth{transform-box:fill-box; transform-origin:0 50%; animation:maarekWave .8s ease-in-out .5s infinite alternate;}
 @keyframes maarekPlant{from{transform:translateY(-24px); opacity:0;} to{transform:none; opacity:1;}}
 @keyframes maarekWave{to{transform:skewY(-8deg) scaleX(.92);}}
-
-/* سِجَال: ساحة ليلية، حبل إنارة وجوالات ترتفع نحو نجمة */
 .art-fazaa{background:radial-gradient(80% 70% at 50% 0%,#3A2470,#170F33 70%);}
 .art-fazaa svg{width:100%; height:100%;}
 .art-fazaa .lg-rays{fill:#FFC94A; opacity:.1;}
@@ -233,51 +245,26 @@ a.game-card:is(:hover,.seen) .art-maarek .cloth{transform-box:fill-box; transfor
 .art-fazaa .lg-band{fill:#251B52; stroke:#FFC94A; stroke-width:1.3;}
 .art-fazaa .lg-plate{fill:#231A4D; stroke:#FFC94A; stroke-width:1;}
 .art-fazaa .lg-bulbs circle{fill:#FFD877; filter:drop-shadow(0 0 2px rgba(255,201,74,.8));}
-.art-fazaa .lg-bulbs circle:nth-child(3n+1){fill:#FF8A5B;} .art-fazaa .lg-bulbs circle:nth-child(3n+2){fill:#3ED0DE;}
+.art-fazaa .lg-bulbs circle:nth-child(3n+1){fill:#FF8A5B;}
+.art-fazaa .lg-bulbs circle:nth-child(3n+2){fill:#3ED0DE;}
 .art-fazaa .lg-arr{stroke-width:6; stroke-linejoin:round; paint-order:stroke fill;}
-.art-fazaa .lg-arr.a{fill:#FF8A5B; stroke:#A8482A;} .art-fazaa .lg-arr.b{fill:#3ED0DE; stroke:#167682;}
+.art-fazaa .lg-arr.a{fill:#FF8A5B; stroke:#A8482A;}
+.art-fazaa .lg-arr.b{fill:#3ED0DE; stroke:#167682;}
 .art-fazaa .lg-spark path{fill:#FFC94A; stroke:#B9781A; stroke-width:1.5; stroke-linejoin:round;}
 .art-fazaa .lg-spark .glow{fill:#FFC94A; opacity:.2;}
-a.game-card:is(:hover,.seen) .art-fazaa .lg-arrows{animation:fazaaVolley 1.5s cubic-bezier(.87,0,.13,1) infinite;}
-a.game-card:is(:hover,.seen) .art-fazaa .lg-bulbs circle{animation:fazaaChase 1s ease-in-out infinite; animation-delay:calc(var(--i) * .07s);}
-a.game-card:is(:hover,.seen) .art-fazaa .lg-spark path{animation:fazaaSpark 1.5s ease-in-out infinite;}
+:is(a.game-card:hover,.seen) .art-fazaa .lg-arrows{animation:fazaaVolley 1.5s cubic-bezier(.87,0,.13,1) infinite;}
+:is(a.game-card:hover,.seen) .art-fazaa .lg-bulbs circle{animation:fazaaChase 1s ease-in-out infinite; animation-delay:calc(var(--i) * .07s);}
+:is(a.game-card:hover,.seen) .art-fazaa .lg-spark path{animation:fazaaSpark 1.5s ease-in-out infinite;}
 @keyframes fazaaVolley{0%,10%{transform:rotate(0);} 50%,60%{transform:rotate(180deg);} 100%{transform:rotate(360deg);}}
 @keyframes fazaaChase{50%{opacity:.35;}}
 @keyframes fazaaSpark{0%,40%,100%{transform:scale(1);} 50%{transform:scale(1.5) rotate(45deg);}}
-
-.art-soon span{font-size:4rem; font-weight:700; color:var(--text-2); opacity:.5;}
-
-.game-body{padding:1.125rem 1.25rem 1.25rem; display:flex; flex-direction:column; flex:1;}
-.game-body h2{font-size:1.6rem; line-height:1.4;}
-.game-body p{color:var(--text-2); margin-bottom:.75rem;}
-.tags{display:flex; flex-wrap:wrap; gap:.375rem; margin-bottom:1rem;}
-.tags span{font-size:.8rem; padding:2px .625rem; border-radius:62.4375rem; background:var(--surface-2); color:var(--text-2);}
-.play{
-  margin-top:auto; align-self:flex-start;
-  padding:.625rem 1.375rem; border-radius:.875rem; font-weight:700;
-  background:var(--accent); color:var(--on-accent);
-}
-.soon{opacity:.7;}
-.soon .play{background:var(--surface-2); color:var(--text-2);}
-
-.foot{text-align:center; padding:1.25rem; color:var(--text-2); font-size:.85rem; border-top:1px solid var(--line);}
-.foot .credits{font-size:.72rem; opacity:.8; margin-top:4px;}
-.foot a{color:inherit;}
-
-@media (max-width:600px){
-  .brand .logo{height:2.75rem;}
-  .brand-name{font-size:1.1rem;}
-  .theme-dot{width:1.625rem; height:1.625rem;}
-}
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none !important; transition:none !important;}
-}
-
-/* على السَّوم: حرّاج سيارات بالليل */
 .art-haraj{background:linear-gradient(180deg,#1A1F27,#14171C);}
 .art-haraj svg{width:100%; height:100%;}
 .art-haraj .rope{fill:none; stroke:#C9C2B0; stroke-width:1; opacity:.7;}
-.art-haraj .f1{fill:#E8554E;} .art-haraj .f2{fill:#FFC21A;} .art-haraj .f3{fill:#1E6FE0;} .art-haraj .f4{fill:#1FA971;}
+.art-haraj .f1{fill:#E8554E;}
+.art-haraj .f2{fill:#FFC21A;}
+.art-haraj .f3{fill:#1E6FE0;}
+.art-haraj .f4{fill:#1FA971;}
 .art-haraj .floor{fill:#2A2F37;}
 .art-haraj .pline{stroke:#FFC21A; stroke-width:2;}
 .art-haraj .body{fill:#F4F6F8; stroke:#07090C; stroke-width:4; stroke-linejoin:round;}
@@ -292,19 +279,18 @@ a.game-card:is(:hover,.seen) .art-fazaa .lg-spark path{animation:fazaaSpark 1.5s
 .art-haraj .block{fill:#8A5226;}
 .art-haraj .gavel{transform-origin:150px 30px;}
 .art-haraj .flags path{transform-box:fill-box; transform-origin:50% 0;}
-a.game-card:is(:hover,.seen) .art-haraj .gavel{animation:harajGavel .9s cubic-bezier(.6,0,.4,1) infinite;}
-a.game-card:is(:hover,.seen) .art-haraj .sold{animation:harajSold .5s cubic-bezier(.2,1.4,.4,1) both;}
-a.game-card:is(:hover,.seen) .art-haraj .flags path{animation:harajFlag 1.6s ease-in-out infinite alternate;}
+:is(a.game-card:hover,.seen) .art-haraj .gavel{animation:harajGavel .9s cubic-bezier(.6,0,.4,1) infinite;}
+:is(a.game-card:hover,.seen) .art-haraj .sold{animation:harajSold .5s cubic-bezier(.2,1.4,.4,1) both;}
+:is(a.game-card:hover,.seen) .art-haraj .flags path{animation:harajFlag 1.6s ease-in-out infinite alternate;}
 @keyframes harajGavel{0%,100%{transform:rotate(-18deg);} 45%{transform:rotate(6deg);}}
 @keyframes harajSold{from{opacity:0; transform:translateY(-14px) rotate(-26deg) scale(1.5);} to{opacity:1; transform:rotate(-8deg);}}
 @keyframes harajFlag{from{transform:rotate(-8deg);} to{transform:rotate(8deg);}}
-
-/* حقل الألغام */
 .art-mines{background:radial-gradient(120% 90% at 50% 0%,#2B2218,#120F0C);}
 .art-mines svg{width:100%; height:100%;}
 .art-mines .dune{fill:#7A5E34;}
 .art-mines .tiles rect{fill:#E2C48C; stroke:#7A5E34; stroke-width:1.5;}
-.art-mines .tiles .g{fill:#2BD46B;} .art-mines .tiles .r{fill:#F04A4F;}
+.art-mines .tiles .g{fill:#2BD46B;}
+.art-mines .tiles .r{fill:#F04A4F;}
 .art-mines .body{fill:#2A2622; stroke:#0A0806; stroke-width:2;}
 .art-mines .spk{stroke:#3A342E; stroke-width:3.5; stroke-linecap:round;}
 .art-mines .fuse{fill:none; stroke:#B88A4E; stroke-width:2; stroke-dasharray:3 2;}
@@ -316,102 +302,86 @@ a.game-card:is(:hover,.seen) .art-haraj .flags path{animation:harajFlag 1.6s eas
 .art-mines .tri{fill:#F5C542; stroke:#1A1206; stroke-width:2; stroke-linejoin:round;}
 .art-mines .det{transform-origin:150px 6px;}
 .art-mines .spark{transform-box:fill-box; transform-origin:center;}
-a.game-card:is(:hover,.seen) .art-mines .det{animation:minesSweep 1.4s ease-in-out infinite;}
-a.game-card:is(:hover,.seen) .art-mines .spark{animation:minesSpark .3s steps(2) infinite;}
+:is(a.game-card:hover,.seen) .art-mines .det{animation:minesSweep 1.4s ease-in-out infinite;}
+:is(a.game-card:hover,.seen) .art-mines .spark{animation:minesSpark .3s steps(2) infinite;}
 @keyframes minesSweep{0%,100%{transform:rotate(0);} 50%{transform:rotate(-14deg);}}
 @keyframes minesSpark{50%{transform:scale(.5); opacity:.6;}}
-
-/* كشتة القروم: البر وقت المغرب (kashta/img/card.webp) */
 .art-kashta{position:relative; overflow:hidden; background:#E0A862;}
 .art-kashta img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
-a.game-card:is(:hover,.seen) .art-kashta img{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
-/* أعلام الدول: ساحة السواري والعلم الذهبي (aalam/img/card.webp) */
+:is(a.game-card:hover,.seen) .art-kashta img{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
 .art-aalam{position:relative; overflow:hidden; background:#C6E4F5;}
 .art-aalam img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
-a.game-card:is(:hover,.seen) .art-aalam img{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
-
-/* الظرف السري: المشاور ناور ورا ظرفه (zarf/img/card.svg) */
+:is(a.game-card:hover,.seen) .art-aalam img{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
 .art-zarf{position:relative; overflow:hidden; background:#EFE8D6;}
 .art-zarf img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
-a.game-card:is(:hover,.seen) .art-zarf img{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
-
-/* من أعمالنا: شريط أفقي بهوية المشروع نفسه (أخضر الأنِيس الداكن وذهبه) داخل إطار أثَر */
-.works{margin-top:clamp(1.75rem,6vw,3.25rem);}
-.works h2{font-size:1.4rem; margin-bottom:.75rem;}
-.work-band{
-  display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:1.125rem;
-  padding:.875rem 1.125rem .875rem 1.375rem; border-radius:1.5rem; text-decoration:none; color:inherit;
-  background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow);
-  transition:transform .25s cubic-bezier(.3,1.5,.5,1), box-shadow .25s ease;
-}
-.work-band:hover{transform:translateY(-4px); box-shadow:0 18px 40px rgba(10,36,99,.18);}
-.work-band:active{transform:translateY(-1px) scale(.99);}
-.work-art{width:8.25rem; aspect-ratio:4/3; border-radius:1rem; background:#0c2a29; display:grid; place-items:center;}
-.work-art svg{width:86%; height:auto;}
-.work-body h3{font-size:1.5rem; line-height:1.3;}
-.work-body p{color:var(--text-2); font-size:.95rem; margin:2px 0 .5rem;}
-.work-go{background:#0c2a29; color:#f0cf85; white-space:nowrap;}
-@media (max-width:640px){
-  .work-band{grid-template-columns:1fr; padding:.875rem;}
-  .work-art{width:100%; aspect-ratio:16/7;}
-  .work-art svg{width:auto; height:88%;}
-  .work-go{justify-self:start;}
-}
-
-/* ---------- أقسام الصفحة: البنوك، ألعاب المقدّم، ألعاب المقدّم والمشاركين ---------- */
-.top-tools{display:flex; align-items:center; gap:.625rem;}
-.games-group + .games-group{margin-top:clamp(1.625rem,5vw,2.75rem);}
-.group-head{display:flex; align-items:baseline; flex-wrap:wrap; gap:4px .875rem; margin-bottom:.875rem; padding-inline-start:.875rem; border-inline-start:6px solid var(--accent); animation:rise .5s ease both;}
-.group-head h2{font-size:clamp(1.3rem,3.6vw,1.7rem); line-height:1.4;}
-.group-head p{color:var(--text-2); font-size:.95rem;}
-.g-banks .group-head{border-inline-start-color:#5CC2F5;}
-.g-host .group-head{border-inline-start-color:#F5B820;}
-.g-phones .group-head{border-inline-start-color:#2FA862;}
-
-/* بنك أثر: صندوق تخرج منه بطاقات الموضوعات (bank/img/card.svg)، وديوان: كتابه تخرج منه بطاقات الأسئلة (diwan/img/card.svg) */
+:is(a.game-card:hover,.seen) .art-zarf img{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
 .art-bank, .art-diwan{position:relative; overflow:hidden; background:#0F4CC2;}
 .art-diwan{background:#0D5C46;}
 :is(.art-bank, .art-diwan) img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 72%;}
-@media (max-width:560px){ .game-card .art-bank img{object-position:50% 0;} .game-card .art-diwan img{object-position:50% 30%;} } /* تنزل الرسمة قليلًا عن شارة العدد */
-a.game-card:is(:hover,.seen) :is(.art-bank, .art-diwan) img{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
-@media (max-width:560px){ .top-tools .acc-n{display:none;} .top-tools .acc-btn{padding:4px;} }
-
-/* حروف: أخضر وبرتقالي زاهيان وخلايا بيضاء بإطار يتبع الثيم (بنفسجي في الفاتح، نيلي في الكحلي، أزرق في أزرق أثَر) */
+:is(a.game-card:hover,.seen) :is(.art-bank, .art-diwan) img{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;}
 .art-hex{--hx-ink:#5B2E9E; --hx-g:#2FB51D; --hx-o:#FF7A1F; background:var(--hx-ink);}
 [data-theme="navy"] .art-hex{--hx-ink:#3B1F8F; --hx-g:#35C421; --hx-o:#FF8A2B;}
 [data-theme="blue"] .art-hex{--hx-ink:#1547A8; --hx-g:#2FB51D; --hx-o:#FF7A1F;}
 .art-hex svg{width:100%; height:100%;}
-.art-hex .ed.g{fill:var(--hx-g);} .art-hex .ed.o{fill:var(--hx-o);}
+.art-hex .ed.g{fill:var(--hx-g);}
+.art-hex .ed.o{fill:var(--hx-o);}
 .art-hex .hc polygon{fill:#fff; stroke:var(--hx-ink); stroke-width:1.5; stroke-linejoin:round; transition:stroke .3s;}
 .art-hex .hc text{fill:var(--hx-ink); font-size:9px; font-weight:700; font-family:"Baloo Bhaijaan 2","Thmanyah Sans","IBM Plex Sans Arabic",sans-serif; transition:fill .3s;}
-.art-hex .hc.g polygon{fill:var(--hx-g);} .art-hex .hc.o polygon{fill:var(--hx-o);}
+.art-hex .hc.g polygon{fill:var(--hx-g);}
+.art-hex .hc.o polygon{fill:var(--hx-o);}
 .art-hex .hc.g text,.art-hex .hc.o text{fill:#fff;}
 .art-hex .hc{transform-box:fill-box; transform-origin:center;}
-a.game-card:is(:hover,.seen) .art-hex .hc{animation:hexFlip .6s cubic-bezier(.16,1,.3,1) both; animation-delay:calc(var(--k) * 22ms);}
+:is(a.game-card:hover,.seen) .art-hex .hc{animation:hexFlip .6s cubic-bezier(.16,1,.3,1) both; animation-delay:calc(var(--k) * 22ms);}
 @keyframes hexFlip{0%{transform:none;} 45%{transform:scaleX(.05);} 80%{transform:scaleX(1.1);} 100%{transform:none;}}
-@media (prefers-reduced-motion: reduce){a.game-card:is(:hover,.seen) .art-hex .hc{animation:none;}}
-
-/* الأخوان بربروسا: نقش السفينتين من ملف الهوية وعنوان الفرشاة */
-.art-barbarossa{display:grid; place-items:end center; background:linear-gradient(180deg, rgba(20,32,28,0) 35%, rgba(20,32,28,.75)), url("barbarossa/img/ship.jpg") 50% 40%/cover;}
+@media (prefers-reduced-motion: reduce){:is(a.game-card:hover,.seen) .art-hex .hc{animation:none;}}
+.art-barbarossa{display:grid; place-items:end center; background:linear-gradient(180deg, rgba(20,32,28,0) 35%, rgba(20,32,28,.75)), url("assets/home/ship.webp") 50% 40%/cover;}
 .art-barbarossa img{width:62%; height:auto; margin-bottom:6%; filter:drop-shadow(0 1px 0 rgba(243,235,221,.7)) drop-shadow(0 -1px 0 rgba(243,235,221,.7)) drop-shadow(0 4px 8px rgba(0,0,0,.5)); transition:transform .5s cubic-bezier(.16,1,.3,1);}
-a.game-card:is(:hover,.seen) .art-barbarossa img{transform:scale(1.07) rotate(-1.5deg);}
-
-/* لَمّة: خمس رسمات، ثلاث فوق وثنتين تحت */
-.art-four{grid-template:1fr 1fr/repeat(6,1fr); place-items:stretch; gap:5px; background:#0B1526; padding:5px;} .art-four>div{grid-column:span 2; position:relative; min-height:0; min-width:0; overflow:hidden; border-radius:.5625rem;} .art-four>div:nth-child(n+4){grid-column:span 3;} .art-four svg{position:absolute; inset:0;}
+:is(a.game-card:hover,.seen) .art-barbarossa img{transform:scale(1.07) rotate(-1.5deg);}
+.art-four{grid-template:1fr 1fr/repeat(6,1fr); place-items:stretch; gap:5px; background:#0B1526; padding:5px;}
+.art-four>div{grid-column:span 2; position:relative; min-height:0; min-width:0; overflow:hidden; border-radius:.5625rem;}
+.art-four>div:nth-child(n+4){grid-column:span 3;}
+.art-four svg{position:absolute; inset:0;}
 .art-lamma{background:radial-gradient(90% 60% at 50% 100%,rgba(255,122,41,.55),transparent),linear-gradient(#0B1526,#23181A);}
-.art-lamma svg{width:100%; height:100%;} .art-lamma .wl{fill:#170D0C;} .art-lamma .fr{fill:#BE8658; stroke:#24140C; stroke-width:1.6; stroke-linejoin:round;} .art-lamma .rm{fill:#D9651F;}
-.art-lamma .wd{fill:#96592E; stroke:#24140C; stroke-width:1.8;} .art-lamma .r{fill:#C4392F;} .art-lamma .y{fill:#E9B44C;} .art-lamma .g{fill:#2E8B62;} .art-lamma .c{fill:#FFF1DC;} .art-lamma .rg{fill:none; stroke:#E9B44C; stroke-width:1.5;}
-.art-lamma .f1{fill:#F0562B;} .art-lamma .f2{fill:#FFE08A;} .art-lamma .lg{stroke:#8A5430; stroke-width:4; stroke-linecap:round;} .art-lamma .lf{transform-origin:100px 60px; transform:scaleX(.62) skewY(4deg);}
-a.game-card:is(:hover,.seen) .art-lamma .lf{animation:lammaDoor 2.4s cubic-bezier(.7,0,.2,1) infinite;}
+.art-lamma svg{width:100%; height:100%;}
+.art-lamma .wl{fill:#170D0C;}
+.art-lamma .fr{fill:#BE8658; stroke:#24140C; stroke-width:1.6; stroke-linejoin:round;}
+.art-lamma .rm{fill:#D9651F;}
+.art-lamma .wd{fill:#96592E; stroke:#24140C; stroke-width:1.8;}
+.art-lamma .r{fill:#C4392F;}
+.art-lamma .y{fill:#E9B44C;}
+.art-lamma .g{fill:#2E8B62;}
+.art-lamma .c{fill:#FFF1DC;}
+.art-lamma .rg{fill:none; stroke:#E9B44C; stroke-width:1.5;}
+.art-lamma .f1{fill:#F0562B;}
+.art-lamma .f2{fill:#FFE08A;}
+.art-lamma .lg{stroke:#8A5430; stroke-width:4; stroke-linecap:round;}
+.art-lamma .lf{transform-origin:100px 60px; transform:scaleX(.62) skewY(4deg);}
+:is(a.game-card:hover,.seen) .art-lamma .lf{animation:lammaDoor 2.4s cubic-bezier(.7,0,.2,1) infinite;}
 @keyframes lammaDoor{0%,40%{transform:scaleX(.62) skewY(4deg);} 52%,86%{transform:none;}}
-.art-hirba{background:linear-gradient(#FFF3D2,#FFE3A3);} .art-shakh{background:linear-gradient(#F6F1E7,#E7DDCB);} .art-kamml{background:radial-gradient(circle,#BFE8F7 34%,transparent 36%) 0 0/14px 14px,#FFF6DC;}
-.art-hirba svg,.art-shakh svg,.art-kamml svg{width:100%; height:100%;} .art-hirba .k{stroke:#2FA56A;} .art-hirba .k2{fill:#2FA56A;} .art-shakh .fr{transform-origin:80px 2px;} .art-shakh .s1,.art-shakh .s2{stroke-dasharray:150;}
-a.game-card:is(:hover,.seen) .art-hirba .k{animation:chamS 5s infinite;} a.game-card:is(:hover,.seen) .art-hirba .k2{animation:chamF 5s infinite;} a.game-card:is(:hover,.seen) .art-shakh .s1,a.game-card:is(:hover,.seen) .art-shakh .s2{animation:shDraw 3s ease-out infinite;} a.game-card:is(:hover,.seen) .art-shakh .st{animation:shSeal 3s ease-in infinite; transform-origin:116px 67px;} a.game-card:is(:hover,.seen) .art-kamml .pp{animation:kmFeed 3s cubic-bezier(.3,0,.2,1) infinite;}
-@keyframes chamS{0%,100%{stroke:#2FA56A;} 33%{stroke:#F2A52A;} 66%{stroke:#E4502E;}} @keyframes chamF{0%,100%{fill:#2FA56A;} 33%{fill:#F2A52A;} 66%{fill:#E4502E;}} @keyframes shDraw{0%{stroke-dashoffset:150;} 45%,100%{stroke-dashoffset:0;}} @keyframes shSeal{0%,50%{opacity:0; transform:scale(2);} 58%,100%{opacity:1; transform:none;}} @keyframes kmFeed{0%{transform:translateY(-44px);} 50%,100%{transform:none;}}
-/* حَبْكَة: ثلاث بكرات بالبشوت، والذهبية هي الصحيحة */
-.art-habka{background:radial-gradient(90% 90% at 50% 20%,#4B2A7E,#1B1030);} .art-habka svg{width:100%; height:100%;} .art-habka g{transform-box:fill-box; transform-origin:50% 100%;}
-a.game-card:is(:hover,.seen) .art-habka .s1{animation:spoolSly .7s ease-in-out .2s;} a.game-card:is(:hover,.seen) .art-habka .s2{animation:spoolSly .7s ease-in-out .55s;} @keyframes spoolSly{25%{rotate:-6deg;} 60%{rotate:5deg;}}
-/* ---------- قَفْلة: القلم يقفل الضلع الرابع عند المرور ---------- */
+.art-hirba{background:linear-gradient(#FFF3D2,#FFE3A3);}
+.art-shakh{background:linear-gradient(#F6F1E7,#E7DDCB);}
+.art-kamml{background:radial-gradient(circle,#BFE8F7 34%,transparent 36%) 0 0/14px 14px,#FFF6DC;}
+.art-hirba svg,.art-shakh svg,.art-kamml svg{width:100%; height:100%;}
+.art-hirba .k{stroke:#2FA56A;}
+.art-hirba .k2{fill:#2FA56A;}
+.art-shakh .fr{transform-origin:80px 2px;}
+.art-shakh .s1,.art-shakh .s2{stroke-dasharray:150;}
+:is(a.game-card:hover,.seen) .art-hirba .k{animation:chamS 5s infinite;}
+:is(a.game-card:hover,.seen) .art-hirba .k2{animation:chamF 5s infinite;}
+:is(a.game-card:hover,.seen) .art-shakh .s1,:is(a.game-card:hover,.seen) .art-shakh .s2{animation:shDraw 3s ease-out infinite;}
+:is(a.game-card:hover,.seen) .art-shakh .st{animation:shSeal 3s ease-in infinite; transform-origin:116px 67px;}
+:is(a.game-card:hover,.seen) .art-kamml .pp{animation:kmFeed 3s cubic-bezier(.3,0,.2,1) infinite;}
+@keyframes chamS{0%,100%{stroke:#2FA56A;} 33%{stroke:#F2A52A;} 66%{stroke:#E4502E;}}
+@keyframes chamF{0%,100%{fill:#2FA56A;} 33%{fill:#F2A52A;} 66%{fill:#E4502E;}}
+@keyframes shDraw{0%{stroke-dashoffset:150;} 45%,100%{stroke-dashoffset:0;}}
+@keyframes shSeal{0%,50%{opacity:0; transform:scale(2);} 58%,100%{opacity:1; transform:none;}}
+@keyframes kmFeed{0%{transform:translateY(-44px);} 50%,100%{transform:none;}}
+.art-habka{background:radial-gradient(90% 90% at 50% 20%,#4B2A7E,#1B1030);}
+.art-habka svg{width:100%; height:100%;}
+.art-habka g{transform-box:fill-box; transform-origin:50% 100%;}
+:is(a.game-card:hover,.seen) .art-habka .s1{animation:spoolSly .7s ease-in-out .2s;}
+:is(a.game-card:hover,.seen) .art-habka .s2{animation:spoolSly .7s ease-in-out .55s;}
+@keyframes spoolSly{25%{rotate:-6deg;} 60%{rotate:5deg;}}
 .art-qafla{background:linear-gradient(rgba(47,93,168,.16) 1.5px, transparent 1.5px) 0 0/100% 15px, linear-gradient(90deg, rgba(47,93,168,.16) 1.5px, transparent 1.5px) 0 0/15px 100%, #FBF6E9;}
 .art-qafla svg{width:100%; height:100%; display:block;}
 .art-qafla .qd circle{fill:#2B2A33;}
@@ -421,38 +391,55 @@ a.game-card:is(:hover,.seen) .art-habka .s1{animation:spoolSly .7s ease-in-out .
 .art-qafla .qt{font-size:20px; font-weight:700; fill:#E8554E; paint-order:stroke; stroke:#FBF6E9; stroke-width:4px; opacity:0; transition:opacity .25s ease .6s;}
 .art-qafla .qp{fill:#F2B632; transform:translate(80px,50px); transition:transform .5s cubic-bezier(.3,.1,.2,1); animation:qaflaPen 2.6s ease-in-out infinite;}
 .art-qafla .qp .qe{fill:#F08A8A;}
-a.game-card:is(:hover,.seen) .art-qafla .q4{stroke-dashoffset:0;}
-a.game-card:is(:hover,.seen) .art-qafla .qs{opacity:.45;}
-a.game-card:is(:hover,.seen) .art-qafla .qt{opacity:1;}
-a.game-card:is(:hover,.seen) .art-qafla .qp{transform:translate(80px,20px); animation:none;}
+:is(a.game-card:hover,.seen) .art-qafla .q4{stroke-dashoffset:0;}
+:is(a.game-card:hover,.seen) .art-qafla .qs{opacity:.45;}
+:is(a.game-card:hover,.seen) .art-qafla .qt{opacity:1;}
+:is(a.game-card:hover,.seen) .art-qafla .qp{transform:translate(80px,20px); animation:none;}
 @keyframes qaflaPen{50%{transform:translate(80px,46px) rotate(-6deg);}}
 @media (prefers-reduced-motion: reduce){ .art-qafla .qp{animation:none;} }
-/* ---------- حِبْر: محبرة وريشة ورقعة ينزل عليها الختم ---------- */
 .art-hibr{background:radial-gradient(circle at 50% 0, #6E4526, #2B1B12 88%);}
 .art-hibr svg{width:100%; height:100%; display:block;}
-.art-hibr .ps rect{fill:#FBF3E0;} .art-hibr .ps .gl{fill:none; stroke:#B8862F; stroke-width:1.2;} .art-hibr .ps .cl{fill:#fff; stroke:#C9A052; stroke-width:1;} .art-hibr .ps .cl.on{fill:#1B5E9E; stroke:none;}
-.art-hibr .st{transform-origin:106px 48px; transform:rotate(-9deg);} .art-hibr .st path{fill:#B8322A; stroke:#FBF3E0; stroke-width:1.5;} .art-hibr .st circle{fill:none; stroke:#FBF3E0; stroke-width:1.6;} .art-hibr .st .lt{fill:none; stroke:#FBF3E0; stroke-width:3; stroke-linecap:round; stroke-linejoin:round;}
-.art-hibr .gs{fill:rgba(255,236,200,.24); stroke:#F0CB7A; stroke-width:2;} .art-hibr .ik{fill:#B8322A;} .art-hibr .lp{fill:#B8862F; stroke:#F0CB7A; stroke-width:1.6;}
-.art-hibr .ql{transform-origin:31px 47px; animation:hibrQuill 3s ease-in-out infinite;} .art-hibr .ql path{fill:#E8D9B4; stroke:#2A1B10; stroke-width:1.4; stroke-linejoin:round;} .art-hibr .ql .ft{fill:#FFF8E8;} .art-hibr .ql .vn{fill:none; stroke:#B89B62;}
-a.game-card:is(:hover,.seen) .art-hibr .st{animation:hibrSeal .6s cubic-bezier(.7,0,.9,.5) both;}
+.art-hibr .ps rect{fill:#FBF3E0;}
+.art-hibr .ps .gl{fill:none; stroke:#B8862F; stroke-width:1.2;}
+.art-hibr .ps .cl{fill:#fff; stroke:#C9A052; stroke-width:1;}
+.art-hibr .ps .cl.on{fill:#1B5E9E; stroke:none;}
+.art-hibr .st{transform-origin:106px 48px; transform:rotate(-9deg);}
+.art-hibr .st path{fill:#B8322A; stroke:#FBF3E0; stroke-width:1.5;}
+.art-hibr .st circle{fill:none; stroke:#FBF3E0; stroke-width:1.6;}
+.art-hibr .st .lt{fill:none; stroke:#FBF3E0; stroke-width:3; stroke-linecap:round; stroke-linejoin:round;}
+.art-hibr .gs{fill:rgba(255,236,200,.24); stroke:#F0CB7A; stroke-width:2;}
+.art-hibr .ik{fill:#B8322A;}
+.art-hibr .lp{fill:#B8862F; stroke:#F0CB7A; stroke-width:1.6;}
+.art-hibr .ql{transform-origin:31px 47px; animation:hibrQuill 3s ease-in-out infinite;}
+.art-hibr .ql path{fill:#E8D9B4; stroke:#2A1B10; stroke-width:1.4; stroke-linejoin:round;}
+.art-hibr .ql .ft{fill:#FFF8E8;}
+.art-hibr .ql .vn{fill:none; stroke:#B89B62;}
+:is(a.game-card:hover,.seen) .art-hibr .st{animation:hibrSeal .6s cubic-bezier(.7,0,.9,.5) both;}
 @keyframes hibrSeal{0%{transform:scale(2.6) rotate(-26deg); opacity:0;} 45%{transform:scale(2.2) rotate(-22deg); opacity:1;} 82%{transform:scale(.92) rotate(-9deg);} 100%{transform:rotate(-9deg);}}
 @keyframes hibrQuill{50%{transform:rotate(7deg);}}
-@media (prefers-reduced-motion: reduce){ .art-hibr .ql,a.game-card:is(:hover,.seen) .art-hibr .st{animation:none;} }
-/* ---------- خبصة: كرة قولف تتدحرج إلى فم كرتونة على ضفة نهر ---------- */
+@media (prefers-reduced-motion: reduce){ .art-hibr .ql,:is(a.game-card:hover,.seen) .art-hibr .st{animation:none;} }
 .art-khabsa{background:#86D160;}
 .art-khabsa svg{width:100%; height:100%; display:block;}
-.art-khabsa .st{fill:#79C654;} .art-khabsa .bk{fill:#4E9E3D;} .art-khabsa .rv{fill:#5DBBEA;} .art-khabsa .wv{fill:none; stroke:#D9F1FC; stroke-width:2; stroke-linecap:round;}
-.art-khabsa .hl{fill:#2B2118; stroke:#B4E88F; stroke-width:4;} .art-khabsa .pl,.art-khabsa .ey{fill:none; stroke:#2B2118; stroke-width:3; stroke-linecap:round;}
+.art-khabsa .st{fill:#79C654;}
+.art-khabsa .bk{fill:#4E9E3D;}
+.art-khabsa .rv{fill:#5DBBEA;}
+.art-khabsa .wv{fill:none; stroke:#D9F1FC; stroke-width:2; stroke-linecap:round;}
+.art-khabsa .hl{fill:#2B2118; stroke:#B4E88F; stroke-width:4;}
+.art-khabsa .pl,.art-khabsa .ey{fill:none; stroke:#2B2118; stroke-width:3; stroke-linecap:round;}
 .art-khabsa .fg{fill:#E8593F; stroke:#2B2118; stroke-width:2.4; stroke-linejoin:round; transform-origin:27px 16px; animation:khabsaFlag 1.6s ease-in-out infinite;}
-.art-khabsa .bd{fill:#D9A566;} .art-khabsa .fp{fill:#EBC48F;} .art-khabsa .bd,.art-khabsa .fp{stroke:#2B2118; stroke-width:2.6; stroke-linejoin:round;} .art-khabsa .tp{fill:#E8593F; opacity:.9;} .art-khabsa .mo{fill:#2B2118;}
-.art-khabsa .ba{fill:#FFF6E3; stroke:#2B2118; stroke-width:2.6;} .art-khabsa .bx{transform-origin:116px 50px;}
-a.game-card:is(:hover,.seen) .art-khabsa .ba{animation:khabsaBall 2.8s cubic-bezier(.3,.1,.4,1) infinite;}
-a.game-card:is(:hover,.seen) .art-khabsa .bx{animation:khabsaBox 2.8s ease-out infinite;}
+.art-khabsa .bd{fill:#D9A566;}
+.art-khabsa .fp{fill:#EBC48F;}
+.art-khabsa .bd,.art-khabsa .fp{stroke:#2B2118; stroke-width:2.6; stroke-linejoin:round;}
+.art-khabsa .tp{fill:#E8593F; opacity:.9;}
+.art-khabsa .mo{fill:#2B2118;}
+.art-khabsa .ba{fill:#FFF6E3; stroke:#2B2118; stroke-width:2.6;}
+.art-khabsa .bx{transform-origin:116px 50px;}
+:is(a.game-card:hover,.seen) .art-khabsa .ba{animation:khabsaBall 2.8s cubic-bezier(.3,.1,.4,1) infinite;}
+:is(a.game-card:hover,.seen) .art-khabsa .bx{animation:khabsaBox 2.8s ease-out infinite;}
 @keyframes khabsaFlag{50%{transform:skewY(7deg) scaleX(.9);}}
 @keyframes khabsaBall{0%,12%{transform:none; opacity:1;} 46%{transform:translate(29px,-10px) scale(.86); opacity:1;} 50%,92%{transform:translate(32px,-10px) scale(.7); opacity:0;} 93%{transform:none; opacity:0;} 100%{transform:none; opacity:1;}}
 @keyframes khabsaBox{0%,46%,72%,100%{transform:none;} 52%{transform:scale(1.07,.92);} 60%{transform:scale(.96,1.05);}}
-@media (prefers-reduced-motion: reduce){ .art-khabsa .fg,a.game-card:is(:hover,.seen) .art-khabsa :is(.ba,.bx){animation:none;} }
-/* ---------- خفايا بكين: فانوس يتأرجح وعدسة تتبع الأثر ---------- */
+@media (prefers-reduced-motion: reduce){ .art-khabsa .fg,:is(a.game-card:hover,.seen) .art-khabsa :is(.ba,.bx){animation:none;} }
 .art-beijing{background:radial-gradient(circle at 50% 44%, #5A1A1C, #1B0F14 78%);}
 .art-beijing svg{width:100%; height:100%; display:block;}
 .art-beijing .eave{fill:#B3261E; stroke:#6E120D; stroke-width:1.5; stroke-linejoin:round;}
@@ -465,18 +452,20 @@ a.game-card:is(:hover,.seen) .art-khabsa .bx{animation:khabsaBox 2.8s ease-out i
 .art-beijing .ring{fill:rgba(191,231,245,.22); stroke:#FBEBD2; stroke-width:3;}
 .art-beijing .handle{stroke:#8A5226; stroke-width:5; stroke-linecap:round;}
 .art-beijing .lens{transition:transform .9s cubic-bezier(.65,0,.35,1);}
-a.game-card:is(:hover,.seen) .art-beijing .lens{transform:translateX(70px);}
+:is(a.game-card:hover,.seen) .art-beijing .lens{transform:translateX(70px);}
 @keyframes bjSway{0%,100%{transform:rotate(-5deg);} 50%{transform:rotate(5deg);}}
 @media (prefers-reduced-motion: reduce){ .art-beijing .lan{animation:none;} }
-
-/* صَكّ: مخطط ودبوس وسهم أسعار وختم */
 .art-sak{background:radial-gradient(120% 90% at 80% 0, rgba(232,195,106,.28), transparent 60%), #0B1F1A;}
 .art-sak svg{width:100%; height:100%; display:block;}
 .art-sak .sp{stroke:#0B1F1A; stroke-width:2.5; stroke-linejoin:round;}
-.art-sak .s1{fill:#9CCB3B;} .art-sak .s2{fill:#E9B100;} .art-sak .s3{fill:#1FA2D6;} .art-sak .s4{fill:#E5484D;}
+.art-sak .s1{fill:#9CCB3B;}
+.art-sak .s2{fill:#E9B100;}
+.art-sak .s3{fill:#1FA2D6;}
+.art-sak .s4{fill:#E5484D;}
 .art-sak .sa,.art-sak .sh{fill:none; stroke:#3DDC84; stroke-width:4; stroke-linecap:round; stroke-linejoin:round;}
 .art-sak .sa{stroke-dasharray:100; stroke-dashoffset:0;}
-.art-sak .pin path{fill:#E5484D; stroke:#fff; stroke-width:2;} .art-sak .pin circle{fill:#fff;}
+.art-sak .pin path{fill:#E5484D; stroke:#fff; stroke-width:2;}
+.art-sak .pin circle{fill:#fff;}
 .art-sak .pin{transform-box:fill-box; transform-origin:50% 100%; animation:sakPin 2.8s ease-in-out infinite;}
 .art-sak .seal{transform-box:fill-box; transform-origin:center; transform:rotate(-12deg);}
 .art-sak .seal circle{fill:#FFF8E6; stroke:#D62F2F; stroke-width:3;}
@@ -484,92 +473,13 @@ a.game-card:is(:hover,.seen) .art-beijing .lens{transform:translateX(70px);}
 @keyframes sakPin{50%{transform:translateY(-4px);}}
 @keyframes sakDraw{from{stroke-dashoffset:100;}}
 @keyframes sakSeal{from{transform:rotate(-30deg) scale(2.4); opacity:0;}}
-a.game-card:is(:hover,.seen) .art-sak .sa{animation:sakDraw .7s cubic-bezier(.16,1,.3,1) both;}
-a.game-card:is(:hover,.seen) .art-sak .seal{animation:sakSeal .26s cubic-bezier(.7,0,.84,0) .45s both;}
+:is(a.game-card:hover,.seen) .art-sak .sa{animation:sakDraw .7s cubic-bezier(.16,1,.3,1) both;}
+:is(a.game-card:hover,.seen) .art-sak .seal{animation:sakSeal .26s cubic-bezier(.7,0,.84,0) .45s both;}
 @media (prefers-reduced-motion: reduce){ .art-sak .pin{animation:none;} }
-
-/* بينيات أثَر: ساعة الفاصل بين تذكرتي الجولة الأولى والثانية */
 .art-bayn{position:relative; overflow:hidden; background:#164A50;}
 .art-bayn svg{position:absolute; inset:0; width:100%; height:100%;}
 .art-bayn .hd{transform-origin:80px 64px;}
-a.game-card:is(:hover,.seen) .art-bayn .hd{animation:baynSweep 1.2s cubic-bezier(.16,1,.3,1) both;}
-a.game-card:is(:hover,.seen) .art-bayn .tk{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both; transform-box:fill-box; transform-origin:center;}
+:is(a.game-card:hover,.seen) .art-bayn .hd{animation:baynSweep 1.2s cubic-bezier(.16,1,.3,1) both;}
+:is(a.game-card:hover,.seen) .art-bayn .tk{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both; transform-box:fill-box; transform-origin:center;}
 @keyframes baynSweep{to{transform:rotate(360deg);}}
-
-/* ---------- القفز بين الأقسام، والاختيار العشوائي ---------- */
-.jump{position:sticky; top:calc(env(safe-area-inset-top) + .625rem); z-index:15; display:flex; justify-content:center; gap:.5rem; width:max-content; max-width:100%; margin:0 auto 1.875rem; padding:.4375rem; border-radius:1.25rem; background:color-mix(in srgb, var(--solid) 88%, transparent); backdrop-filter:blur(10px); border:1px solid var(--line); box-shadow:0 10px 30px rgba(10,36,99,.14); overflow-x:auto; scrollbar-width:none;}
-.jump a,.jump button{flex:none; min-height:2.75rem; display:inline-flex; align-items:center; padding:0 1rem; border-radius:.875rem; font-weight:700; font-size:.98rem; text-decoration:none; color:var(--text); background:none; border:0;}
-.jump a:hover{background:var(--cell);} .jump button{background:#F5B820; color:#2A1A00; box-shadow:0 4px 0 #B9830A; transition:transform .12s, box-shadow .12s;} .jump button:active{transform:translateY(4px); box-shadow:none;}
-@media (max-width:480px){.jump{gap:2px; padding:.375rem;} .jump a,.jump button{padding:0 .6875rem; font-size:.9rem;}}
-.games-group,[id$="-h"]{scroll-margin-top:5.5rem;}
-/* البطاقة ترتفع لمكانها أول ما تدخل الشاشة. came تلغي حركة rise الأصلية، وإلا أعادها المتصفح بعد إزالة in أو won فتختفي البطاقة لحظة */
-.game-card.came{animation:none;}
-.game-card.wait{opacity:0; transform:translateY(46px) scale(.94);}
-.game-card.in{animation:cardIn .62s var(--af-spring, cubic-bezier(.3,1.5,.5,1)) both; animation-delay:var(--dl,0ms);}
-@keyframes cardIn{from{opacity:0; transform:translateY(46px) scale(.94);}}
-.game-card.lit{outline:5px solid #F5B820; outline-offset:4px; transform:translateY(-6px) scale(1.02);}
-.game-card.won{animation:cardWon .7s var(--af-spring, cubic-bezier(.3,1.5,.5,1)) both;} @keyframes cardWon{0%{transform:scale(.9);} 55%{transform:scale(1.07) rotate(-1deg);}}
-@media (prefers-reduced-motion:reduce){.game-card.in,.game-card.won{animation:none;} .game-card.wait{opacity:1; transform:none;}}
-/* الجوال: بطاقتان في الصف، فتبان كل الألعاب بتمريرة قصيرة */
-@media (max-width:560px){
-  .games{grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem;}
-  .game-card{border-radius:1.25rem;}
-  .game-art{aspect-ratio:4/3;}
-  .game-body{padding:.625rem .75rem .8125rem;}
-  .game-body h2{font-size:1.14rem; line-height:1.45;}
-  .game-body p{font-size:.88rem; line-height:1.6; margin:2px 0 0; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden;}
-  .game-body .tags,.game-body .play{display:none;}
-}
-
-/* =========================================================
-   ترتيب الصفحة: مؤشر القسم، التصفية بالنوع، بطاقة عريضة أول القسم، وآخر ما لعبتوا
-   ========================================================= */
-.jump a{transition:background .25s ease, color .25s ease;}
-.jump a[aria-current="true"]{background:var(--accent); color:var(--on-accent);}
-
-.game-card{position:relative;}
-/* شارة الجديد، وعدد الفرق على الجوال (الوسوم مخفية هناك) */
-.game-card[data-new]::before,.game-card[data-n]::after{position:absolute; z-index:2; top:.625rem; padding:.125rem .625rem; border-radius:999px; font-weight:700; font-size:.8rem; line-height:1.6; pointer-events:none;}
-.game-card[data-new]::before{content:"جديد"; inset-inline-end:.625rem; background:#F5B820; color:#2A1A00; box-shadow:0 3px 0 #B9830A; transform-origin:0 0;}
-a.game-card[data-new]:is(:hover,.seen)::before{animation:newTag .7s var(--af-spring, cubic-bezier(.3,1.5,.5,1));}
-@keyframes newTag{0%{transform:scale(.4) rotate(-14deg);} 100%{transform:none;}}
-
-/* أول بطاقة في القسم عريضة فما يبقى فراغ في آخر صف */
-@media (min-width:640px){
-  body:not([data-kind]) .g-host .game-card:first-child{grid-column:1/-1; flex-direction:row; align-items:stretch;}
-  body:not([data-kind]) .g-host .game-card:first-child .game-art{width:46%; aspect-ratio:auto; min-height:15rem; flex:none;}
-  body:not([data-kind]) .g-host .game-card:first-child .game-body{padding:1.75rem 2rem; justify-content:center;}
-  body:not([data-kind]) .g-host .game-card:first-child h2{font-size:2.2rem;}
-  body:not([data-kind]) .g-host .game-card:first-child p{font-size:1.1rem; max-width:46ch;}
-  body:not([data-kind]) .g-host .game-card:first-child .play{margin-top:.5rem;}
-}
-@media (max-width:560px){
-  .game-card[data-n]::after{content:attr(data-n); inset-inline-start:.5rem; top:.5rem; background:rgba(6,18,48,.72); color:#fff; font-size:.75rem; padding:.0625rem .5rem;}
-  .game-card[data-new]::before{top:.5rem; inset-inline-end:.5rem; font-size:.75rem; padding:.0625rem .5rem;}
-  .g-banks .game-card:first-child, body:not([data-kind]) .g-host .game-card:first-child, .game-card.soon{grid-column:1/-1; flex-direction:row; align-items:stretch;}
-  .g-banks .game-card:first-child .game-art, body:not([data-kind]) .g-host .game-card:first-child .game-art{width:44%; flex:none; aspect-ratio:auto; min-height:8.25rem;}
-  .g-banks .game-card:first-child .game-body, body:not([data-kind]) .g-host .game-card:first-child .game-body{justify-content:center; padding:.75rem 1rem;}
-  .g-banks .game-card:first-child h2, body:not([data-kind]) .g-host .game-card:first-child h2{font-size:1.35rem;}
-  .game-card.soon .game-art{width:4.5rem; aspect-ratio:auto; flex:none;} .game-card.soon .art-soon span{font-size:2rem;}
-}
-
-/* التصفية */
-.kinds{display:flex; align-items:center; gap:.5rem; margin:clamp(1.625rem,5vw,2.75rem) 0 0; padding:.25rem 0 .5rem; overflow-x:auto; scrollbar-width:none; scroll-snap-type:x proximity;}
-.kinds::-webkit-scrollbar{display:none;} .kinds[hidden]{display:none;}
-.kinds-q{flex:none; font-weight:700; font-size:1.05rem; margin-inline-end:.25rem;}
-.kinds button{flex:none; scroll-snap-align:start; min-height:2.75rem; padding:0 1rem; border-radius:999px; border:1.5px solid var(--line); background:var(--solid); color:var(--text); font-weight:700; font-size:.95rem; box-shadow:0 3px 0 var(--line); transition:background .2s ease, color .2s ease, transform .12s, box-shadow .12s;}
-.kinds button:active{transform:translateY(3px); box-shadow:none;}
-.kinds button[aria-pressed="true"]{background:var(--accent); color:var(--on-accent); border-color:var(--accent);}
-.kinds + .games-group{margin-top:1rem;}
-.game-card.off,.games-group.off{display:none;}
-@media (max-width:560px){.kinds{margin-inline:calc(clamp(1rem,4vw,2.5rem) * -1); padding-inline:clamp(1rem,4vw,2.5rem);} .kinds-q{display:none;}}
-
-/* آخر ما لعبتوا */
-.recent{margin:0 0 clamp(1.25rem,4vw,2rem);} .recent[hidden]{display:none;}
-.recent h2{font-size:1.1rem; margin-bottom:.5rem;}
-.recent-row{display:flex; gap:.625rem; overflow-x:auto; scrollbar-width:none; padding-bottom:.375rem;}
-.recent-row a{flex:none; display:flex; align-items:center; gap:.625rem; min-height:3.5rem; padding:.3125rem .3125rem .3125rem 1rem; border-radius:1.125rem; background:var(--solid); border:1.5px solid var(--line); box-shadow:0 3px 0 var(--line); color:var(--text); text-decoration:none; font-weight:700; transition:transform .12s, box-shadow .12s;}
-.recent-row a:active{transform:translateY(3px); box-shadow:none;}
-.recent-row .game-art{width:4.25rem; height:2.875rem; aspect-ratio:auto; border-radius:.8125rem; overflow:hidden; pointer-events:none;}
-.recent-row .art-tarabee{gap:2px; padding:.25rem 18%;}
-@media (prefers-reduced-motion:reduce){a.game-card[data-new]::before{animation:none !important;}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important; transition:none !important;}}
