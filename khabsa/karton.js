@@ -54,8 +54,8 @@ window.Karton = (K, E) => {
     atlasT = new T.CanvasTexture(cv); atlasT.anisotropy = 4; atlasT.userData = { keep: 1 }; paint(); if (document.fonts && document.fonts.load) document.fonts.load('400 40px Lalezar', 'قابل للكسر').then(() => { paint(); atlasT.needsUpdate = true; }).catch(() => {}); return atlasT;
   }
   // وجه بطبقتين في صورة واحدة: الأعلى العينان (تتحركان وترمشان)، والأسفل الفم وما عليه من علامات
-  const faces = {}; const faceTex = (m, mk) => faces[m + mk] || (faces[m + mk] = (() => { const c = document.createElement('canvas'); c.width = 320; c.height = 480; const t = new T.CanvasTexture(c), x = c.getContext('2d'), L = Cast.face2(m, 60, 54, 16, mk); t.userData = { keep: 1 };
-    L.forEach((s, i) => { const im = new Image(); im.onload = () => { x.drawImage(im, 0, i * 240, 320, 240); t.needsUpdate = true; }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="26 34 68 51">${s}</svg>`); }); return t; })());
+  const faces = {}; const faceTex = (m, mk) => faces[m + mk] || (faces[m + mk] = (() => { const c = document.createElement('canvas'); c.width = 320; c.height = 480; const t = new T.CanvasTexture(c), x = c.getContext('2d'), L = Cast.face2(m, 60, 54, 16, mk); t.userData = { keep: 1, left: 2, wait: [] };
+    L.forEach((s, i) => { const im = new Image(); im.onload = () => { x.drawImage(im, 0, i * 240, 320, 240); t.needsUpdate = true; if (!--t.userData.left) t.userData.wait.splice(0).forEach((f) => f()); }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="26 34 68 51">${s}</svg>`); }); return t; })());
 
   /* ---------- الخامة: نسخة لكل شخصية (العظام ولون الوجه) وبرنامج رسم واحد للجميع ---------- */
   const VTX = `attribute vec4 q;uniform mat4 uB[${NB}];`, BONE = `mat4 bM=uB[int(q.y+.5)];`;
