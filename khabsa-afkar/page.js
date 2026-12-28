@@ -29,7 +29,7 @@
   function open(q) {
     all().forEach((o) => o !== q && close(o)); q.c.classList.add('on'); q.p.textContent = q.d.cap[0];
     q.api = Show.open(q.f, String(q.d.n), { ready() { q.c.classList.add('live'); }, step(i) { q.p.textContent = q.d.cap[i]; }, bar(i, u) { q.bars.forEach((b, j) => b.style.setProperty('--v', j < i ? 1 : j === i ? u.toFixed(3) : 0)); }, off() { q.api = null; idle(q); }, fail() { close(q); q.p.textContent = 'ما اشتغل المشهد على جهازك'; } });
-    const b = q.c.getBoundingClientRect(); if (b.top < -40 || b.top > innerHeight * .45) q.c.scrollIntoView({ block: 'start' });
+    const b = q.c.getBoundingClientRect(), e = $('.cap', q.c).getBoundingClientRect().bottom; if (b.top < 0 || e > innerHeight - $('.dock').offsetHeight + 2) q.c.scrollIntoView({ block: 'start' });
   }
   // خرجت البطاقة من الشاشة أو انقفلت الصفحة: يوقف المشهد ويرتاح الجوال
   const io = new IntersectionObserver((l) => l.forEach((e) => { const q = all().find((x) => x.f === e.target); if (q && q.api && e.intersectionRatio < .15) close(q); }), { threshold: [0, .15, .3] }); all().forEach((q) => io.observe(q.f));
@@ -43,9 +43,13 @@
     const y = of('y').length, m = of('m').length; $('#cnt').innerHTML = y + m ? `<b>${y ? (y === 1 ? 'اخترت فكرة' : y === 2 ? 'اخترت فكرتين' : y < 11 ? `اخترت ${y} أفكار` : `اخترت ${y} فكرة`) : 'ما اخترت للحين'}</b>${m ? `ويمكن: ${m}` : 'انسخها والصقها في المحادثة'}` : '<b>اختر اللي يعجبك</b>زر «أبيها» تحت كل فكرة'; $('#copy').disabled = !(y + m);
   }
   const and = (l) => l.join(' و'), text = () => { const y = of('y'), m = of('m'), nm = [...y, ...m].map((n) => `${n} ${cards[n].d.name}`).join('، '); return `${y.length ? `اخترت: ${and(y)}` : ''}${y.length && m.length ? '، ويمكن: ' : m.length ? 'يمكن: ' : ''}${and(m)}\n(${nm})`; };
-  let tt = 0; const toast = (s) => { const t = $('#toast'); t.textContent = s; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => { t.hidden = true; }, 2600); };
-  function sheet(s) { const e = document.createElement('div'); e.className = 'sheet'; e.innerHTML = '<div role="dialog" aria-label="اختيارك"><h2>اضغط مطوّلًا على النص وانسخه</h2><textarea readonly></textarea><button class="b">تم</button></div>'; $('textarea', e).value = s; const x = () => e.remove(); $('.b', e).onclick = x; e.onclick = (v) => { if (v.target === e) x(); }; document.body.append(e); $('textarea', e).focus(); $('textarea', e).select(); }
-  $('#copy').onclick = async () => { const s = text(); let ok = false; try { await navigator.clipboard.writeText(s); ok = true; } catch { const t = document.createElement('textarea'); t.value = s; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); try { ok = document.execCommand('copy'); } catch { ok = false; } t.remove(); } if (ok) toast('انتسخ! الصقه في المحادثة'); else sheet(s); };
+  // ورقة الاختيار: النص ظاهر دائمًا، فلو منعت الصفحة النسخ ينسخه بإصبعه
+  async function put(t, s) { try { await navigator.clipboard.writeText(s); return true; } catch { t.focus(); t.setSelectionRange(0, s.length); try { return document.execCommand('copy'); } catch { return false; } } }
+  $('#copy').onclick = async () => {
+    const s = text(), e = document.createElement('div'); e.className = 'sheet'; e.innerHTML = '<div role="dialog" aria-modal="true" aria-label="اختيارك"><h2></h2><textarea readonly></textarea><p></p><div class="two"><button class="b" data-a="copy">انسخ</button><button class="b may" data-a="end">رجوع</button></div></div>'; document.body.append(e);
+    const t = $('textarea', e), h = $('h2', e), p = $('p', e), end = () => { e.remove(); removeEventListener('keydown', esc); $('#copy').focus(); }, esc = (k) => { if (k.key === 'Escape') end(); }, go = async () => { const ok = await put(t, s); h.textContent = ok ? 'انتسخ!' : 'انسخه بإصبعك'; p.textContent = ok ? 'ارجع للمحادثة والصقه وأرسله' : 'اضغط مطوّلًا على النص، ثم «نسخ»، والصقه في المحادثة'; if (!ok) { t.focus(); t.setSelectionRange(0, s.length); } };
+    t.value = s; addEventListener('keydown', esc); e.onclick = (v) => { const k = v.target.dataset.a; if (k === 'copy') go(); else if (k === 'end' || v.target === e) end(); }; await go();
+  };
   const sb = $('#snd'); sb.setAttribute('aria-pressed', Snd.on); sb.onclick = () => sb.setAttribute('aria-pressed', Snd.toggle()); if (flat) sb.hidden = true;
   paint(); window.AFKAR = { cards, open: (n) => open(cards[n]), text };
 })();

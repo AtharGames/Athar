@@ -29,7 +29,8 @@ Show.reg('5', {
       g1.position.set(-14 + t * 1.5, 10.4 + t * .02, -20.4); g2.position.set(9 - t * .8, 8.3, -12); g2.visible = false;
       H1.position.x = k(t, [[0, -4.4], [.9, 0, 'out'], [2.6, .25, 'lin'], [3.2, 5.6, 'in']]); H1.visible = t < 3.3; pg.fly(t, 12); pg.position.y = -1.93 + Math.abs(Math.sin(t * 6)) * .14; H1.rotation.z = Math.sin(t * 3) * .05;
       H2.visible = on(t, 3.2, 6.5); H2.position.x = k(t, [[3.2, -5.2], [4.1, 0, 'out'], [6.1, .2, 'lin'], [6.5, 4, 'in']]); H2.rotation.z = Math.sin(t * 3.4) * .07; pw.forEach((p, i) => { p.rotation.z = (i ? 1 : -1) * (.1 + Math.sin(t * 7) * .12); });
-      me.mood(t < 1.5 ? 'think' : t < 3.2 ? 'happy' : t < 6.4 ? 'sly' : 'happy').anim(on(t, 1.52, 3) ? 'cheer' : t > 7.3 ? 'wave' : 'idle'); b.mood(t < 3.2 ? 'happy' : t < 6.4 ? 'think' : 'happy').anim(on(t, 1.8, 3) ? 'cheer' : t > 7.6 ? 'cheer' : 'idle');
+      me.mood(t < 1.5 ? 'think' : t < 3.2 ? 'happy' : t < 6.4 ? 'sly' : 'happy').anim(on(t, 1.52, 3) || t > 7.3 ? 'wave' : 'idle'); b.mood(t < 3.2 ? 'happy' : t < 6.4 ? 'think' : 'happy').anim(on(t, 1.8, 3) ? 'cheer' : t > 7.6 ? 'cheer' : 'idle');
+      me.position.y = P.hop(t, 1.52, .4, .6) + P.hop(t, 2.05, .35, .4);
       red.mood(t < 4.65 ? 'happy' : t < 5.2 ? 'shock' : t < 7 ? 'sour' : 'shock').anim(on(t, 1.6, 3) || on(t, 4.62, 5) ? 'cheer' : t > 7 ? 'fall' : 'idle');
       // الكرسي يلقطه ويطلع به
       H3.visible = t > 6.35; const x = k(t, [[6.4, -7], [7.05, -2.35, 'lin'], [9.8, 1.7, 'io']]), y = k(t, [[7.05, 0], [8, .7], [9.8, 3.1, 'lin']]); H3.position.set(x, 5.1 + y, t > 7 ? 1.4 : 1.2); H3.rotation.z = Math.sin(t * 4) * .1; if (t > 7.02) { red.to(x + Math.sin(t * 4) * .24, 1.55 + y, 1.62, .15); } else red.to(-2.35, P.hop(t, 4.62, .35, .5), 1.5, .15); red.h.parts.L.visible = true;
