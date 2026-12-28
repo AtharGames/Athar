@@ -5,8 +5,8 @@ import asyncio, io, os, sys
 from PIL import Image
 from playwright.async_api import async_playwright
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'..','img','places'); URL=f"http://127.0.0.1:{os.environ.get('KH_PORT','8124')}/khabsa/index.html"
-SHOT={'habsha0':('habsha',(20,15,30),(0,2,0)),'thalj0':('thalj',(20,15,30),(0,2,0)),'wagha0':('wagha',(12,10,18),(0,1,0)),'wagha1':('wagha.1',(12,10,18),(0,1,0)),
-  'p1':('habsha.1',(26,18,34),(0,2,0)),'p2':('habsha.2',(26,18,34),(0,2,0)),'p3':('habsha.3',(26,18,34),(0,2,0)),'p4':('habsha.4',(26,18,34),(0,2,0))}
+SHOT={'habsha0':('habsha',(-3,5,-19),(3.5,4.6,-40)),'thalj0':('thalj',(11,6,21),(-1,5,-2)),'wagha0':('wagha',(9,6,16),(0,1.8,-4)),'wagha1':('wagha.1',(9,6,16),(0,1.8,-4)),
+  'p1':('habsha.1',(33,8,3),(8,5,-20)),'p2':('habsha.2',(-52,6.5,-15),(-27,5,1)),'p3':('habsha.3',(8,6,-9),(-12,4.5,-30)),'p4':('habsha.4',(-22,7,15),(-33.5,5,38))}
 INIT="const q=[];window.requestAnimationFrame=(f)=>{q.push(f);return q.length};window.cancelAnimationFrame=()=>{};window.__step=(t)=>{q.splice(0).forEach((f)=>f(t))}"
 OPEN="""async(gs)=>{const g=gs.split('.')[0],L=Core.list[g];document.querySelectorAll('#Z').forEach((e)=>e.remove());const z=document.createElement('div');z.id='Z';z.style.cssText='position:fixed;inset:0;z-index:999;background:#000';z.innerHTML='<div id="fld"></div>';document.body.append(z);document.body.className='full bigw tv';
  const p={};for(let i=0;i<6;i++)p['b'+i]={n:'',av:['0004','510h','3040','8300','c40k','a100'][i],j:i,on:true,b:true};const s=Core.next(Core.start(Core.lobby('b0',3,0,'بطاقة',gs),p,0,true),p,{},0);s.t0=0;const c={s,p,a:{},w:{},me:null,tv:true,now:()=>g==='habsha'?45000:20000,boss:()=>false,onTimeout(){},live:()=>true,put(){},submit(){},share:()=>Promise.resolve(true),nm:()=>''};window.__c=c;
