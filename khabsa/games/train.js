@@ -320,7 +320,7 @@
     const st = (i) => { const h = root.querySelector('#dt'); if (!h) return; h.textContent = STEPS[i]; root.querySelectorAll('.steps span').forEach((x, j) => x.classList.toggle('on', j <= i)); };
     wait(2600, () => st(1)); wait(5300, () => st(2)); const V = { stop() { UI.stop(); } };
     if (!W3.ok()) { const f = root.querySelector('.field'); f.style.cssText = 'display:grid;place-items:center;padding:18px;cursor:default;background:#E3AF72'; f.innerHTML = `<div style="width:60%">${Cast.svg(av, 'happy')}</div>`; return V; }
-    const t0 = performance.now(), now = () => performance.now() - t0, third = '' + ((+av[0] + 3) % 8) + ((+av[1] + 5) % 8), A = [{ id: 'd1', me: true, av, x: -.9, z: 5.6 }, { id: 'd2', name: '', av: av2 || '61', x: .9, z: -3.2 }, { id: 'd3', name: '', av: third, x: 1.2, z: 6.6 }];
+    const t0 = performance.now(), now = () => performance.now() - t0, third = ((Cast.part(av, 0) + 3) % 16).toString(36) + ((+av[1] + 5) % 8), A = [{ id: 'd1', me: true, av, x: -.9, z: 5.6 }, { id: 'd2', name: '', av: av2 || '61', x: .9, z: -3.2 }, { id: 'd3', name: '', av: third, x: 1.2, z: 6.6 }];
     // مسارات: [من, إلى, س, ص]
     const way = { d1: [[1000, 1900, -1, .3], [1900, 2400, -2.9, .5], [3500, 3720, -4, -.3]], d2: [[900, 1500, .4, -.1], [1500, 2100, -3.9, -.5], [3720, 4150, .7, -.5], [5700, 6300, 1.2, 3]], d3: [[1300, 2400, 2.1, 3.9], [2900, 3700, -1.2, 5.6], [4300, 5100, -1, 2]] };
     const G = { W: [{ i: 0, t0: 700, T: 5000, end: 7900 }], caps: () => ({ 2: 1 }) }, first = () => (now() < 3700 ? 'd2' : 'd1');

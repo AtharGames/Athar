@@ -12,7 +12,7 @@
   /* ---------- الألعاب: n الاسم، face [س، ص، ع، الحجم] مكان الوجه حين تحيا، fly تطير بدل أن تمشي
      p القطع بترتيب التركيب: [نوع القطعة، س، ص، ع، دوران ص]. القطعتان من نفس النوع تصلح إحداهما مكان الأخرى ---------- */
   const TOYS = [
-    { id: 'camel', n: 'الجمل', face: [2.34, 3.3, .36, .62], p: [['c-leg', .95, .65, 0], ['c-leg', -.95, .65, 0], ['c-body', 0, 1.82, 0], ['c-hump', -.15, 2.62, 0], ['c-neck', 1.6, 2.52, 0], ['c-head', 2.14, 3.36, 0], ['c-tail', -1.55, 1.9, 0]] },
+    { id: 'camel', n: 'الجمل', face: null, p: [['c-leg', .95, .65, 0], ['c-leg', -.95, .65, 0], ['c-body', 0, 1.82, 0], ['c-hump', -.15, 2.62, 0], ['c-neck', 1.6, 2.52, 0], ['c-head', 2.14, 3.36, 0], ['c-tail', -1.55, 1.9, 0]] },
     { id: 'car', n: 'الجيب', face: [.95, 1.98, .82, .7], p: [['j-axle', 1.2, .55, 0], ['j-axle', -1.2, .55, 0], ['j-base', 0, 1.05, 0], ['j-cab', -.25, 1.92, 0], ['j-lamp', 2.02, 1.08, 0], ['j-rack', -.25, 2.72, 0]] },
     { id: 'boat', n: 'السنبوك', face: [1.35, 1.02, .82, .62], p: [['b-sea', 0, .2, 0], ['b-hull', 0, .92, 0], ['b-deck', -.1, 1.5, 0], ['b-mast', .1, 2.75, 0], ['b-sail', .2, 2.9, .22], ['b-crate', -1.25, 1.94, 0]] },
     { id: 'kite', n: 'طيارة الصقر', face: null, fly: 1, p: [['k-tail', 0, .62, 0], ['k-stick', 0, 2.1, 0], ['k-cross', 0, 2.75, .06], ['k-left', -1.12, 2.35, .16], ['k-right', 1.12, 2.35, .16], ['k-head', 0, 3.55, .22]] },
@@ -64,7 +64,7 @@
       'k-cross': () => group(box(3.9, .2, .16, P.wood)),
       'k-left': () => group(E.extrude([[1, .85], [1, -.95], [-.2, -.55], [-1.1, .1], [-.95, .62]], .1, '#A9703A', .07), at(box(1.4, .13, .12, C.cream, 0), .25, .28, .02), at(box(1, .13, .12, C.cream, 0), .42, -.14, .02)),
       'k-right': () => group(E.extrude([[-1, .85], [-1, -.95], [.2, -.55], [1.1, .1], [.95, .62]], .1, '#A9703A', .07), at(box(1.4, .13, .12, C.cream, 0), -.25, .28, .02), at(box(1, .13, .12, C.cream, 0), -.42, -.14, .02)),
-      'k-head': () => { const b = cone(.2, .42, C.yel, 6, .05); b.rotation.x = Math.PI / 2 + .5; return group(ball(.52, '#C98B4E'), at(b, 0, -.12, .6), ...[-.22, .22].flatMap((x) => [at(ball(.13, '#fff', .035), x, .14, .42), at(ball(.065, C.ink, 0), x, .14, .54)]), at(cone(.12, .26, '#8A5A33', 5, .04), 0, .58, 0)); },
+      'k-head': () => { const b = cone(.2, .42, C.yel, 6, .05); b.rotation.x = Math.PI / 2 + .5; return group(ball(.52, '#C98B4E'), at(b, 0, -.12, .6), at(cone(.12, .26, '#8A5A33', 5, .04), 0, .58, 0)); },
       'r-feet': () => group(...[-.55, .55].flatMap((x) => [at(box(.66, .36, .95, '#5C8CA6'), x, -.1, .1), at(cyl(.16, .16, .34, '#8C949B', 10, .05), x, .22, 0)])),
       'r-body': () => group(box(1.9, 1.7, 1.2, '#4FB39A'), at(box(1.94, .14, 1.24, C.cream, 0), 0, -.55, 0)),
       'r-arms': () => group(...[-1, 1].flatMap((s) => [at(box(.4, 1.1, .46, '#6FB1E0'), s * 1.28, -.1, 0), at(ball(.26, C.yel, .06), s * 1.28, -.78, .04), at(ball(.24, '#8C949B', .06), s * 1.2, .48, 0)])),
@@ -136,7 +136,7 @@
     const arrow = K.cone(.26, .5, C.red, 4, .07); arrow.rotation.x = Math.PI; arrow.visible = false; spin.add(arrow);
     const coil = (() => { const Cv = new T.CatmullRomCurve3([...Array(41)].map((_, i) => new T.Vector3(Math.cos(i * .65) * .3, i / 40 * 1.5, Math.sin(i * .65) * .3))); const g = K.group(new T.Mesh(new T.TubeGeometry(Cv, 60, .1, 6), K.flat(C.ink)), new T.Mesh(new T.TubeGeometry(Cv, 60, .055, 6), K.mat('#C9D2D8'))); g.visible = false; add(g); return g; })();
     const free = (g) => { g.parent && g.parent.remove(g); };
-    // عيون وفم حين تحيا اللعبة
+    // عيون وفم حين تحيا اللعبة، للجمادات فقط. الجمل والصقر بلا ملامح
     const alive = (g, f) => { if (!f) return; const m = new T.Mesh(new T.PlaneGeometry(f[3] * 1.333, f[3]), new T.MeshBasicMaterial({ map: K.faceTex('happy'), transparent: true, depthWrite: false })); m.position.set(f[0], f[1], f[2]); m.renderOrder = 3; g.add(m); };
     function setup(toy, p, quiet) {
       ghosts.forEach((g) => free(g.g)); real.forEach(free); bits.forEach((b) => free(b.g)); ghosts = []; real = []; bits = []; if (plan3.children[0]) plan3.remove(plan3.children[0]); cur3 = toy; const pm = mini(toy, .46); plan3.add(pm);

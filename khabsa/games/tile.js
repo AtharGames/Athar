@@ -23,7 +23,7 @@
   const SYM = [
     { n: 'النجمة', c: '#F7C94B', d: poly(5, 45, 20) },
     { n: 'القلب', c: '#E8593F', d: 'M50 88C20 66 8 50 8 33C8 18 19 10 30 10C40 10 47 16 50 23C53 16 60 10 70 10C81 10 92 18 92 33C92 50 80 66 50 88Z' },
-    { n: 'السمكة', c: '#4DB2E3', d: 'M5 50C16 22 48 18 69 41L95 22V78L69 59C48 82 16 78 5 50Z', eye: [27, 45, 6] },
+    { n: 'السمكة', c: '#4DB2E3', d: 'M5 50C16 22 48 18 69 41L95 22V78L69 59C48 82 16 78 5 50Z' },
     { n: 'المثلث', c: '#3FA64A', d: 'M50 10L93 86H7Z' },
     { n: 'الوردة', c: '#B07BE0', d: petals(), eye: [50, 51, 11] },
     { n: 'البرق', c: '#6E5742', d: 'M60 5L16 57H43L34 95L84 39H55Z' }
@@ -150,7 +150,7 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
     const rings = [...Array(14)].map(() => { const m = new T.Mesh(new T.RingGeometry(.72, 1, 24), new T.MeshBasicMaterial({ color: '#F2FBFF', transparent: true, opacity: 0, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.userData.u = 9; add(m); return m; }); let rn = 0;
     const ripple = (x, z, s) => { const m = rings[rn++ % rings.length]; m.position.set(x, .06, z); m.userData.u = 0; m.userData.s = s; };
     const boat = (() => { const g = K.group(K.at(K.box(2.4, .55, 1.1, C.kraft), 0, .2), K.at(K.box(2, .06, .8, C.dark, 0), 0, .5)), f = K.flag(C.red, 1.7); f.scale.setScalar(.8); f.position.set(-.3, .4, 0); const q = K.bake(g); q.add(f); q.cloth = f.cloth; q.position.z = -10.3; return add(q); })();
-    const duck = (() => { const g = K.group(K.at(K.ball(.55, C.yel), 0, .3), K.at(K.ball(.36, C.yel), .42, .95), K.at(K.cone(.14, .32, '#F08A3C', 8, .04), .86, .9)); g.children[2].rotation.z = -1.57; [-1, 1].forEach((s) => g.add(K.at(K.ball(.07, C.ink, 0), .66, 1.06, s * .22))); return add(K.bake(g)); })();
+    const duck = (() => { const g = K.group(K.at(K.ball(.55, C.yel), 0, .3), K.at(K.ball(.36, C.yel), .42, .95), K.at(K.cone(.14, .32, '#F08A3C', 8, .04), .86, .9)); g.children[2].rotation.z = -1.57; return add(K.bake(g)); })();
     // علامتي: حلقة وسهم وكلمة أنت
     const rg = (a, b, c, y) => { const m = new T.Mesh(new T.RingGeometry(a, b, 28), new T.MeshBasicMaterial({ color: c })); m.rotation.x = -Math.PI / 2; m.position.y = y; return m; }, mark = K.group(rg(.8, 1.02, '#fff', .06), rg(.7, 1.12, C.ink, .04)), arrow = K.cone(.3, .5, C.red, 4, .08); arrow.rotation.x = Math.PI; const you = K.label('أنت', { h: 1.05, bg: C.yel, top: true }); you.renderOrder = 12; mark.visible = arrow.visible = you.visible = false; S.add(mark, arrow, you);
 

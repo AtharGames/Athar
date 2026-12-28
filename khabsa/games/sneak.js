@@ -85,12 +85,13 @@ body.tv .snk #fld{width:min(calc(100dvh - 46px),760px);height:calc(100dvh - 46px
   /* ---------- قطع اللعبة ---------- */
   const WOOD = '#9A5F34', TEAL = '#3E9C93', FUR = '#E8984A', FUR2 = '#B5652A';
   function catOf(K, E) {
-    const { T, C, at, box, ball, group, flat } = K, disc = (r, c, z, s = 24) => { const m = new T.Mesh(new T.CircleGeometry(r, s), flat(c)); m.position.z = z; return m; };
+    const { T, C, at, box, cyl, group, flat } = K, disc = (r, c, z, s = 24) => { const m = new T.Mesh(new T.CircleGeometry(r, s), flat(c)); m.position.z = z; return m; };
     const b = new T.Group(); b.add(at(box(1.9, 1.35, 1, FUR), 0, 0, 0)); [-1, 1].forEach((s) => { const e = E.extrude([[-.32, 0], [.32, 0], [s * .12, .56]], .3, FUR); b.add(at(e, s * .62, .66, 0)); b.add(at(E.tri(.3, .3, '#F2B8A0'), s * .64, .7, .27)); });
-    [-.32, 0, .32].forEach((x, i) => b.add(at(box(.13, i === 1 ? .42 : .3, .03, FUR2, 0), x, .5, .515))); [-1, 1].forEach((s) => [0, 1].forEach((k) => b.add(at(box(.3, .1, .03, FUR2, 0), s * .8, -.08 - k * .2, .515)))); b.add(at(box(.62, .34, .14, C.cream, .04), 0, -.36, .56)); b.add(at(box(.2, .13, .06, '#F08A8A', .03), 0, -.2, .66)); b.add(at(box(.34, .05, .03, C.ink, 0), 0, -.42, .645)); [-1, 1].forEach((s) => [0, 1].forEach((k) => { const w = box(.6, .035, .02, C.ink, 0); w.rotation.z = s * (k ? -.16 : .1); b.add(at(w, s * 1.05, -.28 - k * .14, .56)); }));
+    [-.32, 0, .32].forEach((x, i) => b.add(at(box(.13, i === 1 ? .42 : .3, .03, FUR2, 0), x, .5, .515))); [-1, 1].forEach((s) => [0, 1].forEach((k) => b.add(at(box(.3, .1, .03, FUR2, 0), s * .8, -.08 - k * .2, .515)))); [-1, 1].forEach((s) => [0, 1].forEach((k) => { const w = box(.6, .035, .02, C.ink, 0); w.rotation.z = s * (k ? -.16 : .1); b.add(at(w, s * 1.05, -.28 - k * .14, .56)); }));
     [-1, 1].forEach((s) => b.add(at(box(.42, .34, .5, C.cream), s * .66, -.86, .55)));
-    const g = group(K.bake(b)), eye = [-1, 1].map((s) => { const e = group(disc(.31, C.ink, 0), disc(.25, '#FFF', .012), at(disc(.12, C.ink, .024), 0, 0, .024)); at(e, s * .42, .1, .53); g.add(e); return e; }), brow = [-1, 1].map((s) => { const e = box(.62, .15, .1, C.ink, 0); at(e, s * .42, .42, .6); e.rotation.z = s * .34; g.add(e); return e; });
-    g.look = (x, y, sq) => { eye.forEach((e) => { e.children[2].position.set(x * .11, y * .11, .024); e.scale.y = sq; }); brow.forEach((e, i) => { e.position.y = .1 + .33 * sq; e.rotation.z = (i ? 1 : -1) * (.2 + .24 * sq); }); }; return g;
+    // بلا عيون ولا ملامح: على راسه كشّاف يلفّ على الجالسين، ومنه يطلع الضوء
+    b.add(at(box(2.0, .2, 1.1, C.red, .04), 0, .26, 0)); b.add(at(box(.5, .16, .14, C.ink, 0), 0, .26, .6)); const g = group(K.bake(b)), lamp = group(K.bake(group(at(cyl(.36, .3, .34, '#C5CDD4', 20, .055), 0, 0, 0))), at(disc(.3, '#FFF3C4', 0), 0, 0, 0)), glow = K.glow(1.5, '#FFE89A', .8); lamp.children[0].rotation.x = Math.PI / 2; lamp.children[1].position.z = .18; at(lamp, 0, .3, .84); glow.position.set(0, .3, 1.1); g.add(lamp, glow);
+    g.look = (x, y, sq) => { lamp.rotation.set(-y * .55, x * .75, 0); lamp.scale.setScalar(.8 + .34 * sq); glow.position.x = x * .24; glow.material.opacity = .35 + .5 * sq; }; return g;
   }
   // بيت القط: الروشن الكبير يفتح ويقفل
   function catHouse(K, E) {
@@ -164,7 +165,7 @@ body.tv .snk #fld{width:min(calc(100dvh - 46px),760px);height:calc(100dvh - 46px
       nr++; const now = o.now(), q = evAt(o.P, now), tk = still ? 0 : Math.floor(t * 14) / 14; let op = 0, k = 0, sh = 0, ph = 'eat';
       if (q) { if (now < q.b) { sh = .4 + .6 * (now - q.a) / (q.b - q.a); op = .035 + .03 * sh; ph = 'tell'; } else if (q.f) { op = Math.max(0, .07 * (1 - (now - q.b) / 120)); } else if (now < q.c) { op = ease((now - q.b) / 110); k = ease((now - q.b) / 170); ph = 'look'; } else { op = 1 - ease((now - q.c) / 200); k = 1 - ease((now - q.c) / 160); } }
       if (now < START && ph === 'eat') ph = 'wait'; const id = ph + (q ? q.a : ''); if (id !== key) { const was = key; key = id; o.ev(ph === 'eat' && q && q.f && was.startsWith('tell') ? 'fake' : ph, q); }
-      // عين القط تلفّ على الجالسين، وتثبت على من انكشف
+      // كشّاف القط يلفّ على الجالسين، ويثبت على من انكشف
       const got = V.filter((v) => v.got && now - v.gt < 900)[0], aim = got ? cap(got.x / Math.max(3, half), -1, 1) : Math.sin(now / 260); lkx += (aim - lkx) * Math.min(1, dt * 14);
       house.pose(tk, op, k, still ? 0 : sh, lkx); house.cat.look(lkx, -.75, got ? .62 : 1); bo += ((ph === 'look' ? .42 : 0) - bo) * Math.min(1, dt * 22); beam.material.opacity = bo; beam.visible = bo > .01;
       boat.position.y = -.1 + Math.sin(tk * 1.8) * .09; boat.rotation.z = Math.sin(tk * 1.5) * .03; boat2.position.x = 8.6 - (t * .25 % 6);
