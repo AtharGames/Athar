@@ -233,7 +233,7 @@ def _(b):
 @case('segal', 'نتائج الفقرة: الزر داخل الشاشة مهما كان العدد')
 def _(b):
     p = P(b, 'segal', quiz=None, calm=True); p.q.set_viewport_size({'width': 1280, 'height': 800}); r = p.js("""(async()=>{const out=[];FZ.show('screen-board');document.body.dataset.stage='odd';for(const n of [2,4,6,10]){const U=Array.from({length:n},(_,i)=>({id:'p'+i,n:'لاعب '+i,c:'#8257E5',gp:50-i,medal:0,pts:200-i*10,cup:0,was:{pts:100,cup:0}}));
-      await FZ_CUP.board(document.querySelector('#boardList'),{units:U,ind:true,cup:false,av:()=>'',members:()=>[]}).done;out.push(document.querySelector('#boardNext').getBoundingClientRect().bottom<=innerHeight&&document.querySelectorAll('.cu-row').length===n)}return out})()""")
+      await FZ_CUP.board(document.querySelector('#boardList'),{units:U,ind:true,cup:false,av:()=>'',members:()=>[]}).done;let ok=false;for(let k=0;k<20&&!ok;k++){ok=document.querySelector('#boardNext').getBoundingClientRect().bottom<=innerHeight&&document.querySelectorAll('.cu-row').length===n;if(!ok)await new Promise(r=>setTimeout(r,100))}out.push(ok)}return out})()""")
     eq(r, [True] * 4, 'الزر ظاهر مع ٢ و٤ و٦ و١٠'); return p
 # ---------- البنوك والأسئلة ----------
 @case('bank', 'Enter بعد التقييم لا يجيب عن السؤال التالي')

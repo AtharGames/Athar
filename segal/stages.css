@@ -631,3 +631,9 @@ body[data-stage]{--st:#8257E5; --st2:#FFD34D; --st-num:var(--gold); --st-dim:1; 
   .host[data-stage="mines"] .mx-list:has(.mx-row:nth-child(6)){display:grid; grid-template-columns:1fr 1fr; gap:.3rem;} .host[data-stage="mines"] .mx-list:has(.mx-row:nth-child(6)) .mx-row{padding:.125rem .5rem; font-size:1rem; gap:.25rem;} .host[data-stage="mines"] .mx-list:has(.mx-row:nth-child(6)) .mx-row em{font-size:1.2rem; min-width:2ch;} .host[data-stage="mines"] .mx-list:has(.mx-row:nth-child(6)) .mx-row span{font-size:.9rem;}
   .host[data-stage="mines"] .mines-host:not(.v2){grid-template:"board side" minmax(0,1fr) / auto minmax(0,1fr); align-items:center;} .host[data-stage="mines"] .mines-side .how{font-size:2rem; font-weight:800; line-height:1.5; text-align:center;} .host[data-stage="mines"] .mines-side .actor{font-size:1.4rem; padding:.375rem 1.125rem;}
 }
+/* الثيم الفاتح: بطاقة الانتظار على الجوال فوق خلفية فاتحة، فنصها داكن حتى تنقلب للنتيجة */
+[data-theme="light"] .st-me[data-r="wait"]{color:var(--text);} [data-theme="light"] .st-me[data-r="wait"] .me-t{text-shadow:none;}
+/* «ركّز!» في الوسط: الزاوية فوقها إطار العدسة */
+.play .look-tag{inset-inline:0; margin-inline:auto; width:max-content; top:.625rem;}
+/* الشاشات القصيرة: السؤال الطويل لا يلامس الخيارات */
+@media (max-height:700px){.play .pg-body > .q-big{padding-block:.125rem .5rem;}}

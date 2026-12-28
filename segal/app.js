@@ -762,7 +762,7 @@
     const tp = applyScores(pp, ind || g.mode === 'solo' ? null : (res.tp || {}), { bank: bankOn });
     const rev = Object.assign({}, res.rev, { pp, tp: ind ? {} : tp }, bankOn && lastBank ? { bank: lastBank } : {});
     // لحظة ظهور الجواب بوقت الخادم: تتزامن عليها الشاشة والجوالات، فلا يسبق جوال الشاشة
-    const cue = ST.id && g.cue ? now() + 150 + g.cue(run.cur.d, res.rev || {}) : 0;
+    const cue = ST.id && g.cue ? now() + 150 + (F.reduced() ? 250 : g.cue(run.cur.d, res.rev || {})) : 0; // شاشة عليها «تقليل الحركة» تكشف فورًا، فلا تنتظرها الجوالات
     await setState(Object.assign({}, S, { ph: 'reveal', k: JSON.stringify(rev) }, cue ? { at: Math.round(cue) } : {}));
     const rev_r = S.r;
     saveRun();
