@@ -567,11 +567,12 @@
   }
   // الجوكر: مرة واحدة لكل فريق في البطولة، ويُعلن قبل بداية الفقرة
   function jokerUI() {
-    if (ind || !SET.cup || run.queue.length < 2) return;
-    let el = $('.cu-jbox', $('#stage'));
-    if (!el) { el = document.createElement('div'); el.className = 'cu-jbox'; $('#stage').append(el); el.addEventListener('click', onJoker); }
+    // في صف الأزرار لا داخل اللوحة: ارتفاع اللوحة ثابت، فكان الصندوق ينزل تحت الأزرار ولا تصله الضغطة
+    let el = $('.stage-foot .cu-jbox');
+    if (ind || !SET.cup || run.queue.length < 2 || S.ph !== 'intro') { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.className = 'cu-jbox'; $('.stage-foot').insertBefore(el, $('#nextBtn')); el.addEventListener('click', onJoker); }
     const gi = String(run.gi);
-    el.innerHTML = `<p><b class="cu-jk">الجوكر</b> مين يضاعف نقاط بطولته في هذه الفقرة؟ مرة واحدة لكل فريق.</p><div class="cu-js">${teamIds().map((t) => {
+    el.innerHTML = `<p><b class="cu-jk">الجوكر</b> <span>مين يضاعف بطولته هنا؟ مرة لكل فريق</span></p><div class="cu-js">${teamIds().map((t) => {
       const u = SCORE.J && SCORE.J[t] != null ? String(SCORE.J[t]) : null, past = u != null && u !== gi;
       return `<button type="button" data-t="${t}" style="--tc:${T[t].c}" aria-pressed="${u === gi}" ${past ? 'disabled' : ''}>${esc(T[t].n)}${u === gi ? ' ×٢' : past ? ` <small>لعبه في ${esc(G[run.queue[+u].id].name)}</small>` : ''}</button>`;
     }).join('')}</div>`;
@@ -584,7 +585,7 @@
   }
   function renderIntro() {
     const g = gameOf(), q = run.queue[run.gi];
-    head(g, `الفقرة ${ar(run.gi + 1)} من ${ar(run.queue.length)} — ${ar(q.rounds)} ${q.rounds > 2 ? 'جولات' : q.rounds === 2 ? 'جولتان' : 'جولة'}`);
+    head(g, `الفقرة ${ar(run.gi + 1)} من ${ar(run.queue.length)} — ${q.rounds === 1 ? 'جولة واحدة' : q.rounds === 2 ? 'جولتان' : `${ar(q.rounds)} ${q.rounds > 10 ? 'جولة' : 'جولات'}`}`);
     $('#timer').innerHTML = ''; $('#answered').innerHTML = '';
     const roles = ind ? '' : g.mode === 'duel'
       ? `<div class="roles"><b>الرسّامون:</b> ${Object.keys(run.dw || {}).map((pid) => `<span class="tchip" style="--tc:${T[P[pid].t].c}">${AV(pid)}✏️ ${esc(P[pid].n)}</span>`).join('') || 'ما فيه أحد متصل'} <button class="chip" id="reDraw">بدّل الرسّامين</button></div>`
@@ -1149,6 +1150,7 @@
   $('#teamsBoard').addEventListener('click', (e) => { const b = e.target.closest('.pchip'); if (b) playerMenu(b.dataset.pid); });
   $('#pmClose').addEventListener('click', () => { $('#pMenu').hidden = true; });
   $('#pMenu').addEventListener('click', (e) => { if (e.target.id === 'pMenu') $('#pMenu').hidden = true; });
+  let skipT = -1e4;
   $('#nextBtn').addEventListener('click', () => {
     if (S.ph === 'intro') { startRound(); return; }
     if (S.ph === 'play') {
@@ -1156,7 +1158,8 @@
       if (S.g === 'mines') { if (S.sub === 'place') minesStartTurns(); else minesTimeout(); return; }
       endRound(); return;
     }
-    if (S.ph === 'reveal') { if (!ST.skip()) afterRound(); }
+    // الضغطة الثانية السريعة بعد «تخطَّ الكشف» تُهمل، حتى يُرى من فاز
+    if (S.ph === 'reveal') { if (ST.skip()) skipT = performance.now(); else if (performance.now() - skipT > 700) afterRound(); }
   });
   $('#swapBtn').addEventListener('click', swapRound);
   $('#skipBtn').addEventListener('click', async () => {

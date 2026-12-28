@@ -9,7 +9,7 @@
 .cap{position:relative; z-index:4; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 .75rem; align-items:center;}
 .cap .t{display:flex; flex-wrap:wrap; align-items:baseline; gap:0 .625rem; min-height:2.75rem; align-content:center;} .cap b{font-size:1.75rem; line-height:1.25;} .cap b.lg{font-size:1.4rem;} .cap small{font-size:.92rem;}
 .cap .line{grid-column:1/-1; font-weight:700; font-size:1.06rem; line-height:1.45; min-height:1.55rem;} .cap .line.big{font-size:1.3rem; line-height:1.2;}
-.next{min-height:2.75rem; padding:0 .875rem .125rem; border:0; border-radius:.75rem; background:var(--wi); color:var(--wb); font-weight:700; font-size:1rem;}
+.next{display:inline-flex; align-items:center; justify-content:center; text-decoration:none; min-height:2.75rem; padding:0 .875rem .125rem; border:0; border-radius:.75rem; background:var(--wi); color:var(--wb); font-weight:700; font-size:1rem;}
 .play{position:relative; z-index:2; min-height:0; min-width:0;}
 .foot-b{position:relative; z-index:4; display:grid; grid-template-columns:1fr 1fr; gap:.625rem; min-height:3.5625rem; align-content:start;} .foot-b{grid-row:3;} .foot-b .wide{grid-column:1/-1;}
 /* قبل النتيجة: من أنتم ومن الخصم */
@@ -58,7 +58,7 @@
 
 /* سِجَال: المس المختلف */
 .odd{height:100%; aspect-ratio:1; max-width:100%; margin:0 auto; display:grid; grid-template:repeat(3,minmax(0,1fr))/repeat(3,1fr); gap:.5rem;} .odd button{border:0; border-radius:.875rem; background:#3A2D74; padding:12%; min-height:2.75rem; min-width:0; box-shadow:0 .25rem 0 #150E33;} .odd button:active{transform:translateY(.1875rem); box-shadow:0 .0625rem 0 #150E33;} .odd svg{width:100%; height:100%; display:block;}
-.odd .no{animation:oddNo .3s ease;} @keyframes oddNo{25%{transform:translateX(-6px);} 70%{transform:translateX(5px);}} .odd .yes{background:#FFC94A;} .odd.done button:not(.yes){opacity:.4;} .odd.wait svg{visibility:hidden;}
+.odd .no{animation:oddNo .3s ease;} @keyframes oddNo{25%{transform:translateX(-6px);} 70%{transform:translateX(5px);}} .odd .yes{background:#5B49B4; outline:.25rem solid #fff; outline-offset:-.0625rem;} .odd.done button:not(.yes){opacity:.4;} .odd.wait svg{visibility:hidden;}
 
 /* حقل الألغام */
 .w-mines{background:linear-gradient(#241C14 0 58%,#4A3820);} .field{height:100%; aspect-ratio:1.15; max-width:100%; margin:0 auto; display:grid; grid-template:repeat(3,minmax(0,1fr))/repeat(3,1fr); gap:.4375rem;}

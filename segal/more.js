@@ -531,7 +531,7 @@ window.FZ_MORE = (() => {
     me: ({ d, rev, m }, r) => {
       const v = (rev.s || {})[m.pid] == null ? null : (rev.pp || {})[m.pid] || 0; if (v == null) return { title: 'ما وصلت رسمتك' };
       const T = v >= 85 ? ['يد مهندس!', 'كأنك راسمها بمسطرة'] : v >= 65 ? ['حلوة!', 'باقي لمسة وتكمل'] : v >= 40 ? ['قريبة!', 'الشكل واضح، والخط هرب شوي'] : ['خط مستقل!', 'الجاية خذها على مهلك'];
-      return { st: v >= 65 || r.rank === 1 ? 'ok' : v >= 40 ? 'mid' : 'no', title: T[0], line: T[1], top: 'أقرب خط!', stat: ['نسبتك', `${ar(v)}٪`], extra: `<div class="md-me">${sheet(d.s, rev.s[m.pid])}</div>` };
+      return { st: v >= 65 || r.rank === 1 ? 'ok' : v >= 40 ? 'mid' : 'no', title: T[0], line: r.rank === 1 && v < 65 ? 'خطك أقربهم للشكل هالمرة' : T[1], top: 'أقرب خط!', stat: ['نسبتك', `${ar(v)}٪`], extra: `<div class="md-me">${sheet(d.s, rev.s[m.pid])}</div>` };
     }
   });
 

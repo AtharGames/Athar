@@ -204,7 +204,7 @@ window.FZ_STAGES = (() => {
       $('.me-t', el).textContent = r.title || HEAD[r.st]; $('.me-l', el).textContent = line;
       const pb = $('.me-p b', el); $('.me-p small', el).textContent = r.unit || (o.bank && r.pts ? 'تنصب في الحصالة' : 'نقطة');
       count(pb, r.pts, 720);
-      $('.me-s', el).innerHTML = (r.stat ? `<div><small>${r.stat[0]}</small><b>${r.stat[1]}</b></div>` : '') + `<div class="me-r"><small>${r.rank ? 'ترتيبك' : o.id === 'mines' ? 'صمدوا' : 'أصابوا'}</small><b>…</b></div>`;
+      $('.me-s', el).innerHTML = (r.stat ? `<div><small>${r.stat[0]}</small><b>${r.stat[1]}</b></div>` : '') + `<div class="me-r"><small>${r.rank ? 'ترتيبك' : ({ mines: 'صمدوا', krasi: 'جلسوا', tar: 'كسبوا نقاط', habl: 'كسبوا نقاط' })[o.id] || 'أصابوا'}</small><b>…</b></div>`;
       $('.me-x', el).innerHTML = r.extra || '';
       if (r.st === 'ok') { FX.right(); F.vibrate([35, 45, 70]); } else if (r.st === 'mid') { FX.pop(700); F.vibrate(45); } else if (r.st === 'no') { FX.play('k-card', 0.5, 0.8); F.vibrate(45); }
     };

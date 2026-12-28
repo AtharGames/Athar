@@ -82,7 +82,9 @@ if (window.AtharAccount) window.AtharAccount.mount(document.getElementById('acco
     });
   }
   sel.forEach((s) => s.addEventListener('change', () => { roll(s); requestAnimationFrame(() => requestAnimationFrame(sort)); }));
-  if (sel.some((s) => s.value)) { sel.forEach((s) => { s.closest('.word').querySelector('.w-t').textContent = s.selectedOptions[0].textContent; }); sort(); } // المتصفح يتذكر الاختيار عند الرجوع
+  // المتصفح يتذكر الاختيار عند الرجوع من لعبة، ويعيده بعد تحميل الصفحة لا قبله
+  const sync = () => { let off = false; sel.forEach((s) => { const w = s.closest('.word').querySelector('.w-t'), v = s.selectedOptions[0].textContent; if (w.textContent !== v) { w.textContent = v; off = true; } }); if (off) sort(); };
+  sync(); addEventListener('pageshow', sync); addEventListener('load', () => setTimeout(sync, 60));
 
   // «اختر لنا لعبة»: من اللي يناسب الجملة، والمسرح يكشفها
   const btn = document.getElementById('luckyBtn'), S = window.AtharStage; let last = null;
@@ -91,7 +93,7 @@ if (window.AtharAccount) window.AtharAccount.mount(document.getElementById('acco
     if (matchMedia('(max-width:899px)').matches) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
     else g.el.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
     games.forEach((x) => x.el.classList.remove('won')); g.el.classList.add('won'); setTimeout(() => g.el.classList.remove('won'), 2400);
-    if (S) { await S.show(id, { dots: true, from: btn }); const a = document.querySelector('.stage .foot-b a, .stage .foot-b button'); if (a) a.focus({ preventScroll: true }); }
+    if (S) { await S.show(id, { dots: true, from: btn }); const st = document.querySelector('.stage'), n = st.querySelector('.next'); if (n && !st.querySelector('[data-go]')) { const go = document.createElement('a'); go.className = 'next'; go.dataset.go = id; go.href = `${id}/`; go.textContent = 'يلا نلعب'; n.replaceWith(go); } const a = st.querySelector('[data-go]'); if (a) a.focus({ preventScroll: true }); }
     if (window.AtharSound) window.AtharSound.chirp(0, 3200);
   });
 })();
@@ -109,7 +111,7 @@ if (window.AtharAccount) window.AtharAccount.mount(document.getElementById('acco
   const ask = letters => (letters ? 'أربعة حروف عربية، وندخلكم خبصة.' : 'خمسة أرقام، وبعدها نسألكم عن اللعبة.');
   function read() {
     const code = letters ? khabsa(inp.value) : digits(inp.value), ok = letters ? !!code : code.length === 5; go.hidden = !ok; go.replaceChildren();
-    if (!ok) { msg.textContent = ask(letters); return false; }
+    if (!ok) { msg.textContent = /[a-z]/i.test(inp.value) ? 'الرمز الإنجليزي للأسطول البحري أو مسرح الجريمة: افتحوا اللعبة من القائمة واكتبوه فيها.' : ask(letters); return false; }
     go.classList.toggle('one', letters); if (letters) { go.append(link('khabsa', `khabsa/?g=${code}`)); msg.textContent = 'تمام! المسوا خبصة وادخلوا.'; } else { GO.forEach(([id, u]) => go.append(link(id, u + code))); msg.textContent = 'أي لعبة على الشاشة؟'; }
     return true;
   }

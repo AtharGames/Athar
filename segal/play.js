@@ -447,7 +447,7 @@
       ${last ? `<div class="m-flash ${last.boom ? 'boom' : 'ok'}">${last.boom ? `💥 انفجر على ${esc(nm(last.ak))}!` : `✓ ${esc(nm(last.ak))} نجا +١٠`}</div>`
       : pick ? `<div class="m-turn pick" style="--tc:${col(pick.ak)}">⏳ <b>${esc(nm(pick.ak))}</b> يفتح خانة…</div>`
         : myTurn ? '<div class="m-turn me">دورك! اختر خانة 👇</div>' : `<div class="m-turn" style="--tc:${col(S.ak)}">الدور على <b>${esc(nm(S.ak))}</b></div>`}
-      ${iAmOut ? '<p class="m-msg out">انفجر عليكم لغم في هذي الجولة 💥</p>' : `<p class="m-msg">رصيدكم بالجولة: <b>${ar((d.pot || {})[mine] || 0)}</b></p>`}
+      ${iAmOut ? `<p class="m-msg out">${m.ind ? 'انفجر عليك' : 'انفجر عليكم'} لغم في هذي الجولة 💥</p>` : `<p class="m-msg">${m.ind ? 'رصيدك' : 'رصيدكم'} بالجولة: <b>${ar((d.pot || {})[mine] || 0)}</b></p>`}
       ${GM.minesBoard({ n, rev: d.rev || {} }, { mark: myBomb != null ? myBomb : -1, tap: myTurn, pick: pick ? pick.cell : -1 })}
       <div class="mx-mini">${(d.order || []).map((ak) => { const out = (d.out || []).includes(ak); return `<span class="mx-chip ${out ? 'out' : ''} ${ak === S.ak && !last ? 'now' : ''} ${ak === mine ? 'me' : ''}" style="--tc:${col(ak)}">${esc(nm(ak))}<b>${out ? '💥' : ar((d.pot || {})[ak] || 0)}</b></span>`; }).join('')}</div></div>`;
     if (myTurn) { F.vibrate([80, 60, 80]); FX.whistle(); }

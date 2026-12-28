@@ -224,6 +224,17 @@ def _(b):
       FZ_GAMES.GAMES.habl.phoneRev(e,{d:{m:'q',u:['a','b'],q:[]},rev:{v:{0:3,1:1},V:{a:3,b:1},W:{}},P,T,ind:false,me:{pid:'a',ind:false},cue:()=>t0+1500-performance.now()});
       await w(700);const before=/x|y/.test(e.textContent);await w(1700);return [before,/x/.test(e.textContent)]})()""")
     eq(r, [False, True], 'قبل النهاية ثم بعدها'); return p
+@case('segal', 'البطولة: ضغطة الفأرة تصل زر الجوكر وقت الشرح')
+def _(b):
+    p = P(b, 'segal', quiz=None); p.q.set_viewport_size({'width': 1280, 'height': 800}); p.put('fazaa-settings', {'play': 'teams', 'teams': 2, 'cup': True, 'aiV': 1, 'demo': True, 'playlist': [{'id': 'draw', 'on': True, 'rounds': 1}, {'id': 'odd', 'on': True, 'rounds': 1}]})
+    p.open('segal/?net=local'); p.wait(900); p.click('#openRoom'); p.q.wait_for_selector('#screen-lobby.active'); p.click('#startShow'); p.wait(1500)
+    x = p.q.locator('.cu-jbox button').first.bounding_box(); p.q.mouse.click(x['x'] + x['width'] / 2, x['y'] + x['height'] / 2); p.wait(300)
+    eq(p.q.locator('.cu-jbox button').first.get_attribute('aria-pressed'), 'true', 'الجوكر انضغط'); return p
+@case('segal', 'نتائج الفقرة: الزر داخل الشاشة مهما كان العدد')
+def _(b):
+    p = P(b, 'segal', quiz=None, calm=True); p.q.set_viewport_size({'width': 1280, 'height': 800}); r = p.js("""(async()=>{const out=[];FZ.show('screen-board');document.body.dataset.stage='odd';for(const n of [2,4,6,10]){const U=Array.from({length:n},(_,i)=>({id:'p'+i,n:'لاعب '+i,c:'#8257E5',gp:50-i,medal:0,pts:200-i*10,cup:0,was:{pts:100,cup:0}}));
+      await FZ_CUP.board(document.querySelector('#boardList'),{units:U,ind:true,cup:false,av:()=>'',members:()=>[]}).done;out.push(document.querySelector('#boardNext').getBoundingClientRect().bottom<=innerHeight&&document.querySelectorAll('.cu-row').length===n)}return out})()""")
+    eq(r, [True] * 4, 'الزر ظاهر مع ٢ و٤ و٦ و١٠'); return p
 # ---------- البنوك والأسئلة ----------
 @case('bank', 'Enter بعد التقييم لا يجيب عن السؤال التالي')
 def _(b):
