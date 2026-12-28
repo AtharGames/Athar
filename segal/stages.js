@@ -494,7 +494,7 @@ window.FZ_STAGES = (() => {
     ['.host .stage .pl-n', '.pin-qt', 2.75, 4.8, 'pin'],
     ['.host .stage > .q-big', '.q-big', 2.75, 4, 'order odd'],
     ['.host .cards-row .oc-t', '.ocard', 1.3, 4, 'order'],
-    ['.host .stage .od-t', '.od-tile', 1.6, 3.8, 'odd'],
+    ['.host .stage .od-t', '.od-tile', 1.6, 3.4, 'odd'],
     ['.host .pv-rev .verse', '.pv-box', 2.2, 4, 'proverb'],
     ['.host .stage > .pv-box .verse', '.pv-box', 2.75, 4, 'proverb'],
     ['.play .pg-body > .pv-box .verse', '.pv-box', 1.2, 1.9, 'proverb'],
