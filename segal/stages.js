@@ -368,7 +368,7 @@ window.FZ_STAGES = (() => {
   const bino = svg('0 0 240 200', '<path d="M84 34h72v40H84z" fill="#22424F"/><path d="M28 60q0-26 26-26h22q26 0 26 26l10 70H14z" fill="#2F5A6B"/><path d="M138 60q0-26 26-26h22q26 0 26 26l14 70h-88z" fill="#2F5A6B"/><circle cx="62" cy="136" r="52" fill="#1B3440"/><circle cx="178" cy="136" r="52" fill="#1B3440"/><circle cx="62" cy="136" r="38" fill="#7FD6F5"/><circle cx="178" cy="136" r="38" fill="#7FD6F5"/><path d="M40 128a24 24 0 0 1 22-20M156 128a24 24 0 0 1 22-20" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M52 34V18h28v16M160 34V18h28v16" fill="#1B3440"/>');
   ST.add('hawk', {
     name: 'القمة', c: '#1590C4', c2: '#FFE2A0', c0: '#04202C', gate: 'vsplit', snd: ['k-lid', 0.9],
-    set: () => `<b class="sh-peaks">${peaks}</b><b class="sh-bino">${bino}</b>`, aura: () => '<i class="ma-lens"></i>', pick: pickOpt, me: mcMe('الأسرع!')
+    set: () => `<b class="sh-peaks">${peaks.replace('<svg ', '<svg preserveAspectRatio="xMidYMax slice" ')}</b><b class="sh-bino">${bino}</b>`, aura: () => '<i class="ma-lens"></i>', pick: pickOpt, me: mcMe('الأسرع!')
   });
 
   // ---------- وش في اللقطة؟: شريط فيلم ----------
@@ -404,8 +404,8 @@ window.FZ_STAGES = (() => {
     me: ({ rev, m }, r) => {
       const v = (rev.sc || {})[m.pid]; if (v == null) return {};
       const h = (rev.hits || {})[m.pid] || [], n = Object.values(rev.sc).filter((x) => x > v).length + 1;
-      const T = v >= 65 ? ['عينك كاميرا!', 'ما فاتك شي'] : v >= 35 ? ['وصف حلو!', 'زد التفاصيل وتفوز'] : ['بداية', 'العدد واللون والمكان كلها تنحسب'];
-      return { st: v >= 65 || (n === 1 && v >= 20) ? 'ok' : v >= 35 ? 'mid' : 'no', title: T[0], line: T[1], top: 'أدق وصف!', rank: n, of: Object.keys(rev.sc).length, stat: ['الدقة', `${ar(v)} <small>من ١٠٠</small>`], extra: h.length ? `<div class="me-hits"><small>أصبت:</small>${h.slice(0, 7).map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : '' };
+      const T = v >= 65 ? ['عينك كاميرا!', 'ما فاتك شي'] : v >= 35 ? ['وصف حلو!', 'زد التفاصيل وتفوز'] : ['بغيت أكثر!', 'العدد واللون والمكان كلها تنحسب'];
+      return { st: v >= 65 || (n === 1 && v >= 20) ? 'ok' : v >= 35 ? 'mid' : 'no', title: T[0], line: n === 1 && v < 65 ? 'ما أحد سبقك بالدقة' : T[1], top: 'أدق وصف!', rank: n, of: Object.keys(rev.sc).length, stat: ['الدقة', `${ar(v)} <small>من ١٠٠</small>`], extra: h.length ? `<div class="me-hits"><small>أصبت:</small>${h.slice(0, 7).map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : '' };
     }
   });
 
@@ -456,7 +456,7 @@ window.FZ_STAGES = (() => {
   const flagS = svg('0 0 200 200', '<path d="M20 176q80-40 160 0z" fill="#C9A968"/><circle cx="100" cy="146" r="40" fill="#2B2F45"/><path d="M100 96v14M62 118l10 9M138 118l-10 9" stroke="#2B2F45" stroke-width="12" stroke-linecap="round"/><circle cx="86" cy="132" r="9" fill="#fff" opacity=".35"/><path d="M100 98q4-26 30-28" stroke="#C9A968" stroke-width="7" fill="none" stroke-linecap="round"/><path class="fz-sp" d="M132 52l6 12 12 6-12 6-6 12-6-12-12-6 12-6z" fill="#FFD34D"/><path d="M20 176q80-40 160 0z" fill="#C9A968" opacity=".9"/>');
   ST.add('mines', {
     name: 'البر الليلي', c: '#4E58B4', c2: '#F2D08A', c0: '#0B0E24', gate: 'vsplit', snd: ['k-dig', 0.9], crowd: false,
-    set: () => `<b class="sn-stars"></b><b class="sn-moon"></b><b class="sn-dunes">${dunes}</b><b class="sn-mine">${flagS}</b>`, aura: () => '<i class="ma-halo"></i>',
+    set: () => `<b class="sn-stars"></b><b class="sn-moon"></b><b class="sn-dunes">${dunes.replace('<svg ', '<svg preserveAspectRatio="xMidYMax slice" ')}</b><b class="sn-mine">${flagS}</b>`, aura: () => '<i class="ma-halo"></i>',
     me: ({ d, rev, key, m }) => {
       const out = (rev.out || []).includes(key), pot = (rev.pot || {})[key] || 0, all = Object.keys(rev.pot || {}), alive = all.filter((k) => !(rev.out || []).includes(k));
       return { st: out ? 'no' : 'ok', pts: out ? 0 : pot, title: out ? 'بووم!' : m.ind ? 'نجوت!' : 'نجوتوا!', line: out ? 'لغم خبّاه غيركم، والجاية أحذر' : 'أعصاب من حديد', top: 'آخر الصامدين!', rank: out ? 0 : 1 + alive.filter((k) => (rev.pot[k] || 0) > pot).length, of: all.length, right: alive.length, tie: alive.length > 1, stat: null, unit: 'نقطة' };
@@ -493,8 +493,8 @@ window.FZ_STAGES = (() => {
     ['.host .stage > .pcard .pc-txt b', '.pc-txt', 2.75, 4.6, 'price'],
     ['.host .stage .pl-n', '.pin-qt', 2.75, 4.8, 'pin'],
     ['.host .stage > .q-big', '.q-big', 2.75, 4, 'order odd'],
-    ['.host .cards-row .oc-t', '.ocard', 1.3, 2.4, 'order'],
-    ['.host .stage .od-t', '.od-tile', 1.6, 3.2, 'odd'],
+    ['.host .cards-row .oc-t', '.ocard', 1.3, 4, 'order'],
+    ['.host .stage .od-t', '.od-tile', 1.6, 3.8, 'odd'],
     ['.host .pv-rev .verse', '.pv-box', 2.2, 4, 'proverb'],
     ['.host .stage > .pv-box .verse', '.pv-box', 2.75, 4, 'proverb'],
     ['.play .pg-body > .pv-box .verse', '.pv-box', 1.2, 1.9, 'proverb'],

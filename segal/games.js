@@ -437,7 +437,7 @@ window.FZ_GAMES = (() => {
         const r = rows.find((x) => x.dataset.p === pid); if (!r) return;
         board.appendChild(r);
         const n = (rv.nc || {})[pid] || 0, b = $('.or-pts', r);
-        b.innerHTML = n === 4 ? `✨ مثالي ${plus(sc[pid] || 0)}` : plus(sc[pid] || 0);
+        b.innerHTML = n === 4 ? `<span class="or-perf">✨ مثالي </span>${plus(sc[pid] || 0)}` : plus(sc[pid] || 0);
         r.classList.add(n === 4 ? 'perfect' : n ? 'part' : 'zero');
         r.style.animationDelay = Math.min(i * 60, 500) + 'ms'; r.classList.add('reord');
       });
