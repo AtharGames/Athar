@@ -101,6 +101,8 @@
 | شيء من المجسمات على طريق الكرة | `python3 nuqra/tests/clear.py hail` |
 | ضربات الخروج العادية من كل ساحة: كم منها يسقط في المكان التالي | `node nuqra/tests/exits.js fayfa disah.8` |
 | تعليق ابتلع كودًا بعده في السطر نفسه | `python3 nuqra/tests/lint.py` |
+| كل قطع العوالم وصلت ورُسمت (البيوت والصخور) | `python3 nuqra/tests/parts.py` |
+| شقوق تسقط منها الكرة ببطء | `node nuqra/tests/cracks.js fayfa.9` |
 
 محاكي الغرف: مجلد فيه `db.jar` من `https://storage.googleapis.com/firebase-preview-drop/emulator/firebase-database-emulator-v4.11.2.jar`، و`sdk/` فيه `firebase-app.js` و`firebase-database.js` من نسخة 13.4.0 بعد جعل روابطهما الداخلية نسبية. ومكان المجلد في المتغير `NQ_FB`.
 

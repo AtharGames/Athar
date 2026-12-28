@@ -164,7 +164,7 @@
       b.floor(rect(-Q, -Q, Q, Q), { wall: false, tag: 'court', skin: 'court' }); b.pool(rect(-I, -I, I, I), { z: -0.42, skin: 'moat' });
       for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) b.box(x * (Q + 0.02), y * (Q + 0.02), 1.0, 1.0, 1.7, { mat: 'wall', skin: 'keep', down: 0.6 });
       const L = I - Q - 0.02, wd = 2.24; [['janub', 'x', 0, -1, 2], ['sharq', 'y', 1, 0, 1], ['shamal', 'x', 0, 1, 0], ['gharb', 'y', -1, 0, 3]].forEach(([n, ax, dx, dy, k]) => { const s = ax === 'x' ? -dy : dx, up = (90 * D) * (ax === 'x' ? -s : -s); b.mover(n, { axis: ax, piv: [dx * Q, dy * Q, 0], rot: { st: [0, 1, 2, 3].map((q) => (q === k ? 0 : up)), dur: 72 } }, (m) => m.floor(ax === 'x' ? rect(-wd, dy > 0 ? Q + 0.02 : -Q - 0.02 - L, wd, dy > 0 ? Q + 0.02 + L : -Q - 0.02) : rect(dx > 0 ? Q + 0.02 : -Q - 0.02 - L, -wd, dx > 0 ? Q + 0.02 + L : -Q - 0.02, wd), { z: -0.005, wall: false, under: true, th: 0.2, mat: 'wood', skin: 'fold' })); });
-      b.mover('hujra', { axis: 'z', piv: [0, 0, 0], rot: { spin: 1, per: 340 } }, (m) => m.wall([[-0.44, -1.1], [-1.1, -1.1], [-1.1, 1.1], [1.1, 1.1], [1.1, -1.1], [0.44, -1.1]], { h: 0.34, down: 0, t: 0.18, skin: 'jass' }));
+      b.mover('hujra', { axis: 'z', piv: [0, 0, 0], rot: { spin: 1, per: 400 } }, (m) => m.wall([[-0.6, -1.1], [-1.1, -1.1], [-1.1, 1.1], [1.1, 1.1], [1.1, -1.1], [0.6, -1.1]], { h: 0.34, down: 0, t: 0.18, skin: 'jass' }));
       b.tee(0, -7.4).cup(0, 0);
     } });
 
