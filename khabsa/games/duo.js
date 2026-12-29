@@ -226,7 +226,7 @@
     play(c, el) {
       UI.stop(); const my = ++gen, E = eng = engine(c), box = el.querySelector('#fld'), now = E.now, me = E.mine >= 0 ? E.TT[E.mine] : null, nm = (i) => (i === c.me ? 'أنت' : i ? c.nm(i) : 'آلي'), mate = me ? me.ids.find((i) => i !== c.me) : null;
       c.onTimeout(() => { E.tick(0); E.final(now(), true); });
-      const dead = () => { E.dead = true; if (my === gen && box.isConnected) box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default"><h2 class="c">جوالك ما يدعم هالجولة، وخويك يكمل عنك</h2></div>'; };
+      const dead = () => { E.dead = true; if (my === gen && box.isConnected) box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default"><h2 class="c">الرسم ما فتح هالجولة، وخويك يكمل عنك</h2></div>'; };
       const open = (K) => {
         if (my !== gen || !box.isConnected) return; const r = Core.rng(c.s.seed + c.s.k + 'av'), rav = () => Math.floor(r() * 16).toString(36) + Math.floor(r() * 8), t0 = now(); let said = -1, roleK = '', warned = false;
         cur = view(box, K, { C: E.C, now, focus: E.mine, cars: E.TT.map((T, k) => ({ k, me: k === E.mine, col: COL[k % 5], ids: T.ids.map((i) => (i && c.p[i] ? { id: i, av: c.p[i].av, name: c.p[i].n, me: i === c.me } : { av: rav() })) })).concat(E.gh.map((_, i) => ({ k: 9 + i, col: COL[(E.TT.length + i) % 5], ids: [{ av: rav(), name: i ? 'المستعجل' : 'الهادي' }, { av: rav() }] }))),
@@ -249,7 +249,7 @@
         }
         const set0 = () => { E.g = 0; ped.classList.remove('dn'); };
       };
-      if (!W3.ok()) return dead(); Sets.open('duo').then(open).catch((e) => { console.warn('[khabsa] 3d', e && e.message); dead(); });
+      if (!W3.ok()) return dead(); Sets.open('duo').then(open).catch((e) => { W3.warn(e); dead(); });
     },
     update() {},
     bot(c, id, m, late) { const E = eng; if (!E || m.f) return; const r = E.res(id); if (r && (r.end || late)) { m.f = 1; c.put(id, 'f', r.f); } },
@@ -274,7 +274,7 @@
       cur = view(root.querySelector('#fld'), K, { demo: true, C, now: () => START + now(), focus: 0, cars: [{ k: 0, me: true, col: COL[0], ids: [{ av, me: true }, { av: av2, name: 'خويك' }] }], chip: () => ['', ''], say(ev, x) { if (now() < 8800) sounds(ev, x); },
         st() { const t = now(), g = thinkG(B, C, B.t, m); t9 = START + Math.min(t, 6100); step(B, C, t9, { i: thinkI(B, C, B.t, m), g }, [], NIL); if (pd) pd.classList.toggle('dn', !!g); if (!sw && t > 6300) { sw = true; Snd.play('tape', 1, 1.1); a.style.left = '72%'; b.style.left = '28%'; } return [{ x: B.x, y: B.y, z: B.z, v: t > 6100 ? 0 : B.v, u: B.u, w: B.w, g: B.g, b: B.b, i: B.i, end: 0, q: t > 6300 ? 1 : 0, hop: cl((t - 6500) / 900, 0, 1) }]; } });
       const a = tag(`${WHEEL.replace('<svg', '<svg width="26"')}أنت`, 28), b = tag(`${PEDAL.replace('<svg', '<svg width="26"')}خويك`, 72); pd = b; const s = document.createElement('style'); s.textContent = '.say.dn{background:#F0A33C}'; cur.F.append(s, a, b); const cd = cur.F.querySelector('.du-top'); if (cd) cd.hidden = true; cur.F.querySelector('.du-top').style.display = 'none';
-    }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
+    }).catch((e) => W3.warn(e));
     return V;
   }
 

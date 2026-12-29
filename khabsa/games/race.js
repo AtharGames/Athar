@@ -217,7 +217,7 @@
       const hint = () => { const h = el.querySelector('#rch'); if (h && B && B.out) h.textContent = B.out.o ? `وصلت في ${sec(B.out.t)} ثانية` : 'خلص الوقت'; };
       const finish = (f) => { B.out = f; if (told) return; told = true; c.submit('f', f); hint(); };
       if (mine) c.onTimeout(() => { if (!told) finish(cur ? short(B, now()) : { o: 0, n: 0, t: 0, d: 9999 }); });
-      const dead = () => { const h = el.querySelector('#rch'); if (h) h.textContent = ''; if (my === gen && box.isConnected) box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default;background:#F7C99B"><h2 class="c">جوالك ما يدعم هالجولة، والجاية دورك</h2></div>'; };
+      const dead = () => { const h = el.querySelector('#rch'); if (h) h.textContent = ''; if (my === gen && box.isConnected) box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default;background:#F7C99B"><h2 class="c">الرسم ما فتح هالجولة، والجاية دورك</h2></div>'; };
       const S0_ = {}, seen = {}, cd = {};
       const ev = (e, d) => { sfx(e); if (!cur) return; if (SAY[e]) { cur.pop(B.x, B.y, e === 'wall' && ++UI.count > 1 ? 'الباب الأخضر!' : pick(SAY[e]), e === 'splash' ? 'blue' : 'red', 1200, 3); buzz(e === 'splash' ? [30, 40, 60] : 45); if (e !== 'splash') cur.hit(B.x, B.y); } if (e === 'jump' || e === 'land') cur.dust(B.x, B.y); if (e === 'door') cur.burst(d); };
       const open = (K) => {
@@ -238,7 +238,7 @@
         if (now() < 1500) { const e = document.createElement('div'); e.className = 'intro'; e.innerHTML = '<b>ممشى الرياض</b><span>أول من يوصل النهاية يفوز</span>'; cur.F.append(e); setTimeout(() => e.remove(), 2100); }
         [2400, 1600, 800, 0].forEach((q) => { if (now() < START - q) c.later(START - q, () => { if (my === gen) Snd.play(q ? 'tap1' : 'stamp', .8, q ? 1 : 1.2); }); });
       };
-      if (!W3.ok()) return dead(); Sets.open('race').then(open).catch((e) => { console.warn('[khabsa] 3d', e && e.message); dead(); });
+      if (!W3.ok()) return dead(); Sets.open('race').then(open).catch((e) => { W3.warn(e); dead(); });
     },
     update() { if (UI.sync) UI.sync(); },
     bot(c, id, m, late) {
@@ -279,7 +279,7 @@
           step(B, C, t, i1, [], ev(0)); step(B2, C, t, i2, [], ev(1)); const w = (q, id, me, a) => ({ id, me, name: '', av: a, x: q.x, y: q.y, vx: q.vx, vy: q.vy, h: q.h, s: q.s, k: q.k, now: q.t, blink: q.t < q.imm, out: q.out }); A = [w(B, 'd1', true, av), w(B2, 'd2', false, av2 || '61')];
           const tp = t - tap < 420; hand.style.opacity = tp || (t > START - 500 && t < START + 9000 && !B.out) ? 1 : 0; hand.style.left = 50 + B.x * 7 + '%'; hand.style.top = 80 + (tp && t - tap < 200 ? 3 : 0) + '%'; hand.style.scale = tp && t - tap < 200 ? '.82' : '1'; return A; } });
       const hand = document.createElement('div'); hand.className = 'hand'; hand.style.opacity = 0; hand.style.zIndex = 3; hand.innerHTML = HAND; cur.F.append(hand);
-    }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
+    }).catch((e) => W3.warn(e));
     return VV;
   }
 

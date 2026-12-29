@@ -240,7 +240,7 @@
       UI.stop(); const my = ++gen, R = eng = engine(c), { L, ids } = R, box = el.querySelector('#fld'), av = tint(ids, c.p), shown = {}, mine = plays(c), names = {}; let mineN = -1, hint = '', ended = false; ids.forEach((i) => { names[i] = c.p[i] ? c.p[i].n : 'لاعب'; });
       c.onTimeout(() => { R.tick(R.now()); R.finish(); });
       const hud = (st, t) => { if (!mine) return; const n = score(L, st, c.me); if (n !== mineN) { const e = el.querySelector('#lfn'), less = mineN > n; if (e) { e.lastElementChild.textContent = n; e.classList.remove('hit'); if (less) { void e.offsetWidth; e.classList.add('hit'); } } mineN = n; } const s = ids.map((i) => score(L, st, i)), up = s.filter((x) => x > n).length, h = t < 4000 ? 'اسحب بإصبعك وسق' : !n ? 'خذ كرتونة ووصّلها' : up === 0 ? (s.filter((x) => x === n).length > 1 ? 'متعادل على الصدارة' : 'أنت المتصدر!') : `مركزك ${up + 1} من ${ids.length}`; if (h !== hint) { hint = h; const e = el.querySelector('#lfh'); if (e) e.textContent = h; } };
-      const dead = () => { const h = el.querySelector('#lfh'); if (h) h.textContent = ''; if (my === gen && box.isConnected) box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default"><h2 class="c">جوالك ما يدعم هالجولة، والجاية دورك</h2></div>'; };
+      const dead = () => { const h = el.querySelector('#lfh'); if (h) h.textContent = ''; if (my === gen && box.isConnected) box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default"><h2 class="c">الرسم ما فتح هالجولة، والجاية دورك</h2></div>'; };
       const open = (K) => {
         if (my !== gen || !box.isConnected) return; const first = R.st.n; let goldT = 0;
         const events = (st, t) => st.ev.forEach((e) => { const k = e.i + ':' + e.q + e.id + e.b; if (shown[k]) return; shown[k] = 1; if (e.i < first || t - e.t > 2500) return; const me = e.id === c.me, b = L.bay[e.id], two = e.b === L.gold, p = R.where(e.id);
@@ -258,7 +258,7 @@
         if (R.B) R.pad = Live.pad(cur.F);
         if (R.now() < 1600) { const e = document.createElement('div'); e.className = 'intro'; e.innerHTML = '<b>الميناء</b><span>اجمع أكثر كراتين بموقفك</span>'; cur.F.append(e); setTimeout(() => e.remove(), 2300 - R.now()); }
       };
-      if (!W3.ok()) return dead(); Sets.open('lift').then(open).catch((e) => { console.warn('[khabsa] 3d', e && e.message); dead(); });
+      if (!W3.ok()) return dead(); Sets.open('lift').then(open).catch((e) => { W3.warn(e); dead(); });
     },
     update() { if (eng) eng.sync(); },
     bot(c, id, mem, late) {
@@ -293,7 +293,7 @@
         hand.style.opacity = to ? 1 : 0; hand.style.left = 50 + inp.me.x * 9 + '%'; hand.style.top = 82 + inp.me.y * 6 + '%'; cur.say(k >= 0 ? 'ودّها لموقفك!' : '', 'go');
         return { st: w, tr: ids.map((i) => ({ id: i, me: i === 'me', av: i === 'me' ? av : av2, x: T[i].x, z: T[i].z, a: T[i].a, vx: T[i].vx, vz: T[i].vz, live: true, win: i === 'me' && w.got.me > 1 })) }; } });
       cur.F.append(hand);
-    }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
+    }).catch((e) => W3.warn(e));
     return V;
   }
 

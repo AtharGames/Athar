@@ -215,7 +215,7 @@
       const P = mine ? prog(act(c.me)) : { n: 0, t: 0, e: 0 }; if (mine) UI.my = P;
       const tell = () => { const e = el.querySelector('#bdn'); if (e) e.textContent = `ركّبت ${P.n}`; }; tell();
       const finish = () => { if (told || !mine) return; told = true; c.submit('f', { o: P.n ? 1 : 0, n: P.n, t: cl(Math.round(P.t), 0, 99999), d: Math.min(9999, P.e) }); }; if (mine) c.onTimeout(finish);
-      const dead = () => { if (my !== gen || !box.isConnected) return; const h = el.querySelector('.under'); if (h) h.hidden = true; box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default"><h2 class="c">جوالك ما يدعم هالجولة، والجاية دورك</h2></div>'; };
+      const dead = () => { if (my !== gen || !box.isConnected) return; const h = el.querySelector('.under'); if (h) h.hidden = true; box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default"><h2 class="c">الرسم ما فتح هالجولة، والجاية دورك</h2></div>'; };
       const open = (K) => {
         if (my !== gen || !box.isConnected) return;
         cur = view(box, K, { L, me: mine, av: mine ? c.p[c.me].av : '', now, n: () => P.n, others: ids.filter((i) => i !== c.me && c.p[i]).map((i) => ({ id: i, av: c.p[i].av, name: c.p[i].n })), prog: (i) => prog(act(i)).n, off: (i) => !(c.p[i] && c.p[i].on), can: () => !told && now() >= START && now() < TIME, over: () => now() >= TIME, say(ev, x) {
@@ -226,7 +226,7 @@
         } });
         if (mine) hands(cur, () => told || now() < START || now() >= TIME || cur.stun, (f) => { un = f; }); const t = now(); if (t < START - 700) { const e = document.createElement('div'); e.className = 'intro'; e.innerHTML = '<b>سوق الدرعية</b><span>ركّب اللعبة قطعة قطعة!</span>'; cur.F.append(e); setTimeout(() => e.remove(), START - t); }
       };
-      if (!W3.ok()) return dead(); Rkn.go('half').then(open).catch((e) => { console.warn('[khabsa] 3d', e && e.message); dead(); });
+      if (!W3.ok()) return dead(); Rkn.go('half').then(open).catch((e) => { W3.warn(e); dead(); });
     },
     update() {},
     // الآلي: يبحث بعينه، يركّب، ويغلط أحيانًا
@@ -257,7 +257,7 @@
       const hand = document.createElement('div'); hand.className = 'hand'; hand.style.cssText = 'opacity:0;z-index:3;transition:none'; hand.innerHTML = HAND; cur.F.append(hand);
       let at = 0; const mv = () => { if (my !== gen || !cur || !hand.isConnected) return; const t = now(), a = acts[at], b = a && t > a[0] - 750 && !cur.stun ? cur.bits.find((x) => x.k === a[1] && x.st === 'rest') : null;
         if (b) { if (a.t === undefined) { a.t = t; a.p = cur.scr(b); } const g = cur.toy(), k = cl((t - a.t - 330) / 400, 0, 1), x = a.p[0] + (g[0] - a.p[0]) * k, y = a.p[1] + (g[1] - a.p[1]) * k; hand.style.opacity = 1; hand.style.left = x + '%'; hand.style.top = y + '%'; if (k > 0) { const r = cur.F.getBoundingClientRect(), w = cur.at({ clientX: r.left + x / 100 * r.width, clientY: r.top + y / 100 * r.height }); cur.hold = { b, x: w.x, y: w.y + .4, z: w.z }; } if (k >= 1) { cur.hold = null; if (cur.tryBit(b) !== null) at++; } } else hand.style.opacity = 0; requestAnimationFrame(mv); }; mv();
-    }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
+    }).catch((e) => W3.warn(e));
     return V;
   }
 

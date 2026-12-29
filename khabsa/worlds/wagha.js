@@ -138,8 +138,8 @@
     html: () => '<div id="fld"></div>',
     play(c, el) {
       UI.stop(); const my = gen, X = cur = engine(c), box = el.querySelector('#fld'), zero = { x: 0, y: 0 }; c.onTimeout(() => {}); X.iv = setInterval(() => { if (Date.now() - (X.lastTick || 0) > 260) X.tick(X.pad || zero, X.now()); }, 130);
-      const dead = () => { if (my === gen && box.isConnected) box.innerHTML = '<div class="field big" style="position:fixed;display:grid;place-items:center;padding:24px"><h2 class="c">جوالك ما يدعم العالم ثلاثي الأبعاد</h2></div>'; };
-      if (!W3.ok()) return dead(); W3.load().then((K) => { if (my === gen && box.isConnected) window.Wagha.open(X, box, K); }).catch((e) => { console.warn('[khabsa] 3d', e && e.message); dead(); });
+      const dead = () => { if (my === gen && box.isConnected) box.innerHTML = '<div class="field big" style="position:fixed;display:grid;place-items:center;padding:24px"><h2 class="c">الرسم ما فتح على جوالك</h2></div>'; };
+      if (!W3.ok()) return dead(); W3.load().then((K) => { if (my === gen && box.isConnected) window.Wagha.open(X, box, K); }).catch((e) => { W3.warn(e); dead(); });
     },
     update() { if (cur) cur.sync(); },
     bot(c, id, m, late) { if (cur && cur.c.s.k === c.s.k) cur.drive(id, m); },

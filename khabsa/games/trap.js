@@ -227,11 +227,11 @@ body.tv #fld.tp.dm{width:calc((100dvh - 260px)*.8);height:auto}`;
       else if (mv && !P.trap[idx(mv.c, Math.min(ROWS - 1, mv.r))] && mv.r < ROWS) { const m = V.near(e, moves(open, mv.c, mv.r)); if (m) want = m; } };
     const KEY = { ArrowUp: 0, KeyW: 0, ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1, KeyQ: -2, KeyE: 2 }, keyd = (e) => { const d = KEY[e.code]; if (d === undefined || !V || !document.getElementById('sheet').hidden) return; e.preventDefault(); if (e.repeat || !ready()) return; const l = go(), m = Math.abs(d) === 2 ? l.find((q) => q[1] === A.r + 1 && q[0] === A.c + d / 2) : d ? l.find((q) => q[1] === A.r && q[0] === A.c + d) : l.find((q) => q[1] === ROWS || (q[1] === A.r + 1 && q[0] === A.c)); if (m) start(m); else V.no(); };
     if (mine) { F.addEventListener('pointerdown', tap); addEventListener('keydown', keyd); }
-    if (!ok3) F.insertAdjacentHTML('beforeend', '<h2 class="c" style="position:absolute;inset:0;display:grid;place-items:center;padding:24px;background:#EBB062">جوالك ما يدعم هالجولة، والجاية دورك</h2>');
+    if (!ok3) F.insertAdjacentHTML('beforeend', '<h2 class="c" style="position:absolute;inset:0;display:grid;place-items:center;padding:24px;background:#EBB062">الرسم ما فتح هالجولة، والجاية دورك</h2>');
     else Rkn.go('salt').then((K) => { if (!live || !box.isConnected) return;
       V = api.V = scene(K, F.querySelector('.layer'), { P, me: mine ? c.me : null, tick: step, open: () => open, intro: () => (time() > 0 ? 1 : cap((c.now() - t0 - 700) / (INTRO - 900), 0, 1)), look: (i) => ({ off: !(c.p[i] && c.p[i].on) }), ev(k, p) { if (k === 'land') Snd.play('thud', p.me ? .8 : .2, p.me ? 1 : 1.3); },
         mine: () => (mine ? { seen: (k) => (been.has(k) || pal.has(k) ? count(P, open, k % COLS, k / COLS | 0) : -1), go: ready() ? go() : null, n: ready() && A.r >= 0 ? count(P, open, A.c, A.r) : -1 } : null) });
-      if (mine) V.put({ id: c.me, me: true, av: c.p[c.me].av }, A.c, A.r); step(); }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
+      if (mine) V.put({ id: c.me, me: true, av: c.p[c.me].av }, A.c, A.r); step(); }).catch((e) => W3.warn(e));
     const left = -time() - 100; if (left > 700 && ok3) { const d = document.createElement('div'); d.className = 'intro'; d.innerHTML = `<b>الربع الخالي</b><span>${mine ? 'امش للخيمة، وانتبه من المفاجآت' : 'مين يوصل الخيمة أول؟'}</span>`; F.append(d); setTimeout(() => d.remove(), left); }
     if (mine) c.onTimeout(() => { if (A.f) return; if (mv && V && c.now() >= mv.at) land(); fin(); if (!A.f.o && ok3) pops([50, 35], 'خلص الوقت!', 'red', 2000); });
     iv = setInterval(step, 100);
@@ -275,7 +275,7 @@ body.tv #fld.tp.dm{width:calc((100dvh - 260px)*.8);height:auto}`;
     wait(3300, () => { if (live && V) V.go('e', 1, 5, 'hop'); }); wait(4100, () => { if (live && V) V.go('e', 1, 6, 'hop'); }); wait(4420, () => { if (!live || !V) return; const k = idx(1, 6); open.add(k); V.reveal(k); V.go('e', 1, 3, 'fly'); Snd.play('lid'); Snd.play('slide', .7, 1.3); V.S.puff(X(1), .5, Z(6), ['#F6DCA6', '#EBB062', '#D99A4C'], 16, 5); pops(V.scr(1, 6, 3), 'طييير!', 'red', 1300); hs(); });
     mv(5700, 2, 6); wait(6100, () => st(2)); mv(6800, 2, 7); mv(7500, 2, 8); mv(8200, 2, ROWS);
     const api = cur = { stop() { if (!live) return; live = false; if (V) V.stop(); if (cur === api) cur = null; } };
-    if (W3.ok()) Rkn.go('salt', root).then((K) => { if (!live || !F.isConnected) return; V = scene(K, F.querySelector('.layer'), { P, me: 'd', tick() {}, open: () => open, ev() {}, mine: () => ({ seen: (k) => (been.has(k) ? count(P, open, k % COLS, k / COLS | 0) : -1), go: busy || A.r === ROWS ? null : moves(open, A.c, A.r), n: busy || A.r === ROWS ? -1 : count(P, open, A.c, A.r) }) }); V.put({ id: 'd', me: true, av }, 2, 4); V.put({ id: 'e', av: av2, name: '' }, 1, 4); }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
+    if (W3.ok()) Rkn.go('salt', root).then((K) => { if (!live || !F.isConnected) return; V = scene(K, F.querySelector('.layer'), { P, me: 'd', tick() {}, open: () => open, ev() {}, mine: () => ({ seen: (k) => (been.has(k) ? count(P, open, k % COLS, k / COLS | 0) : -1), go: busy || A.r === ROWS ? null : moves(open, A.c, A.r), n: busy || A.r === ROWS ? -1 : count(P, open, A.c, A.r) }) }); V.put({ id: 'd', me: true, av }, 2, 4); V.put({ id: 'e', av: av2, name: '' }, 1, 4); }).catch((e) => W3.warn(e));
     return api;
   }
 

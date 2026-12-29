@@ -235,7 +235,7 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
       const finish = (f) => { if (told) return; told = true; c.submit('f', f); };
       const hint = () => { const h = el.querySelector('#tlh'); if (h && B && B.out) h.textContent = B.out.o ? 'صمدت! كفو' : 'تبللت! تفرّج عليهم من الكرتونة'; };
       if (mine) c.onTimeout(() => { if (told) return; step(B, P, now(), { x: 0, y: 0 }, []); finish(B.out || (B.out = cur ? crown(B, P, now()) : { o: 0, n: 0, t: 0, d: 9999 })); });
-      const dead = () => { const h = el.querySelector('#tlh'); if (h) h.textContent = ''; if (my === gen && box.isConnected) box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default"><h2 class="c">جوالك ما يدعم هالجولة، والجاية دورك</h2></div>'; if (mine && !told) c.later(P.W[0].back, () => { if (B.out) return finish(B.out); B.out = { o: 0, n: 0, t: 0, d: 9999 }; finish(B.out); }); };
+      const dead = () => { const h = el.querySelector('#tlh'); if (h) h.textContent = ''; if (my === gen && box.isConnected) box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default"><h2 class="c">الرسم ما فتح هالجولة، والجاية دورك</h2></div>'; if (mine && !told) c.later(P.W[0].back, () => { if (B.out) return finish(B.out); B.out = { o: 0, n: 0, t: 0, d: 9999 }; finish(B.out); }); };
       const S0 = {}, seen = {};
       const shown = (i) => { const p = Tr.at(i), s = p ? [p.x, p.y] : (S0[i] || (S0[i] = spawn(c.s, i))); return s; };
       const open = (K) => {
@@ -273,7 +273,7 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
           if (now() < START - 700) { const e = document.createElement('div'); e.className = 'intro'; e.innerHTML = '<b>البلاطة الآمنة</b><span>قف على الرمز المطلوب</span>'; F.append(e); setTimeout(() => e.remove(), START - now()); }
         }
       };
-      if (!W3.ok()) return dead(); Sets.open('golf').then(open).catch((e) => { console.warn('[khabsa] 3d', e && e.message); dead(); });
+      if (!W3.ok()) return dead(); Sets.open('golf').then(open).catch((e) => { W3.warn(e); dead(); });
     },
     update() { if (UI.sync) UI.sync(); },
 
@@ -321,7 +321,7 @@ body.tv .tl-left,body.tv .under.tl{font-size:22px}
       cur = view(root.querySelector('#fld'), K, { demo: true, plan: P, now, say(ev, a) { sounds(ev); if (ev === 'wet') { Snd.play('splash'); cur.pop(a.x, a.z, 'بلللت!', 'blue'); } if (ev === 'win') Snd.play('stamp'); },
         actors(t) { run(A[0], TX(goal), TZ(goal), 2900, 4500, t); run(A[1], TX(11), TZ(11), 3300, 4000, t); if (t > 5750 && !A[1].out) A[1].out = { o: 0 }; if (t > 6900 && !A[0].out) A[0].out = { o: 1 }; hand.style.opacity = t > 2500 && t < 4800 ? 1 : 0; const k = Math.max(0, Math.min(1, (t - 2700) / 350)); hand.style.left = 66 + k * 12 + '%'; hand.style.top = 80 - k * 12 + '%'; return A; } });
       const hand = document.createElement('div'); hand.className = 'hand'; hand.style.opacity = 0; hand.style.zIndex = 3; hand.innerHTML = '<svg viewBox="0 0 60 70"><path d="M22 34V11c0-7 11-7 11 0v19l17 5c5 2 7 6 6 11l-4 20H22L7 45c-3-6 4-10 8-6z" fill="#FFF6E3" stroke="#2B2118" stroke-width="4" stroke-linejoin="round"/></svg>'; cur.F.append(hand);
-    }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
+    }).catch((e) => W3.warn(e));
     return V;
   }
 

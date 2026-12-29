@@ -49,7 +49,7 @@ window.Finale = (() => {
     if (still || o.u > P.END - .5) skip();
     let last = now(); const beat = () => { if (!live) return; const u = now(); for (let i = 0; i < cues.length; i++) { const c = cues[i]; if (u >= c.t) { cues.splice(i--, 1); if (u - c.t < .7) c.f(); } } last = u; if (u >= P.END) finish(); }; const iv = setInterval(beat, 25); beat();
 
-    if (!W3.ok()) { wait = 0; gl.innerHTML = `<div class="fin-2d">${P.on.slice().sort((a, b) => a.x - b.x).map((p) => `<div style="--h:${p.h * 12}%;--c:${COL[p.place]}"><div>${Cast.svg(p.av, 'happy')}</div><b>${p.place}</b></div>`).join('')}</div>`; } else W3.load().then((K) => { if (live) scene(K); }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
+    if (!W3.ok()) { wait = 0; gl.innerHTML = `<div class="fin-2d">${P.on.slice().sort((a, b) => a.x - b.x).map((p) => `<div style="--h:${p.h * 12}%;--c:${COL[p.place]}"><div>${Cast.svg(p.av, 'happy')}</div><b>${p.place}</b></div>`).join('')}</div>`; } else W3.load().then((K) => { if (live) scene(K); }).catch((e) => W3.warn(e));
 
     /* المشهد */
     function scene(K) {
