@@ -170,7 +170,7 @@
     play(c, el) {
       const my = ++gen, L = planOf(c.s), ids = Core.actOf(c.s), me = plays(c) ? ids.indexOf(c.me) : -1, box = el.querySelector('#fld'), now = () => c.now() - c.s.t0, W = people(c); let told = !!(c.a && c.a[c.me] && c.a[c.me].f), nx = 0, last = -9e9;
       const finish = () => { if (told || me < 0) return; told = true; c.submit('f', card(c.s, c.a, c.me)); }; if (me >= 0) { c.later(SHOW + 1500, finish); c.onTimeout(finish); }
-      const dead = () => { if (my !== gen || !box.isConnected) return; const h = el.querySelector('.under'); if (h) h.hidden = true; box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default"><h2 class="c">جوالك ما يدعم هالجولة، والجاية دورك</h2></div>'; };
+      const dead = () => { if (my !== gen || !box.isConnected) return; const h = el.querySelector('.under'); if (h) h.hidden = true; box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default"><h2 class="c">الرسم ما فتح هالجولة، والجاية دورك</h2></div>'; };
       let memoT = -1, memoA = null, memoS = null; const state = (t) => { const a = c.a; if (memoS && a === memoA && t - memoT < 40 && t >= memoT) return memoS; memoT = t; memoA = a; return (memoS = sim(L, ids, a, t)); };
       const toss = (id, to) => { const t = now(); if (t < START || t > END || t - last < COOL || to < 0) return false; const P = sim(L, ids, c.a, t).P[me]; if (t < P.until || !P.items.some((x) => x.id === id)) return false; const s = (c.a && c.a[c.me] && c.a[c.me].s) || {}; while (s[nx]) nx++; if (nx > MAXT) return false; last = t; c.submit('s/' + nx++, { to, q: id, t: Math.round(t) }); memoT = -1; return true; };
       const open = (K) => {
@@ -196,7 +196,7 @@
         // الأسهم والمسافة على الحاسوب: تختار الجار وترمي
         let sel = V.PL.findIndex((_, i) => i !== me && !(V.mate && V.mate(i))); const key = (e) => { if (e.target && /INPUT|BUTTON/.test(e.target.tagName)) return; const o = V.PL.map((p, i) => i).filter((i) => i !== me && !(V.mate && V.mate(i))).sort((a, b) => V.PL[a].x - V.PL[b].x), k = o.indexOf(sel); if (e.code === 'ArrowLeft') sel = o[Math.max(0, k - 1)]; else if (e.code === 'ArrowRight') sel = o[Math.min(o.length - 1, k + 1)]; else if (e.code !== 'Space' || e.repeat) return; e.preventDefault(); const P = V.st && V.st.P[me], x = P && P.items[P.items.length - 1]; if (!x) return; if (e.code === 'Space') { V.aim = null; throwIt(x.id, sel); } else V.aim = { id: x.id, to: sel, v: x.v }; }; addEventListener('keydown', key); un = () => removeEventListener('keydown', key);
       }
-      if (!W3.ok()) return dead(); Rkn.go('pass').then(open).catch((e) => { console.warn('[khabsa] 3d', e && e.message); dead(); });
+      if (!W3.ok()) return dead(); Rkn.go('pass').then(open).catch((e) => { W3.warn(e); dead(); });
     },
     update() {},
     // الآلي: يرمي على مهله، يحب الأخف ومن رماه، وأحيانًا يسرح
@@ -230,7 +230,7 @@
       cur = view(root.querySelector('#fld'), K, { demo: true, plan: L, n: 3, me: 0, now, state: (t) => sim(L, ids, a, t), who: (i) => W[i], say(ev, i, x) { if (ev === 'land') Snd.play('lid', i ? .15 : .4, 1.1); if (ev === 'throw' && !i) Snd.play('cloth', .8, 1.4); if (ev === 'fold') { Snd.play('thud', 1, .7); cur.pop(i, 'طاح السطح!', 'blue', 2000, 2); } if (ev === 'win') { Snd.play('stamp'); cur.pop(i, 'الأخف!', 'gold', 2200, 3.4); } } });
       hand = document.createElement('div'); hand.className = 'hand'; hand.style.cssText = 'opacity:0;z-index:3;transition:none'; hand.innerHTML = HAND; cur.F.append(hand);
       const mv = () => { if (my !== gen || !cur || !hand.isConnected) return; const t = now(), e = thr.find(([q]) => t > q - 480 && t < q + 120); if (e) { const k = cl((t - e[0] + 330) / 330, 0, 1), P = cur.st && cur.st.P[0], x = P && P.items.find((q) => q.id === e[2]); if (x && x.v) hand._p = cur.S.toScreen(x.v.x, x.v.y, x.v.z); const p = hand._p || [50, 78], g = cur.xy(e[1]); hand.style.left = p[0] + (g[0] - p[0]) * k * .45 + '%'; hand.style.top = p[1] + (g[1] - p[1]) * k * .45 + '%'; hand.style.opacity = 1; cur.aim = x && k > .15 ? { id: e[2], to: e[1], v: x.v } : null; } else { hand.style.opacity = 0; cur.aim = null; } requestAnimationFrame(mv); }; mv();
-    }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
+    }).catch((e) => W3.warn(e));
     return V;
   }
 

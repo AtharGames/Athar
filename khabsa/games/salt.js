@@ -199,7 +199,7 @@ body.tv .sa-n{font-size:24px}@keyframes sa{0%{transform:translateX(-50%) scale(1
       };
       const iv = setInterval(beat, 120); E.off = () => clearInterval(iv);
       if (sap) sap.querySelectorAll('button').forEach((b) => { b.onclick = () => { const t = now(); if (t - sayAt < 900) return; sayAt = t; E.mine.p = +b.dataset.say; E.mine.q = Math.round(t); if (E.mine.r !== at(t).r) Object.assign(E.mine, { r: at(t).r, c: -1 }); push(); beat(); }; });
-      const dead = () => { if (my === gen && field.isConnected) field.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default"><h2 class="c">جوالك ما يدعم هالجولة، والجاية دورك</h2></div>'; };
+      const dead = () => { if (my === gen && field.isConnected) field.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default"><h2 class="c">الرسم ما فتح هالجولة، والجاية دورك</h2></div>'; };
       const open = (K) => {
         if (my !== gen || !field.isConnected) return;
         cur = view(field, K, { me: c.me, ids: ids.map((i) => ({ id: i, me: i === c.me, name: c.p[i].n, av: c.p[i].av })), N: E.N, now,
@@ -212,7 +212,7 @@ body.tv .sa-n{font-size:24px}@keyframes sa{0%{transform:translateX(-50%) scale(1
         const F = cur.F; if (mine) F.addEventListener('pointerdown', (e) => { if (!cur) return; e.preventDefault(); const n = at(now()); if (n.ph === 'salt') { const all = [...Array(E.N).keys()], k = cur.near(e, all); if (k !== null && E.salt(c.me, n.r, k)) { cur.sprinkle(k); Snd.play('page', .8, 1.5); buzz(15); beat(); } } else if (n.ph === 'pick') grab(cur.near(e, [...Array(E.N).keys()])); });
         if (now() < LEAD - 500) { const e = document.createElement('div'); e.className = 'intro'; e.innerHTML = '<b>أشيقر</b><span>في الشاي ملح، ولا أحد يعترف</span>'; F.append(e); setTimeout(() => e.remove(), LEAD + 500 - now()); }
       };
-      if (!W3.ok()) return dead(); Rkn.go('salt').then(open).catch((e) => { console.warn('[khabsa] 3d', e && e.message); dead(); });
+      if (!W3.ok()) return dead(); Rkn.go('salt').then(open).catch((e) => { W3.warn(e); dead(); });
     },
     update() {},
     // الآلي: يملّح كوبًا، يمسك غيره، يغيّر رأيه أحيانًا، ويقول كلامًا قد يكون كذبًا
@@ -253,7 +253,7 @@ body.tv .sa-n{font-size:24px}@keyframes sa{0%{transform:translateX(-50%) scale(1
           if (cur) { const p = (c) => cur.S.toScreen(cur.cups[c].x, 1, cur.cups[c].z), [x, y] = p(t < 2600 ? 2 : 0); hand.style.opacity = (t > 300 && t < 1900) || (t > 2750 && t < 3700) ? 1 : 0; hand.style.left = x + 3 + '%'; hand.style.top = y + 6 + (t < 1000 || (t > 2700 && t < 3250) ? 4 : 0) + '%'; if (t > 1000) once('s', () => { cur.sprinkle(2); Snd.play('page', .8, 1.5); }); if (t > 3300) once('g', () => Snd.play('cup', .8, 1.2)); if (t > 3700) once('y', () => { cur.over('me', 'كوب 3 نظيف', 'mini gold', 1700); cur.wave('me'); Snd.play('page', .5, 1.2); }); }
           const res = ph === 'sip' && u >= SHOW ? { me: { cup: 0, bad: [], pts: 3 }, b: { cup: 2, bad: ['me'], pts: 0 }, c: { cup: 4, bad: [], pts: 1 } } : null; return { ph, u, of, r: 0, rot: 0, hold, done: {}, mine: t > 1500 && !res ? [2] : [], salts: res ? { 2: ['me'] } : {}, res, peek: null }; } });
       cur.F.append(hand);
-    }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
+    }).catch((e) => W3.warn(e));
     return V;
   }
 

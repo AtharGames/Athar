@@ -239,7 +239,7 @@
       };
       const over = (t) => { let v; while ((v = judge(B, G, c.me, t)) === 'safe'); if (v && v !== 'safe') finish(v); else if (t >= TW[WN - 1].T + JUDGE && B.judged === WN - 1) finish(crown(B, t)); else if (t > TW[0].t0 && B.judged >= B.w && alone(c, G, c.me, mm, t)) finish(crown(B, t)); };
       if (mine) c.onTimeout(() => { if (told) return; const t = now(); step(B, G, t, { x: 0, y: 0 }, [], ev); if (cur) { over(t); if (!told) finish(crown(B, t)); } else finish({ o: 0, n: 0, t: 0, d: 9999 }); });
-      const dead = () => { const h = el.querySelector('#trh'); if (h) h.textContent = ''; if (my === gen && box.isConnected) box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default;background:#E3AF72"><h2 class="c">جوالك ما يدعم هالجولة، والجاية دورك</h2></div>'; if (mine && !told) c.later(TW[0].T + JUDGE, () => finish({ o: 0, n: 0, t: 0, d: 9999 })); };
+      const dead = () => { const h = el.querySelector('#trh'); if (h) h.textContent = ''; if (my === gen && box.isConnected) box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default;background:#E3AF72"><h2 class="c">الرسم ما فتح هالجولة، والجاية دورك</h2></div>'; if (mine && !told) c.later(TW[0].T + JUDGE, () => finish({ o: 0, n: 0, t: 0, d: 9999 })); };
       const S0 = {}, seen = {}; let L = [], wn = '';
       const live = () => Core.kin(c.s, c.me, L.filter((a) => !a.me && !a.out));
       const open = (K) => {
@@ -276,7 +276,7 @@
         }
         if (now() < START - 700) { const e = document.createElement('div'); e.className = 'intro'; e.innerHTML = '<b>سكة العلا</b><span>ادخل تجويف أخضر قبل القطار</span>'; cur.F.append(e); setTimeout(() => e.remove(), START - now()); }
       };
-      if (!W3.ok()) return dead(); Sets.open('train').then(open).catch((e) => { console.warn('[khabsa] 3d', e && e.message); dead(); });
+      if (!W3.ok()) return dead(); Sets.open('train').then(open).catch((e) => { W3.warn(e); dead(); });
     },
     update() { if (UI.sync) UI.sync(); },
 
@@ -332,7 +332,7 @@
           if (t > 3500 && !A.k) { A.k = 1; cur.dust(A[0].x, A[0].z); Snd.play('cloth', .8, 1.5); setTimeout(() => { if (cur && my === gen) { cur.bump('d2'); Snd.play('tap2'); cur.pop(-1, 0, 'برااا!', 'mini', 900); } }, 200); } if (t > 5200) { A[1].out = A[2].out = { o: 0, n: 0 }; } if (t > 7300 && !A[0].out) A[0].out = { o: 1, n: 1 };
           const drag = t > 700 && t < 2500, tap = t > 3200 && t < 3800; hand.style.opacity = drag || tap ? 1 : 0; const k = cl((t - 900) / 500, 0, 1); hand.style.left = (tap ? 50 : 58 - k * 10) + '%'; hand.style.top = (tap ? 76 + (t > 3450 && t < 3620 ? 2.5 : 0) : 80 - k * 10) + '%'; return A; } });
       const hand = document.createElement('div'); hand.className = 'hand'; hand.style.opacity = 0; hand.style.zIndex = 3; hand.innerHTML = '<svg viewBox="0 0 60 70"><path d="M22 34V11c0-7 11-7 11 0v19l17 5c5 2 7 6 6 11l-4 20H22L7 45c-3-6 4-10 8-6z" fill="#FFF6E3" stroke="#2B2118" stroke-width="4" stroke-linejoin="round"/></svg>'; cur.F.append(hand);
-    }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
+    }).catch((e) => W3.warn(e));
     return V;
   }
 

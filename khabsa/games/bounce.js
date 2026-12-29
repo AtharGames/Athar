@@ -264,7 +264,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
       UI.stop(); const my = ++gen, R = eng = engine(c, el), P = R.P, box = el.querySelector('#fld'), av = tint(R.ids, c.p); let shells = -1, evi = 0, landed = -1, warned = -1, close = 0, closeAt = 0;
       const hud = () => { const e = el.querySelector('#bnn'), B = R.B; if (!e || !B) return; const n = B.out && !B.out.o ? 0 : lives(B); if (n === shells) return; const h = shells >= 0; shells = n; e.innerHTML = [0, 1].map((i) => shellSvg(i < n)).join(''); e.setAttribute('aria-label', n ? `باقي لك ${n}` : 'طلعت'); if (h) { e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); } const t = el.querySelector('#bnh'); if (t && h) t.textContent = n === 1 ? 'باقي لك قوقعة وحدة، انتبه!' : 'طرت للبحر! تفرّج من العوّامة'; };
       c.onTimeout(() => R.timeout()); UI.sync = R.sync; hud();
-      const dead = () => { R.kill(); const h = el.querySelector('#bnh'); if (h) h.textContent = ''; if (my === gen && box.isConnected) box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default"><h2 class="c">جوالك ما يدعم هالجولة، والجاية دورك</h2></div>'; };
+      const dead = () => { R.kill(); const h = el.querySelector('#bnh'); if (h) h.textContent = ''; if (my === gen && box.isConnected) box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default"><h2 class="c">الرسم ما فتح هالجولة، والجاية دورك</h2></div>'; };
       const open = (K) => {
         if (my !== gen || !box.isConnected) return; const t0 = R.now(); P.ev.forEach((e) => { if (e.t < t0) evi++; }); P.B.forEach((b) => { if (b.at < t0) landed = b.i; if (b.at - WARN < t0) warned = b.i; });
         R.cbs.bump = (o) => { if (cur) { cur.bump(c.me); cur.bump(o.id); } Snd.play('tap2', .7, .9); };
@@ -291,7 +291,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
         if (R.B && !R.B.out) { R.pad = Live.pad(cur.F); }
         if (R.now() < 1500) { const e = document.createElement('div'); e.className = 'intro'; e.innerHTML = '<b>البحر الأحمر</b><span>لا تلمسك الكرات!</span>'; cur.F.append(e); setTimeout(() => e.remove(), 2300 - R.now()); }
       };
-      if (!W3.ok()) return dead(); Sets.open('lift').then(open).catch((e) => { console.warn('[khabsa] 3d', e && e.message); dead(); });
+      if (!W3.ok()) return dead(); Sets.open('lift').then(open).catch((e) => { W3.warn(e); dead(); });
     },
     update() { if (eng) eng.sync(); },
     bot(c, id, mem, late) { size(Core.actOf(c.s).length);
@@ -329,7 +329,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
           const mv = Math.hypot(me.vx, me.vz) > .2, k = mv ? 1 : 0; hand.style.opacity = t < 5.8 ? 1 : 0; hand.style.left = 52 + (k ? me.vx * 2.4 : 0) + '%'; hand.style.top = 86 + (k ? me.vz * 1.6 : 0) + '%'; const l = hit[hit.length - 1];
           return [{ id: 'me', me: true, av, x: me.x, z: me.z, vx: me.vx, vz: me.vz, h: 0, out: t > 8 ? { o: 1 } : null }, { id: 'pal', name: 'خويك', av: av2, x: p.x, z: p.z, vx: p.vx, vz: p.vz, h: hit.length, diz: hit.length === 1 && t - l < 1, inv: hit.length === 1 && t - l < 1.4, out: hit.length > 1 ? { o: 0 } : null, age: 0, seat: 0 }]; } });
       hand.style.transition = 'left .15s,top .15s,opacity .3s'; cur.F.append(hand);
-    }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
+    }).catch((e) => W3.warn(e));
     return V;
   }
 

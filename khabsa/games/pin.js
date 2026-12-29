@@ -190,7 +190,7 @@
       const finish = (f) => { if (told) return; told = true; c.submit('f', f); };
       const hint = () => { const h = el.querySelector('#pnh'), b = el.querySelector('#pnb'); if (b && B) { b.style.setProperty('--c', col[c.me]); const n = st.out[c.me] ? 0 : st.life[c.me]; b.querySelectorAll('i').forEach((x, i) => x.classList.toggle('x', i >= n)); } if (h && B && B.out) h.textContent = B.out.o ? 'بالونتك سليمة! كفو' : 'خلصت بوالينك! تفرّج عليهم'; };
       if (mine) c.onTimeout(() => { if (told) return; st = replay(c.s, c.a); B.out = st.out[c.me] ? lost(st, c.me) : crown(st, c.me, TIME); finish(B.out); hint(); });
-      const dead = () => { const h = el.querySelector('.under'); if (h) h.hidden = true; if (my === gen && box.isConnected) box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default"><h2 class="c">جوالك ما يدعم هالجولة، والجاية دورك</h2></div>'; if (mine && !told) c.later(9000, () => { B.out = B.out || { o: 0, n: 0, t: 0, d: 0 }; finish(B.out); }); };
+      const dead = () => { const h = el.querySelector('.under'); if (h) h.hidden = true; if (my === gen && box.isConnected) box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default"><h2 class="c">الرسم ما فتح هالجولة، والجاية دورك</h2></div>'; if (mine && !told) c.later(9000, () => { B.out = B.out || { o: 0, n: 0, t: 0, d: 0 }; finish(B.out); }); };
       const open = (K) => {
         if (my !== gen || !box.isConnected) return;
         const bang = (id, J, got) => { cur.bump(got ? c.me : id, Math.min(1, .35 + J * .08)); const p = shown[id]; if (p) cur.S.puff((p.x + B.x) / 2, .8, (p.z + B.z) / 2, ['#fff', '#E9B878', '#F7C94B'], J > 5 ? 8 : 4, 2 + J * .35); Snd.play('thud', Math.min(1, .35 + J * .08), 1.4 - J * .04); if (J > 5) cur.S.shake(.12 + J * .02); buzz(got ? 25 : 12); };
@@ -225,7 +225,7 @@
         }
         if (now() < START - 600) { const e = document.createElement('div'); e.className = 'intro'; e.innerHTML = '<b>ليل الثمامة</b><span>طق بوالينهم واحمِ بوالينك!</span>'; cur.F.append(e); setTimeout(() => e.remove(), START - now()); }
       };
-      if (!W3.ok()) return dead(); Sets.open('duo').then(open).catch((e) => { console.warn('[khabsa] 3d', e && e.stack); dead(); });
+      if (!W3.ok()) return dead(); Sets.open('duo').then(open).catch((e) => { W3.warn(e); dead(); });
     },
     update() {},
     bot(c, id, m, late) { size(Core.actOf(c.s).length);
@@ -269,7 +269,7 @@
       cur = view(root.querySelector('#fld'), K, { demo: true, ring: () => R0, now: () => now() + START, say(ev, a, p) { if (ev === 'pop') { Snd.play('pop', .9); cur.pop(p.x, p.y, p.z, a.me ? 'راحت وحدة!' : 'طق!', a.me ? 'blue' : 'gold', 1300); cur.S.shake(.2); } },
         actors() { const t = Math.min(now(), 9800), P = sim.run(t), n = START + t; return A.map((a, i) => { const q = P[i], k = sim.pops.filter((p) => p.v === i), hit = k.length && t - k[0].t < PROT; return { id: a.id, me: a.me, name: '', av: a.av, col: a.col, x: q.x, z: q.z, h: q.h, vx: q.vx, vz: q.vz, life: LIFE - k.length, prot: hit && t - k[0].t > SPIN, spin: n < q.spin, boost: n < q.boost, go: q.go, slip: q.slip || 0, out: 0, win: 0, risk: a.me && t > 7300 && !k.length, live: true }; }); } });
       const F = cur.F; hand = document.createElement('div'); hand.className = 'hand'; hand.style.opacity = 0; hand.style.zIndex = 3; hand.innerHTML = HAND; F.append(hand); const tk = () => { if (my !== gen || !hand.isConnected) return; const t = now(), dn = sim.on(0, t); hand.style.opacity = t > 1700 && t < 5700 ? 1 : 0; hand.style.left = '52%'; hand.style.top = dn ? '79%' : '84%'; hand.style.scale = dn ? '.86' : '1'; if (t < 5900) requestAnimationFrame(tk); }; tk();
-    }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
+    }).catch((e) => W3.warn(e));
     return V;
   }
 

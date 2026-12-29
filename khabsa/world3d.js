@@ -8,13 +8,25 @@ window.W3 = (() => {
   'use strict';
   const INK = '#2B2118', C = { ink: INK, kraft: '#D9A566', dark: '#B97F40', light: '#E9BF85', tape: '#F2E3B6', cream: '#FFF6E3', red: '#E8593F', yel: '#F7C94B', blue: '#4DB2E3', foam: '#BFE9FA', grass: '#7CC957', grass2: '#86D160', leaf: '#3D9A44', leaf2: '#59B552', stone: '#B9C4C9', soil: '#5E8F3A', sky: '#BFE8F7' };
   const src = new URL('lib/three.js', document.currentScript.src).href, NQS = new URL('img/naqsh.webp?v=1', document.currentScript.src).href;
-  const glOK = (() => { let r; return () => { if (r === undefined) try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); r = !!g; const x = g && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch { r = false; } return r; }; })();
+  /* فتح الرسم: قد يرفضه المتصفح لحظة (ذاكرة مزدحمة، تبويبات كثيرة، أو بطاقة الرسوم تعيد تشغيل نفسها) ثم يعود، فلا نحكم على الجوال من أول رفض.
+     W3.ok() المتصفح يعرف WebGL2 أصلًا   W3.load() يجرّب خمس مرات خلال خمس ثوانٍ، ثم يرفض   W3.warn(e) يُستدعى في catch عند من لا بديل له: يسجّل السبب ويظهر زر «أعد المحاولة» */
+  const glOK = () => typeof WebGL2RenderingContext !== 'undefined', nap = (ms) => new Promise((r) => setTimeout(r, ms));
+  const probe = () => { try { const g = document.createElement('canvas').getContext('webgl2'), x = g && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return !!g; } catch { return false; } };
+  const fail = (code, m) => Object.assign(new Error(m || code), { code });
+  const ready = async () => { for (const w of glOK() ? [0, 250, 750, 1500, 2500] : []) { if (w) await nap(w); if (probe()) return; } throw fail('gl', 'المتصفح رفض فتح الرسم'); };
+  const bring = async () => { for (const w of [0, 700, 2000]) { if (w) await nap(w); try { return await import(src + (w ? '?r=' + w : '')); } catch { /* نعيد التنزيل */ } } throw fail('net', 'لم تصل مكتبة الرسم'); };
+  let bar = null; const fine = () => { if (bar) bar.remove(); bar = null; };
+  const oops = (code) => { if (bar && bar.isConnected) return; bar = document.createElement('div'); bar.className = 'oops card'; bar.setAttribute('role', 'alert');
+    bar.innerHTML = '<b>الرسم ما فتح على جوالك</b><button class="btn push" type="button">أعد المحاولة</button><small></small>'; bar.lastChild.textContent = `ترجع لنفس الجولة. إن تكرر فسكّر التبويبات الثانية (رمز ${code})`;
+    bar.querySelector('button').onclick = () => { try { const n = +sessionStorage.getItem('khabsa-oops') || 0; sessionStorage.setItem('khabsa-oops', n + 1); if (n) W3.low = true; } catch { /* تجاهل */ } location.reload(); }; document.body.append(bar); };
+  const warn = (e) => { console.warn('[khabsa] 3d', e && (e.stack || e.message)); oops((e && e.code) || 'sc'); };
   let job = null;
   // «رسم خفيف»: يختاره اللاعب من الرئيسية لجوال يثقل، ويبقى محفوظًا على جهازه
   let low = false; try { low = localStorage.getItem('khabsa-low') === '1'; } catch { /* تجاهل */ }
   // لوحات أسماء اللاعبين: { الاسم: لون لوحته أو null }. يملؤها app.js، وبها يعرف المشهد أي لوحة اسم لاعب
   let who = {}; const nameOf = (t) => (t === 'أنت' ? t : t in who ? t : t.endsWith('..') ? Object.keys(who).find((n) => n.startsWith(t.slice(0, -2))) : undefined);
-  const load = () => job || (job = glOK() ? import(src).then(kit).catch((e) => { job = null; throw e; }) : Promise.reject(new Error('no webgl')));
+  let hurt = false; // انقطع الرسم مرة في هذه الجلسة: ما بعدها يُرسم أخف
+  const load = () => ready().then(() => job || (job = bring().then(kit).catch((e) => { job = null; throw e; })));
 
   function kit(T) {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -139,8 +151,10 @@ window.W3 = (() => {
     const LQ = { pr: LITE ? .4 : low ? 1 : 1.8, sh: !LITE && !low }; W3.tune = () => { LQ.pr = LITE ? .4 : low ? 1 : 1.8; LQ.sh = !LITE && !low; }; // ما استقر عليه الجوال الضعيف يبقى للجولات التالية، فلا يتقطع أول كل جولة
     function stage(host, o = {}) {
       if (!o.clear) naqshOn();
-      const r = new T.WebGLRenderer({ antialias: !low, alpha: !!o.clear, powerPreference: 'high-performance' }); r.shadowMap.enabled = LQ.sh; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NoToneMapping;
-      const el = r.domElement; el.className = 'gl'; host.append(el); let pr = Math.min(LQ.pr, devicePixelRatio || 1);
+      const gl = (q) => new T.WebGLRenderer(Object.assign({ antialias: !low && !hurt, alpha: !!o.clear, powerPreference: 'high-performance' }, q)); let r; try { r = gl(); } catch { try { r = gl({ antialias: false, powerPreference: 'default' }); } catch (e) { throw Object.assign(e, { code: 'gl' }); } } fine(); r.shadowMap.enabled = LQ.sh; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NoToneMapping;
+      const el = r.domElement; el.className = 'gl'; host.append(el);
+      // انقطاع الرسم وسط الجولة: المكتبة تعيده بنفسها إن سمح المتصفح، وإلا ظهر الزر بعد أربع ثوانٍ
+      let cut = 0; el.addEventListener('webglcontextlost', () => { if (!live) return; hurt = true; LQ.pr = pr = 1; LQ.sh = r.shadowMap.enabled = false; cut = setTimeout(() => { if (live) oops('lost'); }, 4000); }); el.addEventListener('webglcontextrestored', () => { clearTimeout(cut); if (live) { fine(); size(); } }); let pr = Math.min(LQ.pr, devicePixelRatio || 1);
       const th = Object.assign({ sky: C.sky, ground: '#79C653', bounce: '#a8d68a', sun: '#fff3d6', b: '#86D160', zen: '#57B4E8', kind: 'grass' }, o.theme), sky = o.sky || th.sky, scene = new T.Scene(); scene.background = o.clear ? null : new T.Color(sky); scene.fog = new T.Fog(sky, 60, 130);
       const cam = new T.PerspectiveCamera(o.fov || 38, 1, .5, 220);
       ENV.gy.value = o.groundY || 0; scene.add(new T.HemisphereLight('#F1F7FF', th.bounce, 1.66)); const sun = new T.DirectionalLight(th.sun, 2.3); sun.position.set(-11, 24, 9);
@@ -187,6 +201,6 @@ window.W3 = (() => {
     const K = { T, C, INK, still, mat, env, wet, naqsh, NQ, groundM, glow, fire, flat, part, box, cyl, ball, lod, cone, at, group, bake, canvasTex, svgTex, decal, label, tree, stone, flower, tuft, crate, openBox, flag, rbox, faceTex, stage, shadow };
     return Object.assign(K, Heroes(K, { LW, inkM, shadow, faceTex }));
   }
-  const W3 = { load, ok: glOK, C, tune() {}, get low() { return low; }, set low(v) { low = !!v; try { localStorage.setItem('khabsa-low', low ? '1' : '0'); } catch { /* تجاهل */ } W3.tune(); }, get who() { return who; }, set who(v) { who = v || {}; } };
+  const W3 = { load, ok: glOK, warn, C, tune() {}, get low() { return low; }, set low(v) { low = !!v; try { localStorage.setItem('khabsa-low', low ? '1' : '0'); } catch { /* تجاهل */ } W3.tune(); }, get who() { return who; }, set who(v) { who = v || {}; } };
   return W3;
 })();

@@ -377,3 +377,6 @@ body.tv.vsw[data-t=play] .vsb{grid-column:auto;width:min(100%,720px);margin-inli
 .mixr{display:flex;align-items:center;justify-content:space-between;gap:6px}.me .mixr h1{white-space:nowrap;font-size:clamp(29px,8.6vw,38px)}
 .mixme{display:flex;align-items:center;gap:4px;flex:none;min-height:42px;padding:2px 9px 5px;background:var(--yel);color:var(--ink);border:3px solid var(--ink);box-shadow:3px 4px 0 var(--sh);font:400 18px/1.2 Lalezar,Tahoma,sans-serif;transform:rotate(-2deg)}.mixme svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.mixme:active{transform:rotate(-2deg) translate(2px,3px);box-shadow:1px 1px 0 var(--sh)}
 @media (max-height:660px){.pick button{min-height:70px}.pick .cast{height:46px}.pick span{font-size:12px}}
+
+/* الرسم لم يفتح: لوحة صغيرة وسط الشاشة بزر إعادة (W3.warn) */
+.oops{position:fixed;z-index:70;left:50%;top:50%;transform:translate(-50%,-50%);width:min(20rem,calc(100vw - 32px));display:grid;gap:10px;justify-items:center;text-align:center;padding:16px}.oops b{font-size:20px}.oops small{font-size:14px;line-height:1.5}
