@@ -9,7 +9,7 @@ window.W3 = (() => {
   const INK = '#2B2118', C = { ink: INK, kraft: '#D9A566', dark: '#B97F40', light: '#E9BF85', tape: '#F2E3B6', cream: '#FFF6E3', red: '#E8593F', yel: '#F7C94B', blue: '#4DB2E3', foam: '#BFE9FA', grass: '#7CC957', grass2: '#86D160', leaf: '#3D9A44', leaf2: '#59B552', stone: '#B9C4C9', soil: '#5E8F3A', sky: '#BFE8F7' };
   const src = new URL('lib/three.js', document.currentScript.src).href, NQS = new URL('img/naqsh.webp?v=1', document.currentScript.src).href;
   /* فتح الرسم: قد يرفضه المتصفح لحظة (ذاكرة مزدحمة، تبويبات كثيرة، أو بطاقة الرسوم تعيد تشغيل نفسها) ثم يعود، فلا نحكم على الجوال من أول رفض.
-     W3.ok() المتصفح يعرف WebGL2 أصلًا   W3.load() يجرّب خمس مرات خلال خمس ثوانٍ، ثم يرفض   W3.warn(e) يُستدعى في catch عند من لا بديل له: يسجّل السبب ويظهر زر «أعد المحاولة» */
+     W3.ok() المتصفح يعرف WebGL2 أصلًا   W3.load() يجرّب خمس مرات خلال خمس ثوانٍ، ثم يرفض   W3.warn(e) يُستدعى في catch عند من لا بديل له: يسجّل السبب ويظهر زر «أعد المحاولة» ومعه رمز: 1 رفض المتصفح، 2 لم تنزل المكتبة، 3 انقطع وسط الجولة، 4 خطأ في المشهد */
   const glOK = () => typeof WebGL2RenderingContext !== 'undefined', nap = (ms) => new Promise((r) => setTimeout(r, ms));
   const probe = () => { try { const g = document.createElement('canvas').getContext('webgl2'), x = g && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return !!g; } catch { return false; } };
   const fail = (code, m) => Object.assign(new Error(m || code), { code });
@@ -17,7 +17,7 @@ window.W3 = (() => {
   const bring = async () => { for (const w of [0, 700, 2000]) { if (w) await nap(w); try { return await import(src + (w ? '?r=' + w : '')); } catch { /* نعيد التنزيل */ } } throw fail('net', 'لم تصل مكتبة الرسم'); };
   let bar = null; const fine = () => { if (bar) bar.remove(); bar = null; };
   const oops = (code) => { if (bar && bar.isConnected) return; bar = document.createElement('div'); bar.className = 'oops card'; bar.setAttribute('role', 'alert');
-    bar.innerHTML = '<b>الرسم ما فتح على جوالك</b><button class="btn push" type="button">أعد المحاولة</button><small></small>'; bar.lastChild.textContent = `ترجع لنفس الجولة. إن تكرر فسكّر التبويبات الثانية (رمز ${code})`;
+    bar.innerHTML = '<b>الرسم ما فتح على جوالك</b><button class="btn push" type="button">أعد المحاولة</button><small></small>'; bar.lastChild.textContent = `ترجع لنفس الجولة. إن تكرر فسكّر التبويبات الثانية (رمز ${{ gl: 1, net: 2, lost: 3 }[code] || 4})`;
     bar.querySelector('button').onclick = () => { try { const n = +sessionStorage.getItem('khabsa-oops') || 0; sessionStorage.setItem('khabsa-oops', n + 1); if (n) W3.low = true; } catch { /* تجاهل */ } location.reload(); }; document.body.append(bar); };
   const warn = (e) => { console.warn('[khabsa] 3d', e && (e.stack || e.message)); oops((e && e.code) || 'sc'); };
   let job = null;
