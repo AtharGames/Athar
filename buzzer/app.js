@@ -13,7 +13,6 @@
   const { SFX, diff, $, $$, S, store, ar, esc, secs, ordinal, colorOf, queueOf, initChrome, show, toast, confirmBox } = window.BuzzUI;
   const NET = window.BuzzNet;
   const HOST_KEY = 'athar-buzzer-host';
-  const STALE = 12 * 60 * 60 * 1000; // غرفة أقدم من ١٢ ساعة تُعتبر منتهية
 
   const el = {
     netDot: $('#netDot'), netText: $('#netText'),
@@ -63,9 +62,7 @@
       let c = null;
       for (let i = 0; i < 8 && !c; i++) {
         const tryCode = randomCode();
-        const s = await NET.get(tryCode + '/s');
-        if (!s) c = tryCode;
-        else if (typeof s.c === 'number' && Date.now() - s.c > STALE) { await NET.remove(tryCode); c = tryCode; }
+        if ((await NET.rooms.check(tryCode)) !== 'ok') c = tryCode;
       }
       if (!c) throw new Error('no-code');
       await NET.set(c + '/s', { r: '1', n: 1, a: true, m: mode, k: 0, at: NET.TS, c: NET.TS });
@@ -92,12 +89,13 @@
     setTimeout(() => { const o = store.get(BQ_KEY); let d = null; try { d = JSON.parse(o); } catch { /* تجاهل */ } if (d && d.code === c && d.BQ) { BQ = d.BQ; renderBQ(); } else drawBQ(); }, 0); // تحديث الصفحة يبقي السؤال نفسه
     if (stopWatch) stopWatch();
     stopWatch = NET.watch(c, onRoom);
+    NET.rooms.guard(c, () => { if (code === c) closeRoom('انتهت الغرفة'); });
     keepAwake();
   }
 
   function closeRoom(msg) {
     if (stopWatch) { stopWatch(); stopWatch = null; }
-    code = null; room = null;
+    NET.rooms.leave(); code = null; room = null;
     store.del(HOST_KEY);
     el.resumeCard.hidden = true;
     show('screen-intro');
@@ -385,12 +383,12 @@
   // غرفة سابقة على هذا الجهاز؟
   const saved = store.get(HOST_KEY);
   if (saved && /^\d{5}$/.test(saved)) {
-    NET.get(saved + '/s', { quiet: true }).then((s) => {
-      if (s && code === null) {
+    NET.rooms.check(saved, { quiet: true }).then((r) => {
+      if (r === 'ok' && code === null) {
         el.resumeCode.textContent = saved;
         el.resumeCard.hidden = false;
         el.resumeBtn.onclick = () => openRoom(saved);
-      } else if (!s) store.del(HOST_KEY);
+      } else if (r !== 'ok') store.del(HOST_KEY);
     }).catch(() => {});
   }
 })();

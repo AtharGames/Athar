@@ -60,7 +60,8 @@
         $('#netDot').dataset.on = String(on);
         $('#netText').textContent = on ? 'متصل' : 'يعيد الاتصال…';
         if (on) hello();
-      }
+      },
+      onGone: () => { out(); joinErr('انتهت الغرفة، اطلب الرمز الجديد من المقدّم'); }
     })];
     clearInterval(helloTimer);
     helloTimer = setInterval(() => { if (document.visibilityState === 'visible') hello(); }, 30000);
@@ -76,6 +77,9 @@
 
   $('#leaveBtn').onclick = async () => {
     if (!(await F.confirmBox({ title: 'تطلع من الفريق؟', text: 'تقدر ترجع بنفس الرمز متى ما بغيت.', yes: 'اطلع' }))) return;
+    out();
+  };
+  function out() {
     subs.forEach((s) => s.close()); subs = [];
     clearInterval(helloTimer);
     F.store.del(LAST);
@@ -85,7 +89,7 @@
     $('#meSub').textContent = 'جوال الفريق';
     document.body.style.removeProperty('--tc');
     show('screen-join');
-  };
+  }
 
   // =========================================================
   // استقبال الوضع العلني

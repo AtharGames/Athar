@@ -11,7 +11,6 @@ window.HexBell = (() => {
   'use strict';
   const NET = window.BuzzNet;
   const KEY = 'athar-hex-bell';
-  const STALE = 12 * 60 * 60 * 1000;
   const $ = (s, r = document) => r.querySelector(s);
   const ar = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -104,9 +103,7 @@ window.HexBell = (() => {
       let c = null;
       for (let i = 0; i < 8 && !c; i++) {
         const t = String(10000 + Math.floor(Math.random() * 90000));
-        const s = await NET.get(t + '/s');
-        if (!s) c = t;
-        else if (typeof s.c === 'number' && Date.now() - s.c > STALE) { await NET.remove(t); c = t; }
+        if ((await NET.rooms.check(t)) !== 'ok') c = t;
       }
       if (!c) throw new Error('no-code');
       await NET.set(c + '/s', { r: '1', n: 1, a: false, m: '1', k: 0, at: NET.TS, c: NET.TS });
@@ -126,10 +123,12 @@ window.HexBell = (() => {
       if (!d || !d.s) { if (room) detach(); return; }
       room = d; assignNew(); emit();
     });
+    NET.rooms.guard(c, () => { if (code === c) detach(); });
     emit();
   }
   function detach() {
     if (stop) { stop(); stop = null; }
+    NET.rooms.leave();
     code = null; room = null;
     store.del(KEY);
     emit();
@@ -143,8 +142,7 @@ window.HexBell = (() => {
     const c = store.get(KEY, null);
     if (!c || !NET || code) return !!code;
     try {
-      const s = await NET.get(c + '/s', { quiet: true });
-      if (s && !(typeof s.c === 'number' && Date.now() - s.c > STALE)) { attach(c); return true; }
+      if ((await NET.rooms.check(c, { quiet: true })) === 'ok') { attach(c); return true; }
     } catch { return false; } // زحمة أو انقطاع: الغرفة تبقى محفوظة
     store.del(KEY);
     return false;

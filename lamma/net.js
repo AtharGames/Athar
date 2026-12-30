@@ -17,14 +17,14 @@ window.LammaNet = (() => {
   // =========================== Firebase ===========================
   // طبقة الاتصال المشتركة (assets/athar-net.js): اتصال عند الحاجة فقط، وفصل الخامل، ورسالة الازدحام
   let L = null;
-  async function fb() {
+  async function fb(x) {
     if (!L) L = window.AtharNet.link({
       app: 'athar-lamma', conf: FB, root: ROOT, name: 'لَمّة',
       // نفس الجهاز يرجع بنفس المعرّف المجهول، حتى لو بُني الاتصال من جديد
       auth: async (A, app, SDK) => { const U = await import(SDK + 'firebase-auth.js'); return (await U.signInAnonymously(U.getAuth(app))).user.uid; },
       mock: () => { const u = params.get('uid') || 'dev'; return { sub: u, user_id: u }; }
     });
-    const uid = await L.op(() => L.uid(), { get: true });
+    const uid = await L.op(() => L.uid(), Object.assign({ get: true }, x));
     return {
       uid, local: false, TS, get: L.get, set: (p, v) => L.set(p, v), update: (p, o) => L.update(p, o),
       watch: (p, cb, err) => L.watch(p, cb, err || (() => {})), status: (cb) => L.onStatus((on) => cb(on)), offset: L.offset,
@@ -82,5 +82,11 @@ window.LammaNet = (() => {
   }
   function localUid() { let u = null; try { u = sessionStorage.getItem('lamma-uid'); } catch { /* تجاهل */ } if (!u) { u = 'u' + Array.from({ length: 11 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join(''); try { sessionStorage.setItem('lamma-uid', u); } catch { /* تجاهل */ } } return u; }
 
-  return { online, TS, open: (mode) => (mode === 'online' && online ? fb() : Promise.resolve(local(localUid()))) };
+  // عمر الغرفة: من إنشائها أو آخر جولة أو آخر من دخلها. يحذفها قائدها، وإن غاب فأي لاعب فيها يأخذ مكانه ثم يحذفها
+  const rooms = online && window.AtharNet.rooms({
+    id: 'lamma', now: () => (L ? L.now() : Date.now()),
+    at: async (c, x) => { await fb(x); const v = await L.get(c + '/pub', x), max = (o, k) => Object.values(o || {}).reduce((m, i) => Math.max(m, +(i && i[k]) || 0), 0); return v && v.host ? Math.max(+v.c || 0, max(v.qs, 'at'), max(v.p, 'j')) : null; },
+    drop: async (c, x) => { const u = await fb(x).then((n) => n.uid), h = await L.get(c + '/pub/host', x); if (h !== u) await L.set(c + '/pub/host', u, x); return L.remove(c, x); }
+  });
+  return { online, TS, rooms, open: (mode) => (mode === 'online' && online ? fb() : Promise.resolve(local(localUid()))) };
 })();

@@ -66,7 +66,7 @@
   // الشاشة الأولى
   // =========================================================
   function reset(k) {
-    off.forEach((f) => f && f()); off = []; clearTimeout(botT.t); botT = {}; code = null; pub = null; key = k; joined = false; demo = false; sec = {}; dealt = {}; ss.set('lamma-room', null); ss.set('lamma-demo', null); if (!TV) ls.set('lamma-last', null); strip.hidden = true; $('#watch').hidden = true; $('#netDot').hidden = true;
+    if (Net.rooms) Net.rooms.leave(); off.forEach((f) => f && f()); off = []; clearTimeout(botT.t); botT = {}; code = null; pub = null; key = k; joined = false; demo = false; sec = {}; dealt = {}; ss.set('lamma-room', null); ss.set('lamma-demo', null); if (!TV) ls.set('lamma-last', null); strip.hidden = true; $('#watch').hidden = true; $('#netDot').hidden = true;
   }
   // العنوان يتبع الشاشة: القائمة بلا شيء، واللعبة ?g=، والدعوة ?r=
   function goto(o, push) {
@@ -131,7 +131,7 @@
     await enterRoom(c, isDemo ? 'local' : 'online'); demo = isDemo; if (demo) { ss.set('lamma-demo', c); bots(); }
   }
   async function enterRoom(c, mode) {
-    N = await Net.open(mode); me.id = N.uid; const v = await N.get(c + '/pub'); if (!v || !v.host) throw new Error('none');
+    N = await Net.open(mode); me.id = N.uid; const life = mode === 'online' && Net.rooms; if (life && (await life.check(c)) !== 'ok') throw new Error('none'); const v = await N.get(c + '/pub'); if (!v || !v.host) throw new Error('none');
     if (!TV) {
       const old = v.p && v.p[me.id], others = Object.entries(v.p || {}).filter(([id, p]) => id !== me.id && p && !p.left); if (!old && others.length >= CAP) { home('الغرفة امتلت'); return; }
       const taken = others.map(([id, p]) => C.fix(p.av, id)), cols = taken.map((x) => x[1]), full = new Set(cols).size >= 8; let a = me.av; for (let i = 0; i < 8 && (full ? taken.some((x) => x.slice(0, 2) === a.slice(0, 2)) : cols.includes(a[1])); i++) a = a[0] + ((+a[1] + 1) % 8) + a[2]; // لون لكل لاعب ما دام فيه ألوان
@@ -140,7 +140,7 @@
     }
     code = c; key = ''; joined = false; sec = {}; dealt = {}; ss.set('lamma-room', c); if (!TV) ls.set('lamma-last', { c, t: Date.now(), m: mode });
     try { const u = new URL(location.href); u.searchParams.set('r', c); history.replaceState(null, '', u); } catch { /* تجاهل */ }
-    off.forEach((f) => f && f()); off = [N.offset((o) => { offset = o; }), N.status((o) => { const d = $('#netDot'); d.dataset.on = String(o); }), N.watch(c + '/pub', onPub, () => over('الغرفة انتهت'))];
+    off.forEach((f) => f && f()); off = [N.offset((o) => { offset = o; }), N.status((o) => { const d = $('#netDot'); d.dataset.on = String(o); }), N.watch(c + '/pub', onPub, () => over('الغرفة انتهت'))]; if (life) life.guard(c, () => { if (code === c) over('الغرفة انتهت'); });
     if (!TV) off.push(N.presence(`${c}/pub/p/${me.id}`)); $('#netDot').hidden = false;
   }
   async function leave() {

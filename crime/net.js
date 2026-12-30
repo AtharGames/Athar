@@ -84,7 +84,13 @@ window.QadiyaNet = (() => {
     const stop = L.live((D, db) => {
       const r = D.ref(db, ROOT + name);
       // قناة الحالة: آخر وضع فقط
-      if (!isQueue(name)) return D.onValue(r, handle, () => status('off'));
+      if (!isQueue(name)) {
+        // مضت مدة الغرفة: لا نعرض وضعها القديم، ونبلغ الجوال أنها انتهت
+        let t = 0; const old = () => !!t && !document.hidden && L.now() - t > window.AtharNet.ROOM && (opts.onGone && opts.onGone(), true);
+        document.addEventListener('visibilitychange', old); const iv = setInterval(old, 60e3);
+        const un = D.onValue(r, (snap) => { const v = snap.val(); if (v) t = +v.t || 0; if (!old()) handle(snap); }, () => status('off'));
+        return () => { un(); clearInterval(iv); document.removeEventListener('visibilitychange', old); };
+      }
       // صندوق الرسائل: كل رسالة جديدة بالترتيب، من بعد آخر رسالة وصلت
       let off = null, done = false;
       claim(D, db, name).then(() => {

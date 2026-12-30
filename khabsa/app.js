@@ -122,6 +122,8 @@
     $('#solo').onclick = () => who(null, 'solo');
     if ($('#jf')) $('#jf').onsubmit = (e) => { e.preventDefault(); const k = toEn($('#cd').value); if (!k) return toast('الرمز 4 أحرف عربية، راجعه'); Net.ready ? who(k, 'join') : locked(); };
     if (seat) $('#ret').onclick = () => rejoin(seat);
+    // غرفة مضت مدتها: تُحذف ويختفي زرها
+    if (seat && cloud().rooms.past(seat)) cloud().rooms.check(seat, { bg: true, quiet: true }).then((r) => { if (r === 'ok') return; if (store.get('seat') === seat) store.set('seat', null); const e = $('#ret'); if (e) e.remove(); }).catch(() => {});
   }
 
   // «رسم خفيف» لجوال يثقل: دقة أقل وبلا ظلال، ويُطبّق من المشهد التالي
@@ -194,17 +196,16 @@
   /* ---------- الدخول والخروج ---------- */
   let CL = null; const cloud = () => CL || (CL = Net.cloud());
   const oops = (t) => Object.assign(new Error(t), { say: t });
-  const OLD = 7200000;
   async function make(pre) {
     const net = cloud(); let k;
-    for (let i = 0; i < 6; i++) { k = newKey(); const at = await net.get(k + '/s/at'); if (!at) break; if (at < Date.now() - OLD) { await net.remove(k); break; } k = null; }
+    for (let i = 0; i < 6; i++) { k = newKey(); if ((await net.rooms.check(k)) !== 'ok') break; k = null; }
     if (!k) throw oops('جرّب مرة ثانية');
     const s = Core.lobby(ME, pre && Core.list[pre] && Core.list[pre].world ? 3 : 5, 0, rnd(10), FAST[pre] ? packGs([], 0, true, pre === 'vs') : pre || listOf(games())); s.t0 = s.at = net.TS;
     await net.set(k + '/s', s); await sit(net, k, null);
   }
   async function join(k) {
-    const net = cloud(), s = await net.get(k + '/s');
-    if (!s || s.at < Date.now() - OLD) throw oops('ما لقينا غرفة بهالرمز');
+    const net = cloud(), r = await net.rooms.check(k);
+    if (r !== 'ok') throw oops(r === 'old' ? 'هالغرفة انتهت' : 'ما لقينا غرفة بهالرمز');
     if (await net.get(k + '/x/' + ME)) throw oops('ما تقدر تدخل هالغرفة');
     const p = (await net.get(k + '/p')) || {};
     if (!p[ME] && Object.keys(p).length >= MAX) throw oops(`الغرفة ممتلئة، ${MAX} لاعبين`);
@@ -219,7 +220,7 @@
   }
   async function rejoin(k) {
     key = 'back'; let gone = false; paint('home', '<h1 class="push">نرجّعك لغرفتك…</h1><p class="c">ثواني بس</p><button class="btn crm push" id="nb">لا، ودّني للرئيسية</button>', false); $('#nb').onclick = () => { gone = true; home(); };
-    try { const net = cloud(), s = await net.get(k + '/s'), p = await net.get(`${k}/p/${ME}`); if (!s || !p || s.at < Date.now() - OLD) throw oops('الغرفة انتهت'); if (gone) return; await net.presence(`${k}/p/${ME}/on`); if (!gone) open(net, k, ME); }
+    try { const net = cloud(), p = (await net.rooms.check(k)) === 'ok' && await net.get(`${k}/p/${ME}`); if (!p) throw oops('الغرفة انتهت'); if (gone) return; await net.presence(`${k}/p/${ME}/on`); if (!gone) open(net, k, ME); }
     catch (e) { if (gone) return; if (e.say) store.set('seat', null); toast(e.say || 'الاتصال ضعيف، ارجع من الزر بعد شوي'); home(); }
   }
   function solo(one, maps, five, vs) {
@@ -262,11 +263,12 @@
       }
       render();
     })));
+    if (net.rooms) net.rooms.guard(k, guard(() => { store.set('seat', null); toast('انتهت الغرفة'); home(); }));
     if (me) tab.set('in', k);
     key = ''; if ('wakeLock' in navigator) navigator.wakeLock.request('screen').catch(() => {});
     paint('home', '<h1 class="push">لحظة…</h1><div class="push"></div>');
   }
-  function leaveQuiet() { if (!A) return; A.subs.forEach((f) => f()); A.hs.forEach((f) => f()); A = null; netBar(); }
+  function leaveQuiet() { if (!A) return; if (A.net.rooms) A.net.rooms.leave(); A.subs.forEach((f) => f()); A.hs.forEach((f) => f()); A = null; netBar(); }
   function quit() {
     const R = A; if (!R || !R.s) return home();
     const go = () => {

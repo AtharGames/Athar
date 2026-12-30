@@ -17,6 +17,7 @@ window.Net = (() => {
   function cloud() {
     const L = window.AtharNet.link({ app: 'khabsa', conf, root: ROOT, name: 'خبصة' }), at = (D, db, p) => D.ref(db, ROOT + p);
     return {
+      rooms: window.AtharNet.rooms({ id: 'khabsa', net: L, ttl: 7205e3 }), // ساعتان، والقواعد لا تقبل الحذف قبلها
       TS, cloud: true, get: L.get, set: L.set, remove: L.remove, watch: (p, cb) => L.watch(p, cb),
       // معاملة ذرية: أول جهاز ينقل المرحلة هو الذي يُعتمد
       tx: L.tx,

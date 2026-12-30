@@ -259,7 +259,13 @@
   // الحفظ والتوجيه
   // =========================================================
   let saveT = 0;
-  const save = () => { clearTimeout(saveT); if (G) store.set(GKEY, G); };
+  // عمر الغرفة بعد آخر حركة فيها (assets/athar-net.js): غرف الجوالات فقط. إذا مضى حُذفت من القاعدة ومن الجهاز
+  const old = () => !!(G && G.net && G.at && Date.now() - G.at > window.AtharNet.ROOM);
+  const stamp = () => { if (!G || !G.net) return; if (old()) setTimeout(expire, 0); else G.at = Date.now(); };
+  function expire(quiet) { if (document.hidden || !old()) return; endGame(); if (quiet === true) return; go(); toast('انتهت الغرفة'); }
+  if (G && G.net && !G.at) G.at = Date.now();
+  document.addEventListener('visibilitychange', expire); setInterval(expire, 60e3);
+  const save = () => { stamp(); clearTimeout(saveT); if (G) store.set(GKEY, G); };
   const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(save, 400); };
 
   function commit() { save(); go(); publishSoon(); }
@@ -1104,6 +1110,7 @@
   // تشغيل
   // =========================================================
   initChrome();
+  expire(true);
   renderSetup();
   show('screen-setup');
   if (!QS.length) $('#qSource button[data-q="diwan"]').disabled = true;

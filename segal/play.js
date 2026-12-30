@@ -58,8 +58,8 @@
     if (!name) { err.textContent = 'اكتب اسمك'; err.hidden = false; return; }
     const btn = $('.btn-gold', e.currentTarget); btn.disabled = true;
     try {
-      const s = await Net.get(code + '/s');
-      if (!s) { err.textContent = 'ما لقينا غرفة بهذا الرمز'; err.hidden = false; return; }
+      const r = await Net.rooms.check(code);
+      if (r !== 'ok') { err.textContent = r === 'old' ? 'انتهت هذه الغرفة، اطلب الرمز الجديد' : 'ما لقينا غرفة بهذا الرمز'; err.hidden = false; return; }
       // الشخصية محفوظة في معرّف المشارك، فمن رجع لنفس الغرفة ترجع له شخصيته
       const pid = me && me.room === code && me.pid ? me.pid : CAST.pid(av);
       me = { room: code, pid, name };
@@ -107,6 +107,7 @@
     S = null; rendered = ''; roundId = '';
     watchers.forEach((w) => w()); watchers = [];
     $('#meName').textContent = me.name; $('#meRoom').textContent = 'غرفة ' + ar(me.room);
+    Net.rooms.guard(me.room, () => { if (me && me.room) closed(); });
     if (!Net.local) Net.presence(`${me.room}/p/${me.pid}/on`, true, false).catch(() => {});
     watchers.push(Net.watch(me.room + '/T', (v) => { T = v || {}; render(false); }));
     watchers.push(Net.watch(me.room + '/p', (v) => {
@@ -127,6 +128,7 @@
     F.keepAwake(); window.__fzAwake = true;
   }
   function kicked() {
+    Net.rooms.leave();
     [offMine, offLead, offSugg, offCrowd].forEach((f) => f && f()); offMine = offLead = offSugg = offCrowd = null; // يترك مكانه في الاتصال
     ST.clear();
     watchers.forEach((w) => w()); watchers = [];
@@ -135,6 +137,7 @@
     F.toast('أُخرجت من الغرفة');
   }
   function closed() {
+    Net.rooms.leave();
     ST.clear();
     watchers.forEach((w) => w()); watchers = [];
     clearInterval(timer);

@@ -108,5 +108,8 @@ window.FazaaNet = (() => {
   };
 
   const api = MODE === 'firebase' ? fbApi : localApi;
-  return Object.assign({ TS, mode: MODE, local: MODE === 'local' }, api);
+  return Object.assign({ TS, mode: MODE, local: MODE === 'local', rooms: window.AtharNet.rooms({ id: 'segal', net: api, at: async (c, x) => { // s.c يُختم مع كل مرحلة. الغرف التي سبقت هذا الختم: وقت الجولة، ثم آخر من دخل
+    const s = await api.get(c + '/s', x); if (!s) return null;
+    return +s.c || +s.at || Math.max(0, ...Object.values((await api.get(c + '/p', x)) || {}).map((p) => +(p && p.j) || 0));
+  } }) }, api);
 })();

@@ -19,6 +19,11 @@
    L.onStatus(cb(on, idle)) L.offset(cb)  L.each(fn) عند كل اتصال  L.presence(path, on, off)
    quiet: عملية في الخلفية لا تعرض رسالة ازدحام.   bg: نبضة لا تُحسب حركة في الغرفة.
 
+   ٥) عمر الغرفة: من مضى على آخر حركة فيها ١٢ ساعة تُحذف من القاعدة ولا يدخلها أحد (خبصة ونُقرة ساعتان، وقواعدهما تشترطها).
+      const S = AtharNet.rooms({ id, net, at, drop, ttl, now })     at(رمز) ← وقت آخر حركة، أو null إن لم توجد
+      S.check(رمز) ← 'ok' أو 'none' أو 'old' (وحُذفت)      S.guard(رمز, end) يراقب الغرفة المفتوحة      S.leave() عند الخروج
+      وكل غرفة فتحها هذا الجهاز تُسجَّل عليه، فإذا رجع للعبة بعد مدتها حُذفت ولو لم يفتحها أحد.
+
    للاختبار على الجهاز فقط: ?fbemu=127.0.0.1:9000 و &nt=hide:3000,idle:6000 (بالمللي ثانية) و &ac=1 (App Check وهمي في الاختبار)
    الاختبار: python3 tests/crowd.py
    ========================================================= */
@@ -34,7 +39,8 @@ window.AtharNet = (() => {
     busy: 8000,       // ما اتصلنا: نعرف السبب ونقوله
     lost: 12e3,       // انقطاع في وسط الغرفة
     retry: 10e3,      // بين المحاولات، ويزيد قليلًا كل مرة
-    badge: 5000       // أقصى انتظار لإثبات App Check
+    badge: 5000,      // أقصى انتظار لإثبات App Check
+    room: 12 * 3600e3 // عمر الغرفة بعد آخر حركة فيها
   };
   if (DEV) (params.get('nt') || '').split(',').forEach((x) => { const [k, v] = x.split(':'); if (k in T && +v > 0) T[k] = +v; });
   const TS = Object.freeze({ '.sv': 'timestamp' });
@@ -187,7 +193,7 @@ window.AtharNet = (() => {
     }
 
     const api = {
-      TS, name: o.name, uid: () => ctx && ctx.uid, touch, op, live,
+      TS, name: o.name, now: () => Date.now() + off, uid: () => ctx && ctx.uid, touch, op, live,
       get: (path, x) => op(async (D, db) => (await D.get(at(D, db, path))).val(), Object.assign({ get: true }, x)),
       set: (path, v, x) => op((D, db) => D.set(at(D, db, path), v), x),
       update: (path, v, x) => op((D, db) => D.update(at(D, db, path), v), x),
@@ -250,6 +256,39 @@ window.AtharNet = (() => {
     addEventListener('pointerdown', warm, { passive: true }); addEventListener('focusin', warm);
     links.add(api);
     return api;
+  }
+
+  /* =========================== عمر الغرفة =========================== */
+  function rooms(o) {
+    const KEY = 'athar-rooms-' + o.id, ttl = o.ttl || T.room, BG = { bg: true, quiet: true }, now = o.now || (o.net && o.net.now) || Date.now;
+    const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+    const note = (c, t) => { const l = read(); if (t) l[c] = t; else if (c in l) delete l[c]; else return; try { localStorage.setItem(KEY, JSON.stringify(l)); } catch { /* تجاهل */ } };
+    // آخر حركة: وقت بداية الجولة أو إنشاء الغرفة أيهما أحدث
+    const at = o.at || (async (c, x) => { const s = await o.net.get(c + '/s', x); return s ? Math.max(+s.at || 0, +s.c || 0) : null; });
+    const drop = o.drop || ((c, x) => o.net.remove(c, x));
+    async function check(c, x) {
+      const t = await at(c, x);
+      if (t === null) { note(c); return 'none'; }
+      if (now() - t <= ttl) return 'ok';
+      try { await drop(c, x); note(c); } catch (e) { if (/denied/i.test(String(e && (e.code || e.message)))) note(c); console.warn('[athar-net] room', o.id, e && e.message); }
+      return 'old';
+    }
+    let open = null, iv = 0, look = null;
+    function leave() { open = null; clearInterval(iv); if (look) document.removeEventListener('visibilitychange', look); look = null; }
+    function guard(c, end) {
+      leave(); open = c; note(c, Date.now());
+      const gap = Math.min(10 * 60e3, ttl / 4); let seen = Date.now(), busy = false;
+      const f = look = async () => {
+        if (busy || document.hidden || Date.now() - seen < gap) return;
+        busy = true;
+        try { const r = await check(c, BG); seen = Date.now(); if (look === f) { if (r === 'ok') note(c, seen); else { leave(); if (r === 'old' && end) end(); } } } catch { /* انقطاع: نعيد لاحقًا */ }
+        busy = false;
+      };
+      iv = setInterval(f, Math.min(30e3, gap)); document.addEventListener('visibilitychange', f);
+    }
+    // غرف فتحها هذا الجهاز وانتهت مدتها: لا نتصل إلا إذا وُجدت
+    setTimeout(async () => { for (const [c, t] of Object.entries(read()).slice(0, 8)) if (c !== open && Date.now() - t > ttl) try { await check(c, BG); } catch { return; } }, 3000);
+    return { ttl, check, guard, leave, past: (c) => !(Date.now() - read()[c] <= ttl) }; // past: لم نرها حية خلال مدتها
   }
 
   /* =========================== الرسائل =========================== */
@@ -334,5 +373,5 @@ button.an-pill{cursor:pointer}
     };
   })();
 
-  return { link, TS, times: T };
+  return { link, rooms, TS, times: T, get ROOM() { return T.room; } };
 })();

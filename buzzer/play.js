@@ -45,10 +45,10 @@
     busy = true; el.joinBtn.disabled = true; el.joinBtn.textContent = 'لحظة… ندخّلك';
     showError('');
     try {
-      const s = await NET.get(code + '/s');
-      if (!s) {
+      const r = await NET.rooms.check(code);
+      if (r !== 'ok') {
         if (silent) store.del(ME_KEY);
-        else showError('ما لقينا غرفة بهذا الرمز. تأكد من الأرقام اللي على الشاشة.');
+        else showError(r === 'old' ? 'انتهت هذه الغرفة. اطلب الرمز الجديد من المقدّم.' : 'ما لقينا غرفة بهذا الرمز. تأكد من الأرقام اللي على الشاشة.');
         return;
       }
       await NET.set(`${code}/p/${pid}`, { n: name, j: NET.TS, on: true });
@@ -73,11 +73,13 @@
     show('screen-bell');
     if (stopWatch) stopWatch();
     stopWatch = NET.watch(me.room, onRoom);
+    NET.rooms.guard(me.room, () => { if (me) exit('انتهت الغرفة. إذا فُتحت غرفة جديدة ادخل برمزها.'); });
     keepAwake();
   }
 
   function exit(msg) {
     if (stopWatch) { stopWatch(); stopWatch = null; }
+    NET.rooms.leave();
     const last = me;
     me = null; room = null;
     store.del(ME_KEY);

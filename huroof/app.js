@@ -23,7 +23,6 @@
   const AI = window.HuroofAI;
   const HOST_KEY = 'athar-huroof-host';
   const CFG_KEY = 'athar-huroof-cfg';
-  const STALE = 12 * 60 * 60 * 1000;   // غرفة أقدم من ١٢ ساعة تُعتبر منتهية
   const GATHER = 3800;                  // مهلة جمع آخر الإجابات بعد «قف!» (القواعد تسمح ٥ ثوانٍ)
   const AUTO_NEXT = 15;                 // بدون مقدّم: ثوانٍ قبل الجولة التالية
   const AUTO_SHOW = 1600;               // الذكاء يعتمد: مدة عرض التصحيح قبل الاعتماد
@@ -205,9 +204,7 @@
       let c = null;
       for (let i = 0; i < 8 && !c; i++) {
         const tryCode = randomCode();
-        const s = await NET.get(tryCode + '/s');
-        if (!s) c = tryCode;
-        else if (typeof s.c === 'number' && Date.now() - s.c > STALE) { await NET.remove(tryCode); c = tryCode; }
+        if ((await NET.rooms.check(tryCode)) !== 'ok') c = tryCode;
       }
       if (!c) throw new Error('no-code');
       await NET.set(c + '/s', {
@@ -241,12 +238,13 @@
     show('screen-room');
     if (stopWatch) stopWatch();
     stopWatch = NET.watch(c, onRoom);
+    NET.rooms.guard(c, () => { if (code === c) closeRoom('انتهت الغرفة'); });
     keepAwake();
   }
 
   function closeRoom(msg) {
     if (stopWatch) { stopWatch(); stopWatch = null; }
-    setFrame('');
+    NET.rooms.leave(); setFrame('');
     clearTimeout(gatherTimer); clearInterval(tickTimer); clearInterval(autoTimer);
     code = null; room = null;
     store.del(HOST_KEY);
@@ -1074,8 +1072,7 @@
     const c = store.get(HOST_KEY);
     if (!c) return;
     try {
-      const s = await NET.get(c + '/s', { quiet: true });
-      if (s && !(typeof s.c === 'number' && Date.now() - s.c > STALE)) {
+      if ((await NET.rooms.check(c, { quiet: true })) === 'ok') {
         el.resumeCode.textContent = c;
         el.resumeCard.hidden = false;
       } else store.del(HOST_KEY);

@@ -65,10 +65,10 @@
     busy = true; el.joinBtn.disabled = true; el.joinBtn.textContent = 'لحظة… ندخّلك';
     showError('');
     try {
-      const s = await NET.get(code + '/s');
-      if (!s) {
+      const r = await NET.rooms.check(code);
+      if (r !== 'ok') {
         if (silent) store.del(ME_KEY);
-        else showError('ما لقينا غرفة بهذا الرمز. تأكد من الأرقام اللي على الشاشة.');
+        else showError(r === 'old' ? 'انتهت هذه الغرفة. اطلب الرمز الجديد من المقدّم.' : 'ما لقينا غرفة بهذا الرمز. تأكد من الأرقام اللي على الشاشة.');
         return;
       }
       await NET.set(`${code}/p/${pid}`, { n: name, j: NET.TS, on: true });
@@ -93,6 +93,7 @@
     el.meRoom.textContent = `غرفة ${me.room}`;
     setStatus('لحظة…', 'نوصّلك بالغرفة');
     show('screen-game');
+    NET.rooms.guard(me.room, () => { if (me) exit('انتهت الغرفة. إذا فُتحت غرفة جديدة ادخل برمزها.'); });
     stops.forEach((f) => f()); stops = [];
     ['s', 'p', 'f', 'g'].forEach((k) => {
       stops.push(NET.watch(`${me.room}/${k}`, (v) => {
@@ -105,7 +106,7 @@
   }
 
   function exit(msg) {
-    stops.forEach((f) => f()); stops = [];
+    stops.forEach((f) => f()); stops = []; NET.rooms.leave();
     watchBoard(null);
     clearInterval(tickTimer); clearInterval(rollTimer); clearTimeout(draftTimer);
     tickTimer = 0; rollTimer = 0;

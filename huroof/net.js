@@ -108,5 +108,5 @@ window.HuroofNet = (() => {
   };
 
   const api = MODE === 'firebase' ? fbApi : localApi;
-  return Object.assign({ TS, mode: MODE, local: MODE === 'local' }, api);
+  return Object.assign({ TS, mode: MODE, local: MODE === 'local', rooms: window.AtharNet.rooms({ id: 'huroof', net: api }) }, api);
 })();

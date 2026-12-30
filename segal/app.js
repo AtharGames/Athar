@@ -282,8 +282,7 @@
       let code = '';
       for (let k = 0; k < 6; k++) {
         code = String(10000 + Math.floor(Math.random() * 90000));
-        const ex = await Net.get(code + '/s');
-        if (!ex) break;
+        if ((await Net.rooms.check(code)) !== 'ok') break;
       }
       room = code;
       T = {};
@@ -292,7 +291,7 @@
       else for (let i = 0; i < SET.teams; i++) T[i] = { n: SET.names[i] || F.TEAM_NAMES[i], c: F.TEAM_COLORS[i] };
       SCORE = { T: {}, P: {}, G: {} };
       await Net.set(room, { s: { c: Date.now(), ph: 'lobby', r: '0' }, T });
-      store.set('fazaa-host-room', room); store.set('fazaa-host-at', Date.now());
+      store.set('fazaa-host-room', room);
       enterLobby();
     } catch (e) {
       console.error(e); F.toast('تعذّر فتح الغرفة، تأكد من الاتصال');
@@ -307,7 +306,8 @@
   }
 
   function enterLobby() {
-    watchRoom();
+    watchRoom(); acted = Date.now();
+    Net.rooms.guard(room, () => { if (!room) return; const c = room; leaveRoom(); Net.remove(c).catch(() => {}); F.toast('انتهت الغرفة'); }); // حذف ثانٍ: مؤقّت سبق الإيقاف قد يكتب بعد الأول
     $('#roomCode').textContent = ar(room);
     const url = new URL('play.html?r=' + room, location.href).href;
     $('#joinLink').href = url; $('#joinLink').textContent = url.replace(/^https?:\/\//, '');
@@ -325,8 +325,13 @@
   async function closeRoom() {
     const ok = await F.confirmBox({ title: 'إغلاق الغرفة؟', text: 'تنحذف الغرفة ونتائجها ويطلع كل المشاركين.', yes: 'أغلق', danger: true });
     if (!ok) return;
-    stopTimer(); if (offA) offA(); watchers.forEach((w) => w()); watchers = [];
+    stopTimer();
     try { await Net.remove(room); } catch { /* تجاهل */ }
+    leaveRoom();
+  }
+  // الغرفة حُذفت: نرجع للواجهة ولا يبقى لها أثر على الجهاز
+  function leaveRoom() {
+    Net.rooms.leave(); stopTimer(); if (offA) offA(); watchers.forEach((w) => w()); watchers = [];
     store.del('fazaa-host-room');
     room = null; run = null; P = {}; T = {};
     $('#brandSub').textContent = 'شاشة المقدّم';
@@ -493,12 +498,14 @@
   // =========================================================
   const gameOf = () => G[run.queue[run.gi].id];
   const timeOf = (g, t = g.time) => Math.round(t * SET.speed);
+  // ختم آخر حركة في الغرفة. شاشة رجعت بعد انتهاء المدة لا تجدد الختم، فتُحذف غرفتها ولو تقدّم مؤقّتها قبل الفحص
+  let acted = 0;
   function setState(o) {
-    S = o;
-    return Net.set(path('s'), o);
+    S = o; if (Date.now() - acted <= Net.rooms.ttl) acted = Date.now();
+    return Net.set(path('s'), Object.assign({}, o, { c: acted + offset }));
   }
   // cfg يقرؤه كل من في الغرفة، فلا يُكتب فيه سؤال الجولة وجوابها ولا مواضع الألغام (الاستئناف لا يحتاجها)
-  function saveRun() { store.set('fazaa-host-at', Date.now()); Net.set(path('cfg'), JSON.stringify({ run: Object.assign({}, run, { cur: undefined, mines: undefined }), SET: { agg: SET.agg, cup: SET.cup } })); }
+  function saveRun() { Net.set(path('cfg'), JSON.stringify({ run: Object.assign({}, run, { cur: undefined, mines: undefined }), SET: { agg: SET.agg, cup: SET.cup } })); }
 
   function startShow() {
     const queue = SET.playlist.filter((x) => x.on).map((x) => ({ id: x.id, rounds: x.rounds }));
@@ -1195,10 +1202,8 @@
   (async () => {
     const saved = store.get('fazaa-host-room');
     if (!saved) return;
-    // غرفة من سهرة سابقة: نبدأ من الواجهة، لا من غرفة قديمة
-    const at = +store.get('fazaa-host-at') || 0;
-    if (at && Date.now() - at > 12 * 3600e3) { store.del('fazaa-host-room'); return; }
     try {
+      if ((await Net.rooms.check(saved)) !== 'ok') { store.del('fazaa-host-room'); return; } // غرفة من سهرة سابقة: حُذفت، ونبدأ من الواجهة
       const s = await Net.get(saved + '/s');
       if (!s) { store.del('fazaa-host-room'); return; }
       room = saved;

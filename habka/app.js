@@ -192,7 +192,7 @@
   async function createRoom(demo) {
     S.drop();
     let c;
-    for (let i = 0; i < 6; i++) { c = String(10000 + Math.floor(Math.random() * 90000)); if (!(await N.get(c + '/s'))) break; }
+    for (let i = 0; i < 6; i++) { c = String(10000 + Math.floor(Math.random() * 90000)); if ((await N.rooms.check(c)) !== 'ok') break; }
     const saved = ls.get('habka-set', {});
     const cats = (saved.cats || DEF_CATS).filter((id) => HCATS.some((x) => x.id === id));
     await N.set(c + '/s', { c: N.TS, host: me.id, ph: 'lobby', r: '0', g: 0, R: saved.R || 8, dl: saved.dl || 45, dbl: saved.dbl || 0, vt: 20, cats: (cats.length ? cats : HCATS.map((x) => x.id)).join(','), lv: saved.lv || '012', demo: !!demo });
@@ -200,8 +200,7 @@
     await joinRoom(c);
   }
   async function joinRoom(c) {
-    const s = await N.get(c + '/s');
-    if (!s) throw new Error('none');
+    if ((await N.rooms.check(c)) !== 'ok') throw new Error('none');
     const old = await N.get(`${c}/p/${me.id}`);
     // إذا سبقك لاعب لنفس الشخصية واللون: نعطيك أقرب لون فاضي حتى ما تتشابهون
     const taken = Object.entries((await N.get(c + '/p')) || {}).filter(([id]) => id !== me.id).map(([id, p]) => K.fix(p && p.av, id).slice(0, 2));
@@ -212,6 +211,7 @@
     try { history.replaceState(null, '', '?r=' + c + (N.local && /[?&]net=local/.test(location.search) ? '&net=local' : '')); } catch { /* تجاهل */ }
     if (unwatch) unwatch();
     unwatch = N.watch(c, onRoom);
+    N.rooms.guard(c, () => { if (code === c) onRoom(null); });
     $('#netDot').hidden = false;
   }
   function leave() {

@@ -33,8 +33,14 @@
   let seenSet = new Set();
 
   let saveTimer = 0;
-  const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => { if (G) F.store.set(KEY, G); }, 120); };
-  const saveNow = () => { if (G) F.store.set(KEY, G); };
+  // عمر الغرفة بعد آخر حركة فيها (assets/athar-net.js): غرف الجوالات فقط. إذا مضى حُذفت من القاعدة ومن الجهاز
+  const old = () => !!(G && G.net && G.at && Date.now() - G.at > window.AtharNet.ROOM);
+  const stamp = () => { if (!G || !G.net) return; if (old()) setTimeout(expire, 0); else G.at = Date.now(); };
+  function expire(quiet) { if (document.hidden || !old()) return; dropGame(); if (quiet === true) return; renderIntro(); show('screen-intro'); toast('انتهت الغرفة'); }
+  if (G && G.net && !G.at) G.at = Date.now();
+  document.addEventListener('visibilitychange', expire); setInterval(expire, 60e3);
+  const save = () => { stamp(); clearTimeout(saveTimer); saveTimer = setTimeout(() => { if (G) F.store.set(KEY, G); }, 120); };
+  const saveNow = () => { stamp(); if (G) F.store.set(KEY, G); };
 
   const team = (i) => G.teams[i];
   const isOnline = (t) => t.seen && Date.now() - t.seen < 75000;
@@ -734,6 +740,7 @@
   // تنبيه إذا أوضاع الجوال بلا اتصال متاح
   if (!NET) { $$('#modes [data-mode="B"], #modes [data-mode="C"]').forEach((b) => { b.disabled = true; }); }
 
+  expire(true);
   renderIntro();
   renderSetup();
   // إذا كانت هناك مسابقة جارية بأوضاع الجوال نعيد الاتصال حتى لا تضيع رسائل الفرق

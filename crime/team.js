@@ -47,7 +47,7 @@
     subs.forEach((s) => s.close());
     conn = { p: false, m: false };
     subs = [
-      NET.subscribe(`${room}-p`, onPub, { onStatus: (s) => { conn.p = s === 'on'; netState(); } }),
+      NET.subscribe(`${room}-p`, onPub, { onStatus: (s) => { conn.p = s === 'on'; netState(); }, onGone: () => { out(); el.joinError.textContent = 'انتهت الغرفة، اطلبوا الرمز الجديد من المشرف'; el.joinError.hidden = false; } }),
       NET.subscribe(`${room}-${key}`, onMe, { onStatus: (s) => { conn.m = s === 'on'; netState(); if (s === 'on') hello(); } })
     ];
     show('screen-team');
@@ -313,13 +313,14 @@
     if (e.key === 'Escape') { $('#confirm').hidden = true; $('#cardModal').hidden = true; }
   });
 
-  $('#leaveBtn').addEventListener('click', () => ask('تبي تطلع من الفريق؟', 'تقدر ترجع بنفس الرمز في أي وقت.', 'إيه، طلّعني', () => {
+  $('#leaveBtn').addEventListener('click', () => ask('تبي تطلع من الفريق؟', 'تقدر ترجع بنفس الرمز في أي وقت.', 'إيه، طلّعني', out));
+  function out() {
     subs.forEach((s) => s.close()); subs = [];
     store.del(CODE_KEY);
     history.replaceState(null, '', location.pathname + location.search);
     code = ''; el.codeInput.value = '';
     show('screen-join');
-  }));
+  }
 
   el.joinForm.addEventListener('submit', (e) => { e.preventDefault(); join(el.codeInput.value); });
   el.codeInput.addEventListener('input', () => {
