@@ -1,0 +1,34 @@
+/* نُقرة | الجريء مقابل الآمن في الساحات: كم ضربة يحتاجها لاعب عادي ليخرج من الساحة إن بدأ بأفضل ضربة طائرة، وإن بدأ بأفضل ضربة على الأرض؟
+   ومن خرج من الساحة كلها بضربة واحدة؟  node nuqra/tests/bold.js عالم [حفرة,حفرة] [كل]   («كل» يقيس الساحات التالية أيضًا) */
+'use strict';
+const N = process.env.DIR || __dirname + '/../', Course = require(N + 'js/course.js'), W = require(N + 'js/worlds.js'), P = require(N + 'js/sim.js'), { Native } = require('./native.js'), { Sim, R, TPS } = P;
+const A = 24, PW = [300, 440, 580, 720, 860, 980], SA = 2.5 / 360 * 16384, SP = 0.07, MAX = +process.env.MX || 170;
+let sd = 7; const rnd = () => { sd = sd + 0x6D2B79F5 | 0; let t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }, gs = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(6.283185 * rnd()), wrap = (a) => ((Math.round(a) % 16384) + 16384) % 16384;
+const at = (a, u, v, dz) => [a.o[0] + a.x[0] * u + a.y[0] * v, a.o[1] + a.x[1] * u + a.y[1] * v, a.o[2] + (dz || 0)], uv = (a, p) => { const x = p[0] - a.o[0], y = p[1] - a.o[1]; return [x * a.x[0] + y * a.x[1], x * a.y[0] + y * a.y[1]]; };
+// هل ارتفعت الكرة عن أرض الساحة؟ (قفزت فوق حاجز أو ماء)
+function flies(C, a, p, k, t, ang, pw) { const s = new Sim(C, { log: false }); s.tick = t; s.S = { k, from: k, t0: -9999 }; s.settle(); s.add(); const b = s.balls[0]; b.m = 1; [b.x, b.y, b.z] = [p[0], p[1], p[2] + 0.004]; [b.sx, b.sy, b.sz] = p; b.rest = P.REST; s.strike(0, ang, pw); let air = 0; for (let g = 0; g < 14 * TPS; g++) { s.step(); if (b.m !== 1 || (g > 30 && s.quiet())) break; if (b.z - R > a.o[2] + 0.32) air++; } return air > 6; }
+(async () => {
+  const [w, hs, all] = process.argv.slice(2), H = W.get(w).holes, L = hs && hs !== 'كل' ? hs.split(',').map(Number) : H.map((_, i) => i + 1);
+  for (const h of L) {
+    const C = Course.compile(H[h - 1]), K = C.K, X = new Native(C, +process.env.TH || 1);
+    for (let ai = 0; ai < (all || hs === 'كل' ? C.sah.length : Math.min(1, C.sah.length)); ai++) {
+      const a = C.sah[ai], e = a.e, out = (p) => (p[0] - e[0]) * e[3] + (p[1] - e[1]) * e[4] > 0.05, inn = (p) => { const [u, v] = uv(a, p); return Math.abs(u) < a.W / 2 + 0.15 && v > -0.15 && v < a.L + 0.15 && Math.abs(p[2] - a.o[2]) < 1.7; };
+      let p0; if (!ai) p0 = [C.tee[0], C.tee[1], C.tee[2] + R]; else { const q = C.way[0].find((p) => { const [u, v] = uv(a, p); return v > 0.2 && v < a.L && Math.abs(u) < a.W / 2 && Math.abs((p[2] || 0) - a.o[2]) < 1; }); p0 = at(a, uv(a, q)[0] * 0.6, 1.1, R); }
+      const nodes = new Map(), list = [], key = (p) => { const [u, v] = uv(a, p); return Math.floor(u / 0.5) + ',' + Math.floor(v / 0.5) + ',' + Math.round((p[2] - a.o[2]) / 0.35); }, add = (p, safe) => { const q = key(p); let n = nodes.get(q); if (!n) { n = { i: list.length, p, safe, act: [] }; nodes.set(q, n); list.push(n); } return n.i; };
+      add(p0, p0); let q = 0;
+      while (q < list.length && q < MAX) { const wave = list.slice(q, Math.min(MAX, q + 16)); q += wave.length; const S = [], T = []; for (const n of wave) for (let k = 0; k < K; k++) { n.act[k] = []; for (let i = 0; i < A; i++) for (const pw of PW) { S.push({ from: n.p, safe: n.safe, k, t0: 600 + Math.floor(rnd() * 900), a: wrap((i + rnd() * 0.5) * 16384 / A), pw }); T.push([n, k]); } } (await X.batch(S)).forEach((z, j) => { if (z.bad) return; const [n, k] = T[j], s = S[j], to = z.in || out(z.p) || !inn(z.p) ? -1 : add(z.p, z.safe); n.act[k].push([s.a, s.pw, s.t0, to, z.wet]); }); }
+      // موضع لم يُبحث منه: نأخذ أقرب موضع بُحث منه على الارتفاع نفسه
+      const near = (p) => { const n = nodes.get(key(p)); if (n && n.act.length) return n.i; let b = -1, d = 1e9; for (const m of list) { if (!m.act.length) continue; const q = Math.hypot(m.p[0] - p[0], m.p[1] - p[1]) + Math.abs(m.p[2] - p[2]) * 6; if (q < d) { d = q; b = m.i; } } return b; };
+      list.forEach((n) => { for (const L of n.act) if (L) for (const c of L) if (c[3] >= 0 && !list[c[3]].act.length) c[3] = near(list[c[3]].p); });
+      const V = list.map(() => new Float64Array(K).fill(30)); for (let it = 0; it < 60; it++) { let ch = 0; list.forEach((n, i) => { for (let k = 0; k < K; k++) { if (!n.act[k]) continue; let b = V[i][k]; for (const c of n.act[k]) b = Math.min(b, 1 + (c[3] < 0 ? 0 : V[c[3]][(k + 1) % K])); if (b < V[i][k] - 1e-6) { V[i][k] = b; ch++; } } }); if (!ch) break; }
+      // خطأ إنسان: أفضل مرشحين متباعدين، كل واحد يُعاد مرات
+      const S = [], T = []; list.forEach((n, i) => { n.c = []; for (let k = 0; k < K; k++) { if (!n.act[k]) continue; const b = n.act[k].map((c) => [1 + (c[3] < 0 ? 0 : V[c[3]][(k + 1) % K]) + (c[4] ? 0.5 : 0), c]).sort((x, y) => x[0] - y[0]), pk = [], lim = i ? 8 : 60; for (const x of b) { if (pk.length >= lim) break; if (pk.every((y) => { let d = Math.abs(y[1][0] - x[1][0]); d = Math.min(d, 16384 - d); return d > 240 || Math.abs(y[1][1] - x[1][1]) > 80; })) pk.push(x); } n.c[k] = pk.map((x) => ({ a: x[1], z: [] })); for (const c of n.c[k]) for (let j = 0; j < (i ? 12 : 40); j++) { S.push({ from: n.p, safe: n.safe, k, t0: c.a[2] + Math.round(gs() * 12), a: wrap(c.a[0] + gs() * SA), pw: Math.max(60, Math.min(1000, Math.round(c.a[1] * (1 + gs() * SP)))) }); T.push(c); } } });
+      for (let i = 0; i < S.length; i += 4000) (await X.batch(S.slice(i, i + 4000))).forEach((z, j) => { const o = z.in || out(z.p) || !inn(z.p); T[i + j].z.push([o ? -1 : near(z.p), z.wet ? 1 : 0]); });
+      const E = list.map(() => new Float64Array(K).fill(8)); for (let it = 0; it < 150; it++) { let ch = 0; list.forEach((n, i) => { for (let k = 0; k < K; k++) { const c0 = n.c[k]; if (!c0 || !c0.length) continue; let b = 20; for (const c of c0) { let s = 0; for (const [id] of c.z) s += 1 + (id === -1 ? 0 : Math.min(12, E[id][(k + 1) % K])); c.q = s / c.z.length; if (c.q < b) b = c.q; } if (Math.abs(b - E[i][k]) > 1e-3) ch++; E[i][k] = b; } }); if (!ch) break; }
+      const c0 = list[0].c[0]; c0.forEach((c) => (c.h = flies(C, a, p0, 0, c.a[2], c.a[0], c.a[1]))); const B = c0.filter((c) => c.h).sort((x, y) => x.q - y.q)[0], F = c0.filter((c) => !c.h).sort((x, y) => x.q - y.q)[0], pc = (c, f) => Math.round(c.z.filter(f).length / c.z.length * 100), fm = (c) => (c ? `${c.q.toFixed(2)} (${(c.a[0] / 16384 * 360).toFixed(0)}° ${Math.round((c.a[1] - 60) / 9.4)}٪، سقط ${pc(c, (z) => z[1])}٪، خرج فورًا ${pc(c, (z) => z[0] === -1)}٪)` : '—');
+      const one = c0.map((c) => pc(c, (z) => z[0] === -1)).sort((x, y) => y - x)[0]; console.log(`${w} ${h}/${ai + 1} أمثل ${V[0][0]} | جريء ${fm(B)} | آمن ${fm(F)} | ${B && F ? (B.q < F.q - 0.15 ? '✓ الجريء يوفّر ' + (F.q - B.q).toFixed(1) : B.q < F.q + 0.15 ? '= متعادلان' : '✗ الجريء أسوأ ' + (B.q - F.q).toFixed(1)) : 'بلا جريء'}${one > 60 ? ' | !! خروج بضربة عمياء ' + one + '٪' : ''}`);
+    }
+    X.close();
+  }
+  process.exit(0);
+})();

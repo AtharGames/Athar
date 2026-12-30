@@ -75,20 +75,22 @@
     S.scene.fog.near = 40; S.scene.fog.far = 86;
 
     /* جبال عسير ومدرّجاتها وبيوتها */
-    const fix = new T.Group(), put = (x, a, y, z, ry = 0) => { fix.add(K.at(x, a, y, z, ry)); return x; }, GR = ['#73B05D', '#7DBB66', '#68A655'];
-    [[2, .7, 4.2], [-2, 1.5, 4.2], [-6, 2.6, 4.2], [-10, 3.8, 3.6], [-13.4, 5.4, 9]].forEach(([z, y, d], i) => { put(K.box(48, y, d, GR[i % 3], 0), 0, y / 2 - .02, z - d / 2); const pv = [0, .7, 1.5, 2.6, 3.8][i], h = y - pv; put(K.box(48, h, .5, STONE[i % 3], .06), 0, pv + h / 2, z + .05); put(K.box(48, .13, .62, QZ, .04), 0, y - .02, z + .06); });
+    const fix = new T.Group(), put = (x, a, y, z, ry = 0) => { fix.add(K.at(x, a, y, z, ry)); return x; }, GR = ['#73B05D', '#7DBB66', '#68A655'], B = Rkn.open(K, S, 'pass'), X = B && Sets.tidy(S, K, B, { rise }); // الجبل والبيوت من بلندر (sets/tidy.js)، وإلا فالشكل القديم
+    [[2, .7, 4.2], [-2, 1.5, 4.2], [-6, 2.6, 4.2], [-10, 3.8, 3.6], [-13.4, 5.4, 9]].forEach(([z, y, d], i) => { put(K.box(48, y, d, GR[i % 3], 0), 0, y / 2 - .02, z - d / 2); const pv = [0, .7, 1.5, 2.6, 3.8][i], h = y - pv; if (B) return; put(K.box(48, h, .5, STONE[i % 3], .06), 0, pv + h / 2, z + .05); put(K.box(48, .13, .62, QZ, .04), 0, y - .02, z + .06); });
+    if (!B) {
     [[-11, -26, 8.5, 14, '#5E9A56'], [-1.6, -28, 9, 16.5, '#6BA562'], [8.6, -26.5, 8, 14, '#5A9553'], [18, -29, 10, 16, '#76AE6C'], [-20, -29, 10, 16, '#76AE6C']].forEach(([x, z, r, h, c], i) => put(E.peak(r, h, c), x, 0, z, i));
     [[-9.9, -11.9, .95, .25], [-5.2, -15, .95, .1], [5.4, -15.2, 1, -.1], [9.9, -12, .92, -.25], [.4, -15.8, 1.1, 0]].forEach(([x, z, q, a]) => { const h = E.asirHouse(2.7, 4.6, 2.4); h.scale.setScalar(q); put(h, x, rise(z), z, a); });
     [[-8.6, -14.8, 3], [8.8, -15, 3.2], [-2.5, -14.6, 2.6], [3, -14.4, 2.5], [-9.9, -8.6, 2.5], [9.9, -8.4, 2.5], [-9.9, 3.4, 2.3], [9.9, 3.2, 2.3], [-8.6, 7.6, 2.1], [8.6, 7.8, 2.1]].forEach(([x, z, h]) => put(E.juniper(h), x, rise(z), z)); [[-7.4, 9.6], [7.5, 9.4], [-9.6, -4.6], [9.7, -4.4]].forEach(([x, z], i) => { put(K.stone(.5), x, rise(z), z); put(E.shrub(i % 2 ? '#8FBF5A' : '#A8B05A'), x + (x > 0 ? -.9 : .9), rise(z), z + .3); });
     const rr = Core.rng('asir'); for (let i = 0; i < 26; i++) { const x = (rr() - .5) * 21, z = 9 - rr() * 24; put(i % 3 ? K.tuft() : K.flower(['#F49AB1', C.yel, C.cream][i % 9 / 3 | 0]), x, rise(z), z); }
+    }
     add(K.bake(fix));
     const fogM = K.flat('#F5FBFE', { transparent: true, opacity: .62, depthWrite: false }), mist = [[-8, 7.4, -18.5, 7, 1], [8, 8.6, -19.5, 7.6, 1.1], [0, 11.4, -22, 9, 1.2], [-12.4, 4.6, -10.6, 4, .5], [12.4, 5, -10.8, 4, .5]].map(([x, y, z, w, h], i) => { const m = new T.Mesh(new T.SphereGeometry(1, 16, 10), fogM); m.scale.set(w, h, 1.6); m.position.set(x, y, z); m.userData.x = x; m.userData.i = i; return add(m); });
 
     /* السطوح: بيت حجر بخطوط مرو وشبابيك ملوّنة، وفوقه سطح يميل بزخرفة القط العسيري */
     const qatt = K.canvasTex(1024, 128, (x, w, h) => { x.fillStyle = '#FFF6E3'; x.fillRect(0, 0, w, h); const c = ['#E8593F', '#F7C94B', '#2F7F78', '#3B6FB6', '#E8593F', '#4E9B47']; for (let i = 0; i < 16; i++) { const a = i * 64; x.fillStyle = c[i % 6]; x.beginPath(); x.moveTo(a, 104); x.lineTo(a + 32, 26); x.lineTo(a + 64, 104); x.fill(); x.fillStyle = '#FFF6E3'; x.beginPath(); x.moveTo(a + 18, 104); x.lineTo(a + 32, 68); x.lineTo(a + 46, 104); x.fill(); x.fillStyle = c[(i + 2) % 6]; x.beginPath(); x.arc(a + 64, 40, 9, 0, 7); x.fill(); } x.fillStyle = C.ink; x.fillRect(0, 12, w, 9); x.fillRect(0, 106, w, 9); });
     const qm = new T.MeshBasicMaterial({ map: qatt }), W = 6.5, DD = 4.5, WINC = ['#E8593F', '#F7C94B', '#3E9C93'];
-    const houseG = (() => { const g = new T.Group(); for (let i = 0; i < 3; i++) { g.add(K.at(K.box(6.1, .8, 4.1, STONE[i]), 0, -.7 - i * .8, 0)); g.add(K.at(K.box(6.22, .1, 4.22, QZ, .03), 0, -1.1 - i * .8, 0)); } [-2.1, -.7, .7, 2.1].forEach((x, i) => { const w = K.group(K.box(.62, .62, .08, WINC[i % 3], .05), K.at(K.box(.3, .34, .05, '#4A3020', 0), 0, 0, .05)); g.add(K.at(w, x, -1.72, 2.08)); }); return K.bake(g); })();
-    const slabG = (col) => { const g = K.group(K.at(K.box(W, .42, DD, '#EBD9B4'), 0, -.21, 0), K.at(K.box(W - 1, .03, DD - 1, col, .04), 0, .01, 0), K.at(K.box(W - 1.5, .02, DD - 1.5, C.cream, 0), 0, .035, 0), K.at(K.box(W - 1.75, .02, DD - 1.75, col, 0), 0, .045, 0)); [[-1, -1], [1, -1]].forEach(([a, b]) => g.add(K.at(K.cone(.3, .6, QZ, 4, .06), a * (W / 2 - .3), .3, b * (DD / 2 - .3)))); const q = K.bake(g), d = new T.Mesh(new T.PlaneGeometry(W, .42), qm); d.position.set(0, -.21, DD / 2 + .012); q.add(d); return q; };
+    const houseG = B ? B.one('bsl') : (() => { const g = new T.Group(); for (let i = 0; i < 3; i++) { g.add(K.at(K.box(6.1, .8, 4.1, STONE[i]), 0, -.7 - i * .8, 0)); g.add(K.at(K.box(6.22, .1, 4.22, QZ, .03), 0, -1.1 - i * .8, 0)); } [-2.1, -.7, .7, 2.1].forEach((x, i) => { const w = K.group(K.box(.62, .62, .08, WINC[i % 3], .05), K.at(K.box(.3, .34, .05, '#4A3020', 0), 0, 0, .05)); g.add(K.at(w, x, -1.72, 2.08)); }); return K.bake(g); })();
+    const slabG = (col) => { if (B) return Sets.roof(B, col); const g = K.group(K.at(K.box(W, .42, DD, '#EBD9B4'), 0, -.21, 0), K.at(K.box(W - 1, .03, DD - 1, col, .04), 0, .01, 0), K.at(K.box(W - 1.5, .02, DD - 1.5, C.cream, 0), 0, .035, 0), K.at(K.box(W - 1.75, .02, DD - 1.75, col, 0), 0, .045, 0)); [[-1, -1], [1, -1]].forEach(([a, b]) => g.add(K.at(K.cone(.3, .6, QZ, 4, .06), a * (W / 2 - .3), .3, b * (DD / 2 - .3)))); const q = K.bake(g), d = new T.Mesh(new T.PlaneGeometry(W, .42), qm); d.position.set(0, -.21, DD / 2 + .012); q.add(d); return q; };
     const plat = PL.map((p, i) => { const w = o.who(i), g = new T.Group(), sl = new T.Group(), h = K.hero(w.av), hw = houseG.clone(); g.position.set(p.x, p.y, p.z); g.scale.setScalar(p.q); sl.add(slabG(w.col)); h.scale.setScalar(.98); h.position.set(0, .05, -1.55); sl.add(h); g.add(hw, sl); add(g); return { g, sl, h, hw, p, load: 0, a: 0, thr: -9e9, sq: 0, until: -1, hi: 0, fold: 0 }; });
 
     /* الأغراض: نسخ متكررة لكل نوع حتى يخف الرسم */
@@ -99,7 +101,7 @@
       () => K.at(K.crate(1.1, .82, 1), 0, -.41),
       () => { const g = K.group(K.ball(.36, '#B08D4C', .04)); for (let i = 0; i < 7; i++) { const t = K.part(new T.TorusGeometry(.42 + (i % 3) * .035, .04, 5, 14), new T.TorusGeometry(.42 + (i % 3) * .035, .07, 5, 14), i % 2 ? '#C9A35E' : '#A17B3E'); t.rotation.set(i * .9, i * 1.7, i); g.add(t); } return g; },
       () => K.at(K.crate(1.42, 1.1, 1.25, C.red), 0, -.55)
-    ].map((f) => K.bake(K.group(f())).children.map((m) => { const q = new T.InstancedMesh(m.geometry, m.material, NMAX); q.frustumCulled = false; q.castShadow = m.castShadow; q.receiveShadow = m.receiveShadow; q.count = 0; add(q); return q; }));
+    ].map((f, k) => (B ? [add(B.many('gh' + k, NMAX))].map((q) => { q.count = 0; return q; }) : K.bake(K.group(f())).children.map((m) => { const q = new T.InstancedMesh(m.geometry, m.material, NMAX); q.frustumCulled = false; q.castShadow = m.castShadow; q.receiveShadow = m.receiveShadow; q.count = 0; add(q); return q; })));
     const dots = (() => { const b = K.ball(.17, C.yel, .06); return b.children.map((m) => { const q = new T.InstancedMesh(m.geometry, m.material, 12); q.frustumCulled = false; q.count = 0; add(q); return q; }); })();
     const arrow = K.cone(.42, .8, C.red, 4, .09); arrow.rotation.x = Math.PI; arrow.visible = false; add(arrow);
 
@@ -116,7 +118,7 @@
       MT.forEach((e) => { e.style.opacity = t < 1550 && !o.demo && !still ? 0 : 1; }); if (t - mAt < 500 && !(mAt < 1550 && t >= 1550)) return; mAt = t; MT.forEach((e, i) => { const p = PL[i], [l, y] = i === ME ? S.toScreen(p.x, p.y - 2.05 * p.q, p.z + 2.2 * p.q) : S.toScreen(p.x, p.y - 1.75 * p.q, p.z + 2.2 * p.q); e.style.left = cl(l, n < 5 ? 14 : 11, n < 5 ? 86 : 89) + '%'; e.style.top = cl(y, 4, 96) + '%'; });
     }
     S.loop((ts, sdt) => {
-      if (!live) return; const t = o.now(), e = 1 - Math.exp(-sdt * 14), qs = Math.floor(ts * 12) / 12; fr++; st = o.state(t); cnt.fill(0);
+      if (!live) return; if (X) X.tick(ts); const t = o.now(), e = 1 - Math.exp(-sdt * 14), qs = Math.floor(ts * 12) / 12; fr++; st = o.state(t); cnt.fill(0);
       const fin = t >= L.show, tb = fin ? table(st.P) : null, worst = tb && st.P[tb.o[n - 1]].score > st.P[tb.o[0]].score ? tb.o[n - 1] : -1;
       if (fin && !ended) { ended = 1; if (worst >= 0) { S.shake(.4); o.say('fold', worst, t - L.show < 700); } o.say('win', tb.o[0], t - L.show < 700); const p = PL[tb.o[0]]; if (t - L.show < 700) S.puff(p.x, p.y + 2.4 * p.q, p.z, [C.yel, C.red, C.cream, '#6FB1E0'], 24, 6); }
       plat.forEach((q, i) => {
@@ -130,7 +132,7 @@
         const h = q.h, best = fin && tb.place[i] === 0; h.rotation.set(0, 0, 0); h.position.set(0, .05, -1.55);
         if (bur || (fin && i === worst)) { const k = bur ? Math.min(1, (t - (P.until - BURY)) / 220) : Math.min(1, q.fold * 2); h.rotation.z = Math.PI * k; h.position.set(0, .05 + 2.5 * k, -1.2 + k * .75); h.anim('fall').mood('dizzy'); }
         else { h.anim(best ? 'cheer' : q.hi > 0 ? 'wave' : 'idle').mood(best ? 'happy' : w.off ? 'sleep' : r >= .8 ? 'shock' : r < .3 && t > L.start ? 'happy' : q.hi > 0 ? 'sly' : 'idle'); if (q.hi > 0) h.rotation.x = q.hi * .35; }
-        h.tick(ts); q.g.updateMatrixWorld(true);
+        h.tick(ts); if (q.hi > 0 && !bur) Rkn.act.toss(h, q.hi); else if (r >= .8 && !bur && !fin) Rkn.act.shiver(h, .8, ts + i); q.g.updateMatrixWorld(true);
         // الكومة
         const H = Array(8).fill(.06); P.items.forEach((x, j) => { const kd = KIND[x.k], key = i + ':' + x.id, c = local(x.col, H[x.col] + kd.h / 2); H[x.col] += kd.h; const held = aim && i === ME && aim.id === x.id; let [a, b, z] = c; if (held) b += .9; if (f > 0) { a += side * f * (2 + x.id % 3); b -= f * .6; } if (bur) { const u = (t - (P.until - BURY)) / 1000; b += Math.max(0, Math.sin(Math.min(1, u * 2.4) * Math.PI)) * (.8 + x.id % 3 * .4); }
           world(i, a, b, z); const v = glide(key, x.was, V.x, V.y, V.z, PL[i].q * (held ? 1.18 : 1), t - x.at < 160 ? 1 - Math.exp(-sdt * 26) : e * 1.2 > 1 ? 1 : e); x.v = v; const land2 = cl((t - x.at) / 240, 0, 1), up = x.k === 0 || x.k === 2 || x.k === 3 || x.k === 5; draw(x.k, v.x, v.y, v.z, up ? 0 : x.id, up ? (x.id * 1.7 % 1 - .5) * .7 : x.id * 2, q.sl.rotation.z + (held && !still ? Math.sin(ts * 18) * .08 : 0), v.s * (1 + Math.sin(land2 * Math.PI) * .12)); });
@@ -168,7 +170,7 @@
     play(c, el) {
       const my = ++gen, L = planOf(c.s), ids = Core.actOf(c.s), me = plays(c) ? ids.indexOf(c.me) : -1, box = el.querySelector('#fld'), now = () => c.now() - c.s.t0, W = people(c); let told = !!(c.a && c.a[c.me] && c.a[c.me].f), nx = 0, last = -9e9;
       const finish = () => { if (told || me < 0) return; told = true; c.submit('f', card(c.s, c.a, c.me)); }; if (me >= 0) { c.later(SHOW + 1500, finish); c.onTimeout(finish); }
-      const dead = () => { if (my !== gen || !box.isConnected) return; const h = el.querySelector('.under'); if (h) h.hidden = true; box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default"><h2 class="c">جوالك ما يدعم هالجولة، والجاية دورك</h2></div>'; };
+      const dead = () => { if (my !== gen || !box.isConnected) return; const h = el.querySelector('.under'); if (h) h.hidden = true; box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default"><h2 class="c">الرسم ما فتح هالجولة، والجاية دورك</h2></div>'; };
       let memoT = -1, memoA = null, memoS = null; const state = (t) => { const a = c.a; if (memoS && a === memoA && t - memoT < 40 && t >= memoT) return memoS; memoT = t; memoA = a; return (memoS = sim(L, ids, a, t)); };
       const toss = (id, to) => { const t = now(); if (t < START || t > END || t - last < COOL || to < 0) return false; const P = sim(L, ids, c.a, t).P[me]; if (t < P.until || !P.items.some((x) => x.id === id)) return false; const s = (c.a && c.a[c.me] && c.a[c.me].s) || {}; while (s[nx]) nx++; if (nx > MAXT) return false; last = t; c.submit('s/' + nx++, { to, q: id, t: Math.round(t) }); memoT = -1; return true; };
       const open = (K) => {
@@ -194,7 +196,7 @@
         // الأسهم والمسافة على الحاسوب: تختار الجار وترمي
         let sel = V.PL.findIndex((_, i) => i !== me && !(V.mate && V.mate(i))); const key = (e) => { if (e.target && /INPUT|BUTTON/.test(e.target.tagName)) return; const o = V.PL.map((p, i) => i).filter((i) => i !== me && !(V.mate && V.mate(i))).sort((a, b) => V.PL[a].x - V.PL[b].x), k = o.indexOf(sel); if (e.code === 'ArrowLeft') sel = o[Math.max(0, k - 1)]; else if (e.code === 'ArrowRight') sel = o[Math.min(o.length - 1, k + 1)]; else if (e.code !== 'Space' || e.repeat) return; e.preventDefault(); const P = V.st && V.st.P[me], x = P && P.items[P.items.length - 1]; if (!x) return; if (e.code === 'Space') { V.aim = null; throwIt(x.id, sel); } else V.aim = { id: x.id, to: sel, v: x.v }; }; addEventListener('keydown', key); un = () => removeEventListener('keydown', key);
       }
-      if (!W3.ok()) return dead(); W3.load().then(open).catch((e) => { console.warn('[khabsa] 3d', e && e.message); dead(); });
+      if (!W3.ok()) return dead(); Rkn.go('pass').then(open).catch((e) => { W3.warn(e); dead(); });
     },
     update() {},
     // الآلي: يرمي على مهله، يحب الأخف ومن رماه، وأحيانًا يسرح
@@ -223,12 +225,12 @@
     if (!W3.ok()) { const f = root.querySelector('.field'); f.style.cssText = 'display:grid;place-items:center;padding:20px;cursor:default'; f.innerHTML = `<div style="width:62%">${Cast.svg(av, 'happy')}</div>`; return V; }
     const L = { drops: [[500, 3], [800, 0], [1100, 1], [1400, 5], [1700, 4], [2000, 2]].map(([at, k]) => ({ at, k })), start: 0, end: 6000, lim: 20, show: 6700 }, ids = ['d1', 'd2', 'd3'], thr = [[3000, 1, 3], [3700, 1, 5], [4350, 2, 0], [4900, 1, 1], [5400, 1, 2]], a = { d1: { s: {} }, d2: { s: { 0: { t: 4600, to: 2, q: 1 } } }, d3: { s: { 0: { t: 4100, to: 1, q: 3 } } } }; thr.forEach(([t, to, q], i) => { a.d1.s[i] = { t, to, q }; });
     const t0 = performance.now(), now = () => performance.now() - t0, W = [av, av2 || '61', '1' + ((+av[1] + 4) % 8)].map((v, i) => ({ av: v, name: ['أنت', 'جارك', 'جارك'][i], col: Cast.COL[+v[1]] })); let hand = null;
-    W3.load().then((K) => {
+    Rkn.go('pass', root).then((K) => {
       if (my !== gen || !root.isConnected) return;
       cur = view(root.querySelector('#fld'), K, { demo: true, plan: L, n: 3, me: 0, now, state: (t) => sim(L, ids, a, t), who: (i) => W[i], say(ev, i, x) { if (ev === 'land') Snd.play('lid', i ? .15 : .4, 1.1); if (ev === 'throw' && !i) Snd.play('cloth', .8, 1.4); if (ev === 'fold') { Snd.play('thud', 1, .7); cur.pop(i, 'طاح السطح!', 'blue', 2000, 2); } if (ev === 'win') { Snd.play('stamp'); cur.pop(i, 'الأخف!', 'gold', 2200, 3.4); } } });
       hand = document.createElement('div'); hand.className = 'hand'; hand.style.cssText = 'opacity:0;z-index:3;transition:none'; hand.innerHTML = HAND; cur.F.append(hand);
       const mv = () => { if (my !== gen || !cur || !hand.isConnected) return; const t = now(), e = thr.find(([q]) => t > q - 480 && t < q + 120); if (e) { const k = cl((t - e[0] + 330) / 330, 0, 1), P = cur.st && cur.st.P[0], x = P && P.items.find((q) => q.id === e[2]); if (x && x.v) hand._p = cur.S.toScreen(x.v.x, x.v.y, x.v.z); const p = hand._p || [50, 78], g = cur.xy(e[1]); hand.style.left = p[0] + (g[0] - p[0]) * k * .45 + '%'; hand.style.top = p[1] + (g[1] - p[1]) * k * .45 + '%'; hand.style.opacity = 1; cur.aim = x && k > .15 ? { id: e[2], to: e[1], v: x.v } : null; } else { hand.style.opacity = 0; cur.aim = null; } requestAnimationFrame(mv); }; mv();
-    }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
+    }).catch((e) => W3.warn(e));
     return V;
   }
 

@@ -3,7 +3,7 @@
 import asyncio,sys,os,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-SOLO='http://127.0.0.1:8124/khabsa/index.html?lite=1&only=carve'; X='/tmp/shots/carve-'
+SOLO='http://127.0.0.1:'+__import__('os').environ.get('KH_PORT','8124')+f'/khabsa/index.html?lite=1&only=carve'; X='/tmp/shots/carve-'
 CUR='(()=>{const u=Core.list.carve.ui.cur;return u&&u.A?{n:u.now(),out:u.A.out.slice(),done:u.A.done,f:u.A.f,keep:u.P.keep,v:!!u.V,r0:u.R0===Infinity?0:u.R0,art:u.P.n}:null})()'
 real=lambda: [e for e in errs if 'GPU stall' not in e and 'GroupMarker' not in e]
 async def spot(p,i): # موضع الخانة على الشاشة

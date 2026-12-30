@@ -108,17 +108,18 @@ body.tv .under.sl{font-size:22px}@keyframes sl{0%{transform:translateX(-50%) sca
     const F = host.querySelector('.field'), { T, C } = K, E = Land(K), I = o.ice, still = K.still, S = K.stage(F.querySelector('.layer'), { theme: Object.assign({}, E.themes.snow, { ground: '#DCE9F5' }), fov: 34, reach: 15 }), chip = F.querySelector('.sl-top'), pops = F.querySelector('.pops'), add = (x) => { S.add(x); return x; };
     S.scene.fog.near = 52; S.scene.fog.far = 105;
 
+    const Y = Sets.slide && Sets.slide(K, S, { BASE }); // قطع بلندر (sets/slide.js)، وبلا الحزمة يبقى الشكل القديم
     // الجبل والثلج وما حوله: قطعة واحدة مدموجة
     const fix = new T.Group(), put = (x, a, y, z, ry = 0) => { fix.add(K.at(x, a, y, z, ry)); return x; }, pile = (w, h, d, c = SNOW) => E.dune(w, h, d, c), G0 = '#8B7B78', G1 = '#7A6B6C';
-    [[-13, -26, 9, 12, G1], [-4.6, -29, 8.6, 13.5, G0], [4.8, -27.5, 8, 11.6, '#988884'], [13.4, -27, 9, 13, G1], [-21, -30, 9, 13, G0], [22, -31, 9, 13, G0]].forEach(([x, z, r, h, c], i) => put(E.peak(r, h, c, SNOW), x, -1.5, z, i * .7));
+    if (!Y) { [[-13, -26, 9, 12, G1], [-4.6, -29, 8.6, 13.5, G0], [4.8, -27.5, 8, 11.6, '#988884'], [13.4, -27, 9, 13, G1], [-21, -30, 9, 13, G0], [22, -31, 9, 13, G0]].forEach(([x, z, r, h, c], i) => put(E.peak(r, h, c, SNOW), x, -1.5, z, i * .7));
     put(pile(17, 2.6, 8), -8.5, -.7, -20.5); put(pile(17, 2.3, 8), 8.5, -.7, -20.5); put(pile(9, 1.6, 5), 0, -.5, -18.6);
-    put(E.tent(4.6, 2, 2.6), -4.4, .1, -14.7, .16); put(pile(4.4, .42, 1.2), -4.4, 1.9, -14.9);
+    put(E.tent(4.6, 2, 2.6), -4.4, .1, -14.7, .16); put(pile(4.4, .42, 1.2), -4.4, 1.9, -14.9); }
     const wood = () => { const q = K.cyl(.13, .13, 1.4, '#6B4326', 8, .05); q.rotation.set(Math.PI / 2, 0, 0); return q; }, FX = .7, FZ = -13.4, FY = .1;
-    [.4, 1.5, 2.6].forEach((a) => { const g = K.group(wood()); g.position.set(FX, FY + .15, FZ); g.rotation.y = a; fix.add(g); }); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; put(K.stone(.24), FX + Math.cos(a) * .95, FY, FZ + Math.sin(a) * .8); } put(E.dallah(1.1), FX + 1.8, FY, FZ + .3, -.5);
-    [[-8.4, -13.6, 3.4], [-10.8, -16.5, 4.4], [5, -15.6, 4], [7.6, -13.2, 3.4], [10.2, -16.4, 4.6], [-9.9, -8.6, 3], [10.1, -9, 3.1], [-1.4, -17.6, 4]].forEach(([x, z, h]) => { put(E.juniper(h, true), x, .1, z); put(pile(1.8, .35, 1.4), x, 0, z + .2); });
-    [[-8, 9.4, 1.6, .3], [8, 9.1, 1.7, -.35]].forEach(([x, z, w, a]) => { put(K.crate(w, 1.1, w * .85), x, 0, z, a); const q = pile(w * 1.02, .3, w * .9); q.position.y = 1.1; const g = K.group(q); g.position.set(x, 0, z); g.rotation.y = a; fix.add(g); });
+    [.4, 1.5, 2.6].forEach((a) => { const g = K.group(wood()); g.position.set(FX, FY + .15, FZ); g.rotation.y = a; fix.add(g); }); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; put(K.stone(.24), FX + Math.cos(a) * .95, FY, FZ + Math.sin(a) * .8); } if (Y) Y.land(FX, FZ); else put(E.dallah(1.1), FX + 1.8, FY, FZ + .3, -.5);
+    if (!Y) [[-8.4, -13.6, 3.4], [-10.8, -16.5, 4.4], [5, -15.6, 4], [7.6, -13.2, 3.4], [10.2, -16.4, 4.6], [-9.9, -8.6, 3], [10.1, -9, 3.1], [-1.4, -17.6, 4]].forEach(([x, z, h]) => { put(E.juniper(h, true), x, .1, z); put(pile(1.8, .35, 1.4), x, 0, z + .2); });
+    if (!Y) [[-8, 9.4, 1.6, .3], [8, 9.1, 1.7, -.35]].forEach(([x, z, w, a]) => { put(K.crate(w, 1.1, w * .85), x, 0, z, a); const q = pile(w * 1.02, .3, w * .9); q.position.y = 1.1; const g = K.group(q); g.position.set(x, 0, z); g.rotation.y = a; fix.add(g); });
     put(K.cyl(6.95, BASE - 1.1, TOP - .85, SHADE, 26), 0, (TOP - .85) / 2, 0); put(K.cyl(6.87, 6.87, .06, '#E8F2FA', 26, 0), 0, TOP - .84, 0);  // سفح الهضبة تحت الجليد
-    { const r = Core.rng('snow'); for (let i = 0; i < 20; i++) { const a = i / 20 * TAU + r() * .15, q = BASE - .9 + r() * .7; put(pile(3.6 + r() * 1.2, .85 + r() * .5, 2.6, i % 3 ? SNOW : '#ECF4FB'), Math.cos(a) * q, -.1, Math.sin(a) * q, -a + Math.PI / 2); } }
+    { const r = Core.rng('snow'); for (let i = 0; i < (Y ? 0 : 20); i++) { const a = i / 20 * TAU + r() * .15, q = BASE - .9 + r() * .7; put(pile(3.6 + r() * 1.2, .85 + r() * .5, 2.6, i % 3 ? SNOW : '#ECF4FB'), Math.cos(a) * q, -.1, Math.sin(a) * q, -a + Math.PI / 2); } }
     add(K.bake(fix));
     // نار صغيرة ودخان ثلج يتساقط
     const fire = K.group(K.at(K.cone(.42, 1, '#F08A3C', 7, .06), 0, .5, 0), K.at(K.cone(.24, .6, C.yel, 7, 0), .06, .36, .24)); fire.position.set(FX, FY + .2, FZ); add(fire);
@@ -130,7 +131,7 @@ body.tv .under.sl{font-size:22px}@keyframes sl{0%{transform:translateX(-50%) sca
     I.rings.forEach((q, k) => { for (let i = 0; i < q.n; i++) {
       const a0 = q.off + i / q.n * TAU, a1 = q.off + (i + 1) / q.n * TAU, am = (a0 + a1) / 2, rm = (q.R + q.r) / 2, cx = Math.cos(am) * rm, cz = Math.sin(am) * rm, jr = Core.rng('j' + k + i), P = [], N = 5, gp = .035; // رؤوس القطعة حول مركزها
       for (let n = 0; n <= N; n++) { const a = a0 + (a1 - a0) * n / N, rr = q.R - gp + (n && n < N ? (jr() - .5) * (k ? .1 : .34) : 0); P.push([Math.cos(a) * rr - cx, Math.sin(a) * rr - cz]); } for (let n = N; n >= 0; n--) { const a = a0 + (a1 - a0) * n / N; P.push([Math.cos(a) * (q.r + gp) - cx, Math.sin(a) * (q.r + gp) - cz]); }
-      const c = ICE[(i + k) % 2], g = K.group(K.at(poly(P, .8, c), 0, -.4, 0)), d = K.bake(g), w = new T.Group(); d.children.forEach((m) => { m.userData.c = m.material; }); streak(w, .1 - jr() * .3, .1, .9 + jr() * .5, .6); streak(w, .35, -.18, .4, .6); const lw = K.bake(w); w.children.length = 0;
+      const c = ICE[(i + k) % 2], g = K.group(K.at(poly(P, .8, c), 0, -.4, 0)), w = Y ? g : new T.Group(); streak(w, .1 - jr() * .3, .1, .9 + jr() * .5, .6); streak(w, .35, -.18, .4, .6); const d = K.bake(g), lw = Y ? new T.Group() : K.bake(w); d.children.forEach((m) => { m.userData.c = m.material; }); w.children.length = 0; // اللمعة مدمجة في قطعتها فيقل الرسم
       // شقوق
       const cr = new T.Group(); let px = 0, pz = 0; for (let n = 0; n < 5; n++) { const a = am + (n % 2 ? 1 : -1) * (.6 + jr() * .5) + (n > 2 ? Math.PI : 0), l = .5 + jr() * .35; if (n === 3) { px = 0; pz = 0; } const nx = px + Math.cos(a) * l, nz = pz + Math.sin(a) * l, m = K.box(l + .06, .025, .1, C.ink, 0); m.position.set((px + nx) / 2, .035, (pz + nz) / 2); m.rotation.y = -a; cr.add(m); px = nx; pz = nz; } const lc = K.bake(cr); lc.visible = false;
       const root = K.group(d, lw, lc); root.position.set(cx, TOP, cz); add(root); slab.push({ root, d, lc, cx, cz, am, drop: q.drop[i], st: 0, tone: d.children.find((m) => m.material !== K.mat('#fff') && m.castShadow) || d.children.find((m) => m.castShadow) });
@@ -179,14 +180,14 @@ body.tv .under.sl{font-size:22px}@keyframes sl{0%{transform:translateX(-50%) sca
         const sp = Math.hypot(a.vx || 0, a.vz || 0), win = a.out && a.out.o, r = Math.hypot(a.x, a.z), risk = !win && I.until(a.x * (1 + 1.1 / (r || 1)), a.z * (1 + 1.1 / (r || 1))) <= t + 250; h.sq = Math.max(0, h.sq - sdt * 3.4); const q = Math.sin(h.sq * 9) * h.sq * .28;
         const belly = a.dash > t && !win; h.bl = (h.bl || 0) + ((belly ? 1 : 0) - (h.bl || 0)) * Math.min(1, sdt * 16); g.visible = true; g.position.set(a.x, TOP + h.bl * .55, a.z); g.scale.set(SC * (1 + q), SC * (1 - q), SC * (1 + q));
         const want = win ? 0 : sp > .8 ? Math.atan2(a.vx, a.vz) : h.ry; let d = want - h.ry; d = Math.atan2(Math.sin(d), Math.cos(d)); h.ry += d * Math.min(1, sdt * (win ? 6 : 12)); if (sp < .8 && !win) { let e = -h.ry; h.ry += e * Math.min(1, sdt * 1.5); } g.rotation.set(0, h.ry, 0); g.rotateX(h.bl * 1.35 + (still ? 0 : Math.min(.3, sp * .03)) * (1 - h.bl)); if (h.sq > 0) g.rotateZ(Math.sin(h.sq * 16) * h.sq * .5);
-        g.anim(win ? 'cheer' : risk || h.sq > .25 || belly ? 'fall' : a.go ? 'run' : 'idle').mood(win ? 'happy' : h.sq > .25 || risk ? 'shock' : a.off ? 'sleep' : belly ? 'happy' : sp > 3 ? 'sly' : 'idle'); g.tick(ts);
+        g.anim(win ? 'cheer' : risk || h.sq > .25 || belly ? 'fall' : a.go ? 'run' : 'idle').mood(win ? 'happy' : h.sq > .25 || risk ? 'shock' : a.off ? 'sleep' : belly ? 'happy' : sp > 3 ? 'sly' : 'idle'); g.tick(ts); if (Y && !win && !belly) Y.slip(g, a, ts, sp);
         h.tr += sp * sdt; if (h.tr > (belly ? .5 : 2.2)) { h.tr = 0; if (sp > 3) S.puff(a.x - a.vx * .06, TOP + .1, a.z - a.vz * .06, ['#fff', '#DDF3FC'], belly ? 2 : 1, 1.8); }
         if (win && !h.win) { h.win = 1; S.puff(a.x, TOP + 2, a.z, [C.yel, C.red, '#fff', '#6FB1E0'], a.me ? 26 : 12, 6); o.say('win', a); }
         if (h.nm) { h.nm.visible = true; h.nm.position.set(a.x, TOP + 3.1, a.z); } if (a.me) me = a; });
       Object.keys(H).forEach((i) => { if (!L.some((a) => a.id === i)) { H[i].g.visible = false; if (H[i].nm) H[i].nm.visible = false; if (H[i].b) H[i].b.visible = false; } });
       const k = t < START ? 'استعد!' : w ? 'ابعد عن المتشقق!' : o.demo ? '' : left === 1 ? 'باقي واحد' : left === 2 ? 'باقي اثنين' : left ? `باقي ${left}` : 'كلهم تدحرجوا'; if (k !== chipK) { chipK = k; chip.hidden = !k; chip.textContent = k; chip.classList.toggle('hot', w); chip.classList.remove('new'); void chip.offsetWidth; chip.classList.add('new'); }
       mark.visible = arrow.visible = you.visible = !!me && !(me.out); if (mark.visible) { const b = still ? 0 : Math.abs(Math.sin(qs * 5)) * .2; mark.position.set(me.x, TOP + .02, me.z); ringW.material.color.set(me.ready === false ? '#fff' : C.yel); arrow.position.set(me.x, TOP + 2.8 + b, me.z); you.position.set(me.x, TOP + 3.6 + b, me.z); } else if (seat) { you.visible = true; you.position.set(seat.sx, 3.6, seat.sz); }
-      if (!still) { const q = Math.floor(ts * 14) / 14; fire.scale.set(1 + Math.sin(q * 17) * .1, 1 + Math.sin(q * 23) * .2, 1); for (let i = 0; i < fN; i++) { let y = fp[i * 3 + 1] - sdt * (1.6 + i % 5 * .25); if (y < 0) y += 16; fp[i * 3 + 1] = y; fp[i * 3] += Math.sin(ts + i) * sdt * .5; } fg.attributes.position.needsUpdate = true; }
+      if (Y) Y.tick(ts, sdt, FX, FZ); if (!still) { const q = Math.floor(ts * 14) / 14; fire.scale.set(1 + Math.sin(q * 17) * .1, 1 + Math.sin(q * 23) * .2, 1); for (let i = 0; i < fN; i++) { let y = fp[i * 3 + 1] - sdt * (1.6 + i % 5 * .25); if (y < 0) y += 16; fp[i * 3 + 1] = y; fp[i * 3] += Math.sin(ts + i) * sdt * .5; } fg.attributes.position.needsUpdate = true; }
       const hm = S.home, e = Math.min(1, t / 1700), z = still || e >= 1 || o.demo ? 1 : 1 - Math.pow(1 - e, 3); pan += ((me ? me.x * .05 : 0) - pan) * Math.min(1, sdt * 2); S.cam.position.copy(hm.p); S.cam.position.x += pan; if (z < 1) S.cam.position.lerp(V3.set(5, 8, 4), (1 - z) * .7); S.cam.lookAt(hm.l.x, hm.l.y + (1 - z) * 2, hm.l.z - (1 - z) * 12);
     });
     S.fit([[-8.1, TOP, 0], [8.1, TOP, 0], [-6.5, .5, 10], [6.5, .5, 10], [0, 0, 11.6], [0, 6.6, -17]], [0, 1, 1.16], .012);
@@ -212,7 +213,7 @@ body.tv .under.sl{font-size:22px}@keyframes sl{0%{transform:translateX(-50%) sca
       const finish = (f) => { if (told) return; told = true; c.submit('f', f); };
       const hint = () => { const h = el.querySelector('#slh'), b = el.querySelector('#slb'); if (h && B && B.out) { h.textContent = B.out.o ? 'ثابت على الجليد! كفو' : 'صرت كرة ثلج! تفرّج عليهم'; if (b) b.hidden = true; } };
       if (mine) c.onTimeout(() => { if (told) return; if (!cur) { finish((B.out = { o: 0, n: 0, t: 0, d: 0 })); return; } step(B, I, now(), { x: 0, y: 0 }, []); if (!B.out) B.out = crown(B, TIME); finish(B.out); hint(); });
-      const dead = () => { const h = el.querySelector('.under'); if (h) h.hidden = true; if (my === gen && box.isConnected) box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default"><h2 class="c">جوالك ما يدعم هالجولة، والجاية دورك</h2></div>'; if (mine && !told) c.later(DROP[0], () => { B.out = B.out || { o: 0, n: 0, t: 0, d: 0 }; finish(B.out); }); };
+      const dead = () => { const h = el.querySelector('.under'); if (h) h.hidden = true; if (my === gen && box.isConnected) box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default"><h2 class="c">الرسم ما فتح هالجولة، والجاية دورك</h2></div>'; if (mine && !told) c.later(DROP[0], () => { B.out = B.out || { o: 0, n: 0, t: 0, d: 0 }; finish(B.out); }); };
       const open = (K) => {
         if (my !== gen || !box.isConnected) return; let bar = -1; const slb = el.querySelector('#slb i');
         const bang = (id, J, got) => { cur.bump(got ? c.me : id, Math.min(1, .35 + J * .08)); cur.bump(got ? id : c.me, .3); const p = shown[id]; if (p) cur.S.puff((p.x + B.x) / 2, TOP + 1, (p.z + B.z) / 2, ['#fff', '#BCE7F7', '#F7C94B'], J > 6 ? 10 : 5, 2 + J * .35); Snd.play('thud', Math.min(1, .35 + J * .07), 1.5 - J * .04); if (J > 6) { cur.S.shake(.14 + J * .02); if (!got && p) cur.pop(p.x, TOP + 2.4, p.z, pick(SAY.hit), 'mini', 1100); } buzz(got ? 30 : 12); };
@@ -253,7 +254,7 @@ body.tv .under.sl{font-size:22px}@keyframes sl{0%{transform:translateX(-50%) sca
         }
         if (now() < START - 600) { const e = document.createElement('div'); e.className = 'intro'; e.innerHTML = '<b>جبل اللوز</b><span>ادفعهم من فوق الجليد!</span>'; cur.F.append(e); setTimeout(() => e.remove(), START - now()); }
       };
-      if (!W3.ok()) return dead(); W3.load().then(open).catch((e) => { console.warn('[khabsa] 3d', e && e.message); dead(); });
+      if (!W3.ok()) return dead(); Sets.open('slide').then(open).catch((e) => { W3.warn(e); dead(); });
     },
     update() {},
     bot(c, id, m, late) { size(Core.actOf(c.s).length);
@@ -290,14 +291,14 @@ body.tv .under.sl{font-size:22px}@keyframes sl{0%{transform:translateX(-50%) sca
     const path = (P, t) => { let i = 0; while (i < P.length - 2 && t > P[i + 1][0]) i++; const a = P[i], b = P[i + 1], k = Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))), e = b[3] ? k * k : 1 - (1 - k) * (1 - k); return [a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e]; };
     const A = [{ id: 'd1', me: true, av, P: [[700, -1.5, 5], [2300, -4.4, .4], [2900, -4.4, .2], [4000, 1.9, -1.2, 1], [4700, 2.9, -1.3], [6100, 2.4, .8], [7100, .4, .6], [9900, .2, .5]] }, { id: 'd2', name: '', av: av2 || '61', P: [[0, 3.2, -1.4], [4000, 3.35, -1.45], [4900, 8.6, -2.3], [9900, 8.8, -2.4]] }, { id: 'd3', name: '', av: '1' + ((+av[1] + 4) % 8), P: [[0, -2.6, -5.4], [6000, -2.2, -5.9], [7000, -3.2, -6.9], [9900, -3.2, -7.2]] }];
     const t0 = performance.now(), now = () => performance.now() - t0; let hand = null, bumped = false;
-    W3.load().then((K) => {
+    Sets.open('slide', root).then((K) => {
       if (my !== gen || !root.isConnected) return;
       cur = view(root.querySelector('#fld'), K, { demo: true, ice: I, now: () => { const t = now(); return t < START ? t + START : t; }, say(ev, a) { if (ev === 'fall') { Snd.play('cloth', .8, 1.2); cur.pop(Math.min(5, a.x), TOP + 2, a.z, 'تدحرج!', 'blue'); } if (ev === 'land') Snd.play('lid', .6, .8); },
         actors(_, dt) { const t = now(); A.forEach((a) => { const [x, z] = path(a.P, t); if (a.x === undefined) { a.x = x; a.z = z; } if (dt > 0) { a.vx = (x - a.x) / dt; a.vz = (z - a.z) / dt; } if (!a.out) { a.x = x; a.z = z; } a.go = a.me && ((t > 700 && t < 2300) || (t > 4700 && t < 6400)); a.dash = a.me && t > 3050 && t < 4000 ? 9e9 : 0; });
           if (t > 4000 && !bumped) { bumped = true; cur.bump('d2', 1); cur.S.puff(2.6, TOP + 1, -1.3, ['#fff', '#BCE7F7', '#F7C94B'], 12, 5); cur.S.shake(.25); Snd.play('thud', .9, 1.2); } if (t > 4900 && !A[1].out) A[1].out = { o: 0, t: 1, d: 0 }; if (t > 7450 && !A[2].out) A[2].out = { o: 0, t: 2, d: 0 }; if (t > 7300 && t < 7400) cur.S.shake(.2);
           if (hand) { const p = t < 2500 ? Math.max(0, Math.min(1, (t - 700) / 500)) : Math.max(0, Math.min(1, (t - 2900) / 180)); hand.style.opacity = (t > 500 && t < 2500) || (t > 2700 && t < 3700) ? 1 : 0; hand.style.left = (t < 2500 ? 60 - p * 12 : 46 + p * 22) + '%'; hand.style.top = (t < 2500 ? 76 - p * 12 : 72 - p * 5) + '%'; } return A; } });
       hand = document.createElement('div'); hand.className = 'hand'; hand.style.opacity = 0; hand.style.zIndex = 3; hand.innerHTML = HAND; cur.F.append(hand);
-    }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
+    }).catch((e) => W3.warn(e));
     return V;
   }
 

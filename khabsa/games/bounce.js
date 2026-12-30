@@ -132,22 +132,23 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
       court(x, .55); x.fillStyle = '#E0C486'; x.fill(); court(x); x.fillStyle = '#F8E8BE'; x.fill(); x.save(); court(x); x.clip(); x.fillStyle = '#F2DDA9'; for (let i = -8; i < 8; i += 2.4) x.fillRect(X(-9), Y(i), 18 * U, 1.2 * U); x.strokeStyle = '#E7CD95'; x.lineWidth = U * .13; x.beginPath(); x.arc(X(0), Y(0), 2.2 * U, 0, 7); x.stroke(); x.beginPath(); x.moveTo(X(-9), Y(0)); x.lineTo(X(9), Y(0)); x.stroke();
       for (let i = 0; i < 90; i++) { const a = (r() - .5) * 13, b = (r() - .5) * 15; x.fillStyle = '#E3C88F'; x.beginPath(); x.arc(X(a), Y(b), U * .05, 0, 7); x.fill(); } x.restore();
     });
-    const isle = new T.Mesh(new T.PlaneGeometry(W, W), new T.MeshToonMaterial({ map: tex, gradientMap: grad })); isle.rotation.x = -Math.PI / 2; isle.position.z = W / 2 - 28; isle.receiveShadow = true; add(isle);
+    const isle = new T.Mesh(new T.PlaneGeometry(W, W), K.naqsh(new T.MeshToonMaterial({ map: tex, gradientMap: grad }), { warm: 1 })); isle.rotation.x = -Math.PI / 2; isle.position.z = W / 2 - 28; isle.receiveShadow = true; add(isle);
+    const Y2 = Sets.bounce && Sets.bounce(K, S, E, { HX, HZ, CH }); // قطع بلندر (sets/bounce.js)، وبلا الحزمة يبقى الشكل القديم
     // أنابيب منفوخة على الحواف، وكل حافة تهتز وحدها إذا ضربتها كرة
     const tube = (len, n) => { const g = new T.Group(); for (let i = 0; i < n; i++) { const c = K.cyl(.4, .4, len / n - .1, i % 2 ? C.cream : C.red, 14, .07); c.rotation.z = Math.PI / 2; g.add(K.at(c, -len / 2 + (i + .5) * len / n, .42, 0)); c.rotation.z = Math.PI / 2; } return g; };
-    const rails = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([sx, sz]) => { const L = (sx ? HZ : HX) * 2 - CH * 2 + .1, g = tube(L, sx ? 7 : 5), q = new T.Group(); if (sx) g.rotation.y = Math.PI / 2; q.add(g); const b = K.bake(q); b.userData = { x: sx * (HX + .42), z: sz * (HZ + .42), sx, sz, k: 0 }; b.position.set(b.userData.x, 0, b.userData.z); return add(b); });
+    const rails = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([sx, sz]) => { const L = (sx ? HZ : HX) * 2 - CH * 2 + .1, g = Y2 ? null : tube(L, sx ? 7 : 5), q = new T.Group(); if (!Y2) { if (sx) g.rotation.y = Math.PI / 2; q.add(g); } const b = Y2 ? Y2.rail(!!sx) : K.bake(q); b.userData = { x: sx * (HX + .42), z: sz * (HZ + .42), sx, sz, k: 0 }; b.position.set(b.userData.x, 0, b.userData.z); return add(b); });
     const fix = new T.Group(), put = (x, a, y, z, ry) => { fix.add(K.at(x, a, y, z, ry)); return x; };
-    [[1, 1, C.red], [-1, 1, C.yel], [1, -1, C.yel], [-1, -1, C.red]].forEach(([a, b, c]) => { const k = CH / 2 - .55; put(K.crate(3.1, 1.25, 1.5, c), a * (HX - k), 0, b * (HZ - k), a * b * Math.PI / 4); });
+    if (Y2) Y2.beach(); else [[1, 1, C.red], [-1, 1, C.yel], [1, -1, C.yel], [-1, -1, C.red]].forEach(([a, b, c]) => { const k = CH / 2 - .55; put(K.crate(3.1, 1.25, 1.5, c), a * (HX - k), 0, b * (HZ - k), a * b * Math.PI / 4); });
     const parasol = (c, h = 3) => { const g = K.group(K.at(K.cyl(.07, .07, h, C.cream, 8, .05), 0, h / 2)), q = new T.Group(); for (let i = 0; i < 8; i++) { const w = new T.ConeGeometry(1.55, .85, 2, 1, true, i / 8 * 6.283, 6.283 / 8), m = K.shadow(new T.Mesh(w, K.mat(i % 2 ? C.cream : c, { side: T.DoubleSide }))); q.add(m); } const k = new T.Mesh(new T.ConeGeometry(1.68, .98, 16), K.cone(1, 1, C.ink).children[1].material); q.add(k, K.at(K.ball(.1, c, .05), 0, .48, 0)); q.position.y = h; g.add(q); return g; };
     const towel = (c) => { const g = new T.Group(); g.add(K.at(K.box(1.3, .06, 2.1, C.cream, .05), 0, .05)); [-.7, 0, .7].forEach((z) => g.add(K.at(K.box(1.32, .02, .3, c, 0), 0, .1, z))); return g; };
     const coral = (c, s = 1) => { const g = new T.Group(); [[0, 0, 0, 1.3], [.4, .1, -.5, 1], [-.42, -.05, .5, 1.05], [.1, .3, -.2, .8], [-.2, -.3, .28, .7]].forEach(([x, z, a, h]) => { const m = K.cyl(.12, .17, h, c, 8, .06); m.rotation.z = a; m.position.set(x, h * .4, z); g.add(m); const b = K.ball(.19, c, .06); b.position.set(x - Math.sin(a) * h * .52, h * .4 + Math.cos(a) * h * .5, z); g.add(b); }); g.scale.setScalar(s); return K.group(g); };
     const castle = () => { const g = new T.Group(), c = E.P.sand; [[0, .9, 1], [-.8, .55, .62], [.8, .55, .62]].forEach(([x, h, w]) => { g.add(K.at(K.cyl(w * .4, w * .5, h, c, 10, .05), x, h / 2)); g.add(K.at(K.cone(w * .42, .4, c, 10, .04), x, h + .2)); }); const f = K.flag(C.red, 1); f.scale.setScalar(.6); g.add(K.at(f, 0, 1.2)); return g; };
     const star = (c) => { const s = new T.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, q = i % 2 ? .19 : .46; s.lineTo(Math.cos(a) * q, Math.sin(a) * q); } const g = new T.Group(); [[1.28, C.ink, .03], [1, c, .05]].forEach(([k, q, y]) => { const m = new T.Mesh(new T.ShapeGeometry(s), K.flat(q)); m.rotation.x = -Math.PI / 2; m.scale.setScalar(k); m.position.y = y; g.add(m); }); return g; };
-    put(E.palm(3.6), -8.1, 0, -8.2, .4); put(E.palm(3), 8.2, 0, -8.3, 1); put(parasol(C.red, 2.5), -6.3, 0, -8.9); put(towel('#4DB2E3'), -3.7, 0, -9.05, 1.4); put(castle(), 1.1, 0, -9); put(parasol('#F7C94B', 2.4), 6.4, 0, -8.9); put(E.basket(), 3, 0, -9);
+    if (!Y2) { put(E.palm(3.6), -8.1, 0, -8.2, .4); put(E.palm(3), 8.2, 0, -8.3, 1); put(parasol(C.red, 2.5), -6.3, 0, -8.9); put(towel('#4DB2E3'), -3.7, 0, -9.05, 1.4); put(castle(), 1.1, 0, -9); put(parasol('#F7C94B', 2.4), 6.4, 0, -8.9); put(E.basket(), 3, 0, -9);
     put(coral('#F2788C', 1.1), -7.9, -.2, -11.6); put(coral('#F28A3C', .9), -8.8, -.2, -12.6, 1); put(coral('#B07BE0'), 8, -.2, -11.7, .6); put(coral('#F2788C', 1.2), 9.4, -.2, -13, 2); put(coral('#F7C94B', .8), -6.6, -.2, -14.6); put(E.rock(.7, '#C9A27A'), 10.4, -.3, -10.8);
-    put(E.palm(3.2), -10.6, 0, 9.2, 1.7); put(star('#F28A3C'), -7.6, 0, 4.4, .3); put(star('#E86FA0'), 7.7, 0, -4.6, 1); put(star('#F7C94B'), 7.5, 0, 5.6, .7); put(star('#E86FA0'), 2.4, 0, 9.1, .4); put(K.at(towel(C.red)), -3.4, 0, 9.4, 1.5); add(K.bake(fix));
-    const boat = add(K.bake(E.sambuk(1.1))), foam = []; for (let i = 0; i < 9; i++) { const m = new T.Mesh(new T.PlaneGeometry(1.1 + i % 3 * .5, .1), new T.MeshBasicMaterial({ color: '#fff', transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.userData = { x: -9 + i * 2.3, z: -10.6 - (i * 5 % 7), p: i * 1.3 }; add(m); foam.push(m); }
-    const gulls = [0, 1].map((i) => { const g = new T.Group(), w = [-1, 1].map((s) => { const p = new T.Group(), m = K.box(.7, .05, .26, '#fff', .04); m.position.x = s * .36; p.add(m); g.add(p); return p; }); g.add(K.ball(.17, '#fff', .05)); add(g); return { g, w, i }; });
+    put(E.palm(3.2), -10.6, 0, 9.2, 1.7); put(star('#F28A3C'), -7.6, 0, 4.4, .3); put(star('#E86FA0'), 7.7, 0, -4.6, 1); put(star('#F7C94B'), 7.5, 0, 5.6, .7); put(star('#E86FA0'), 2.4, 0, 9.1, .4); put(K.at(towel(C.red)), -3.4, 0, 9.4, 1.5); add(K.bake(fix)); }
+    const boat = Y2 ? Y2.boat() : add(K.bake(E.sambuk(1.1))), buoys = Y2 ? Y2.buoys() : [], foam = []; for (let i = 0; i < 9; i++) { const m = new T.Mesh(new T.PlaneGeometry(1.1 + i % 3 * .5, .1), new T.MeshBasicMaterial({ color: '#fff', transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.userData = { x: -9 + i * 2.3, z: -10.6 - (i * 5 % 7), p: i * 1.3 }; add(m); foam.push(m); }
+    const gulls = (Y2 ? [] : [0, 1]).map((i) => { const g = new T.Group(), w = [-1, 1].map((s) => { const p = new T.Group(), m = K.box(.7, .05, .26, '#fff', .04); m.position.x = s * .36; p.add(m); g.add(p); return p; }); g.add(K.ball(.17, '#fff', .05)); add(g); return { g, w, i }; });
 
     // الكرات: خطوط ملونة وحد أسود، تتدحرج فعلًا
     const balls = {}, ballTex = (a, b) => K.canvasTex(256, 128, (x) => { for (let i = 0; i < 6; i++) { x.fillStyle = i % 2 ? b : a; x.fillRect(i * 256 / 6, 0, 256 / 6 + 1, 128); } x.fillStyle = C.ink; for (let i = 0; i < 6; i++) x.fillRect(i * 256 / 6 - 1.5, 0, 3, 128); x.fillStyle = '#FFF6E3'; x.fillRect(0, 0, 256, 13); x.fillRect(0, 115, 256, 13); x.fillStyle = C.ink; x.fillRect(0, 12, 256, 4); x.fillRect(0, 112, 256, 4); });
@@ -183,7 +184,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
       rails.forEach((r) => { const u = r.userData; u.k = Math.max(0, u.k - dt * 4); const w = still ? 0 : Math.sin(u.k * 14) * u.k * .28; r.position.set(u.x + u.sx * Math.abs(w), 0, u.z + u.sz * Math.abs(w)); r.scale.y = 1 + w * .5; });
       rings.forEach((m) => { const u = (m.userData.u += dt); m.visible = u < .8; if (m.visible) { m.scale.setScalar(m.userData.s * (.5 + u * 1.7)); m.material.opacity = .9 * (1 - u / .8); } });
       boat.position.set(((ts * .5 + 16) % 34) - 17, -.2 + (still ? 0 : Math.sin(qs * 1.6) * .1), -16.3); boat.rotation.z = still ? 0 : Math.sin(qs * 1.3) * .05; foam.forEach((m) => { const u = m.userData, k = still ? .6 : (Math.sin(qs * 1.4 + u.p) + 1) / 2; m.position.set(u.x + k * .5, .01, u.z); m.material.opacity = k * .9; });
-      gulls.forEach((q) => { const a = ts * .3 + q.i * 2.6; q.g.position.set(Math.cos(a) * 9, 5.4 + q.i, -13 + Math.sin(a) * 3.4); q.g.rotation.y = -a; const w = still ? .2 : Math.sin(ts * 7 + q.i) * .5; q.w[0].rotation.z = -w; q.w[1].rotation.z = w; });
+      if (Y2) Y2.tick(ts, buoys); gulls.forEach((q) => { const a = ts * .3 + q.i * 2.6; q.g.position.set(Math.cos(a) * 9, 5.4 + q.i, -13 + Math.sin(a) * 3.4); q.g.rotation.y = -a; const w = still ? .2 : Math.sin(ts * 7 + q.i) * .5; q.w[0].rotation.z = -w; q.w[1].rotation.z = w; });
       // اللاعبون
       L.forEach((a) => { const h = H[a.id] || (H[a.id] = mk(a)), g = h.g, gone = a.out && !a.out.o, n = Math.max(0, LIVES - a.h); if (!gone) left++;
         if (!gone && h.n !== n) { if (h.tag) { S.scene.remove(h.tag); h.tag.material.map.dispose(); h.tag.material.dispose(); } h.tag = a.name || a.me ? add(tag(a.me ? 'أنت' : a.name, n, a.me)) : null; if (h.n > n) { h.sq = 1; } h.n = n; }
@@ -263,7 +264,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
       UI.stop(); const my = ++gen, R = eng = engine(c, el), P = R.P, box = el.querySelector('#fld'), av = tint(R.ids, c.p); let shells = -1, evi = 0, landed = -1, warned = -1, close = 0, closeAt = 0;
       const hud = () => { const e = el.querySelector('#bnn'), B = R.B; if (!e || !B) return; const n = B.out && !B.out.o ? 0 : lives(B); if (n === shells) return; const h = shells >= 0; shells = n; e.innerHTML = [0, 1].map((i) => shellSvg(i < n)).join(''); e.setAttribute('aria-label', n ? `باقي لك ${n}` : 'طلعت'); if (h) { e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); } const t = el.querySelector('#bnh'); if (t && h) t.textContent = n === 1 ? 'باقي لك قوقعة وحدة، انتبه!' : 'طرت للبحر! تفرّج من العوّامة'; };
       c.onTimeout(() => R.timeout()); UI.sync = R.sync; hud();
-      const dead = () => { R.kill(); const h = el.querySelector('#bnh'); if (h) h.textContent = ''; if (my === gen && box.isConnected) box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default"><h2 class="c">جوالك ما يدعم هالجولة، والجاية دورك</h2></div>'; };
+      const dead = () => { R.kill(); const h = el.querySelector('#bnh'); if (h) h.textContent = ''; if (my === gen && box.isConnected) box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default"><h2 class="c">الرسم ما فتح هالجولة، والجاية دورك</h2></div>'; };
       const open = (K) => {
         if (my !== gen || !box.isConnected) return; const t0 = R.now(); P.ev.forEach((e) => { if (e.t < t0) evi++; }); P.B.forEach((b) => { if (b.at < t0) landed = b.i; if (b.at - WARN < t0) warned = b.i; });
         R.cbs.bump = (o) => { if (cur) { cur.bump(c.me); cur.bump(o.id); } Snd.play('tap2', .7, .9); };
@@ -290,7 +291,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
         if (R.B && !R.B.out) { R.pad = Live.pad(cur.F); }
         if (R.now() < 1500) { const e = document.createElement('div'); e.className = 'intro'; e.innerHTML = '<b>البحر الأحمر</b><span>لا تلمسك الكرات!</span>'; cur.F.append(e); setTimeout(() => e.remove(), 2300 - R.now()); }
       };
-      if (!W3.ok()) return dead(); W3.load().then(open).catch((e) => { console.warn('[khabsa] 3d', e && e.message); dead(); });
+      if (!W3.ok()) return dead(); Sets.open('lift').then(open).catch((e) => { W3.warn(e); dead(); });
     },
     update() { if (eng) eng.sync(); },
     bot(c, id, mem, late) { size(Core.actOf(c.s).length);
@@ -319,7 +320,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
     const BL = [{ i: 0, q: Q.a, r: 1.2, at: -1 }, { i: 1, q: Q.b, r: .95, at: 4.7 }], hit = []; let landed = false; const t0 = performance.now(), now = () => performance.now() - t0, V = { stop() { UI.stop(); } };
     wait(3300, () => st(1)); wait(6100, () => st(2));
     if (!W3.ok()) { const f = root.querySelector('.field'); f.style.cssText = 'display:grid;place-items:center;cursor:default;background:#F2DFB2'; f.innerHTML = `<div style="width:55%">${Cast.svg(av, 'shock')}</div>`; return V; }
-    W3.load().then((K) => {
+    Sets.open('lift', root).then((K) => {
       if (my !== gen || !root.isConnected) return; const hand = document.createElement('div'); hand.className = 'hand'; hand.style.cssText = 'opacity:0;z-index:3'; hand.innerHTML = HAND;
       cur = view(root.querySelector('#fld'), K, { demo: true, now, say(ev, a) { if (ev === 'fly') { Snd.play('cloth'); cur.pop(a.x, a.z, 'طاااار!', 'red'); } if (ev === 'splash') { Snd.play('splash'); cur.pop(a.x, a.z, 'حمّام بارد!', 'blue', 1500, 1.4); } if (ev === 'win') Snd.play('stamp'); },
         balls: (ms) => BL.filter((b) => ms / 1000 >= b.at - .7).map((b) => { const p = at(b.q, ms / 1000), k = (b.at - ms / 1000) / .7; return { i: b.i, r: b.r, x: p.x, z: p.z, y: k > 0 ? k * (2 - k) * 15 : 0 }; }), drops: (ms) => { const k = (ms / 1000 - 3.5) / 1.2; return k >= 0 && k < 1 ? [{ x: 4, z: -4.4, r: .95, k }] : []; },
@@ -328,7 +329,7 @@ body.tv .bn-left{font-size:26px;padding:2px 16px 6px}body.tv .bn-new{font-size:3
           const mv = Math.hypot(me.vx, me.vz) > .2, k = mv ? 1 : 0; hand.style.opacity = t < 5.8 ? 1 : 0; hand.style.left = 52 + (k ? me.vx * 2.4 : 0) + '%'; hand.style.top = 86 + (k ? me.vz * 1.6 : 0) + '%'; const l = hit[hit.length - 1];
           return [{ id: 'me', me: true, av, x: me.x, z: me.z, vx: me.vx, vz: me.vz, h: 0, out: t > 8 ? { o: 1 } : null }, { id: 'pal', name: 'خويك', av: av2, x: p.x, z: p.z, vx: p.vx, vz: p.vz, h: hit.length, diz: hit.length === 1 && t - l < 1, inv: hit.length === 1 && t - l < 1.4, out: hit.length > 1 ? { o: 0 } : null, age: 0, seat: 0 }]; } });
       hand.style.transition = 'left .15s,top .15s,opacity .3s'; cur.F.append(hand);
-    }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
+    }).catch((e) => W3.warn(e));
     return V;
   }
 

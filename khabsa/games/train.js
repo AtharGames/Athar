@@ -138,28 +138,28 @@
     const F = host.querySelector('.field'), { T, C, at, box } = K, E = Land(K), P = E.P, G = o.G, still = K.still, S = K.stage(F.querySelector('.layer'), { theme: E.themes.alula, fov: 34, reach: 17 }), chip = F.querySelector('.tr-chip'), pops = F.querySelector('.pops'), add = (x) => { S.add(x); return x; };
     S.scene.fog.near = 46; S.scene.fog.far = 95;
     /* الثابت: السكة والجرف والتجاويف وجبل الفيل والمحطة */
-    const fix = new T.Group(), put = (x, a, y, z, ry) => { fix.add(at(x, a, y, z, ry)); return x; }, rr = Core.rng('alula');
+    const fix = new T.Group(), put = (x, a, y, z, ry) => { fix.add(at(x, a, y, z, ry)); return x; }, rr = Core.rng('alula'), Y = Sets.train && Sets.train(K, S, E); // قطع بلندر (sets/train.js)، وبلا الحزمة يبقى الشكل القديم
     put(box(4.5, .06, 90, '#CF9C66', 0), 0, .03, -30); for (let z = 13; z > -44; z -= 1.15) put(box(3.3, .12, .42, P.wood, .05), 0, .1, z); [-1, 1].forEach((s) => put(box(.16, .2, 90, '#6E6A70', .05), s * 1.05, .24, -30));
     const cA = [P.rockL, P.rock, '#E39B5F'], block = (x0, x1, z0, z1, h, i, line = 1) => { const w = x1 - x0, d = z1 - z0; put(box(w, h, d, cA[i % 3], .09), (x0 + x1) / 2, h / 2, (z0 + z1) / 2); if (line) put(box(w + .03, .1, d + .03, P.rock2, 0), (x0 + x1) / 2, h * .6, (z0 + z1) / 2); };
-    const WH = 1.15; [-1, 1].forEach((s) => { const X = (a, b) => (s > 0 ? [a, b] : [-b, -a]); // حواجز الصخر بين التجاويف منخفضة حتى لا تحجب من فيها
-      [[-10.6, -7.1, 0], [-3.5, -1.8, 1], [1.8, 3.5, 2], [7.1, 8.2, 0]].forEach(([a, b, i]) => block(...X(XW, 5.8), a, b, WH, i + (s > 0 ? 1 : 0)));
+    const WH = 1.15; if (Y) Y.land(WH); [-1, 1].forEach((s) => { const X = (a, b) => (s > 0 ? [a, b] : [-b, -a]); // حواجز الصخر بين التجاويف منخفضة حتى لا تحجب من فيها
+      if (!Y) { [[-10.6, -7.1, 0], [-3.5, -1.8, 1], [1.8, 3.5, 2], [7.1, 8.2, 0]].forEach(([a, b, i]) => block(...X(XW, 5.8), a, b, WH, i + (s > 0 ? 1 : 0)));
       for (let z = -11, i = 0; z < 11; i++) { const d = 1.9 + rr() * 1.3; block(...X(5.8, 9.5 + rr()), z, Math.min(11.4, z + d), 1.5 + rr() * .9 + (z < -5 ? 1 : 0), i + 1); z += d; }
-      put(box(3.6, .9, 2.9, P.wood), s * 4.3, .45, 9.85); [-1, 0, 1].forEach((q) => put(box(3.62, .03, .06, P.wood2, 0), s * 4.3, .92, 9.85 + q * .8)); // رصيف المتفرجين
+      put(box(3.6, .9, 2.9, P.wood), s * 4.3, .45, 9.85); [-1, 0, 1].forEach((q) => put(box(3.62, .03, .06, P.wood2, 0), s * 4.3, .92, 9.85 + q * .8)); } // رصيف المتفرجين
       put(E.lantern(2.3), s * 2.75, WH, -7.5); });
-    const el = E.elephant(1.72, 3.2); put(el, 1.5, 0, -13.2); put(E.cliff(12, 6, 4, { c: '#F2C79A', c2: '#EAB684' }), -17, 0, -27); put(E.cliff(12, 6, 4, { c: '#F2C79A', c2: '#EAB684' }), 18, 0, -28);
+    if (!Y) { const el = E.elephant(1.72, 3.2); put(el, 1.5, 0, -13.2); put(E.cliff(12, 6, 4, { c: '#F2C79A', c2: '#EAB684' }), -17, 0, -27); put(E.cliff(12, 6, 4, { c: '#F2C79A', c2: '#EAB684' }), 18, 0, -28);
     put(E.rock(1.6), -7.6, 0, -13.5); put(E.rock(1.3), 9, 0, -14.6); put(E.dune(16, 3, 9), -8, 0, -36); put(E.dune(18, 3, 9), 11, 0, -40); put(E.palm(3.6), 7.9, 1.6, -9.6); put(E.acacia(1), -7.4, 2, -8.6);
     [[-2.1, -9], [2.05, -8.5], [-2.1, 3.1], [2.1, -2.6]].forEach(([x, z]) => put(E.shrub(), x, 0, z)); 
     // المحطة الحجرية الصغيرة فوق الجرف يسارًا
-    { const g = new T.Group(); g.add(at(box(3.2, 2, 2, '#D8C3A0'), 0, 1, 0), at(box(3.6, .24, 2.4, C.red), 0, 2.1, 0), at(box(.8, 1.3, .1, P.teal), 0, .65, 1.02)); [-1, 1].forEach((s) => { g.add(at(box(.6, .7, .08, P.hole, .05), s * 1.05, 1.1, 1.02)); }); [[-1.2, .4], [1.1, .3], [-.5, 1.7]].forEach(([x, y]) => g.add(at(box(.5, .22, .02, '#C4AB84', 0), x, y, 1.02))); put(g, -4.4, WH, -9.1, .12); }
+    { const g = new T.Group(); g.add(at(box(3.2, 2, 2, '#D8C3A0'), 0, 1, 0), at(box(3.6, .24, 2.4, C.red), 0, 2.1, 0), at(box(.8, 1.3, .1, P.teal), 0, .65, 1.02)); [-1, 1].forEach((s) => { g.add(at(box(.6, .7, .08, P.hole, .05), s * 1.05, 1.1, 1.02)); }); [[-1.2, .4], [1.1, .3], [-.5, 1.7]].forEach(([x, y]) => g.add(at(box(.5, .22, .02, '#C4AB84', 0), x, y, 1.02))); put(g, -4.4, WH, -9.1, .12); } }
     add(K.bake(fix));
-    const sign = K.decal(2.9, .62, (x, w, h) => { x.fillStyle = C.cream; x.fillRect(0, 0, w, h); x.strokeStyle = C.ink; x.lineWidth = 12; x.strokeRect(6, 6, w - 12, h - 12); x.fillStyle = C.ink; x.font = `400 ${h * .72}px Lalezar,Tahoma,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; x.fillText('محطة العلا', w / 2, h * .54); }); sign.position.set(-4.3, WH + 2.75, -7.9); sign.rotation.set(-.5, .12, 0); add(sign);
+    const sign = K.decal(2.9, .62, (x, w, h) => { x.fillStyle = C.cream; x.fillRect(0, 0, w, h); x.strokeStyle = C.ink; x.lineWidth = 12; x.strokeRect(6, 6, w - 12, h - 12); x.fillStyle = C.ink; x.font = `400 ${h * .72}px Lalezar,Tahoma,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; x.fillText('محطة العلا', w / 2, h * .54); }); sign.position.set(-4.3, WH + 2.75, -7.9); sign.rotation.set(-.5, .12, 0); if (Y) { sign.position.set(-4.2, WH + 1.62, -7.36); sign.rotation.set(-.12, .12, 0); sign.scale.setScalar(.92); } add(sign);
     /* التجاويف: أرضية ملوّنة، وصندوق خشب يطلع من الأرض ويسدّها، ومصباح، ولوحة أماكن */
     const padT = (c, d) => K.canvasTex(192, 192, (x) => { x.fillStyle = c; x.fillRect(0, 0, 192, 192); x.strokeStyle = '#FFF6E3'; x.lineWidth = 9; x.setLineDash([22, 14]); x.strokeRect(14, 14, 164, 164); x.setLineDash([]); if (d) { x.lineWidth = 20; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(58, 100); x.lineTo(86, 128); x.lineTo(136, 66); x.stroke(); } }), tG = padT('#5CC24A', 1), tN = padT('#C98F56', 0);
     const lidT = K.canvasTex(192, 192, (x) => { x.fillStyle = '#A9713F'; x.fillRect(0, 0, 192, 192); x.strokeStyle = '#6B4326'; x.lineWidth = 6; for (let i = 1; i < 5; i++) { x.beginPath(); x.moveTo(0, i * 38.4); x.lineTo(192, i * 38.4); x.stroke(); } x.lineCap = 'round'; [['#2B2118', 40], ['#E8593F', 25]].forEach(([c, l]) => { x.strokeStyle = c; x.lineWidth = l; x.beginPath(); x.moveTo(52, 52); x.lineTo(140, 140); x.moveTo(140, 52); x.lineTo(52, 140); x.stroke(); }); });
-    const lidG = (() => { const g = K.bake(box(3.24, 1.3, 3.36, P.wood)), m = new T.Mesh(new T.PlaneGeometry(3.24, 3.36), new T.MeshBasicMaterial({ map: lidT })); m.rotation.x = -Math.PI / 2; m.position.y = .66; g.add(m); return g; }), gm = K.mat('#fff').gradientMap;
+    const lidG = (() => { if (Y) return Y.lid(lidT); const g = K.bake(box(3.24, 1.3, 3.36, P.wood)), m = new T.Mesh(new T.PlaneGeometry(3.24, 3.36), new T.MeshBasicMaterial({ map: lidT })); m.rotation.x = -Math.PI / 2; m.position.y = .66; g.add(m); return g; }), gm = K.mat('#fff').gradientMap;
     const N = [0, 1, 2, 3, 4, 5].map((k) => { const s = NX(k), z = NR(k), pad = new T.Mesh(new T.PlaneGeometry(3.3, 3.5), new T.MeshToonMaterial({ map: tN, gradientMap: gm })); pad.rotation.x = -Math.PI / 2; pad.position.set(s * 4.1, .04, z); pad.receiveShadow = true; add(pad);
-      const lid = lidG(); lid.position.set(s * 4.08, -2, z); add(lid); const lamp = K.group(at(K.cyl(.09, .09, 1.5, P.wood2, 8, .05), 0, .75), at(K.box(.62, .3, .4, C.ink, .04), 0, 1.45)); const L = K.bake(lamp); L.position.set(s * 6.15, 1.6, z - 1.5); add(L); const bulb = K.ball(.36, '#FFF6E3'); bulb.position.set(s * 6.15, 3.4, z - 1.5); add(bulb); bulb.body.material = new T.MeshBasicMaterial({ color: '#FFF6E3' });
-      const gate = K.bake(K.group(at(box(.18, .8, 3.4, C.yel), 0, .4), at(box(.2, .22, 3.42, C.red, 0), 0, .42))); gate.position.set(s * XW, -1, z); add(gate);
+      const lid = lidG(); lid.position.set(s * 4.08, -2, z); add(lid); const lamp = K.group(at(K.cyl(.09, .09, 1.5, P.wood2, 8, .05), 0, .75), at(K.box(.62, .3, .4, C.ink, .04), 0, 1.45)); const L = Y ? Y.lamp() : K.bake(lamp); L.position.set(s * 6.15, 1.6, z - 1.5); add(L); const bulb = K.ball(.36, '#FFF6E3'); bulb.position.set(s * 6.15, 3.4, z - 1.5); add(bulb); bulb.body.material = new T.MeshBasicMaterial({ color: '#FFF6E3' });
+      const gate = Y ? Y.gate() : K.bake(K.group(at(box(.18, .8, 3.4, C.yel), 0, .4), at(box(.2, .22, 3.42, C.red, 0), 0, .42))); gate.position.set(s * XW, -1, z); add(gate);
       const cv = document.createElement('canvas'); cv.width = 288; cv.height = 96; const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; const sp = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: false })); sp.renderOrder = 8; sp.position.set(s * 4.35, 2.5, z - 2); sp.visible = false; add(sp);
       return { k, pad, lid, bulb, gate, cv, tx, sp, y: -2, gy: -1, key: '', on: '' }; });
     function board(n, cap, L) { // دوائر الأماكن: فارغة، أو بلون من حجزها
@@ -167,8 +167,8 @@
       const x = n.cv.getContext('2d'), w = 20 + cap * 84; n.cv.width = w; n.tx.dispose(); x.fillStyle = L.length >= cap ? '#FFB9A6' : C.cream; x.fillRect(0, 0, w, 96); x.strokeStyle = C.ink; x.lineWidth = 9; x.strokeRect(4.5, 4.5, w - 9, 87); for (let i = 0; i < cap; i++) { x.beginPath(); x.arc(52 + i * 84, 48, 27, 0, 7); x.fillStyle = L[i] ? L[i].c : '#fff'; x.fill(); x.lineWidth = 8; x.setLineDash(L[i] ? [] : [12, 9]); x.stroke(); x.setLineDash([]); if (L[i]) { x.fillStyle = C.ink; x.beginPath(); x.arc(43 + i * 84, 44, 4.5, 0, 7); x.arc(61 + i * 84, 44, 4.5, 0, 7); x.fill(); } } n.sp.scale.set(w / 96 * 1.12, 1.12, 1); n.tx.needsUpdate = true;
     }
     /* القطار والدخان */
-    const train = loco(K, E); train.visible = false; add(train); const slots = [[-.95, .75], [.95, .75], [0, 1.6], [-1, 2.3], [1, 2.3], [0, .3], [-.5, 3], [.5, 3], [-1, 3.7], [1, 3.7]], stuck = []; let trainW = -1;
-    const smoke = [...Array(16)].map(() => { const m = K.ball(.5, '#FFFFFF', .07); m.visible = false; m.u = 9; add(m); return m; }); let sn = 0, st = 0; const puff = (x, y, z, v = 0) => { const m = smoke[sn++ % 16]; m.u = 0; m.position.set(x, y, z); m.v = v; m.dx = (sn % 3 - 1) * .8; };
+    const train = Y ? Y.loco() : loco(K, E); train.visible = false; add(train); const slots = [[-.95, .75], [.95, .75], [0, 1.6], [-1, 2.3], [1, 2.3], [0, .3], [-.5, 3], [.5, 3], [-1, 3.7], [1, 3.7]], stuck = []; let trainW = -1;
+    const smoke = [...Array(Y ? 0 : 16)].map(() => { const m = K.ball(.5, '#FFFFFF', .07); m.visible = false; m.u = 9; add(m); return m; }); let sn = 0, st = 0; const puff = Y ? Y.smoke(18) : (x, y, z, v = 0) => { const m = smoke[sn++ % 16]; m.u = 0; m.position.set(x, y, z); m.v = v; m.dx = (sn % 3 - 1) * .8; };
     const rg = (a, b, c, y) => { const m = new T.Mesh(new T.RingGeometry(a, b, 28), new T.MeshBasicMaterial({ color: c })); m.rotation.x = -Math.PI / 2; m.position.y = y; return m; }, mark = K.group(rg(.8, 1.02, '#fff', .08), rg(.7, 1.12, C.ink, .06)), arrow = K.cone(.3, .5, C.red, 4, .08); arrow.rotation.x = Math.PI; const you = K.label('أنت', { h: 1, bg: C.yel, top: true }); you.renderOrder = 12; S.add(mark, arrow, you);
 
     const H = {}, SC = 1.04 * Q; let live = true, chipK = '', leftK = '', lastW = -1, told = {}, n0 = o.now(), pan = 0;
@@ -188,7 +188,7 @@
       if (w && u > -1000 && u < 0) once('h' + w.i, () => { if (u < -500) o.say('horn', w); }); if (w && u > 0) once('l' + w.i, () => { if (u < 500) o.say('lock', w); }); if (w && fz > -11) once('t' + w.i, () => { if (fz < 4) o.say('train', w); });
       if (train.visible) { train.position.set(0, .3 + (still ? 0 : Math.abs(Math.sin(ts * 30)) * .06), fz); train.rotation.z = still ? 0 : Math.sin(ts * 22) * .015; st += sdt; if (st > .055) { st = 0; if (fz - 1 < 12) puff((Math.random() - .5) * .5, 4.6, fz - 1, 2); } }
       else if (w && u > -1500 && u < 0) { st += sdt; if (st > .16) { st = 0; puff((Math.random() - .5) * 2.4, 1 + Math.random() * 2, -14.5, 1.3); } }
-      smoke.forEach((m) => { m.u += sdt; m.visible = m.u < .85; if (m.visible) { const v = m.u / .85; m.position.y += (2.2 * m.v * sdt) * .7; m.position.x += m.dx * sdt; m.scale.setScalar(v < .6 ? .5 + v * 1.7 : 1.52 * (1 - v) / .4 + .02); } });
+      if (Y) Y.tick(ts, sdt, train); smoke.forEach((m) => { m.u += sdt; m.visible = m.u < .85; if (m.visible) { const v = m.u / .85; m.position.y += (2.2 * m.v * sdt) * .7; m.position.x += m.dx * sdt; m.scale.setScalar(v < .6 ? .5 + v * 1.7 : 1.52 * (1 - v) / .4 + .02); } });
       if (!still && w) { const p = u > -1100 && u < 700 ? .05 + .09 * near : u >= 700 && u < 2200 ? .22 : 0; if (p) S.shake(p); }
       // الشخصيات
       let left = 0, me = null, seat = null;
@@ -239,7 +239,7 @@
       };
       const over = (t) => { let v; while ((v = judge(B, G, c.me, t)) === 'safe'); if (v && v !== 'safe') finish(v); else if (t >= TW[WN - 1].T + JUDGE && B.judged === WN - 1) finish(crown(B, t)); else if (t > TW[0].t0 && B.judged >= B.w && alone(c, G, c.me, mm, t)) finish(crown(B, t)); };
       if (mine) c.onTimeout(() => { if (told) return; const t = now(); step(B, G, t, { x: 0, y: 0 }, [], ev); if (cur) { over(t); if (!told) finish(crown(B, t)); } else finish({ o: 0, n: 0, t: 0, d: 9999 }); });
-      const dead = () => { const h = el.querySelector('#trh'); if (h) h.textContent = ''; if (my === gen && box.isConnected) box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default;background:#E3AF72"><h2 class="c">جوالك ما يدعم هالجولة، والجاية دورك</h2></div>'; if (mine && !told) c.later(TW[0].T + JUDGE, () => finish({ o: 0, n: 0, t: 0, d: 9999 })); };
+      const dead = () => { const h = el.querySelector('#trh'); if (h) h.textContent = ''; if (my === gen && box.isConnected) box.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default;background:#E3AF72"><h2 class="c">الرسم ما فتح هالجولة، والجاية دورك</h2></div>'; if (mine && !told) c.later(TW[0].T + JUDGE, () => finish({ o: 0, n: 0, t: 0, d: 9999 })); };
       const S0 = {}, seen = {}; let L = [], wn = '';
       const live = () => Core.kin(c.s, c.me, L.filter((a) => !a.me && !a.out));
       const open = (K) => {
@@ -276,7 +276,7 @@
         }
         if (now() < START - 700) { const e = document.createElement('div'); e.className = 'intro'; e.innerHTML = '<b>سكة العلا</b><span>ادخل تجويف أخضر قبل القطار</span>'; cur.F.append(e); setTimeout(() => e.remove(), START - now()); }
       };
-      if (!W3.ok()) return dead(); W3.load().then(open).catch((e) => { console.warn('[khabsa] 3d', e && e.message); dead(); });
+      if (!W3.ok()) return dead(); Sets.open('train').then(open).catch((e) => { W3.warn(e); dead(); });
     },
     update() { if (UI.sync) UI.sync(); },
 
@@ -320,11 +320,11 @@
     const st = (i) => { const h = root.querySelector('#dt'); if (!h) return; h.textContent = STEPS[i]; root.querySelectorAll('.steps span').forEach((x, j) => x.classList.toggle('on', j <= i)); };
     wait(2600, () => st(1)); wait(5300, () => st(2)); const V = { stop() { UI.stop(); } };
     if (!W3.ok()) { const f = root.querySelector('.field'); f.style.cssText = 'display:grid;place-items:center;padding:18px;cursor:default;background:#E3AF72'; f.innerHTML = `<div style="width:60%">${Cast.svg(av, 'happy')}</div>`; return V; }
-    const t0 = performance.now(), now = () => performance.now() - t0, third = '' + ((+av[0] + 3) % 8) + ((+av[1] + 5) % 8), A = [{ id: 'd1', me: true, av, x: -.9, z: 5.6 }, { id: 'd2', name: '', av: av2 || '61', x: .9, z: -3.2 }, { id: 'd3', name: '', av: third, x: 1.2, z: 6.6 }];
+    const t0 = performance.now(), now = () => performance.now() - t0, third = ((Cast.part(av, 0) + 3) % 16).toString(36) + ((+av[1] + 5) % 8), A = [{ id: 'd1', me: true, av, x: -.9, z: 5.6 }, { id: 'd2', name: '', av: av2 || '61', x: .9, z: -3.2 }, { id: 'd3', name: '', av: third, x: 1.2, z: 6.6 }];
     // مسارات: [من, إلى, س, ص]
     const way = { d1: [[1000, 1900, -1, .3], [1900, 2400, -2.9, .5], [3500, 3720, -4, -.3]], d2: [[900, 1500, .4, -.1], [1500, 2100, -3.9, -.5], [3720, 4150, .7, -.5], [5700, 6300, 1.2, 3]], d3: [[1300, 2400, 2.1, 3.9], [2900, 3700, -1.2, 5.6], [4300, 5100, -1, 2]] };
     const G = { W: [{ i: 0, t0: 700, T: 5000, end: 7900 }], caps: () => ({ 2: 1 }) }, first = () => (now() < 3700 ? 'd2' : 'd1');
-    W3.load().then((K) => {
+    Sets.open('train', root).then((K) => {
       if (my !== gen || !root.isConnected) return;
       cur = view(root.querySelector('#fld'), K, { demo: true, G, me: 'd1', now, col: (i) => Cast.COL[+A.find((a) => a.id === i).av[1]], occ: () => A.filter((a) => a.x < -XW).map((a) => ({ id: a.id, h: 3, e: a.id === first() ? 0 : 1 })), chip: (t, w) => (t > 5000 ? (t < 7300 ? ['القطااااار!', 'go'] : ['نجوت!', 'in']) : A[0].x > -XW ? ['للأخضر بسرعة!', ''] : first() === 'd1' ? ['مكانك محجوز', 'in'] : ['ملان! ادفع واحد', 'bad']),
         say(e, a) { sounds(e); if (e === 'horn') cur.pop(0, -9, 'تووووت!', 'gold', 1000, 1); if (e === 'stick') { Snd.play('stamp'); if (!A.p) { A.p = 1; cur.pop(0, -6, 'انلصقوا!', 'red', 1500); } } },
@@ -332,7 +332,7 @@
           if (t > 3500 && !A.k) { A.k = 1; cur.dust(A[0].x, A[0].z); Snd.play('cloth', .8, 1.5); setTimeout(() => { if (cur && my === gen) { cur.bump('d2'); Snd.play('tap2'); cur.pop(-1, 0, 'برااا!', 'mini', 900); } }, 200); } if (t > 5200) { A[1].out = A[2].out = { o: 0, n: 0 }; } if (t > 7300 && !A[0].out) A[0].out = { o: 1, n: 1 };
           const drag = t > 700 && t < 2500, tap = t > 3200 && t < 3800; hand.style.opacity = drag || tap ? 1 : 0; const k = cl((t - 900) / 500, 0, 1); hand.style.left = (tap ? 50 : 58 - k * 10) + '%'; hand.style.top = (tap ? 76 + (t > 3450 && t < 3620 ? 2.5 : 0) : 80 - k * 10) + '%'; return A; } });
       const hand = document.createElement('div'); hand.className = 'hand'; hand.style.opacity = 0; hand.style.zIndex = 3; hand.innerHTML = '<svg viewBox="0 0 60 70"><path d="M22 34V11c0-7 11-7 11 0v19l17 5c5 2 7 6 6 11l-4 20H22L7 45c-3-6 4-10 8-6z" fill="#FFF6E3" stroke="#2B2118" stroke-width="4" stroke-linejoin="round"/></svg>'; cur.F.append(hand);
-    }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
+    }).catch((e) => W3.warn(e));
     return V;
   }
 

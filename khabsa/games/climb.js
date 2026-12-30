@@ -108,25 +108,27 @@ body.tv .climb .cgau{bottom:16px;width:22px;left:18px;top:22px}body.tv .cgau i{w
     [-1, 1].forEach((s) => { const w = plane(2.6, len, fallM); w.rotation.x = hill.rotation.x; w.position.set(s * FX, (hz(ZT) + hz(0)) / 2 + .12, ZT / 2); S.add(w); const w2 = plane(2.6, 14, fallM); w2.rotation.x = -Math.PI / 2; w2.position.set(s * FX, YT + .03, ZT - 6.9); S.add(w2);
       [-1, 1].forEach((e) => { const b = K.box(.34, .5, len, '#5E8F3A'); b.rotation.x = TH; b.position.set(s * FX + e * 1.42, (hz(ZT) + hz(0)) / 2, ZT / 2); fixed.add(b); });
       for (let i = 0; i < 5; i++) put(K.ball(.42 + (i % 3) * .14, '#E8F8FF', .06), s * FX - 1.3 + i * .65, .1, .5 + (i % 2) * .3); });
+    const Q = Sets.climb && Sets.climb(K, S, { n, half, LW, RISE, RUN, N, YT, ZT, FX, onHill, list: o.list, X, Y, Z }); // قطع بلندر (sets/climb.js)، وبلا الحزمة يبقى الشكل القديم
+    if (Q) { Q.hill(); Q.pole(put, 0, YT, ZT - 5.4); }
     // حياة التل: أشجار وأحجار وزهور وكراتين
     const r = Core.rng('hill' + n);
-    for (let i = 0; i < 34; i++) { const s = i % 2 ? 1 : -1, x = s * (FX + 2.6 + r() * 15), z = -1.5 - r() * (-ZT - 3), h = onHill(z), k = i % 7; if (k < 3) put(K.tree(1 + r() * .5), x, h, z); else if (k === 3) put(K.stone(.6 + r() * .4), x, h, z); else if (k === 4) put(K.crate(1.5, 1.2, 1.5), x, h - .3, z, r() * 1.2); else put(K.flower([C.cream, C.yel, '#F49AB1'][i % 3]), x, h, z, 0, 1.6); }
-    if (FX - 1.6 - half > .5) for (let i = 0; i < 12; i++) { const s = i % 2 ? 1 : -1, z = -1.2 - i * 1.9; put(i % 3 ? K.tuft() : K.flower([C.cream, C.yel, '#F49AB1'][i % 9 / 3 | 0]), s * (half + .15 + (FX - 1.7 - half) * .55), onHill(z), z, 0, 1.4); }
+    if (!Q) for (let i = 0; i < 34; i++) { const s = i % 2 ? 1 : -1, x = s * (FX + 2.6 + r() * 15), z = -1.5 - r() * (-ZT - 3), h = onHill(z), k = i % 7; if (k < 3) put(K.tree(1 + r() * .5), x, h, z); else if (k === 3) put(K.stone(.6 + r() * .4), x, h, z); else if (k === 4) put(K.crate(1.5, 1.2, 1.5), x, h - .3, z, r() * 1.2); else put(K.flower([C.cream, C.yel, '#F49AB1'][i % 3]), x, h, z, 0, 1.6); }
+    if (!Q && FX - 1.6 - half > .5) for (let i = 0; i < 12; i++) { const s = i % 2 ? 1 : -1, z = -1.2 - i * 1.9; put(i % 3 ? K.tuft() : K.flower([C.cream, C.yel, '#F49AB1'][i % 9 / 3 | 0]), s * (half + .15 + (FX - 1.7 - half) * .55), onHill(z), z, 0, 1.4); }
     // القمة: علم كبير وكراتين مفتوحة تستقبل الواصلين
-    const fl = K.flag(C.red, 4.4); fl.scale.setScalar(1.25); fl.position.set(0, YT, ZT - 5.4); S.add(fl);
-    for (let i = -3; i <= 3; i++) if (i) put(i % 2 ? K.openBox(2.3, 1.5, 2) : K.crate(2.1, 1.7, 2), i * 2.9, YT, ZT - 6 - Math.abs(i) % 2 * .5, (i % 3) * .12);
-    [[-13, 5, 1.7], [-9.5, 9, 2], [-4.5, 10.5, 1.8], [1, 11, 2.1], [6, 10, 1.7], [10.5, 8.5, 2], [14.5, 5, 1.6]].forEach(([x, z, q]) => put(K.tree(q), x, YT, ZT - z));
+    const fl = K.flag(C.red, 4.4); fl.scale.setScalar(1.25); fl.position.set(0, YT, ZT - 5.4); fl.visible = !Q; S.add(fl);
+    if (!Q) for (let i = -3; i <= 3; i++) if (i) put(i % 2 ? K.openBox(2.3, 1.5, 2) : K.crate(2.1, 1.7, 2), i * 2.9, YT, ZT - 6 - Math.abs(i) % 2 * .5, (i % 3) * .12);
+    if (!Q) [[-13, 5, 1.7], [-9.5, 9, 2], [-4.5, 10.5, 1.8], [1, 11, 2.1], [6, 10, 1.7], [10.5, 8.5, 2], [14.5, 5, 1.6]].forEach(([x, z, q]) => put(K.tree(q), x, YT, ZT - z));
     // حواجز بين المسارات، ومساري أصفر
     for (let i = 0; i <= n; i++) { const mine = o.list.some((p, j) => p.me && (j === i || j === i - 1)), b = K.box(mine ? .24 : .16, .5, len, mine ? C.yel : C.dark, .06); b.rotation.x = TH; b.position.set((i - n / 2) * LW, YT / 2 + .08, ZT / 2 + .02); fixed.add(b); }
     S.add(K.bake(fixed));
 
     // الدرج: قطعة واحدة تنزل وتعيد نفسها كل 4 درجات، وتخرج من تحت حافة القمة
     const PER = 4, clip = [new T.Plane(new T.Vector3(0, 0, 1), -ZT + .02)], fl0 = new T.Group();
-    for (let i = -4; i <= N + PER + 1; i++) o.list.forEach((p, j) => { const c = p.me ? (i & 1 ? '#F6D08A' : '#EFC06E') : (i & 1 ? C.kraft : '#CE9757'), w = LW - .3, g = K.group(K.at(K.box(w, RISE + .12, RUN, c, .05), 0, -(RISE + .12) / 2)); const fz = RUN / 2 + .012; g.add(K.at(K.box(w, RISE - .1, .02, p.me ? '#C98B34' : '#A2682F', 0), 0, -RISE / 2 - .03, fz)); g.add(K.at(K.box(.34, RISE - .1, .03, '#DCC68D', 0), 0, -RISE / 2 - .03, fz)); g.add(K.at(K.box(.34, .02, RUN, C.tape, 0), 0, .012)); g.add(K.at(K.box(w, .09, .05, C.ink, 0), 0, -.035, fz)); if (!(((i % PER) + PER) % PER)) g.add(K.at(K.box(w, .2, .05, p.col, 0), 0, -.24, fz)); fl0.add(K.at(g, X(j), Y(i), Z(i))); });
-    const stairs = K.bake(fl0), tint = []; stairs.traverse((m) => { if (!m.isMesh) return; m.material = m.material.clone(); m.material.clippingPlanes = clip; m.receiveShadow = m.castShadow; if (m.material.isMeshToonMaterial) tint.push(m.material); }); S.add(stairs);
+    if (!Q) for (let i = -4; i <= N + PER + 1; i++) o.list.forEach((p, j) => { const c = p.me ? (i & 1 ? '#F6D08A' : '#EFC06E') : (i & 1 ? C.kraft : '#CE9757'), w = LW - .3, g = K.group(K.at(K.box(w, RISE + .12, RUN, c, .05), 0, -(RISE + .12) / 2)); const fz = RUN / 2 + .012; g.add(K.at(K.box(w, RISE - .1, .02, p.me ? '#C98B34' : '#A2682F', 0), 0, -RISE / 2 - .03, fz)); g.add(K.at(K.box(.34, RISE - .1, .03, '#DCC68D', 0), 0, -RISE / 2 - .03, fz)); g.add(K.at(K.box(.34, .02, RUN, C.tape, 0), 0, .012)); g.add(K.at(K.box(w, .09, .05, C.ink, 0), 0, -.035, fz)); if (!(((i % PER) + PER) % PER)) g.add(K.at(K.box(w, .2, .05, p.col, 0), 0, -.24, fz)); fl0.add(K.at(g, X(j), Y(i), Z(i))); });
+    const qs = Q && Q.stairs(PER, clip), stairs = Q ? qs.g : K.bake(fl0), tint = Q ? qs.tint : []; if (!Q) stairs.traverse((m) => { if (!m.isMesh) return; m.material = m.material.clone(); m.material.clippingPlanes = clip; m.receiveShadow = m.castShadow; if (m.material.isMeshToonMaterial) tint.push(m.material); }); S.add(stairs);
 
     // قارب كرتون وغيوم ورق
-    const boat = K.bake(K.group(K.at(K.box(2.1, .6, 1.1, C.kraft), 0, .2), K.at(K.box(1.7, .1, .7, C.dark, 0), 0, .52), K.at(K.cyl(.05, .05, 1.7, C.cream, 8), .1, 1.2), K.at(K.box(.9, .8, .06, C.cream), .1, 1.5))); boat.position.set(-12, 0, 6); S.add(boat);
+    const boat = Q ? Q.boat() : K.bake(K.group(K.at(K.box(2.1, .6, 1.1, C.kraft), 0, .2), K.at(K.box(1.7, .1, .7, C.dark, 0), 0, .52), K.at(K.cyl(.05, .05, 1.7, C.cream, 8), .1, 1.2), K.at(K.box(.9, .8, .06, C.cream), .1, 1.5))); boat.position.set(-12, 0, 6); S.add(boat);
 
     // اللاعبون
     const P = o.list.map((p, j) => { const h = K.hero(p.av), g = new T.Group(); g.add(h); S.add(g); const s = String(p.name || ''), tag = p.me ? K.label('أنت', { bg: C.yel, h: .8, top: true }) : s ? K.label(s.length > 10 ? s.slice(0, 9) + '..' : s, { h: o.tv ? .95 : .82, top: true }) : null; if (tag) { const m = LW * 1.04; if (tag.scale.x > m) tag.scale.multiplyScalar(m / tag.scale.x); S.add(tag); }
@@ -139,7 +141,7 @@ body.tv .climb .cgau{bottom:16px;width:22px;left:18px;top:22px}body.tv .cgau i{w
       const off = ((d % PER) + PER) % PER; stairs.position.set(0, -off * RISE, off * RUN);
       wave.offset.x = -q * .11; fall.offset.y = 0; fall.offset.x = q * .55;
       const wind = Math.sin(q * 4) * .3; fl.cloth.rotation.y = wind + (red > .5 ? Math.sin(q * 26) * .2 : 0);
-      boat.position.x = ((t * 1.1 + 6) % 34) - 17; boat.rotation.z = Math.sin(q * 2.4) * .07; boat.position.y = Math.sin(q * 2) * .06;
+      if (Q) Q.tick(t); boat.position.x = ((t * 1.1 + 6) % 34) - 17; boat.rotation.z = Math.sin(q * 2.4) * .07; boat.position.y = Math.sin(q * 2) * .06;
       red += ((o.rev() ? 1 : 0) - red) * Math.min(1, dt * 12); tint.forEach((m) => m.color.setRGB(1, 1 - red * .42, 1 - red * .5));
       P.forEach((v) => {
         const s = o.st(v.p), first = v.c === null; if (first) { v.c = v.vc = s.c; } let hop = 0;
@@ -154,7 +156,7 @@ body.tv .climb .cgau{bottom:16px;width:22px;left:18px;top:22px}body.tv .cgau i{w
         v.trip = Math.max(0, v.trip - dt); const u = v.trip / .55;
         v.h.rotation.set(0, 0, 0); if (u > 0 && !still) { v.h.rotation.z = Math.sin(u * 12.56) * .55; v.h.position.y = Math.sin(u * Math.PI) * .25; } else { v.h.position.y = 0; if (mode === 'go') v.h.rotation.x = -.06; }
         mood(v, u > 0 ? 'dizzy' : mode === 'wet' ? 'shock' : mode === 'top' ? 'happy' : h < 2.2 ? 'shock' : red > .5 ? 'think' : 'idle');
-        v.h.anim(u > 0 || mode === 'wet' ? 'fall' : mode === 'top' ? 'cheer' : Math.abs(v.c - v.vc) > .02 ? 'run' : 'idle').tick(t);
+        v.h.anim(u > 0 || mode === 'wet' ? 'fall' : mode === 'top' ? 'cheer' : Math.abs(v.c - v.vc) > .02 ? 'run' : 'idle').tick(t); if (Q && !(u > 0) && mode !== 'wet' && mode !== 'top') Q.cling(v.h, t, Math.abs(v.c - v.vc) > .02);
         if (v.tag) { v.tag.position.set(v.x, v.g.position.y + (v.p.me ? 2.95 : 2.75), v.g.position.z + .2); }
         const hh = cap(mode === 'top' ? N : mode === 'wet' ? 0 : h, 0, N); hs.push(hh); if (v.p.me) mine = hh;
       });
@@ -226,8 +228,8 @@ body.tv .climb .cgau{bottom:16px;width:22px;left:18px;top:22px}body.tv .cgau i{w
     const KEY = { ArrowUp: 0, KeyW: 0, ArrowRight: 1, KeyD: 1, ArrowDown: 2, KeyS: 2, ArrowLeft: 3, KeyA: 3 }, keyd = (e) => { const d = KEY[e.code]; if (d === undefined || e.ctrlKey || e.metaKey || e.altKey || !document.getElementById('sheet').hidden) return; e.preventDefault(); if (!e.repeat) press(d); };
     if (mine && ok3) { pad.addEventListener('pointerdown', down); pad.addEventListener('click', tap); pad.oncontextmenu = (e) => e.preventDefault(); addEventListener('keydown', keyd); sq.set(P, M.i); }
     if (M && M.f) { pad.classList.add('off'); sq.el.hidden = true; }
-    if (!ok3) { F.insertAdjacentHTML('beforeend', '<p class="cno3">جوالك ما يدعم هالجولة</p>'); if (pad) pad.classList.add('off'); }
-    else W3.load().then((K) => { if (!live || !box.isConnected) return; V = scene(K, F.querySelector('.layer'), { list, st, D: () => D(time()), rev: () => rv, tv: c.tv, from: time() < -.8 && !still ? N - 6 : undefined, low: () => (mine && F.clientHeight ? 84 / F.clientHeight : 0), ev }); api.V = V; }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
+    if (!ok3) { F.insertAdjacentHTML('beforeend', '<p class="cno3">الرسم ما فتح هالجولة</p>'); if (pad) pad.classList.add('off'); }
+    else Sets.open('golf').then((K) => { if (!live || !box.isConnected) return; V = scene(K, F.querySelector('.layer'), { list, st, D: () => D(time()), rev: () => rv, tv: c.tv, from: time() < -.8 && !still ? N - 6 : undefined, low: () => (mine && F.clientHeight ? 84 / F.clientHeight : 0), ev }); api.V = V; }).catch((e) => W3.warn(e));
     const left = -time() * 1000 + 300; if (left > 900 && ok3) { const d = document.createElement('div'); d.className = 'intro'; d.innerHTML = `<b>${G.name}</b><span>${mine ? 'اضغط نفس السهم واطلع' : 'مين يوصل العلم أول؟'}</span>`; F.append(d); setTimeout(() => d.remove(), left); }
     if (mine) c.onTimeout(() => { if (M.f) return; if (!ok3) { M.f = { o: 0, n: 0, t: 0, d: 0 }; c.submit('f', M.f); return; } const w = M.wet; end(0); if (!w) pops([50, 40], 'خلص الوقت!', 'red', 2000); });
     const api = cur = { M, P, press, time, h, V: null, stop() { if (!live) return; live = false; cancelAnimationFrame(raf); removeEventListener('keydown', keyd); Object.values(out).forEach(clearTimeout); if (V) V.stop(); if (cur === api) cur = null; } };
@@ -288,7 +290,7 @@ body.tv .climb .cgau{bottom:16px;width:22px;left:18px;top:22px}body.tv .cgau i{w
     wait(6200, () => { st(2); rv = true; sg('rev', 1); pad.classList.add('rv'); Snd.play('lid'); }); [6900, 7500, 8100, 8600].forEach((ms, k) => tap(ms, (P.q[7 + k] + 2) % 4));
     iv = setInterval(() => { if (!F.isConnected) return api.stop(); const d = DD(); gau(list.map((p) => cap(S[p.id].c - d, 0, N) * 2.4)); if (rv) sg('rev', cap(1 - (performance.now() - t0 - 6200) / 3300, 0, 1)); }, 100);
     const api = cur = { stop() { if (!live) return; live = false; clearInterval(iv); if (V) V.stop(); if (cur === api) cur = null; } };
-    if (W3.ok()) W3.load().then((K) => { if (!live || !F.isConnected) return; V = scene(K, F.querySelector('.layer'), { list, st: (p) => S[p.id], D: DD, rev: () => rv, low: () => .4, ev: (p, k) => { if (k === 'wet') { Snd.play('splash', .7); pops([68, 42], 'بلللت!', 'blue'); } } }); }).catch(() => {});
+    if (W3.ok()) Sets.open('golf', root).then((K) => { if (!live || !F.isConnected) return; V = scene(K, F.querySelector('.layer'), { list, st: (p) => S[p.id], D: DD, rev: () => rv, low: () => .4, ev: (p, k) => { if (k === 'wet') { Snd.play('splash', .7); pops([68, 42], 'بلللت!', 'blue'); } } }); }).catch(() => {});
     return api;
   }
 

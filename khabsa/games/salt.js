@@ -77,13 +77,14 @@ body.tv .sa-n{font-size:24px}@keyframes sa{0%{transform:translateX(-50%) scale(1
     const F = host.querySelector('.field'), { T, C } = K, E = Land(K), P = E.P, still = K.still, n = o.ids.length, N = o.N, Q = Core.room(n), SC = .98 * Q, S = K.stage(F.querySelector('.layer'), { ground: false, dome: false, theme: { sky: '#C99459', bounce: '#f0c890', sun: '#ffe9c2' }, fov: 34, reach: 13 }), top = F.querySelector('.sa-top'), pops = F.querySelector('.pops'), add = (x) => { S.add(x); return x; };
     S.scene.fog.near = 60; S.scene.fog.far = 120;
     /* المجلس: أرض بسجاد سدو، وجدران طين بزخرفة جص وفتحات مثلثة وباب نجدي ووجار */
+    const B = Rkn.open(K, S, 'salt'), fix = new T.Group(), put = (x, a, y, z, ry = 0) => { fix.add(K.at(x, a, y, z, ry)); return x; }, BW = -7.4; let X = null; // المجلس من بلندر (sets/salt.js)، وما يلي شكله القديم إن لم تصل القطع
+    if (!B) {
     const rug = K.canvasTex(1024, 1024, (x, w) => {
       x.fillStyle = '#C08A52'; x.fillRect(0, 0, w, w); const a = 90, b = w - 90; x.fillStyle = '#2B2118'; x.fillRect(a - 8, a - 8, b - a + 16, b - a + 16); x.fillStyle = '#B8352B'; x.fillRect(a, a, b - a, b - a);
       const band = (y, h, bg, fg, k) => { x.fillStyle = bg; x.fillRect(a, y, b - a, h); x.fillStyle = fg; for (let i = 0; i < k; i++) { const u = (b - a) / k, c = a + (i + .5) * u; x.beginPath(); x.moveTo(c, y + 5); x.lineTo(c + u * .42, y + h / 2); x.lineTo(c, y + h - 5); x.lineTo(c - u * .42, y + h / 2); x.fill(); } };
       [[a + 14, 46], [b - 60, 46], [a + 250, 34], [b - 284, 34]].forEach(([y, h], i) => band(y, h, '#2B2118', i % 2 ? '#F7C94B' : '#FFF6E3', i < 2 ? 16 : 22)); x.fillStyle = '#FFF6E3'; [a + 70, b - 78, a + 240, b - 246, a + 292, b - 298].forEach((y) => x.fillRect(a, y, b - a, 7));
       x.strokeStyle = '#2B2118'; x.lineWidth = 7; for (let i = a; i < b; i += 26) { x.beginPath(); x.moveTo(i, a - 34); x.lineTo(i, a - 8); x.moveTo(i, b + 8); x.lineTo(i, b + 34); x.stroke(); } });
     const floor = new T.Mesh(new T.PlaneGeometry(17, 17), new T.MeshToonMaterial({ map: rug, gradientMap: K.mat('#fff').gradientMap })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, .6); floor.receiveShadow = true; add(floor);
-    const fix = new T.Group(), put = (x, a, y, z, ry = 0) => { fix.add(K.at(x, a, y, z, ry)); return x; }, BW = -7.4;
     put(K.box(40, .4, 40, '#C08A52', 0), 0, -.24, 0); put(K.box(17, 7, .5, P.clayL), 0, 3.5, BW); [-1, 1].forEach((s) => put(K.box(.5, 7, 15, P.clay), s * 8.3, 3.5, 0));
     [[1.15, .16], [4.55, .16], [5.65, .16]].forEach(([y, h]) => put(K.box(16.4, h, .12, P.plas, .04), 0, y, BW + .3)); for (let i = 0; i < 15; i++) { const m = E.tri(.72, .74, P.plas); put(m, -7.35 + i * 1.05, 4.68, BW + .3); } for (let i = 0; i < 9; i++) put(E.tri(.4, .46, '#8FD0E8'), -6.4 + i * 1.6, 5.98, BW + .3);
     // باب نجدي منقوش
@@ -93,19 +94,22 @@ body.tv .sa-n{font-size:24px}@keyframes sa{0%{transform:translateX(-50%) scale(1
     [[-7.4, -5.6], [7.4, -5.6]].forEach(([x, z]) => put(E.lantern(2.6), x, 0, z));
     // مساند على الجدار
     [-1, 1].forEach((s) => { for (let i = 0; i < 4; i++) { const q = K.rbox(.7, 1.05, 1.9, i % 2 ? '#8E2C25' : C.red, .2); put(q, s * 7.55, .55, -4.6 + i * 2.5); } });
+    }
     const TR = N > 8 ? 3.3 : 1.35 + N * .22; // نصف قطر الصينية
     // لكل لاعب مخدة يجلس عليها
     const span = n === 2 ? .62 : Math.min(2.1, .5 + n * .17), RX = TR + (n > 5 ? 1.25 : 1.7), RZ = TR + (n > 5 ? 2.6 : 1.9), arc = [0]; for (let i = 1; i <= 200; i++) { const a = i / 200 * span, b = (i - 1) / 200 * span; arc.push(arc[i - 1] + Math.hypot((Math.sin(a) - Math.sin(b)) * RX, (Math.cos(a) - Math.cos(b)) * RZ)); } // مسافات متساوية على القوس
     const seat = o.ids.map((_, i) => { const k = n === 1 ? 0 : 2 * i / (n - 1) - 1, d = Math.abs(k) * arc[200], j = arc.findIndex((v) => v >= d - 1e-6), a = Math.sign(k) * j / 200 * span; return { a, x: Math.sin(a) * RX, z: CZ - Math.cos(a) * RZ }; });
+    if (B) X = Sets.salt(S, K, B, { BW, CZ, TR, Q, seats: seat }); else {
     seat.forEach((p, i) => { put(K.cyl(.86 * Q + .12, .95 * Q + .12, .3, i % 2 ? P.teal : C.yel, 18, .06), p.x, .15, p.z); });
     add(K.bake(fix)); [[-7.4, -5.6], [7.4, -5.6]].forEach(([x, z]) => { const g = add(K.glow(4.2, '#FFC24A', .6)); g.position.set(x, 2.8, z + .3); }); { const g = add(K.glow(5, '#FF9A3C', .35)); g.position.set(-4.1, 1.5, BW + 2); }
+    }
     // بخار يتصاعد من البراد والأكواب
-    const steam = still ? [] : [...Array(9)].map((_, i) => { const m = add(K.glow(.7, '#FFF6E3', 0)); m.userData.i = i; return m; });
+    const steam = still || X ? [] : [...Array(9)].map((_, i) => { const m = add(K.glow(.7, '#FFF6E3', 0)); m.userData.i = i; return m; });
     // الصينية وما عليها: مجموعة واحدة تلف
-    const tray = add(new T.Group()); { const g = K.group(K.at(K.cyl(TR, TR - .22, .22, '#E8B93F', 34), 0, .2), K.at(K.cyl(TR - .22, TR - .22, .03, '#F7D978', 34, 0), 0, .33)); for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, m = K.ball(.09, '#FFF1C2', .03); g.add(K.at(m, Math.cos(a) * (TR - .1), .34, Math.sin(a) * (TR - .1))); } tray.add(K.bake(g)); }
-    if (N < 9) { const g = K.group(K.at(K.ball(.5, '#3F7FB5'), 0, .5), K.at(K.cyl(.3, .36, .16, '#3F7FB5', 16), 0, .98), K.at(K.ball(.1, C.cream, .04), 0, 1.13)), sp = K.cyl(.08, .14, .6, '#3F7FB5', 10, .05); sp.rotation.z = -.8; g.add(K.at(sp, .62, .66)); const h = K.part(new T.TorusGeometry(.32, .06, 8, 16, 3.6), new T.TorusGeometry(.32, .11, 8, 16, 3.6), '#2F5F8A'); h.position.set(-.5, .6, 0); h.rotation.z = 1.4; g.add(h); const b = K.bake(g); b.scale.setScalar(N < 6 ? .62 : .85); b.position.y = .32; tray.add(b); }
+    const tray = add(new T.Group()); if (X) tray.add(X.tray); else { const g = K.group(K.at(K.cyl(TR, TR - .22, .22, '#E8B93F', 34), 0, .2), K.at(K.cyl(TR - .22, TR - .22, .03, '#F7D978', 34, 0), 0, .33)); for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, m = K.ball(.09, '#FFF1C2', .03); g.add(K.at(m, Math.cos(a) * (TR - .1), .34, Math.sin(a) * (TR - .1))); } tray.add(K.bake(g)); }
+    if (N < 9 && X) { X.pot.scale.setScalar(N < 6 ? .74 : 1); X.pot.position.y = .33; tray.add(X.pot); } else if (N < 9) { const g = K.group(K.at(K.ball(.5, '#3F7FB5'), 0, .5), K.at(K.cyl(.3, .36, .16, '#3F7FB5', 16), 0, .98), K.at(K.ball(.1, C.cream, .04), 0, 1.13)), sp = K.cyl(.08, .14, .6, '#3F7FB5', 10, .05); sp.rotation.z = -.8; g.add(K.at(sp, .62, .66)); const h = K.part(new T.TorusGeometry(.32, .06, 8, 16, 3.6), new T.TorusGeometry(.32, .11, 8, 16, 3.6), '#2F5F8A'); h.position.set(-.5, .6, 0); h.rotation.z = 1.4; g.add(h); const b = K.bake(g); b.scale.setScalar(N < 6 ? .62 : .85); b.position.y = .32; tray.add(b); }
     const out = N > 8 ? N - 4 : N, home = [...Array(N)].map((_, i) => (i < out ? [i / out * 6.283 - 1.5708, N > 8 ? 2.6 : TR - .72] : [(i - out) / 4 * 6.283 - .8, 1.02]));
-    const cupG = () => { const g = K.group(K.at(K.cyl(.5, .5, .07, C.cream, 18, .05), 0, .04), K.at(K.cyl(.38, .28, .72, '#F6E3BE', 18, .06), 0, .46), K.at(K.cyl(.345, .3, .5, TEA, 18, 0), 0, .47), K.at(K.cyl(.33, .33, .02, '#A85A1C', 18, 0), 0, .83)); [.3, .62].forEach((y) => g.add(K.at(K.cyl(.36, .345, .05, C.red, 18, 0), 0, y))); return K.bake(g); };
+    const cupG = X ? X.cup : () => { const g = K.group(K.at(K.cyl(.5, .5, .07, C.cream, 18, .05), 0, .04), K.at(K.cyl(.38, .28, .72, '#F6E3BE', 18, .06), 0, .46), K.at(K.cyl(.345, .3, .5, TEA, 18, 0), 0, .47), K.at(K.cyl(.33, .33, .02, '#A85A1C', 18, 0), 0, .83)); [.3, .62].forEach((y) => g.add(K.at(K.cyl(.36, .345, .05, C.red, 18, 0), 0, y))); return K.bake(g); };
     const heap = () => K.bake(K.group(K.at(K.cone(.34, .34, '#fff', 12, .05), 0, .17), K.at(K.ball(.08, '#fff', .03), .3, .05, .1), K.at(K.ball(.07, '#fff', .03), -.28, .05, .14)));
     const cups = home.map((_, i) => { const g = add(cupG()), h = add(heap()); h.visible = false; return { i, g, h, x: 0, y: .34, z: 0, l: null, lk: '' }; });
     const sign = (u, k) => { if (u.lk === k) return; u.lk = k; if (u.l) { S.scene.remove(u.l); u.l.material.map.dispose(); u.l.material.dispose(); } const m = k[0], t = k.slice(1); u.l = add(K.label(t, { h: N > 8 ? .7 : .78, top: true, bg: { m: '#fff', b: '#F0705A', g: '#8FDC6A' }[m] || C.yel })); u.l.renderOrder = 7; };
@@ -117,7 +121,7 @@ body.tv .sa-n{font-size:24px}@keyframes sa{0%{transform:translateX(-50%) scale(1
     const hint = add(K.group(new T.Mesh(new T.RingGeometry(.6, .8, 26), new T.MeshBasicMaterial({ color: C.yel })))); hint.children[0].rotation.x = -Math.PI / 2; hint.visible = false;
     S.loop((ts, dt) => {
       if (!live) return; const t = o.now(), s = o.st(t), q12 = Math.floor(ts * 12) / 12, e = 1 - Math.exp(-dt * 11), sipU = s.ph === 'sip' || s.ph === 'end' ? s.u : -1, res = sipU >= SHOW ? s.res : null;
-      tray.rotation.y = -s.rot; tray.position.set(0, 0, CZ); steam.forEach((m) => { const i = m.userData.i, u = (ts * .42 + i * .37) % 1, k = i < 3 ? null : cups[(i * 5) % cups.length], x = k ? k.x : 0, z = k ? k.z : CZ, y = k ? k.y + .9 : 1.35; m.position.set(x + Math.sin(u * 5 + i) * .16, y + u * 1.25, z); m.scale.setScalar(.45 + u * .95); m.material.opacity = Math.sin(u * 3.1416) * .22; });
+      tray.rotation.y = -s.rot; tray.position.set(0, 0, CZ); if (X) X.tick(ts); steam.forEach((m) => { const i = m.userData.i, u = (ts * .42 + i * .37) % 1, k = i < 3 ? null : cups[(i * 5) % cups.length], x = k ? k.x : 0, z = k ? k.z : CZ, y = k ? k.y + .9 : 1.35; m.position.set(x + Math.sin(u * 5 + i) * .16, y + u * 1.25, z); m.scale.setScalar(.45 + u * .95); m.material.opacity = Math.sin(u * 3.1416) * .22; });
       if (s.ph === 'pick' && s.turn && s.u < 2300 && spun !== s.r) { spun = s.r; o.say('turn', s); }
       if (s.ph === 'pick' && s.peek && peeked !== s.r) { peeked = s.r; o.say('peek', s.peek); }
       if (sipU > 480 && gulp !== s.r) { gulp = s.r; if (sipU < 1500) o.say('gulp', s); }
@@ -134,7 +138,7 @@ body.tv .sa-n{font-size:24px}@keyframes sa{0%{transform:translateX(-50%) scale(1
       if (shk) { shk.u += dt; const u = cups[shk.c], v = shk.u; shaker.visible = v < 1.05; shaker.position.set(u.x + .5, u.y + 2.5, u.z); shaker.rotation.z = 2.3 + (still ? 0 : Math.sin(v * 26) * .28); if (v < .9 && Math.random() < .5) S.puff(u.x, u.y + 1.5, u.z, ['#fff'], 1, .7); if (v > 1.05) shk = null; } else shaker.visible = false;
       H.forEach((h) => { const g = h.g, id = h.p.id, r = res && res[id], y = .3; h.sq = Math.max(0, h.sq - dt * 1.6); const q = still ? 0 : Math.sin(h.sq * 24) * h.sq * .2, bad = r && r.cup !== undefined && r.bad.length;
         g.position.set(h.s.x + (bad && sipU < SHOW + 900 && !still ? Math.sin(q12 * 50) * .06 : 0), y, h.s.z); g.scale.set(SC * (1 + q), SC * (1 - q), SC * (1 + q)); g.rotation.set(0, -h.s.a * .42, 0);
-        const drink = sipU >= 0 && sipU < 1500; g.anim(r ? (r.cup === undefined ? 'idle' : bad ? 'fall' : 'cheer') : h.wv > 0 ? 'wave' : 'idle').mood(r ? (r.cup === undefined ? 'sleep' : bad ? 'sour' : 'happy') : sipU >= SHOW ? 'idle' : s.off && s.off[id] ? 'sleep' : drink ? 'think' : sipU >= 0 ? 'shock' : s.ph === 'salt' && s.done[id] ? 'sly' : h.wv > 0 ? 'sly' : s.ph === 'salt' ? 'think' : 'idle'); h.wv = Math.max(0, (h.wv || 0) - dt); g.tick(ts); if (drink && !still && s.hold[id] !== undefined) g.arm.rotation.set(-2.1, 0, .2);
+        const drink = sipU >= 0 && sipU < 1500; g.anim(r ? (r.cup === undefined ? 'idle' : bad ? 'fall' : 'cheer') : h.wv > 0 ? 'wave' : 'idle').mood(r ? (r.cup === undefined ? 'sleep' : bad ? 'sour' : 'happy') : sipU >= SHOW ? 'idle' : s.off && s.off[id] ? 'sleep' : drink ? 'think' : sipU >= 0 ? 'shock' : s.ph === 'salt' && s.done[id] ? 'sly' : h.wv > 0 ? 'sly' : s.ph === 'salt' ? 'think' : 'idle'); h.wv = Math.max(0, (h.wv || 0) - dt); g.tick(ts); if (drink && !still && s.hold[id] !== undefined) Rkn.act.drink(g, Math.min(1, sipU / 320) * Math.min(1, Math.max(0, (1500 - sipU) / 220)), ts); else if (s.ph === 'salt' && s.done[id]) Rkn.act.duck(g, .7, ts + h.s.x);
         h.nm.position.set(h.s.x, y + 2.42 * SC + .3, h.s.z); });
       if (res && shown !== s.r) { shown = s.r; o.say('show', s); H.forEach((h) => { const r = res[h.p.id]; if (!r || r.cup === undefined) return; h.sq = r.bad.length ? 1 : .5; if (sipU > SHOW + 700) return; if (r.bad.length) S.puff(h.s.x, 1.7, h.s.z + .8, ['#fff', '#F2FBFF', '#E6EEF2'], 14, 4); else S.puff(h.s.x, 2.6, h.s.z, [C.yel, '#8FDC6A', C.cream], 6, 3); }); }
       hint.visible = !!(s.free && !still && Math.sin(q12 * 5) > -.4) && lit !== null; if (hint.visible) { const u = cups[lit]; hint.position.set(u.x, u.y + .04, u.z); }
@@ -195,7 +199,7 @@ body.tv .sa-n{font-size:24px}@keyframes sa{0%{transform:translateX(-50%) scale(1
       };
       const iv = setInterval(beat, 120); E.off = () => clearInterval(iv);
       if (sap) sap.querySelectorAll('button').forEach((b) => { b.onclick = () => { const t = now(); if (t - sayAt < 900) return; sayAt = t; E.mine.p = +b.dataset.say; E.mine.q = Math.round(t); if (E.mine.r !== at(t).r) Object.assign(E.mine, { r: at(t).r, c: -1 }); push(); beat(); }; });
-      const dead = () => { if (my === gen && field.isConnected) field.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default"><h2 class="c">جوالك ما يدعم هالجولة، والجاية دورك</h2></div>'; };
+      const dead = () => { if (my === gen && field.isConnected) field.innerHTML = '<div class="field" style="display:grid;place-items:center;padding:24px;cursor:default"><h2 class="c">الرسم ما فتح هالجولة، والجاية دورك</h2></div>'; };
       const open = (K) => {
         if (my !== gen || !field.isConnected) return;
         cur = view(field, K, { me: c.me, ids: ids.map((i) => ({ id: i, me: i === c.me, name: c.p[i].n, av: c.p[i].av })), N: E.N, now,
@@ -208,7 +212,7 @@ body.tv .sa-n{font-size:24px}@keyframes sa{0%{transform:translateX(-50%) scale(1
         const F = cur.F; if (mine) F.addEventListener('pointerdown', (e) => { if (!cur) return; e.preventDefault(); const n = at(now()); if (n.ph === 'salt') { const all = [...Array(E.N).keys()], k = cur.near(e, all); if (k !== null && E.salt(c.me, n.r, k)) { cur.sprinkle(k); Snd.play('page', .8, 1.5); buzz(15); beat(); } } else if (n.ph === 'pick') grab(cur.near(e, [...Array(E.N).keys()])); });
         if (now() < LEAD - 500) { const e = document.createElement('div'); e.className = 'intro'; e.innerHTML = '<b>أشيقر</b><span>في الشاي ملح، ولا أحد يعترف</span>'; F.append(e); setTimeout(() => e.remove(), LEAD + 500 - now()); }
       };
-      if (!W3.ok()) return dead(); W3.load().then(open).catch((e) => { console.warn('[khabsa] 3d', e && e.message); dead(); });
+      if (!W3.ok()) return dead(); Rkn.go('salt').then(open).catch((e) => { W3.warn(e); dead(); });
     },
     update() {},
     // الآلي: يملّح كوبًا، يمسك غيره، يغيّر رأيه أحيانًا، ويقول كلامًا قد يكون كذبًا
@@ -237,10 +241,10 @@ body.tv .sa-n{font-size:24px}@keyframes sa{0%{transform:translateX(-50%) scale(1
   function demo(root, av, wait, av2 = '61') {
     UI.stop(); const my = ++gen; root.innerHTML = `<h1 id="dt">${STEPS[0]}</h1><div class="steps"><span class="on"></span><span></span><span></span></div><div id="fld" class="dm"><div class="field"></div></div>`;
     const st = (i) => { const h = root.querySelector('#dt'); if (!h) return; h.textContent = STEPS[i]; root.querySelectorAll('.steps span').forEach((x, j) => x.classList.toggle('on', j <= i)); }, V = { stop() { UI.stop(); } };
-    wait(2700, () => st(1)); wait(5500, () => st(2)); if (av2[1] === av[1]) av2 = av2[0] + (+av2[1] + 3) % 8; const av3 = ((+av[0] + 5) % 8) + '' + ((+av[1] + 5) % 8);
+    wait(2700, () => st(1)); wait(5500, () => st(2)); if (av2[1] === av[1]) av2 = av2[0] + (+av2[1] + 3) % 8; const av3 = ((Cast.part(av, 0) + 5) % 16).toString(36) + ((+av[1] + 5) % 8);
     if (!W3.ok()) { const f = root.querySelector('.field'); f.style.cssText = 'display:grid;place-items:center;cursor:default'; f.innerHTML = `<div style="width:55%">${Cast.svg(av, 'sly')}</div>`; return V; }
     const t0 = performance.now(), now = () => performance.now() - t0; let did = {};
-    W3.load().then((K) => {
+    Rkn.go('salt', root).then((K) => {
       if (my !== gen || !root.isConnected) return; const hand = document.createElement('div'); hand.className = 'hand'; hand.style.cssText = 'opacity:0;z-index:3'; hand.innerHTML = HAND; const once = (k, f) => { if (!did[k]) { did[k] = 1; f(); } };
       cur = view(root.querySelector('#fld'), K, { demo: true, me: 'me', N: 5, now, ids: [{ id: 'b', av: av2, name: 'خويك' }, { id: 'me', av, me: true }, { id: 'c', av: av3, name: 'جارك' }],
         chip: (s) => [s.ph === 'salt' ? 'ملّح كوب بالسر' : s.ph === 'pick' ? 'اختر كوبك وأقنعهم' : s.u < SHOW ? 'اشربوا!' : 'أكلها خويك!'],
@@ -249,7 +253,7 @@ body.tv .sa-n{font-size:24px}@keyframes sa{0%{transform:translateX(-50%) scale(1
           if (cur) { const p = (c) => cur.S.toScreen(cur.cups[c].x, 1, cur.cups[c].z), [x, y] = p(t < 2600 ? 2 : 0); hand.style.opacity = (t > 300 && t < 1900) || (t > 2750 && t < 3700) ? 1 : 0; hand.style.left = x + 3 + '%'; hand.style.top = y + 6 + (t < 1000 || (t > 2700 && t < 3250) ? 4 : 0) + '%'; if (t > 1000) once('s', () => { cur.sprinkle(2); Snd.play('page', .8, 1.5); }); if (t > 3300) once('g', () => Snd.play('cup', .8, 1.2)); if (t > 3700) once('y', () => { cur.over('me', 'كوب 3 نظيف', 'mini gold', 1700); cur.wave('me'); Snd.play('page', .5, 1.2); }); }
           const res = ph === 'sip' && u >= SHOW ? { me: { cup: 0, bad: [], pts: 3 }, b: { cup: 2, bad: ['me'], pts: 0 }, c: { cup: 4, bad: [], pts: 1 } } : null; return { ph, u, of, r: 0, rot: 0, hold, done: {}, mine: t > 1500 && !res ? [2] : [], salts: res ? { 2: ['me'] } : {}, res, peek: null }; } });
       cur.F.append(hand);
-    }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
+    }).catch((e) => W3.warn(e));
     return V;
   }
 

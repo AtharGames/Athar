@@ -27,9 +27,9 @@
   /* ---------- القرية ---------- */
   const memo = {};
   // «thalj.1» في gs = سكن جامعة الإمام، وغيره القرية الحجرية
-  const campus = (M) => M.env === window.Imam;
+  const land = (M) => Places.of(M); // مكان من worlds/places.js، أو null للقرية
   function map(s) {
-    if (Core.opt(s, 'thalj') === 1) return Imam.map(s.seed + s.gm, Imam.size(Core.actOf(s).length, false), false);
+    { const L = Places.at(Core.opt(s, 'thalj')); if (L) return L.map(s.seed + s.gm, L.size(Core.actOf(s).length, false), false); }
     const n = Core.actOf(s).length, key = s.seed + s.gm + n; if (memo[key]) return memo[key]; const S = size(n), r = Core.rng(key + 'v'), M = { S, solid: [], house: [], wall: [], pond: [], tree: [], rock: [], stall: [] }, C = (x, z, q, h) => M.solid.push({ x, z, r: q, h }), B = (x, z, w, d, h) => M.solid.push({ x, z, w, d, h });
     C(0, 0, 1.1, 1.4); // البئر في الوسط
     const G = 10.5, k = Math.floor((S - 5) / G); let q = Core.shuffle(['house', 'house', 'wall', 'house', 'pond', 'trees', 'house', 'wall', 'stall', 'rocks'], r), i = 0;
@@ -78,10 +78,10 @@
   }
 
   const R = {
-    theme: (E, M) => (campus(M) ? Imam.theme(E) : E.themes.asir), map,
-    load: (M) => (campus(M) ? Promise.all([Green.load(), Kit.load('imam')]) : Kit.load('rijal')),
+    theme: (E, M) => (land(M) ? land(M).theme(E) : E.themes.asir), map,
+    load: (M) => (land(M) ? land(M).load() : Kit.load('rijal')),
     paint(M, x, X, U, W) {
-      if (campus(M)) return Imam.paint(M, x, X, U, W);
+      if (land(M)) return land(M).paint(M, x, X, U, W);
       const r = Core.rng('as'), S = M.S, el = (a, b, w, d, c) => { x.fillStyle = c; x.beginPath(); x.ellipse(X(a), X(b), w * U, d * U, 0, 0, 7); x.fill(); }; x.fillStyle = '#7DBB66'; x.fillRect(0, 0, W * U, W * U);
       // مدرّجات خضراء بحدود حجر
       for (let i = 0; i < 9; i++) { x.strokeStyle = i % 2 ? '#8CC972' : '#70AF5A'; x.lineWidth = 3.4 * U; x.beginPath(); for (let a = 0; a <= 40; a++) { const c = -S + a / 40 * 2 * S, z = -S + (i + .5) * S * 2 / 9 + Math.sin(c * .16 + i) * 2; a ? x.lineTo(X(c), X(z)) : x.moveTo(X(c), X(z)); } x.stroke(); }
@@ -89,10 +89,10 @@
       M.house.forEach((h) => el(h.x, h.z, 4.6, 4.4, '#CDBB96')); M.stall.forEach((h) => el(h.x, h.z, 3.4, 2.6, '#CDBB96')); M.tree.forEach((h) => el(h.x, h.z, 1.3, 1.2, '#5F9C4C')); for (let i = 0; i < 160; i++) { const a = (r() - .5) * W, b = (r() - .5) * W; if (Math.hypot(a, b) > 8) el(a, b, .2 + r() * .3, .15 + r() * .2, i % 3 ? '#94D07C' : '#F2D45C'); }
       x.strokeStyle = '#6E6252'; x.lineWidth = .5 * U; x.strokeRect(X(-S), X(-S), S * 2 * U, S * 2 * U);
     },
-    marks(M, x, P, k) { if (campus(M)) return Imam.marks(M, x, P, k); x.lineWidth = 2; x.strokeStyle = '#2B2118'; M.solid.forEach((o) => { if (o.r) { if (o.r > 1) { x.fillStyle = M.pond.some((p) => p.x === o.x && p.z === o.z) ? '#4DB2E3' : '#8A7765'; x.beginPath(); x.arc(P(o.x), P(o.z), o.r * k, 0, 7); x.fill(); x.stroke(); } } else { x.fillStyle = o.h > 3 ? '#7B6958' : '#C9B68D'; x.fillRect(P(o.x - o.w / 2), P(o.z - o.d / 2), o.w * k, o.d * k); x.strokeRect(P(o.x - o.w / 2), P(o.z - o.d / 2), o.w * k, o.d * k); } }); },
+    marks(M, x, P, k) { if (land(M)) return land(M).marks(M, x, P, k); x.lineWidth = 2; x.strokeStyle = '#2B2118'; M.solid.forEach((o) => { if (o.r) { if (o.r > 1) { x.fillStyle = M.pond.some((p) => p.x === o.x && p.z === o.z) ? '#4DB2E3' : '#8A7765'; x.beginPath(); x.arc(P(o.x), P(o.z), o.r * k, 0, 7); x.fill(); x.stroke(); } } else { x.fillStyle = o.h > 3 ? '#7B6958' : '#C9B68D'; x.fillRect(P(o.x - o.w / 2), P(o.z - o.d / 2), o.w * k, o.d * k); x.strokeRect(P(o.x - o.w / 2), P(o.z - o.d / 2), o.w * k, o.d * k); } }); },
     build(V, X) {
       const { K, E, M, S } = V, { T, C, box, cyl, ball, cone, at } = K, stat = (o, x, z, ry = 0) => { const b = K.bake(o); b.position.set(x, 0, z); b.rotation.y = ry; return V.add(b); };
-      if (campus(M)) { Imam.build(V, X, false); return dress(K, X); }
+      if (land(M)) { land(M).build(V, X, false); return dress(K, X); }
       if (M.demo) return dress(K, X); // الشرح يبني مشهده بنفسه، ويأخذ من هنا الشخصيات فقط
       const Q = Kit.get(K, 'rijal'); if (Q) X.smoke = village(V, Q); else {
         M.house.forEach((h) => stat(E.asirHouse(h.w, h.h, h.d), h.x, h.z, h.ry)); stat(E.well(), 0, 0); M.wall.forEach((w) => stat(E.wall(w.l, 1.15, .7, { c: '#9A8976', holes: false, top: false }), w.x, w.z, w.ry)); V.many(() => E.juniper(3.6), M.tree, 80, 30); V.many(() => E.rock(1, '#9C9488'), M.rock, 70);
@@ -118,7 +118,7 @@
       if (a.fr[i] !== undefined && b.fr[i] === undefined && b.safe[i] !== a.safe[i]) { const e = V.ear(p.x, p.z); V.S.puff(p.x, 1.4, p.z, ['#4DB2E3', '#8AD3F0', '#fff'], 22, 5); Snd.play('splash', me ? .9 : Math.max(.15, e.v), 1.1, me ? 0 : e.p); if (me) { V.shout(pick(SAY.free), 'gold', 1300); buzz(40); } else if (by === X.me) V.shout(pick(SAY.save), 'gold', 1200); } }); if (b.over && !a.over) { V.shout('تثلّج الكل!', 'gold', 2400); Snd.play('win', .6); } },
     look(X, id, q, t) { const st = X.st, me = id === X.me, av = (X.c.p[id] || {}).av || '00', ice = st.ice[id], fr = frozen(X, id), k = ice ? 'ice' : fr ? 'fr' : 'w', o = { key: k, make: () => X.make(av, k), name: me ? '' : X.name(id), col: ice ? '#E9FAFF' : fr ? '#B9C6CE' : '#8CC9F7', top: fr ? 3 : 2.8, mood: fr ? 'dizzy' : ice ? 'sly' : t < (st.safe[id] === undefined ? -1e9 : st.safe[id]) + SAFE ? 'happy' : 'idle' }; if (fr) o.anim = 'ice'; else if (ice && t < HEAD) o.mood = 'sleep'; const h = X.mem[id]; if (!fr && h && h.v > 9 && Math.random() < .25 && X.V.S.puff) X.V.S.puff(q.x, .3, q.z, ['#fff'], 1, 1.5); return o; },
     frame(X, t, dt, ts) {
-      if (X.smoke) X.smoke(ts); if (X.water) X.water(ts, X.V.S.cam, X.V.cam.yaw); const V = X.V, st = X.st, me = X.me, B = X.B, ice = me && st.ice[me], fr = me && frozen(X, me); if (B) touch(X, me, B, t); R.tick(X, t); if (X.roof) Imam.lift(X, V.cam, V.S.cam.position);
+      if (X.smoke) X.smoke(ts); if (X.water) X.water(ts, X.V.S.cam, X.V.cam.yaw); const V = X.V, st = X.st, me = X.me, B = X.B, ice = me && st.ice[me], fr = me && frozen(X, me); if (B) touch(X, me, B, t); R.tick(X, t); if (X.roof && land(X.M)) land(X.M).lift(X, V.cam, V.S.cam.position);
       if (X.dashB) { X.dashB.show(!fr && !(ice && t < HEAD)); const d = X.mem['d' + me]; X.dashB.cool(d === undefined ? 0 : 1 - (t - d) / REST); }
       const mates = !ice && me ? st.w.filter((i) => i !== me && frozen(X, i)).map((i) => [i, X.at(i)]).sort((a, b) => Math.hypot(a[1].x - B.x, a[1].z - B.z) - Math.hypot(b[1].x - B.x, b[1].z - B.z)) : []; if (mates.length && !fr) mates.slice(0, 2).forEach(([i, p]) => { if (Math.hypot(p.x - B.x, p.z - B.z) > 9) V.point('f' + i, p.x, p.z, '#8AD3F0', ts + .1); });
       if (ice && t > HEAD) { let b = null, d = 1e9; st.w.forEach((i) => { if (frozen(X, i)) return; const p = X.at(i), q = Math.hypot(p.x - B.x, p.z - B.z); if (q < d) { d = q; b = p; } }); if (b && d > 13) V.point('n', b.x, b.z, '#F7C94B', ts + .1); }
@@ -163,9 +163,9 @@
       const me = X.make(av, 'w'), fz = X.make(av, 'fr'), ic = X.make(av2, 'ice'), pal = X.make(av2[0] === '3' ? '5400' : '3400', 'w'); [me, fz, ic, pal].forEach((g) => S.add(g)); S.look([0, 9.2, 14], [0, 1.2, -1]); const t0 = performance.now(), L = (a, b, k) => a + (b - a) * cl(k, 0, 1); let cue = 0; const cu = (n, f) => { if (cue < n) { cue = n; f(); } };
       S.loop((t) => { const u = (performance.now() - t0) / 1000, f = u > 2.9 && u < 6.6, x = u < 2.9 ? L(-2, .9, u / 2.9) : u < 6.6 ? .9 : L(.9, -.6, (u - 6.8) / 1.2), z = u < 2.9 ? L(-1, .6, u / 2.9) + Math.sin(u * 3) * .5 : u < 6.6 ? .6 : L(.6, 2.6, (u - 6.8) / 1.2); if (u > 2.9) cu(1, () => { S.puff(x, 1.4, z, ['#fff', '#BFEFFF', '#7FD0F5'], 20, 5); Snd.play('cup', .7, 1.5); }); if (u > 6.6) cu(2, () => { S.puff(x, 1.4, z, ['#4DB2E3', '#8AD3F0', '#fff'], 22, 5); Snd.play('splash', .7, 1.1); });
         me.visible = !f; fz.visible = f; [me, fz].forEach((g) => { g.position.set(x, 0, z); g.rotation.y = f ? .2 : u < 2.9 ? 1.4 : u < 8 ? -.9 : .1; }); me.anim(u < 2.9 || (u > 6.8 && u < 8) ? 'run' : u > 8 ? 'cheer' : 'idle').mood(u > 6.6 ? 'happy' : 'idle'); fz.anim('ice').mood('dizzy'); const ix = u < 3 ? L(-4.4, -.5, u / 2.9) : L(-.5, -6, (u - 3.6) / 1.8), iz = u < 3 ? L(-.6, .8, u / 2.9) : L(.8, 1.4, (u - 3.6) / 1.8); ic.position.set(ix, 0, iz); ic.rotation.y = u < 3.6 ? 1.5 : -1.5; ic.anim(u < 2.9 || (u > 3.6 && u < 5.4) ? 'run' : 'idle').mood('sly'); const px = L(5.6, 2.2, (u - 5) / 1.5); pal.position.set(u < 4.8 ? 9 : px, 0, u < 6.8 ? 1.4 : L(1.4, 3, (u - 6.8) / 1.2)); pal.rotation.y = u < 6.7 ? -1.5 : -.2; pal.anim(u > 5 && u < 6.5 ? 'run' : u > 6.8 ? 'cheer' : 'idle').mood('happy'); [me, fz, ic, pal].forEach((g) => g.tick(t)); });
-    }).catch((e) => console.warn('[khabsa] 3d', e && e.message));
+    }).catch((e) => W3.warn(e));
   }
-  Core.reg({ id: 'thalj', world: true, places: ['قرية رجال ألمع', Imam.NAME], name: 'ثلج مويه', sub: 'جمّدهم أو فكّهم', time, ui: UI, demo, demoTime: 10500, rank, STEPS, vs: { turn: true, gain: true, calm: true, tip: 'فريق ثلج وفريق مويه، وتتبادلون كل جولة. الثلج ياخذ أكثر كل ما جمّد أسرع، والمويه كل ما صمدت', unit: 'من 10', score: share }, done: (x) => !!(x && x.f), badge: () => '',
+  Core.reg({ id: 'thalj', world: true, places: ['قرية رجال ألمع', ...Places.map((p) => p.NAME)], name: 'ثلج مويه', sub: 'جمّدهم أو فكّهم', time, ui: UI, demo, demoTime: 10500, rank, STEPS, vs: { turn: true, gain: true, calm: true, tip: 'فريق ثلج وفريق مويه، وتتبادلون كل جولة. الثلج ياخذ أكثر كل ما جمّد أسرع، والمويه كل ما صمدت', unit: 'من 10', score: share }, done: (x) => !!(x && x.f), badge: () => '',
     RULES: ['فريقان: الثلج يلاحق، والمويه تهرب. والثلج يتغيّر كل جولة', 'لمسة الثلج تجمّدك في مكانك', 'لمسة أي واحد من فريق المويه تفكّ المتجمّد، وما أحد يقدر يجمّده 3 ثوانٍ', 'زر «انطلق» دفعة سرعة قصيرة، ويرجع بعد 5 ثوانٍ', 'إن تجمّدوا كلهم فاز الثلج، وإن بقي واحد حرًّا لآخر الوقت فازت المويه', 'لو كنتم اثنين فقط: يذوب الثلج لحاله، وثالث لمسة تنهي الجولة'],
     T: { ices, replay, HEAD, R, map } });
 })();

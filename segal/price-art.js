@@ -165,6 +165,41 @@ window.FZ_ART = (() => {
     // زبادي
     yogurt: `<path d="M44 46h72l-8 54c-1 6-5 8-10 8H62c-5 0-9-2-10-8z" fill="#fff" stroke="#D5DBE3" stroke-width="2"/><ellipse cx="80" cy="46" rx="38" ry="9" fill="#5CC2F5"/>
       <rect x="54" y="66" width="52" height="22" rx="5" fill="#1E6FE0"/><text x="80" y="81" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="sans-serif">1kg</text>`,
+    // جوال قابل للطي
+    fold: `<rect x="30" y="16" width="100" height="84" rx="10" fill="#2B2F3A"/><rect x="35" y="21" width="90" height="74" rx="6" fill="#5CC2F5"/><path d="M80 21h39a6 6 0 0 1 6 6v62a6 6 0 0 1-6 6H80z" fill="#8257E5" opacity=".55"/>
+      <path d="M80 16v84" stroke="#2B2F3A" stroke-width="3"/><g fill="#fff"><rect x="44" y="32" width="26" height="5" rx="2.5"/><rect x="44" y="43" width="18" height="5" rx="2.5" opacity=".7"/><rect x="90" y="32" width="12" height="12" rx="3"/><rect x="107" y="32" width="12" height="12" rx="3" opacity=".7"/><rect x="90" y="50" width="12" height="12" rx="3" opacity=".7"/><rect x="107" y="50" width="12" height="12" rx="3"/></g>`,
+    // جهاز لوحي
+    tablet: `<rect x="44" y="10" width="72" height="96" rx="9" fill="#2B2F3A"/><rect x="50" y="17" width="60" height="82" rx="4" fill="#BFE3FC"/><circle cx="66" cy="38" r="9" fill="#F2C21B"/><path d="M50 84l18-22 14 14 10-10 18 20v13H50z" fill="#1FA971"/>`,
+    // حاسب محمول
+    laptop: `<rect x="34" y="22" width="92" height="62" rx="7" fill="#2B2F3A"/><rect x="40" y="28" width="80" height="50" rx="3" fill="#8FD0F7"/><path d="M40 70l22-18 16 12 14-10 28 20v1a3 3 0 0 1-3 3H43a3 3 0 0 1-3-3z" fill="#1E6FE0"/>
+      <path d="M20 88h120l-6 12a6 6 0 0 1-5 3H31a6 6 0 0 1-5-3z" fill="#C9CED6"/><rect x="66" y="88" width="28" height="5" rx="2.5" fill="#9AA3AE"/>`,
+    // جسر
+    bridge: `<rect x="8" y="80" width="144" height="26" rx="6" fill="#5CC2F5"/><path d="M8 66q36-26 72-26t72 26v9q-36-24-72-24T8 75z" fill="#E9DCC0"/><g fill="#C9B48A"><rect x="30" y="60" width="7" height="30"/><rect x="56" y="52" width="7" height="38"/><rect x="97" y="52" width="7" height="38"/><rect x="123" y="60" width="7" height="30"/></g>
+      <rect x="66" y="26" width="28" height="14" rx="5" fill="#E8554E"/><circle cx="73" cy="41" r="5" fill="#2B2F3A"/><circle cx="87" cy="41" r="5" fill="#2B2F3A"/><path d="M20 96h18M60 99h22M108 95h20" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+    // موقف سيارات
+    parking: `<rect x="75" y="74" width="10" height="32" fill="#9AA3AE"/><rect x="48" y="12" width="64" height="64" rx="12" fill="#1E6FE0" stroke="#fff" stroke-width="4"/><path d="M70 62V28h13a11 11 0 0 1 0 22H70" fill="none" stroke="#fff" stroke-width="9"/>`,
+    // فحص دوري
+    checkup: `<path d="M20 76c0-9 5-12 14-14l14-12c4-3 8-4 13-4h26c5 0 9 2 12 5l13 11c10 1 14 5 14 14v8H20z" fill="#1FA971"/><path d="M58 50h32l12 12H46z" fill="#BFE3FC"/><circle cx="44" cy="86" r="10" fill="#2B2F3A"/><circle cx="104" cy="86" r="10" fill="#2B2F3A"/>
+      <circle cx="122" cy="38" r="20" fill="#fff" stroke="#167A52" stroke-width="5"/><path d="M112 38l7 8 13-15" fill="none" stroke="#167A52" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`,
+    // مخالفة مرورية
+    fine: `<rect x="34" y="14" width="66" height="90" rx="7" fill="#fff" stroke="#C9CED6" stroke-width="3"/><path d="M46 36h42M46 50h42M46 64h28" stroke="#9AA3AE" stroke-width="5" stroke-linecap="round"/><rect x="46" y="78" width="34" height="14" rx="4" fill="#E8554E"/>
+      <rect x="104" y="24" width="26" height="66" rx="9" fill="#2B2F3A"/><circle cx="117" cy="38" r="8" fill="#E8554E"/><circle cx="117" cy="57" r="8" fill="#6B7380"/><circle cx="117" cy="76" r="8" fill="#6B7380"/>`,
+    // كهرباء
+    bulb: `<path d="M80 12c-19 0-32 14-32 31 0 12 7 19 13 26 3 4 4 7 4 11h30c0-4 1-7 4-11 6-7 13-14 13-26 0-17-13-31-32-31z" fill="#FFD66B" stroke="#E0A520" stroke-width="3"/><path d="M70 80V58l10-8 10 8v22" fill="none" stroke="#C77A12" stroke-width="3"/><rect x="65" y="82" width="30" height="7" rx="3" fill="#9AA3AE"/><rect x="68" y="91" width="24" height="7" rx="3" fill="#6B7380"/><path d="M34 22l8 6M126 22l-8 6M28 48h9M132 48h-9" stroke="#FFD66B" stroke-width="4" stroke-linecap="round"/>`,
+    // هدي (بلا ملامح)
+    sheep: `<g fill="#4A3B33"><rect x="54" y="78" width="8" height="26" rx="3"/><rect x="70" y="80" width="8" height="26" rx="3"/><rect x="92" y="80" width="8" height="26" rx="3"/><rect x="106" y="78" width="8" height="26" rx="3"/></g><path d="M44 66a15 15 0 0 1 6-26 17 17 0 0 1 28-8 17 17 0 0 1 28 4 15 15 0 0 1 14 24 14 14 0 0 1-14 24H62a16 16 0 0 1-18-18z" fill="#FBF6EA" stroke="#D9CDB4" stroke-width="3"/><path d="M116 44c10-4 20 2 20 12 0 9-6 15-14 14-7-1-10-7-10-13z" fill="#4A3B33"/><path d="M116 48c-6-2-9 2-9 7" stroke="#4A3B33" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    // مخيم الحج
+    camp: `<g stroke="#D5DBE3" stroke-width="3" stroke-linejoin="round"><path d="M12 100l26-44 26 44z" fill="#fff"/><path d="M96 100l26-44 26 44z" fill="#fff"/><path d="M42 104l38-66 38 66z" fill="#FFFDF7"/></g><path d="M70 104l10-28 10 28z" fill="#C8963A"/><path d="M80 38V22l16 6-16 6" fill="#1FA971" stroke="#167A52" stroke-width="2"/>`,
+    // الحِجر
+    hegra: `<path d="M14 106V58c0-22 24-40 66-42 42 2 66 20 66 42v48z" fill="#D59A62"/><path d="M26 60q26-20 54-20t54 20" stroke="#B97B45" stroke-width="4" fill="none"/><path d="M52 106V56h6v-7h6v-7h32v7h6v7h6v50z" fill="#C5844C"/><rect x="58" y="62" width="44" height="5" fill="#A8683A"/><path d="M70 106V82l10-9 10 9v24z" fill="#5B3420"/>`,
+    // طبق بيض
+    eggs: `<g fill="#FFF7E6" stroke="#E3CFA8" stroke-width="2.5"><ellipse cx="44" cy="58" rx="13" ry="17"/><ellipse cx="68" cy="54" rx="13" ry="17"/><ellipse cx="92" cy="54" rx="13" ry="17"/><ellipse cx="116" cy="58" rx="13" ry="17"/><ellipse cx="56" cy="70" rx="13" ry="17"/><ellipse cx="80" cy="70" rx="13" ry="17"/><ellipse cx="104" cy="70" rx="13" ry="17"/></g><path d="M22 74h116l-9 26a7 7 0 0 1-7 5H38a7 7 0 0 1-7-5z" fill="#A9957A"/><path d="M40 82l4 14M62 82l2 14M98 82l-2 14M120 82l-4 14" stroke="#8A775E" stroke-width="3"/>`,
+    // لوحة «أ ١»
+    platea: `<rect x="16" y="34" width="128" height="54" rx="8" fill="#fff" stroke="#2B2F3A" stroke-width="4"/><path d="M118 34v54M16 61h102" stroke="#2B2F3A" stroke-width="3"/>
+      <text x="67" y="56" font-size="20" font-weight="800" text-anchor="middle" fill="#2B2F3A" font-family="sans-serif">أ ١</text><text x="67" y="82" font-size="19" font-weight="800" text-anchor="middle" fill="#2B2F3A" font-family="sans-serif">A 1</text>
+      <rect x="122" y="40" width="16" height="42" rx="3" fill="#1FA971"/><path d="M126 52h8M126 60h8" stroke="#fff" stroke-width="2"/>`,
+    // حلاقة
+    barber: `<g transform="rotate(-18 80 60)" fill="none" stroke-linecap="round"><path d="M56 84L104 16M104 84L56 16" stroke="#9AA3AE" stroke-width="8"/><circle cx="50" cy="92" r="11" stroke="#E8554E" stroke-width="7"/><circle cx="110" cy="92" r="11" stroke="#E8554E" stroke-width="7"/><circle cx="80" cy="50" r="3" fill="#2B2F3A" stroke="#2B2F3A" stroke-width="3"/></g>`,
     // علامة سعر عامة
     tag: `<path d="M30 54 62 22h56c4 0 8 4 8 8v56c0 4-4 8-8 8H62z" fill="#F59E0B"/><circle cx="56" cy="58" r="7" fill="#fff"/><path d="M56 58C40 58 28 40 34 28" stroke="#6B4A3A" stroke-width="3" fill="none"/>
       <text x="94" y="68" font-size="30" font-weight="800" text-anchor="middle" fill="#fff" font-family="sans-serif">؟</text>`

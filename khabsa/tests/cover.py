@@ -1,0 +1,28 @@
+"""يعيد تصوير واجهة الرئيسية img/cover.webp (1500×982) وصورة المشاركة img/share.jpg (1200×630) من مشهد مجسّم بالكراتين.
+   KH_PORT=8124 python3 khabsa/tests/cover.py [--try]   (مع --try تُحفظ في /tmp/kt/ فقط)"""
+import asyncio, base64, io, os, sys
+from PIL import Image
+from playwright.async_api import async_playwright
+HERE=os.path.dirname(os.path.abspath(__file__)); IMG=os.path.join(HERE,'..','img'); TRY='--try' in sys.argv; URL=f"http://127.0.0.1:{os.environ.get('KH_PORT','8124')}/khabsa/index.html"
+SCENE="""async()=>{const q=[];window.requestAnimationFrame=(f)=>{q.push(f);return 1};const K=await W3.load(),E=Land(K),{T,C}=K;document.body.innerHTML='<div id="Z" style="position:fixed;inset:0"></div>';const S=K.stage(document.getElementById('Z'),{theme:E.themes.najd,reach:13,fov:30,dust:false});
+ const put=(o,x,y,z,ry=0,s=1)=>{o.position.set(x,y,z);o.rotation.y=ry;o.scale.multiplyScalar(s);S.add(o);return o};
+ S.sun.position.set(-9,15,14);put(K.bake(E.masmak(1.15)),-1.2,0,-15,.12);put(K.bake(E.clayHouse(4,3,3)),-13.5,0,-12,.5);put(K.bake(E.clayHouse(3.6,2.6,3)),12.5,0,-13,-.45);put(K.bake(E.tent(5,2.3,3)),9.2,0,-7.6,-.35);
+ [[-9.8,-7.5,4.8],[-7.9,-9.5,3.9],[7.2,-11.5,5.2],[13.6,-8.2,4.6],[-14,-7,4.2],[4.9,-13,4.2]].forEach(([x,z,h],i)=>put(K.bake(E.palm(h)),x,0,z,i*1.3));[[-20,-24,16,3.4],[2,-29,24,4.4],[21,-25,18,3.6]].forEach(([x,z,w,h])=>put(E.dune(w,h,8),x,0,z));
+ put(K.bake(E.camel()),-12.2,0,-4.4,.25,1.05);put(K.bake(E.dallah(1.1)),6.9,0,-2.6,-.5);put(K.bake(E.basket()),8.0,0,-1.9);put(K.bake(E.lantern(2.6)),-5.9,0,-5.6);put(K.bake(E.lantern(2.6)),5.6,0,-6.2);put(K.bake(K.crate(1.5,1.15,1.5,C.red)),-9.0,0,-2.6,.4);put(K.bake(K.crate(1.1,.9,1.1)),-7.9,0,-1.6,-.3);
+ // الصف الأمامي ثم الخلفي: [الرمز، س، ص، ع، الدوران، المزاج، الحركة، الزمن]
+ const L=[['000k',0,0,2.9,.02,'happy','wave',1.45],['5001',-2.35,0,2.2,.22,'sly','idle',1],['d104',2.4,0,2.3,-.2,'angry','idle',1],['c404',-4.55,0,1.7,.34,'happy','idle',1.2],['9400',4.55,0,1.7,-.3,'happy','cheer',1.62],['1309',6.35,0,.5,-.42,'idle','idle',1],['3703',-6.45,0,.5,.42,'wink','idle',1],
+  ['b500',-3.5,1.15,-1.5,.2,'happy','cheer',1.5],['a200',-1.15,1.15,-1.7,.06,'idle','idle',1],['f70j',1.2,1.15,-1.7,-.06,'happy','wave',1.4],['8100',3.55,1.15,-1.5,-.2,'wink','idle',1],['e300',5.6,1.0,-2.2,-.3,'shock','idle',1],['611g',-5.7,1.0,-2.0,.35,'happy','idle',1]];
+ L.filter((l)=>l[2]>0).forEach(([a,x,y,z],i)=>put(K.bake(K.crate(2.05,y,1.8,[C.tape,C.red,C.tape,C.yel,C.tape,C.red][i])),x,0,z,(i%3-1)*.06));
+ const H=L.map(([a,x,y,z,r,m,n,t])=>{const h=K.hero(a);h.position.set(x,y,z);h.rotation.y=r;S.scene.add(h);for(let i=0;i<30;i++){S.scene.updateMatrixWorld();if(i===4)h.mood(m).anim(n);h.tick(t-1+i/30)}return h});
+ S.look([0,3.7,18.2],[0,2.75,0]);await new Promise((r)=>setTimeout(r,1800));S.cam.updateMatrixWorld();for(let i=0;i<3;i++)q.splice(0).forEach((f)=>f(100+i*33));H.forEach((h)=>h.updateMatrixWorld());S.renderer.render(S.scene,S.cam);return 1}"""
+SHARE="""<style>@font-face{font-family:L;src:url(/khabsa/fonts/lalezar-arabic-400-normal.woff2);unicode-range:U+0600-06FF}*{margin:0;box-sizing:border-box}#shr{position:fixed;inset:0;width:1200px;height:630px;overflow:hidden;font-family:L;direction:ltr;color:#2B2118}#shr div{direction:rtl}
+ .bg{position:absolute;width:1330px;left:-65px;top:-196px}.sg{position:absolute;left:386px;top:24px;width:428px;height:152px;background:repeating-linear-gradient(#D9A566 0 26px,#C48F55 26px 28px);border:5px solid #2B2118;box-shadow:7px 9px 0 #3D8F47;transform:rotate(-2deg);font-size:138px;line-height:128px;text-align:center}
+ .tp{position:absolute;left:562px;top:12px;width:76px;height:32px;background:#F2E3B6;transform:rotate(3deg)}.bn{position:absolute;left:330px;bottom:18px;width:540px;height:76px;background:#F7C94B;border:5px solid #2B2118;transform:rotate(-1deg);font-size:39px;line-height:60px;text-align:center}
+ .lg{position:absolute;right:26px;top:24px;width:96px;height:96px;background:#fff;border:4px solid #2B2118;display:grid;place-items:center}.lg img{width:76px}</style><div id="shr"><img class="bg" src="%s"><div class="sg">خبصة</div><div class="tp"></div><div class="bn">%s لعبة جماعية، اختر كرتونك!</div><div class="lg"><img src="/assets/athar-logo.png"></div></div>"""
+async def main():
+    async with async_playwright() as pw:
+        b=await pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--no-proxy-server','--mute-audio','--enable-unsafe-swiftshader','--use-angle=swiftshader']); p=await b.new_page(viewport={'width':1500,'height':982},device_scale_factor=1.4); p.on('pageerror',lambda e:print('خطأ',str(e)[:300]))
+        await p.goto(URL); await p.wait_for_function('window.Land&&window.Core&&Core.list.wagha'); n=await p.evaluate('Object.keys(Core.list).length'); await p.evaluate(SCENE); im=Image.open(io.BytesIO(await p.screenshot(timeout=120000))).convert('RGB').resize((1500,982),Image.LANCZOS)
+        d='/tmp/kt' if TRY else IMG; os.makedirs(d,exist_ok=True); im.save(os.path.join(d,'cover.webp'),quality=84,method=6); f=io.BytesIO(); im.save(f,'JPEG',quality=95)
+        p=await b.new_page(viewport={'width':1200,'height':630}); await p.goto(URL); ar=''.join('٠١٢٣٤٥٦٧٨٩'[int(c)] for c in str(n)); await p.evaluate('(h)=>{document.head.querySelectorAll("link[rel=stylesheet],style").forEach((e)=>e.remove());document.body.className="";document.body.innerHTML=h}',SHARE%('data:image/jpeg;base64,'+base64.b64encode(f.getvalue()).decode(),ar)); await p.evaluate("document.fonts.load('40px L','خبصة')"); await p.wait_for_timeout(500); await p.screenshot(path=os.path.join(d,'share.jpg'),type='jpeg',quality=88); await b.close(); print('تم',d)
+asyncio.run(main())

@@ -3,7 +3,7 @@
 import asyncio,sys,os,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-SOLO='http://127.0.0.1:8124/khabsa/index.html?lite=1&only=trap'; X='/tmp/shots/trap-'
+SOLO='http://127.0.0.1:'+__import__('os').environ.get('KH_PORT','8124')+f'/khabsa/index.html?lite=1&only=trap'; X='/tmp/shots/trap-'
 CUR='(()=>{const u=Core.list.trap.ui.cur;return u&&u.P&&u.time?{t:u.time(),c:u.A?u.A.c:null,r:u.A?u.A.r:null,best:u.A&&u.A.best,hits:u.A&&u.A.hits,path:u.A&&u.A.path.slice(),f:u.A&&u.A.f||null,ready:!!(u.A&&u.V&&u.ready()),v:!!u.V,trap:u.P.trap,open:[...u.open]}:null})()'
 # أأمن خانة (sk=1) أو مفاجأة (bad)، من حل اللوح نفسه
 AUTO='''([gap,bad])=>{const T=Core.list.trap.T;clearInterval(window._a);let b=bad;window._a=setInterval(()=>{const u=Core.list.trap.ui.cur;if(!u||!u.A||!u.V||!u.ready())return;const l=u.go();if(b>0){const q=l.find(m=>m[1]<T.ROWS&&u.P.trap[T.idx(m[0],m[1])]);if(q){b--;u.start(q);return}}

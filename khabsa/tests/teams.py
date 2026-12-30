@@ -24,14 +24,16 @@ def check(g,k,s):
         if g=='lift' and e.get('q')==0 and e.get('to'): ev(e['id'],e['to'],'سرق منه')
         if g=='habsha' and e.get('z')!=3 and e.get('to'): ev(e['id'],e['to'],'مسكه')
     return n,bad_
+def side(j): f=j%1; return .25 if .2<f<.3 else .5 if .45<f<.55 else 0 # الفريق من كسر وقت الدخول، وفوقه تتمّة رمز الكرتون (Core.flag)
 async def lobby(b):
     k,(A,B,C)=await room(b,['محمد','سعد','فهد']); await A.p.click('#q5'); s=await until(k,lambda s:'five' in s['gs'],10); ok(s['gs']=='five' and s['R']==5,'لعبة سريعة: خمس عشوائية')
     await A.p.click('[data-vs="1"]'); s=await until(k,lambda s:'vs' in s['gs'],10); ok(s['gs']=='five,vs','مع الفرق'); await A.p.wait_for_timeout(1500)
-    P=db(k+'/p'); fr={P[i]['j']%1 for i in P}; ok(fr=={.25,.5},'كل واحد في فريق، والفريقان موجودان'); i=await B.id(); f0=P[i]['j']%1
-    await B.p.click(f'[data-seat="{i}"]'); await B.p.wait_for_timeout(800); ok(db(k+'/p/'+i)['j']%1!=f0,'اللاعب يبدّل فريقه بنفسه')
-    await A.p.click('#bot'); await A.p.wait_for_timeout(1200); P=db(k+'/p'); ok(all(P[x]['j']%1 in(.25,.5) for x in P),'الآلي ينضم للفريق الأقل')
-    await A.p.click(f'[data-seat="{i}"]'); await A.p.wait_for_timeout(400); await A.p.click('[data-flip]'); await A.p.wait_for_timeout(800); ok(db(k+'/p/'+i)['j']%1==f0,'والقائد ينقله')
-    await A.p.click('#st'); s=await until(k,lambda s:s['ph']=='demo',15); L=await new(b,'متأخر'); await L.open('&g='+k); await L.who(); await L.p.wait_for_timeout(2500); j=await L.id(); ok(db(k+'/p/'+j)['j']%1 in(.25,.5),'من دخل متأخرًا انضم لفريق')
+    P=db(k+'/p'); fr={side(P[i]['j']) for i in P}; ok(fr=={.25,.5},'كل واحد في فريق، والفريقان موجودان'); i=await B.id(); f0=side(P[i]['j'])
+    await B.p.click(f'[data-seat="{i}"]'); await B.p.wait_for_timeout(800); ok(side(db(k+'/p/'+i)['j'])==.75-f0,'اللاعب يبدّل فريقه بنفسه')
+    await A.p.click('#bot'); await A.p.wait_for_timeout(1200); P=db(k+'/p'); ok(all(side(P[x]['j']) for x in P),'الآلي ينضم للفريق الأقل')
+    await A.p.click(f'[data-seat="{i}"]'); await A.p.wait_for_timeout(400); await A.p.click('[data-flip]'); await A.p.wait_for_timeout(800); ok(side(db(k+'/p/'+i)['j'])==f0,'والقائد ينقله')
+    sd=await A.p.evaluate("([s,p])=>{for(let i=0;i<99;i++)if(Core.start(Object.assign({},s,{seed:'tm'+i}),p,0,false).g!=='golf')return 'tm'+i}",[st(k),db(k+'/p')]); db(k+'/s','PATCH',{'seed':sd}); await A.p.wait_for_timeout(500) # القولف أول لعبة يطيل الجولة لأن اللاعبين هنا واقفون
+    await A.p.click('#st'); s=await until(k,lambda s:s['ph']=='demo',15); L=await new(b,'متأخر'); await L.open('&g='+k); await L.who(); await L.p.wait_for_timeout(2500); j=await L.id(); ok(side(db(k+'/p/'+j)['j']) in(.25,.5),'من دخل متأخرًا انضم لفريق')
     for x in (A,B,C,L):
         try: await x.p.click('#sk',timeout=6000)
         except Exception: pass

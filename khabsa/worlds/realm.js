@@ -159,7 +159,7 @@ body.tv .w-chip{top:130px;font-size:44px}body.tv .w-map{width:230px;height:230px
     X.over = () => { const t = now(); ends(X.st && X.st.over ? t : Math.max(t, s.d)); }; c.onTimeout(X.over); X.ends = ends;
     // الآليون: خطوة كل نداء من القشرة
     X.drive = (id, late) => { if (fin[id] || !X.st) return; const t = now(); if (R.tick) R.tick(X, t); if (X.st.over && t > X.st.over + 1600) return ends(t); const b = bots[id] || (bots[id] = { B: spot(id), t, m: { r: Math.random() }, k: {} }); const dt = cl((t - b.t) / 1000, 0, .6); b.t = t; if (late) return ends(Math.max(t, s.d)); const n = Math.max(1, Math.ceil(dt / .06)); for (let i = 0; i < n; i++) { const v = R.bot(X, id, b.m, b.B, t - (n - 1 - i) * dt / n * 1000), sp = R.speed(X, id, t, b.B); walk(b.B, M, v && sp ? v[0] : 0, v && sp ? v[1] : 0, sp || 1, dt / n); } post(id, b.B, b.k); };
-    const dead = () => { if (my === gen && box.isConnected) box.innerHTML = '<div class="field big" style="position:fixed;display:grid;place-items:center;padding:24px"><h2 class="c">جوالك ما يدعم العالم ثلاثي الأبعاد</h2></div>'; };
+    const dead = () => { if (my === gen && box.isConnected) box.innerHTML = '<div class="field big" style="position:fixed;display:grid;place-items:center;padding:24px"><h2 class="c">الرسم ما فتح على جوالك</h2></div>'; };
     const mf = {};
     const open = (K) => {
       if (my !== gen || !box.isConnected) return; const E = Land(K), me0 = X.B || body(0, 0), V = X.V = view(box, K, E, M, { theme: R.theme(E, M), paint: (x, a, u, w) => R.paint(M, x, a, u, w), marks: (x, a, u) => R.marks && R.marks(M, x, a, u), yaw: R.yaw ? R.yaw(X) : me0.a, dist: c.tv ? 20 : 14.5 }); R.build(V, X);
@@ -173,7 +173,7 @@ body.tv .w-chip{top:130px;font-size:44px}body.tv .w-map{width:230px;height:230px
         R.frame(X, t, dt, ts); V.sweep(ts); V.aim(ts); if (X.st && X.st.over && t > X.st.over + 1600) ends(t);
       });
     };
-    cur = X; if (!W3.ok()) return dead(); W3.load().then((K) => { const p = R.load && R.load(M); return p ? Promise.race([p.catch(() => 0), new Promise((r) => setTimeout(r, 1500))]).then(() => open(K)) : open(K); }).catch((e) => { console.warn('[khabsa] 3d', e && e.message); dead(); });
+    cur = X; if (!W3.ok()) return dead(); W3.load().then((K) => { const p = R.load && R.load(M); return p ? Promise.race([p.catch(() => 0), new Promise((r) => setTimeout(r, 1500))]).then(() => open(K)) : open(K); }).catch((e) => { W3.warn(e); dead(); });
   }
   function stop() { gen++; const X = cur; cur = null; if (!X) return; if (X.btns) X.btns.forEach((b) => b.stop()); if (X.pad) X.pad.stop(); if (X.off) X.off(); if (X.V) X.V.stop(); }
   /* ---------- نتيجة الجولة: مشتركة بين اللعبتين ---------- */
