@@ -1,5 +1,5 @@
 """شعارات «حِبْر» الحقيقية: من tools/src/logos.txt إلى hibr/media/logos (webp شفاف) + logos.json لأداة build.js
-K ksalogo.com ، B مستودع bank-logos ، D مستودع detain/svg-logos ، I/S حزمتا iconify ، C مجموعة شعارات السيارات
+K ksalogo.com ، B مستودع bank-logos ، D مستودع detain/svg-logos ، I/S حزمتا iconify ، C مجموعة شعارات السيارات ، W الموقع أو التطبيق الرسمي (EXT/web)
 EXT=مجلد الملفات المحمّلة ، NMI=مجلد @iconify-json"""
 import json, os, re, subprocess, sys, hashlib
 import numpy as np
@@ -18,6 +18,9 @@ def src(s):
         svg2png(f, o) if f.endswith('svg') else Image.open(f).convert('RGBA').save(o)
     elif k == 'B': Image.open(f'{EXT}/bank-logos/light/png/{n}.png').convert('RGBA').save(o)
     elif k == 'C': Image.open(f'{EXT}/cars/{n}.png').convert('RGBA').save(o)
+    elif k == 'W':   # من موقع الجهة الرسمي أو تطبيقها الرسمي
+        f = f'{EXT}/web/{n}'
+        svg2png(f, o) if f.endswith('svg') else Image.open(f).convert('RGBA').save(o)
     elif k == 'D':
         f = f'{EXT}/dl/{DL[n]}'
         if not os.path.exists(f): subprocess.run(['git', '-C', EXT + '/dl', 'checkout', '-q', 'HEAD', '--', DL[n]], check=True, capture_output=True)
@@ -67,7 +70,7 @@ def main():
             save(ops(im.copy(), op), n); full = op and not hide and save(im, n + 'f')
         except Exception as e: print('تعذّر', cat, p[1], p[2], str(e)[:90]); continue
         R.append(dict(cat=cat, lv=p[0], q='هذا جزء من الشعار فقط، فلمن هو؟' if part else q, m='logos/' + n, r='logos/' + n + 'f' if op and not hide else None, o=p[2:6], s=p[1]))
-    SRC = dict(K='ksalogo.com', B='github.com/s5956gpxwn-source/bank-logos', D='github.com/detain/svg-logos', I='iconify logos (CC0)', S='simple-icons (CC0)', C='github.com/filippofilip95/car-logos-dataset (MIT)')
+    SRC = dict(K='ksalogo.com', B='github.com/s5956gpxwn-source/bank-logos', D='github.com/detain/svg-logos', I='iconify logos (CC0)', S='simple-icons (CC0)', W='الموقع أو التطبيق الرسمي:', C='github.com/filippofilip95/car-logos-dataset (MIT)')
     open(OUT + '/MANIFEST.md', 'w', encoding='utf8').write('# الشعارات\n\nشعارات حقيقية بخلفية شفافة، تُعرض للتعرّف عليها في السؤال فقط. كل شعار علامة تجارية مملوكة لصاحبها، ولا علاقة لألعاب أثَر بهذه الجهات. يُموَّه الاسم أو يُقص قبل الجواب، ويظهر الشعار كاملًا بعده (الملف المنتهي بحرف f).\n\n| الملف | الجهة | مصدر الملف |\n|---|---|---|\n' + '\n'.join(f"| `{r['m'][6:]}` | {r['o'][0]} | {SRC[r['s'][0]]}{' رقم ' + r['s'][1:] if r['s'][0] == 'K' else ' ' + r['s'][1:]} |" for r in R) + '\n')
     json.dump(R, open(H + '/tools/src/logos.json', 'w'), ensure_ascii=False, indent=0); print(len(R), c)
 main()
