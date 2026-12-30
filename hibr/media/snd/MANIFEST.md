@@ -37,5 +37,29 @@
 | `footsteps` | [Footsteps in Factory Hall on Wood and Concrete.wav](http://www.freesound.org/people/RutgerMuller/sounds/155858/) | RutgerMuller |
 | `snoring` | [snore.wav](http://www.freesound.org/people/sirplus/sounds/20545/) | sirplus |
 | `sea_waves` | [Waves in sea.wav](http://www.freesound.org/people/Ryding/sounds/125966/) | Ryding |
+| `horse` | [Horse_Whinny.wav](https://freesound.org/s/149024/) (CC0) | foxen10 |
+| `sneeze` | [Man sneezing](https://freesound.org/s/254884/) (CC0) | jmayoff |
+| `cough` | [Coughing Young Man (me).wav](https://freesound.org/s/51136/) (CC0) | RutgerMuller |
+| `telephone` | [Telephone Ring (old German W48)](https://freesound.org/s/332073/) (CC0) | meisterleise |
+| `doorbell` | [G6_doorbell.mp3](https://freesound.org/s/371782/) (CC0) | Iamgiorgio |
+| `car_start` | [engine start BMW 320 VG91.wav](https://freesound.org/s/57939/) (CC0) | joanfelipsound |
+| `birds` | [Birds Chirping 02](https://freesound.org/s/182502/) (CC0) | swiftoid |
+| `bicycle_bell` | [Bike Bell.mp3](https://freesound.org/s/415298/) (CC0) | Yin_Yang_Jake007 |
+| `goat` | [Baby goat bleating](https://freesound.org/s/200333/) (CC0) | jsbarrett |
+| `camera` | [Camera shutter sound.wav](https://freesound.org/s/425245/) (CC0) | TOMPARSONS |
+| `drill` | [Drill](https://freesound.org/s/199929/) (CC0) | thedapperdan |
+| `frying` | [Food in a frying pan](https://freesound.org/s/417995/) (CC0) | derjuli |
+| `door_creak` | [Big door creak.wav](https://freesound.org/s/273466/) (CC0) | jemburyturner |
+| `water_drops` | [Dripping Faucet 2](https://freesound.org/s/418009/) (CC0) | derjuli |
+| `teaspoon` | [stiring coffee.wav](https://freesound.org/s/239006/) (CC0) | squashy555 |
+| `scissors` | [Scissor_cutting.aif](https://freesound.org/s/119853/) (CC0) | kbnevel |
+| `purr` | [CatPurr.wav](https://freesound.org/s/401825/) (CC0) | jochen1988 |
+| `sewing` | [Sewing machine](https://freesound.org/s/410616/) (CC0) | tutenchwimse |
+| `zipper` | [Zipper,fast suitcase.wav](https://freesound.org/s/391777/) (CC0) | Alexbuk |
+| `printer` | [printer.wav](https://freesound.org/s/143290/) (CC0) | jwestbury |
+| `turkey` | [AlBundyX-Mexican-Turkey.wav](https://freesound.org/s/147535/) (CC0) | AlBundyX |
+| `ship_horn` | [ship horn very close](https://freesound.org/s/420716/) (CC0) | tierrafilm |
+| `mosquito` | [Flying Mosquito.wav](https://freesound.org/s/188708/) (CC0) | Zywx |
+| `typewriter` | [typewriter at work.wav](https://freesound.org/s/204465/) (CC0) | NHumphrey |
 
-`r00`–`r29`: كلمات منطوقة بصوت مولّد محليًا بـ[Piper](https://github.com/OHF-Voice/piper1-gpl) (صوت ar_JO kareem من [arabicttstrain](https://github.com/AliMokhammad/arabicttstrain)، ولم يُذكر لبياناته ترخيص صريح)، وتُعكس داخل المتصفح.
+`r00`–`r65`: كلمات منطوقة بصوت مولّد محليًا بـ[Piper](https://github.com/OHF-Voice/piper1-gpl) (صوت ar_JO kareem من [arabicttstrain](https://github.com/AliMokhammad/arabicttstrain)، ولم يُذكر لبياناته ترخيص صريح)، وتُعكس داخل المتصفح.

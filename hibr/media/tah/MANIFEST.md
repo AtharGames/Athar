@@ -109,3 +109,10 @@
 | `salt` | https://openclipart.org/detail/244723 |
 | `dog` | https://openclipart.org/detail/9235 |
 | `cityLight`، `days`، `din`، `flagsGrid`، `thinkQ`، `youth`، `doorWind`، `doorClose`، `eyeSwap`، `salah`، `me`، `chargerWalk`، `chairWalk`، `mud`، `crack`، `bellyAt`، `red`، `blue`، `hill`، `shine`، `whiteShark`، `blackDay`، `poem`، `cat7`، `twins`، `complain`، `catGone`، `mousePlay`، `pitFall`، `wood`، `bombPic`، `between`، `pie4`، `pie3`، `lentils`، `dallah`، `mile`، `birdHand`، `birdsTree`، `clapNo`، `handOne`، `handWater`، `handFire`، `windNo`، `twoBirds`، `camelFall`، `knives`، `knights`، `emptyBox`، `feet` | مشاهد مركّبة ورسم لأثَر |
+| `honey` | https://openclipart.org/detail/292529 |
+| `paint` | https://openclipart.org/detail/167518 |
+| `axe` | https://openclipart.org/detail/2591 |
+| `rope` | https://openclipart.org/detail/213899 |
+| `tractor` | https://openclipart.org/detail/171362 |
+| `ink` | https://openclipart.org/detail/306656 |
+| `dust`، `soup`، `comet`، `road`، `arabFlags`، `feathers` | مشاهد مركّبة ورسم لأثَر |

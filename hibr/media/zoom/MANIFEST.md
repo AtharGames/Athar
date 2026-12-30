@@ -45,3 +45,33 @@
 | `bee` | [iNaturalist](https://pd12m.s3.us-west-2.amazonaws.com/images/97ae2bee-837b-5e5b-9178-00483d7800b8.jpeg) | de1f50063916b20893652375a625b594 |
 | `rope` | [Wikimedia Commons](https://pd12m.s3.us-west-2.amazonaws.com/images/fdb57558-04f2-5d75-9636-6383f84522b6.jpeg) | 1f9623051e6e47f79d519636c0724c00 |
 | `rose` | [PD12M](https://pd12m.s3.us-west-2.amazonaws.com/images/29e07ea9-4264-5523-ac81-5a86241b2b6d.jpeg) | هي صورة `pic/p24` |
+| `carrot` | [Wikimedia Commons](https://pd12m.s3.us-west-2.amazonaws.com/images/59b624a8-0532-5db0-bd03-bb7e46d109d5.jpeg) | 4de8727d30a0aaf36cb42818f4a966f1 |
+| `orange` | [Wikimedia Commons](https://pd12m.s3.us-west-2.amazonaws.com/images/84a88462-260b-5683-8911-d8a05b5748a2.jpeg) | fd363626a7ac63f00135798f5e6252da |
+| `grapes` | [Wikimedia Commons](https://pd12m.s3.us-west-2.amazonaws.com/images/d5482032-4fb9-5442-8c03-04408befbda1.jpeg) | 62e4204205906664a56507d09072223e |
+| `cucumber` | [Wikimedia Commons](https://pd12m.s3.us-west-2.amazonaws.com/images/522be9fa-a53d-5ea0-bc6d-304ea09cca4d.jpeg) | 1b52189638fb84c59cbf3441515618d0 |
+| `popcorn` | [Wikimedia Commons](https://pd12m.s3.us-west-2.amazonaws.com/images/3e73e538-b0d5-58f4-b91e-5ed1f9c7f02b.jpeg) | 26ee559540e74026365b51232876cbc1 |
+| `pomegranate` | [Wikimedia Commons](https://pd12m.s3.us-west-2.amazonaws.com/images/81bcabb4-e3fd-520c-8cda-a89a91ad3691.jpeg) | f651f63cc023fd81ccbf8eea1bf19d0d |
+| `giraffe` | [iNaturalist](https://pd12m.s3.us-west-2.amazonaws.com/images/fa26769e-fee1-5bd7-8268-5692b0b0e760.jpeg) | a351d4ec8f5e6fd81facbe5418c0c437 |
+| `colorpencils` | [Wikimedia Commons](https://pd12m.s3.us-west-2.amazonaws.com/images/7ddc669e-f00b-55b3-aafc-29f3476eaee5.jpeg) | d1c9fd24d73ebffe73faa05ce659ca7f |
+| `calculator` | [Wikimedia Commons](https://pd12m.s3.us-west-2.amazonaws.com/images/108e71bf-fa51-5f69-ba65-defa49320d55.jpeg) | da27be29768d5fd434f3f0f4360e8b85 |
+| `candle` | [Wikimedia Commons](https://pd12m.s3.us-west-2.amazonaws.com/images/f6433d32-ed3d-52ac-9b9d-cd53845efaca.jpeg) | e84b2c65c1858562a05119d8b701a38b |
+| `coconut` | [Wikimedia Commons](https://pd12m.s3.us-west-2.amazonaws.com/images/e601bc96-2ddd-59f8-b0ab-d1b906d558d7.jpeg) | 980d98606f9658c8d8b83cb4d2ca6775 |
+| `garlic` | [Wikimedia Commons](https://pd12m.s3.us-west-2.amazonaws.com/images/68c03511-e642-5ea0-a53c-6843a6f5a43d.jpeg) | 04712962599ad8640ee45fad5b0392cf |
+| `parrot` | [Wikimedia Commons](https://pd12m.s3.us-west-2.amazonaws.com/images/d2fb23c0-c778-5345-b7cd-e49715f3c750.jpeg) | 4da565e7e8ada8ec30b522b9d636051f |
+| `hedgehog` | [iNaturalist](https://pd12m.s3.us-west-2.amazonaws.com/images/17072a9f-8279-5a4e-847d-6284a4ac97ea.jpeg) | 57305963d9f064290c4613a76d158e9c |
+| `crocodile` | [Wikimedia Commons](https://pd12m.s3.us-west-2.amazonaws.com/images/1003e4ab-5c02-5791-a56c-2f86b36a5bfb.jpeg) | ffda22e350d7d965a94e249ebf38813d |
+| `pasta` | [Wikimedia Commons](https://pd12m.s3.us-west-2.amazonaws.com/images/49c78ba5-f0d7-5907-9357-39d7e3ee848f.jpeg) | d0cbb307edf8bafd067893ac810a35a2 |
+| `chocolate` | [Wikimedia Commons](https://pd12m.s3.us-west-2.amazonaws.com/images/1aec0b76-b9a3-521a-9bae-65725a863f31.jpeg) | bd652086858ebcc581ed7fbe72ad164d |
+| `circuit` | [Wikimedia Commons](https://pd12m.s3.us-west-2.amazonaws.com/images/7ff53cec-46a0-5830-9d73-598bb6335e1a.jpeg) | 28ede00b23166d3b9641bdfb54f729b8 |
+| `wool` | [Wikimedia Commons](https://pd12m.s3.us-west-2.amazonaws.com/images/aa69175e-aced-58cd-ab7b-8a5959f852f8.jpeg) | 3899e489fb922a3a1ea200d146276d4f |
+| `cauliflower` | [Wikimedia Commons](https://pd12m.s3.us-west-2.amazonaws.com/images/70fd2932-bee5-5192-888e-02979f8bc530.jpeg) | e39bff57c023a934ef3d62f5c24ca310 |
+| `snake` | [iNaturalist](https://pd12m.s3.us-west-2.amazonaws.com/images/4e341b4d-e20d-5fdc-9bc3-c76f810f0221.jpeg) | d5a1279baea48bde5862f335559738fe |
+| `fly` | [iNaturalist](https://pd12m.s3.us-west-2.amazonaws.com/images/291ae064-fd58-5834-b65e-9bf6e885780b.jpeg) | 2f0b599325c5357e569e2111d3c2df2c |
+| `mushroom` | [iNaturalist](https://pd12m.s3.us-west-2.amazonaws.com/images/d8bee00b-e5f3-5ff4-b9c8-e629a2e450c7.jpeg) | 42907c3b15bb0fcaaf896f29e2d9fcc0 |
+| `cd` | [Wikimedia Commons](https://pd12m.s3.us-west-2.amazonaws.com/images/fb532a9c-a625-5511-9455-a61cc7d1538d.jpeg) | f5bd423eb21260337e7458c62ed7b55d |
+| `chameleon` | [iNaturalist](https://pd12m.s3.us-west-2.amazonaws.com/images/4a49108b-4931-56ec-8961-974e40a6ec8e.jpeg) | 105426b503a75a037fddc3739010a034 |
+| `starfish` | [Wikimedia Commons](https://pd12m.s3.us-west-2.amazonaws.com/images/c16b655b-5745-545f-bf98-9e809d825913.jpeg) | 2a544463fa817d76f50af4939e0026d9 |
+| `treerings` | [iNaturalist](https://pd12m.s3.us-west-2.amazonaws.com/images/7f3f395a-8852-54ca-90c8-1ed10754f735.jpeg) | 171c0157657ba05469bee863245427ff |
+| `pepper` | [Wikimedia Commons](https://pd12m.s3.us-west-2.amazonaws.com/images/8cf10269-d88e-5aa8-9608-cb6daf32ec35.jpeg) | 65b4a71d06f27dcc0e14c820c8dbb309 |
+| `crackedmud` | [iNaturalist](https://pd12m.s3.us-west-2.amazonaws.com/images/c01b44fc-40e0-5404-80a8-b472864d8bbe.jpeg) | 1d958ef8c61f1b97c18d49f48a7a83c1 |
+| `sand` | [Wikimedia Commons](https://pd12m.s3.us-west-2.amazonaws.com/images/77a0fa55-3ce5-5412-842b-1360ca792fd7.jpeg) | 5333e22eb952ccef0faa0c0810e8dc75 |

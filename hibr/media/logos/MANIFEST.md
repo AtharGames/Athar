@@ -339,3 +339,134 @@
 | `cars48` | بروتون | github.com/filippofilip95/car-logos-dataset (MIT) proton |
 | `cars49` | هينو | github.com/filippofilip95/car-logos-dataset (MIT) hino |
 | `cars50` | مكلارين | github.com/filippofilip95/car-logos-dataset (MIT) mclaren |
+| `apps49` | إكس | iconify logos (CC0) x |
+| `apps50` | فيسبوك | iconify logos (CC0) facebook |
+| `apps51` | زووم | iconify logos (CC0) zoom-icon |
+| `apps52` | كروم | iconify logos (CC0) chrome |
+| `apps53` | جيميل | iconify logos (CC0) google-gmail |
+| `apps54` | جوجل بلاي | iconify logos (CC0) google-play-icon |
+| `apps55` | ترجمة جوجل | simple-icons (CC0) googletranslate |
+| `apps56` | أبشر | ksalogo.com رقم 255 |
+| `apps57` | تيمز | iconify logos (CC0) microsoft-teams |
+| `apps58` | ديسكورد | iconify logos (CC0) discord-icon |
+| `apps59` | لينكدإن | iconify logos (CC0) linkedin-icon |
+| `apps60` | آب ستور | simple-icons (CC0) appstore |
+| `apps61` | كريم | github.com/detain/svg-logos careem |
+| `apps62` | قوى | ksalogo.com رقم 608 |
+| `apps63` | سكني | ksalogo.com رقم 610 |
+| `apps64` | ون درايف | iconify logos (CC0) microsoft-onedrive |
+| `apps65` | جروك | iconify logos (CC0) grok-icon |
+| `apps66` | كلود | iconify logos (CC0) claude-icon |
+| `apps67` | دروبوكس | iconify logos (CC0) dropbox |
+| `apps68` | جيت هب | iconify logos (CC0) github-icon |
+| `apps69` | اعتماد | ksalogo.com رقم 50 |
+| `apps70` | المسافر | ksalogo.com رقم 674 |
+| `apps71` | وي تشات | simple-icons (CC0) wechat |
+| `apps72` | سناب سيد | github.com/detain/svg-logos snapseed |
+| `logos45` | أمازون | simple-icons (CC0) amazon |
+| `logos46` | سامسونج | github.com/detain/svg-logos samsung-4 |
+| `logos47` | فيزا | github.com/detain/svg-logos visa-2 |
+| `logos48` | نينتندو | github.com/detain/svg-logos nintendo-2 |
+| `logos49` | دي إتش إل | github.com/detain/svg-logos dhl-1 |
+| `logos50` | ستيم | github.com/detain/svg-logos steam-icon-logo |
+| `logos51` | بيك | github.com/detain/svg-logos bic |
+| `logos52` | ميتا | iconify logos (CC0) meta-icon |
+| `logos53` | كاتربيلر | github.com/detain/svg-logos caterpillar-logo2 |
+| `logos54` | فيدكس | github.com/detain/svg-logos fedex |
+| `logos55` | بوش | simple-icons (CC0) bosch |
+| `logos56` | أدوبي | iconify logos (CC0) adobe-icon |
+| `logos57` | تمبرلاند | github.com/detain/svg-logos timberland-1 |
+| `logos58` | كوداك | simple-icons (CC0) kodak |
+| `logos59` | بوينغ | simple-icons (CC0) boeing |
+| `logos60` | الخطوط السنغافورية | simple-icons (CC0) singaporeairlines |
+| `logos61` | زيروكس | github.com/detain/svg-logos xerox-2008 |
+| `logos62` | ميرسك | github.com/detain/svg-logos maersk-group-logo |
+| `logos63` | سواروفسكي | github.com/detain/svg-logos swarovski-1 |
+| `logos64` | كورسير | github.com/detain/svg-logos corsair-3 |
+| `logos65` | فابر كاستل | github.com/detain/svg-logos faber-castell-1 |
+| `logos66` | ويندوز | github.com/detain/svg-logos windows-1 |
+| `logos67` | لينكس | iconify logos (CC0) linux-tux |
+| `logos68` | أوبونتو | simple-icons (CC0) ubuntu |
+| `cars51` | كيا | github.com/filippofilip95/car-logos-dataset (MIT) kia |
+| `cars52` | جمس | github.com/filippofilip95/car-logos-dataset (MIT) gmc |
+| `cars53` | جيب | github.com/detain/svg-logos jeep-1 |
+| `cars54` | دودج | github.com/filippofilip95/car-logos-dataset (MIT) dodge |
+| `cars55` | فورد موستانج | github.com/detain/svg-logos mustang |
+| `cars56` | ميني | github.com/filippofilip95/car-logos-dataset (MIT) mini |
+| `cars57` | إيسوزو | github.com/detain/svg-logos isuzu |
+| `cars58` | إم جي | github.com/filippofilip95/car-logos-dataset (MIT) mg |
+| `cars59` | كرايسلر | github.com/detain/svg-logos chrysler-2 |
+| `cars60` | مايباخ | github.com/detain/svg-logos maybach |
+| `cars61` | أكيورا | github.com/filippofilip95/car-logos-dataset (MIT) acura |
+| `cars62` | جي إيه سي | github.com/filippofilip95/car-logos-dataset (MIT) gac-group |
+| `cars63` | سانغ يونغ | github.com/filippofilip95/car-logos-dataset (MIT) ssangyong |
+| `cars64` | ماك | github.com/filippofilip95/car-logos-dataset (MIT) mack |
+| `cars65` | بوغاتي | github.com/detain/svg-logos bugatti-eb |
+| `shiarat_sa87` | الدفاع المدني | ksalogo.com 119 |
+| `shiarat_sa88` | الجوازات | ksalogo.com 105 |
+| `shiarat_sa89` | وزارة العدل | ksalogo.com 183 |
+| `shiarat_sa90` | وزارة الدفاع | ksalogo.com 96 |
+| `shiarat_sa91` | وزارة البلديات والإسكان | ksalogo.com 838 |
+| `shiarat_sa92` | دارة الملك عبدالعزيز | ksalogo.com 240 |
+| `shiarat_sa93` | جامعة الملك سعود | ksalogo.com 213 |
+| `shiarat_sa94` | جامعة جازان | ksalogo.com 594 |
+| `shiarat_sa95` | إس تي سي | ksalogo.com 429 |
+| `shiarat_sa96` | إكسترا | ksalogo.com 631 |
+| `shiarat_sa97` | ساسكو | ksalogo.com 690 |
+| `shiarat_sa98` | سمة | ksalogo.com 744 |
+| `matam31` | مايسترو بيتزا | الموقع أو التطبيق الرسمي: maestropizza.com.svg |
+| `matam32` | شيك شاك | الموقع أو التطبيق الرسمي: shakeshack.com.svg |
+| `matam33` | برجرايززر | الموقع أو التطبيق الرسمي: burgerizzr.com.png |
+| `matam34` | بيت الشاورما | الموقع أو التطبيق الرسمي: shawarmahouse.com.sa.png |
+| `matam35` | رايزنج كينز | github.com/detain/svg-logos raising-canes-chicken-fingers-logo |
+| `matam36` | آيهوب | github.com/detain/svg-logos ihop-4 |
+| `matam37` | جان برجر | الموقع أو التطبيق الرسمي: app-janburger.png |
+| `matam38` | حاشي باشا | الموقع أو التطبيق الرسمي: app-hashibasha.png |
+| `matam39` | ستيك هاوس | الموقع أو التطبيق الرسمي: app-steakhouse.png |
+| `matam40` | ماما نورة | الموقع أو التطبيق الرسمي: mamanoura.com.png |
+| `matam41` | فايف قايز | github.com/detain/svg-logos five-guys-burgers |
+| `matam42` | فاتبرجر | الموقع أو التطبيق الرسمي: fatburger.com.png |
+| `matam43` | كبابجي | الموقع أو التطبيق الرسمي: kababji.com.svg |
+| `matam44` | إليفيشن برجر | الموقع أو التطبيق الرسمي: elevationburger.com.png |
+| `matam45` | ستيك آند شيك | الموقع أو التطبيق الرسمي: steaknshake.com.png |
+| `matam46` | بي إف تشانغز | github.com/detain/svg-logos pf-changs-logo |
+| `matam47` | خان مندي | الموقع أو التطبيق الرسمي: khanmandi.com.svg |
+| `supermarket43` | ساديا | ksalogo.com 648 |
+| `supermarket44` | ليبتون | github.com/detain/svg-logos lipton-3 |
+| `supermarket45` | جالكسي | github.com/detain/svg-logos galaxy |
+| `supermarket46` | بوك | الموقع أو التطبيق الرسمي: puckarabia.com.svg |
+| `supermarket47` | ريد بول | github.com/detain/svg-logos redbullenergydrink-1 |
+| `supermarket48` | كيندر | github.com/detain/svg-logos kinder-logo |
+| `supermarket49` | إم آند إمز | github.com/detain/svg-logos m-ms-logo |
+| `supermarket50` | أمريكانا | الموقع أو التطبيق الرسمي: americanafoods.com.svg |
+| `supermarket51` | حلواني إخوان | الموقع أو التطبيق الرسمي: halwani.com.svg |
+| `supermarket52` | العلالي | الموقع أو التطبيق الرسمي: alalali.com.png |
+| `supermarket53` | الربيع | الموقع أو التطبيق الرسمي: alrabie.com.png |
+| `supermarket54` | لوكر | الموقع أو التطبيق الرسمي: loacker.com.png |
+| `supermarket55` | نسكويك | github.com/detain/svg-logos nesquik |
+| `supermarket56` | أكوافينا | github.com/detain/svg-logos aquafina-1 |
+| `supermarket57` | أومو | github.com/detain/svg-logos omo |
+| `supermarket58` | آرلا | github.com/detain/svg-logos arla |
+| `supermarket59` | السنبلة | الموقع أو التطبيق الرسمي: sunbulahgroup.com.png |
+| `supermarket60` | الكبير | الموقع أو التطبيق الرسمي: al-kabeer.com.svg |
+| `supermarket61` | دجاج اليوم | الموقع أو التطبيق الرسمي: almarai.com-alyoum.png |
+| `supermarket62` | بطوق | الموقع أو التطبيق الرسمي: batook.com.png |
+| `supermarket63` | ماكفيتيز | github.com/detain/svg-logos mcvities |
+| `supermarket64` | جونسون | github.com/detain/svg-logos johnson-s-baby |
+| `hala11` | سينابون | الموقع أو التطبيق الرسمي: cinnabon.com.png |
+| `hala12` | كوستا كوفي | الموقع أو التطبيق الرسمي: app-costa.png |
+| `hala13` | هاف مليون | الموقع أو التطبيق الرسمي: app-halfmillion.png |
+| `hala14` | باتشي | الموقع أو التطبيق الرسمي: patchi.com.svg |
+| `hala15` | بينكبيري | الموقع أو التطبيق الرسمي: pinkberry.com.png |
+| `hala16` | كولد ستون | الموقع أو التطبيق الرسمي: coldstonecreamery.com.svg |
+| `hala17` | هاجن داز | الموقع أو التطبيق الرسمي: hd.png |
+| `hala18` | عنوان القهوة | الموقع أو التطبيق الرسمي: app-coffeeaddress.png |
+| `hala19` | خطوة جمل | الموقع أو التطبيق الرسمي: camelstep.com.png |
+| `hala20` | لادوريه | الموقع أو التطبيق الرسمي: laduree.com.svg |
+| `hala21` | دوز | الموقع أو التطبيق الرسمي: app-dose.png |
+| `hala22` | كيان | الموقع أو التطبيق الرسمي: kyancafe.com.png |
+| `hala23` | ريشيو | الموقع أو التطبيق الرسمي: ratio.sa.png |
+| `hala24` | جافا تايم | الموقع أو التطبيق الرسمي: app-javatime.png |
+| `hala25` | لافازا | github.com/detain/svg-logos lavazza-logo |
+| `hala26` | ليندت | github.com/detain/svg-logos lindt-spruengli-logo |
+| `hala27` | ماربل سلاب | github.com/detain/svg-logos marble-slab-creamery |
