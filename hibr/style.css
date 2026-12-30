@@ -102,16 +102,19 @@ main{flex:1; display:flex; flex-direction:column; min-height:0;}
 .slots li{min-height:5.25rem; border-radius:.875rem; border:2px dashed var(--line); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:.25rem; color:var(--text-2);}
 .slots li.next{border-color:color-mix(in srgb, var(--ink) 55%, var(--text)); border-style:solid; color:var(--text); font-weight:700; background:var(--surface-2);}
 .slots li.on{background:var(--paper); color:var(--pen); border:2px solid var(--gold); border-bottom:6px solid var(--ink);} .slots .cat-ico{width:1.75rem;} .slots b{font-size:.92rem; line-height:1.3;}
-.pick-bar{display:flex; align-items:center; gap:.625rem .875rem; margin-top:.75rem;}
-.find{position:relative; flex:0 0 16rem; display:flex; align-items:center;} .find>.ti{position:absolute; inset-inline-start:.75rem; width:1.35rem; height:1.35rem; color:var(--pen-2); pointer-events:none; z-index:1;}
+.pick-bar{display:flex; align-items:center; justify-content:center; gap:.625rem .875rem; margin-top:.75rem;}
+.find{position:relative; flex:0 1 24rem; display:flex; align-items:center;} .find>.ti{position:absolute; inset-inline-start:.75rem; width:1.35rem; height:1.35rem; color:var(--pen-2); pointer-events:none; z-index:1;}
 .find input{width:100%; min-height:2.875rem; border-radius:62.4375rem; border:1.5px solid var(--gold); background:var(--paper); color:var(--pen); font-weight:700; padding:0 2.625rem; -webkit-appearance:none; appearance:none;} .find input::placeholder{color:var(--pen-2); opacity:1;} .find input::-webkit-search-cancel-button{display:none;}
 .find button{position:absolute; inset-inline-end:0; width:2.875rem; height:2.875rem; border:0; background:none; color:var(--pen); display:grid; place-items:center;}
-.tabs{display:flex; flex-wrap:wrap; gap:.4375rem;}
-.tab{min-height:2.75rem; padding:.25rem .875rem; border-radius:62.4375rem; border:1.5px solid var(--line); background:var(--solid); color:var(--text); font-weight:700; font-size:.98rem; display:inline-flex; align-items:center; gap:.4375rem; transition:background .15s, transform .09s;} .tab:active{transform:scale(.95);} .tab small{font-size:.8rem; font-weight:500; color:var(--text-2);}
-.tab[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--on-accent);} .tab[aria-pressed="true"] small{color:inherit;}
+.tab{min-height:2.75rem; padding:.25rem .875rem; border-radius:62.4375rem; border:1.5px solid var(--line); background:var(--solid); color:var(--text); font-weight:700; font-size:.98rem; display:inline-flex; align-items:center; gap:.4375rem; transition:background .15s, transform .09s;} .tab:active{transform:scale(.95);} 
+.tab[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--on-accent);}
 .custom{display:flex; gap:.5rem; margin:.625rem 0 0;} .custom input{flex:1; min-width:0; min-height:3rem; border-radius:.875rem; border:1.5px solid var(--gold); background:var(--paper); color:var(--pen); padding:0 .875rem; font-weight:700;} .custom input::placeholder{color:var(--pen-2);}
-.groups{padding-top:.375rem;} .grp{margin-bottom:1rem;}
-.grp h2{display:flex; align-items:center; gap:.625rem; font-size:1.15rem; line-height:1.4; padding:.375rem .25rem .5rem;} .grp h2::after{content:""; flex:1; height:2px; border-radius:2px; background:linear-gradient(to left, var(--line), transparent);} .grp h2 small{color:var(--text-2); font-size:.86rem; font-weight:500;}
+.groups{padding-top:.75rem;}
+.grp{border:1.5px solid var(--line); border-radius:1rem; background:var(--surface); margin-bottom:.5625rem; overflow:clip; interpolate-size:allow-keywords;}
+.grp summary{display:flex; align-items:center; gap:.625rem; min-height:3.375rem; padding:.375rem .875rem; cursor:pointer; list-style:none;} .grp summary::-webkit-details-marker{display:none;} .grp summary b{flex:1; font-size:1.12rem;} .grp summary small{color:var(--text-2); font-size:.9rem;} .grp[open] .aq-chev{transform:rotate(180deg);}
+/* القسم ينفتح بنعومة في المتصفح الحديث، وفي القديم ينفتح مباشرة */
+.grp::details-content{height:0; overflow:clip; transition:height .28s cubic-bezier(.2,.8,.2,1), content-visibility .28s allow-discrete;} .grp[open]::details-content{height:auto;} .finding .grp::details-content{transition:none;} .finding .aq-chev{visibility:hidden;}
+.grp .cats{padding:.25rem .75rem 1rem;}
 .cats{display:grid; grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr)); gap:.625rem;} @keyframes catsIn{from{opacity:0; transform:translateY(-10px);}}
 .cat{position:relative; background:var(--paper); color:var(--pen); border:1.5px solid var(--gold); border-radius:.875rem; padding:.5rem .375rem; min-height:5.75rem; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; line-height:1.3; box-shadow:0 4px 0 color-mix(in srgb, var(--gold) 70%, #000); transition:transform .12s, box-shadow .12s;}
 .cat:active:not(:disabled){transform:translateY(3px); box-shadow:0 1px 0 var(--gold);} .cat .cat-ico{width:2.125rem;} .cat b{font-size:1.02rem;} .cat small{font-size:.8rem; color:var(--pen-2);}
@@ -128,7 +131,7 @@ main{flex:1; display:flex; flex-direction:column; min-height:0;}
   .pick{padding-inline:.75rem;} .pick-head{padding-bottom:.375rem;} .pick-turn{font-size:1.15rem; padding-bottom:.375rem;} .pick-turn span{font-size:.92rem;}
   .slots{gap:.375rem;} .slots li{min-height:3.375rem; padding:2px; border-radius:.75rem;} .slots:not(.full) b{display:none;} .slots li.on{border-bottom-width:5px;}
   .slots.full{grid-template-columns:repeat(3,minmax(0,1fr));} .slots.full li{min-height:4.25rem;} .slots.full b{font-size:.86rem;}
-  .pick-bar{flex-direction:column; align-items:stretch; gap:.5rem; margin-top:.375rem;} .find{flex:none;} .tabs{gap:.375rem;} .tab{padding:.125rem .6875rem; font-size:.92rem;} .tab small{font-size:.76rem;}
+  .pick-bar{gap:.5rem; margin-top:.375rem;} .find{flex:1 1 0; min-width:0;} .tab{flex:none; padding:.125rem .75rem; font-size:.92rem;} .grp .cats{padding-inline:.5rem;} 
 }
 @media (max-width:640px){.pick-foot{flex-wrap:wrap; padding-top:.625rem;} .pick-foot .btn:not(.btn-primary){flex:1 1 0; padding-inline:.375rem; font-size:.92rem;} .pick-foot .btn-primary{flex:1 0 100%;}}
 /* الفئات الست تتمدد وتصير رقاع اللوحة */

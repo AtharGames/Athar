@@ -156,42 +156,46 @@
   const times = (n) => (n === 1 ? 'لعبتوها' : n === 2 ? 'لعبتوها مرتين' : `لعبتوها ${ar(n)} ${n > 10 ? 'مرة' : 'مرات'}`);
   // البحث يتساهل: بلا تشكيل ولا همزات ولا «ال»
   const norm = (t) => String(t).toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[^\u0621-\u064Aa-z0-9 ]/g, ' ').replace(/(^|\s)ال(?=\S\S)/g, '$1').trim();
-  let FIL = 'all', PL = {};
-  function startPick() { P = { cats: [] }; saveCfg(); FIL = 'all'; show('pick'); renderPick(true); }
-  // البطاقات تُبنى مرة واحدة عند الدخول، وكل اختيار بعدها يغيّر حالتها فقط
+  let NEW = false, OPEN = '', PL = {};   // NEW: ما لعبتوها فقط. OPEN: القسم المفتوح، ويرجع بعد مسح البحث
+  function startPick() { P = { cats: [] }; saveCfg(); NEW = false; OPEN = GROUPS[0][0]; show('pick'); renderPick(true); }
+  // البطاقات تُبنى مرة واحدة عند الدخول، وكل اختيار بعدها يغيّر حالتها فقط. الأقسام منسدلة، وقسم واحد مفتوح كل مرة
   function buildCats() {
-    PL = played(); const L = groupList(), all = L.reduce((n, g) => n + g[1].length, 0), fresh = L.reduce((n, g) => n + g[1].filter((id) => !PL[id]).length, 0);
-    $('#groups').innerHTML = L.map(([t, ids]) => `<section class="grp" data-g="${t}" aria-label="${t}"><h2><b>${t}</b><small></small></h2><div class="cats">${ids.map((id) => { const c = catInfo(id); return `<button type="button" class="cat" data-c="${id}" data-f="${esc(norm(`${c.short} ${c.name || ''} ${t}`))}">${K.icon(id).replace('<img ', '<img loading="lazy" ')}<b>${esc(c.short)}</b>${cfg.src === 'bank' && BK ? `<small>${cntTxt(id)}</small>` : ''}${PL[id] ? `<span class="pl">${times(PL[id])}</span>` : ''}</button>`; }).join('')}</div></section>`).join('') + '<div class="no-cat" hidden><p>ما لقينا فئة بهالاسم</p><button type="button" class="btn" id="findReset">ورّونا كل الفئات</button></div>';
-    $('#tabs').innerHTML = [['all', 'الكل', all], ...L.map(([t, ids]) => [t, t, ids.length]), ...(fresh < all && fresh ? [['new', 'ما لعبتوها', fresh]] : [])].map(([v, t, n]) => `<button type="button" class="tab" data-t="${v}">${t}<small>${ar(n)}</small></button>`).join('');
-    $('#catFind').value = '';
+    PL = played(); const L = groupList(), all = L.flatMap((g) => g[1]);
+    $('#groups').innerHTML = L.map(([t, ids]) => `<details class="grp" data-g="${t}"><summary><b>${t}</b><small></small><i class="aq-chev" aria-hidden="true"></i></summary><div class="cats">${ids.map((id) => { const c = catInfo(id); return `<button type="button" class="cat" data-c="${id}" data-f="${esc(norm(`${c.short} ${c.name || ''} ${t}`))}">${K.icon(id).replace('<img ', '<img loading="lazy" ')}<b>${esc(c.short)}</b>${cfg.src === 'bank' && BK ? `<small>${cntTxt(id)}</small>` : ''}${PL[id] ? `<span class="pl">${times(PL[id])}</span>` : ''}</button>`; }).join('')}</div></details>`).join('') + '<div class="no-cat" hidden><p>ما لقينا فئة بهالاسم</p><button type="button" class="btn" id="findReset">رجّعوا القائمة</button></div>';
+    $('#newOnly').hidden = !all.some((id) => PL[id]) || !all.some((id) => !PL[id]); $('#catFind').value = '';
   }
   function filterCats() {
-    const w = norm($('#catFind').value).split(/\s+/).filter(Boolean), box = $('#groups'); let hits = 0;
+    const w = norm($('#catFind').value).split(/\s+/).filter(Boolean), box = $('#groups'); let hits = 0;   // البحث يفتح كل قسم فيه نتيجة، ومسحه يرجع القائمة كما كانت
     $$('.grp', box).forEach((g) => {
-      const inTab = w.length || FIL === 'all' || FIL === 'new' || g.dataset.g === FIL; let n = 0;   // البحث يشمل كل الفئات مهما كان القسم المختار
-      $$('.cat', g).forEach((b) => { const ok = inTab && (w.length ? w.every((x) => b.dataset.f.includes(x)) : FIL !== 'new' || !PL[b.dataset.c]); b.hidden = !ok; if (ok) n++; });
-      g.hidden = !n; hits += n; put($('h2 small', g), `${ar(n)} ${n > 2 && n < 11 ? 'فئات' : 'فئة'}`);
+      let n = 0, left = 0; $$('.cat', g).forEach((b) => { const ok = w.every((x) => b.dataset.f.includes(x)) && (!NEW || !PL[b.dataset.c]); b.hidden = !ok; if (ok) { n++; if (!P.cats.some((c) => c.id === b.dataset.c)) left++; } });
+      g.hidden = !n; hits += n; put($('summary small', g), `${ar(left)} ${left > 2 && left < 11 ? 'فئات' : 'فئة'}`); g.open = w.length ? !!n : g.dataset.g === OPEN;
     });
-    $('.no-cat', box).hidden = !!hits; $('#findX').hidden = !$('#catFind').value;
-    $$('#tabs .tab').forEach((t) => t.setAttribute('aria-pressed', String(!w.length && t.dataset.t === FIL)));
+    $('.no-cat', box).hidden = !!hits; $('#findX').hidden = !$('#catFind').value; $('#newOnly').setAttribute('aria-pressed', String(NEW)); $('#screen-pick').classList.toggle('finding', !!w.length);
   }
+  // فتح قسم يطوي الباقي، ويبقى عنوانه قدّام العين
+  $('#groups').addEventListener('click', (e) => {
+    const h = e.target.closest('summary'); if (!h || $('#catFind').value.trim()) return; const g = h.parentNode; e.preventDefault(); OPEN = g.open ? '' : g.dataset.g;
+    $$('#groups .grp').forEach((x) => { x.open = x.dataset.g === OPEN; });
+    if (OPEN) setTimeout(() => { const t = h.getBoundingClientRect().top, top = $('#pickHead').getBoundingClientRect().bottom; if (t < top || t > innerHeight * 0.6) scrollTo({ top: scrollY + t - top - 8, behavior: K.reduced() ? 'auto' : 'smooth' }); }, K.reduced() ? 0 : 280);
+  });
   function renderPick(first) {
-    if (first) { buildCats(); filterCats(); }
+    if (first) buildCats();
     const full = P.cats.length >= NCAT, i = pTeam(), nm = (cfg.names[i] || NAMES[i]).trim() || NAMES[i], ink = INKS[cfg.inks[i]][0];
     $('#pickTurn').innerHTML = full ? '<b>الفئات جاهزة</b><span>جاهزين يا إخوان؟</span>' : `<i class="pd" style="--ink:${ink}">${DROP}</i><b>${esc(nm)}، اختاروا فئة</b><span>${ar(P.cats.length)} من ${ar(NCAT)}</span>`; glow(full ? '' : ink);
     $('#slots').className = 'slots' + (full ? ' full' : '');
     $('#slots').innerHTML = Array.from({ length: NCAT }, (_, k) => { const c = P.cats[k]; return c ? `<li class="on" style="--ink:${INKS[cfg.inks[c.by]][0]}">${K.icon(c.id)}<b>${esc(c.name)}</b></li>` : `<li class="${k === P.cats.length ? 'next' : ''}" style="--ink:${INKS[cfg.inks[k % cfg.n]][0]}"><span>${ar(k + 1)}</span></li>`; }).join('');
     $$('#groups .cat').forEach((b) => { const c = P.cats.find((x) => x.id === b.dataset.c); b.disabled = !!c || full; b.classList.toggle('mine', !!c); b.setAttribute('aria-pressed', String(!!c)); if (c) b.style.setProperty('--ink', INKS[cfg.inks[c.by]][0]); });
+    if (first) filterCats(); else $$('#groups .grp').forEach((g) => { const n = $$('.cat:not([hidden]):not(.mine)', g).length; put($('summary small', g), `${ar(n)} ${n > 2 && n < 11 ? 'فئات' : 'فئة'}`); });
     $('#customCat').hidden = cfg.src !== 'host' || full;
     $('#pickGo').disabled = !full; $('#pickUndo').disabled = !P.cats.length; $('#pickRand').disabled = full;
   }
   const addCat = (id, name) => { P.cats.push({ id, name, by: pTeam() }); if (cfg.src === 'bank') { KD.need([id]); if (BK && BK.need) BK.need([id]); } };
   $('#groups').addEventListener('click', (e) => {
-    if (e.target.id === 'findReset') { $('#catFind').value = ''; FIL = 'all'; filterCats(); return; }
+    if (e.target.id === 'findReset') { $('#catFind').value = ''; NEW = false; filterCats(); return; }
     const b = e.target.closest('.cat'); if (!b || b.disabled) return; const im = $('.cat-ico', b), from = im.getBoundingClientRect();
     addCat(b.dataset.c, catInfo(b.dataset.c).short); FX.play('drop1', 0.8, 0.9 + Math.random() * 0.2); buzz(15); renderPick(); landSlot(from);
   });
-  $('#tabs').addEventListener('click', (e) => { const t = e.target.closest('.tab'); if (!t) return; FIL = t.dataset.t; $('#catFind').value = ''; filterCats(); });
+  $('#newOnly').addEventListener('click', () => { NEW = !NEW; filterCats(); });
   $('#catFind').addEventListener('input', filterCats);
   addEventListener('scroll', () => { if (show_ === 'pick') $('#screen-pick').classList.toggle('stuck', scrollY > 24); }, { passive: true });
   $('#catFind').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
