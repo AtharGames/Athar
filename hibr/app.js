@@ -67,7 +67,7 @@
   // ---------- الإعدادات ----------
   const cfg = Object.assign({ n: 2, names: NAMES.slice(), inks: [0, 1, 2, 3], mode: 'full', src: 'bank', time: 60, seal: true, opts: true }, store.get(KC, {}) || {});
   if (![2, 3, 4].includes(cfg.n)) cfg.n = 2;
-  if (!Q || !Q.available) cfg.src = 'host';
+  cfg.src = Q && Q.available ? 'bank' : 'host';   // الأسئلة من البنوك دائمًا، و«host» احتياط صامت إذا تعذّر تحميلها
   const saveCfg = () => store.set(KC, cfg);
   const per = () => (cfg.mode === 'fast' ? 1 : 2);      // أسئلة كل مستوى في الفئة
 
@@ -102,13 +102,10 @@
     const c = NCAT * 3 * per();
     $('#modeNote').textContent = cfg.mode === 'fast' && cfg.n === 4 ? '١٨ خانة على ٤ فرق: أول فريقين يختارون خمس خانات، والباقي أربع.' : `${ar(NCAT)} فئات و${ar(c)} ${c === 36 ? 'سؤالًا' : 'سؤالًا'}، ${ar(c / cfg.n)} لكل فريق.`;
     $('#sealNote').textContent = cfg.mode === 'fast' ? 'من يملك خانتين من ٣ يختم الفئة ويكسب ٣٠٠' : 'من يملك ٤ خانات من ٦ يختم الفئة ويكسب ٣٠٠';
-    $('#optsRow').hidden = cfg.src === 'host';
   }
   function renderSetup() {
     chips($('#counts'), [[2, 'فريقين'], [3, '٣ فرق'], [4, '٤ فرق']], () => cfg.n, (v) => { cfg.n = +v; renderTeams(); notes(); });
     chips($('#modes'), [['full', 'الأصلية', '٣٦ سؤالًا'], ['fast', 'على السريع', '١٨ سؤالًا']], () => cfg.mode, (v) => { cfg.mode = v; notes(); });
-    chips($('#srcs'), [['bank', 'من البنوك', 'بنك أثر وديوان'], ['host', 'من المقدّم', 'يسأل ويحكم بنفسه']], () => cfg.src, (v) => { cfg.src = v; notes(); });
-    if (!Q || !Q.available) $('#srcs .chip').disabled = true;
     chips($('#times'), TIMES.map((t) => [t, t ? ar(t) : 'بلا وقت', t ? 'ثانية' : '']), () => cfg.time, (v) => { cfg.time = +v; });
     $('#sealSw').checked = cfg.seal; $('#optsSw').checked = cfg.opts;
     renderTeams(); notes();
@@ -124,11 +121,11 @@
   // =========================================================
   let P = null;  // { cats: [{id,name,by}], start }
   const GROUPS = [
-    ['إسلامي', ['islami', 'a01', 'amma', 'tabarak', 'a02', 'qari', 'a03', 'a04', 'a05', 'a06', 'a07', 'a08', 'a10', 'tarteeb_i']],
-    ['السعودية', ['a13', 'haramain', 'shiarat_sa', 'matam', 'supermarket', 'hala', 'majd']],
-    ['عام', ['a17', 'man', 'a09', 'a15', 'a11', 'nahw', 'shir', 'a12', 'tech', 'apps', 'logos', 'cars', 'otoor_ar', 'otoor_w', 'a19', 'a16', 'a20', 'tarteeb']],
+    ['إسلامي', ['islami', 'a01', 'amma', 'tabarak', 'a02', 'qari', 'a03', 'adhkar', 'a04', 'a05', 'a06', 'aqsa', 'a07', 'a08', 'a10', 'tarteeb_i']],
+    ['السعودية', ['a13', 'haramain', 'shiarat_sa', 'matam', 'supermarket', 'aklat', 'hala', 'barr', 'majd']],
+    ['عام', ['a17', 'man', 'a09', 'a15', 'a11', 'nahw', 'shir', 'english', 'a12', 'tech', 'apps', 'logos', 'cars', 'otoor_ar', 'otoor_w', 'a19', 'a16', 'a20', 'tarteeb']],
     ['دول', ['awasem', 'flags', 'flagcolor', 'maps', 'a14']],
-    ['ركّزوا وخمّنوا', ['tahaddi', 'a18', 'mathal', 'rakkez', 'rebus', 'sound', 'zoom', 'rev']],
+    ['ركّزوا وخمّنوا', ['tahaddi', 'yajma', 'ghalat', 'hisba', 'a18', 'mathal', 'rakkez', 'rebus', 'sound', 'zoom', 'rev']],
     ['حروف وتمثيل', ['letters', 'word', 'wordg']]
   ];
   const SHORT = { a01: 'القرآن', a02: 'معاني القرآن', a03: 'أحاديث', a06: 'السيرة النبوية', a09: 'تاريخ إسلامي', a15: 'تاريخ عام', a11: 'لغة وأدب', a17: 'معلومات عامة', a18: 'ألغاز', a19: 'عالم الحيوان' };   // أسماء بنك أثر داخل حِبْر
@@ -186,7 +183,6 @@
     $('#slots').innerHTML = Array.from({ length: NCAT }, (_, k) => { const c = P.cats[k]; return c ? `<li class="on" style="--ink:${INKS[cfg.inks[c.by]][0]}">${K.icon(c.id)}<b>${esc(c.name)}</b></li>` : `<li class="${k === P.cats.length ? 'next' : ''}" style="--ink:${INKS[cfg.inks[k % cfg.n]][0]}"><span>${ar(k + 1)}</span></li>`; }).join('');
     $$('#groups .cat').forEach((b) => { const c = P.cats.find((x) => x.id === b.dataset.c); b.disabled = !!c || full; b.classList.toggle('mine', !!c); b.setAttribute('aria-pressed', String(!!c)); if (c) b.style.setProperty('--ink', INKS[cfg.inks[c.by]][0]); });
     if (first) filterCats(); else $$('#groups .grp').forEach((g) => { const n = $$('.cat:not([hidden]):not(.mine)', g).length; put($('summary small', g), `${ar(n)} ${n > 2 && n < 11 ? 'فئات' : 'فئة'}`); });
-    $('#customCat').hidden = cfg.src !== 'host' || full;
     $('#pickGo').disabled = !full; $('#pickUndo').disabled = !P.cats.length; $('#pickRand').disabled = full;
   }
   const addCat = (id, name) => { P.cats.push({ id, name, by: pTeam() }); if (cfg.src === 'bank') { KD.need([id]); if (BK && BK.need) BK.need([id]); } };
@@ -206,7 +202,6 @@
     l.forEach((x, k) => x.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 280, delay: k * 60, easing: FEEL ? FEEL.spring : 'ease-out', fill: 'backwards' }));
     if (from) { const im = $('.cat-ico', l[0]); if (im) flyEl(im, from, im.getBoundingClientRect(), 320); }
   }
-  $('#customCat').addEventListener('submit', (e) => { e.preventDefault(); const i = $('#customName'), v = i.value.trim(); if (!v || P.cats.length >= NCAT) return; addCat('u' + Date.now(), v); i.value = ''; FX.play('drop1', 0.8); renderPick(); landSlot(); });
   $('#pickUndo').addEventListener('click', () => { P.cats.pop(); renderPick(); });
   $('#pickBack').addEventListener('click', () => { show('setup'); renderSetup(); });
   $('#pickRand').addEventListener('click', () => { const pool = shuffle(groupList().filter((g) => g[0] !== 'ديوان').flatMap((g) => g[1]).filter((id) => !P.cats.some((c) => c.id === id || c.name === catInfo(id).short))), was = P.cats.length; while (P.cats.length < NCAT && pool.length) { const id = pool.pop(); addCat(id, catInfo(id).short); } FX.play('drop2', 0.8); renderPick(); landSlot(null, P.cats.length - was); });
