@@ -207,7 +207,7 @@
   $('#pickRand').addEventListener('click', () => { const pool = shuffle(groupList().filter((g) => g[0] !== 'ديوان').flatMap((g) => g[1]).filter((id) => !P.cats.some((c) => c.id === id || c.name === catInfo(id).short))), was = P.cats.length; while (P.cats.length < NCAT && pool.length) { const id = pool.pop(); addCat(id, catInfo(id).short); } FX.play('drop2', 0.8); renderPick(); landSlot(null, P.cats.length - was); });
   $('#pickGo').addEventListener('click', openGame);
 
-  let opening = false;
+  let opening = false, born = -1e9;
   async function openGame() {
     if (opening || P.cats.length < NCAT) return; opening = true;
     if (cfg.src === 'bank' && BK && BK.ready) { const ids = P.cats.map((c) => c.id); await Promise.race([Promise.all([BK.ready(ids), KD.ready(ids)]), new Promise((r) => setTimeout(r, 4000))]); }
@@ -220,7 +220,7 @@
     };
     G.cats.forEach((_, c) => VALS.forEach((v, l) => { for (let k = 0; k < per(); k++) G.cells.push({ c, v, l, st: null, q: null }); }));
     const pl = played(); G.cats.forEach((c) => { if (!/^u\d/.test(c.id)) pl[c.id] = (pl[c.id] || 0) + 1; }); store.set(KP, pl);
-    await K.ready(); HIST = []; save(); FX.play('sheet', 0.7);
+    await K.ready(); HIST = []; save(); FX.play('sheet', 0.7); born = performance.now();
     if (!document.startViewTransition || K.reduced()) { show('board'); renderBoard(true); return; }
     const root = document.documentElement, name = (l) => l.forEach((e, k) => { e.style.viewTransitionName = 'cat-' + k; }), skip = () => vt.skipTransition();
     root.classList.add('vt'); scrollTo(0, 0); name($$('#slots li'));
@@ -407,7 +407,6 @@
     card.animate([{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 1 }], { duration: 240 });
     wrap.animate([{ backgroundColor: 'transparent' }, {}], { duration: 200 });
     flyEl(ico, i0, i1);
-    K.splash(a.x, a.y, T().c, 10, 0.6);
   }
 
   // ---------- الوقت ----------
@@ -637,6 +636,8 @@
   function show(id) { show_ = id; $$('.screen').forEach((s) => s.classList.toggle('active', s.id === 'screen-' + id)); scrollTo(0, 0); if (id === 'setup' || id === 'victory') glow(''); if (id === 'setup') hero(); }
   let tst = 0; function toast(t) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(tst); tst = setTimeout(() => { e.hidden = true; }, 2600); }
   function ask(t, p, y, n) { return new Promise((res) => { const m = $('#confirm'); $('#cfT').textContent = t; $('#cfP').textContent = p; $('#cfY').textContent = y; $('#cfN').textContent = n; m.hidden = false; $('#cfY').focus(); const end = (v) => { m.hidden = true; $('#cfY').onclick = $('#cfN').onclick = null; res(v); }; $('#cfY').onclick = () => end(true); $('#cfN').onclick = () => end(false); }); }
+  // الضغطة الثانية على «افتحوا المحابر» لا تقع على «خلّصنا» أو «طلّعني» التي تظهر مكانها
+  $('.tools-row').addEventListener('click', (e) => { if (performance.now() - born < 500) e.stopPropagation(); }, true);
   $('#endBtn').addEventListener('click', async () => { if (await ask('خلاص، نوقف هنا؟', 'بنعدّ ونعلن الفائز قدّام الكل', 'إيه، علّن الفائز', 'لا، كمّلوا')) endGame(); });
   $('#homeBtn').addEventListener('click', async () => { if (await ask('تبي تطلع من اللعبة يا معلم؟', 'اللعبة محفوظة، تقدر تكمّلها بعدين', 'إيه، طلّعني', 'لا، هوّنت')) { show('setup'); renderSetup(); } });
   $('#startBtn').addEventListener('click', async () => { const s = store.get(KG, null); if (s && s.phase !== 'over' && !(await ask('تبي تهدم كل شي وتبدأ من جديد؟', 'اللعبة المحفوظة بتروح عليكم', 'إيه، من جديد', 'لا، هوّنت'))) return; store.del(KG); store.del(KU); G = null; HIST = []; $('#resumeCard').hidden = true; startPick(); });

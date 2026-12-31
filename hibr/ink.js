@@ -195,11 +195,6 @@ window.HibrInk = (() => {
     const dt = Math.min(0.034, (t - last) / 1000 || 0.016); last = t; cx.clearRect(0, 0, innerWidth, innerHeight);
     parts = parts.filter((p) => (p.life -= dt) > 0 && p.y < innerHeight + 30);
     parts.forEach((p) => {
-      if (p.to) { // مسار منحنٍ: القطرة وذيلها
-        p.t += dt; const e = Math.min(1, Math.max(0, p.t / p.T)), at = (u) => { const v = 1 - u; return [v * v * p.x0 + 2 * v * u * p.mx + u * u * p.to.x, v * v * p.y0 + 2 * v * u * p.my + u * u * p.to.y]; }; cx.fillStyle = p.c; if (p.t < 0) return;
-        for (let i = 0; i < 4; i++) { const u = e * e * (3 - 2 * e) - i * 0.035; if (u < 0) break; const [X, Y] = at(u); cx.globalAlpha = 1 - i * 0.22; cx.beginPath(); cx.arc(X, Y, p.r * (1 - i * 0.2), 0, 6.283); cx.fill(); }
-        if (e >= 1) { p.life = 0; if (p.on) p.on(); } return;
-      }
       p.vy += p.g * dt; p.vx *= p.drag; p.x += p.vx * dt; p.y += p.vy * dt; cx.globalAlpha = Math.min(1, p.life * 2.5); cx.fillStyle = p.c;
       if (p.k) { p.a += p.va * dt; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.scale(1, Math.cos(p.a * 2)); if (p.k === 2) { cx.beginPath(); cx.moveTo(0, -p.r); cx.lineTo(p.r, 0); cx.lineTo(0, p.r); cx.lineTo(-p.r, 0); cx.fill(); } else cx.fillRect(-p.r, -p.r * 0.55, p.r * 2, p.r * 1.1); cx.restore(); }
       else { cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill(); }
@@ -213,11 +208,15 @@ window.HibrInk = (() => {
     for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = (90 + Math.random() * 330) * pow; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80 * pow, g: 900, drag: 0.97, r: 1.5 + Math.random() * 4.5 * Math.sqrt(pow), c, k: 0, life: 0.45 + Math.random() * 0.4 }); }
     go();
   }
+  // قطرات تطير في قوس: عناصر صغيرة تحرّكها بطاقة الشاشة، أخف من لوحة بحجم الصفحة
   function fly(a, b, c, n = 6, on = null) {
-    if (reduced()) { if (on) on(); return; } if (!raf) layer();
-    const far = Math.hypot(b.x - a.x, b.y - a.y);
-    for (let i = 0; i < n; i++) { const s = (Math.random() - 0.5) * 90; parts.push({ to: b, x0: a.x + s * 0.4, y0: a.y + (Math.random() - 0.5) * 24, mx: (a.x + b.x) / 2 + s, my: Math.min(a.y, b.y) - Math.min(150, far * 0.3) - Math.random() * 40, t: -i * 0.035, T: 0.36 + Math.min(0.12, far / 6000), r: 4 + Math.random() * 4, c, life: 2, y: 0, on: i ? null : on }); }
-    go();
+    if (reduced()) { if (on) on(); return; } const far = Math.hypot(b.x - a.x, b.y - a.y);
+    for (let i = 0; i < n; i++) {
+      const s = (Math.random() - 0.5) * 90, x0 = a.x + s * 0.4, y0 = a.y + (Math.random() - 0.5) * 24, mx = (a.x + b.x) / 2 + s, my = Math.min(a.y, b.y) - Math.min(150, far * 0.3) - Math.random() * 40, d = 8 + Math.random() * 8, e = document.createElement('i');
+      e.className = 'drip'; e.style.cssText = `width:${d}px;height:${d}px;margin:${-d / 2}px;background:${c}`; document.body.append(e);
+      const m = e.animate([0, 0.2, 0.4, 0.6, 0.8, 1].map((u) => { const v = 1 - u; return { transform: `translate(${v * v * x0 + 2 * v * u * mx + u * u * b.x}px,${v * v * y0 + 2 * v * u * my + u * u * b.y}px) scale(${1.1 - u * 0.4})` }; }), { duration: 360 + Math.min(120, far / 6), delay: i * 35, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'backwards' });
+      m.onfinish = () => { e.remove(); if (!i && on) on(); };
+    }
   }
   function confetti(cols, n = 90) {
     if (reduced()) return; if (!raf) layer();
