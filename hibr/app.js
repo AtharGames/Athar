@@ -412,7 +412,6 @@
     card.animate([{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 1 }], { duration: 240 });
     wrap.animate([{ backgroundColor: 'transparent' }, {}], { duration: 200 });
     flyEl(ico, i0, i1);
-    K.splash(a.x, a.y, T().c, 10, 0.6);
   }
 
   // ---------- الوقت ----------
