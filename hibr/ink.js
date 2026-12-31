@@ -3,7 +3,8 @@
    HibrInk.write(box, نص, {color, ms, quill, play})  يكتب النص بمسار الريشة نفسه لا بمسحة عليه:
        نرسم الكلمة، ننحّفها إلى خط القلم (Zhang–Suen)، نقطعها ضربات من اليمين لليسار، والنقط بعد حرفها،
        ثم تنكشف الكلمة ضربة ضربة والريشة تتبع الخط
-   HibrInk.blob(ب)  بقعة حبر عشوائية الحواف      HibrInk.splash(x, y, لون, عدد)   HibrInk.confetti(ألوان)
+   HibrInk.bloom(صندوق, {x, y, color, ms, keep})  حبر ينتشر من نقطة بحواف يتشرّبها الورق، ثم ينشف من مكانه (keep يبقيه)
+   HibrInk.splash(x, y, لون, عدد)   HibrInk.fly(من, إلى, لون, عدد, عند_الوصول)   HibrInk.confetti(ألوان)
    HibrInk.seal(حرف, لون)  رسمة الختم            HibrInk.icon(معرّف الفئة)
    كل حركة ترجع { done, skip }، والحركة تتوقف مع prefers-reduced-motion.
    ========================================================= */
@@ -141,25 +142,64 @@ window.HibrInk = (() => {
     return `<svg viewBox="0 0 ${g.W} ${g.H}" aria-hidden="true"><text x="${g.ox}" y="${g.oy}" direction="rtl" text-anchor="start" font-family='${FONT}' font-weight="700" font-size="${SZ}" fill="${color}" ${edge ? `stroke="${edge}" stroke-width="12" stroke-linejoin="round" paint-order="stroke"` : ''}>${esc(text)}</text></svg>`;
   }
 
-  // ---------- بقعة الحبر ----------
-  function blob(n = 16) {
-    const p = [], off = Math.random() * 6; let r0 = 74 + Math.random() * 10;
-    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + off, r = r0 + (i % 2 ? -1 : 1) * (4 + Math.random() * 11); p.push([Math.cos(a) * r, Math.sin(a) * r]); }
-    let d = ''; for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; d += (i ? '' : `M${((p[n - 1][0] + a[0]) / 2).toFixed(1)} ${((p[n - 1][1] + a[1]) / 2).toFixed(1)}`) + `Q${a[0].toFixed(1)} ${a[1].toFixed(1)} ${m[0].toFixed(1)} ${m[1].toFixed(1)}`; }
-    let dots = ''; for (let i = 0; i < 6; i++) { const a = Math.random() * 6.28, r = 88 + Math.random() * 12; dots += `<circle cx="${(Math.cos(a) * r).toFixed(1)}" cy="${(Math.sin(a) * r).toFixed(1)}" r="${(1.5 + Math.random() * 4).toFixed(1)}"/>`; }
-    return `<svg class="blob" viewBox="-104 -104 208 208" aria-hidden="true"><path d="${d}Z"/>${dots}</svg>`;
+  // ---------- الحبر المنتشر ----------
+  // شبكة صغيرة لكل نقطة فيها «موعد وصول الحبر»: بُعدها عن مكان الضغطة مع خشونة الورق.
+  // تُحسب مرة، ثم كل إطار مقارنة واحدة، والمتصفح يكبّرها فتطلع حوافها متشرّبة. أخف من تكبير رسم SVG بأربع مرات
+  let paper = null; const PN = 128;
+  function grain() {
+    if (paper) return paper;
+    paper = new Float32Array(PN * PN);
+    [[4, 0.34], [9, 0.3], [21, 0.22], [47, 0.14]].forEach(([s, w]) => {
+      const g = Float32Array.from({ length: s * s }, Math.random), sm = (u) => u * u * (3 - 2 * u);
+      for (let y = 0; y < PN; y++) for (let x = 0; x < PN; x++) {
+        const fx = x / PN * s, fy = y / PN * s, x0 = fx | 0, y0 = fy | 0, u = sm(fx - x0), v = sm(fy - y0), x1 = (x0 + 1) % s, y1 = (y0 + 1) % s;
+        paper[y * PN + x] += w * ((g[y0 * s + x0] * (1 - u) + g[y0 * s + x1] * u) * (1 - v) + (g[y1 * s + x0] * (1 - u) + g[y1 * s + x1] * u) * v);
+      }
+    });
+    return paper;
+  }
+  const rgb = (c) => { const h = c.trim().replace('#', ''); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) || 0); };
+  function bloom(host, { x = 0, y = 0, color = '#2A1B10', ms = 620, hold = 0, keep = false, cls = '' } = {}) {
+    let end; const done = new Promise((r) => { end = r; }), W = host.clientWidth, H = host.clientHeight;
+    if (reduced() || W < 4 || H < 4) { end(); return { done, skip() {} }; }
+    const cv = document.createElement('canvas'), long = Math.min(Math.max(W, H) > 900 ? 210 : 140, Math.max(48, Math.max(W, H) / 5.5)), gw = Math.max(8, Math.round(W >= H ? long : long * W / H)), gh = Math.max(8, Math.round(W >= H ? long * H / W : long));
+    cv.width = gw; cv.height = gh; cv.className = 'bloom ' + cls; cv.setAttribute('aria-hidden', 'true'); host.append(cv);
+    const c = cv.getContext('2d'), im = c.createImageData(gw, gh), px = new Uint32Array(im.data.buffer), n = gw * gh, F = new Float32Array(n), N = grain();
+    const k = W / gw, far = Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) || 1, ox = Math.random() * PN | 0, oy = Math.random() * PN | 0, sc = 1.1; let i = 0;
+    for (let q = 0; q < gh; q++) for (let p = 0; p < gw; p++, i++) { const d = Math.hypot((p + 0.5) * k - x, (q + 0.5) * k - y) / far; F[i] = d * 0.78 + (N[((q * sc + oy | 0) % PN) * PN + ((p * sc + ox | 0) % PN)] - 0.5) * (0.16 + 0.5 * Math.min(1, d * 3)); }
+    const [r, g, b] = rgb(color), body = b << 16 | g << 8 | r, edge = (b * 0.72 | 0) << 16 | (g * 0.72 | 0) << 8 | (r * 0.72 | 0);   // حافة أغمق: الحبر يتجمّع على الأطراف
+    const inT = keep ? ms : ms * 0.52, outT = ms * 0.62, start = inT * 0.8 + hold, t0 = performance.now(), ez = (u) => 1 - Math.pow(1 - u, 2.4); let raf = 0, over = false;
+    const stop = () => { if (over) return; over = true; cancelAnimationFrame(raf); if (!keep) cv.remove(); end(); };
+    const draw = (t) => {
+      if (over) return; if (!cv.isConnected) { stop(); return; }
+      const e = t - t0, A = ez(Math.min(1, Math.max(0, e / inT))) * 1.3 - 0.06, B = keep || e < start ? -1 : ez(Math.min(1, (e - start) / outT)) * 1.36 - 0.06;
+      for (let j = 0; j < n; j++) {
+        const f = F[j], p = A - f; if (p <= 0) { px[j] = 0; continue; }
+        let a = p > 0.075 ? 1 : p * 13.3; const o = B - f; if (o > 0) a *= o > 0.16 ? 0 : 1 - o / 0.16;
+        px[j] = (a * 255 | 0) << 24 | (p < 0.07 || (o > -0.03 && o < 0.05) ? edge : body);
+      }
+      c.putImageData(im, 0, 0);
+      if (keep ? e >= inT : e >= start + outT) stop(); else raf = requestAnimationFrame(draw);
+    };
+    draw(t0 + 24);
+    return { done, skip: stop };
   }
 
   // ---------- الرذاذ والقصاصات: لوحة واحدة فوق الصفحة ----------
   let cv = null, cx = null, parts = [], raf = 0, last = 0;
   function layer() {
     if (!cv) { cv = document.createElement('canvas'); cv.className = 'ink-layer'; cv.setAttribute('aria-hidden', 'true'); document.body.append(cv); cx = cv.getContext('2d'); }
-    const d = Math.min(1.5, devicePixelRatio || 1); cv.width = innerWidth * d; cv.height = innerHeight * d; cx.setTransform(d, 0, 0, d, 0, 0); cv.hidden = false;
+    const d = Math.min(1.25, devicePixelRatio || 1); cv.width = innerWidth * d; cv.height = innerHeight * d; cx.setTransform(d, 0, 0, d, 0, 0); cv.hidden = false;
   }
   function loop(t) {
     const dt = Math.min(0.034, (t - last) / 1000 || 0.016); last = t; cx.clearRect(0, 0, innerWidth, innerHeight);
     parts = parts.filter((p) => (p.life -= dt) > 0 && p.y < innerHeight + 30);
     parts.forEach((p) => {
+      if (p.to) { // مسار منحنٍ: القطرة وذيلها
+        p.t += dt; const e = Math.min(1, Math.max(0, p.t / p.T)), at = (u) => { const v = 1 - u; return [v * v * p.x0 + 2 * v * u * p.mx + u * u * p.to.x, v * v * p.y0 + 2 * v * u * p.my + u * u * p.to.y]; }; cx.fillStyle = p.c; if (p.t < 0) return;
+        for (let i = 0; i < 4; i++) { const u = e * e * (3 - 2 * e) - i * 0.035; if (u < 0) break; const [X, Y] = at(u); cx.globalAlpha = 1 - i * 0.22; cx.beginPath(); cx.arc(X, Y, p.r * (1 - i * 0.2), 0, 6.283); cx.fill(); }
+        if (e >= 1) { p.life = 0; if (p.on) p.on(); } return;
+      }
       p.vy += p.g * dt; p.vx *= p.drag; p.x += p.vx * dt; p.y += p.vy * dt; cx.globalAlpha = Math.min(1, p.life * 2.5); cx.fillStyle = p.c;
       if (p.k) { p.a += p.va * dt; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.scale(1, Math.cos(p.a * 2)); if (p.k === 2) { cx.beginPath(); cx.moveTo(0, -p.r); cx.lineTo(p.r, 0); cx.lineTo(0, p.r); cx.lineTo(-p.r, 0); cx.fill(); } else cx.fillRect(-p.r, -p.r * 0.55, p.r * 2, p.r * 1.1); cx.restore(); }
       else { cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill(); }
@@ -171,6 +211,12 @@ window.HibrInk = (() => {
   function splash(x, y, c, n = 22, pow = 1) {
     if (reduced()) return; if (!raf) layer();
     for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = (90 + Math.random() * 330) * pow; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80 * pow, g: 900, drag: 0.97, r: 1.5 + Math.random() * 4.5 * Math.sqrt(pow), c, k: 0, life: 0.45 + Math.random() * 0.4 }); }
+    go();
+  }
+  function fly(a, b, c, n = 6, on = null) {
+    if (reduced()) { if (on) on(); return; } if (!raf) layer();
+    const far = Math.hypot(b.x - a.x, b.y - a.y);
+    for (let i = 0; i < n; i++) { const s = (Math.random() - 0.5) * 90; parts.push({ to: b, x0: a.x + s * 0.4, y0: a.y + (Math.random() - 0.5) * 24, mx: (a.x + b.x) / 2 + s, my: Math.min(a.y, b.y) - Math.min(150, far * 0.3) - Math.random() * 40, t: -i * 0.035, T: 0.36 + Math.min(0.12, far / 6000), r: 4 + Math.random() * 4, c, life: 2, y: 0, on: i ? null : on }); }
     go();
   }
   function confetti(cols, n = 90) {
@@ -217,5 +263,5 @@ window.HibrInk = (() => {
   const PIC = { anbiya: 'a07', seerah: 'a06', fiqh: 'a05', aimmah: 'a10', gharib: 'a02', qail: 'a12' };
   const NOPIC = /^(u\d+|a2[1-9])$/;
   const icon = (id) => (NOPIC.test(id) ? `<svg class="cat-ico" viewBox="0 0 48 48" aria-hidden="true">${I[MAP[id] || 'pen']}</svg>` : `<img class="cat-ico" src="img/cats/${PIC[id] || id}.webp" alt="" width="96" height="96" decoding="async">`);
-  return { write, still, blob, splash, confetti, seal, icon, ready, reduced, QUILL, strokesOf };
+  return { write, still, bloom, splash, fly, confetti, seal, icon, ready, reduced, QUILL, strokesOf };
 })();
