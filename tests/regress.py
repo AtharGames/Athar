@@ -155,6 +155,12 @@ def _(b):
     def play(): p.click('#startBtn'); p.wait(300); p.click('#pickRand'); p.click('#pickGo'); p.wait(1500)
     play(); p.click('#homeBtn'); p.click('#cfY'); p.click('#discardBtn'); p.click('#cfY'); p.again(1000); eq(p.q.is_visible('#resumeCard'), False, 'بطاقة المتابعة')
     play(); p.click('#endBtn'); p.click('#cfY'); p.wait(2000); p.again(2600); eq(p.q.get_by_text('نرجّعك لمكانك').count(), 0, 'ستارة الرجوع'); return p
+@case('hibr', 'اللوحة امتلت: زر النتيجة ما يختفي بضغط «دبل»')
+def _(b):
+    p = P(b, 'hibr', quiz=None, calm=True); p.click('#startBtn'); p.wait(300); p.click('#pickRand'); p.click('#pickGo'); p.wait(1500)
+    p.js("__HIBR.G.cells.forEach((c) => { c.st = 0; })"); p.again(1500)
+    if p.q.is_visible('#resumeBtn'): p.click('#resumeBtn'); p.wait(900)
+    p.js("document.querySelector('[data-h=dbl]').click()"); p.wait(300); eq(p.q.is_visible('#resBtn'), True, 'زر النتيجة'); p.click('#resBtn'); p.wait(1500); eq(p.q.locator('#screen-victory.active').count(), 1, 'شاشة الفائز'); return p
 # ---------- سِجَال ----------
 @case('segal', 'زر «ابدأ الجولة» يشتغل بعد نهاية الشرح المتحرك')
 def _(b):

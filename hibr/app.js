@@ -256,7 +256,6 @@
     }).join('');
     if (first) setTimeout(() => $('#sheets').classList.remove('deal'), 420);
     renderSide();
-    if (G.cells.every((c) => c.st != null) && G.phase === 'board') $('#turnBox').innerHTML = '<button class="btn btn-primary btn-big" id="resBtn">ورّني النتيجة</button>';
   }
   const level = (s) => { const top = Math.max(2400, ...G.teams.map((t) => t.score)); return Math.max(4, Math.min(100, s / top * 100)); };
   let lit = '';
@@ -273,10 +272,11 @@
   function renderSide() {
     const t = T(), key = `${G.turn}|${G.cells.filter((c) => c.st != null).length}`;
     if (key !== turnKey) { turnKey = key; turnTxt = say('turn', t.n); }
-    $('#turnBox').innerHTML = `<p style="--ink:${t.c}">${esc(turnTxt)}</p>`; glow(t.c);
+    const full = G.phase === 'board' && G.cells.every((c) => c.st != null);   // اللوحة امتلت: زر النتيجة يبقى مهما أُعيد الرسم
+    $('#turnBox').innerHTML = full ? '<button class="btn btn-primary btn-big" id="resBtn">ورّني النتيجة</button>' : `<p style="--ink:${t.c}">${esc(turnTxt)}</p>`; glow(t.c);
     $('#wells').innerHTML = G.teams.map((x, i) => `<button type="button" class="well ${i === G.turn ? 'now' : ''}" data-i="${i}" style="--ink:${x.c};--h:${level(x.score).toFixed(1)}%" aria-label="${esc(x.n)}، ${num(x.score)} نقطة. اضغط لتعديل النقاط">
       <span class="jar"><i class="liq"></i><i class="shine"></i><em>${K.still(x.l, '#FFF8E8', x.c)}</em></span><span class="wn"><b>${esc(x.n)}</b><strong data-s="${x.score}">${num(x.score)}</strong><small class="hd">${['dbl', 'two', 'sec'].map((h) => `<i class="${x.help[h] ? 'on' : ''}"></i>`).join('')}${x.seals ? `<span>${cnt(x.seals, 'ختم', 'ختمين', 'أختام')}</span>` : ''}</small></span></button>`).join('');
-    $('#helps').innerHTML = Object.keys(HELP).map((h) => { const o = t.help[h], a = h === 'dbl' && G.arm; return `<button type="button" class="help ${a ? 'armed' : ''} ${o ? '' : 'gone'}" data-h="${h}" ${h === 'dbl' && (o || a) && G.phase === 'board' ? '' : 'disabled'} ${h === 'dbl' ? `aria-pressed="${!!a}"` : ''}><svg class="hi" viewBox="0 0 48 48" aria-hidden="true">${HELP[h].d}</svg><b>${HELP[h].t}</b><small>${a ? 'الخانة الجاية بضعفها' : o ? HELP[h].s : 'راحت'}</small></button>`; }).join('');
+    $('#helps').innerHTML = Object.keys(HELP).map((h) => { const o = t.help[h], a = h === 'dbl' && G.arm; return `<button type="button" class="help ${a ? 'armed' : ''} ${o ? '' : 'gone'}" data-h="${h}" ${h === 'dbl' && (o || a) && G.phase === 'board' && !full ? '' : 'disabled'} ${h === 'dbl' ? `aria-pressed="${!!a}"` : ''}><svg class="hi" viewBox="0 0 48 48" aria-hidden="true">${HELP[h].d}</svg><b>${HELP[h].t}</b><small>${a ? 'الخانة الجاية بضعفها' : o ? HELP[h].s : 'راحت'}</small></button>`; }).join('');
     $('#helps').style.setProperty('--ink', t.c);
     $('#undoBtn').disabled = !HIST.length;
   }
